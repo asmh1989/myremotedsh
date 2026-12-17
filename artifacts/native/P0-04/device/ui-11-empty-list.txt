@@ -1,0 +1,22 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 22:30:55
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Button Button [id:10] [top: 135, left: 12, width: 132, height: 132]
+- Text 原生工作台 [id:13] [top: 154, left: 481, width: 226, height: 53]
+- Text 2.0.1.3:3093 [id:14] [top: 210, left: 503, width: 182, height: 39]
+- Button Button [id:15] [top: 135, left: 1044, width: 132, height: 132]
+- Button Button [id:17] [top: 135, left: 1176, width: 132, height: 132]
+- Text 会话（只读） [id:25] [top: 336, left: 48, width: 360, height: 70]
+- Text 来自电脑端 session/list；只读查看，不新建、不改名、不发送。 [id:26] [top: 418, left: 48, width: 1020, height: 54]
+- Text 链路自检 [id:27] [top: 336, left: 1079, width: 193, height: 90]
+- Text 暂无会话 [id:29] [top: 565, left: 105, width: 193, height: 56]
+- Text 电脑端这个账号下还没有可见的会话。可以在电脑端新建会话后，点右上角刷新。 [id:30] [top: 645, left: 105, width: 1110, height: 120]
+

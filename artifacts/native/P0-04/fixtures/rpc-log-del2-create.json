@@ -1,0 +1,178 @@
+{
+  "stage": "del2-create",
+  "generatedAt": "2026-12-17T14:28:15.864Z",
+  "origin": "http://2.0.1.3:3092",
+  "note": "S_DEL2 device deletion demo RPC attempts (no cookie/token values; args are the exact wire args).",
+  "calls": [
+    {
+      "endpoint": "session/list",
+      "at": "2026-12-17T14:28:11.931Z",
+      "ms": 16,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "83675dea-e06a-49c3-b337-00f7c62fc12e",
+      "args": {
+        "_request": {}
+      },
+      "note": "S_DEL2 create: baseline list"
+    },
+    {
+      "endpoint": "session/create",
+      "at": "2026-12-17T14:28:11.947Z",
+      "ms": 23,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "ddc0fe9a-c292-45e1-ae64-3e59af72cb82",
+      "args": {
+        "request": {
+          "cwd": "<TEST_ROOT>\\b\\same-name"
+        }
+      },
+      "note": "S_DEL2 create (fixture; cwd=b/same-name)"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:28:11.970Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "e5b3ae2f-8505-4b07-bbc5-67e6cbc8d40f",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/prompt",
+      "at": "2026-12-17T14:28:11.974Z",
+      "ms": 14,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "7e5ffe3e-4776-4946-9c29-b82bb82ebf68",
+      "args": {
+        "request": {
+          "requestId": "2880d5d1-47c1-4633-81ed-0d1b47df4bf9",
+          "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+          "mode": "queue",
+          "content": [
+            {
+              "type": "text",
+              "text": "请只回复：删除演示"
+            }
+          ],
+          "clientTimeZone": "Asia/Shanghai"
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:28:11.988Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "b1b8d667-faac-4a7c-8193-464f0811369a",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:28:14.005Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "d6d0e54b-a0e2-484d-912f-777b79c0f173",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:28:14.823Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "ee93acda-fdfe-4dbd-986c-826c009e62ee",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/list",
+      "at": "2026-12-17T14:28:14.828Z",
+      "ms": 7,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "97f0bc5c-83da-4692-9ea6-f9efb11ca25e",
+      "args": {
+        "_request": {}
+      }
+    },
+    {
+      "endpoint": "session/rename",
+      "at": "2026-12-17T14:28:14.835Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "cfac4f6a-a574-48c4-bfee-c0764dcc082e",
+      "args": {
+        "request": {
+          "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+          "title": "P0-04 设备删除演示（S_DEL2）"
+        }
+      },
+      "note": "S_DEL2 deterministic fixture title"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:28:15.840Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "e2964b35-5dad-4f60-94bf-7f2b0aeb09c4",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/list",
+      "at": "2026-12-17T14:28:15.854Z",
+      "ms": 7,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "f74ba005-c624-4f05-b650-ae10c002e9f8",
+      "args": {
+        "_request": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,644 @@
+{
+  "schema": "P0-04-delete-check-del2-v1",
+  "generatedAt": "2026-12-17T14:28:43.406Z",
+  "origin": "http://2.0.1.3:3092",
+  "label": "S_DEL2",
+  "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+  "mechanism": "Device-side DATA-05 demonstration: stop the isolated DSH instance → remove ONLY S_DEL2's persistent files under %TEMP%\\dsh-native-p04\\home (session log + per-session projection cache) → restart the SAME runtime → verify session/list no longer contains S_DEL2 and session/events returns session/not-found. rc.3 Web has no delete-session entry (archive only); this is Host file removal, not a Web delete button.",
+  "steps": {
+    "before": {
+      "listItemCount": 6,
+      "sessionIds": [
+        "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+      ],
+      "containsSDel2": true,
+      "sDel2Item": {
+        "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+        "title": "P0-04 设备删除演示（S_DEL2）",
+        "updatedAt": 1797517692040,
+        "blank": false,
+        "running": false,
+        "agentAvailable": true
+      },
+      "events": {
+        "cursor": 20,
+        "recordCount": 21
+      }
+    },
+    "stop": {
+      "script": "tools/e2e/stop-dsh-web.mjs",
+      "args": [
+        "--runtime",
+        "<RUNTIME>"
+      ],
+      "exitCode": 0,
+      "stdout": "stopped isolated DSH web host PID 12408",
+      "stderr": ""
+    },
+    "portClosedAfterStop": true,
+    "homeBeforeDelete": {
+      "fileCount": 20,
+      "files": [
+        {
+          "path": ".anonymous-user-id",
+          "size": 37,
+          "mtimeMs": 1797516965216.0825,
+          "mtimeIso": "2026-12-17T14:16:05.216Z",
+          "sha256": "e3cf532415d5a4e5edde845f5e7d9d3b9c642602323323e5932267581dd46c69"
+        },
+        {
+          "path": ".credentials.yaml",
+          "size": 6392,
+          "mtimeMs": 1797517723425.012,
+          "mtimeIso": "2026-12-17T14:28:43.425Z",
+          "sha256": "47a9304b7f612b0e4d6fd01dc7fc1e10f1db762ddd75ff3ba7b5f695f69b9c5a"
+        },
+        {
+          "path": "profiles/web/cordis.patch.yml",
+          "size": 1462,
+          "mtimeMs": 1797517113329.3362,
+          "mtimeIso": "2026-12-17T14:18:33.329Z",
+          "sha256": "58841983d561c768931cfcd6f5b261dab052504dcaeee5097dc3dc84c544936b"
+        },
+        {
+          "path": "profiles/web/cordis.yml",
+          "size": 223,
+          "mtimeMs": 1797517518397.1963,
+          "mtimeIso": "2026-12-17T14:25:18.397Z",
+          "sha256": "c300dcf2ebc5f02062d6591268d29d3db6fe45e0cb138f5467276fe2ba06076e"
+        },
+        {
+          "path": "profiles/web/package.json",
+          "size": 207,
+          "mtimeMs": 1797516963255.641,
+          "mtimeIso": "2026-12-17T14:16:03.255Z",
+          "sha256": "210068ddb9ebc4cdf395ebb53020be6ccaaedb917e74dae16296d62394626398"
+        },
+        {
+          "path": "profiles/web/pnpm-workspace.yaml",
+          "size": 61,
+          "mtimeMs": 1797516963256.6426,
+          "mtimeIso": "2026-12-17T14:16:03.256Z",
+          "sha256": "ae7c5b68e2f157528e62885804e69e88583897b775e03c86fcbe52feaf498aba"
+        },
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-26d59014-0e2b-4762-b20a-7cff453f774e/session.v4.jsonl.zstd",
+          "size": 29620,
+          "mtimeMs": 1797517662826.516,
+          "mtimeIso": "2026-12-17T14:27:42.826Z",
+          "sha256": "e85a8cbade51eef4cbcfb7c5257148e8fb45758a2b562ac4959b9d6b495753ef"
+        },
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-3083e742-13d0-4ba9-bf19-3dae1e2500b9/session.v4.jsonl.zstd",
+          "size": 25775,
+          "mtimeMs": 1797517019386.8179,
+          "mtimeIso": "2026-12-17T14:16:59.386Z",
+          "sha256": "82a0459da758b5dd72c45f5a300fd214daad1f31e2862eedb2e6332936ad0aaf"
+        },
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-95f8fb94-6cb6-4481-9474-9761e75eac2e/session.v4.jsonl.zstd",
+          "size": 27986,
+          "mtimeMs": 1797517688714.985,
+          "mtimeIso": "2026-12-17T14:28:08.714Z",
+          "sha256": "821dd5773d0bc0dcd9529516b75b7b98c1efd6072ed9ab992904434a51d69e34"
+        },
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-f7ef31a0-fd60-4921-a804-143f96f95688/session.v4.jsonl.zstd",
+          "size": 593,
+          "mtimeMs": 1797517693443.9275,
+          "mtimeIso": "2026-12-17T14:28:13.443Z",
+          "sha256": "fbbfb4d4c24dc010250f4b77ca9839b028f05aede0961c772838409ac8c11863"
+        },
+        {
+          "path": "sessions/<cwdKey:c73ddb7f8707>/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5/session.v4.jsonl.zstd",
+          "size": 26307,
+          "mtimeMs": 1797517695044.934,
+          "mtimeIso": "2026-12-17T14:28:15.044Z",
+          "sha256": "e568e11438b8fbf9ff5b754eba5f329122d3eab1e423eac1500b79cfdc08b59a"
+        },
+        {
+          "path": "sessions/<cwdKey:c73ddb7f8707>/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6/session.v4.jsonl.zstd",
+          "size": 26275,
+          "mtimeMs": 1797517447442.8467,
+          "mtimeIso": "2026-12-17T14:24:07.442Z",
+          "sha256": "13a077ed9b9d9c61a68c3c7f4b4b8ab43ea63097317b985e7082ecc879660caf"
+        },
+        {
+          "path": "storages/cua_permissions_47e1438f33f7228143fbdc93c293fa9293f7b509f99f72c99e9c4a6712be61f0.json",
+          "size": 213,
+          "mtimeMs": 1797517112414.6108,
+          "mtimeIso": "2026-12-17T14:18:32.414Z",
+          "sha256": "aa2fd4b863a3d80058eeec0082a25eea216d621fd575faca0f0da16f744bb824"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-26d59014-0e2b-4762-b20a-7cff453f774e.json",
+          "size": 29020,
+          "mtimeMs": 1797517662849.072,
+          "mtimeIso": "2026-12-17T14:27:42.849Z",
+          "sha256": "fe618428510459619eb8474096e066206de92d768576d85af531abc5daa53330"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-3083e742-13d0-4ba9-bf19-3dae1e2500b9.json",
+          "size": 28757,
+          "mtimeMs": 1797517024176.5452,
+          "mtimeIso": "2026-12-17T14:17:04.176Z",
+          "sha256": "10e37daeb7aa058e287685478604d4da6d96d05e58bb5b4931868081a761d32d"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5.json",
+          "size": 28695,
+          "mtimeMs": 1797517698355.0276,
+          "mtimeIso": "2026-12-17T14:28:18.355Z",
+          "sha256": "497239f4703f3af1fc2a84ea2d7f653057aac7f7a0ec6a42df27d8cc1f8fe219"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6.json",
+          "size": 28653,
+          "mtimeMs": 1797517452245.3667,
+          "mtimeIso": "2026-12-17T14:24:12.245Z",
+          "sha256": "a9ed4e6aaf0ce19d0a15555992b74689f7706f3b72d9b6343df34f2190ae82c3"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-95f8fb94-6cb6-4481-9474-9761e75eac2e.json",
+          "size": 28997,
+          "mtimeMs": 1797517688724.9849,
+          "mtimeIso": "2026-12-17T14:28:08.724Z",
+          "sha256": "c1851ea00d8b786be65f6cba32fdc18a25452c9e39ad4f2e5679a7fe1a5363a7"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-f7ef31a0-fd60-4921-a804-143f96f95688.json",
+          "size": 3703,
+          "mtimeMs": 1797517693449.1763,
+          "mtimeIso": "2026-12-17T14:28:13.449Z",
+          "sha256": "3d9755f3061bc45d938061eab1aa3df2ddde19c5d65a5dc0ab6b6351e90145fa"
+        },
+        {
+          "path": "storages/workspace.json",
+          "size": 1243,
+          "mtimeMs": 1797517430031.9475,
+          "mtimeIso": "2026-12-17T14:23:50.031Z",
+          "sha256": "460808d7c1c8f35443b62d19ec23f13777504cae829b2fc3097d97baa1a48c8a"
+        }
+      ]
+    },
+    "sDel2Files": [
+      {
+        "path": "sessions/<cwdKey:c73ddb7f8707>/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5/session.v4.jsonl.zstd",
+        "rawRelForDeletion": "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-b-same-name--/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5/session.v4.jsonl.zstd",
+        "size": 26307,
+        "mtimeIso": "2026-12-17T14:28:15.044Z",
+        "sha256": "e568e11438b8fbf9ff5b754eba5f329122d3eab1e423eac1500b79cfdc08b59a"
+      },
+      {
+        "path": "storages/session_projcache/sessions/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5.json",
+        "rawRelForDeletion": "storages/session_projcache/sessions/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5.json",
+        "size": 28695,
+        "mtimeIso": "2026-12-17T14:28:18.355Z",
+        "sha256": "497239f4703f3af1fc2a84ea2d7f653057aac7f7a0ec6a42df27d8cc1f8fe219"
+      }
+    ],
+    "sharedFilesReferencingSDel2": [],
+    "deleted": {
+      "files": [
+        {
+          "path": "sessions/<cwdKey:c73ddb7f8707>/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5/session.v4.jsonl.zstd",
+          "sha256": "e568e11438b8fbf9ff5b754eba5f329122d3eab1e423eac1500b79cfdc08b59a",
+          "size": 26307
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5.json",
+          "sha256": "497239f4703f3af1fc2a84ea2d7f653057aac7f7a0ec6a42df27d8cc1f8fe219",
+          "size": 28695
+        }
+      ],
+      "removedEmptySessionDirs": [
+        "sessions/<cwdKey:c73ddb7f8707>/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5/"
+      ],
+      "method": "unlink() on each S_DEL2-owned file while the Host process is stopped",
+      "emptyDirCleanup": {
+        "at": "2026-12-17T14:33:21.117Z",
+        "filesInsideBeforeRemoval": 0,
+        "note": "After unlinking the S_DEL2 session log + projcache, the now-empty per-session directory remained because the delete script rmdir guard used path depth 3 instead of 4 (sessions/<cwdKey>/<sessionId>). During evidence finalization the empty directory was verified to contain 0 files and removed with rmdir. No session file or other session was touched; list/events already showed the session absent before this cleanup (empty dir is not a session). Script guard fixed for future re-runs."
+      },
+      "removedEmptySessionDirsNote": "Empty per-session directory removed at 2026-12-17T14:33:21.117Z (0 files inside; see emptyDirCleanup)."
+    },
+    "homeAfterDelete": {
+      "fileCount": 18,
+      "changes": [
+        {
+          "path": "sessions/<cwdKey:c73ddb7f8707>/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5/session.v4.jsonl.zstd",
+          "change": "removed"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5.json",
+          "change": "removed"
+        }
+      ],
+      "files": [
+        {
+          "path": ".anonymous-user-id",
+          "size": 37,
+          "mtimeMs": 1797516965216.0825,
+          "mtimeIso": "2026-12-17T14:16:05.216Z",
+          "sha256": "e3cf532415d5a4e5edde845f5e7d9d3b9c642602323323e5932267581dd46c69"
+        },
+        {
+          "path": ".credentials.yaml",
+          "size": 6392,
+          "mtimeMs": 1797517723425.012,
+          "mtimeIso": "2026-12-17T14:28:43.425Z",
+          "sha256": "47a9304b7f612b0e4d6fd01dc7fc1e10f1db762ddd75ff3ba7b5f695f69b9c5a"
+        },
+        {
+          "path": "profiles/web/cordis.patch.yml",
+          "size": 1462,
+          "mtimeMs": 1797517113329.3362,
+          "mtimeIso": "2026-12-17T14:18:33.329Z",
+          "sha256": "58841983d561c768931cfcd6f5b261dab052504dcaeee5097dc3dc84c544936b"
+        },
+        {
+          "path": "profiles/web/cordis.yml",
+          "size": 223,
+          "mtimeMs": 1797517518397.1963,
+          "mtimeIso": "2026-12-17T14:25:18.397Z",
+          "sha256": "c300dcf2ebc5f02062d6591268d29d3db6fe45e0cb138f5467276fe2ba06076e"
+        },
+        {
+          "path": "profiles/web/package.json",
+          "size": 207,
+          "mtimeMs": 1797516963255.641,
+          "mtimeIso": "2026-12-17T14:16:03.255Z",
+          "sha256": "210068ddb9ebc4cdf395ebb53020be6ccaaedb917e74dae16296d62394626398"
+        },
+        {
+          "path": "profiles/web/pnpm-workspace.yaml",
+          "size": 61,
+          "mtimeMs": 1797516963256.6426,
+          "mtimeIso": "2026-12-17T14:16:03.256Z",
+          "sha256": "ae7c5b68e2f157528e62885804e69e88583897b775e03c86fcbe52feaf498aba"
+        },
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-26d59014-0e2b-4762-b20a-7cff453f774e/session.v4.jsonl.zstd",
+          "size": 29620,
+          "mtimeMs": 1797517662826.516,
+          "mtimeIso": "2026-12-17T14:27:42.826Z",
+          "sha256": "e85a8cbade51eef4cbcfb7c5257148e8fb45758a2b562ac4959b9d6b495753ef"
+        },
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-3083e742-13d0-4ba9-bf19-3dae1e2500b9/session.v4.jsonl.zstd",
+          "size": 25775,
+          "mtimeMs": 1797517019386.8179,
+          "mtimeIso": "2026-12-17T14:16:59.386Z",
+          "sha256": "82a0459da758b5dd72c45f5a300fd214daad1f31e2862eedb2e6332936ad0aaf"
+        },
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-95f8fb94-6cb6-4481-9474-9761e75eac2e/session.v4.jsonl.zstd",
+          "size": 27986,
+          "mtimeMs": 1797517688714.985,
+          "mtimeIso": "2026-12-17T14:28:08.714Z",
+          "sha256": "821dd5773d0bc0dcd9529516b75b7b98c1efd6072ed9ab992904434a51d69e34"
+        },
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-f7ef31a0-fd60-4921-a804-143f96f95688/session.v4.jsonl.zstd",
+          "size": 593,
+          "mtimeMs": 1797517693443.9275,
+          "mtimeIso": "2026-12-17T14:28:13.443Z",
+          "sha256": "fbbfb4d4c24dc010250f4b77ca9839b028f05aede0961c772838409ac8c11863"
+        },
+        {
+          "path": "sessions/<cwdKey:c73ddb7f8707>/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6/session.v4.jsonl.zstd",
+          "size": 26275,
+          "mtimeMs": 1797517447442.8467,
+          "mtimeIso": "2026-12-17T14:24:07.442Z",
+          "sha256": "13a077ed9b9d9c61a68c3c7f4b4b8ab43ea63097317b985e7082ecc879660caf"
+        },
+        {
+          "path": "storages/cua_permissions_47e1438f33f7228143fbdc93c293fa9293f7b509f99f72c99e9c4a6712be61f0.json",
+          "size": 213,
+          "mtimeMs": 1797517112414.6108,
+          "mtimeIso": "2026-12-17T14:18:32.414Z",
+          "sha256": "aa2fd4b863a3d80058eeec0082a25eea216d621fd575faca0f0da16f744bb824"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-26d59014-0e2b-4762-b20a-7cff453f774e.json",
+          "size": 29020,
+          "mtimeMs": 1797517662849.072,
+          "mtimeIso": "2026-12-17T14:27:42.849Z",
+          "sha256": "fe618428510459619eb8474096e066206de92d768576d85af531abc5daa53330"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-3083e742-13d0-4ba9-bf19-3dae1e2500b9.json",
+          "size": 28757,
+          "mtimeMs": 1797517024176.5452,
+          "mtimeIso": "2026-12-17T14:17:04.176Z",
+          "sha256": "10e37daeb7aa058e287685478604d4da6d96d05e58bb5b4931868081a761d32d"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6.json",
+          "size": 28653,
+          "mtimeMs": 1797517452245.3667,
+          "mtimeIso": "2026-12-17T14:24:12.245Z",
+          "sha256": "a9ed4e6aaf0ce19d0a15555992b74689f7706f3b72d9b6343df34f2190ae82c3"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-95f8fb94-6cb6-4481-9474-9761e75eac2e.json",
+          "size": 28997,
+          "mtimeMs": 1797517688724.9849,
+          "mtimeIso": "2026-12-17T14:28:08.724Z",
+          "sha256": "c1851ea00d8b786be65f6cba32fdc18a25452c9e39ad4f2e5679a7fe1a5363a7"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-f7ef31a0-fd60-4921-a804-143f96f95688.json",
+          "size": 3703,
+          "mtimeMs": 1797517693449.1763,
+          "mtimeIso": "2026-12-17T14:28:13.449Z",
+          "sha256": "3d9755f3061bc45d938061eab1aa3df2ddde19c5d65a5dc0ab6b6351e90145fa"
+        },
+        {
+          "path": "storages/workspace.json",
+          "size": 1243,
+          "mtimeMs": 1797517430031.9475,
+          "mtimeIso": "2026-12-17T14:23:50.031Z",
+          "sha256": "460808d7c1c8f35443b62d19ec23f13777504cae829b2fc3097d97baa1a48c8a"
+        }
+      ]
+    },
+    "start": {
+      "script": "tools/e2e/start-dsh-web.mjs",
+      "args": [
+        "--host",
+        "2.0.1.3",
+        "--port",
+        "3092",
+        "--runtime",
+        "<RUNTIME>"
+      ],
+      "exitCode": 0,
+      "stdout": "{\"launcherPid\":26956,\"host\":\"2.0.1.3\",\"port\":\"3092\",\"runtime\":\"<RUNTIME>\"}\n{\"ready\":true,\"elapsedMs\":2524,\"ownerUrlFile\":\"<RUNTIME>\\\\owner-url.txt\"}",
+      "stderr": ""
+    },
+    "portOpenAfterStart": true,
+    "changesCausedByRestart": [
+      {
+        "path": "profiles/web/cordis.yml",
+        "change": "mtime-only",
+        "sha256Before": "c300dcf2ebc5f02062d6591268d29d3db6fe45e0cb138f5467276fe2ba06076e",
+        "sha256After": "c300dcf2ebc5f02062d6591268d29d3db6fe45e0cb138f5467276fe2ba06076e",
+        "mtimeBeforeIso": "2026-12-17T14:25:18.397Z",
+        "mtimeAfterIso": "2026-12-17T14:28:45.563Z"
+      }
+    ],
+    "homeImmediatelyAfterRestart": {
+      "fileCount": 18,
+      "files": [
+        {
+          "path": ".anonymous-user-id",
+          "size": 37,
+          "mtimeMs": 1797516965216.0825,
+          "mtimeIso": "2026-12-17T14:16:05.216Z",
+          "sha256": "e3cf532415d5a4e5edde845f5e7d9d3b9c642602323323e5932267581dd46c69"
+        },
+        {
+          "path": ".credentials.yaml",
+          "size": 6392,
+          "mtimeMs": 1797517723425.012,
+          "mtimeIso": "2026-12-17T14:28:43.425Z",
+          "sha256": "47a9304b7f612b0e4d6fd01dc7fc1e10f1db762ddd75ff3ba7b5f695f69b9c5a"
+        },
+        {
+          "path": "profiles/web/cordis.patch.yml",
+          "size": 1462,
+          "mtimeMs": 1797517113329.3362,
+          "mtimeIso": "2026-12-17T14:18:33.329Z",
+          "sha256": "58841983d561c768931cfcd6f5b261dab052504dcaeee5097dc3dc84c544936b"
+        },
+        {
+          "path": "profiles/web/cordis.yml",
+          "size": 223,
+          "mtimeMs": 1797517725563.9512,
+          "mtimeIso": "2026-12-17T14:28:45.563Z",
+          "sha256": "c300dcf2ebc5f02062d6591268d29d3db6fe45e0cb138f5467276fe2ba06076e"
+        },
+        {
+          "path": "profiles/web/package.json",
+          "size": 207,
+          "mtimeMs": 1797516963255.641,
+          "mtimeIso": "2026-12-17T14:16:03.255Z",
+          "sha256": "210068ddb9ebc4cdf395ebb53020be6ccaaedb917e74dae16296d62394626398"
+        },
+        {
+          "path": "profiles/web/pnpm-workspace.yaml",
+          "size": 61,
+          "mtimeMs": 1797516963256.6426,
+          "mtimeIso": "2026-12-17T14:16:03.256Z",
+          "sha256": "ae7c5b68e2f157528e62885804e69e88583897b775e03c86fcbe52feaf498aba"
+        },
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-26d59014-0e2b-4762-b20a-7cff453f774e/session.v4.jsonl.zstd",
+          "size": 29620,
+          "mtimeMs": 1797517662826.516,
+          "mtimeIso": "2026-12-17T14:27:42.826Z",
+          "sha256": "e85a8cbade51eef4cbcfb7c5257148e8fb45758a2b562ac4959b9d6b495753ef"
+        },
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-3083e742-13d0-4ba9-bf19-3dae1e2500b9/session.v4.jsonl.zstd",
+          "size": 25775,
+          "mtimeMs": 1797517019386.8179,
+          "mtimeIso": "2026-12-17T14:16:59.386Z",
+          "sha256": "82a0459da758b5dd72c45f5a300fd214daad1f31e2862eedb2e6332936ad0aaf"
+        },
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-95f8fb94-6cb6-4481-9474-9761e75eac2e/session.v4.jsonl.zstd",
+          "size": 27986,
+          "mtimeMs": 1797517688714.985,
+          "mtimeIso": "2026-12-17T14:28:08.714Z",
+          "sha256": "821dd5773d0bc0dcd9529516b75b7b98c1efd6072ed9ab992904434a51d69e34"
+        },
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-f7ef31a0-fd60-4921-a804-143f96f95688/session.v4.jsonl.zstd",
+          "size": 593,
+          "mtimeMs": 1797517693443.9275,
+          "mtimeIso": "2026-12-17T14:28:13.443Z",
+          "sha256": "fbbfb4d4c24dc010250f4b77ca9839b028f05aede0961c772838409ac8c11863"
+        },
+        {
+          "path": "sessions/<cwdKey:c73ddb7f8707>/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6/session.v4.jsonl.zstd",
+          "size": 26275,
+          "mtimeMs": 1797517447442.8467,
+          "mtimeIso": "2026-12-17T14:24:07.442Z",
+          "sha256": "13a077ed9b9d9c61a68c3c7f4b4b8ab43ea63097317b985e7082ecc879660caf"
+        },
+        {
+          "path": "storages/cua_permissions_47e1438f33f7228143fbdc93c293fa9293f7b509f99f72c99e9c4a6712be61f0.json",
+          "size": 213,
+          "mtimeMs": 1797517112414.6108,
+          "mtimeIso": "2026-12-17T14:18:32.414Z",
+          "sha256": "aa2fd4b863a3d80058eeec0082a25eea216d621fd575faca0f0da16f744bb824"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-26d59014-0e2b-4762-b20a-7cff453f774e.json",
+          "size": 29020,
+          "mtimeMs": 1797517662849.072,
+          "mtimeIso": "2026-12-17T14:27:42.849Z",
+          "sha256": "fe618428510459619eb8474096e066206de92d768576d85af531abc5daa53330"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-3083e742-13d0-4ba9-bf19-3dae1e2500b9.json",
+          "size": 28757,
+          "mtimeMs": 1797517024176.5452,
+          "mtimeIso": "2026-12-17T14:17:04.176Z",
+          "sha256": "10e37daeb7aa058e287685478604d4da6d96d05e58bb5b4931868081a761d32d"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6.json",
+          "size": 28653,
+          "mtimeMs": 1797517452245.3667,
+          "mtimeIso": "2026-12-17T14:24:12.245Z",
+          "sha256": "a9ed4e6aaf0ce19d0a15555992b74689f7706f3b72d9b6343df34f2190ae82c3"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-95f8fb94-6cb6-4481-9474-9761e75eac2e.json",
+          "size": 28997,
+          "mtimeMs": 1797517688724.9849,
+          "mtimeIso": "2026-12-17T14:28:08.724Z",
+          "sha256": "c1851ea00d8b786be65f6cba32fdc18a25452c9e39ad4f2e5679a7fe1a5363a7"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-f7ef31a0-fd60-4921-a804-143f96f95688.json",
+          "size": 3703,
+          "mtimeMs": 1797517693449.1763,
+          "mtimeIso": "2026-12-17T14:28:13.449Z",
+          "sha256": "3d9755f3061bc45d938061eab1aa3df2ddde19c5d65a5dc0ab6b6351e90145fa"
+        },
+        {
+          "path": "storages/workspace.json",
+          "size": 1243,
+          "mtimeMs": 1797517430031.9475,
+          "mtimeIso": "2026-12-17T14:23:50.031Z",
+          "sha256": "460808d7c1c8f35443b62d19ec23f13777504cae829b2fc3097d97baa1a48c8a"
+        }
+      ]
+    },
+    "repairedAfterRestart": {
+      "paired": true,
+      "cookieNameLength": 54,
+      "ownerUrlMtimeIso": "2026-12-17T14:28:47.867Z"
+    },
+    "afterRestart": {
+      "listHttpStatus": 200,
+      "listOk": true,
+      "itemCount": 5,
+      "sessionIds": [
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+      ],
+      "containsSDel2": false,
+      "containsSDel": false,
+      "items": [
+        {
+          "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+          "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+          "title": "P0-04 同名目录 B",
+          "updatedAt": 1797517440266,
+          "blank": false,
+          "running": false,
+          "agentAvailable": false,
+          "formatStatus": "current",
+          "projectionsKind": "cached"
+        },
+        {
+          "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "cwdLabel": null,
+          "title": "P0-04 只读工具会话",
+          "updatedAt": 1797517438245,
+          "blank": false,
+          "running": false,
+          "agentAvailable": false,
+          "formatStatus": "current",
+          "projectionsKind": "cached"
+        },
+        {
+          "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "cwdLabel": null,
+          "title": "P0-04 多轮会话（4 轮）",
+          "updatedAt": 1797517436201,
+          "blank": false,
+          "running": false,
+          "agentAvailable": false,
+          "formatStatus": "current",
+          "projectionsKind": "cached"
+        },
+        {
+          "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+          "cwdLabel": null,
+          "title": "P0-04 空对话（未发消息）",
+          "updatedAt": 1797517429960,
+          "blank": true,
+          "running": false,
+          "agentAvailable": false,
+          "formatStatus": "current",
+          "projectionsKind": "cached"
+        },
+        {
+          "sessionId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+          "cwdLabel": null,
+          "title": "请求回复链路已通",
+          "updatedAt": 1797517017057,
+          "blank": false,
+          "running": false,
+          "agentAvailable": false,
+          "formatStatus": "current",
+          "projectionsKind": "cached"
+        }
+      ]
+    },
+    "eventsAfterRestart": {
+      "httpStatus": 200,
+      "ok": false,
+      "envelopeType": "server-response",
+      "resultOk": false,
+      "error": {
+        "code": "session/not-found",
+        "message": "session \"session-7675665c-6d80-411d-aa99-f3a1fbeb72a5\" not found",
+        "details": {
+          "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5"
+        }
+      }
+    }
+  },
+  "checks": {
+    "sDel2PresentBefore": true,
+    "stoppedCleanly": true,
+    "sDel2FilesRemoved": true,
+    "onlySDel2FilesChanged": true,
+    "restartedCleanly": true,
+    "sessionStateUnchangedByRestart": true,
+    "sDel2AbsentAfterRestart": true,
+    "allFivePreviousSessionsStillPresent": true,
+    "sDelStillAbsent": true,
+    "sDel2EventsSessionNotFound": true,
+    "sDel2EventsDetailsShape": true,
+    "remainingSessionsColdAfterRestart": true,
+    "summary": {
+      "total": 12,
+      "pass": 12,
+      "failed": []
+    }
+  },
+  "deletedAfterRestart": true,
+  "finishedAt": "2026-12-17T14:28:50.518Z",
+  "notes": [
+    "profiles/web/cordis.yml is rewritten by Host startup with identical content (mtime-only; sha256 c300dcf2… unchanged, size 223) — same behavior as the earlier restart.",
+    "This stage ran two official pairings (before stop and after restart). The isolated .credentials.yaml ledger is rewritten asynchronously by pairing, not by session reads; session state was unchanged by restart (sessionStateUnchangedByRestart=true). See post-web-state.json / readonly-proof.json for the pure-read proof.",
+    "Only S_DEL2's 2 files were removed; all other home files unchanged (onlySDel2FilesChanged=true). The empty per-session dir remained due to an rmdir path-depth bug (3 vs 4), was verified to contain 0 files and removed at 2026-12-17T22:33:21.117+08:00 (steps.deleted.emptyDirCleanup); script guard fixed for future runs.",
+    "S_DEL2 was created with cwd=b/same-name and was NOT attached to workspace b; it appeared at session/list position 0 while present (6 items) and would group under 未分组 in the Web sidebar. Device refresh evidence (lead): artifacts/native/P0-04/device/ui-04-list-with-del2.txt (present), ui-05-del2-not-found.txt and ui-06-list-after-del2.txt (after deletion)."
+  ]
+}

@@ -1,0 +1,701 @@
+{
+  "schema": "P0-04-post-web-end-seed-state-v1",
+  "generatedAt": "2026-12-17T14:30:25.221Z",
+  "origin": "http://2.0.1.3:3092",
+  "purpose": "Explain and record the extra session/end-seed events that appeared after the 22:25 host-truth snapshot (S_MULTI 44→45, S_TOOL 25→26, S_BLANK 3→4), and snapshot the current state after S_DEL2 device-delete demo + Web capture.",
+  "conclusion": "The three extra events are Host restore markers (`session/end-seed`, data {}) appended when the official Web UI opened/restored those cold sessions during p04-web's capture (~22:27:42–22:28:13 +08:00). Source: dsh-session-store/src/index.ts:271-281 — in mode \"restore\" (Session.fromData over opened stored data) the constructor appends `session/end-seed {}` unless the log already ends with an end-seed. NOT caused by fixtures create/prompt/rename (all finished 22:24:07) nor by the S_DEL/S_DEL2 deletion. NOT by lead's native list refresh (session/list is passive; S_B and smoke were listed by the device and unchanged). It is a write by the official Web UI path, so \"opening a cold session in the Web UI\" is not zero-write — but it does not add messages, tools, turns, or change title/updatedAt. S_B was never opened in the Web capture and stayed at cursor 20; smoke stayed 19. p04-web independently confirmed the same cursors and that its restoreBlank reused S_BLANK via session/create (no new session).",
+  "source": {
+    "file": "dsh-session-store/src/index.ts",
+    "lines": "277-281",
+    "code": "if (mode === 'create' && needsInheritedSeedMarker(...)) this.append('session/end-seed', { inherited: true }); else if ((mode === 'restore' || (!this.header.isSeeded && !data.isEmpty)) && this.log.at(-1)?.type !== 'session/end-seed') this.append('session/end-seed', {});",
+    "notes": [
+      "Event data is {} (not {inherited:true}), which matches the restore marker branch, not buildForkSeed (dsh-session/src/fork.ts, used only for forked children).",
+      "A restore appends the marker only if the log does not already end with session/end-seed; re-opening again will not add more.",
+      "session/end-seed has no surfaceOp; it is not user/message or assistant/message, so maxMessages / appendMessageCount / lastMessage are unaffected; list metadata blank/lastPromptAt/updatedAt/title are unaffected.",
+      "The 22:25 host-truth.json and readonly-proof.json remain valid snapshots of that moment (before any Web open). They must not be used to claim zero-write after the Web UI opened the sessions; see readonly-proof.json notes and this file for the post-Web state."
+    ]
+  },
+  "baseline": {
+    "at": "2026-12-17T22:25:50–53 +08:00 (host-truth.json)",
+    "cursors": {
+      "S_BLANK": 3,
+      "S_MULTI": 44,
+      "S_TOOL": 25,
+      "S_B": 20,
+      "SMOKE": 19
+    },
+    "evidence": [
+      "host-truth.json",
+      "readonly-proof.json"
+    ]
+  },
+  "current": {
+    "S_BLANK": {
+      "label": "S_BLANK",
+      "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "baselineCursor": 3,
+      "baselineSource": "fixture-sessions.json finalCursor (22:24)",
+      "cursorNow": 4,
+      "eventCountNow": 5,
+      "deltaEvents": 1,
+      "addedEvents": [
+        {
+          "seq": 4,
+          "type": "session/end-seed",
+          "time": 1797517693442,
+          "timeIso": "2026-12-17T14:28:13.442Z",
+          "data": {},
+          "surfaceOp": null,
+          "ignorable": null
+        }
+      ],
+      "onlyEndSeedAdded": true,
+      "summary": {
+        "cursor": 4,
+        "eventCount": 5,
+        "eventTypes": {
+          "approval/policy": 1,
+          "permission/preset": 1,
+          "sandbox/mode": 1,
+          "session/end-seed": 1,
+          "session/title": 1
+        },
+        "appendMessageCount": 0,
+        "humanUserMessageCount": 0,
+        "assistantMessageCount": 0,
+        "turnEndCount": 0,
+        "turnEndKinds": [],
+        "toolCallCount": 0,
+        "toolResultCount": 0,
+        "lastEvent": {
+          "seq": 4,
+          "type": "session/end-seed"
+        },
+        "lastMessage": null,
+        "lastAssistantMessage": null,
+        "titleFromEvents": "P0-04 空对话（未发消息）"
+      },
+      "list": {
+        "updatedAt": 1797517429960,
+        "updatedAtAt2250": 1797517429960,
+        "updatedAtUnchanged": true,
+        "title": "P0-04 空对话（未发消息）",
+        "titleUnchanged": true,
+        "blank": true,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 4
+      },
+      "messageCountsUnchanged": true,
+      "lastMessageUnchanged": true,
+      "hostFile": {
+        "path": "sessions/<cwdKey:36d9a97d71b5>/session-f7ef31a0-fd60-4921-a804-143f96f95688/session.v4.jsonl.zstd",
+        "size": 593,
+        "mtimeMs": 1797517693443.9275,
+        "mtimeIso": "2026-12-17T14:28:13.443Z",
+        "sha256": "fbbfb4d4c24dc010250f4b77ca9839b028f05aede0961c772838409ac8c11863",
+        "sha256At2250": "58d94cbcb252dc66d28197b04a0cec895715fbbd3a85f88f5b5b8193437e7ee8",
+        "mtimeAt2250Iso": "2026-12-17T14:24:07.442Z",
+        "shaChangedSince2250": true,
+        "frameCount": 4,
+        "lineCount": 6,
+        "eventCount": 5,
+        "decodedHeaderId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "eventsMatchRpc": true
+      },
+      "projCache": {
+        "path": "storages/session_projcache/sessions/session-f7ef31a0-fd60-4921-a804-143f96f95688.json",
+        "size": 3703,
+        "mtimeIso": "2026-12-17T14:28:13.449Z",
+        "sha256": "3d9755f3061bc45d938061eab1aa3df2ddde19c5d65a5dc0ab6b6351e90145fa",
+        "sha256At2250": "5fecc0ba2a0c6cc09f9ea5fb8ae68d46a6192191d8db9e13235601bb674e4177",
+        "shaChangedSince2250": true
+      }
+    },
+    "S_MULTI": {
+      "label": "S_MULTI",
+      "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "baselineCursor": 44,
+      "baselineSource": "fixture-sessions.json finalCursor (22:24)",
+      "cursorNow": 45,
+      "eventCountNow": 46,
+      "deltaEvents": 1,
+      "addedEvents": [
+        {
+          "seq": 45,
+          "type": "session/end-seed",
+          "time": 1797517662824,
+          "timeIso": "2026-12-17T14:27:42.824Z",
+          "data": {},
+          "surfaceOp": null,
+          "ignorable": null
+        }
+      ],
+      "onlyEndSeedAdded": true,
+      "summary": {
+        "cursor": 45,
+        "eventCount": 46,
+        "eventTypes": {
+          "agent/inbox/spliced": 8,
+          "approval/policy": 1,
+          "assistant/message": 4,
+          "permission/preset": 1,
+          "request/context": 1,
+          "request/header": 1,
+          "sandbox/mode": 1,
+          "session/end-seed": 1,
+          "session/title": 3,
+          "session/title-llm-request": 1,
+          "step/end": 4,
+          "step/start": 4,
+          "system/message": 1,
+          "turn/end": 4,
+          "turn/start": 4,
+          "user/message": 7
+        },
+        "appendMessageCount": 11,
+        "humanUserMessageCount": 4,
+        "assistantMessageCount": 4,
+        "turnEndCount": 4,
+        "turnEndKinds": [
+          "completed",
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "toolCallCount": 0,
+        "toolResultCount": 0,
+        "lastEvent": {
+          "seq": 45,
+          "type": "session/end-seed"
+        },
+        "lastMessage": {
+          "seq": 41,
+          "type": "assistant/message",
+          "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+          "text": "收到四",
+          "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7"
+        },
+        "lastAssistantMessage": {
+          "seq": 41,
+          "type": "assistant/message",
+          "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+          "text": "收到四",
+          "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7"
+        },
+        "titleFromEvents": "P0-04 多轮会话（4 轮）"
+      },
+      "list": {
+        "updatedAt": 1797517436201,
+        "updatedAtAt2250": 1797517436201,
+        "updatedAtUnchanged": true,
+        "title": "P0-04 多轮会话（4 轮）",
+        "titleUnchanged": true,
+        "blank": false,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 45
+      },
+      "messageCountsUnchanged": true,
+      "lastMessageUnchanged": true,
+      "hostFile": {
+        "path": "sessions/<cwdKey:36d9a97d71b5>/session-26d59014-0e2b-4762-b20a-7cff453f774e/session.v4.jsonl.zstd",
+        "size": 29620,
+        "mtimeMs": 1797517662826.516,
+        "mtimeIso": "2026-12-17T14:27:42.826Z",
+        "sha256": "e85a8cbade51eef4cbcfb7c5257148e8fb45758a2b562ac4959b9d6b495753ef",
+        "sha256At2250": "537cc0fa868489f441f34cfe05270e6ad67937e2ce025987d094c6a00f925b82",
+        "mtimeAt2250Iso": "2026-12-17T14:24:07.442Z",
+        "shaChangedSince2250": true,
+        "frameCount": 17,
+        "lineCount": 47,
+        "eventCount": 46,
+        "decodedHeaderId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "eventsMatchRpc": true
+      },
+      "projCache": {
+        "path": "storages/session_projcache/sessions/session-26d59014-0e2b-4762-b20a-7cff453f774e.json",
+        "size": 29020,
+        "mtimeIso": "2026-12-17T14:27:42.849Z",
+        "sha256": "fe618428510459619eb8474096e066206de92d768576d85af531abc5daa53330",
+        "sha256At2250": "211f381558a5d047922ef26d471af845edeef114baf73eb4adace2ce3f5943c6",
+        "shaChangedSince2250": true
+      }
+    },
+    "S_TOOL": {
+      "label": "S_TOOL",
+      "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "baselineCursor": 25,
+      "baselineSource": "fixture-sessions.json finalCursor (22:24)",
+      "cursorNow": 26,
+      "eventCountNow": 27,
+      "deltaEvents": 1,
+      "addedEvents": [
+        {
+          "seq": 26,
+          "type": "session/end-seed",
+          "time": 1797517688714,
+          "timeIso": "2026-12-17T14:28:08.714Z",
+          "data": {},
+          "surfaceOp": null,
+          "ignorable": null
+        }
+      ],
+      "onlyEndSeedAdded": true,
+      "summary": {
+        "cursor": 26,
+        "eventCount": 27,
+        "eventTypes": {
+          "agent/inbox/spliced": 2,
+          "approval/policy": 1,
+          "assistant/message": 2,
+          "permission/preset": 1,
+          "request/context": 1,
+          "request/header": 1,
+          "sandbox/mode": 1,
+          "session/end-seed": 1,
+          "session/title": 3,
+          "session/title-llm-request": 1,
+          "step/end": 2,
+          "step/start": 2,
+          "system/message": 1,
+          "tool/call": 1,
+          "tool/result": 1,
+          "turn/end": 1,
+          "turn/start": 1,
+          "user/message": 4
+        },
+        "appendMessageCount": 6,
+        "humanUserMessageCount": 1,
+        "assistantMessageCount": 2,
+        "turnEndCount": 1,
+        "turnEndKinds": [
+          "completed"
+        ],
+        "toolCallCount": 1,
+        "toolResultCount": 1,
+        "lastEvent": {
+          "seq": 26,
+          "type": "session/end-seed"
+        },
+        "lastMessage": {
+          "seq": 21,
+          "type": "assistant/message",
+          "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+          "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+          "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254"
+        },
+        "lastAssistantMessage": {
+          "seq": 21,
+          "type": "assistant/message",
+          "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+          "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+          "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254"
+        },
+        "titleFromEvents": "P0-04 只读工具会话"
+      },
+      "list": {
+        "updatedAt": 1797517438245,
+        "updatedAtAt2250": 1797517438245,
+        "updatedAtUnchanged": true,
+        "title": "P0-04 只读工具会话",
+        "titleUnchanged": true,
+        "blank": false,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 26
+      },
+      "messageCountsUnchanged": true,
+      "lastMessageUnchanged": true,
+      "hostFile": {
+        "path": "sessions/<cwdKey:36d9a97d71b5>/session-95f8fb94-6cb6-4481-9474-9761e75eac2e/session.v4.jsonl.zstd",
+        "size": 27986,
+        "mtimeMs": 1797517688714.985,
+        "mtimeIso": "2026-12-17T14:28:08.714Z",
+        "sha256": "821dd5773d0bc0dcd9529516b75b7b98c1efd6072ed9ab992904434a51d69e34",
+        "sha256At2250": "ef6d461ffd0344d2c93d29fce08e14ed7a44212ff57cbf4da35a3bc63a639151",
+        "mtimeAt2250Iso": "2026-12-17T14:24:07.442Z",
+        "shaChangedSince2250": true,
+        "frameCount": 12,
+        "lineCount": 28,
+        "eventCount": 27,
+        "decodedHeaderId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "eventsMatchRpc": true
+      },
+      "projCache": {
+        "path": "storages/session_projcache/sessions/session-95f8fb94-6cb6-4481-9474-9761e75eac2e.json",
+        "size": 28997,
+        "mtimeIso": "2026-12-17T14:28:08.724Z",
+        "sha256": "c1851ea00d8b786be65f6cba32fdc18a25452c9e39ad4f2e5679a7fe1a5363a7",
+        "sha256At2250": "42c9baf0ec758cb7c31bd35862484fa3bcfc793d5bb72c5e4688b32eeefc36f0",
+        "shaChangedSince2250": true
+      }
+    },
+    "S_B": {
+      "label": "S_B",
+      "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "baselineCursor": 20,
+      "baselineSource": "fixture-sessions.json finalCursor (22:24)",
+      "cursorNow": 20,
+      "eventCountNow": 21,
+      "deltaEvents": 0,
+      "addedEvents": [],
+      "onlyEndSeedAdded": true,
+      "summary": {
+        "cursor": 20,
+        "eventCount": 21,
+        "eventTypes": {
+          "agent/inbox/spliced": 2,
+          "approval/policy": 1,
+          "assistant/message": 1,
+          "permission/preset": 1,
+          "request/context": 1,
+          "request/header": 1,
+          "sandbox/mode": 1,
+          "session/title": 3,
+          "session/title-llm-request": 1,
+          "step/end": 1,
+          "step/start": 1,
+          "system/message": 1,
+          "turn/end": 1,
+          "turn/start": 1,
+          "user/message": 4
+        },
+        "appendMessageCount": 5,
+        "humanUserMessageCount": 1,
+        "assistantMessageCount": 1,
+        "turnEndCount": 1,
+        "turnEndKinds": [
+          "completed"
+        ],
+        "toolCallCount": 0,
+        "toolResultCount": 0,
+        "lastEvent": {
+          "seq": 20,
+          "type": "session/title"
+        },
+        "lastMessage": {
+          "seq": 16,
+          "type": "assistant/message",
+          "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+          "text": "乙目录",
+          "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a"
+        },
+        "lastAssistantMessage": {
+          "seq": 16,
+          "type": "assistant/message",
+          "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+          "text": "乙目录",
+          "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a"
+        },
+        "titleFromEvents": "P0-04 同名目录 B"
+      },
+      "list": {
+        "updatedAt": 1797517440266,
+        "updatedAtAt2250": 1797517440266,
+        "updatedAtUnchanged": true,
+        "title": "P0-04 同名目录 B",
+        "titleUnchanged": true,
+        "blank": false,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 20
+      },
+      "messageCountsUnchanged": true,
+      "lastMessageUnchanged": true,
+      "hostFile": {
+        "path": "sessions/<cwdKey:c73ddb7f8707>/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6/session.v4.jsonl.zstd",
+        "size": 26275,
+        "mtimeMs": 1797517447442.8467,
+        "mtimeIso": "2026-12-17T14:24:07.442Z",
+        "sha256": "13a077ed9b9d9c61a68c3c7f4b4b8ab43ea63097317b985e7082ecc879660caf",
+        "sha256At2250": "13a077ed9b9d9c61a68c3c7f4b4b8ab43ea63097317b985e7082ecc879660caf",
+        "mtimeAt2250Iso": "2026-12-17T14:24:07.442Z",
+        "shaChangedSince2250": false,
+        "frameCount": 8,
+        "lineCount": 22,
+        "eventCount": 21,
+        "decodedHeaderId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "eventsMatchRpc": true
+      },
+      "projCache": {
+        "path": "storages/session_projcache/sessions/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6.json",
+        "size": 28653,
+        "mtimeIso": "2026-12-17T14:24:12.245Z",
+        "sha256": "a9ed4e6aaf0ce19d0a15555992b74689f7706f3b72d9b6343df34f2190ae82c3",
+        "sha256At2250": "a9ed4e6aaf0ce19d0a15555992b74689f7706f3b72d9b6343df34f2190ae82c3",
+        "shaChangedSince2250": false
+      }
+    },
+    "SMOKE": {
+      "label": "SMOKE",
+      "sessionId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "baselineCursor": 19,
+      "baselineSource": "session-list.json projectionsAsOfSeq for the lead smoke session",
+      "cursorNow": 19,
+      "eventCountNow": 20,
+      "deltaEvents": 0,
+      "addedEvents": [],
+      "onlyEndSeedAdded": true,
+      "summary": {
+        "cursor": 19,
+        "eventCount": 20,
+        "eventTypes": {
+          "agent/inbox/spliced": 2,
+          "approval/policy": 1,
+          "assistant/message": 1,
+          "permission/preset": 1,
+          "request/context": 1,
+          "request/header": 1,
+          "sandbox/mode": 1,
+          "session/title": 2,
+          "session/title-llm-request": 1,
+          "step/end": 1,
+          "step/start": 1,
+          "system/message": 1,
+          "turn/end": 1,
+          "turn/start": 1,
+          "user/message": 4
+        },
+        "appendMessageCount": 5,
+        "humanUserMessageCount": 1,
+        "assistantMessageCount": 1,
+        "turnEndCount": 1,
+        "turnEndKinds": [
+          "completed"
+        ],
+        "toolCallCount": 0,
+        "toolResultCount": 0,
+        "lastEvent": {
+          "seq": 19,
+          "type": "session/title"
+        },
+        "lastMessage": {
+          "seq": 16,
+          "type": "assistant/message",
+          "messageId": "614fa80b-47ed-47b6-95ee-4b7be4148702",
+          "text": "链路已通",
+          "textSha256": "ad2bcbf97adf2917856e0d758a4c3eb6ddc761c29d7e6656d818beea20e8e22c"
+        },
+        "lastAssistantMessage": {
+          "seq": 16,
+          "type": "assistant/message",
+          "messageId": "614fa80b-47ed-47b6-95ee-4b7be4148702",
+          "text": "链路已通",
+          "textSha256": "ad2bcbf97adf2917856e0d758a4c3eb6ddc761c29d7e6656d818beea20e8e22c"
+        },
+        "titleFromEvents": "请求回复链路已通"
+      },
+      "list": {
+        "updatedAt": 1797517017057,
+        "updatedAtAt2250": 1797517017057,
+        "updatedAtUnchanged": true,
+        "title": "请求回复链路已通",
+        "titleUnchanged": true,
+        "blank": false,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 19
+      },
+      "messageCountsUnchanged": null,
+      "lastMessageUnchanged": true,
+      "hostFile": {
+        "path": "sessions/<cwdKey:36d9a97d71b5>/session-3083e742-13d0-4ba9-bf19-3dae1e2500b9/session.v4.jsonl.zstd",
+        "size": 25775,
+        "mtimeMs": 1797517019386.8179,
+        "mtimeIso": "2026-12-17T14:16:59.386Z",
+        "sha256": "82a0459da758b5dd72c45f5a300fd214daad1f31e2862eedb2e6332936ad0aaf",
+        "sha256At2250": null,
+        "mtimeAt2250Iso": null,
+        "shaChangedSince2250": null,
+        "frameCount": 6,
+        "lineCount": 21,
+        "eventCount": 20,
+        "decodedHeaderId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+        "eventsMatchRpc": true
+      },
+      "projCache": {
+        "path": "storages/session_projcache/sessions/session-3083e742-13d0-4ba9-bf19-3dae1e2500b9.json",
+        "size": 28757,
+        "mtimeIso": "2026-12-17T14:17:04.176Z",
+        "sha256": "10e37daeb7aa058e287685478604d4da6d96d05e58bb5b4931868081a761d32d",
+        "sha256At2250": null,
+        "shaChangedSince2250": null
+      }
+    }
+  },
+  "deleted": {
+    "S_DEL": {
+      "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+      "files": [],
+      "inList": false
+    },
+    "S_DEL2": {
+      "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+      "files": [],
+      "inList": false
+    }
+  },
+  "checks": {
+    "listHasFiveItems": true,
+    "listOrderUnchanged": true,
+    "sDelAndSDel2AbsentFromList": true,
+    "sDelAndSDel2AbsentOnDisk": true,
+    "sMultiDeltaOneEndSeed": true,
+    "sToolDeltaOneEndSeed": true,
+    "sBlankDeltaOneEndSeed": true,
+    "sBUnchanged": true,
+    "smokeUnchanged": true,
+    "allAddedEventsAreEndSeedWithEmptyData": true,
+    "messageCountsUnchanged": true,
+    "lastMessageHashesUnchanged": true,
+    "updatedAtUnchanged": true,
+    "titlesUnchanged": true,
+    "allResourcesCold": true,
+    "sBlankStillBlankTrue": true,
+    "hostFilesMatchRpcAfterEndSeed": true,
+    "hostFilesChangedSince2250OnlyForEndSeedSessions": true,
+    "summary": {
+      "total": 18,
+      "pass": 18,
+      "failed": []
+    }
+  },
+  "correlation": {
+    "note": "p04-web (official Web UI capture) ran ~22:27:42–22:28:17 (+08:00). Its own host-events snapshots cross-check the transition: at 22:27:45 S_MULTI was already cursor 45 while S_TOOL=25 and S_BLANK=3; at 22:28:16 S_TOOL=26 and S_BLANK=4. S_B was never opened in the Web capture (stays 20). Times below are artifact mtimes, used only as corroboration; the mechanism is from the rc.3 source.",
+    "endSeedEvents": [
+      {
+        "label": "S_BLANK",
+        "seq": 4,
+        "timeIso": "2026-12-17T14:28:13.442Z",
+        "type": "session/end-seed",
+        "data": {}
+      },
+      {
+        "label": "S_MULTI",
+        "seq": 45,
+        "timeIso": "2026-12-17T14:27:42.824Z",
+        "type": "session/end-seed",
+        "data": {}
+      },
+      {
+        "label": "S_TOOL",
+        "seq": 26,
+        "timeIso": "2026-12-17T14:28:08.714Z",
+        "type": "session/end-seed",
+        "data": {}
+      }
+    ],
+    "webArtifactMtimes": [
+      {
+        "file": "artifacts/native/P0-04/web/web-sessions-default.state.json",
+        "mtimeIso": "2026-12-17T14:27:45.191Z"
+      },
+      {
+        "file": "artifacts/native/P0-04/web/web-multi.state.json",
+        "mtimeIso": "2026-12-17T14:28:05.221Z"
+      },
+      {
+        "file": "artifacts/native/P0-04/web/web-tool.before.state.json",
+        "mtimeIso": "2026-12-17T14:28:11.142Z"
+      },
+      {
+        "file": "artifacts/native/P0-04/web/web-tool.state.json",
+        "mtimeIso": "2026-12-17T14:28:12.546Z"
+      },
+      {
+        "file": "artifacts/native/P0-04/web/web-blank.state.json",
+        "mtimeIso": "2026-12-17T14:28:16.050Z"
+      },
+      {
+        "file": "artifacts/native/P0-04/web/host-events-S_MULTI.json",
+        "mtimeIso": "2026-12-17T14:27:45.155Z"
+      },
+      {
+        "file": "artifacts/native/P0-04/web/host-events-S_TOOL.json",
+        "mtimeIso": "2026-12-17T14:27:45.170Z"
+      },
+      {
+        "file": "artifacts/native/P0-04/web/host-events-S_BLANK.json",
+        "mtimeIso": "2026-12-17T14:27:45.142Z"
+      },
+      {
+        "file": "artifacts/native/P0-04/web/host-events-after-S_MULTI.json",
+        "mtimeIso": "2026-12-17T14:28:16.292Z"
+      },
+      {
+        "file": "artifacts/native/P0-04/web/host-events-after-S_TOOL.json",
+        "mtimeIso": "2026-12-17T14:28:16.310Z"
+      },
+      {
+        "file": "artifacts/native/P0-04/web/host-events-after-S_BLANK.json",
+        "mtimeIso": "2026-12-17T14:28:16.278Z"
+      },
+      {
+        "file": "artifacts/native/P0-04/web/host-events-S_BLANK-after.json",
+        "mtimeIso": "2026-12-17T14:28:16.067Z"
+      }
+    ],
+    "inferredSequence": [
+      "22:27:42.824 — S_MULTI restored/opened by the official Web UI → append session/end-seed seq 45 {}.",
+      "22:28:08.714 — S_TOOL opened by the official Web UI → append session/end-seed seq 26 {}.",
+      "22:28:13.442 — S_BLANK restored via official Web restoreBlank (session/create reused it; no new session created) → append session/end-seed seq 4 {}.",
+      "S_B never opened in Web → cursor stays 20; lead smoke untouched → 19."
+    ]
+  },
+  "pass": true,
+  "calls": [
+    {
+      "endpoint": "session/list",
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 9,
+      "note": "post-web current list"
+    },
+    {
+      "endpoint": "session/events",
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 8,
+      "note": "post-web events S_BLANK",
+      "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+    },
+    {
+      "endpoint": "session/events",
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 6,
+      "note": "post-web events S_MULTI",
+      "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+    },
+    {
+      "endpoint": "session/events",
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 8,
+      "note": "post-web events S_TOOL",
+      "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+    },
+    {
+      "endpoint": "session/events",
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 8,
+      "note": "post-web events S_B",
+      "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+    },
+    {
+      "endpoint": "session/events",
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 5,
+      "note": "post-web events SMOKE",
+      "sessionId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+    }
+  ]
+}

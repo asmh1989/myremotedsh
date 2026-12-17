@@ -1,0 +1,31 @@
+{
+  "schema": "p0-04-web-leak-scan-v1",
+  "scannedAt": "2026-12-17T14:40:10.389Z",
+  "scope": "artifacts/native/P0-04/web/** text files (.json/.md/.txt/.mjs/.js/.log); PNG screenshots inspected visually (no address bar; paths redacted in DOM before capture)",
+  "fileCount": 54,
+  "patterns": [
+    "credential-query-marker",
+    "auth-cookie-prefix",
+    "remote-cookie-prefix",
+    "owner-home-path",
+    "env-key-name",
+    "raw-test-root",
+    "raw-user-home",
+    "raw-temp-dir",
+    "owner-token-value"
+  ],
+  "counts": {
+    "credential-query-marker": 0,
+    "auth-cookie-prefix": 0,
+    "remote-cookie-prefix": 0,
+    "owner-home-path": 0,
+    "env-key-name": 0,
+    "raw-test-root": 0,
+    "raw-user-home": 0,
+    "raw-temp-dir": 0,
+    "owner-token-value": 0
+  },
+  "hits": [],
+  "pass": true,
+  "conclusion": "PASS — 0 hits: no credential query marker, cookie prefixes, raw owner-home path, env key name, raw TEST_ROOT/user-home/temp paths, or owner token value in any evidence text file."
+}

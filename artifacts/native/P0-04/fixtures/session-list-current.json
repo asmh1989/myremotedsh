@@ -1,0 +1,116 @@
+{
+  "schema": "P0-04-session-list-v1",
+  "generatedAt": "2026-12-17T14:30:25.157Z",
+  "origin": "http://2.0.1.3:3092",
+  "phase": "current (after S_DEL2 device-delete demo deletion + after official Web UI opened/restored 3 cold sessions; 5 items)",
+  "request": {
+    "endpoint": "session/list",
+    "args": {
+      "_request": {}
+    }
+  },
+  "response": {
+    "httpStatus": 200,
+    "ok": true,
+    "valueKeys": [
+      "items"
+    ],
+    "itemCount": 5
+  },
+  "items": [
+    {
+      "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "cwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "title": "P0-04 同名目录 B",
+      "updatedAt": 1797517440266,
+      "updatedAtIso": "2026-12-17T14:24:00.266Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 20,
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517440266
+      }
+    },
+    {
+      "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 只读工具会话",
+      "updatedAt": 1797517438245,
+      "updatedAtIso": "2026-12-17T14:23:58.245Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 26,
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517438245
+      }
+    },
+    {
+      "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 多轮会话（4 轮）",
+      "updatedAt": 1797517436201,
+      "updatedAtIso": "2026-12-17T14:23:56.201Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 45,
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517436201
+      }
+    },
+    {
+      "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 空对话（未发消息）",
+      "updatedAt": 1797517429960,
+      "updatedAtIso": "2026-12-17T14:23:49.960Z",
+      "running": false,
+      "blank": true,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 4,
+      "sessionListMetadata": {
+        "blank": true,
+        "lastPromptAt": null
+      }
+    },
+    {
+      "sessionId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "请求回复链路已通",
+      "updatedAt": 1797517017057,
+      "updatedAtIso": "2026-12-17T14:16:57.057Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 19,
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517017057
+      }
+    }
+  ],
+  "notes": [
+    "Current list has 5 items: S_B > S_TOOL > S_MULTI > S_BLANK > lead smoke. S_DEL and S_DEL2 are both absent.",
+    "projections.asOfSeq now shows the appended session/end-seed seq for S_MULTI (45), S_TOOL (26), S_BLANK (4); S_B stays 20; smoke 19. updatedAt/blank/title are unchanged."
+  ]
+}

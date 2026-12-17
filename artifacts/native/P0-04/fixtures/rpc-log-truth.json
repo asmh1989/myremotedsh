@@ -1,0 +1,349 @@
+{
+  "stage": "truth",
+  "generatedAt": "2026-12-17T14:25:53.669Z",
+  "origin": "http://2.0.1.3:3092",
+  "note": "One entry per HTTP RPC attempt made by this stage. No Cookie/token values are recorded; `args` are the exact wire args sent (test data only). Classification of each endpoint: see findings.md / README.md.",
+  "calls": [
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.756Z",
+      "ms": 33,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "d6bd17de-01fb-4f5e-b07c-c32be4f694e1",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.791Z",
+      "ms": 18,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "fbf38b78-30a9-43f3-9d15-d939da99e7de",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.811Z",
+      "ms": 14,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "35fb32d4-9a12-4f47-9aa2-092f4b42f5e2",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.827Z",
+      "ms": 15,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "4707c37f-c95c-45b9-aa77-d0f54414c984",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.842Z",
+      "ms": 6,
+      "httpStatus": 200,
+      "ok": false,
+      "rpcId": "b8f9f581-3949-4627-82f2-e155d1f8a331",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1
+        }
+      },
+      "error": {
+        "code": "session/not-found",
+        "message": "session \"session-7727840d-1d03-4e4b-b451-838f71ef6462\" not found",
+        "details": {
+          "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+        }
+      }
+    },
+    {
+      "endpoint": "session/list",
+      "at": "2026-12-17T14:25:50.860Z",
+      "ms": 7,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "bc0a169e-692b-4abe-b691-a1ccd442297e",
+      "args": {
+        "_request": {}
+      },
+      "note": "readonly-proof"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.867Z",
+      "ms": 8,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "8be812bd-7784-4984-a99b-dda29fb44639",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          }
+        }
+      },
+      "note": "readonly-proof"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.876Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "5b7dfb1f-1f0e-425a-b476-162b4db17853",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "throughSeq": 44,
+          "beforeSeq": 36,
+          "maxMessages": 3
+        }
+      },
+      "note": "readonly-proof"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.880Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "0a45d3bb-3246-4ad7-b81b-d5b3876b2bdb",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "throughSeq": 44,
+          "maxMessages": 4,
+          "turnWindow": {
+            "minMessages": 2,
+            "minTurns": 2
+          }
+        }
+      },
+      "note": "readonly-proof"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.885Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "efb7a075-042b-40e3-abc2-350c5193823b",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "throughSeq": 44,
+          "maxMessages": 2
+        }
+      },
+      "note": "readonly-proof"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.890Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "9663575a-525a-442e-a283-7bbcf8a61229",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          }
+        }
+      },
+      "note": "readonly-proof"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.895Z",
+      "ms": 7,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "732d72da-b3a9-43ad-acd1-ca9d408f982e",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "throughSeq": 25,
+          "beforeSeq": 17,
+          "maxMessages": 3
+        }
+      },
+      "note": "readonly-proof"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.902Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "ba79e9c5-9e56-476a-abd4-d07ae5bedca5",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "throughSeq": 25,
+          "maxMessages": 4,
+          "turnWindow": {
+            "minMessages": 2,
+            "minTurns": 2
+          }
+        }
+      },
+      "note": "readonly-proof"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.907Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "8be2bbff-59b1-439c-9b1c-b2e8ff02e5ff",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "throughSeq": 25,
+          "maxMessages": 2
+        }
+      },
+      "note": "readonly-proof"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.912Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "1aaf2d50-7f89-4eaa-883a-33ea56932a92",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          }
+        }
+      },
+      "note": "readonly-proof"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.917Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "96386610-60f8-4bac-9075-31d63a1c2a1f",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "throughSeq": 3,
+          "beforeSeq": 1,
+          "maxMessages": 3
+        }
+      },
+      "note": "readonly-proof"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.921Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "bd1cd12d-ff18-457d-8ae5-f5ec5b1b411b",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "throughSeq": 3,
+          "maxMessages": 4,
+          "turnWindow": {
+            "minMessages": 2,
+            "minTurns": 2
+          }
+        }
+      },
+      "note": "readonly-proof"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:50.924Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "6315ccd4-a2c9-431e-a236-568930184058",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "throughSeq": 3,
+          "maxMessages": 2
+        }
+      },
+      "note": "readonly-proof"
+    }
+  ]
+}

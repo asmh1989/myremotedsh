@@ -2,27 +2,27 @@
 
 > 维护：red-verifier（红队验收官，独立复核；不参与实现、不操作模拟器）
 > 依据：[`docs/native-workspace.md`](native-workspace.md) §2、§3、§4、§9（工程基线 `1207010`，API 26，DSH 0.3.0-rc.3）
-> 最后更新：2026-12-17 22:12（Asia/Shanghai；lead 回填交付提交并记录收尾清理）
+> 最后更新：2026-12-17 22:49（Asia/Shanghai；新增 P0-04 红队复核记录 §4B）
 > 状态词沿用：`未查 / 已核源码 / 已实测 / 不支持 / 受限`；只有「已实测」可写入“实际”。
 
 本台账是 P0 阶段的**唯一验收记录**。每条由 lead 提交、red-verifier 独立复核；证据不齐不写“通过”，不能实测写 `未查/受限`，禁止用假数据、编译通过或 101 握手冒充完成。详细红线与 P0-03–P0-07 检查表见 [`artifacts/native/P0-01/red-audit/verification-plan.md`](../artifacts/native/P0-01/red-audit/verification-plan.md)；泄漏审计见 [`leaks.md`](../artifacts/native/P0-01/red-audit/leaks.md)。
 
 ---
 
-## 0. 验收状态总览（截至 22:10）
+## 0. 验收状态总览（截至 22:49）
 
 | 编号 | 交付 | 状态 | 红队复核结论 | 关键证据 |
 |---|---|---|---|---|
 | P0-01 | 基线和功能盘点 | **通过（有保留）** | 基线 1207010 独立复核 + **当前树 §2 全量复跑 + clean-room（34/34 executed，HAP 等价）通过**；功能盘点+web 产物（inventory.json/repro 147 文件）已审；保留仅环境限制（模拟器/unsigned/无真实插件/未人工批准） | [`P0-01` 记录](#p0-01-记录) |
 | P0-02 | 锁定业务合同 | **通过（有保留）** | 合同 §0–§12（1453 行/223,093 B）已审；wire 两批（终批 82 checks/76 pass/6 info/0 fail）；未实测项明示；保留：未实测清单（workspace/follow 等） | [`P0-02` 记录](#p0-02-记录) |
 | P0-03 | 认证与 HTTP | **部分通过（有保留）** | AUTH-01/02/03/04/07 已实测（B4+hilog）；AUTH-05（设备端）/06/08 部分；缺口见 §4A.2 | [`P0-03` 记录](#4a-p0-03-记录认证与-http) |
-| P0-04 | 会话只读 | 未验收（代码进行中） | 未查；清单见 verification-plan §2 | — |
+| P0-04 | 会话只读 | **部分通过（有保留）** | 原生只读列表 + events 多页/空态/同名目录/删除 not-found/Web 73/73/分页 39/39/只读通过；47 测、HAP `7C96…` 与设备 22:27:40.223 独立核对；**保留**：DATA-05 官方 Web 删除不可构造（Host 删除替代）、DATA-06 无最近消息字段、Web end-seed、设备错误路径未测、S_B 未开 Web 正文、单模型/模拟器 | [`P0-04` 记录](#4b-p0-04-记录会话只读) |
 | P0-05 | 实时流 | 未验收（代码进行中） | 未查；清单见 verification-plan §3 | — |
 | P0-06 | 原生最小会话 | 未验收（代码进行中） | 未查；清单见 verification-plan §4 | — |
 | P0-07 | 恢复与故障注入 | 未验收（代码进行中） | 未查；清单见 verification-plan §5 | — |
 | T1–T4 | 回归用例 | 未开始 | P0 仅可声称子集，映射见 verification-plan §6 | — |
 
-> **当前验收结论：P0 未完成，不得把原生设为默认。** 已通过：工程基线（1207010 时点 + 当前树 clean-room）、功能盘点（有保留）、业务合同（有保留）、P0-03 部分；只读、实时流、最小会话、恢复均未验收，T1–T4 未开始。
+> **当前验收结论：P0 未完成，不得把原生设为默认。** 已通过：工程基线（1207010 时点 + 当前树 clean-room）、功能盘点（有保留）、业务合同（有保留）；P0-03、P0-04 均为部分通过（有保留）；实时流、最小会话、恢复未验收，T1–T4 未开始。
 
 ---
 
@@ -267,6 +267,56 @@
 
 ---
 
+## 4B. P0-04 记录（会话只读）
+
+> 复核 2026-12-17 22:44–22:49（red-verifier）；交付 [`artifacts/native/P0-04/README.md`](../artifacts/native/P0-04/README.md)（22:42:12，33,877 B）。**状态：部分通过（有保留）**——核心只读列表/多页历史证据充分、可独立复算；但 `verification-plan §2` 的通过条件要求 **DATA-01–07 全部已实测**，其中 **DATA-05 的“经官方 Web UI 删除”在 rc.3 不可构造**（无删除入口 / 合同无 `session/delete`，仅 `workspace/archive*`）、**DATA-06 的“list 最近消息文本”字段在 rc.3 不存在** → 两项只能替代验证；另有设备错误路径等未测。**P0-03 保持部分通过（不升级）。** 独立复核记录/脚本：[`review.md`](../artifacts/native/P0-04/red-audit/review.md)、[`consistency-checks.txt`](../artifacts/native/P0-04/red-audit/consistency-checks.txt)、[`leak-audit-p04.txt`](../artifacts/native/P0-04/red-audit/leak-audit-p04.txt)。
+
+| 字段 | 内容 |
+|---|---|
+| **编号** | P0-04（会话只读；映射 T2 前半 / DATA-01…09） |
+| **提交** | **交付提交：待 lead commit**（复核时 `HEAD=9dd143f`；P0-04 未提交：`git status --short` 7 行 / `git status --short -uall` 139 项；`git diff --stat HEAD` 3 files changed, 885 insertions(+), 27 deletions(-)；新增 `core/protocol/history.ts`、`tests/unit/history.test.ts`、`artifacts/native/P0-04/`、`tools/native-p04/`；**README §2 引用的 `feat(native): P0-04 read-only session list and history` 在复核时尚不存在** → commit 后回填 SHA 并同步 §2）。最终 HAP **`7C96BDB8…`** / 1,841,052 B / 22:27:37.596；设备 updateTime **22:27:40.223**；构建史 22:20:25 `E662…` 1,839,985 B → 22:24:07 `689D…` 1,840,112 B → **22:27:37 `7C96…`**；全部设备证据来自最终 HAP |
+| **DSH/SDK 版本** | DSH `@deepseek-ai/dsh-desktop 0.3.0-rc.3`；隔离实例 `http://2.0.1.3:3092`（`%TEMP%\dsh-native-p04`，PID 26956 在线）；空列表演示 3093（`dsh-native-p04-empty`，已停+删）；HarmonyOS SDK 26.0.0.105 / API 26；CLT 26.0.0.865；hvigor 6.26.9；Node v24.15.0 |
+| **设备/窗口** | 模拟器 `dsh_remote_api26`（PHEMU-FD00 / Pura X View，HarmonyOS 7.0.0(26.0.0)，API 26，1320×2232@480dpi）；`hdc 127.0.0.1:5555`；unsigned debug HAP；原生「会话（只读）」列表页 +「会话历史」页 |
+| **前提** | 隔离 `DSH_HOME=%TEMP%\dsh-native-p04\home`；真实模型（本机 provider `np` / `vigo-dsv41-flash`，`reasoningEffort low`，`defaultPreset read-only`；**8 轮真实 prompt，可能计费**；key 仅存 `%TEMP%` 隔离 home、未打印/未入库）；测试目录 `%TEMP%\dsh-p0-test\native-p04\{a,b}\same-name`（含 `notes.txt`，nonce `alpha-nonce-7f3a`/beta）；6 夹具（S_BLANK/S_MULTI/S_TOOL/S_B + 已删 S_DEL/S_DEL2）+ 1 个既有 smoke；未碰 3080/3082 或真实用户数据；red 不操作模拟器、未重启/写 3092、未用 Edge 打开会话 |
+| **步骤** | ① agent（p04-fixtures，22:24–22:30）：在隔离 Host 用官方 RPC 建 5 夹具（真实模型 7 轮 + smoke 1 轮）、分页 39 checks、Host 真相、删除 S_DEL（停 Host→删 2 文件→重启）、post-Web end-seed 调查、只读证明；Web 对照 73 checks（headless Edge）；S_DEL2 设备删除演示（停 Host→删 2 文件→重启）；空 profile 3193/3093。② lead 22:27:41 起在最终 HAP：冷启动→5 条列表→S_MULTI 第 1 页 22 事件→加载更早 46 事件（2 页到底）→S_TOOL 19→27→S_BLANK 空态→S_DEL2 陈旧行 `session/not-found`→刷新 5 条→3093「暂无会话」→回 3092 恢复 5 条（`ui-01..12`、`p04-01..11`、hilog 53 行）；③ 22:40 设备只读复测 5 文件 0 变化；④ red 22:44–22:49：47 测、HAP/设备绑定、JSON 自洽复算、dump/截图抽查、代码/只读审计、泄漏审计（脚本见 red-audit）。 |
+| **预期/实际** | 逐项见 §4B.2。**预期**：DATA-01–07 全部已实测 + DATA-08 ≥1 多轮 + 1 工具会话 + DATA-09 有请求清单；只读、不产生写 RPC。**实际**：DATA-01/02/03/04/07/08/09 已实测；**DATA-05 以 Host 存储删除替代官方 Web UI 删除**（list 不含、events `session/not-found`、UI 陈旧行处理、不复活）；**DATA-06 以 updatedAt/顺序 + events/Web 气泡替代 list 最近消息**；Web 打开冷会话由 Host 追加 `session/end-seed {}`（非 native 写）；设备端只测了 `session/not-found` 一种错误 UI。 |
+| **测试结果** | **部分通过（有保留）**。独立复跑 **47/47 pass**（0 fail，exit 0，0.23s）；HAP `7C96…`/1,841,052 B/22:27:37.596 与 `updateTime 22:27:40.223` 独立核对一致；增量 build exit 0（33 tasks：15 executed/18 up-to-date，HAP 未变）；pagination **39/39**（red 从 seqRange 重算 18 个 full/turnWindow 并集，0 重 0 漏）；web-compare **73/73**（9 area，list.order=当前 list 顺序）；post-web 18/18、host-truth 7/7、delete 16/16 + del2 12/12、empty 6/6、readonly 10/10（13 读=1 list+12 events）；设备只读 5 文件 0 变化。**不写“通过”**：DATA-05/06 原文条件未完全满足 + 设备错误 UI 等未测。 |
+| **脱敏证据路径** | [`README.md`](../artifacts/native/P0-04/README.md)、[`fixtures/findings.md`](../artifacts/native/P0-04/fixtures/findings.md)、[`fixtures-manifest.json`](../artifacts/native/P0-04/fixtures/fixtures-manifest.json)、[`pagination-checks.json`](../artifacts/native/P0-04/fixtures/pagination-checks.json)、[`host-truth.json`](../artifacts/native/P0-04/fixtures/host-truth.json)、[`post-web-state.json`](../artifacts/native/P0-04/fixtures/post-web-state.json)、[`readonly-proof.json`](../artifacts/native/P0-04/fixtures/readonly-proof.json)、[`delete-check.json`](../artifacts/native/P0-04/fixtures/delete-check.json)、[`delete-check-del2.json`](../artifacts/native/P0-04/fixtures/delete-check-del2.json)、[`empty-profile-check.json`](../artifacts/native/P0-04/fixtures/empty-profile-check.json)；`web/`：[`web-compare.md`](../artifacts/native/P0-04/web/web-compare.md)、[`web-compare.json`](../artifacts/native/P0-04/web/web-compare.json)；`device/`：[`ui-01..12`](../artifacts/native/P0-04/device/)、[`p04-01..11`](../artifacts/native/P0-04/device/)、[`readonly-device-check.json`](../artifacts/native/P0-04/device/readonly-device-check.json)、[`hilog-excerpt.txt`](../artifacts/native/P0-04/device/hilog-excerpt.txt)；代码 [`history.ts`](../app/entry/src/main/ets/core/protocol/history.ts)、[`history.test.ts`](../tests/unit/history.test.ts)、[`NativeSessionSdk.ets`](../app/entry/src/main/ets/services/NativeSessionSdk.ets)、[`NativeWorkspacePage.ets`](../app/entry/src/main/ets/workspace/NativeWorkspacePage.ets)；red：[`review.md`](../artifacts/native/P0-04/red-audit/review.md)、[`consistency-checks.cjs`](../artifacts/native/P0-04/red-audit/consistency-checks.cjs)、[`leak-audit-p04.cjs`](../artifacts/native/P0-04/red-audit/leak-audit-p04.cjs)、[`build-check.txt`](../artifacts/native/P0-04/red-audit/build-check.txt)、[`device-facts.txt`](../artifacts/native/P0-04/red-audit/device-facts.txt)、[`unit-tests.txt`](../artifacts/native/P0-04/red-audit/unit-tests.txt) |
+| **剩余问题** | **必须保留（不写成已满足）**：① **DATA-05**：rc.3 无官方 Web UI 删除入口、无 `session/delete` → 只能 Host 存储删除+重启+设备陈旧行 not-found 替代；② **DATA-06**：`session/list` 无最近消息文本 → updatedAt/顺序 + events/Web 气泡替代，非 list 字段对照；③ Web 打开冷会话 Host 追加 `session/end-seed {}`（S_MULTI 44→45、S_TOOL 25→26、S_BLANK 3→4；非消息、不改消息数/title/updatedAt；22:25 readonly 为 pre-Web 基线，当前以 manifest/post-web-state 为准）；④ S_B 未在 Web 正文打开；Web 相对时间/未读/动态状态未对照，Web 单列表隐藏 S_BLANK 而原生显示；⑤ 设备端错误路径只测 `session/not-found`：`gateway/bad-request` / `gateway/arguments-invalid`、401/403/网络错误/超时、`agent-busy`、`throughSeq` 越界 UI 未在设备构造；⑥ 未测：subagent/side/rewind、附件 image/file、workspace/follow（P1）、归档/置顶、todo/subagent 事件渲染、`surfaceOp:'replace'` 重排；`turnWindow` 仅 Node、App 固定每页 6；⑦ 环境：模拟器非真机/unsigned/单模型单实例；本机 provider 8 轮 prompt 可能计费；⑧ 低：`ui-07/08`+`p04-07` 的 `C:\Users\sun\AppData\Local\Temp\...\notes.txt` 测试路径（red 裁定可接受，非秘密）；`%TEMP%\dsh-native-p04`、`dsh-p0-test` 待最终清理；⑨ **待办：交付 commit 尚未创建**（见 §4B.3） |
+| **回退方式** | 只读页不改写任何会话/文件、不提供写 RPC；设置 → 工作台模式 →「官方 DSH Web 工作台（默认）」（`workspaceMode` 默认 `web`），或 revert P0-04 提交；P0 阶段默认保持 Web；`%TEMP%\dsh-native-p04` 仅隔离测试 runtime，可整目录清理（含 owner-url/隔离凭据，均在仓库外） |
+
+### 4B.1 独立复核（red，22:44–22:49；只读，未重启/写 3092、未用 Edge）
+
+- **单测/构建/绑定**：`node v24.15.0`；`node --test tests/unit/*.test.ts` → **tests 47 / pass 47 / fail 0 / skipped 0，exit 0，wall 0.23s**（39 + `history.test.ts` 8 test；`unit-tests.txt`）。HAP **1,841,052 B**、mtime **22:27:37.5966872**、SHA-256 **`7C96BDB8A59A83A6E7AE1B38870373B6CB4DB81C1B3135E20014952F4963E8E5`**、最新源码 mtime 22:27:25 < HAP；`Invoke-HarmonyBuild.ps1 -Unsigned` 独立增量 build：exit 0、`BUILD SUCCESSFUL in 1 s 634 ms`、33 tasks（15 executed/18 up-to-date）、**build 前后 HAP 未变**（`build-check.txt`；非 clean-room）。`hdc bm dump`（只读）：versionName 0.1.0 / versionCode 1000000 / appSignType none / debug；**installTime 1797515339464 = 21:48:59.464**；**updateTime 1797517660223 = 22:27:40.223**（=HAP mtime+2.6s）；3092 listen PID 26956、3093 无监听（`device-facts.txt`）。
+- **设备/截图抽查**：`ui-01` 5 条（S_B→S_TOOL→S_MULTI→S_BLANK→smoke；a/b 同名 cwd 并列不合并；S_BLANK「空对话」徽标）；`ui-02`「事件 22 · 用户 3 · 助手 3 · 工具 0 · 隐藏 16」+「加载更早消息」→ `ui-03`「事件 46 · 用户 4 · 助手 4 · 工具 0 · 隐藏 38」「已到最早：共 2 页、46 条事件」；`ui-04` 6 条（含 S_DEL2）→ `ui-05`「会话不存在或已被删除（session/not-found）」→ `ui-06` 刷新 5 条；`ui-07` 19 事件/1u/1a/工具 2 → `ui-08` 27 事件；`ui-09` S_BLANK 5 事件空态；`ui-10` S_B 21 事件；`ui-11` 3093「暂无会话」；`ui-12` 回 3092 恢复 5 条。截图 `p04-07` 显示工具结果（含 nonce 与测试绝对路径）、`p04-11` 显示 3093 空列表，与 dump 一致。`hilog-excerpt.txt`（53 行日志+4 行注释）时间线与 README 一致（22:27:42.454 list 5 → 22:27:51 events 22 → 22:27:55 older 46 → 22:28:28 list 6 → 22:29:00.976 `native history failed: phase=protocol-error status=200` → 22:29:07 list 5 → 22:29:13 events 19 → 22:29:24 events 27 → 22:29:54 events 5 → 22:30:05 events 21 → 22:30:50 list 0（3093）→ 22:31:52 list 5 → 22:40:27–44 只读复测）。`readonly-device-check.json`：5 文件 before/after sha256/size/mtime 全同、changedFiles=[]。
+- **分页独立复算**：`pagination-checks.json` 39 = 14 full（maxMessages 1..12/22/50）+ 4 turnWindow-full + 20 boundary（11 error + 9 ok）+ 1 exhaustive；summary 39/39/[]。red **不依赖作者 union 字段**，从每页 `seqRange` 重算 18 个 full/turnWindow 的 0..44：无重、无漏、每页 oracleMatch=true、HTTP 200、末页 hasMore=false、首请求省略 throughSeq、后续 throughSeq=44、recordCount 与 seqRange 一致、总和 45；`maxMessages=6` → `[24,44]`（21 条）+ `[0,23]`（23 条），pre-Web cursor 44；Web 后 46 事件/cursor 45（设备第 1 页 22 条 = 24..45）。11 个 error 期望的 `actual.error.code` 与期望一致。
+- **Web/清单独立复算**：`web-compare.json` 73/73（byArea：identity 11、order 10、cwd 5、S_MULTI 10、S_TOOL 16、S_BLANK 9、host-state 8、network 3、manifest 1；每 area pass=total、fail=0）；`list.order.actual` 逐项等于 `session-list-current.json` 5 个 id 顺序、`list.count.actual=5`。`fixtures-manifest.json`：6 labels，`eventCount == eventCursor+1` 全真；S_MULTI 46（endSeed delta 1，44→45）、S_TOOL 27（25→26）、S_BLANK 5（3→4）、S_B 21（delta 0）；消息数 4u/4a、1u/2a、0/0；current list 5 = 4 present + 1 smoke、无重复。`post-web-state.json` 18/18 pass；`host-truth` 7/7；`delete-check` 16/16；`delete-check-del2` 12/12；`empty-profile-check` 6/6。`readonly-proof` 10/10：**13 次 RPC 读 = session/list ×1 + session/events ×12**，全部 HTTP 200/ok/白名单；3 目标（6 文件）+5 共享文件+delayed 快照 sha/size/mtime 全同。全部断言见 `consistency-checks.txt`（54 行，**ALL ASSERTIONS PASSED**）。
+- **代码/只读承诺**：`NativeSessionSdk.ets` 仅 `listSessions()`→`session/list`、`eventsPage()`→`session/events`（`probe()` 为 P0-03 HEAD+list）；`NativeWorkspacePage.ets` RPC 调用点仅 351/471/531（list/events）；全 app `ets` grep 无 `session/prompt|cancel|control|create|delete` 等写方法调用。`history.ts` 严格校验页/事件形状、seq 严格递增、surfaceOp（append/replace）/sourceEventSeqs 类型，非法返回 null；`planOlderPage` 停止条件；`mergeOlderRecords` 校验 older<beforeSeq、递增、不重叠，否则原窗不动；`extractHistoryView` 只显示 `source.kind==='user'`（过滤 runtime-context/skill-catalog/time-context 注入，只计数），未知块占位、控制/未知事件隐藏、replace 安全降级。`history.test.ts` 8 test 覆盖畸形拒绝/注入过滤/未知块/tool error/replacement/分页停止/合并拒绝/循环无重漏。观察（低，非阻断）：`parseSessionEventsPage` 未校验 `seq<=cursor`；`NativeSessionSdk.call()` 为 public 通用封装（当前无写调用）；`tools/native-p04/*.mjs` 是夹具/证据工具（会通过 owner RPC 创建/prompt 或停 Host 删隔离存储），**不属于 App 运行路径**。`session/end-seed` 见 `post-web-state.json` 18/18、manifest endSeed、`findings.md §5`；S_B 未受影响。
+
+### 4B.2 DATA-01…09 逐项（red）
+
+| ID | 判定 | 依据（red 复核） |
+|---|---|---|
+| DATA-01 空列表 | **已实测** | 3193 空 profile `{items:[]}` 6/6；设备 `ui-11`/`p04-11`「暂无会话」；`ui-12` 回 3092 后 5 条；3093 已停 |
+| DATA-02 两目录同名 | **已实测** | S_B（b\same-name）与 S_MULTI/S_TOOL/S_BLANK（a\same-name）sessionId/cwd/workspaceId 不同（manifest）；`ui-01` 两条同名 cwd 并列；Web b→a→未分组、不按名字合并（73/73 cwd/order） |
+| DATA-03 分页边界 | **已实测** | 39/39（red 独立复算）；设备 S_MULTI 22→46（2 页到底）、S_TOOL 19→27；throughSeq 越界→`gateway/bad-request`；turnWindow 仅 Node（App 未用） |
+| DATA-04 空对话 | **已实测** | S_BLANK blank=true、0 user/0 assistant、初始 4+end-seed 1=5 事件；`ui-09` 空态；Web `web-blank` 0 聊天节点；无假消息 |
+| **DATA-05 已删除会话** | **部分 / 替代** | rc.3 无 Web 删除入口、合同 §4.1–4.11 **无 `session/delete`**（仅 `workspace/archive*`）；以“停 Host→删隔离存储 2 文件→重启”构造。结果全对：list 不含（delete-check 16/16、del2 12/12、`ui-04/06`）、events HTTP 200 `session/not-found`（`ui-05`；hilog 22:29:00.976）、陈旧行点开→not-found→返回刷新 5 条、不复活；**但“经官方 Web UI 删除”前置步骤不可执行** |
+| **DATA-06 最近消息/顺序** | **部分 / 替代** | `session/list` 无最近消息文本字段；已验证 updatedAt/lastPromptAt/顺序与 Host truth/Web 一致，并以 `session/events` 最后消息（S_MULTI 最后 human「收到四」→assistant「收到四」；S_TOOL 最终回答含 nonce）+ Web 气泡逐字对照；**非 list 字段级“最近消息”对照** |
+| DATA-07 history 内容与顺序 | **已实测** | S_MULTI 4+4 逐字一致；S_TOOL 工具调用/结果/思考/回答；事件计数与 Host/Web 一致；未知块/replace 安全降级有单测 |
+| DATA-08 与 Web 一致 | **已实测** | 73/73；S_MULTI + S_TOOL + S_BLANK（满足 ≥1 多轮 + ≥1 工具）；S_B 仅列表/hover 未开 Web 正文（保留） |
+| DATA-09 只读性 | **已实测（带时间点说明）** | 13 次纯读前后目标/共享/延迟快照不变；设备只读 UI 前后 5 文件 0 变化；**Web 打开冷会话由 Host 追加 `session/end-seed {}`**（44→45/25→26/3→4；非消息、不改消息数/title/updatedAt；22:25 readonly 为 pre-Web 基线；非 native 写，源码 `dsh-session-store/src/index.ts:271-281` 已定位） |
+
+### 4B.3 泄漏审计、发现与状态建议（red）
+
+- **泄漏审计（独立，22:46 初扫 / 22:49 终扫；`leak-audit-p04.cjs` → `leak-audit-p04.txt`）**：仓库文本文件 **502 → 505**（终扫含 red-audit 终稿；排除 .git/node_modules/entry-build 等；含 acceptance 与 P0-04 全部文本）；从 `%TEMP%\dsh-native-p04`（owner token、隔离 `.credentials.yaml` 的 secret/cookie fingerprint/deviceId）、`dsh-remote-e2e*`、用户 `.dsh/.credentials.yaml` 的 `refs.NP_API_KEY` 等加载 **139 个去重秘密值**（credential-secret 9、cookie-fingerprint 62、deviceId 60、anonymous-user-id 3、owner-token 3、generic 2）→ 字面量命中 **0**。P0-04 文本 **100 → 103** 个的高风险模式（`sk-…`/`Bearer …`/`dsh-remote-*` 长值/`token=` 值/pairing code/apiKey 赋值/Cookie header）**0 命中**；`hilog` 53 行无 Cookie/token/配对码；作者 `fixtures/leak-scan.json` 32 文件/50 字面量/0 与 `web/leak-scan.json` 54 文本/0 与 red 一致。
+- **环境路径裁定**：`ui-07-tool-history.txt:33`、`ui-08-tool-history-all.txt:31`（及截图 `p04-07`）含 `<path>C:\Users\sun\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name\notes.txt</path>`（README §10 已说明；`ui-01` 等 cwd 显示 `%TEMP%\…`）。**red 裁定：可接受（LOW，非秘密）**——这是工具结果/隔离测试夹具路径，不含凭据、真实项目或真实数据，与已接受的 `P0-03/spike/docs-sources.md:82` 环境路径同级；可选占位 `<TEST_ROOT>`，不阻断。另 `ui-02` 的“隐藏 16”→46 的“隐藏 38”为计数一致（差 22）；`hilog`/README/capabilities 行数（53 行日志）一致；README §9 目录计数（fixtures 26 / web 69 / device 25 / tools 6）与实测一致。
+- **Must-fix（提交前）**：复核时 **P0-04 交付 commit 尚不存在**（`HEAD=9dd143f`；`git status --short` 7 行 / `-uall` 139 项；`git diff --stat HEAD` 3 files +885/−27；修改 `NativeSessionSdk.ets`、`NativeWorkspacePage.ets`、`docs/native-capabilities.md`，新增 `history.ts`、`history.test.ts`、`artifacts/native/P0-04/`、`tools/native-p04/`）。**请 lead commit 后回填 README §2 与台账“提交”字段的 SHA**；README 引用的 commit 名当前不存在。这是唯一提交前事项（非内容缺陷）。
+- **状态建议：部分通过（有保留）**。核心链路（只读列表、events 多页/空态/同名目录/删除 not-found、Web 对照 73/73、分页 39/39、只读 13 读+设备 0 变化、47 单测、HAP/设备绑定）证据充分、可复算、无阻断缺陷；但 `verification-plan §2` 明定“DATA-01–07 全部已实测”，**DATA-05 官方 Web UI 删除不可构造**、**DATA-06 list 最近消息字段不存在** → 只能替代验证，加上设备错误 UI 等未测项，按台账纪律不写“通过”。与 P0-03 同级；P0-03 不升级。
+- **`docs/native-workspace.md` P0-04 勾选：建议暂不勾**（沿用 P0-03 先例：`[ ]` + 注「部分通过·有保留，见 native-acceptance.md §4B；交付 `<commit>`」）。若 lead 决定把 DATA-05/06 替代口径视为可接受例外并在 workspace/台账注明，才可改判“通过（有保留）”并 `[x]`；red 不建议未注明例外就勾选。
+
+---
+
 ## 5. 泄漏与证据卫生审计（摘要）
 
 完整报告：[`artifacts/native/P0-01/red-audit/leaks.md`](../artifacts/native/P0-01/red-audit/leaks.md)；扫描器/原始输出：[`leak-scan.ps1`](../artifacts/native/P0-01/red-audit/leak-scan.ps1)、[`leak-scan.txt`](../artifacts/native/P0-01/red-audit/leak-scan.txt)。
@@ -278,6 +328,8 @@
 - **已修复并关闭**：LEAK-01（`baseline-commands.log` → `.txt`，`git check-ignore` 无命中）；LEAK-02（静态产物绝对路径已去）；**LEAK-06**（`30-*` 已删、27/29/31 PNG 打码、全部 `.txt/.json/.html` 二次 sanitize；red 22:03/22:09 两轮复扫 web **main+repro 301 文件** strict 正则 **0 命中**；文档已改为 Host 页面内目录对话框）；LEAK-03 隔离 UUID（低，可接受）。
 - **仍保留（低）**：LEAK-04 `.gitignore` 已加 `owner-url*.txt`、`.credentials.yaml`、`.credentials.yml`、`*.revoked`，仍未覆盖 `*+revoked`、`*.har`、cookie jar（当前无实体）；LEAK-05 `%TEMP%` runtime 存凭据（仓库外、不入库，待 lead 收尾清理；3083/3084 已停、owner-url 已删；**3090 已停**（22:07 起无监听）；**22:09 查 3080 仍监听 PID 35676**（web-inventory）→ 待她/lead 停）。`docs/native-web-inventory.md` 已改 `<本机>`/`%TEMP%`（`C:\Users` 0 处）；`P0-03/spike/docs-sources.md:82` 1 处环境路径（低）；P0-03 原始证据已清理（误触宿主目录截图/dump 已删）；`dsh-native-*` 等 `%TEMP%` 目录仍有隔离凭据（不入库）。
 
+- **P0-04 专项（22:46 初扫 / 22:49 终扫，red 独立扫描 `leak-audit-p04.cjs` → `leak-audit-p04.txt`）**：仓库 **505 文本（初扫 502）/ 139 个已知值（含 P0-04 runtime owner token、隔离凭据、deviceId、cookie fingerprint 与用户 `refs.NP_API_KEY`）/ 0 命中**；P0-04 100→103 个文本高风险模式 0；`hilog` 53 行无凭据；作者 `fixtures/leak-scan.json` 32 文件/50 字面量/0、`web/leak-scan.json` 54 文本/0 与 red 一致。**`ui-07/08` + 截图 `p04-07` 的 `C:\Users\sun\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name\notes.txt` 属隔离测试夹具环境路径（非秘密、无真实项目/凭据）→ red 裁定可接受（低）**；`dsh-native-p04` runtime（owner-url、隔离 `.credentials.yaml` 等）只在 `%TEMP%`、未入库，留待最终清理。详见 `artifacts/native/P0-04/red-audit/review.md §6`。
+
 ---
 
 ## 6. 后续验证清单（P0-03–P0-07 与 T1–T4）
@@ -287,7 +339,7 @@
 | 编号 | 必做核心 | 状态 | 执行 |
 |---|---|---|---|
 | **P0-03 认证与 HTTP** | 同左清单；**已实测**：HEAD 200/401、只读 session/list、冷启动、401→清凭据→重配对、403→恢复/不循环、leave/logout/re-pair、模式切换、hilog 无凭据；**缺口**：设备端端口隔离、跨源 3xx、Asset 边界、Host 撤销、Preferences 独立核 | **部分通过（有保留）** | lead 设备 + red 复核（AUTH-01–08）；见 §4A |
-| **P0-04 会话只读** | `sessions.list`、`conversation.history`（以合同实际名为准）；空列表、两工作目录同名会话、分页边界、空对话、已删除会话；与 Web 逐字段对比 ID/cwd/最近消息/顺序（非仅标题）；只读性 | 未开始 | agent Node 夹具/参考 + lead 设备 + red 对照（DATA-01–09） |
+| **P0-04 会话只读** | **已实测**：只读列表（5 条/空列表/同名目录/空对话）、events 多页（22→46、19→27/2 页到底）、删除 not-found、Web 73/73、分页 39/39、只读（13 读+设备 5 文件 0 变化）；**缺口**：DATA-05 官方 Web 删除不可构造（Host 删除替代）、DATA-06 无最近消息字段、Web end-seed Host 写入、设备错误 UI、S_B 未开 Web 正文 | **部分通过（有保留）** | lead 设备 + p04-fixtures/web + red 复算（§4B） |
 | **P0-05 实时流** | 同源 `/api/remote.mux` 单 WS；101 后收到可解码业务数据；逻辑流 open/id/首快照/数据/错误/结束/取消；文本/二进制、帧限制、心跳、关闭语义；并发两流互不影响；设备端 Cookie/Origin/压缩协商只记存在性 | 未开始 | wire-prober + lead 设备 + red 审帧（MUX-01–07） |
 | **P0-06 原生最小会话** | 开发入口新建测试会话→订阅首快照→发唯一 `P0-06-<nonce>`→增量/完成/最终历史→第二条+停止→只读工具；电脑端核对同会话/无重复/停止一致；**核心不挂 Web** | 未开始 | lead 设备 + agent Node Host 真相/Web 对照 + red（RUN-01–07） |
 | **P0-07 恢复与故障注入** | 发送回执前断网、流中断网、退后台、切会话、Host 重启、身份撤销、晚到旧帧；最终快照/耗时/重复数/遗失数；不自动重发；不确定显示“结果未知”；退避 1/2/4/8/15/30s+抖动；旧事件不污染新连接 | 未开始 | lead 设备（断网/后台）+ agent Node（Host 停启/撤销/真相）+ red 复算（REC-01–09） |
@@ -320,8 +372,13 @@
 | OPEN-16 | 低 | `ui-12-pairing-wait.txt` 已替换 `<pairing code redacted>`（22:04:12）；P0-03 全目录无 NDY3/KE9F 命中 | lead | **已关闭** |
 | OPEN-17 | 低 | README §2 已按 B1/B2/B3/B4 绑定证据、`p03-01/02` 过程说明、`p03-03` B2 终态；B4 起为最终结论 | lead | **已关闭** |
 | OPEN-18 | 低 | wire README/FINDINGS 已补（22:02）；两批差异/失败史已写；合同 §11 已对齐 | wire-prober / contract-scout | **已关闭** |
+| OPEN-19 | 中（验收口径） | **P0-04 DATA-05**：rc.3 无官方 Web UI 删除入口、合同无 `session/delete`（仅 `workspace/archive*`）→ 以“停 Host→删隔离存储 2 文件→重启”+设备陈旧行 not-found 替代；verification-plan 的“经官方 Web UI 删除”前置不可执行 → P0-04 记部分通过（有保留） | lead | 保留（待 lead 决定是否接受例外口径） |
+| OPEN-20 | 低 | **P0-04 DATA-06**：`session/list` 无最近消息字段 → updatedAt/lastPromptAt/顺序 + events/Web 气泡对照（非 list 字段级）；Web 单列表隐藏 S_BLANK 而原生显示、S_B 未开 Web 正文 | lead | 保留（产品/范围限制） |
+| OPEN-21 | 中（提交前） | **P0-04 交付 commit 尚未创建**：复核时 `HEAD=9dd143f`、`git status --short` 7 行/`-uall` 139 项（M 3 + ?? 4 顶层）；README §2 引用的 `feat(native): P0-04 read-only session list and history` 不存在；需 lead commit 并回填 README §2/台账“提交”字段 SHA、`docs/native-workspace.md` P0-04 注记 | lead | 待办（red 已复核完，可提交） |
+| OPEN-22 | 低 | P0-04 环境路径：`ui-07/08`+`p04-07` 含 `C:\Users\sun\AppData\Local\Temp\dsh-p0-test\...\notes.txt`（red 裁定**可接受**，非秘密，测试夹具）；`%TEMP%\dsh-native-p04`（含 owner-url/隔离凭据）与 `dsh-p0-test\native-p04` 留待最终清理（仓库外）；`dsh-native-p04` 3092 在线 PID 26956、3093 已停/删 | lead | 可接受 / 待最终清理 |
+| OPEN-23 | 低 | P0-04 未测保留：设备 `gateway/*`、401/403/网络错误/超时、`agent-busy`、`throughSeq` 越界 UI；subagent/side/rewind、附件 image/file、`workspace/follow`、归档/置顶、`replace` 重排、todo/subagent 事件；`turnWindow` 仅 Node、App 每页 6；模拟器/unsigned/单模型（8 轮 prompt 可能计费） | lead | 保留缺口 |
 
-> 提交与收尾记录（lead，22:12）：① 三段“提交”字段已回填 `eddeab7` / `5998b7c` / `e232887`；② 已清 `%TEMP%\dsh-native-{inventory*,probe,p03,p03b}` 与 `dsh-red-clean-build*`；`dsh-native-p03b` 已停（3090 释放）、3081/3083/3084 已停；**3080 PID 35676 并非 web-inventory**——启动于 18:00:33（早于本轮），父进程为 `node tools/probe/serve.mjs run --host 2.0.1.3 --port 3080 --runtime %TEMP%\dsh-pairing-serve-3080`，属既有 E2E 实例，本轮未动（3082 同为既有）；③ `docs/native-capabilities.md` §1 已改“3090（3091 未用）”；④ 遗留低项：`P0-03/spike/docs-sources.md:82` 环境路径、`LEAK-04` 未覆盖 `*+revoked`/har/cookie jar（当前无实体）。**P0-01/02 通过（有保留）；P0-03 部分通过（有保留，见 §4A）；P0-04–P0-07 未开始。**
+> 提交与收尾记录（lead，22:12）：① 三段“提交”字段已回填 `eddeab7` / `5998b7c` / `e232887`；② 已清 `%TEMP%\dsh-native-{inventory*,probe,p03,p03b}` 与 `dsh-red-clean-build*`；`dsh-native-p03b` 已停（3090 释放）、3081/3083/3084 已停；**3080 PID 35676 并非 web-inventory**——启动于 18:00:33（早于本轮），父进程为 `node tools/probe/serve.mjs run --host 2.0.1.3 --port 3080 --runtime %TEMP%\dsh-pairing-serve-3080`，属既有 E2E 实例，本轮未动（3082 同为既有）；③ `docs/native-capabilities.md` §1 已改“3090（3091 未用）”；④ 遗留低项：`P0-03/spike/docs-sources.md:82` 环境路径、`LEAK-04` 未覆盖 `*+revoked`/har/cookie jar（当前无实体）。**P0-01/02 通过（有保留）；P0-03/P0-04 部分通过（有保留，见 §4A/§4B）；P0-05–P0-07 未开始。**
 
 > 文档审查发现（web-inventory / contracts）将在此表与 §3.5/§4 追加；作者修正后 red 复核并注明。
 
@@ -377,4 +434,6 @@
 | 2026-12-17 22:08 | **当前树全量 §2 复跑**（39/39；增量 build 33 tasks/15 executed/18 up-to-date；exit 0）+ **clean-room**（34/34 executed；0 up-to-date；clean HAP `3CE84156…`/1,678,942 B；141 条目 140 同，仅 sourceMaps.map）；副本已删；证据 `clean-build-final-*.txt`；更新 §3.3/§3.4/§0/§7 | red-verifier |
 | 2026-12-17 22:10 | web-inventory 收尾复核（inventory.json/repro 147/临时脚本清/`C:\Users` 0）；`docs/native-web-inventory.md` 22:08 终版；LEAK-06 复核 0；22:09:47/22:10:32 终扫 651 文件/94 值 0 命中；OPEN-01/03 关闭；更新 §3.5/§5/§7 | red-verifier |
 | 2026-12-17 22:12 | lead 交付提交：`eddeab7`（P0-01）、`5998b7c`（P0-02）、`e232887`（P0-03）；回填三段“提交”字段；清理 `%TEMP%` 自建 runtime；注明 3080/3082 为既有实例（未动） | lead |
-| *(待补)* | P0-04–P0-07 记录与 T1–T4 证据 | lead / red-verifier |
+| 2026-12-17 22:49 | **P0-04 红队独立复核（§4B）→ 部分通过（有保留）**：47/47 测、HAP `7C96…`/1,841,052 B/22:27:37.596 与 updateTime 22:27:40.223 一致、增量 build HAP 未变；分页 39/39 独立复算（18 full 并集）、web 73/73、post-web 18/18、readonly 13 读；设备 dump/截图/hilog 抽查一致；代码只读审计（仅 list/events）；泄漏独立扫 502 文件/139 值 0 命中（`ui-07/08` 环境路径裁定可接受）；记 OPEN-19..23；**P0-03 不升级** | red-verifier |
+| 2026-12-17 22:49 | red 复核产物：`artifacts/native/P0-04/red-audit/{review.md,consistency-checks.cjs/.txt,leak-audit-p04.cjs/.txt,build-check.txt,device-facts.txt,unit-tests.txt}`；**待办：lead commit P0-04 并回填 SHA；P0-04 勾选建议暂不勾（注记 部分通过·有保留）** | red-verifier |
+| *(待补)* | P0-05–P0-07 记录与 T1–T4 证据；P0-04 commit SHA 回填 | lead / red-verifier |

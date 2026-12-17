@@ -1,0 +1,254 @@
+{
+  "extractedAt": "2026-12-17T14:38:58.680Z",
+  "title": "P0-04 空对话（未发消息） — DeepSeek Harness",
+  "pathname": "/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "overflowX": false,
+  "sidebarText": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\n更多\n工作区\nsame-name\nP0-04 同名目录 B\n14分钟\nsame-name\n新会话\nP0-04 只读工具会话\n14分钟\nP0-04 多轮会话（4 轮）\n14分钟\n未分组\n请求回复链路已通\n21分钟\n更多",
+  "rows": [
+    {
+      "domIndex": 0,
+      "rowKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "kind": "workspace",
+      "id": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "groupKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "role": "treeitem",
+      "ariaExpanded": "true",
+      "ariaSelected": null,
+      "ariaDescription": null,
+      "titleText": "same-name",
+      "rowText": "same-name",
+      "visible": true,
+      "rect": [
+        8,
+        268,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 1,
+      "rowKey": "session:session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "kind": "session",
+      "id": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "groupKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "false",
+      "ariaDescription": null,
+      "titleText": "P0-04 同名目录 B",
+      "rowText": "P0-04 同名目录 B\n14分钟",
+      "visible": true,
+      "rect": [
+        8,
+        302,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 2,
+      "rowKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "kind": "workspace",
+      "id": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "role": "treeitem",
+      "ariaExpanded": "true",
+      "ariaSelected": null,
+      "ariaDescription": null,
+      "titleText": "same-name",
+      "rowText": "same-name",
+      "visible": true,
+      "rect": [
+        8,
+        338,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 3,
+      "rowKey": "session:session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "kind": "session",
+      "id": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "true",
+      "ariaDescription": null,
+      "titleText": "新会话",
+      "rowText": "新会话",
+      "visible": true,
+      "rect": [
+        8,
+        372,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 4,
+      "rowKey": "session:session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "kind": "session",
+      "id": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "false",
+      "ariaDescription": null,
+      "titleText": "P0-04 只读工具会话",
+      "rowText": "P0-04 只读工具会话\n14分钟",
+      "visible": true,
+      "rect": [
+        8,
+        406,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 5,
+      "rowKey": "session:session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "kind": "session",
+      "id": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "false",
+      "ariaDescription": null,
+      "titleText": "P0-04 多轮会话（4 轮）",
+      "rowText": "P0-04 多轮会话（4 轮）\n14分钟",
+      "visible": true,
+      "rect": [
+        8,
+        440,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 6,
+      "rowKey": "workspace:",
+      "kind": "workspace",
+      "id": "",
+      "groupKey": "workspace:",
+      "role": "treeitem",
+      "ariaExpanded": "true",
+      "ariaSelected": null,
+      "ariaDescription": null,
+      "titleText": "未分组",
+      "rowText": "未分组",
+      "visible": true,
+      "rect": [
+        8,
+        476,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 7,
+      "rowKey": "session:session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "kind": "session",
+      "id": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "groupKey": "workspace:",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "false",
+      "ariaDescription": null,
+      "titleText": "请求回复链路已通",
+      "rowText": "请求回复链路已通\n21分钟",
+      "visible": true,
+      "rect": [
+        8,
+        510,
+        264,
+        32
+      ]
+    }
+  ],
+  "heroHits": [
+    {
+      "tag": "SPAN",
+      "text": "探索未至之境",
+      "rect": [
+        771,
+        350,
+        156,
+        32
+      ],
+      "cls": ""
+    },
+    {
+      "tag": "SPAN",
+      "text": "预览版",
+      "rect": [
+        934,
+        352,
+        52,
+        21
+      ],
+      "cls": "WOwLGG_previewBadge"
+    }
+  ],
+  "conversation": {
+    "present": true,
+    "sessionAttr": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+    "contentPhase": "hero",
+    "headerText": "",
+    "nodes": [],
+    "bubbles": [],
+    "userNodes": [],
+    "assistantNodes": [],
+    "toolRows": [],
+    "callNodes": [],
+    "messages": [],
+    "panel": null,
+    "composer": {
+      "placeholder": "描述你想要构建的内容, / 调用指令, @ 文件或对话",
+      "ariaLabel": "描述你想要构建的内容, / 调用指令, @ 文件或对话"
+    },
+    "heroCandidates": [
+      {
+        "slot": "conversation.hero.frame",
+        "text": "探索未至之境\n预览版\nsame-name\n标准模式\n描述你想要构建的内容, / 调用指令, @ 文件或对话\n仅可查看\nvigo-dsv41-flash\nLow",
+        "visible": false
+      },
+      {
+        "slot": "conversation.hero.brand.mark",
+        "text": "",
+        "visible": false
+      },
+      {
+        "slot": "conversation.hero.workspace",
+        "text": "",
+        "visible": false
+      },
+      {
+        "slot": "conversation.hero.workspace.directoryFlow",
+        "text": "",
+        "visible": false
+      },
+      {
+        "slot": "conversation.hero.agentPreset",
+        "text": "标准模式",
+        "visible": false
+      },
+      {
+        "slot": "conversation.hero.options",
+        "text": "",
+        "visible": false
+      }
+    ],
+    "scroll": {
+      "top": 0,
+      "height": 860,
+      "client": 860
+    }
+  },
+  "bodyText": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\n更多\n工作区\nsame-name\nP0-04 同名目录 B\n14分钟\nsame-name\n新会话\nP0-04 只读工具会话\n14分钟\nP0-04 多轮会话（4 轮）\n14分钟\n未分组\n请求回复链路已通\n21分钟\n更多\n探索未至之境\n预览版\nsame-name\n标准模式\n描述你想要构建的内容, / 调用指令, @ 文件或对话\n仅可查看\nvigo-dsv41-flash\nLow"
+}

@@ -1,0 +1,96 @@
+# P0-04 Web 对照 — S_TOOL 工具会话：阶段 0（默认打开，已完成轮 process 折叠）
+capturedAt: 2026-12-17T14:38:47.589Z
+sessionId: session-95f8fb94-6cb6-4481-9474-9761e75eac2e
+pageTitle: P0-04 只读工具会话 — DeepSeek Harness
+panel(环境): aria-label="会话面板"  projectText="same-name\n<TEST_ROOT>\\a"  cwdDerived="<TEST_ROOT>\\a\\same-name"
+
+## 观察要点（阶段 0）
+- 默认打开 S_TOOL：已完成轮的 turn-process 按钮「已完成，用时 1秒」处于折叠态（aria-expanded=false）。
+- [data-chat-flow-kind="tool-call"] 节点此时带 data-turn-process-hidden 属性、不可见（高度 0、innerText 空）；默认视图只有用户提问 + 「已完成，用时 1秒」+ 最终 assistant 回复，read 工具调用尚不可见。
+- 本脚本随后依次点击：「已完成，用时 1秒」(turn-process) → 「已读取文件」(step-process 分组头) → 「读取 · notes.txt」(工具行) 才看到工具详情；见 web-tool.process.*、web-tool.step-process.*、web-tool.*。
+
+## Visible chat-node sequence (阶段 0)
+visible message sequence: 2 entries (user=1, assistant=1, tool=0, error=0)
+
+[1] role=user  kind=user  turn=1  nodeKey=13:input-message736d9b2a-3459-4a77-bca9-4c13e353534f
+请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。
+
+[2] role=assistant  kind=assistant-step  turn=1  groupPart=response  nodeKey=14:assistant-step1:2
+alpha-nonce-7f3a
+
+notes.txt 的原文是：
+
+代码块
+P0-04 read-only fixture note: alpha-nonce-7f3a
+
+未修改任何文件。
+
+## Tool rows ([data-tool]) — 阶段 0（存在于 DOM，但被 turn-process 折叠而不可见）
+[1] data-tool="read"  data-state="ok"  data-variant="read"  visible=false  aria-expanded="false"
+
+
+## All [data-chat-node-key] nodes (阶段 0)
+- 0 kind=user nodeKey=13:input-message736d9b2a-3459-4a77-bca9-4c13e353534f turn=1 text="请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。\n22:23"
+- 1 kind=turn-process nodeKey=12:turn-process1 turn=1 text="已完成\n已完成，用时 1秒"
+- 2 kind=context nodeKey=13:input-messageb680256b-cc18-4984-bce4-9e324aec8f5f turn=1 [turn-process-hidden,process-member,not-visible] text=""
+- 3 kind=context nodeKey=13:input-messagedb820673-5a9b-4329-8400-72d00f9e6b1f turn=1 [turn-process-hidden,process-member,not-visible] text=""
+- 4 kind=context nodeKey=13:input-message6d7cbeea-6a9d-421b-861e-5f72864cb2dc turn=1 [turn-process-hidden,process-member,not-visible] text=""
+- 5 kind=tool-call nodeKey=9:tool-callcall_800cfc8f842745ed93dcb6bf turn=1 [turn-process-hidden,process-member,not-visible] text=""
+- 6 kind=assistant-step nodeKey=14:assistant-step1:2 turn=1 part=reasoning [turn-process-hidden,process-member,not-visible] text=""
+- 7 kind=assistant-step nodeKey=14:assistant-step1:2 turn=1 part=response text="alpha-nonce-7f3a\n\nnotes.txt 的原文是：\n\n代码块\nP0-04 read-only fixture note: alpha-nonce-7f3a\n\n未修改任何文件。"
+- 8 kind=turn-tail nodeKey=9:turn-tail1 turn=1 text="用量 30.4K tok\n22:23"
+
+## Raw body innerText (阶段 0, redacted)
+新会话
+Ctrl
++
+Alt
++
+N
+插件
+自动化任务
+更多
+工作区
+same-name
+P0-04 同名目录 B
+14分钟
+same-name
+P0-04 只读工具会话
+14分钟
+P0-04 多轮会话（4 轮）
+14分钟
+未分组
+请求回复链路已通
+21分钟
+更多
+P0-04 只读工具会话
+标准模式
+会话面板
+对话
+轨迹
+环境
+same-name
+<TEST_ROOT>\a
+请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。
+22:23
+已完成
+已完成，用时 1秒
+
+alpha-nonce-7f3a
+
+notes.txt 的原文是：
+
+代码块
+P0-04 read-only fixture note: alpha-nonce-7f3a
+
+未修改任何文件。
+
+用量 30.4K tok
+22:23
+发消息或创建任务, / 调用指令, @ 文件或对话
+仅可查看
+vigo-dsv41-flash
+Low
+1 轮 2 步·10286 tok/s
+30.4K tok·缓存命中 96%
+3%

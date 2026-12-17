@@ -1,0 +1,35 @@
+{
+  "schema": "P0-04-leak-scan-v1",
+  "generatedAt": "2026-12-17T14:36:08.397Z",
+  "scannedDirs": [
+    "artifacts/native/P0-04/fixtures",
+    "tools/native-p04"
+  ],
+  "fileCount": 32,
+  "patterns": [
+    "remote-cookie-pair",
+    "auth-cookie-pair",
+    "token-query",
+    "cookie-header-with-value",
+    "api-key-assignment",
+    "windows-user-home",
+    "repo-absolute-path",
+    "owner-url-file-mention-with-token"
+  ],
+  "selfReferentialPatternFilesSkipped": [
+    "tools/native-p04/fixtures.mjs",
+    "tools/native-p04/leak-scan.mjs",
+    "tools/native-p04/device-delete-demo.mjs",
+    "tools/native-p04/post-web-state.mjs",
+    "tools/native-p04/empty-profile-check.mjs"
+  ],
+  "patternHits": [],
+  "literalsCompared": 50,
+  "literalLabels": [
+    "runtime-owner-token",
+    "credentials-literal-N"
+  ],
+  "literalHits": [],
+  "pass": true,
+  "note": "Values are never printed or written. Literal comparison uses the current runtime owner token and long quoted literals from the isolated %TEMP% credentials file (in memory only)."
+}

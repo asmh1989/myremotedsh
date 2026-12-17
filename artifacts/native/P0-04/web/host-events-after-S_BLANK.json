@@ -1,0 +1,38 @@
+{
+  "capturedAt": "2026-12-17T14:38:58.896Z",
+  "label": "S_BLANK",
+  "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+  "note": "official same-origin session/events readback after all Web viewing (read-only)",
+  "httpStatus": 200,
+  "summary": {
+    "label": "S_BLANK",
+    "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+    "ok": true,
+    "httpStatus": 200,
+    "cursor": 4,
+    "recordCount": 5,
+    "hasMore": false,
+    "eventCounts": {
+      "permission/preset": 1,
+      "sandbox/mode": 1,
+      "approval/policy": 1,
+      "session/title": 1,
+      "session/end-seed": 1
+    },
+    "userMessages": [],
+    "injectedUserMessages": [],
+    "assistantMessages": [],
+    "toolCalls": [],
+    "toolResults": [],
+    "turnEnds": [],
+    "titles": [
+      {
+        "seq": 3,
+        "time": 1797517447229,
+        "title": "P0-04 空对话（未发消息）"
+      }
+    ],
+    "timeline": [],
+    "humanUserMessages": []
+  }
+}

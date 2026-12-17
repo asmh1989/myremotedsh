@@ -1,0 +1,74 @@
+{
+  "stage": "del2-delete",
+  "generatedAt": "2026-12-17T14:28:50.523Z",
+  "origin": "http://2.0.1.3:3092",
+  "note": "S_DEL2 device deletion demo RPC attempts (no cookie/token values; args are the exact wire args).",
+  "calls": [
+    {
+      "endpoint": "session/list",
+      "at": "2026-12-17T14:28:43.406Z",
+      "ms": 9,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "be933ed1-493e-40c4-8c5b-d239b6d2e255",
+      "args": {
+        "_request": {}
+      },
+      "note": "S_DEL2 delete: list before stop"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:28:43.415Z",
+      "ms": 10,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "99c7e245-e7f5-4cde-b3fe-943b7319ad43",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/list",
+      "at": "2026-12-17T14:28:50.488Z",
+      "ms": 15,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "0c495eb2-e3b9-400d-b2cf-a164e92aecd5",
+      "args": {
+        "_request": {}
+      },
+      "note": "S_DEL2 delete: list after restart"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:28:50.504Z",
+      "ms": 12,
+      "httpStatus": 200,
+      "ok": false,
+      "rpcId": "6051c8b7-a430-4d81-87a7-279a626eafa0",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5"
+          },
+          "maxMessages": 4
+        }
+      },
+      "error": {
+        "code": "session/not-found",
+        "message": "session \"session-7675665c-6d80-411d-aa99-f3a1fbeb72a5\" not found",
+        "details": {
+          "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5"
+        }
+      },
+      "note": "S_DEL2 delete: events after restart"
+    }
+  ]
+}

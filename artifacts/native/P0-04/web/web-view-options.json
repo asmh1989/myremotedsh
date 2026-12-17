@@ -1,0 +1,67 @@
+{
+  "capturedAt": "2026-12-17T14:38:38.363Z",
+  "menuItems": [
+    {
+      "role": "menuitem",
+      "text": "按工作区",
+      "checked": null,
+      "expanded": null,
+      "cls": "i9XceG_item i9XceG_selected"
+    },
+    {
+      "role": "menuitem",
+      "text": "按工作区树",
+      "checked": null,
+      "expanded": null,
+      "cls": "i9XceG_item"
+    },
+    {
+      "role": "menuitem",
+      "text": "单列表",
+      "checked": null,
+      "expanded": null,
+      "cls": "i9XceG_item"
+    },
+    {
+      "role": "menuitem",
+      "text": "手动排序",
+      "checked": null,
+      "expanded": null,
+      "cls": "i9XceG_item"
+    },
+    {
+      "role": "menuitem",
+      "text": "最近更新",
+      "checked": null,
+      "expanded": null,
+      "cls": "i9XceG_item i9XceG_selected"
+    },
+    {
+      "role": "menuitem",
+      "text": "隐藏已归档",
+      "checked": null,
+      "expanded": null,
+      "cls": "i9XceG_item i9XceG_selected"
+    },
+    {
+      "role": "menuitem",
+      "text": "全部对话（显示已归档）",
+      "checked": null,
+      "expanded": null,
+      "cls": "i9XceG_item"
+    },
+    {
+      "role": "menuitem",
+      "text": "仅显示已归档",
+      "checked": null,
+      "expanded": null,
+      "cls": "i9XceG_item"
+    }
+  ],
+  "viewSettings": {
+    "dsh.conversation.session-26d59014-0e2b-4762-b20a-7cff453f774e": "{\"draft\":{\"text\":\"\",\"references\":[]},\"view\":null,\"viewRequest\":null}",
+    "dsh.sessions.current": "{\"sessionId\":\"session-26d59014-0e2b-4762-b20a-7cff453f774e\"}",
+    "dsh.sidebar-right.v1.session-26d59014-0e2b-4762-b20a-7cff453f774e": "{\"bySession\":{\"session-26d59014-0e2b-4762-b20a-7cff453f774e\":{\"layout\":{\"nodes\":{\"pane1\":{\"kind\":\"pane\",\"id\":\"pane1\",\"host\":\"dock\",\"tabs\":[]}},\"tabs\":{},\"rootId\":\"pane1\",\"floats\":[],\"activePaneId\":\"pane1\",\"expanded\":false,\"mode\":\"push\"},\"minted\":1}}}",
+    "dsh.workspace.view.v5": "{\"groupBy\":\"workspace\",\"orderBy\":\"updated\",\"groupExpansion\":{\"74bf1a10-0c11-4a26-9ed1-4f6b95305bac\":true,\"0dc16202-9c2b-4968-8b92-f829ab296e62\":true,\"\":true},\"sessionOrderByAccount\":{},\"archivedFilter\":\"default\"}"
+  }
+}

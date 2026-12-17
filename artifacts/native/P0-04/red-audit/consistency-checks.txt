@@ -1,0 +1,55 @@
+== red-verifier P0-04 independent consistency checks ==
+generatedAt: 2026-12-17T14:49:16.547Z (read-only parse)
+ok   pagination: checks.length === 39 (got 39)
+ok   pagination: summary total/pass/fail = 39/39/[] (got {"total":39,"pass":39,"fail":[]})
+ok   pagination: 39 checks have pass===true
+ok   pagination: no check carries a failure payload
+ok   pagination: kinds 14 full / 4 turnWindow / 20 boundary / 1 exhaustive (got {"full-pagination":14,"turnWindow-full-pagination":4,"boundary":20,"exhaustive-boundary-search":1})
+ok   pagination: maxMessagesTested = 1..12,22,50
+ok   pagination: independently recomputed union/no-dup/no-omit/oracle/terminal for 18 full-pagination checks (got 18)
+     per-page summary: {"pagination-maxMessages-1":{"pages":12,"firstRange":[41,44],"lastRange":[0,7]},"pagination-maxMessages-2":{"pages":6,"firstRange":[40,44],"lastRange":[0,8]},"pagination-maxMessages-3":{"pages":4,"firstRange":[33,44],"lastRange":[0,9]},"pagination-maxMessages-4":{"pages":3,"firstRange":[32,44],"lastRange":[0,10]},"pagination-maxMessages-5":{"pages":3,"firstRange":[25,44],"lastRange":[0,8]},"pagination-maxMessages-6":{"pages":2,"firstRange":[24,44],"lastRange":[0,23]},"pagination-maxMessages-7":{"pages":2,"firstRange":[16,44],"lastRange":[0,15]},"pagination-maxMessages-8":{"pages":2,"firstRange":[11,44],"lastRange":[0,10]},"pagination-maxMessages-9":{"pages":2,"firstRange":[10,44],"lastRange":[0,9]},"pagination-maxMessages-10":{"pages":2,"firstRange":[9,44],"lastRange":[0,8]},"pagination-maxMessages-11":{"pages":2,"firstRange":[8,44],"lastRange":[0,7]},"pagination-maxMessages-12":{"pages":1,"firstRange":[0,44],"lastRange":[0,44]},"pagination-maxMessages-22":{"pages":1,"firstRange":[0,44],"lastRange":[0,44]},"pagination-maxMessages-50":{"pages":1,"firstRange":[0,44],"lastRange":[0,44]},"pagination-turnWindow-maxMessages-4":{"pages":4,"firstRange":[32,44],"lastRange":[0,8]},"pagination-turnWindow-maxMessages-3":{"pages":4,"firstRange":[33,44],"lastRange":[0,9]},"pagination-turnWindow-maxMessages-5":{"pages":3,"firstRange":[29,44],"lastRange":[0,9]},"pagination-turnWindow-maxMessages-8":{"pages":3,"firstRange":[29,44],"lastRange":[0,3]}}
+ok   pagination: 20 boundary checks pass; error expectations match actual error codes ({"error":11,"ok":9})
+ok   pagination: exhaustive-boundary-search present and pass
+ok   web-compare: 73 checks / summary 73 pass / 0 fail
+ok   web-compare: failed and failedChecks empty
+ok   web-compare: every check.pass === true
+ok   web-compare: byArea sums to 73 and every area pass===total, fail===0 (got 73)
+     byArea: {"identity":{"total":11,"pass":11,"fail":0},"order":{"total":10,"pass":10,"fail":0},"cwd":{"total":5,"pass":5,"fail":0},"S_MULTI":{"total":10,"pass":10,"fail":0},"S_TOOL":{"total":16,"pass":16,"fail":0},"S_BLANK":{"total":9,"pass":9,"fail":0},"host-state":{"total":8,"pass":8,"fail":0},"network":{"total":3,"pass":3,"fail":0},"manifest":{"total":1,"pass":1,"fail":0}}
+ok   session-list-current: 5 items
+ok   session-list-current: 5 unique sessionIds
+ok   manifest: 4 present fixture labels (got 4)
+ok   session-list-current ids == 4 present fixtures + 1 smoke (5 total)
+ok   manifest/current list: no duplicate ids
+ok   web-compare list.order actual == session-list-current order
+ok   web-compare list.count actual === 5
+ok   manifest: eventCount == cursor+1 for all 6 labels; blank has 0 msgs; endSeed delta adds up (got 6)
+     manifest endSeed/event counts: {"S_MULTI":{"eventCount":46,"eventCursor":45,"endSeed":{"delta":1,"cursorBefore":44,"cursorNow":45}},"S_TOOL":{"eventCount":27,"eventCursor":26,"endSeed":{"delta":1,"cursorBefore":25,"cursorNow":26}},"S_BLANK":{"eventCount":5,"eventCursor":4,"endSeed":{"delta":1,"cursorBefore":3,"cursorNow":4}},"S_B":{"eventCount":21,"eventCursor":20,"endSeed":{"delta":0,"cursorBefore":20,"cursorNow":20}}}
+ok   S_MULTI: 44 -> 46 events via 1 end-seed
+ok   S_TOOL: 25 -> 27 events via 1 end-seed
+ok   S_BLANK: 3 -> 5 events via 1 end-seed
+ok   S_B: unchanged 21 events (no end-seed)
+ok   message counts: S_MULTI 4u/4a, S_TOOL 1u/2a, S_BLANK 0/0
+ok   manifest.verification.sessionList all true (20 checks; false: [])
+ok   fixtures/host-truth.json: no false check (total=7, true=7, false=[], summary={"total":7,"pass":7,"failed":[]}, pass=undefined)
+ok   fixtures/post-web-state.json: no false check (total=18, true=18, false=[], summary={"total":18,"pass":18,"failed":[]}, pass=true)
+ok   fixtures/readonly-proof.json: no false check (total=10, true=10, false=[], summary=null, pass=true)
+ok   fixtures/delete-check.json: no false check (total=16, true=16, false=[], summary={"total":16,"pass":16,"failed":[]}, pass=undefined)
+ok   fixtures/delete-check-del2.json: no false check (total=12, true=12, false=[], summary={"total":12,"pass":12,"failed":[]}, pass=undefined)
+ok   fixtures/device-delete-demo.json: no false check (total=0, true=0, false=[], summary=null, pass=undefined)
+ok   fixtures/empty-profile-check.json: no false check (total=6, true=6, false=[], summary={"total":6,"pass":6,"failed":[]}, pass=undefined)
+ok   host-truth checks.summary 7/7
+ok   post-web-state: pass, 1 end-seed each for MULTI/TOOL/BLANK, S_B unchanged, all added events end-seed with data {}
+ok   readonly-proof: pass; all read calls OK + declared read-only endpoints; target/shared/delayed files unchanged
+     readonly-proof: readRound length=["requests","endpointCounts","readOnlyEndpointWhitelist","cursorsUsed","afterRoundWaitMs","delayedCheckAfterMs"], targets=3
+ok   readonly-proof: exactly 13 RPC read requests in the read round (got 13)
+ok   readonly-proof: endpoint counts = session/list x1 + session/events x12
+ok   readonly-proof: all 13 requests ok/HTTP 200 and inside whitelist [session/list, session/events]
+ok   readonly-proof: all target-file comparisons sha/size/mtime equal (6)
+ok   readonly-proof: delayed snapshot comparisons still equal (6)
+ok   readonly-proof: shared files listed (5)
+ok   device/readonly-device-check: 5 files before/after, changedFiles empty
+ok   device readonly: hash/size/mtime identical for all 5 files
+ok   device readonly: result string says pass ("pass: no session file hash/size/mtime change after device read-only UI ops")
+
+RESULT: ALL ASSERTIONS PASSED (read-only recomputation)
+

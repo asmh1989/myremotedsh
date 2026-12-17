@@ -1,0 +1,459 @@
+{
+  "extractedAt": "2026-12-17T14:38:48.885Z",
+  "title": "P0-04 只读工具会话 — DeepSeek Harness",
+  "pathname": "/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "overflowX": false,
+  "sidebarText": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\n更多\n工作区\nsame-name\nP0-04 同名目录 B\n14分钟\nsame-name\nP0-04 只读工具会话\n14分钟\nP0-04 多轮会话（4 轮）\n14分钟\n未分组\n请求回复链路已通\n21分钟\n更多",
+  "rows": [
+    {
+      "domIndex": 0,
+      "rowKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "kind": "workspace",
+      "id": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "groupKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "role": "treeitem",
+      "ariaExpanded": "true",
+      "ariaSelected": null,
+      "ariaDescription": null,
+      "titleText": "same-name",
+      "rowText": "same-name",
+      "visible": true,
+      "rect": [
+        7,
+        268,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 1,
+      "rowKey": "session:session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "kind": "session",
+      "id": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "groupKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "false",
+      "ariaDescription": null,
+      "titleText": "P0-04 同名目录 B",
+      "rowText": "P0-04 同名目录 B\n14分钟",
+      "visible": true,
+      "rect": [
+        7,
+        302,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 2,
+      "rowKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "kind": "workspace",
+      "id": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "role": "treeitem",
+      "ariaExpanded": "true",
+      "ariaSelected": null,
+      "ariaDescription": null,
+      "titleText": "same-name",
+      "rowText": "same-name",
+      "visible": true,
+      "rect": [
+        7,
+        338,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 3,
+      "rowKey": "session:session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "kind": "session",
+      "id": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "true",
+      "ariaDescription": null,
+      "titleText": "P0-04 只读工具会话",
+      "rowText": "P0-04 只读工具会话\n14分钟",
+      "visible": true,
+      "rect": [
+        7,
+        372,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 4,
+      "rowKey": "session:session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "kind": "session",
+      "id": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "false",
+      "ariaDescription": null,
+      "titleText": "P0-04 多轮会话（4 轮）",
+      "rowText": "P0-04 多轮会话（4 轮）\n14分钟",
+      "visible": true,
+      "rect": [
+        7,
+        406,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 5,
+      "rowKey": "workspace:",
+      "kind": "workspace",
+      "id": "",
+      "groupKey": "workspace:",
+      "role": "treeitem",
+      "ariaExpanded": "true",
+      "ariaSelected": null,
+      "ariaDescription": null,
+      "titleText": "未分组",
+      "rowText": "未分组",
+      "visible": true,
+      "rect": [
+        7,
+        442,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 6,
+      "rowKey": "session:session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "kind": "session",
+      "id": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "groupKey": "workspace:",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "false",
+      "ariaDescription": null,
+      "titleText": "请求回复链路已通",
+      "rowText": "请求回复链路已通\n21分钟",
+      "visible": true,
+      "rect": [
+        7,
+        476,
+        264,
+        32
+      ]
+    }
+  ],
+  "heroHits": [],
+  "conversation": {
+    "present": true,
+    "sessionAttr": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+    "contentPhase": "active",
+    "headerText": "",
+    "nodes": [
+      {
+        "domIndex": 0,
+        "nodeKey": "13:input-message736d9b2a-3459-4a77-bca9-4c13e353534f",
+        "kind": "user",
+        "turn": "1",
+        "part": null,
+        "hidden": false,
+        "processMember": false,
+        "visible": true,
+        "rect": [
+          343,
+          92,
+          742,
+          98
+        ],
+        "text": "请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。\n22:23",
+        "bubbleText": "请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。",
+        "tools": []
+      },
+      {
+        "domIndex": 1,
+        "nodeKey": "12:turn-process1",
+        "kind": "turn-process",
+        "turn": "1",
+        "part": null,
+        "hidden": false,
+        "processMember": false,
+        "visible": true,
+        "rect": [
+          343,
+          206,
+          742,
+          33
+        ],
+        "text": "已完成\n已完成，用时 1秒",
+        "bubbleText": null,
+        "tools": []
+      },
+      {
+        "domIndex": 2,
+        "nodeKey": "13:input-messageb680256b-cc18-4984-bce4-9e324aec8f5f",
+        "kind": "context",
+        "turn": "1",
+        "part": null,
+        "hidden": false,
+        "processMember": true,
+        "visible": false,
+        "rect": [
+          343,
+          279,
+          737,
+          24
+        ],
+        "text": "",
+        "bubbleText": null,
+        "tools": []
+      },
+      {
+        "domIndex": 3,
+        "nodeKey": "13:input-messagedb820673-5a9b-4329-8400-72d00f9e6b1f",
+        "kind": "context",
+        "turn": "1",
+        "part": null,
+        "hidden": false,
+        "processMember": true,
+        "visible": false,
+        "rect": [
+          343,
+          307,
+          737,
+          24
+        ],
+        "text": "",
+        "bubbleText": null,
+        "tools": []
+      },
+      {
+        "domIndex": 4,
+        "nodeKey": "13:input-message6d7cbeea-6a9d-421b-861e-5f72864cb2dc",
+        "kind": "context",
+        "turn": "1",
+        "part": null,
+        "hidden": false,
+        "processMember": true,
+        "visible": false,
+        "rect": [
+          343,
+          335,
+          737,
+          24
+        ],
+        "text": "",
+        "bubbleText": null,
+        "tools": []
+      },
+      {
+        "domIndex": 5,
+        "nodeKey": "9:tool-callcall_800cfc8f842745ed93dcb6bf",
+        "kind": "tool-call",
+        "turn": "1",
+        "part": null,
+        "hidden": false,
+        "processMember": true,
+        "visible": false,
+        "rect": [
+          343,
+          363,
+          737,
+          24
+        ],
+        "text": "",
+        "bubbleText": null,
+        "tools": [
+          {
+            "tool": "read",
+            "state": "ok",
+            "variant": "read",
+            "text": ""
+          }
+        ]
+      },
+      {
+        "domIndex": 6,
+        "nodeKey": "14:assistant-step1:2",
+        "kind": "assistant-step",
+        "turn": "1",
+        "part": "reasoning",
+        "hidden": false,
+        "processMember": true,
+        "visible": false,
+        "rect": [
+          343,
+          391,
+          737,
+          24
+        ],
+        "text": "",
+        "bubbleText": null,
+        "tools": []
+      },
+      {
+        "domIndex": 7,
+        "nodeKey": "14:assistant-step1:2",
+        "kind": "assistant-step",
+        "turn": "1",
+        "part": "response",
+        "hidden": false,
+        "processMember": false,
+        "visible": true,
+        "rect": [
+          343,
+          291,
+          742,
+          207
+        ],
+        "text": "alpha-nonce-7f3a\n\nnotes.txt 的原文是：\n\n代码块\nP0-04 read-only fixture note: alpha-nonce-7f3a\n\n未修改任何文件。",
+        "bubbleText": null,
+        "tools": []
+      },
+      {
+        "domIndex": 8,
+        "nodeKey": "9:turn-tail1",
+        "kind": "turn-tail",
+        "turn": "1",
+        "part": null,
+        "hidden": false,
+        "processMember": false,
+        "visible": true,
+        "rect": [
+          343,
+          510,
+          742,
+          32
+        ],
+        "text": "用量 30.4K tok\n22:23",
+        "bubbleText": null,
+        "tools": []
+      }
+    ],
+    "bubbles": [
+      {
+        "i": 0,
+        "visible": true,
+        "text": "请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。",
+        "rect": [
+          564,
+          92,
+          521,
+          64
+        ]
+      }
+    ],
+    "userNodes": [
+      {
+        "i": 0,
+        "kind": "user",
+        "visible": true,
+        "nodeKey": "13:input-message736d9b2a-3459-4a77-bca9-4c13e353534f",
+        "turn": "1",
+        "bubbleText": "请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。",
+        "text": "请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。\n22:23"
+      }
+    ],
+    "assistantNodes": [
+      {
+        "i": 0,
+        "visible": false,
+        "hidden": false,
+        "part": "reasoning",
+        "turn": "1",
+        "nodeKey": "14:assistant-step1:2",
+        "text": "",
+        "markdownHtml": null
+      },
+      {
+        "i": 1,
+        "visible": true,
+        "hidden": false,
+        "part": "response",
+        "turn": "1",
+        "nodeKey": "14:assistant-step1:2",
+        "text": "alpha-nonce-7f3a\n\nnotes.txt 的原文是：\n\n代码块\nP0-04 read-only fixture note: alpha-nonce-7f3a\n\n未修改任何文件。",
+        "markdownHtml": "<div class=\"GRA1Wq_markdown\" data-text-interaction-source=\"\"><p><code>alpha-nonce-7f3a</code></p>\n<p><code>notes.txt</code> 的原文是：</p>\n<div class=\"AhNOcG_block md-code-block AhNOcG_card\" data-code-wrap=\"true\"><div class=\"AhNOcG_bannerWrap\"><div class=\"twcAya_header\" data-code-block-banner=\"true\"><div class=\"twcAya_heading\"><span class=\"twcAya_language\">代码块</span></div><div class=\"twcAya_actions\"><button type=\"button\" class=\"twcAya_action\" aria-label=\"自动换行\" aria-pressed=\"true\"><svg width=\"14\" height=\"14\" data-icon=\"dsw-icon-nowrap-fill-regular\" aria-hidden=\"true\"><use href=\"#dsw-icon-nowrap-fill-regular\"></use></svg></button><button type=\"button\" class=\"twcAya_action\" aria-label=\"复制\"><svg width=\"14\" height=\"14\" data-icon=\"dsw-icon-copy-outline-regular\" aria-hidden=\"true\"><use href=\"#dsw-icon-copy-outline-regular\"></use></svg></button></div></div></div><div class=\"AhNOcG_content\" data-code-block-content=\"true\"><pre class=\"AhNOcG_plain\"><code>P0-04 read-only fixture note: alpha-nonce-7f3a</code></pre></div></div>\n<p>未修改任何文件。</p></div>"
+      }
+    ],
+    "toolRows": [
+      {
+        "i": 0,
+        "tool": "read",
+        "state": "ok",
+        "variant": "read",
+        "visible": false,
+        "rect": [
+          343,
+          363,
+          737,
+          24
+        ],
+        "clickableAriaExpanded": "false",
+        "outerHTML": "<div class=\"hKdVjq_root\" data-inspect-scope=\"true\" data-variant=\"read\" data-tool=\"read\" data-state=\"ok\"><div class=\"WnIAvG_root\"><div class=\"WnIAvG_header\" data-disclosure-header=\"true\"><div class=\"WnIAvG_row hKdVjq_row\" data-disclosure-row=\"true\" data-expandable=\"true\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\"><span class=\"WnIAvG_leading hKdVjq_leading\"><span class=\"WnIAvG_iconIdle\"><svg width=\"14\" height=\"14\" data-icon=\"dsw-icon-browse-outline-regular\" aria-hidden=\"true\"><use href=\"#dsw-icon-browse-outline-regular\"></use></svg></span><svg width=\"14\" height=\"14\" class=\"WnIAvG_chevronHover\" data-icon=\"dsw-icon-chevron-down-outline-regular\" aria-hidden=\"true\"><use href=\"#dsw-icon-chevron-down-outline-regular\"></use></svg></span><span class=\"_0KdI3W_root\"><span class=\"_0KdI3W_content\"><span class=\"_0KdI3W_text WnIAvG_title hKdVjq_title\">读取</span><span class=\"hKdVjq_sep\" data-shimmer-decoration=\"true\" aria-hidden=\"true\"></span><button type=\"button\" class=\"hKdVjq_fileLink\" tabindex=\"0\"><span class=\"_0KdI3W_text\">notes.txt</span></button></span></span></div></div></div></div>",
+        "text": ""
+      }
+    ],
+    "callNodes": [
+      {
+        "callId": "call_800cfc8f842745ed93dcb6bf",
+        "nodeKey": null,
+        "kind": null,
+        "turn": null,
+        "visible": false,
+        "text": ""
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "kind": "user",
+        "text": "请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。",
+        "turn": "1",
+        "nodeKey": "13:input-message736d9b2a-3459-4a77-bca9-4c13e353534f"
+      },
+      {
+        "role": "assistant",
+        "kind": "assistant-step",
+        "text": "alpha-nonce-7f3a\n\nnotes.txt 的原文是：\n\n代码块\nP0-04 read-only fixture note: alpha-nonce-7f3a\n\n未修改任何文件。",
+        "turn": "1",
+        "part": "response",
+        "nodeKey": "14:assistant-step1:2"
+      }
+    ],
+    "panel": {
+      "text": "环境\nsame-name\n<TEST_ROOT>\\a",
+      "ariaLabel": "会话面板",
+      "projectText": "same-name\n<TEST_ROOT>\\a",
+      "projectLines": [
+        "same-name",
+        "<TEST_ROOT>\\a"
+      ],
+      "cwdDerivedFromProjectRow": "<TEST_ROOT>\\a\\same-name"
+    },
+    "composer": {
+      "placeholder": "发消息或创建任务, / 调用指令, @ 文件或对话",
+      "ariaLabel": "发消息或创建任务, / 调用指令, @ 文件或对话"
+    },
+    "heroCandidates": [
+      {
+        "slot": "conversation.hero.frame",
+        "text": "环境\nsame-name\n<TEST_ROOT>\\a\n请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。\n22:23\n已完成\n已完成，用时 1秒\n已读取文件\n\nalpha-nonce-7f3a\n\nnotes.txt 的原文是：\n\n代码块\nP0-04 read-only fixture note: alpha-nonce-7f3a\n\n未修改任何文件。\n\n用量 30.4K tok\n22:23\n发消息或创建任务, / 调用指令, @ 文件或对话\n仅可查看\nvigo-dsv41-flash\nLow\n1 轮 2 步·10286 tok/s\n30.4K tok·缓存命中 96%\n3%",
+        "visible": false
+      }
+    ],
+    "scroll": {
+      "top": 0,
+      "height": 824,
+      "client": 824
+    }
+  },
+  "bodyText": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\n更多\n工作区\nsame-name\nP0-04 同名目录 B\n14分钟\nsame-name\nP0-04 只读工具会话\n14分钟\nP0-04 多轮会话（4 轮）\n14分钟\n未分组\n请求回复链路已通\n21分钟\n更多\nP0-04 只读工具会话\n标准模式\n会话面板\n对话\n轨迹\n环境\nsame-name\n<TEST_ROOT>\\a\n请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。\n22:23\n已完成\n已完成，用时 1秒\n已读取文件\n\nalpha-nonce-7f3a\n\nnotes.txt 的原文是：\n\n代码块\nP0-04 read-only fixture note: alpha-nonce-7f3a\n\n未修改任何文件。\n\n用量 30.4K tok\n22:23\n发消息或创建任务, / 调用指令, @ 文件或对话\n仅可查看\nvigo-dsv41-flash\nLow\n1 轮 2 步·10286 tok/s\n30.4K tok·缓存命中 96%\n3%"
+}

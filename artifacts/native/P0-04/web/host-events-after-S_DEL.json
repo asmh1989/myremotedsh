@@ -1,0 +1,23 @@
+{
+  "capturedAt": "2026-12-17T14:38:58.947Z",
+  "label": "S_DEL",
+  "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+  "note": "official same-origin session/events readback after all Web viewing (read-only)",
+  "httpStatus": 200,
+  "summary": {
+    "label": "S_DEL",
+    "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+    "ok": false,
+    "httpStatus": 200,
+    "error": {
+      "code": "session/not-found",
+      "message": "session \"session-7727840d-1d03-4e4b-b451-838f71ef6462\" not found",
+      "details": {
+        "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+      }
+    },
+    "cursor": null,
+    "recordCount": 0,
+    "hasMore": null
+  }
+}

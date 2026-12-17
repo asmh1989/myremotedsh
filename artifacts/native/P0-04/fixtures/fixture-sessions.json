@@ -1,0 +1,1092 @@
+{
+  "schema": "P0-04-fixture-sessions-v1",
+  "generatedAt": "2026-12-17T14:23:49.915Z",
+  "origin": "http://2.0.1.3:3092",
+  "runtime": "<RUNTIME>",
+  "testRoots": {
+    "a": "<TEST_ROOT>\\a\\same-name",
+    "b": "<TEST_ROOT>\\b\\same-name",
+    "aLabel": "<TEST_ROOT>\\a\\same-name",
+    "bLabel": "<TEST_ROOT>\\b\\same-name"
+  },
+  "model": {
+    "provider": "np",
+    "model": "vigo-dsv41-flash",
+    "reasoningEffort": "low",
+    "note": "isolated web profile cordis.patch.yml; apiKeyEnv ref only, no key recorded"
+  },
+  "permissionPresetExpected": "read-only",
+  "fixtures": {
+    "S_BLANK": {
+      "label": "S_BLANK",
+      "dir": "a",
+      "expectedCwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "createArgsKind": "workspaceId",
+      "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "agentPreset": "standard",
+      "createdAtIso": "2026-12-17T14:23:49.975Z",
+      "createMs": 20,
+      "prompts": [],
+      "renamedTitle": "P0-04 空对话（未发消息）",
+      "renameResult": {
+        "ok": true,
+        "title": "P0-04 空对话（未发消息）",
+        "seq": 3,
+        "httpStatus": 200
+      },
+      "titleBeforeRename": null,
+      "titleActual": null,
+      "finalSummary": {
+        "cursor": 3,
+        "eventCount": 4,
+        "eventTypes": {
+          "approval/policy": 1,
+          "permission/preset": 1,
+          "sandbox/mode": 1,
+          "session/title": 1
+        },
+        "appendMessageCount": 0,
+        "appendUserMessageCount": 0,
+        "appendAssistantMessageCount": 0,
+        "userMessageCount": 0,
+        "humanUserMessageCount": 0,
+        "assistantMessageCount": 0,
+        "turnStartCount": 0,
+        "turnEndCount": 0,
+        "turnEnds": [],
+        "toolCallCount": 0,
+        "toolResultCount": 0,
+        "approvalEventCount": 1,
+        "approvalEventTypes": [
+          "approval/policy"
+        ],
+        "lastEvent": {
+          "seq": 3,
+          "type": "session/title"
+        },
+        "lastMessage": null,
+        "lastAssistantMessage": null,
+        "titleFromEvents": "P0-04 空对话（未发消息）",
+        "modelFromRequestContext": null,
+        "permissionPresetFromEvents": "read-only",
+        "sandboxModeFromEvents": "read-only"
+      },
+      "finalCursor": 3,
+      "totalUserMessages": 0,
+      "totalHumanUserMessages": 0,
+      "totalAssistantMessages": 0,
+      "totalAppendMessages": 0,
+      "turnEndKinds": [],
+      "toolCallCount": 0,
+      "toolResultCount": 0
+    },
+    "S_MULTI": {
+      "label": "S_MULTI",
+      "dir": "a",
+      "expectedCwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "createArgsKind": "workspaceId",
+      "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "agentPreset": "standard",
+      "createdAtIso": "2026-12-17T14:23:49.989Z",
+      "createMs": 14,
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请只回复：收到一",
+          "requestId": "c1fef3ca-0c46-4921-8f58-5390dc7f5046",
+          "baselineCursor": 2,
+          "accepted": true,
+          "promptRpc": {
+            "httpStatus": 200,
+            "ok": true,
+            "accepted": true,
+            "ms": 8,
+            "error": null
+          },
+          "polls": 2,
+          "observedAfterMs": 2023,
+          "timedOut": false,
+          "turnEnd": {
+            "seq": 18,
+            "time": 1797517430481,
+            "timeIso": "2026-12-17T14:23:50.481Z",
+            "kind": "completed"
+          },
+          "userMessageSeq": 8,
+          "assistantMessages": [
+            {
+              "seq": 16,
+              "messageId": "c713186c-61a2-468e-946a-dd416c0275b5",
+              "text": "收到一",
+              "textChars": 3,
+              "textSha256": "15f4c6669a9c2f9f5170fadf6a87a75156947da689060c5f9810df09a6a0acbf"
+            }
+          ],
+          "assistantTexts": [
+            "收到一"
+          ],
+          "toolCalls": [],
+          "toolResults": [],
+          "approvalEvents": [],
+          "newEventTypes": {
+            "agent/inbox/spliced": 2,
+            "assistant/message": 1,
+            "request/context": 1,
+            "request/header": 1,
+            "session/title": 2,
+            "session/title-llm-request": 1,
+            "step/end": 1,
+            "step/start": 1,
+            "system/message": 1,
+            "turn/end": 1,
+            "turn/start": 1,
+            "user/message": 4
+          },
+          "newEventCount": 17,
+          "newEventSeqRange": [
+            3,
+            19
+          ],
+          "error": null,
+          "cursorAfter": 19
+        },
+        {
+          "promptIndex": 1,
+          "text": "请只回复：收到二",
+          "requestId": "e3f1dff1-da5c-44db-8b41-f10c90ca2ca4",
+          "baselineCursor": 19,
+          "accepted": true,
+          "promptRpc": {
+            "httpStatus": 200,
+            "ok": true,
+            "accepted": true,
+            "ms": 5,
+            "error": null
+          },
+          "polls": 2,
+          "observedAfterMs": 2035,
+          "timedOut": false,
+          "turnEnd": {
+            "seq": 27,
+            "time": 1797517432326,
+            "timeIso": "2026-12-17T14:23:52.326Z",
+            "kind": "completed"
+          },
+          "userMessageSeq": 24,
+          "assistantMessages": [
+            {
+              "seq": 25,
+              "messageId": "08180126-fe60-46b1-90b0-6e007c8f69af",
+              "text": "收到二",
+              "textChars": 3,
+              "textSha256": "c7d2351589406241f55355a294b436d36a4e0985ef4304b89177e66fa16794ab"
+            }
+          ],
+          "assistantTexts": [
+            "收到二"
+          ],
+          "toolCalls": [],
+          "toolResults": [],
+          "approvalEvents": [],
+          "newEventTypes": {
+            "agent/inbox/spliced": 2,
+            "assistant/message": 1,
+            "step/end": 1,
+            "step/start": 1,
+            "turn/end": 1,
+            "turn/start": 1,
+            "user/message": 1
+          },
+          "newEventCount": 8,
+          "newEventSeqRange": [
+            20,
+            27
+          ],
+          "error": null,
+          "cursorAfter": 27
+        },
+        {
+          "promptIndex": 2,
+          "text": "请只回复：收到三",
+          "requestId": "577b82c9-3055-4a1b-b052-037b3c2f2f5a",
+          "baselineCursor": 27,
+          "accepted": true,
+          "promptRpc": {
+            "httpStatus": 200,
+            "ok": true,
+            "accepted": true,
+            "ms": 7,
+            "error": null
+          },
+          "polls": 2,
+          "observedAfterMs": 2044,
+          "timedOut": false,
+          "turnEnd": {
+            "seq": 35,
+            "time": 1797517434358,
+            "timeIso": "2026-12-17T14:23:54.358Z",
+            "kind": "completed"
+          },
+          "userMessageSeq": 32,
+          "assistantMessages": [
+            {
+              "seq": 33,
+              "messageId": "80d62d38-e969-4e66-8b08-ae269fad2781",
+              "text": "收到三",
+              "textChars": 3,
+              "textSha256": "63c43a0c5e9a97f9967192e9d67dd433593c7dde9725cf5717092c9e44f6756f"
+            }
+          ],
+          "assistantTexts": [
+            "收到三"
+          ],
+          "toolCalls": [],
+          "toolResults": [],
+          "approvalEvents": [],
+          "newEventTypes": {
+            "agent/inbox/spliced": 2,
+            "assistant/message": 1,
+            "step/end": 1,
+            "step/start": 1,
+            "turn/end": 1,
+            "turn/start": 1,
+            "user/message": 1
+          },
+          "newEventCount": 8,
+          "newEventSeqRange": [
+            28,
+            35
+          ],
+          "error": null,
+          "cursorAfter": 35
+        },
+        {
+          "promptIndex": 3,
+          "text": "请只回复：收到四",
+          "requestId": "b834c9bc-8795-4cc4-bd4d-5c233324d19d",
+          "baselineCursor": 35,
+          "accepted": true,
+          "promptRpc": {
+            "httpStatus": 200,
+            "ok": true,
+            "accepted": true,
+            "ms": 7,
+            "error": null
+          },
+          "polls": 2,
+          "observedAfterMs": 2043,
+          "timedOut": false,
+          "turnEnd": {
+            "seq": 43,
+            "time": 1797517436412,
+            "timeIso": "2026-12-17T14:23:56.412Z",
+            "kind": "completed"
+          },
+          "userMessageSeq": 40,
+          "assistantMessages": [
+            {
+              "seq": 41,
+              "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+              "text": "收到四",
+              "textChars": 3,
+              "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7"
+            }
+          ],
+          "assistantTexts": [
+            "收到四"
+          ],
+          "toolCalls": [],
+          "toolResults": [],
+          "approvalEvents": [],
+          "newEventTypes": {
+            "agent/inbox/spliced": 2,
+            "assistant/message": 1,
+            "step/end": 1,
+            "step/start": 1,
+            "turn/end": 1,
+            "turn/start": 1,
+            "user/message": 1
+          },
+          "newEventCount": 8,
+          "newEventSeqRange": [
+            36,
+            43
+          ],
+          "error": null,
+          "cursorAfter": 43
+        }
+      ],
+      "renamedTitle": "P0-04 多轮会话（4 轮）",
+      "renameResult": {
+        "ok": true,
+        "title": "P0-04 多轮会话（4 轮）",
+        "seq": 44,
+        "httpStatus": 200
+      },
+      "titleBeforeRename": "仅回复收到一",
+      "titleActual": null,
+      "finalSummary": {
+        "cursor": 44,
+        "eventCount": 45,
+        "eventTypes": {
+          "agent/inbox/spliced": 8,
+          "approval/policy": 1,
+          "assistant/message": 4,
+          "permission/preset": 1,
+          "request/context": 1,
+          "request/header": 1,
+          "sandbox/mode": 1,
+          "session/title": 3,
+          "session/title-llm-request": 1,
+          "step/end": 4,
+          "step/start": 4,
+          "system/message": 1,
+          "turn/end": 4,
+          "turn/start": 4,
+          "user/message": 7
+        },
+        "appendMessageCount": 11,
+        "appendUserMessageCount": 7,
+        "appendAssistantMessageCount": 4,
+        "userMessageCount": 7,
+        "humanUserMessageCount": 4,
+        "assistantMessageCount": 4,
+        "turnStartCount": 4,
+        "turnEndCount": 4,
+        "turnEnds": [
+          {
+            "seq": 18,
+            "time": 1797517430481,
+            "kind": "completed"
+          },
+          {
+            "seq": 27,
+            "time": 1797517432326,
+            "kind": "completed"
+          },
+          {
+            "seq": 35,
+            "time": 1797517434358,
+            "kind": "completed"
+          },
+          {
+            "seq": 43,
+            "time": 1797517436412,
+            "kind": "completed"
+          }
+        ],
+        "toolCallCount": 0,
+        "toolResultCount": 0,
+        "approvalEventCount": 1,
+        "approvalEventTypes": [
+          "approval/policy"
+        ],
+        "lastEvent": {
+          "seq": 44,
+          "type": "session/title"
+        },
+        "lastMessage": {
+          "seq": 41,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+          "text": "收到四",
+          "textChars": 3,
+          "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7",
+          "eventSha256": "fe4b641d8bca4654004ecc290cc259d048c45c132f5f0eb3602cba611dd8983f"
+        },
+        "lastAssistantMessage": {
+          "seq": 41,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+          "text": "收到四",
+          "textChars": 3,
+          "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7",
+          "eventSha256": "fe4b641d8bca4654004ecc290cc259d048c45c132f5f0eb3602cba611dd8983f"
+        },
+        "titleFromEvents": "P0-04 多轮会话（4 轮）",
+        "modelFromRequestContext": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "contextWindow": 512000
+        },
+        "permissionPresetFromEvents": "read-only",
+        "sandboxModeFromEvents": "read-only"
+      },
+      "finalCursor": 44,
+      "totalUserMessages": 7,
+      "totalHumanUserMessages": 4,
+      "totalAssistantMessages": 4,
+      "totalAppendMessages": 11,
+      "turnEndKinds": [
+        "completed",
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "toolCallCount": 0,
+      "toolResultCount": 0
+    },
+    "S_TOOL": {
+      "label": "S_TOOL",
+      "dir": "a",
+      "expectedCwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "createArgsKind": "workspaceId",
+      "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "agentPreset": "standard",
+      "createdAtIso": "2026-12-17T14:23:50.006Z",
+      "createMs": 17,
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。",
+          "requestId": "258a417a-0d74-404c-b353-a3eca6de4746",
+          "baselineCursor": 2,
+          "accepted": true,
+          "promptRpc": {
+            "httpStatus": 200,
+            "ok": true,
+            "accepted": true,
+            "ms": 4,
+            "error": null
+          },
+          "polls": 2,
+          "observedAfterMs": 2015,
+          "timedOut": false,
+          "turnEnd": {
+            "seq": 23,
+            "time": 1797517439298,
+            "timeIso": "2026-12-17T14:23:59.298Z",
+            "kind": "completed"
+          },
+          "userMessageSeq": 8,
+          "assistantMessages": [
+            {
+              "seq": 16,
+              "messageId": "cb0ccd09-8bc7-4778-b2b6-e1cfd706c37e",
+              "text": "",
+              "textChars": 0,
+              "textSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "seq": 21,
+              "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+              "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+              "textChars": 103,
+              "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254"
+            }
+          ],
+          "assistantTexts": [
+            "",
+            "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。"
+          ],
+          "toolCalls": [
+            {
+              "seq": 17,
+              "time": 1797517438675,
+              "callId": "call_800cfc8f842745ed93dcb6bf",
+              "name": "read",
+              "argumentsRaw": "{\"file_path\":\"notes.txt\"}",
+              "argumentsChars": 25,
+              "turn": 1,
+              "step": 1
+            }
+          ],
+          "toolResults": [
+            {
+              "seq": 18,
+              "time": 1797517438683,
+              "callId": "call_800cfc8f842745ed93dcb6bf",
+              "messageId": "5bd8132e-b645-49c5-be95-7b4ef150f6f4",
+              "isError": false,
+              "contentTypes": [
+                "text"
+              ],
+              "text": "<path><TEST_ROOT>\\a\\same-name\\notes.txt</path>\n<type>file</type>\n<content>\n1: P0-04 read-only fixture note: alpha-nonce-7f3a\n\n(End of file - total 1 lines)\n</content>",
+              "textChars": 209,
+              "error": null,
+              "metaKeys": [
+                "path",
+                "offset",
+                "lines",
+                "totalLines"
+              ],
+              "turn": 1,
+              "step": 1
+            }
+          ],
+          "approvalEvents": [],
+          "newEventTypes": {
+            "agent/inbox/spliced": 2,
+            "assistant/message": 2,
+            "request/context": 1,
+            "request/header": 1,
+            "session/title": 2,
+            "session/title-llm-request": 1,
+            "step/end": 2,
+            "step/start": 2,
+            "system/message": 1,
+            "tool/call": 1,
+            "tool/result": 1,
+            "turn/end": 1,
+            "turn/start": 1,
+            "user/message": 4
+          },
+          "newEventCount": 22,
+          "newEventSeqRange": [
+            3,
+            24
+          ],
+          "error": null,
+          "cursorAfter": 24
+        }
+      ],
+      "renamedTitle": "P0-04 只读工具会话",
+      "renameResult": {
+        "ok": true,
+        "title": "P0-04 只读工具会话",
+        "seq": 25,
+        "httpStatus": 200
+      },
+      "titleBeforeRename": "只读查看 notes.txt 中的 nonce",
+      "titleActual": null,
+      "finalSummary": {
+        "cursor": 25,
+        "eventCount": 26,
+        "eventTypes": {
+          "agent/inbox/spliced": 2,
+          "approval/policy": 1,
+          "assistant/message": 2,
+          "permission/preset": 1,
+          "request/context": 1,
+          "request/header": 1,
+          "sandbox/mode": 1,
+          "session/title": 3,
+          "session/title-llm-request": 1,
+          "step/end": 2,
+          "step/start": 2,
+          "system/message": 1,
+          "tool/call": 1,
+          "tool/result": 1,
+          "turn/end": 1,
+          "turn/start": 1,
+          "user/message": 4
+        },
+        "appendMessageCount": 6,
+        "appendUserMessageCount": 4,
+        "appendAssistantMessageCount": 2,
+        "userMessageCount": 4,
+        "humanUserMessageCount": 1,
+        "assistantMessageCount": 2,
+        "turnStartCount": 1,
+        "turnEndCount": 1,
+        "turnEnds": [
+          {
+            "seq": 23,
+            "time": 1797517439298,
+            "kind": "completed"
+          }
+        ],
+        "toolCallCount": 1,
+        "toolResultCount": 1,
+        "approvalEventCount": 1,
+        "approvalEventTypes": [
+          "approval/policy"
+        ],
+        "lastEvent": {
+          "seq": 25,
+          "type": "session/title"
+        },
+        "lastMessage": {
+          "seq": 21,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+          "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+          "textChars": 103,
+          "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254",
+          "eventSha256": "311f03a5fc491c3f1e33decaf8adb0fbc5e878a50b9e2b7db7d1aa0c765e9fc2"
+        },
+        "lastAssistantMessage": {
+          "seq": 21,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+          "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+          "textChars": 103,
+          "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254",
+          "eventSha256": "311f03a5fc491c3f1e33decaf8adb0fbc5e878a50b9e2b7db7d1aa0c765e9fc2"
+        },
+        "titleFromEvents": "P0-04 只读工具会话",
+        "modelFromRequestContext": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "contextWindow": 512000
+        },
+        "permissionPresetFromEvents": "read-only",
+        "sandboxModeFromEvents": "read-only"
+      },
+      "finalCursor": 25,
+      "totalUserMessages": 4,
+      "totalHumanUserMessages": 1,
+      "totalAssistantMessages": 2,
+      "totalAppendMessages": 6,
+      "turnEndKinds": [
+        "completed"
+      ],
+      "toolCallCount": 1,
+      "toolResultCount": 1
+    },
+    "S_B": {
+      "label": "S_B",
+      "dir": "b",
+      "expectedCwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "createArgsKind": "workspaceId",
+      "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "agentPreset": "standard",
+      "createdAtIso": "2026-12-17T14:23:50.020Z",
+      "createMs": 14,
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请只回复：乙目录",
+          "requestId": "52dd69b3-b1eb-41aa-9e7d-b57aa8c70508",
+          "baselineCursor": 2,
+          "accepted": true,
+          "promptRpc": {
+            "httpStatus": 200,
+            "ok": true,
+            "accepted": true,
+            "ms": 4,
+            "error": null
+          },
+          "polls": 2,
+          "observedAfterMs": 2024,
+          "timedOut": false,
+          "turnEnd": {
+            "seq": 18,
+            "time": 1797517440819,
+            "timeIso": "2026-12-17T14:24:00.819Z",
+            "kind": "completed"
+          },
+          "userMessageSeq": 8,
+          "assistantMessages": [
+            {
+              "seq": 16,
+              "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+              "text": "乙目录",
+              "textChars": 3,
+              "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a"
+            }
+          ],
+          "assistantTexts": [
+            "乙目录"
+          ],
+          "toolCalls": [],
+          "toolResults": [],
+          "approvalEvents": [],
+          "newEventTypes": {
+            "agent/inbox/spliced": 2,
+            "assistant/message": 1,
+            "request/context": 1,
+            "request/header": 1,
+            "session/title": 2,
+            "session/title-llm-request": 1,
+            "step/end": 1,
+            "step/start": 1,
+            "system/message": 1,
+            "turn/end": 1,
+            "turn/start": 1,
+            "user/message": 4
+          },
+          "newEventCount": 17,
+          "newEventSeqRange": [
+            3,
+            19
+          ],
+          "error": null,
+          "cursorAfter": 19
+        }
+      ],
+      "renamedTitle": "P0-04 同名目录 B",
+      "renameResult": {
+        "ok": true,
+        "title": "P0-04 同名目录 B",
+        "seq": 20,
+        "httpStatus": 200
+      },
+      "titleBeforeRename": "要求只回复乙目录",
+      "titleActual": null,
+      "finalSummary": {
+        "cursor": 20,
+        "eventCount": 21,
+        "eventTypes": {
+          "agent/inbox/spliced": 2,
+          "approval/policy": 1,
+          "assistant/message": 1,
+          "permission/preset": 1,
+          "request/context": 1,
+          "request/header": 1,
+          "sandbox/mode": 1,
+          "session/title": 3,
+          "session/title-llm-request": 1,
+          "step/end": 1,
+          "step/start": 1,
+          "system/message": 1,
+          "turn/end": 1,
+          "turn/start": 1,
+          "user/message": 4
+        },
+        "appendMessageCount": 5,
+        "appendUserMessageCount": 4,
+        "appendAssistantMessageCount": 1,
+        "userMessageCount": 4,
+        "humanUserMessageCount": 1,
+        "assistantMessageCount": 1,
+        "turnStartCount": 1,
+        "turnEndCount": 1,
+        "turnEnds": [
+          {
+            "seq": 18,
+            "time": 1797517440819,
+            "kind": "completed"
+          }
+        ],
+        "toolCallCount": 0,
+        "toolResultCount": 0,
+        "approvalEventCount": 1,
+        "approvalEventTypes": [
+          "approval/policy"
+        ],
+        "lastEvent": {
+          "seq": 20,
+          "type": "session/title"
+        },
+        "lastMessage": {
+          "seq": 16,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+          "text": "乙目录",
+          "textChars": 3,
+          "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a",
+          "eventSha256": "6cb0b1f1d401c37dc352f27df4f9e54fa99d57deeaec921994eee28cf0cf89a9"
+        },
+        "lastAssistantMessage": {
+          "seq": 16,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+          "text": "乙目录",
+          "textChars": 3,
+          "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a",
+          "eventSha256": "6cb0b1f1d401c37dc352f27df4f9e54fa99d57deeaec921994eee28cf0cf89a9"
+        },
+        "titleFromEvents": "P0-04 同名目录 B",
+        "modelFromRequestContext": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "contextWindow": 512000
+        },
+        "permissionPresetFromEvents": "read-only",
+        "sandboxModeFromEvents": "read-only"
+      },
+      "finalCursor": 20,
+      "totalUserMessages": 4,
+      "totalHumanUserMessages": 1,
+      "totalAssistantMessages": 1,
+      "totalAppendMessages": 5,
+      "turnEndKinds": [
+        "completed"
+      ],
+      "toolCallCount": 0,
+      "toolResultCount": 0
+    },
+    "S_DEL": {
+      "label": "S_DEL",
+      "dir": "b",
+      "expectedCwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+      "createArgsKind": "workspaceId",
+      "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "agentPreset": "standard",
+      "createdAtIso": "2026-12-17T14:23:50.035Z",
+      "createMs": 15,
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请只回复：待删除",
+          "requestId": "c96aa20b-017d-4c4b-bc55-c1f356e81159",
+          "baselineCursor": 2,
+          "accepted": true,
+          "promptRpc": {
+            "httpStatus": 200,
+            "ok": true,
+            "accepted": true,
+            "ms": 6,
+            "error": null
+          },
+          "polls": 2,
+          "observedAfterMs": 2020,
+          "timedOut": false,
+          "turnEnd": {
+            "seq": 18,
+            "time": 1797517442600,
+            "timeIso": "2026-12-17T14:24:02.600Z",
+            "kind": "completed"
+          },
+          "userMessageSeq": 8,
+          "assistantMessages": [
+            {
+              "seq": 16,
+              "messageId": "c0589f0a-681a-48fa-8bf2-a7aa8c59f3ce",
+              "text": "待删除",
+              "textChars": 3,
+              "textSha256": "ee96dc1ebe963f571e8b83be56e21816841c7231d0d6a6f3d74399ef84415497"
+            }
+          ],
+          "assistantTexts": [
+            "待删除"
+          ],
+          "toolCalls": [],
+          "toolResults": [],
+          "approvalEvents": [],
+          "newEventTypes": {
+            "agent/inbox/spliced": 2,
+            "assistant/message": 1,
+            "request/context": 1,
+            "request/header": 1,
+            "session/title": 2,
+            "session/title-llm-request": 1,
+            "step/end": 1,
+            "step/start": 1,
+            "system/message": 1,
+            "turn/end": 1,
+            "turn/start": 1,
+            "user/message": 4
+          },
+          "newEventCount": 17,
+          "newEventSeqRange": [
+            3,
+            19
+          ],
+          "error": null,
+          "cursorAfter": 19
+        }
+      ],
+      "renamedTitle": "P0-04 待删除会话",
+      "renameResult": {
+        "ok": true,
+        "title": "P0-04 待删除会话",
+        "seq": 20,
+        "httpStatus": 200
+      },
+      "titleBeforeRename": "仅回复待删除",
+      "titleActual": null,
+      "finalSummary": {
+        "cursor": 20,
+        "eventCount": 21,
+        "eventTypes": {
+          "agent/inbox/spliced": 2,
+          "approval/policy": 1,
+          "assistant/message": 1,
+          "permission/preset": 1,
+          "request/context": 1,
+          "request/header": 1,
+          "sandbox/mode": 1,
+          "session/title": 3,
+          "session/title-llm-request": 1,
+          "step/end": 1,
+          "step/start": 1,
+          "system/message": 1,
+          "turn/end": 1,
+          "turn/start": 1,
+          "user/message": 4
+        },
+        "appendMessageCount": 5,
+        "appendUserMessageCount": 4,
+        "appendAssistantMessageCount": 1,
+        "userMessageCount": 4,
+        "humanUserMessageCount": 1,
+        "assistantMessageCount": 1,
+        "turnStartCount": 1,
+        "turnEndCount": 1,
+        "turnEnds": [
+          {
+            "seq": 18,
+            "time": 1797517442600,
+            "kind": "completed"
+          }
+        ],
+        "toolCallCount": 0,
+        "toolResultCount": 0,
+        "approvalEventCount": 1,
+        "approvalEventTypes": [
+          "approval/policy"
+        ],
+        "lastEvent": {
+          "seq": 20,
+          "type": "session/title"
+        },
+        "lastMessage": {
+          "seq": 16,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "c0589f0a-681a-48fa-8bf2-a7aa8c59f3ce",
+          "text": "待删除",
+          "textChars": 3,
+          "textSha256": "ee96dc1ebe963f571e8b83be56e21816841c7231d0d6a6f3d74399ef84415497",
+          "eventSha256": "90232d6ee1fade8e9f7a31c0af6b089fe19bcbace9dc452ff9642734f6de4f2b"
+        },
+        "lastAssistantMessage": {
+          "seq": 16,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "c0589f0a-681a-48fa-8bf2-a7aa8c59f3ce",
+          "text": "待删除",
+          "textChars": 3,
+          "textSha256": "ee96dc1ebe963f571e8b83be56e21816841c7231d0d6a6f3d74399ef84415497",
+          "eventSha256": "90232d6ee1fade8e9f7a31c0af6b089fe19bcbace9dc452ff9642734f6de4f2b"
+        },
+        "titleFromEvents": "P0-04 待删除会话",
+        "modelFromRequestContext": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "contextWindow": 512000
+        },
+        "permissionPresetFromEvents": "read-only",
+        "sandboxModeFromEvents": "read-only"
+      },
+      "finalCursor": 20,
+      "totalUserMessages": 4,
+      "totalHumanUserMessages": 1,
+      "totalAssistantMessages": 1,
+      "totalAppendMessages": 5,
+      "turnEndKinds": [
+        "completed"
+      ],
+      "toolCallCount": 0,
+      "toolResultCount": 0
+    }
+  },
+  "workspaces": {
+    "a": {
+      "ok": true,
+      "created": true,
+      "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "path": "<TEST_ROOT>\\a\\same-name",
+      "title": "same-name",
+      "sessionIdsAtCreate": [],
+      "createdAt": "2026-12-17T14:23:49.928Z",
+      "updatedAt": "2026-12-17T14:23:49.928Z",
+      "source": "workspace/create",
+      "sessionIdsAfterAttach": [
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+      ],
+      "createdOnRefresh": false,
+      "titleAfterAttach": "same-name",
+      "updatedAtAfterAttach": "2026-12-17T14:23:50.002Z"
+    },
+    "b": {
+      "ok": true,
+      "created": true,
+      "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "path": "<TEST_ROOT>\\b\\same-name",
+      "title": "same-name",
+      "sessionIdsAtCreate": [],
+      "createdAt": "2026-12-17T14:23:49.947Z",
+      "updatedAt": "2026-12-17T14:23:49.947Z",
+      "source": "workspace/create",
+      "sessionIdsAfterAttach": [
+        "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+      ],
+      "createdOnRefresh": false,
+      "titleAfterAttach": "same-name",
+      "updatedAtAfterAttach": "2026-12-17T14:23:50.031Z"
+    }
+  },
+  "baselineList": {
+    "httpStatus": 200,
+    "ok": true,
+    "count": 1,
+    "sessionIds": [
+      "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+    ]
+  },
+  "leadSmokeSession": {
+    "sessionId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+    "note": "pre-existing lead smoke session; not a P0-04 fixture"
+  },
+  "errors": [],
+  "checks": {
+    "listOk": true,
+    "listReturnedOnlyItemsKey": true,
+    "cursorFieldIgnoredSameItems": true,
+    "updatedAtDescending": true,
+    "allFixtureSessionsListed": true,
+    "twoSameNameDirsDifferentCwd": true,
+    "sMultiCwdIsA": true,
+    "sBCwdIsB": true,
+    "sBlankBlankTrue": true,
+    "sBlankBlankFlagMatchesProjection": true,
+    "nonBlankFixturesBlankFalse": true,
+    "sBlankHasZeroMessages": true,
+    "sMultiHasFourAssistantMessages": true,
+    "sMultiHasFourHumanUserMessages": true,
+    "sMultiAllTurnsCompleted": true,
+    "titlesDeterministic": true,
+    "allAgentAvailableLiveBeforeRestart": true,
+    "leadSmokeStillPresent": true,
+    "noNextCursorField": true,
+    "cursorIgnoredByHost": true
+  },
+  "listSnapshot": {
+    "generatedAt": "2026-12-17T14:24:09.516Z",
+    "itemCount": 6,
+    "sessionIds": [
+      "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+      "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+    ]
+  },
+  "settledBeforeRename": {
+    "settled": true,
+    "waitedMs": 2941,
+    "cursors": {
+      "session-f7ef31a0-fd60-4921-a804-143f96f95688": 2,
+      "session-26d59014-0e2b-4762-b20a-7cff453f774e": 43,
+      "session-95f8fb94-6cb6-4481-9474-9761e75eac2e": 24,
+      "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6": 19,
+      "session-7727840d-1d03-4e4b-b451-838f71ef6462": 19
+    }
+  },
+  "settledAfterRename": {
+    "settled": true,
+    "waitedMs": 2204,
+    "cursors": {
+      "session-f7ef31a0-fd60-4921-a804-143f96f95688": 3,
+      "session-26d59014-0e2b-4762-b20a-7cff453f774e": 44,
+      "session-95f8fb94-6cb6-4481-9474-9761e75eac2e": 25,
+      "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6": 20,
+      "session-7727840d-1d03-4e4b-b451-838f71ef6462": 20
+    }
+  },
+  "createdAt": "2026-12-17T14:23:49.915Z",
+  "finishedAt": "2026-12-17T14:24:09.516Z"
+}

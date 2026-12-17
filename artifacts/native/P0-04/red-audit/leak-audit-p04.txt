@@ -1,0 +1,14 @@
+== red-verifier P0-04 independent leak audit ==
+generatedAt: 2026-12-17T14:49:27.373Z
+repo text files scanned: 505 (excl .git/node_modules/oh_modules/entry-build/.hvigor)
+runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
+distinct known secret values loaded: 139 {"credential-secret":9,"cookie-fingerprint-key":62,"deviceId":60,"generic-credential-scalar":2,"anonymous-user-id":3,"owner-token":3}
+known-secret literal hits in repo text files: 0
+P0-04 high-risk pattern matches: 0 (scanned 103 P0-04 text files)
+P0-04 files containing C:\Users\sun or AppData\Local\Temp: 5 -> artifacts\native\P0-04\device\ui-07-tool-history.txt x1; artifacts\native\P0-04\device\ui-08-tool-history-all.txt x1; artifacts\native\P0-04\README.md x1; artifacts\native\P0-04\red-audit\leak-audit-p04.txt x1; artifacts\native\P0-04\red-audit\review.md x1
+screenshots in device: 11
+delivered fixtures/leak-scan.json: pass=true fileCount=32 literalsCompared=50 literalHits=0
+delivered web/leak-scan.json: pass=true fileCount=54 hits=0
+
+RESULT: NO KNOWN-SECRET OR HIGH-RISK PATTERN HIT
+

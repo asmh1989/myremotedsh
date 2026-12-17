@@ -1,0 +1,57 @@
+# P0-04 DshRemote hilog excerpt (device /data/log/hilog/hilog.054..061*.gz, zcat | grep DshRemote)
+# Collected 2026-12-17 22:41 +08:00; window 22:20:38.266 -> 22:40:44.948; 53 lines; format: device time PID TID level tag: message
+# No Cookie/token/pairing code is logged: DshRemote logs only origin/phase/status/count/elapsedMs/persisted boolean.
+
+12-17 22:20:38.266 19884 19884 I A0d5a0/DshRemote: Ability onCreate
+12-17 22:20:38.340 19884 19884 I A0d5a0/DshRemote: Ability onForeground
+12-17 22:20:38.478 19884 19884 I A0d5a0/DshRemote: loadContent succeeded
+12-17 22:20:38.689 19884 19884 I A0d5a0/DshRemoteCred: credential loaded: origin=http://2.0.1.3:3090 persisted=true
+12-17 22:20:44.761 19884 19884 W A0d5a0/DshRemoteHttp: native http failed: kind=timeout code=2300028
+12-17 22:20:44.763 19884 19884 I A0d5a0/DshRemoteNative: native probe: phase=network-error head=0 rpcOk=false count=0
+12-17 22:21:25.292 19884 19884 I A0d5a0/DshRemoteCred: credential saved: origin=http://2.0.1.3:3092 persisted=true
+12-17 22:21:25.292 19884 19884 I A0d5a0/DshRemote: pairing credential saved: persisted=true
+12-17 22:21:26.194 19884 19884 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=1
+12-17 22:21:26.207 19884 19884 I A0d5a0/DshRemoteNative: native list loaded: count=1 elapsedMs=13
+12-17 22:21:34.283 19884 19884 I A0d5a0/DshRemoteNative: native history loaded: events=20 pages=1 hasMore=false elapsedMs=27
+12-17 22:26:34.401 24096 24096 I A0d5a0/DshRemote: Ability onCreate
+12-17 22:26:34.478 24096 24096 I A0d5a0/DshRemote: Ability onForeground
+12-17 22:26:34.642 24096 24096 I A0d5a0/DshRemote: loadContent succeeded
+12-17 22:26:34.800 24096 24096 I A0d5a0/DshRemoteCred: credential loaded: origin=http://2.0.1.3:3092 persisted=true
+12-17 22:26:34.938 24096 24096 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=5
+12-17 22:26:34.968 24096 24096 I A0d5a0/DshRemoteNative: native list loaded: count=5 elapsedMs=29
+12-17 22:27:10.362 24096 24096 I A0d5a0/DshRemoteNative: native history loaded: events=21 pages=1 hasMore=true elapsedMs=26
+12-17 22:27:17.441 24096 24096 I A0d5a0/DshRemoteNative: native history older: pages=2 events=45 hasMore=false
+12-17 22:27:41.739 25108 25108 I A0d5a0/DshRemote: Ability onCreate
+12-17 22:27:41.885 25108 25108 I A0d5a0/DshRemote: Ability onForeground
+12-17 22:27:42.085 25108 25108 I A0d5a0/DshRemote: loadContent succeeded
+12-17 22:27:42.318 25108 25108 I A0d5a0/DshRemoteCred: credential loaded: origin=http://2.0.1.3:3092 persisted=true
+12-17 22:27:42.433 25108 25108 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=5
+12-17 22:27:42.454 25108 25108 I A0d5a0/DshRemoteNative: native list loaded: count=5 elapsedMs=21
+12-17 22:27:51.400 25108 25108 I A0d5a0/DshRemoteNative: native history loaded: events=22 pages=1 hasMore=true elapsedMs=26
+12-17 22:27:55.244 25108 25108 I A0d5a0/DshRemoteNative: native history older: pages=2 events=46 hasMore=false
+12-17 22:28:28.093 25108 25108 I A0d5a0/DshRemoteNative: native list loaded: count=6 elapsedMs=22
+12-17 22:29:00.976 25108 25108 W A0d5a0/DshRemoteNative: native history failed: phase=protocol-error status=200
+12-17 22:29:07.549 25108 25108 I A0d5a0/DshRemoteNative: native list loaded: count=5 elapsedMs=23
+12-17 22:29:13.819 25108 25108 I A0d5a0/DshRemoteNative: native history loaded: events=19 pages=1 hasMore=true elapsedMs=26
+12-17 22:29:24.359 25108 25108 I A0d5a0/DshRemoteNative: native history older: pages=2 events=27 hasMore=false
+12-17 22:29:45.056 25108 25108 I A0d5a0/DshRemoteNative: native list loaded: count=5 elapsedMs=26
+12-17 22:29:54.825 25108 25108 I A0d5a0/DshRemoteNative: native history loaded: events=5 pages=1 hasMore=false elapsedMs=24
+12-17 22:30:02.238 25108 25108 I A0d5a0/DshRemoteNative: native list loaded: count=5 elapsedMs=21
+12-17 22:30:05.385 25108 25108 I A0d5a0/DshRemoteNative: native history loaded: events=21 pages=1 hasMore=false elapsedMs=23
+12-17 22:30:28.727 25108 25108 I A0d5a0/DshRemoteNative: native list loaded: count=5 elapsedMs=25
+12-17 22:30:49.701 25108 25108 I A0d5a0/DshRemoteCred: credential saved: origin=http://2.0.1.3:3093 persisted=true
+12-17 22:30:49.701 25108 25108 I A0d5a0/DshRemote: pairing credential saved: persisted=true
+12-17 22:30:50.639 25108 25108 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=0
+12-17 22:30:50.651 25108 25108 I A0d5a0/DshRemoteNative: native list loaded: count=0 elapsedMs=12
+12-17 22:31:51.862 25108 25108 I A0d5a0/DshRemoteCred: credential saved: origin=http://2.0.1.3:3092 persisted=true
+12-17 22:31:51.863 25108 25108 I A0d5a0/DshRemote: pairing credential saved: persisted=true
+12-17 22:31:52.790 25108 25108 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=5
+12-17 22:31:52.802 25108 25108 I A0d5a0/DshRemoteNative: native list loaded: count=5 elapsedMs=11
+12-17 22:40:27.641 25108 25108 I A0d5a0/DshRemoteNative: native list loaded: count=5 elapsedMs=24
+12-17 22:40:30.860 25108 25108 I A0d5a0/DshRemoteNative: native history loaded: events=22 pages=1 hasMore=true elapsedMs=25
+12-17 22:40:33.904 25108 25108 I A0d5a0/DshRemoteNative: native history older: pages=2 events=46 hasMore=false
+12-17 22:40:35.548 25108 25108 I A0d5a0/DshRemoteNative: native list loaded: count=5 elapsedMs=18
+12-17 22:40:38.583 25108 25108 I A0d5a0/DshRemoteNative: native history loaded: events=5 pages=1 hasMore=false elapsedMs=20
+12-17 22:40:40.204 25108 25108 I A0d5a0/DshRemoteNative: native list loaded: count=5 elapsedMs=19
+12-17 22:40:43.218 25108 25108 I A0d5a0/DshRemoteNative: native history loaded: events=19 pages=1 hasMore=true elapsedMs=21
+12-17 22:40:44.948 25108 25108 I A0d5a0/DshRemoteNative: native list loaded: count=5 elapsedMs=20

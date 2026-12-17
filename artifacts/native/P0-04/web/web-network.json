@@ -1,0 +1,986 @@
+{
+  "capturedAt": "2026-12-17T14:38:58.948Z",
+  "note": "Same-origin /api/* requests observed via CDP Network domain while viewing. Path + method + status only; NO headers, cookies, query strings or bodies are recorded. WS opens are listed but per-stream frames are not captured here.",
+  "summary": {
+    "httpCallCount": 98,
+    "byPath": {
+      "POST /api/settings/describe": 4,
+      "POST /api/dynamicCordisRunner/syncInspectManifest": 4,
+      "POST /api/dynamicCordisRunner/inventory": 4,
+      "POST /api/pluginInventory/list": 4,
+      "POST /api/models/catalog": 10,
+      "POST /api/credentials/describe": 8,
+      "POST /api/web/listProviders": 6,
+      "POST /api/agentPresets/list": 9,
+      "POST /api/deviceHub/reportBrowserDetails": 2,
+      "POST /api/remoteConnection/status": 2,
+      "POST /api/session/list": 6,
+      "POST /api/permissionPresets/catalog": 2,
+      "POST /api/cuaAccess/systemInputConfiguration": 2,
+      "POST /api/cuaAccess/previewAvailable": 2,
+      "POST /api/cuaAccess/animationsAvailable": 2,
+      "POST /api/cuaAccess/systemStatus": 2,
+      "POST /api/cuaAccess/applications": 2,
+      "POST /api/cuaAccess/applicationIcons": 2,
+      "POST /api/deviceHub/reportRecognition": 2,
+      "POST /api/schedule/catalog": 2,
+      "POST /api/commands/list": 3,
+      "POST /api/skills/list": 3,
+      "POST /api/session/events": 11,
+      "POST /api/session/projections": 1,
+      "POST /api/llm/listProviders": 1,
+      "POST /api/llm/listConfigurableProviders": 1,
+      "POST /api/session/create": 1
+    },
+    "websockets": [
+      {
+        "phase": "boot",
+        "kind": "websocket",
+        "id": "35328.24",
+        "method": "WS",
+        "path": "/api/remote.mux",
+        "status": 101
+      },
+      {
+        "phase": "boot",
+        "kind": "websocket",
+        "id": "35328.85",
+        "method": "WS",
+        "path": "/api/remote.mux",
+        "status": 101
+      },
+      {
+        "phase": "blank-reload",
+        "kind": "websocket",
+        "id": "35328.118",
+        "method": "WS",
+        "path": "/api/remote.mux",
+        "status": 101
+      },
+      {
+        "phase": "after",
+        "kind": "websocket",
+        "id": "35328.187",
+        "method": "WS",
+        "path": "/api/remote.mux",
+        "status": 101
+      }
+    ]
+  },
+  "events": [
+    {
+      "phase": "boot",
+      "kind": "websocket",
+      "id": "35328.24",
+      "method": "WS",
+      "path": "/api/remote.mux",
+      "status": 101
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.25",
+      "method": "POST",
+      "path": "/api/settings/describe",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.26",
+      "method": "POST",
+      "path": "/api/dynamicCordisRunner/syncInspectManifest",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.27",
+      "method": "POST",
+      "path": "/api/dynamicCordisRunner/inventory",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.28",
+      "method": "POST",
+      "path": "/api/pluginInventory/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.29",
+      "method": "POST",
+      "path": "/api/models/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.31",
+      "method": "POST",
+      "path": "/api/credentials/describe",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.32",
+      "method": "POST",
+      "path": "/api/web/listProviders",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.53",
+      "method": "POST",
+      "path": "/api/agentPresets/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.54",
+      "method": "POST",
+      "path": "/api/models/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.55",
+      "method": "POST",
+      "path": "/api/web/listProviders",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.56",
+      "method": "POST",
+      "path": "/api/credentials/describe",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.58",
+      "method": "POST",
+      "path": "/api/deviceHub/reportBrowserDetails",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.59",
+      "method": "POST",
+      "path": "/api/remoteConnection/status",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.60",
+      "method": "POST",
+      "path": "/api/session/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.61",
+      "method": "POST",
+      "path": "/api/permissionPresets/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.62",
+      "method": "POST",
+      "path": "/api/models/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.63",
+      "method": "POST",
+      "path": "/api/dynamicCordisRunner/inventory",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.64",
+      "method": "POST",
+      "path": "/api/pluginInventory/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.65",
+      "method": "POST",
+      "path": "/api/agentPresets/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.66",
+      "method": "POST",
+      "path": "/api/agentPresets/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.67",
+      "method": "POST",
+      "path": "/api/models/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.68",
+      "method": "POST",
+      "path": "/api/web/listProviders",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.69",
+      "method": "POST",
+      "path": "/api/settings/describe",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.70",
+      "method": "POST",
+      "path": "/api/cuaAccess/systemInputConfiguration",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.71",
+      "method": "POST",
+      "path": "/api/cuaAccess/previewAvailable",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.72",
+      "method": "POST",
+      "path": "/api/cuaAccess/animationsAvailable",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.73",
+      "method": "POST",
+      "path": "/api/cuaAccess/systemStatus",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.74",
+      "method": "POST",
+      "path": "/api/cuaAccess/applications",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.75",
+      "method": "POST",
+      "path": "/api/cuaAccess/applicationIcons",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.76",
+      "method": "POST",
+      "path": "/api/dynamicCordisRunner/syncInspectManifest",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.77",
+      "method": "POST",
+      "path": "/api/deviceHub/reportRecognition",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.78",
+      "method": "POST",
+      "path": "/api/agentPresets/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.79",
+      "method": "POST",
+      "path": "/api/schedule/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.80",
+      "method": "POST",
+      "path": "/api/models/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.81",
+      "method": "POST",
+      "path": "/api/credentials/describe",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.82",
+      "method": "POST",
+      "path": "/api/commands/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.83",
+      "method": "POST",
+      "path": "/api/skills/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.84",
+      "method": "POST",
+      "path": "/api/session/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "websocket",
+      "id": "35328.85",
+      "method": "WS",
+      "path": "/api/remote.mux",
+      "status": 101
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.86",
+      "method": "POST",
+      "path": "/api/session/events",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.87",
+      "method": "POST",
+      "path": "/api/session/events",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.88",
+      "method": "POST",
+      "path": "/api/session/events",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.89",
+      "method": "POST",
+      "path": "/api/session/events",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "boot",
+      "kind": "http-request",
+      "id": "35328.90",
+      "method": "POST",
+      "path": "/api/session/events",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "tool",
+      "kind": "http-request",
+      "id": "35328.91",
+      "method": "POST",
+      "path": "/api/agentPresets/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "tool",
+      "kind": "http-request",
+      "id": "35328.92",
+      "method": "POST",
+      "path": "/api/commands/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "tool",
+      "kind": "http-request",
+      "id": "35328.93",
+      "method": "POST",
+      "path": "/api/skills/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.94",
+      "method": "POST",
+      "path": "/api/session/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "websocket",
+      "id": "35328.118",
+      "method": "WS",
+      "path": "/api/remote.mux",
+      "status": 101
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.119",
+      "method": "POST",
+      "path": "/api/settings/describe",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.120",
+      "method": "POST",
+      "path": "/api/dynamicCordisRunner/syncInspectManifest",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.121",
+      "method": "POST",
+      "path": "/api/dynamicCordisRunner/inventory",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.122",
+      "method": "POST",
+      "path": "/api/pluginInventory/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.123",
+      "method": "POST",
+      "path": "/api/models/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.125",
+      "method": "POST",
+      "path": "/api/credentials/describe",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.126",
+      "method": "POST",
+      "path": "/api/web/listProviders",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.147",
+      "method": "POST",
+      "path": "/api/agentPresets/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.148",
+      "method": "POST",
+      "path": "/api/models/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.149",
+      "method": "POST",
+      "path": "/api/web/listProviders",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.150",
+      "method": "POST",
+      "path": "/api/credentials/describe",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.152",
+      "method": "POST",
+      "path": "/api/deviceHub/reportBrowserDetails",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.153",
+      "method": "POST",
+      "path": "/api/remoteConnection/status",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.154",
+      "method": "POST",
+      "path": "/api/session/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.155",
+      "method": "POST",
+      "path": "/api/permissionPresets/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.156",
+      "method": "POST",
+      "path": "/api/models/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.157",
+      "method": "POST",
+      "path": "/api/dynamicCordisRunner/inventory",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.158",
+      "method": "POST",
+      "path": "/api/pluginInventory/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.159",
+      "method": "POST",
+      "path": "/api/agentPresets/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.160",
+      "method": "POST",
+      "path": "/api/agentPresets/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.161",
+      "method": "POST",
+      "path": "/api/models/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.162",
+      "method": "POST",
+      "path": "/api/web/listProviders",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.163",
+      "method": "POST",
+      "path": "/api/settings/describe",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.164",
+      "method": "POST",
+      "path": "/api/cuaAccess/systemInputConfiguration",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.165",
+      "method": "POST",
+      "path": "/api/cuaAccess/previewAvailable",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.166",
+      "method": "POST",
+      "path": "/api/cuaAccess/animationsAvailable",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.167",
+      "method": "POST",
+      "path": "/api/cuaAccess/systemStatus",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.168",
+      "method": "POST",
+      "path": "/api/cuaAccess/applications",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.169",
+      "method": "POST",
+      "path": "/api/cuaAccess/applicationIcons",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.170",
+      "method": "POST",
+      "path": "/api/dynamicCordisRunner/syncInspectManifest",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.171",
+      "method": "POST",
+      "path": "/api/deviceHub/reportRecognition",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.172",
+      "method": "POST",
+      "path": "/api/session/projections",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.173",
+      "method": "POST",
+      "path": "/api/schedule/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.174",
+      "method": "POST",
+      "path": "/api/llm/listProviders",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.175",
+      "method": "POST",
+      "path": "/api/llm/listConfigurableProviders",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.176",
+      "method": "POST",
+      "path": "/api/credentials/describe",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.177",
+      "method": "POST",
+      "path": "/api/session/create",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.178",
+      "method": "POST",
+      "path": "/api/models/catalog",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.179",
+      "method": "POST",
+      "path": "/api/agentPresets/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.180",
+      "method": "POST",
+      "path": "/api/commands/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.181",
+      "method": "POST",
+      "path": "/api/skills/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.182",
+      "method": "POST",
+      "path": "/api/credentials/describe",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.183",
+      "method": "POST",
+      "path": "/api/credentials/describe",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.184",
+      "method": "POST",
+      "path": "/api/session/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "blank-reload",
+      "kind": "http-request",
+      "id": "35328.185",
+      "method": "POST",
+      "path": "/api/session/events",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "after",
+      "kind": "http-request",
+      "id": "35328.186",
+      "method": "POST",
+      "path": "/api/session/list",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "after",
+      "kind": "websocket",
+      "id": "35328.187",
+      "method": "WS",
+      "path": "/api/remote.mux",
+      "status": 101
+    },
+    {
+      "phase": "after",
+      "kind": "http-request",
+      "id": "35328.188",
+      "method": "POST",
+      "path": "/api/session/events",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "after",
+      "kind": "http-request",
+      "id": "35328.189",
+      "method": "POST",
+      "path": "/api/session/events",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "after",
+      "kind": "http-request",
+      "id": "35328.190",
+      "method": "POST",
+      "path": "/api/session/events",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "after",
+      "kind": "http-request",
+      "id": "35328.191",
+      "method": "POST",
+      "path": "/api/session/events",
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "phase": "after",
+      "kind": "http-request",
+      "id": "35328.192",
+      "method": "POST",
+      "path": "/api/session/events",
+      "status": 200,
+      "mimeType": "application/json"
+    }
+  ]
+}

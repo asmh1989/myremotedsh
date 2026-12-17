@@ -1,0 +1,36 @@
+{
+  "stage": "delete",
+  "generatedAt": "2026-12-17T14:25:16.249Z",
+  "origin": "http://2.0.1.3:3092",
+  "note": "One entry per HTTP RPC attempt made by this stage. No Cookie/token values are recorded; `args` are the exact wire args sent (test data only). Classification of each endpoint: see findings.md / README.md.",
+  "calls": [
+    {
+      "endpoint": "session/list",
+      "at": "2026-12-17T14:25:16.221Z",
+      "ms": 6,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "815564ad-f504-4436-b74f-ffe23b20cc2d",
+      "args": {
+        "_request": {}
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:16.228Z",
+      "ms": 10,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "a76ea592-1825-496f-b635-737ea5c24ba4",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    }
+  ]
+}

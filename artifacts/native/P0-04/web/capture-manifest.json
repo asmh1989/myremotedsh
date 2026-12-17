@@ -1,0 +1,611 @@
+{
+  "schema": "p0-04-web-capture-v1",
+  "startedAt": "2026-12-17T14:38:17.000Z",
+  "finishedAt": "2026-12-17T14:39:00.302Z",
+  "origin": "http://2.0.1.3:3092",
+  "repo": "<REPO>",
+  "runtime": "<TEMP>\\dsh-native-p04",
+  "manifest": {
+    "path": "artifacts/native/P0-04/fixtures/fixtures-manifest.json",
+    "bytes": 71463,
+    "sha256": "607d7951fb0e732b8ad42ae4150a0ca10ee4f10d006a9c41ffdad71889485500",
+    "generatedAt": "2026-12-17T14:36:08.300Z"
+  },
+  "fixtures": {
+    "S_BLANK": {
+      "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "dir": "a",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "titleFromFixture": "P0-04 空对话（未发消息）"
+    },
+    "S_MULTI": {
+      "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "dir": "a",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "titleFromFixture": "P0-04 多轮会话（4 轮）"
+    },
+    "S_TOOL": {
+      "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "dir": "a",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "titleFromFixture": "P0-04 只读工具会话"
+    },
+    "S_B": {
+      "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "dir": "b",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "titleFromFixture": "P0-04 同名目录 B"
+    },
+    "S_DEL": {
+      "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+      "dir": "b",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "titleFromFixture": "P0-04 待删除会话"
+    }
+  },
+  "workspaces": {
+    "a": {
+      "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "title": "same-name",
+      "path": "<TEST_ROOT>\\a\\same-name"
+    },
+    "b": {
+      "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "title": "same-name",
+      "path": "<TEST_ROOT>\\b\\same-name"
+    }
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "screenshots": [
+    {
+      "file": "web-sessions-default.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "web-sessions.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "web-view-options.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "web-sessions-flat.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "web-multi-1440x900.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "web-multi-1440x900-top.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "web-multi-full.png",
+      "width": 1440,
+      "height": 1142
+    },
+    {
+      "file": "web-multi.png",
+      "width": 1440,
+      "height": 1142,
+      "note": "copy of web-multi-full.png (viewport resized to fit all 4 turns)"
+    },
+    {
+      "file": "web-tool-collapsed.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "web-tool-process.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "web-tool-step-process.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "web-tool-1440x900.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "web-tool-full.png",
+      "width": 1440,
+      "height": 1015
+    },
+    {
+      "file": "web-tool.png",
+      "width": 1440,
+      "height": 1015,
+      "note": "copy of web-tool-full.png (viewport resized to fit the fully expanded tool row)"
+    },
+    {
+      "file": "web-blank.png",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "steps": [
+    {
+      "name": "boot-login",
+      "ok": true,
+      "at": "2026-12-17T14:38:19.953Z",
+      "detail": "ok in 2128ms"
+    },
+    {
+      "name": "open-S_MULTI-by-official-restore",
+      "ok": true,
+      "at": "2026-12-17T14:38:21.569Z",
+      "detail": "ok in 1615ms"
+    },
+    {
+      "name": "host-readbacks-before",
+      "ok": true,
+      "at": "2026-12-17T14:38:21.643Z",
+      "detail": "ok in 71ms"
+    },
+    {
+      "name": "capture-web-sessions-default",
+      "ok": true,
+      "at": "2026-12-17T14:38:21.823Z",
+      "detail": "ok in 179ms"
+    },
+    {
+      "name": "expand-sidebar-groups",
+      "ok": true,
+      "at": "2026-12-17T14:38:23.465Z",
+      "detail": "ok in 1642ms"
+    },
+    {
+      "name": "hover-cards",
+      "ok": true,
+      "at": "2026-12-17T14:38:37.538Z",
+      "detail": "ok in 14072ms"
+    },
+    {
+      "name": "capture-web-sessions",
+      "ok": true,
+      "at": "2026-12-17T14:38:37.736Z",
+      "detail": "ok in 197ms"
+    },
+    {
+      "name": "capture-view-options",
+      "ok": true,
+      "at": "2026-12-17T14:38:38.544Z",
+      "detail": "ok in 808ms"
+    },
+    {
+      "name": "capture-web-sessions-flat",
+      "ok": true,
+      "at": "2026-12-17T14:38:40.819Z",
+      "detail": "ok in 2275ms"
+    },
+    {
+      "name": "capture-web-multi",
+      "ok": true,
+      "at": "2026-12-17T14:38:45.104Z",
+      "detail": "ok in 4285ms"
+    },
+    {
+      "name": "capture-web-tool",
+      "ok": true,
+      "at": "2026-12-17T14:38:55.384Z",
+      "detail": "ok in 10280ms"
+    },
+    {
+      "name": "capture-web-blank",
+      "ok": true,
+      "at": "2026-12-17T14:38:58.876Z",
+      "detail": "ok in 3491ms"
+    },
+    {
+      "name": "host-readbacks-after",
+      "ok": true,
+      "at": "2026-12-17T14:38:58.948Z",
+      "detail": "ok in 72ms"
+    },
+    {
+      "name": "write-network-log",
+      "ok": true,
+      "at": "2026-12-17T14:38:58.959Z",
+      "detail": "ok in 11ms"
+    }
+  ],
+  "warnings": [],
+  "host": {
+    "listCountBefore": 5,
+    "listCountEnd": 5,
+    "sameIds": true,
+    "idsBefore": [
+      "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+    ],
+    "idsEnd": [
+      "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+    ],
+    "updatedAtStable": true,
+    "updatedAt": {
+      "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6": {
+        "before": 1797517440266,
+        "after": 1797517440266
+      },
+      "session-95f8fb94-6cb6-4481-9474-9761e75eac2e": {
+        "before": 1797517438245,
+        "after": 1797517438245
+      },
+      "session-26d59014-0e2b-4762-b20a-7cff453f774e": {
+        "before": 1797517436201,
+        "after": 1797517436201
+      },
+      "session-f7ef31a0-fd60-4921-a804-143f96f95688": {
+        "before": 1797517429960,
+        "after": 1797517429960
+      },
+      "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9": {
+        "before": 1797517017057,
+        "after": 1797517017057
+      }
+    },
+    "eventsBefore": {
+      "S_BLANK": {
+        "recordCount": 5,
+        "cursor": 4,
+        "hasMore": false,
+        "ok": true
+      },
+      "S_MULTI": {
+        "recordCount": 46,
+        "cursor": 45,
+        "hasMore": false,
+        "ok": true
+      },
+      "S_TOOL": {
+        "recordCount": 27,
+        "cursor": 26,
+        "hasMore": false,
+        "ok": true
+      },
+      "S_B": {
+        "recordCount": 21,
+        "cursor": 20,
+        "hasMore": false,
+        "ok": true
+      },
+      "S_DEL": {
+        "recordCount": 0,
+        "cursor": null,
+        "hasMore": null,
+        "ok": false
+      }
+    },
+    "eventsAfter": {
+      "S_BLANK": {
+        "recordCount": 5,
+        "cursor": 4,
+        "hasMore": false,
+        "ok": true
+      },
+      "S_MULTI": {
+        "recordCount": 46,
+        "cursor": 45,
+        "hasMore": false,
+        "ok": true
+      },
+      "S_TOOL": {
+        "recordCount": 27,
+        "cursor": 26,
+        "hasMore": false,
+        "ok": true
+      },
+      "S_B": {
+        "recordCount": 21,
+        "cursor": 20,
+        "hasMore": false,
+        "ok": true
+      },
+      "S_DEL": {
+        "recordCount": 0,
+        "cursor": null,
+        "hasMore": null,
+        "ok": false
+      }
+    }
+  },
+  "files": [
+    {
+      "name": "capture-manifest.json",
+      "bytes": 13085
+    },
+    {
+      "name": "capture.mjs",
+      "bytes": 61067
+    },
+    {
+      "name": "compare.mjs",
+      "bytes": 68378
+    },
+    {
+      "name": "dom.mjs",
+      "bytes": 10404
+    },
+    {
+      "name": "host-events-S_B.json",
+      "bytes": 15267
+    },
+    {
+      "name": "host-events-S_BLANK-after.json",
+      "bytes": 759
+    },
+    {
+      "name": "host-events-S_BLANK.json",
+      "bytes": 953
+    },
+    {
+      "name": "host-events-S_DEL.json",
+      "bytes": 687
+    },
+    {
+      "name": "host-events-S_MULTI.json",
+      "bytes": 19746
+    },
+    {
+      "name": "host-events-S_TOOL.json",
+      "bytes": 18416
+    },
+    {
+      "name": "host-events-after-S_B.json",
+      "bytes": 15271
+    },
+    {
+      "name": "host-events-after-S_BLANK.json",
+      "bytes": 957
+    },
+    {
+      "name": "host-events-after-S_DEL.json",
+      "bytes": 691
+    },
+    {
+      "name": "host-events-after-S_MULTI.json",
+      "bytes": 19750
+    },
+    {
+      "name": "host-events-after-S_TOOL.json",
+      "bytes": 18420
+    },
+    {
+      "name": "host-session-list-after-blank.json",
+      "bytes": 21706
+    },
+    {
+      "name": "host-session-list-before-blank.json",
+      "bytes": 21706
+    },
+    {
+      "name": "host-session-list-end.json",
+      "bytes": 21706
+    },
+    {
+      "name": "host-session-list-start.json",
+      "bytes": 21801
+    },
+    {
+      "name": "host-workspace-baseline-end.json",
+      "bytes": 2319
+    },
+    {
+      "name": "host-workspace-baseline-start.json",
+      "bytes": 2400
+    },
+    {
+      "name": "host.mjs",
+      "bytes": 8743
+    },
+    {
+      "name": "redact.mjs",
+      "bytes": 6623
+    },
+    {
+      "name": "web-blank.png",
+      "bytes": 49235
+    },
+    {
+      "name": "web-blank.state.json",
+      "bytes": 7042
+    },
+    {
+      "name": "web-blank.text.txt",
+      "bytes": 3175
+    },
+    {
+      "name": "web-browser-localstorage.json",
+      "bytes": 1010
+    },
+    {
+      "name": "web-compare.json",
+      "bytes": 63924
+    },
+    {
+      "name": "web-compare.md",
+      "bytes": 32218
+    },
+    {
+      "name": "web-multi-1440x900-top.png",
+      "bytes": 63658
+    },
+    {
+      "name": "web-multi-1440x900.png",
+      "bytes": 64632
+    },
+    {
+      "name": "web-multi-full.png",
+      "bytes": 71105
+    },
+    {
+      "name": "web-multi.png",
+      "bytes": 71105
+    },
+    {
+      "name": "web-multi.screenshot-meta.json",
+      "bytes": 297
+    },
+    {
+      "name": "web-multi.state.json",
+      "bytes": 19753
+    },
+    {
+      "name": "web-multi.text.txt",
+      "bytes": 5184
+    },
+    {
+      "name": "web-network.json",
+      "bytes": 24432
+    },
+    {
+      "name": "web-sessions-default.png",
+      "bytes": 60964
+    },
+    {
+      "name": "web-sessions-default.state.json",
+      "bytes": 18519
+    },
+    {
+      "name": "web-sessions-default.text.txt",
+      "bytes": 5624
+    },
+    {
+      "name": "web-sessions-flat.png",
+      "bytes": 62021
+    },
+    {
+      "name": "web-sessions-flat.rows.json",
+      "bytes": 3409
+    },
+    {
+      "name": "web-sessions-flat.state.json",
+      "bytes": 18092
+    },
+    {
+      "name": "web-sessions-flat.text.txt",
+      "bytes": 4437
+    },
+    {
+      "name": "web-sessions.hover.json",
+      "bytes": 3869
+    },
+    {
+      "name": "web-sessions.png",
+      "bytes": 64632
+    },
+    {
+      "name": "web-sessions.rows.json",
+      "bytes": 11068
+    },
+    {
+      "name": "web-sessions.state.json",
+      "bytes": 19753
+    },
+    {
+      "name": "web-sessions.text.txt",
+      "bytes": 7507
+    },
+    {
+      "name": "web-tool-1440x900.png",
+      "bytes": 81054
+    },
+    {
+      "name": "web-tool-collapsed.png",
+      "bytes": 68429
+    },
+    {
+      "name": "web-tool-full.png",
+      "bytes": 84854
+    },
+    {
+      "name": "web-tool-process.png",
+      "bytes": 69822
+    },
+    {
+      "name": "web-tool-step-process.png",
+      "bytes": 79167
+    },
+    {
+      "name": "web-tool.before.state.json",
+      "bytes": 15621
+    },
+    {
+      "name": "web-tool.before.text.txt",
+      "bytes": 3966
+    },
+    {
+      "name": "web-tool.png",
+      "bytes": 84854
+    },
+    {
+      "name": "web-tool.process.state.json",
+      "bytes": 15666
+    },
+    {
+      "name": "web-tool.process.text.txt",
+      "bytes": 3375
+    },
+    {
+      "name": "web-tool.screenshot-meta.json",
+      "bytes": 348
+    },
+    {
+      "name": "web-tool.state.json",
+      "bytes": 18241
+    },
+    {
+      "name": "web-tool.step-process.state.json",
+      "bytes": 16539
+    },
+    {
+      "name": "web-tool.step-process.text.txt",
+      "bytes": 4291
+    },
+    {
+      "name": "web-tool.text.txt",
+      "bytes": 6944
+    },
+    {
+      "name": "web-view-options.json",
+      "bytes": 2201
+    },
+    {
+      "name": "web-view-options.png",
+      "bytes": 81015
+    },
+    {
+      "name": "web-view-options.text.txt",
+      "bytes": 1917
+    }
+  ],
+  "cleanup": {
+    "browserClosed": true,
+    "edgeProfileRemoved": true,
+    "profileDir": "<TEMP>\\dsh-p04-web-edge"
+  },
+  "howToRerun": "node artifacts/native/P0-04/web/capture.mjs",
+  "exitCode": 0
+}

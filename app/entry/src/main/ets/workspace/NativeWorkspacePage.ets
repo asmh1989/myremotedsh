@@ -1,16 +1,37 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { AmbientBackground } from '../components/AmbientBackground';
 import { ConnectionPhase, canRetryPhase, describeConnectionPhase } from '../core/connection/session-context';
-import { NativeProbeReport, NativeSessionSdk, ProbeFaultMode } from '../services/NativeSessionSdk';
+import {
+  NativeProbeReport,
+  NativeSessionSdk,
+  ProbeFaultMode,
+  RpcCallOutcome,
+} from '../services/NativeSessionSdk';
+import { SessionSummary, parseSessionListValue } from '../core/protocol/session';
+import {
+  HistoryEntry,
+  HistoryView,
+  OlderPageRequest,
+  SessionEventRecord,
+  SessionEventsPage,
+  SessionEventsQuery,
+  extractHistoryView,
+  mergeOlderRecords,
+  parseSessionEventsPage,
+  planOlderPage,
+} from '../core/protocol/history';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteNative';
 const AUTO_REPAIR_DELAY_MS: number = 1400;
+/** Native history page size in appended user/assistant messages (contract maxMessages). */
+const HISTORY_PAGE_SIZE: number = 6;
 
 /**
- * P0-03 native workspace preview: proves the native data path end to end
- * (protected credential → HEAD / → read-only session/list) without loading
- * any Web page. P0-04+ replaces the body with the real session list.
+ * P0-03/P0-04 native workspace: proves the native data path end to end
+ * (protected credential → HEAD / → read-only session/list) and renders the
+ * read-only session list and history (session/events pages) without loading
+ * any Web page or WebView. No write RPC is offered here.
  *
  * The page receives only credential-free props and callbacks. The credential
  * is read by NativeSessionSdk from the protected store keyed by exact origin.
@@ -43,11 +64,48 @@ export struct NativeWorkspacePage {
   @State elapsedMs: number = 0;
   @State faultMode: string = 'none';
   @State showDevTools: boolean = false;
+  @State screen: string = 'check';
+
+  // P0-04 read-only session list
+  @State sessions: SessionSummary[] = [];
+  @State listLoading: boolean = false;
+  @State listLoaded: boolean = false;
+  @State listError: string = '';
+  @State listElapsedMs: number = 0;
+  @State listFetchedAt: number = 0;
+  @State listVersion: number = 0;
+
+  // P0-04 read-only history (session/events)
+  @State historySessionId: string = '';
+  @State historyTitle: string = '';
+  @State historyCwd: string = '';
+  @State historyLoading: boolean = false;
+  @State historyLoaded: boolean = false;
+  @State historyError: string = '';
+  @State historyErrorKind: string = '';
+  @State historyEntries: HistoryEntry[] = [];
+  @State historyEventCount: number = 0;
+  @State historyUserCount: number = 0;
+  @State historyAssistantCount: number = 0;
+  @State historyToolCount: number = 0;
+  @State historyErrorCount: number = 0;
+  @State historyHiddenCount: number = 0;
+  @State historyHasMore: boolean = false;
+  @State historyPages: number = 0;
+  @State historyElapsedMs: number = 0;
+  @State historyOlderLoading: boolean = false;
+  @State historyOlderError: string = '';
+  @State historyVersion: number = 0;
 
   private sdk: NativeSessionSdk | null = null;
   private attempt: number = 0;
   private disposed: boolean = false;
   private repairTimer: number = -1;
+  private listToken: number = 0;
+  private historyToken: number = 0;
+  private historyRecords: SessionEventRecord[] = [];
+  private historyThroughSeq: number = -1;
+  private historyStartedAt: number = 0;
 
   aboutToAppear(): void {
     this.sdk = new NativeSessionSdk(this.origin);
@@ -57,6 +115,8 @@ export struct NativeWorkspacePage {
   aboutToDisappear(): void {
     this.disposed = true;
     this.attempt += 1;
+    this.listToken += 1;
+    this.historyToken += 1;
     this.clearRepairTimer();
   }
 
@@ -151,19 +211,378 @@ export struct NativeWorkspacePage {
     hilog.info(DOMAIN, TAG, 'native probe: phase=%{public}s head=%{public}d rpcOk=%{public}s count=%{public}d',
       report.phase, report.headStatus, String(report.rpcOk), report.sessionCount);
     if (report.phase === 'unauthorized' && report.faultMode === 'none') {
-      // 401 stops here: one explicit hand-off to the re-pair entry, never a loop.
-      this.clearRepairTimer();
-      this.repairTimer = setTimeout(() => {
-        this.repairTimer = -1;
-        if (!this.disposed && this.phase === 'unauthorized') {
-          this.onNeedPair();
-        }
-      }, AUTO_REPAIR_DELAY_MS);
+      this.scheduleAutoPair();
     }
+    if (report.phase === 'ready' && report.faultMode === 'none') {
+      this.screen = 'list';
+      this.loadSessions();
+    } else if (report.phase !== 'ready') {
+      this.screen = 'check';
+      this.listToken += 1;
+      this.listLoading = false;
+      this.historyToken += 1;
+      this.historyLoading = false;
+      this.historyOlderLoading = false;
+    }
+  }
+
+  private scheduleAutoPair(): void {
+    // 401 stops here: one explicit hand-off to the re-pair entry, never a loop.
+    this.clearRepairTimer();
+    this.repairTimer = setTimeout(() => {
+      this.repairTimer = -1;
+      if (!this.disposed && this.phase === 'unauthorized') {
+        this.onNeedPair();
+      }
+    }, AUTO_REPAIR_DELAY_MS);
   }
 
   private retry(): void {
     this.runProbe('none');
+  }
+
+  private refreshCurrent(): void {
+    if (this.screen === 'history') {
+      this.loadHistory();
+    } else if (this.screen === 'list') {
+      this.loadSessions();
+    } else {
+      this.retry();
+    }
+  }
+
+  private handleAuthOutcome(outcome: RpcCallOutcome): void {
+    if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+      this.phase = outcome.phase;
+      this.message = outcome.message;
+      this.screen = 'check';
+      this.rpcOk = false;
+      this.listLoading = false;
+      this.historyLoading = false;
+      this.historyOlderLoading = false;
+      if (outcome.phase === 'unauthorized') {
+        this.scheduleAutoPair();
+      }
+    }
+  }
+
+  private displayTitle(item: SessionSummary): string {
+    if (item.title.length > 0) {
+      return item.title;
+    }
+    if (item.blank) {
+      return '新会话';
+    }
+    return '（无标题）';
+  }
+
+  private displayCwd(cwd: string): string {
+    const marker: string = '\\AppData\\Local\\Temp\\';
+    const at: number = cwd.indexOf(marker);
+    if (at >= 0) {
+      return '%TEMP%\\' + cwd.substring(at + marker.length);
+    }
+    return cwd.length > 0 ? cwd : '（未记录目录）';
+  }
+
+  private pad2(value: number): string {
+    return value < 10 ? '0' + String(value) : String(value);
+  }
+
+  private formatClock(ms: number): string {
+    if (ms <= 0) {
+      return '—';
+    }
+    const date: Date = new Date(ms);
+    return this.pad2(date.getMonth() + 1) + '-' + this.pad2(date.getDate()) + ' '
+      + this.pad2(date.getHours()) + ':' + this.pad2(date.getMinutes());
+  }
+
+  private formatDuration(ms: number): string {
+    return ms < 1000 ? String(ms) + ' ms' : (ms / 1000).toFixed(1) + ' s';
+  }
+
+  private toneBackground(tone: string): ResourceColor {
+    if (tone === 'user') {
+      return $r('app.color.brand_tint');
+    }
+    if (tone === 'error') {
+      return $r('app.color.error_bg');
+    }
+    if (tone === 'assistant') {
+      return $r('app.color.card');
+    }
+    return $r('app.color.input_bg');
+  }
+
+  private toneBorder(tone: string): ResourceColor {
+    if (tone === 'user') {
+      return $r('app.color.brand_border');
+    }
+    if (tone === 'error') {
+      return $r('app.color.error_border');
+    }
+    return $r('app.color.border');
+  }
+
+  private toneSpeakerColor(tone: string): ResourceColor {
+    if (tone === 'user') {
+      return $r('app.color.brand_text');
+    }
+    if (tone === 'error') {
+      return $r('app.color.error');
+    }
+    if (tone === 'assistant') {
+      return $r('app.color.text_primary');
+    }
+    return $r('app.color.text_tertiary');
+  }
+
+  private loadSessions(): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed) {
+      return;
+    }
+    this.listToken += 1;
+    const token: number = this.listToken;
+    this.listLoading = true;
+    this.listError = '';
+    const startedAt: number = Date.now();
+    sdk.listSessions().then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.listToken) {
+        return;
+      }
+      this.listLoading = false;
+      this.listElapsedMs = Date.now() - startedAt;
+      if (!outcome.ok) {
+        this.listLoaded = false;
+        this.listError = outcome.message;
+        hilog.warn(DOMAIN, TAG, 'native list failed: phase=%{public}s status=%{public}d',
+          outcome.phase, outcome.status);
+        this.handleAuthOutcome(outcome);
+        return;
+      }
+      const parsed = parseSessionListValue(outcome.value);
+      if (parsed === null) {
+        this.listLoaded = false;
+        this.listError = 'session/list 返回了不符合协议的数据。';
+        hilog.warn(DOMAIN, TAG, 'native list invalid response shape');
+        return;
+      }
+      this.sessions = parsed.items;
+      this.listLoaded = true;
+      this.listFetchedAt = Date.now();
+      this.listVersion += 1;
+      hilog.info(DOMAIN, TAG, 'native list loaded: count=%{public}d elapsedMs=%{public}d',
+        parsed.items.length, this.listElapsedMs);
+    }).catch(() => {
+      if (this.disposed || token !== this.listToken) {
+        return;
+      }
+      this.listLoading = false;
+      this.listLoaded = false;
+      this.listError = '加载会话时出现未预期的异常，已停止。';
+      hilog.warn(DOMAIN, TAG, 'native list rejected');
+    });
+  }
+
+  private openHistory(item: SessionSummary): void {
+    this.historyToken += 1;
+    this.historySessionId = item.sessionId;
+    this.historyTitle = this.displayTitle(item);
+    this.historyCwd = item.cwd;
+    this.screen = 'history';
+    this.loadHistory();
+  }
+
+  private backToList(): void {
+    this.historyToken += 1;
+    this.historyLoading = false;
+    this.historyOlderLoading = false;
+    this.screen = 'list';
+    this.loadSessions();
+  }
+
+  private resetHistoryCounts(): void {
+    this.historyEventCount = 0;
+    this.historyUserCount = 0;
+    this.historyAssistantCount = 0;
+    this.historyToolCount = 0;
+    this.historyErrorCount = 0;
+    this.historyHiddenCount = 0;
+  }
+
+  private applyHistoryView(view: HistoryView): void {
+    this.historyEntries = view.entries;
+    this.historyEventCount = view.counts.events;
+    this.historyUserCount = view.counts.user;
+    this.historyAssistantCount = view.counts.assistant;
+    this.historyToolCount = view.counts.toolCalls + view.counts.toolResults;
+    this.historyErrorCount = view.counts.errors;
+    this.historyHiddenCount = view.counts.hiddenEvents;
+    this.historyVersion += 1;
+  }
+
+  private applyHistoryFailure(outcome: RpcCallOutcome): void {
+    const code: string = outcome.businessError === null ? '' : outcome.businessError.code;
+    if (code === 'session/not-found') {
+      this.historyErrorKind = 'not-found';
+      this.historyError = '会话不存在或已被删除（session/not-found）。';
+      return;
+    }
+    if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+      this.historyError = outcome.message;
+      this.handleAuthOutcome(outcome);
+      return;
+    }
+    this.historyErrorKind = code.length > 0 ? code : 'transport';
+    this.historyError = outcome.message.length > 0 ? outcome.message : '读取会话历史失败。';
+  }
+
+  /** First history page: no throughSeq/beforeSeq; cursor becomes the fixed cut. */
+  private loadHistory(): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed) {
+      return;
+    }
+    this.historyToken += 1;
+    const token: number = this.historyToken;
+    const sessionId: string = this.historySessionId;
+    this.historyLoading = true;
+    this.historyLoaded = false;
+    this.historyError = '';
+    this.historyErrorKind = '';
+    this.historyOlderError = '';
+    this.historyOlderLoading = false;
+    this.historyHasMore = false;
+    this.historyPages = 0;
+    this.historyEntries = [];
+    this.historyRecords = [];
+    this.historyThroughSeq = -1;
+    this.historyElapsedMs = 0;
+    this.resetHistoryCounts();
+    this.historyStartedAt = Date.now();
+    const query: SessionEventsQuery = {
+      sessionId: sessionId,
+      beforeSeq: null,
+      throughSeq: null,
+      maxMessages: HISTORY_PAGE_SIZE,
+    };
+    sdk.eventsPage(query).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.historyToken) {
+        return;
+      }
+      this.historyLoading = false;
+      this.historyElapsedMs = Date.now() - this.historyStartedAt;
+      if (!outcome.ok) {
+        this.applyHistoryFailure(outcome);
+        hilog.warn(DOMAIN, TAG, 'native history failed: phase=%{public}s status=%{public}d',
+          outcome.phase, outcome.status);
+        return;
+      }
+      const page: SessionEventsPage | null = parseSessionEventsPage(outcome.value);
+      if (page === null) {
+        this.historyErrorKind = 'protocol';
+        this.historyError = 'session/events 返回了不符合协议的数据。';
+        return;
+      }
+      this.historyRecords = page.records;
+      this.historyThroughSeq = page.cursor;
+      this.historyHasMore = page.hasMore;
+      this.historyPages = 1;
+      this.historyLoaded = true;
+      this.applyHistoryView(extractHistoryView(page.records));
+      hilog.info(DOMAIN, TAG, 'native history loaded: events=%{public}d pages=1 hasMore=%{public}s elapsedMs=%{public}d',
+        page.records.length, String(page.hasMore), this.historyElapsedMs);
+    }).catch(() => {
+      if (this.disposed || token !== this.historyToken) {
+        return;
+      }
+      this.historyLoading = false;
+      this.historyErrorKind = 'exception';
+      this.historyError = '读取会话历史时出现未预期的异常，已停止。';
+      hilog.warn(DOMAIN, TAG, 'native history rejected');
+    });
+  }
+
+  /** Older page: throughSeq fixed at the first cursor; beforeSeq = current oldest seq. */
+  private loadOlderHistory(): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed || this.historyLoading || this.historyOlderLoading) {
+      return;
+    }
+    const request: OlderPageRequest | null =
+      planOlderPage(this.historyThroughSeq, this.historyRecords, this.historyHasMore, HISTORY_PAGE_SIZE);
+    if (request === null) {
+      this.historyHasMore = false;
+      return;
+    }
+    const token: number = this.historyToken;
+    const sessionId: string = this.historySessionId;
+    this.historyOlderLoading = true;
+    this.historyOlderError = '';
+    const olderStartedAt: number = Date.now();
+    const query: SessionEventsQuery = {
+      sessionId: sessionId,
+      beforeSeq: request.beforeSeq,
+      throughSeq: request.throughSeq,
+      maxMessages: request.maxMessages,
+    };
+    sdk.eventsPage(query).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.historyToken) {
+        return;
+      }
+      this.historyOlderLoading = false;
+      if (!outcome.ok) {
+        const code: string = outcome.businessError === null ? '' : outcome.businessError.code;
+        if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+          this.handleAuthOutcome(outcome);
+          return;
+        }
+        this.historyOlderError = code.length > 0
+          ? '加载更早消息失败：' + code
+          : '加载更早消息失败：' + outcome.message;
+        return;
+      }
+      const page: SessionEventsPage | null = parseSessionEventsPage(outcome.value);
+      if (page === null) {
+        this.historyOlderError = '加载更早消息返回了不符合协议的数据。';
+        return;
+      }
+      const merged = mergeOlderRecords(this.historyRecords, page.records, request.beforeSeq);
+      if (!merged.ok) {
+        this.historyOlderError = '更早的消息与已加载窗口重叠或乱序，已停止合并（' + merged.problem + '）。';
+        this.historyHasMore = false;
+        hilog.warn(DOMAIN, TAG, 'native history older page rejected: %{public}s', merged.problem);
+        return;
+      }
+      this.historyRecords = merged.records;
+      this.historyPages += 1;
+      this.historyElapsedMs += Date.now() - olderStartedAt;
+      if (merged.added === 0) {
+        this.historyHasMore = false;
+        this.historyOlderError = '没有取得更早的消息（空页），已停止翻页。';
+      } else {
+        this.historyHasMore = page.hasMore;
+      }
+      if (this.historyHasMore) {
+        const next: OlderPageRequest | null =
+          planOlderPage(this.historyThroughSeq, this.historyRecords, true, HISTORY_PAGE_SIZE);
+        if (next === null) {
+          this.historyHasMore = false;
+        }
+      }
+      this.applyHistoryView(extractHistoryView(this.historyRecords));
+      hilog.info(DOMAIN, TAG, 'native history older: pages=%{public}d events=%{public}d hasMore=%{public}s',
+        this.historyPages, this.historyRecords.length, String(this.historyHasMore));
+    }).catch(() => {
+      if (this.disposed || token !== this.historyToken) {
+        return;
+      }
+      this.historyOlderLoading = false;
+      this.historyOlderError = '加载更早消息时出现未预期的异常，已停止；已加载的内容保留。';
+      hilog.warn(DOMAIN, TAG, 'native history older rejected');
+    });
   }
 
   private stepValue(step: number): string {
@@ -229,12 +648,16 @@ export struct NativeWorkspacePage {
   TopBar() {
     Column() {
       Row() {
-        this.IconButton($r('app.media.ic_back'), '返回连接页', () => {
-          this.onBack();
+        this.IconButton($r('app.media.ic_back'), this.screen === 'history' ? '返回会话列表' : '返回连接页', () => {
+          if (this.screen === 'history') {
+            this.backToList();
+          } else {
+            this.onBack();
+          }
         })
 
         Column({ space: 1 }) {
-          Text('原生工作台')
+          Text(this.screen === 'history' ? '会话历史' : '原生工作台')
             .fontSize(15)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
@@ -250,8 +673,8 @@ export struct NativeWorkspacePage {
         .alignItems(HorizontalAlign.Center)
         .padding({ left: 4, right: 4 })
 
-        this.IconButton($r('app.media.ic_refresh'), '重新校验', () => {
-          this.retry();
+        this.IconButton($r('app.media.ic_refresh'), '刷新（只读）', () => {
+          this.refreshCurrent();
         })
         this.IconButton($r('app.media.ic_more'), '更多操作', () => {
           this.onOpenSettings();
@@ -468,6 +891,13 @@ export struct NativeWorkspacePage {
         })
       }
 
+      if (this.phase === 'ready') {
+        this.SecondaryButton('查看会话列表（只读）', () => {
+          this.screen = 'list';
+          this.loadSessions();
+        })
+      }
+
       if (this.phase === 'protocol-error') {
         this.SecondaryButton('重新校验（只读）', () => {
           if (!this.probing) {
@@ -582,6 +1012,364 @@ export struct NativeWorkspacePage {
     .alignItems(HorizontalAlign.Start)
   }
 
+  @Builder
+  SessionsScreen() {
+    Column({ space: 12 }) {
+      Row() {
+        Column({ space: 4 }) {
+          Text('会话（只读）')
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+          Text('来自电脑端 session/list；只读查看，不新建、不改名、不发送。')
+            .fontSize(12)
+            .fontColor($r('app.color.text_tertiary'))
+            .lineHeight(18)
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
+
+        Text('链路自检')
+          .fontSize(12)
+          .fontColor($r('app.color.brand_text'))
+          .padding(8)
+          .onClick(() => {
+            this.screen = 'check';
+          })
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Top)
+
+      if (this.listLoading) {
+        Column() {
+          Text('正在读取会话列表…')
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+        }
+        .width('100%')
+        .padding(18)
+        .backgroundColor($r('app.color.card'))
+        .borderRadius(16)
+        .border({ width: 1, color: $r('app.color.border') })
+      } else if (this.listError.length > 0) {
+        Column({ space: 10 }) {
+          Text('会话列表加载失败')
+            .fontSize(15)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.error'))
+          Text(this.listError)
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(20)
+            .width('100%')
+          this.SecondaryButton('重试（只读）', () => {
+            this.loadSessions();
+          })
+        }
+        .width('100%')
+        .padding(16)
+        .backgroundColor($r('app.color.error_bg'))
+        .borderRadius(16)
+        .border({ width: 1, color: $r('app.color.error_border') })
+        .alignItems(HorizontalAlign.Start)
+      } else if (this.listLoaded && this.sessions.length === 0) {
+        Column({ space: 8 }) {
+          Text('暂无会话')
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+          Text('电脑端这个账号下还没有可见的会话。可以在电脑端新建会话后，点右上角刷新。')
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(20)
+            .width('100%')
+        }
+        .width('100%')
+        .padding(18)
+        .backgroundColor($r('app.color.card'))
+        .borderRadius(16)
+        .border({ width: 1, color: $r('app.color.border') })
+        .alignItems(HorizontalAlign.Start)
+      } else if (this.listLoaded) {
+        Row() {
+          Text(`共 ${this.sessions.length} 个会话 · 按更新（updatedAt）降序`)
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .layoutWeight(1)
+          Text(`刷新于 ${this.formatClock(this.listFetchedAt)} · ${this.formatDuration(this.listElapsedMs)}`)
+            .fontSize(11)
+            .fontColor($r('app.color.text_tertiary'))
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        ForEach(this.sessions, (item: SessionSummary) => {
+          Column({ space: 6 }) {
+            Row({ space: 6 }) {
+              Text(this.displayTitle(item))
+                .fontSize(15)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.text_primary'))
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .layoutWeight(1)
+              if (item.running) {
+                Text('运行中')
+                  .fontSize(10)
+                  .fontColor($r('app.color.warning'))
+                  .padding({ left: 6, right: 6, top: 3, bottom: 3 })
+                  .backgroundColor($r('app.color.warning_bg'))
+                  .borderRadius(6)
+              }
+              if (item.blank) {
+                Text('空对话')
+                  .fontSize(10)
+                  .fontColor($r('app.color.brand_text'))
+                  .padding({ left: 6, right: 6, top: 3, bottom: 3 })
+                  .backgroundColor($r('app.color.brand_tint'))
+                  .borderRadius(6)
+              }
+              if (!item.agentAvailable) {
+                Text('冷会话')
+                  .fontSize(10)
+                  .fontColor($r('app.color.text_tertiary'))
+                  .padding({ left: 6, right: 6, top: 3, bottom: 3 })
+                  .backgroundColor($r('app.color.input_bg'))
+                  .borderRadius(6)
+              }
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
+
+            Text(this.displayCwd(item.cwd))
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(18)
+              .width('100%')
+
+            Row() {
+              Text(`更新 ${this.formatClock(item.updatedAt)}`)
+                .fontSize(11)
+                .fontColor($r('app.color.text_tertiary'))
+              Text(` · ${item.sessionId}`)
+                .fontSize(11)
+                .fontColor($r('app.color.text_tertiary'))
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .layoutWeight(1)
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
+          }
+          .width('100%')
+          .padding(14)
+          .backgroundColor($r('app.color.card'))
+          .borderRadius(14)
+          .border({ width: 1, color: $r('app.color.border') })
+          .alignItems(HorizontalAlign.Start)
+          .onClick(() => {
+            this.openHistory(item);
+          })
+          .accessibilityText(`会话 ${this.displayTitle(item)}`)
+        }, (item: SessionSummary) => `${this.listVersion}-${item.sessionId}`)
+
+        Text('点一个会话查看只读历史（session/events）。')
+          .fontSize(11)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+      }
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  HistoryScreen() {
+    Column({ space: 12 }) {
+      Row() {
+        Text('‹ 返回会话列表')
+          .fontSize(13)
+          .fontColor($r('app.color.brand_text'))
+          .padding({ top: 4, bottom: 4, right: 8 })
+          .onClick(() => {
+            this.backToList();
+          })
+        Blank()
+        Text('只读 · session/events')
+          .fontSize(11)
+          .fontColor($r('app.color.text_tertiary'))
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      Column({ space: 5 }) {
+        Text(this.historyTitle.length > 0 ? this.historyTitle : '（无标题）')
+          .fontSize(18)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.text_primary'))
+          .width('100%')
+        Text(this.displayCwd(this.historyCwd))
+          .fontSize(12)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(18)
+          .width('100%')
+        Text('Session ID：' + this.historySessionId)
+          .fontSize(11)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+
+      if (this.historyLoading) {
+        Column() {
+          Text('正在读取会话历史…')
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+        }
+        .width('100%')
+        .padding(18)
+        .backgroundColor($r('app.color.card'))
+        .borderRadius(16)
+        .border({ width: 1, color: $r('app.color.border') })
+      } else if (this.historyError.length > 0) {
+        Column({ space: 10 }) {
+          Text(this.historyErrorKind === 'not-found' ? '会话不存在' : '会话历史读取失败')
+            .fontSize(15)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.error'))
+          Text(this.historyError)
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(20)
+            .width('100%')
+          if (this.historyErrorKind === 'not-found') {
+            Text('电脑端已删除该会话，或它已不在当前账号的可见范围内。返回列表并刷新即可看到最新结果。')
+              .fontSize(12)
+              .fontColor($r('app.color.text_tertiary'))
+              .lineHeight(19)
+              .width('100%')
+          }
+          this.SecondaryButton('返回会话列表并刷新', () => {
+            this.backToList();
+          })
+          if (this.historyErrorKind !== 'not-found') {
+            this.SecondaryButton('重试（只读）', () => {
+              this.loadHistory();
+            })
+          }
+        }
+        .width('100%')
+        .padding(16)
+        .backgroundColor($r('app.color.error_bg'))
+        .borderRadius(16)
+        .border({ width: 1, color: $r('app.color.error_border') })
+        .alignItems(HorizontalAlign.Start)
+      } else if (this.historyLoaded) {
+        Row() {
+          Text(`事件 ${this.historyEventCount} · 用户 ${this.historyUserCount} · 助手 ${this.historyAssistantCount} · 工具 ${this.historyToolCount} · 隐藏 ${this.historyHiddenCount}`)
+            .fontSize(11)
+            .fontColor($r('app.color.text_secondary'))
+            .layoutWeight(1)
+          Text(`第 ${this.historyPages} 页 · ${this.formatDuration(this.historyElapsedMs)}`)
+            .fontSize(11)
+            .fontColor($r('app.color.text_tertiary'))
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        if (this.historyEntries.length === 0) {
+          Column({ space: 8 }) {
+            Text('此会话还没有消息')
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+            Text(`只包含会话初始化事件（${this.historyEventCount} 条），没有可显示的对话内容。`)
+              .fontSize(13)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(20)
+              .width('100%')
+          }
+          .width('100%')
+          .padding(18)
+          .backgroundColor($r('app.color.card'))
+          .borderRadius(16)
+          .border({ width: 1, color: $r('app.color.border') })
+          .alignItems(HorizontalAlign.Start)
+        } else {
+          if (this.historyHasMore) {
+            Button({ type: ButtonType.Capsule, stateEffect: true }) {
+              Text(this.historyOlderLoading ? '正在加载更早消息…' : '加载更早消息')
+                .fontSize(14)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.text_primary'))
+            }
+            .width('100%')
+            .height(44)
+            .padding(0)
+            .backgroundColor($r('app.color.input_bg'))
+            .border({ width: 1, color: $r('app.color.border') })
+            .enabled(!this.historyOlderLoading)
+            .onClick(() => {
+              this.loadOlderHistory();
+            })
+          }
+
+          if (this.historyOlderError.length > 0) {
+            Text(this.historyOlderError)
+              .fontSize(12)
+              .fontColor($r('app.color.error'))
+              .lineHeight(18)
+              .width('100%')
+          }
+
+          ForEach(this.historyEntries, (item: HistoryEntry) => {
+            Column({ space: 4 }) {
+              Row({ space: 4 }) {
+                Text(item.speaker)
+                  .fontSize(11)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor(this.toneSpeakerColor(item.tone))
+                if (item.detail.length > 0) {
+                  Text('· ' + item.detail)
+                    .fontSize(10)
+                    .fontColor($r('app.color.text_tertiary'))
+                    .maxLines(1)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .layoutWeight(1)
+                }
+              }
+              .width('100%')
+              .alignItems(VerticalAlign.Center)
+
+              Text(item.text)
+                .fontSize(14)
+                .fontColor($r('app.color.text_primary'))
+                .lineHeight(22)
+                .width('100%')
+            }
+            .width('100%')
+            .padding(12)
+            .backgroundColor(this.toneBackground(item.tone))
+            .borderRadius(12)
+            .border({ width: 1, color: this.toneBorder(item.tone) })
+            .alignItems(HorizontalAlign.Start)
+          }, (item: HistoryEntry) => `${this.historyVersion}-${item.seq}-${item.kind}`)
+
+          Text(this.historyHasMore
+            ? `还有更早的消息未加载（已加载 ${this.historyEventCount} 条事件；第 ${this.historyPages} 页）。`
+            : `已到最早：共 ${this.historyPages} 页、${this.historyEventCount} 条事件（隐藏 ${this.historyHiddenCount} 条控制/上下文事件）。`)
+            .fontSize(11)
+            .fontColor($r('app.color.text_tertiary'))
+            .lineHeight(17)
+            .width('100%')
+        }
+      }
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
   build() {
     Stack() {
       AmbientBackground()
@@ -589,10 +1377,16 @@ export struct NativeWorkspacePage {
         this.TopBar()
         Scroll() {
           Column() {
-            this.CheckCard()
-            this.ActionsCard()
-            this.ContextCard()
-            this.DevToolsCard()
+            if (this.screen === 'history') {
+              this.HistoryScreen()
+            } else if (this.screen === 'list') {
+              this.SessionsScreen()
+            } else {
+              this.CheckCard()
+              this.ActionsCard()
+              this.ContextCard()
+              this.DevToolsCard()
+            }
             Row().height(24)
           }
           .width('100%')
@@ -602,6 +1396,7 @@ export struct NativeWorkspacePage {
         .layoutWeight(1)
         .scrollBar(BarState.Off)
         .edgeEffect(EdgeEffect.Spring)
+        .align(Alignment.TopStart)
       }
       .width('100%')
       .height('100%')

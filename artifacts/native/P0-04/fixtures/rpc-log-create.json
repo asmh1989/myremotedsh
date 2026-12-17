@@ -1,0 +1,1628 @@
+{
+  "stage": "create",
+  "generatedAt": "2026-12-17T14:24:09.521Z",
+  "origin": "http://2.0.1.3:3092",
+  "note": "One entry per HTTP RPC attempt made by this stage. No Cookie/token values are recorded; `args` are the exact wire args sent (test data only). Classification of each endpoint: see findings.md / README.md.",
+  "calls": [
+    {
+      "endpoint": "session/list",
+      "at": "2026-12-17T14:23:49.916Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "20167f11-21d9-46bd-a27a-90bc0fcac7fc",
+      "args": {
+        "_request": {}
+      }
+    },
+    {
+      "endpoint": "workspace/create",
+      "at": "2026-12-17T14:23:49.921Z",
+      "ms": 22,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "ff03a7aa-0af9-42dc-858c-e23ec5dcae05",
+      "args": {
+        "request": {
+          "path": "<TEST_ROOT>\\a\\same-name"
+        }
+      },
+      "note": "fixture registration (idempotent)"
+    },
+    {
+      "endpoint": "workspace/create",
+      "at": "2026-12-17T14:23:49.944Z",
+      "ms": 11,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "7df30839-a679-4fd7-a61f-0aacfb7e7b17",
+      "args": {
+        "request": {
+          "path": "<TEST_ROOT>\\b\\same-name"
+        }
+      },
+      "note": "fixture registration (idempotent)"
+    },
+    {
+      "endpoint": "session/create",
+      "at": "2026-12-17T14:23:49.955Z",
+      "ms": 20,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "ca1d34b6-eb4f-40fe-a41b-4dde7d70ee0e",
+      "args": {
+        "request": {
+          "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+        }
+      }
+    },
+    {
+      "endpoint": "session/create",
+      "at": "2026-12-17T14:23:49.975Z",
+      "ms": 14,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "e2229825-e4a0-48e6-ae89-b16ef2dadfab",
+      "args": {
+        "request": {
+          "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+        }
+      }
+    },
+    {
+      "endpoint": "session/create",
+      "at": "2026-12-17T14:23:49.989Z",
+      "ms": 17,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "7841a696-ffef-4c13-b3ee-3b1da057c712",
+      "args": {
+        "request": {
+          "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+        }
+      }
+    },
+    {
+      "endpoint": "session/create",
+      "at": "2026-12-17T14:23:50.006Z",
+      "ms": 14,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "0d23df30-87f9-4090-9354-90d7f6499c6f",
+      "args": {
+        "request": {
+          "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62"
+        }
+      }
+    },
+    {
+      "endpoint": "session/create",
+      "at": "2026-12-17T14:23:50.020Z",
+      "ms": 15,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "f2c28da0-48ba-45f6-ae4d-8de057e1e3fd",
+      "args": {
+        "request": {
+          "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62"
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:50.035Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "c3c52307-3392-49b5-8eba-21bb393cbecf",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/prompt",
+      "at": "2026-12-17T14:23:50.040Z",
+      "ms": 8,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "ed9a9ba8-e341-4de7-9924-b6e46a7a7cce",
+      "args": {
+        "request": {
+          "requestId": "c1fef3ca-0c46-4921-8f58-5390dc7f5046",
+          "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "mode": "queue",
+          "content": [
+            {
+              "type": "text",
+              "text": "请只回复：收到一"
+            }
+          ],
+          "clientTimeZone": "Asia/Shanghai"
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:50.049Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "9bfe0524-c740-4a34-a61a-63a04da81dbb",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:52.058Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "c0e717aa-9965-4c68-8f53-58641e74bc9b",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:52.070Z",
+      "ms": 7,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "6217ac6c-4cfc-4781-92e0-309de7fe00b5",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/prompt",
+      "at": "2026-12-17T14:23:52.077Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "d8c30e57-df4b-419d-89cf-98688a2362e1",
+      "args": {
+        "request": {
+          "requestId": "e3f1dff1-da5c-44db-8b41-f10c90ca2ca4",
+          "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "mode": "queue",
+          "content": [
+            {
+              "type": "text",
+              "text": "请只回复：收到二"
+            }
+          ],
+          "clientTimeZone": "Asia/Shanghai"
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:52.082Z",
+      "ms": 19,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "ff0b9795-ff86-4089-ac54-10bd96ceb36b",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:54.107Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "8064a8b5-107a-4781-8986-6ced42d788a2",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:54.112Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "fcde444d-6089-4b84-b515-e875fd25c20a",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/prompt",
+      "at": "2026-12-17T14:23:54.115Z",
+      "ms": 7,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "11621f4f-f57f-448a-9644-42470c09154f",
+      "args": {
+        "request": {
+          "requestId": "577b82c9-3055-4a1b-b052-037b3c2f2f5a",
+          "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "mode": "queue",
+          "content": [
+            {
+              "type": "text",
+              "text": "请只回复：收到三"
+            }
+          ],
+          "clientTimeZone": "Asia/Shanghai"
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:54.122Z",
+      "ms": 16,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "17626ef2-a96d-4c52-9407-5daf1a220ce2",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:56.153Z",
+      "ms": 6,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "98016540-0a0b-42a1-a6e4-74959c52bc38",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:56.159Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "b4feeeb0-c8b4-495f-b0ef-fb2af1f5c272",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/prompt",
+      "at": "2026-12-17T14:23:56.163Z",
+      "ms": 7,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "d39449d4-7339-4002-8a46-636ebca35f01",
+      "args": {
+        "request": {
+          "requestId": "b834c9bc-8795-4cc4-bd4d-5c233324d19d",
+          "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "mode": "queue",
+          "content": [
+            {
+              "type": "text",
+              "text": "请只回复：收到四"
+            }
+          ],
+          "clientTimeZone": "Asia/Shanghai"
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:56.170Z",
+      "ms": 19,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "212e00a3-5b2d-45dc-8142-82ecbe03d4e2",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:58.198Z",
+      "ms": 8,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "5a11dcc7-eceb-442b-809e-f0585aaddd60",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:58.206Z",
+      "ms": 2,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "5902c57a-5e75-44e6-98c6-e2b231395f4a",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/prompt",
+      "at": "2026-12-17T14:23:58.208Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "1a6c6ddb-b446-4483-9fd3-b5944d4f5d6e",
+      "args": {
+        "request": {
+          "requestId": "258a417a-0d74-404c-b353-a3eca6de4746",
+          "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "mode": "queue",
+          "content": [
+            {
+              "type": "text",
+              "text": "请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。"
+            }
+          ],
+          "clientTimeZone": "Asia/Shanghai"
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:23:58.212Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "608d688c-659a-47fb-82db-ca12dffcd661",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:00.219Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "cc89e88c-8c58-4074-810c-78b58108fcdf",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:00.223Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "89c98298-b96d-4baa-b8e8-b2fb49e901a9",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/prompt",
+      "at": "2026-12-17T14:24:00.226Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "5594003f-ee4d-4ec9-b162-eb0e2bea80cf",
+      "args": {
+        "request": {
+          "requestId": "52dd69b3-b1eb-41aa-9e7d-b57aa8c70508",
+          "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+          "mode": "queue",
+          "content": [
+            {
+              "type": "text",
+              "text": "请只回复：乙目录"
+            }
+          ],
+          "clientTimeZone": "Asia/Shanghai"
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:00.230Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "f5a50509-7ba2-403c-9024-52e140a795ec",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:02.245Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "51cf7086-b9d5-43e9-bad4-299d28a549cf",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:02.250Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "8f0b53b8-2e5c-4f90-9c72-d088c05712e9",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/prompt",
+      "at": "2026-12-17T14:24:02.255Z",
+      "ms": 6,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "e79bee32-ba03-471c-8cde-942f35b62c4e",
+      "args": {
+        "request": {
+          "requestId": "c96aa20b-017d-4c4b-bc55-c1f356e81159",
+          "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+          "mode": "queue",
+          "content": [
+            {
+              "type": "text",
+              "text": "请只回复：待删除"
+            }
+          ],
+          "clientTimeZone": "Asia/Shanghai"
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:02.261Z",
+      "ms": 6,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "8f1d3c63-7f16-478c-8f98-8c94f3e553cf",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:04.270Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "e43eb2c4-17c5-404d-a118-9ff5bace1fda",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:04.275Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "2048dbfe-50bc-4c86-bd5a-0a88027061a2",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:04.279Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "0bdb2ac0-3375-48ab-be97-2bf8b4be67d0",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:04.283Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "e644a3ff-1606-4b28-b223-f98000e0e49c",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:04.287Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "2b91f535-3241-46a4-98a5-14405e233e0e",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:04.291Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "7a29cc2b-a6d9-4ddf-bc44-dfac93496ad2",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:04.995Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "05fb1155-2a41-4f33-89d5-e24e9a32088a",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:04.999Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "b5eb78ce-77d2-42a7-b813-9afd92833810",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:05.004Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "c8ed8e33-1368-4a1d-bbf1-1a00b80687f0",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:05.009Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "9d29db03-b949-4533-9f74-3d1f645f4fef",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:05.013Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "043ede47-704a-49a8-a31e-a8509c0838f0",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:05.718Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "91625d49-f3ea-48bd-920e-850d99f09879",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:05.723Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "0c695921-a63a-482b-850e-a2d6ecdd3cb2",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:05.727Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "8709f00f-d59d-4e95-84b8-2bc5c12f1fde",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:05.732Z",
+      "ms": 7,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "060299e0-7583-450c-a88c-a1efb5b68e04",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:05.739Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "8dcaf184-5f98-4a7c-b85b-a5f08243b049",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:06.456Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "3f56d6f6-b2ab-4456-ad9b-334744f7b5a2",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:06.460Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "b329b416-1c9c-45f0-a89f-285c874cc6b6",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:06.464Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "a6b8b28b-1dcf-445f-b0ed-d67a6feb29ab",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:06.469Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "e1a9ca1a-f2de-427f-bb18-6d2f25864801",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:06.474Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "2ea253a3-f1e7-464f-a467-6faff33250af",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.193Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "36bd6522-9c4f-4993-aff6-f198fab5d779",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.197Z",
+      "ms": 6,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "d5e05722-5df7-4cde-8399-1381c4f4f9a7",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.203Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "a3a2b769-90cb-4ecd-8561-e2591e8bd639",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.207Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "d253b9c4-cecf-4bc2-92df-5f41857add64",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.212Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "34fa7e7b-bde4-4118-a8c9-9584918a20a7",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/list",
+      "at": "2026-12-17T14:24:07.216Z",
+      "ms": 8,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "38151249-2f18-4b96-90c2-750bc0ca687f",
+      "args": {
+        "_request": {}
+      }
+    },
+    {
+      "endpoint": "session/rename",
+      "at": "2026-12-17T14:24:07.224Z",
+      "ms": 6,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "58bb77d1-8947-4820-8404-710172f1f6e8",
+      "args": {
+        "request": {
+          "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+          "title": "P0-04 空对话（未发消息）"
+        }
+      },
+      "note": "fixture title (deterministic)"
+    },
+    {
+      "endpoint": "session/rename",
+      "at": "2026-12-17T14:24:07.230Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "beedbd3f-9374-4755-bcda-efea4a53c152",
+      "args": {
+        "request": {
+          "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "title": "P0-04 多轮会话（4 轮）"
+        }
+      },
+      "note": "fixture title (deterministic)"
+    },
+    {
+      "endpoint": "session/rename",
+      "at": "2026-12-17T14:24:07.236Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "07e9b8f9-e7a5-49ff-9b08-82d493b65785",
+      "args": {
+        "request": {
+          "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "title": "P0-04 只读工具会话"
+        }
+      },
+      "note": "fixture title (deterministic)"
+    },
+    {
+      "endpoint": "session/rename",
+      "at": "2026-12-17T14:24:07.239Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "09aeedfb-1c2c-4949-b7d1-bf86a72bf68b",
+      "args": {
+        "request": {
+          "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+          "title": "P0-04 同名目录 B"
+        }
+      },
+      "note": "fixture title (deterministic)"
+    },
+    {
+      "endpoint": "session/rename",
+      "at": "2026-12-17T14:24:07.243Z",
+      "ms": 2,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "327be4a8-299b-4c7a-b8ef-cde8df1d151e",
+      "args": {
+        "request": {
+          "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+          "title": "P0-04 待删除会话"
+        }
+      },
+      "note": "fixture title (deterministic)"
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.245Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "4b3706e0-c86c-4336-b99b-cdd33c90d7fb",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.248Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "e082ef5a-1874-4eb9-9b7f-9685573a7908",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.253Z",
+      "ms": 6,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "393b8e43-37d2-4d80-83fd-e04a86228060",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.259Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "350e3dcb-8e1c-498e-9351-45a0365c349c",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.263Z",
+      "ms": 6,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "aeda5145-738b-4ed5-bc15-d0601c0e1b64",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.983Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "e96b9c61-951a-4d5b-a50b-c809e15ce834",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.986Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "fc8d3af4-78f6-4df8-a795-8a1796b89a9a",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.990Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "b5409eef-9243-4529-aa76-41a7269e4a23",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:07.994Z",
+      "ms": 6,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "8b3c72c9-b74b-41bb-9c72-d4e41b22e0c1",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:08.000Z",
+      "ms": 5,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "7d9ad98f-4408-4f48-a987-4483e443ee60",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:08.717Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "8684ae92-331f-4345-bba5-d68bc92ad975",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:08.720Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "685cd7e0-cdef-4069-a737-e2f8f37b16bb",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:08.723Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "c082446d-8cf9-4038-85f5-a009677f1188",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:08.726Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "c8a02e5b-e00f-472f-b064-071f56b71474",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:08.730Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "0e236c9c-4417-46ca-8d2b-9d31a291c791",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:09.435Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "bd0fb93e-9986-4517-bd55-641c9884d05e",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:09.438Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "0bfe18c3-6b7b-4ac2-ade1-e57bdc608c8a",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:09.441Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "fa0c2c56-670e-41d0-a52b-4d46cf2a5c26",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:09.444Z",
+      "ms": 2,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "752080e6-af67-4003-a745-1880bb3196a0",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:09.446Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "4376891a-e6e0-4436-8d4e-e0db1915a1df",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:09.449Z",
+      "ms": 2,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "2a2a3bdc-fbb5-4c79-a062-962251c93975",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:09.452Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "2680bd8b-a178-45a3-849d-df4df20261e1",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:09.456Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "5841b607-749b-4151-89d8-ef82d8a4779a",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:09.459Z",
+      "ms": 3,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "f0769ed0-ad2d-4d7d-a438-997f0a4d4da8",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:09.462Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "09c3d757-45e6-46fd-b76e-824d76ed3477",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "session/list",
+      "at": "2026-12-17T14:24:09.466Z",
+      "ms": 6,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "bdccdb08-d2f8-4f68-8ff8-bf7e49d938b1",
+      "args": {
+        "_request": {}
+      }
+    },
+    {
+      "endpoint": "session/list",
+      "at": "2026-12-17T14:24:09.472Z",
+      "ms": 6,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "52e8de7e-1547-4482-8639-55ef23362a69",
+      "args": {
+        "_request": {
+          "cursor": "p0-04-cursor-probe"
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:24:09.485Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "2623d040-597b-472b-b113-e724ca7ae7cb",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+          },
+          "maxMessages": 1000
+        }
+      }
+    },
+    {
+      "endpoint": "workspace/create",
+      "at": "2026-12-17T14:24:09.508Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "ed62e073-5cbf-4f2e-9a65-c8b8bf228f65",
+      "args": {
+        "request": {
+          "path": "<TEST_ROOT>\\a\\same-name"
+        }
+      },
+      "note": "fixture registration check (idempotent read of current workspace view)"
+    },
+    {
+      "endpoint": "workspace/create",
+      "at": "2026-12-17T14:24:09.512Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "59ed5cee-8227-423c-9f9b-1fd30b2b8aa4",
+      "args": {
+        "request": {
+          "path": "<TEST_ROOT>\\b\\same-name"
+        }
+      },
+      "note": "fixture registration check (idempotent read of current workspace view)"
+    }
+  ]
+}

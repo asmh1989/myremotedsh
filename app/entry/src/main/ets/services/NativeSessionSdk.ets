@@ -25,6 +25,9 @@ import {
   SessionSummary,
   parseSessionListValue,
 } from '../core/protocol/session';
+import {
+  SessionEventsQuery,
+} from '../core/protocol/history';
 
 export type ProbeFaultMode = 'none' | 'cross-site';
 
@@ -61,6 +64,22 @@ interface SessionListRequestArgs {
 
 interface SessionListArgs {
   readonly _request: SessionListRequestArgs;
+}
+
+interface SessionEventsAddressArgs {
+  kind: string;
+  sessionId: string;
+}
+
+interface SessionEventsRequestArgs {
+  address: SessionEventsAddressArgs;
+  throughSeq?: number;
+  beforeSeq?: number;
+  maxMessages?: number;
+}
+
+interface SessionEventsArgs {
+  request: SessionEventsRequestArgs;
 }
 
 function failureOutcome(
@@ -227,6 +246,26 @@ export class NativeSessionSdk {
     const request: SessionListRequestArgs = {};
     const args: SessionListArgs = { _request: request };
     return this.call('session/list', args);
+  }
+
+  /**
+   * One read-only `session/events` page (exact args key `request`).
+   * throughSeq / beforeSeq / maxMessages are sent only when provided.
+   */
+  async eventsPage(query: SessionEventsQuery): Promise<RpcCallOutcome> {
+    const address: SessionEventsAddressArgs = { kind: 'session', sessionId: query.sessionId };
+    const request: SessionEventsRequestArgs = { address: address };
+    if (query.throughSeq !== null) {
+      request.throughSeq = query.throughSeq;
+    }
+    if (query.beforeSeq !== null) {
+      request.beforeSeq = query.beforeSeq;
+    }
+    if (query.maxMessages > 0) {
+      request.maxMessages = query.maxMessages;
+    }
+    const args: SessionEventsArgs = { request: request };
+    return this.call('session/events', args);
   }
 
   /**

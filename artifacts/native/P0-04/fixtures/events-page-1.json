@@ -1,0 +1,509 @@
+{
+  "schema": "P0-04-events-page-v1",
+  "generatedAt": "2026-12-17T14:25:11.298Z",
+  "label": "S_MULTI",
+  "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+  "pageIndex": 1,
+  "request": {
+    "endpoint": "session/events",
+    "args": {
+      "request": {
+        "address": {
+          "kind": "session",
+          "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+        },
+        "maxMessages": 4
+      }
+    },
+    "note": "first page: no throughSeq/beforeSeq; only maxMessages=4"
+  },
+  "response": {
+    "cursor": 44,
+    "hasMore": true,
+    "records": [
+      {
+        "type": "event",
+        "event": {
+          "type": "user/message",
+          "seq": 32,
+          "time": 1797517434147,
+          "data": {
+            "content": [
+              {
+                "type": "text",
+                "text": "请只回复：收到三"
+              }
+            ],
+            "source": {
+              "kind": "user",
+              "rpcId": "577b82c9-3055-4a1b-b052-037b3c2f2f5a",
+              "clientTimeZone": "Asia/Shanghai"
+            },
+            "role": "user",
+            "id": "ebf086d2-96cc-45da-a40f-172949bda864"
+          },
+          "surfaceOp": "append"
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "assistant/message",
+          "seq": 33,
+          "time": 1797517434358,
+          "data": {
+            "turn": 3,
+            "step": 1,
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "收到三"
+                }
+              ],
+              "source": {
+                "kind": "model",
+                "provider": "np",
+                "model": "vigo-dsv41-flash",
+                "replayState": {
+                  "response": {
+                    "kind": "pi-ai",
+                    "version": 2,
+                    "api": "openai-completions",
+                    "provider": "np",
+                    "model": "vigo-dsv41-flash",
+                    "responseModel": "deepseek-ai/DeepSeek-V4.1-Flash",
+                    "responseId": "chatcmpl-44c9acd3",
+                    "stopReason": "stop"
+                  },
+                  "blocks": [
+                    {
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "id": "80d62d38-e969-4e66-8b08-ae269fad2781"
+            },
+            "usage": {
+              "inputTokens": 26,
+              "outputTokens": 4,
+              "totalTokens": 15070,
+              "cacheReadTokens": 15040
+            },
+            "stream": [
+              {
+                "type": "chunk",
+                "time": 1797517434357,
+                "chunk": {
+                  "type": "block-start",
+                  "index": 0,
+                  "blockType": "text"
+                }
+              },
+              {
+                "type": "text-chunks",
+                "time0": 1797517434357,
+                "index": 0,
+                "dt": [],
+                "texts": [
+                  "收到三"
+                ]
+              },
+              {
+                "type": "chunk",
+                "time": 1797517434357,
+                "chunk": {
+                  "type": "block-end",
+                  "index": 0,
+                  "block": {
+                    "type": "text",
+                    "text": "收到三"
+                  }
+                }
+              },
+              {
+                "type": "chunk",
+                "time": 1797517434357,
+                "chunk": {
+                  "type": "usage",
+                  "usage": {
+                    "inputTokens": 26,
+                    "outputTokens": 4,
+                    "totalTokens": 15070,
+                    "cacheReadTokens": 15040
+                  }
+                }
+              },
+              {
+                "type": "chunk",
+                "time": 1797517434357,
+                "chunk": {
+                  "type": "finish",
+                  "reason": {
+                    "kind": "stop"
+                  },
+                  "replayState": {
+                    "response": {
+                      "kind": "pi-ai",
+                      "version": 2,
+                      "api": "openai-completions",
+                      "provider": "np",
+                      "model": "vigo-dsv41-flash",
+                      "responseModel": "deepseek-ai/DeepSeek-V4.1-Flash",
+                      "responseId": "chatcmpl-44c9acd3",
+                      "stopReason": "stop"
+                    },
+                    "blocks": [
+                      {
+                        "type": "text"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "surfaceOp": "append"
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "step/end",
+          "seq": 34,
+          "time": 1797517434358,
+          "data": {
+            "turn": 3,
+            "step": 1
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "turn/end",
+          "seq": 35,
+          "time": 1797517434358,
+          "data": {
+            "turn": 3,
+            "reason": {
+              "kind": "completed"
+            }
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "agent/inbox/spliced",
+          "seq": 36,
+          "time": 1797517436166,
+          "data": {
+            "target": "next-turn",
+            "start": 0,
+            "inserted": [
+              {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "请只回复：收到四"
+                  }
+                ],
+                "source": {
+                  "kind": "user",
+                  "rpcId": "b834c9bc-8795-4cc4-bd4d-5c233324d19d",
+                  "clientTimeZone": "Asia/Shanghai"
+                },
+                "role": "user",
+                "id": "b9bb7fe0-dd81-472c-adad-4fa4c908c530"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "turn/start",
+          "seq": 37,
+          "time": 1797517436166,
+          "data": {
+            "turn": 4
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "agent/inbox/spliced",
+          "seq": 38,
+          "time": 1797517436167,
+          "data": {
+            "target": "next-turn",
+            "start": 0,
+            "removedCount": 1,
+            "inserted": []
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "step/start",
+          "seq": 39,
+          "time": 1797517436200,
+          "data": {
+            "turn": 4,
+            "step": 1
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "user/message",
+          "seq": 40,
+          "time": 1797517436201,
+          "data": {
+            "content": [
+              {
+                "type": "text",
+                "text": "请只回复：收到四"
+              }
+            ],
+            "source": {
+              "kind": "user",
+              "rpcId": "b834c9bc-8795-4cc4-bd4d-5c233324d19d",
+              "clientTimeZone": "Asia/Shanghai"
+            },
+            "role": "user",
+            "id": "b9bb7fe0-dd81-472c-adad-4fa4c908c530"
+          },
+          "surfaceOp": "append"
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "assistant/message",
+          "seq": 41,
+          "time": 1797517436411,
+          "data": {
+            "turn": 4,
+            "step": 1,
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "收到四"
+                }
+              ],
+              "source": {
+                "kind": "model",
+                "provider": "np",
+                "model": "vigo-dsv41-flash",
+                "replayState": {
+                  "response": {
+                    "kind": "pi-ai",
+                    "version": 2,
+                    "api": "openai-completions",
+                    "provider": "np",
+                    "model": "vigo-dsv41-flash",
+                    "responseModel": "deepseek-ai/DeepSeek-V4.1-Flash",
+                    "responseId": "chatcmpl-ce1669eb",
+                    "stopReason": "stop"
+                  },
+                  "blocks": [
+                    {
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "id": "0d22b9f5-6000-458f-8274-087ff9c7ac8b"
+            },
+            "usage": {
+              "inputTokens": 39,
+              "outputTokens": 4,
+              "totalTokens": 15083,
+              "cacheReadTokens": 15040
+            },
+            "stream": [
+              {
+                "type": "chunk",
+                "time": 1797517436409,
+                "chunk": {
+                  "type": "block-start",
+                  "index": 0,
+                  "blockType": "text"
+                }
+              },
+              {
+                "type": "text-chunks",
+                "time0": 1797517436409,
+                "index": 0,
+                "dt": [],
+                "texts": [
+                  "收到四"
+                ]
+              },
+              {
+                "type": "chunk",
+                "time": 1797517436410,
+                "chunk": {
+                  "type": "block-end",
+                  "index": 0,
+                  "block": {
+                    "type": "text",
+                    "text": "收到四"
+                  }
+                }
+              },
+              {
+                "type": "chunk",
+                "time": 1797517436410,
+                "chunk": {
+                  "type": "usage",
+                  "usage": {
+                    "inputTokens": 39,
+                    "outputTokens": 4,
+                    "totalTokens": 15083,
+                    "cacheReadTokens": 15040
+                  }
+                }
+              },
+              {
+                "type": "chunk",
+                "time": 1797517436410,
+                "chunk": {
+                  "type": "finish",
+                  "reason": {
+                    "kind": "stop"
+                  },
+                  "replayState": {
+                    "response": {
+                      "kind": "pi-ai",
+                      "version": 2,
+                      "api": "openai-completions",
+                      "provider": "np",
+                      "model": "vigo-dsv41-flash",
+                      "responseModel": "deepseek-ai/DeepSeek-V4.1-Flash",
+                      "responseId": "chatcmpl-ce1669eb",
+                      "stopReason": "stop"
+                    },
+                    "blocks": [
+                      {
+                        "type": "text"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "surfaceOp": "append"
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "step/end",
+          "seq": 42,
+          "time": 1797517436412,
+          "data": {
+            "turn": 4,
+            "step": 1
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "turn/end",
+          "seq": 43,
+          "time": 1797517436412,
+          "data": {
+            "turn": 4,
+            "reason": {
+              "kind": "completed"
+            }
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "session/title",
+          "seq": 44,
+          "time": 1797517447234,
+          "data": {
+            "title": "P0-04 多轮会话（4 轮）",
+            "messageSeqs": [],
+            "source": {
+              "kind": "user"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "summary": {
+    "cursor": 44,
+    "recordCount": 13,
+    "seqRange": [
+      32,
+      44
+    ],
+    "messageCount": 4,
+    "messageSeqs": [
+      32,
+      33,
+      40,
+      41
+    ],
+    "appendMessageEvents": [
+      {
+        "seq": 32,
+        "type": "user/message",
+        "id": "ebf086d2-96cc-45da-a40f-172949bda864",
+        "humanUser": true,
+        "humanText": "请只回复：收到三"
+      },
+      {
+        "seq": 33,
+        "type": "assistant/message",
+        "id": "80d62d38-e969-4e66-8b08-ae269fad2781",
+        "humanUser": false,
+        "humanText": "收到三"
+      },
+      {
+        "seq": 40,
+        "type": "user/message",
+        "id": "b9bb7fe0-dd81-472c-adad-4fa4c908c530",
+        "humanUser": true,
+        "humanText": "请只回复：收到四"
+      },
+      {
+        "seq": 41,
+        "type": "assistant/message",
+        "id": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+        "humanUser": false,
+        "humanText": "收到四"
+      }
+    ],
+    "hasMore": true
+  },
+  "redaction": {
+    "paths": "<HOME>\\... -> <HOME>/<TEMP>/<TEST_ROOT>; test root -> <TEST_ROOT>; repo -> <REPO>",
+    "truncation": "strings longer than 200 chars in non-message-text fields are truncated with <truncated; originalChars=N> (e.g. system prompt, request/header, injected system-reminder text)",
+    "preserved": "real user message text (source.kind===\"user\") and assistant/message text blocks are kept verbatim",
+    "stats": {
+      "truncatedStrings": 0,
+      "originalChars": 0
+    },
+    "untouchedStructure": "type/seq/time/data (and surfaceOp/sourceEventSeqs, ignorable where present) preserved"
+  }
+}

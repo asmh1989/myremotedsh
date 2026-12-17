@@ -1,0 +1,42 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 22:27:58
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Button Button [id:10] [top: 135, left: 12, width: 132, height: 132]
+- Text 会话历史 [id:13] [top: 154, left: 504, width: 181, height: 53]
+- Text 2.0.1.3:3092 [id:14] [top: 210, left: 503, width: 182, height: 39]
+- Button Button [id:15] [top: 135, left: 1044, width: 132, height: 132]
+- Button Button [id:17] [top: 135, left: 1176, width: 132, height: 132]
+- Scroll [id:20] [top: 288, left: 0, width: 1320, height: 1944]
+  - Text ‹ 返回会话列表 [id:22] [top: 336, left: 48, width: 282, height: 70]
+  - Text 只读 · session/events [id:24] [top: 352, left: 951, width: 321, height: 39]
+  - Text P0-04 多轮会话（4 轮） [id:26] [top: 442, left: 48, width: 1224, height: 63]
+  - Text %TEMP%\dsh-p0-test\native-p04\a\same-name [id:27] [top: 520, left: 48, width: 1224, height: 54]
+  - Text Session ID：session-26d59014-0e2b-4762-b20a-7cff453f774e [id:28] [top: 589, left: 48, width: 1224, height: 39]
+  - Text 事件 46 · 用户 4 · 助手 4 · 工具 0 · 隐藏 38 [id:30] [top: 664, left: 48, width: 997, height: 39]
+  - Text 第 2 页 · 48 ms [id:31] [top: 664, left: 1045, width: 227, height: 39]
+  - Text 你 [id:34] [top: 778, left: 87, width: 33, height: 39]
+  - Text 请只回复：收到一 [id:35] [top: 829, left: 87, width: 1146, height: 66]
+  - Text DSH [id:38] [top: 1009, left: 87, width: 68, height: 39]
+  - Text 收到一 [id:39] [top: 1060, left: 87, width: 1146, height: 66]
+  - Text 你 [id:42] [top: 1240, left: 87, width: 33, height: 39]
+  - Text 请只回复：收到二 [id:43] [top: 1291, left: 87, width: 1146, height: 66]
+  - Text DSH [id:46] [top: 1471, left: 87, width: 68, height: 39]
+  - Text 收到二 [id:47] [top: 1522, left: 87, width: 1146, height: 66]
+  - Text 你 [id:50] [top: 1702, left: 87, width: 33, height: 39]
+  - Text 请只回复：收到三 [id:51] [top: 1753, left: 87, width: 1146, height: 66]
+  - Text DSH [id:54] [top: 1933, left: 87, width: 68, height: 39]
+  - Text 收到三 [id:55] [top: 1984, left: 87, width: 1146, height: 66]
+  - Text 你 [id:58] [top: 2164, left: 87, width: 33, height: 39]
+  - Text 请只回复：收到四 [id:59] [top: 2215, left: 87, width: 1146, height: 66]
+  - Text DSH [id:62] [top: 2395, left: 87, width: 68, height: 39]
+  - Text 收到四 [id:63] [top: 2446, left: 87, width: 1146, height: 66]
+  - Text 已到最早：共 2 页、46 条事件（隐藏 38 条控制/上下文事件）。 [id:64] [top: 2587, left: 48, width: 1224, height: 51]
+

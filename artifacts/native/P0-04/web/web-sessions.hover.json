@@ -1,0 +1,142 @@
+{
+  "capturedAt": "2026-12-17T14:38:37.536Z",
+  "hoverCards": {
+    "workspace": [
+      {
+        "rowKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "titleText": "same-name",
+        "cards": [
+          {
+            "lines": [
+              "same-name",
+              "<TEST_ROOT>\\b\\same-name",
+              "创建于 2026年12月17日 22:23"
+            ],
+            "text": "same-name\n<TEST_ROOT>\\b\\same-name\n创建于 2026年12月17日 22:23",
+            "rect": [
+              295,
+              280,
+              212,
+              84
+            ]
+          }
+        ]
+      },
+      {
+        "rowKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "titleText": "same-name",
+        "cards": [
+          {
+            "lines": [
+              "same-name",
+              "<TEST_ROOT>\\a\\same-name",
+              "创建于 2026年12月17日 22:23"
+            ],
+            "text": "same-name\n<TEST_ROOT>\\a\\same-name\n创建于 2026年12月17日 22:23",
+            "rect": [
+              295,
+              350,
+              212,
+              84
+            ]
+          }
+        ]
+      },
+      {
+        "rowKey": "workspace:",
+        "titleText": "未分组",
+        "cards": []
+      }
+    ],
+    "session": [
+      {
+        "rowKey": "session:session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "titleText": "P0-04 同名目录 B",
+        "cards": [
+          {
+            "lines": [
+              "P0-04 同名目录 B",
+              "<TEST_ROOT>\\b\\same-name",
+              "14分钟前",
+              "空闲"
+            ],
+            "text": "P0-04 同名目录 B\n<TEST_ROOT>\\b\\same-name\n14分钟前\n空闲",
+            "rect": [
+              295,
+              314,
+              212,
+              112
+            ]
+          }
+        ]
+      },
+      {
+        "rowKey": "session:session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "titleText": "P0-04 只读工具会话",
+        "cards": [
+          {
+            "lines": [
+              "P0-04 只读工具会话",
+              "<TEST_ROOT>\\a\\same-name",
+              "14分钟前",
+              "空闲"
+            ],
+            "text": "P0-04 只读工具会话\n<TEST_ROOT>\\a\\same-name\n14分钟前\n空闲",
+            "rect": [
+              295,
+              384,
+              212,
+              112
+            ]
+          }
+        ]
+      },
+      {
+        "rowKey": "session:session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "titleText": "P0-04 多轮会话（4 轮）",
+        "cards": [
+          {
+            "lines": [
+              "P0-04 多轮会话（4 轮）",
+              "<TEST_ROOT>\\a\\same-name",
+              "14分钟前",
+              "空闲"
+            ],
+            "text": "P0-04 多轮会话（4 轮）\n<TEST_ROOT>\\a\\same-name\n14分钟前\n空闲",
+            "rect": [
+              295,
+              418,
+              212,
+              112
+            ]
+          }
+        ]
+      },
+      {
+        "rowKey": "session:session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+        "sessionId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+        "titleText": "请求回复链路已通",
+        "cards": [
+          {
+            "lines": [
+              "请求回复链路已通",
+              "<TEST_ROOT>\\a\\same-name",
+              "21分钟前",
+              "空闲"
+            ],
+            "text": "请求回复链路已通\n<TEST_ROOT>\\a\\same-name\n21分钟前\n空闲",
+            "rect": [
+              295,
+              488,
+              212,
+              112
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

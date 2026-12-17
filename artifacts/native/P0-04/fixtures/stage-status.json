@@ -1,0 +1,95 @@
+{
+  "startedAt": "2026-12-17T14:23:49.914Z",
+  "stages": {
+    "create": {
+      "status": "done",
+      "startedAt": "2026-12-17T14:23:49.915Z",
+      "updatedAt": "2026-12-17T14:24:09.521Z",
+      "finishedAt": "2026-12-17T14:24:09.521Z",
+      "fixtureCount": 5,
+      "failedChecks": [],
+      "errors": [],
+      "totalChecks": 20,
+      "note": "Repo run was fixed after first create (cursor/nextCursor check names had been inverted); final session-list.json checks are 20/20 pass. See session-list.json checks."
+    },
+    "paginate": {
+      "status": "done",
+      "startedAt": "2026-12-17T14:25:10.610Z",
+      "updatedAt": "2026-12-17T14:25:11.311Z",
+      "finishedAt": "2026-12-17T14:25:11.310Z",
+      "referenceCursor": 44,
+      "appendMessageCount": 11,
+      "failedChecks": [],
+      "totalChecks": 39
+    },
+    "delete": {
+      "status": "done",
+      "startedAt": "2026-12-17T14:25:16.221Z",
+      "updatedAt": "2026-12-17T14:25:23.582Z",
+      "finishedAt": "2026-12-17T14:25:23.582Z",
+      "failedChecks": [],
+      "deletedFiles": 2,
+      "totalChecks": 16,
+      "note": "delete-check.json was repaired: homeUnchangedByRestart/postRestartReadsDidNotChangeHomeFiles were replaced by sessionStateUnchangedByRestart/postRestartCallsDidNotChangeSessionState (non-session files such as .credentials.yaml and profiles/web/cordis.yml are recorded separately as restart/pairing side effects). Final: 16/16 pass."
+    },
+    "truth": {
+      "status": "done",
+      "startedAt": "2026-12-17T14:25:50.742Z",
+      "updatedAt": "2026-12-17T14:25:53.668Z",
+      "finishedAt": "2026-12-17T14:25:53.668Z",
+      "failedChecks": [],
+      "hostTruthFailedChecks": [],
+      "readonlyPass": true
+    },
+    "manifest": {
+      "status": "done",
+      "finishedAt": "2026-12-17T14:36:08.311Z",
+      "generatedAt": "2026-12-17T14:36:08.300Z",
+      "updatedAt": "2026-12-17T14:36:08.311Z"
+    },
+    "delete-demo": {
+      "status": "deleted-after-restart",
+      "startedAt": "2026-12-17T14:28:41.113Z",
+      "updatedAt": "2026-12-17T14:28:50.523Z",
+      "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+      "cursor": 20,
+      "itemCount": 6,
+      "itemPosition": 0,
+      "finishedAt": "2026-12-17T14:28:50.523Z",
+      "failedChecks": [],
+      "listAfterCount": 5,
+      "state": "deleted-after-restart"
+    },
+    "postweb": {
+      "status": "done",
+      "finishedAt": "2026-12-17T14:30:25.221Z",
+      "cursorNow": {
+        "S_BLANK": 4,
+        "S_MULTI": 45,
+        "S_TOOL": 26,
+        "S_B": 20,
+        "SMOKE": 19
+      },
+      "delta": {
+        "S_BLANK": 1,
+        "S_MULTI": 1,
+        "S_TOOL": 1,
+        "S_B": 0,
+        "SMOKE": 0
+      },
+      "failedChecks": [],
+      "totalChecks": 18,
+      "note": "post-Web session/end-seed investigation; see post-web-state.json"
+    },
+    "empty-profile": {
+      "status": "done",
+      "finishedAt": "2026-12-17T14:32:38.956Z",
+      "origin": "http://2.0.1.3:3193",
+      "runtime": "%TEMP%\\dsh-native-p04-empty2",
+      "failedChecks": [],
+      "totalChecks": 6,
+      "note": "DATA-01 throwaway empty DSH_HOME check; instance stopped + throwaway runtime removed"
+    }
+  },
+  "updatedAt": "2026-12-17T14:36:08.311Z"
+}

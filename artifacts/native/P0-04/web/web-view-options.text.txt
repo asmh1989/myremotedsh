@@ -1,0 +1,99 @@
+# P0-04 Web 侧栏 — 视图选项菜单（附加证据）
+capturedAt: 2026-12-17T14:38:38.362Z
+viewSettings: "{\"groupBy\":\"workspace\",\"orderBy\":\"updated\",\"groupExpansion\":{\"74bf1a10-0c11-4a26-9ed1-4f6b95305bac\":true,\"0dc16202-9c2b-4968-8b92-f829ab296e62\":true,\"\":true},\"sessionOrderByAccount\":{},\"archivedFilter\":\"default\"}"
+
+## Visible menu items (role/check attributes)
+- role=menuitem text="按工作区" checked=null
+- role=menuitem text="按工作区树" checked=null
+- role=menuitem text="单列表" checked=null
+- role=menuitem text="手动排序" checked=null
+- role=menuitem text="最近更新" checked=null
+- role=menuitem text="隐藏已归档" checked=null
+- role=menuitem text="全部对话（显示已归档）" checked=null
+- role=menuitem text="仅显示已归档" checked=null
+
+## Full page body innerText (redacted)
+新会话
+Ctrl
++
+Alt
++
+N
+插件
+自动化任务
+更多
+工作区
+same-name
+P0-04 同名目录 B
+14分钟
+same-name
+P0-04 只读工具会话
+14分钟
+P0-04 多轮会话（4 轮）
+14分钟
+未分组
+请求回复链路已通
+21分钟
+更多
+P0-04 多轮会话（4 轮）
+标准模式
+会话面板
+对话
+轨迹
+环境
+same-name
+<TEST_ROOT>\a
+请只回复：收到一
+22:23
+已完成
+已完成，用时 1秒
+
+收到一
+
+用量 15K tok
+22:23
+请只回复：收到二
+22:23
+已完成
+已完成，用时 1秒
+
+收到二
+
+用量 15.1K tok
+22:23
+请只回复：收到三
+22:23
+已完成
+已完成，用时 1秒
+
+收到三
+
+用量 15.1K tok
+22:23
+请只回复：收到四
+22:23
+已完成
+已完成，用时 1秒
+
+收到四
+
+用量 15.1K tok
+22:23
+发消息或创建任务, / 调用指令, @ 文件或对话
+仅可查看
+vigo-dsv41-flash
+Low
+4 轮 4 步·3200 tok/s
+60.3K tok·缓存命中 98%
+3%
+分组方式
+按工作区
+按工作区树
+单列表
+排序方式
+手动排序
+最近更新
+筛选会话
+隐藏已归档
+全部对话（显示已归档）
+仅显示已归档

@@ -1,0 +1,70 @@
+{
+  "capturedAt": "2026-12-17T14:38:58.891Z",
+  "response": {
+    "frames": [
+      {
+        "type": "item",
+        "streamId": "p04-web-workspace-follow",
+        "value": {
+          "type": "baseline",
+          "value": {
+            "items": [
+              {
+                "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+                "path": "<TEST_ROOT>\\b\\same-name",
+                "title": "same-name",
+                "sessionIds": [
+                  "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+                ],
+                "createdAt": "2026-12-17T14:23:49.947Z",
+                "updatedAt": "2026-12-17T14:23:50.031Z"
+              },
+              {
+                "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+                "path": "<TEST_ROOT>\\a\\same-name",
+                "title": "same-name",
+                "sessionIds": [
+                  "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+                  "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+                  "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+                ],
+                "createdAt": "2026-12-17T14:23:49.928Z",
+                "updatedAt": "2026-12-17T14:23:50.002Z"
+              }
+            ],
+            "archivedSessionIds": [],
+            "pinnedSessionIds": []
+          }
+        }
+      }
+    ],
+    "baseline": {
+      "items": [
+        {
+          "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+          "path": "<TEST_ROOT>\\b\\same-name",
+          "title": "same-name",
+          "sessionIds": [
+            "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          ],
+          "createdAt": "2026-12-17T14:23:49.947Z",
+          "updatedAt": "2026-12-17T14:23:50.031Z"
+        },
+        {
+          "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+          "path": "<TEST_ROOT>\\a\\same-name",
+          "title": "same-name",
+          "sessionIds": [
+            "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+            "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+            "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          ],
+          "createdAt": "2026-12-17T14:23:49.928Z",
+          "updatedAt": "2026-12-17T14:23:50.002Z"
+        }
+      ],
+      "archivedSessionIds": [],
+      "pinnedSessionIds": []
+    }
+  }
+}

@@ -1,0 +1,37 @@
+== red-verifier P0-04 device facts 2026-12-17T22:46:19.7694361+08:00 ==
+hdc list targets: 127.0.0.1:5555
+
+== bm dump key lines ==
+"bundleName": "",
+"versionCode": 0,
+"versionName": ""
+"versionCode": 0,
+"versionName": ""
+"versionCode": 0,
+"versionName": ""
+"appSignType": "none",
+"bundleName": "com.asmh1989.dshremote",
+"codePath": "/data/app/el1/bundle/public/com.asmh1989.dshremote",
+"debug": true,
+"bundleName": "com.asmh1989.dshremote",
+"fingerprint": "",
+"bundleName": "com.asmh1989.dshremote",
+"bundleName": "com.asmh1989.dshremote",
+"versionCode": 1000000,
+"versionName": "0.1.0"
+"bundleName": "com.asmh1989.dshremote",
+"codePath": "",
+"hapPath": "/data/app/el1/bundle/public/com.asmh1989.dshremote/entry.hap",
+"bundleName": "com.asmh1989.dshremote",
+"hapPath": "/data/app/el1/bundle/public/com.asmh1989.dshremote/entry.hap",
+"versionCode": 1000000,
+"installTime": 1797515339464,
+"updateTime": 1797517660223,
+"bundleName": "com.asmh1989.dshremote",
+"installTime": 1797515339464,
+"updateTime": 1797517660223
+"versionCode": 1000000,
+"versionName": "0.1.0"
+
+ports: 
+3092=listen(pid 26956), 3093=none

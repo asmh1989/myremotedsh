@@ -1,0 +1,10 @@
+{
+  "capturedAt": "2026-12-17T14:38:21.571Z",
+  "note": "Browser-local UI state of the throwaway Edge profile (no cookies/tokens; origin storage only).",
+  "localStorage": {
+    "dsh.conversation.session-26d59014-0e2b-4762-b20a-7cff453f774e": "{\"draft\":{\"text\":\"\",\"references\":[]},\"view\":null,\"viewRequest\":null}",
+    "dsh.sessions.current": "{\"sessionId\":\"session-26d59014-0e2b-4762-b20a-7cff453f774e\"}",
+    "dsh.sidebar-right.v1.session-26d59014-0e2b-4762-b20a-7cff453f774e": "{\"bySession\":{\"session-26d59014-0e2b-4762-b20a-7cff453f774e\":{\"layout\":{\"nodes\":{\"pane1\":{\"kind\":\"pane\",\"id\":\"pane1\",\"host\":\"dock\",\"tabs\":[]}},\"tabs\":{},\"rootId\":\"pane1\",\"floats\":[],\"activePaneId\":\"pane1\",\"expanded\":false,\"mode\":\"push\"},\"minted\":1}}}",
+    "dsh.workspace.view.v5": "{\"groupBy\":\"workspace\",\"orderBy\":\"updated\",\"groupExpansion\":{\"74bf1a10-0c11-4a26-9ed1-4f6b95305bac\":true},\"sessionOrderByAccount\":{},\"archivedFilter\":\"default\"}"
+  }
+}

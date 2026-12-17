@@ -1,0 +1,1195 @@
+{
+  "schema": "P0-04-host-truth-v1",
+  "generatedAt": "2026-12-17T14:25:50.742Z",
+  "origin": "http://2.0.1.3:3092",
+  "runtime": "<RUNTIME>",
+  "dshHome": "<RUNTIME>\\home",
+  "homeFileCount": 18,
+  "homeFiles": [
+    {
+      "path": ".anonymous-user-id",
+      "size": 37,
+      "mtimeMs": 1797516965216.0825,
+      "mtimeIso": "2026-12-17T14:16:05.216Z",
+      "sha256": "e3cf532415d5a4e5edde845f5e7d9d3b9c642602323323e5932267581dd46c69"
+    },
+    {
+      "path": ".credentials.yaml",
+      "size": 5186,
+      "mtimeMs": 1797517548469.4988,
+      "mtimeIso": "2026-12-17T14:25:48.469Z",
+      "sha256": "f492ed7ae63260d7b8ba0e0f39ee9d201422daf80d90f2cc8c759291ea6418b4"
+    },
+    {
+      "path": "profiles/web/cordis.patch.yml",
+      "size": 1462,
+      "mtimeMs": 1797517113329.3362,
+      "mtimeIso": "2026-12-17T14:18:33.329Z",
+      "sha256": "58841983d561c768931cfcd6f5b261dab052504dcaeee5097dc3dc84c544936b"
+    },
+    {
+      "path": "profiles/web/cordis.yml",
+      "size": 223,
+      "mtimeMs": 1797517518397.1963,
+      "mtimeIso": "2026-12-17T14:25:18.397Z",
+      "sha256": "c300dcf2ebc5f02062d6591268d29d3db6fe45e0cb138f5467276fe2ba06076e"
+    },
+    {
+      "path": "profiles/web/package.json",
+      "size": 207,
+      "mtimeMs": 1797516963255.641,
+      "mtimeIso": "2026-12-17T14:16:03.255Z",
+      "sha256": "210068ddb9ebc4cdf395ebb53020be6ccaaedb917e74dae16296d62394626398"
+    },
+    {
+      "path": "profiles/web/pnpm-workspace.yaml",
+      "size": 61,
+      "mtimeMs": 1797516963256.6426,
+      "mtimeIso": "2026-12-17T14:16:03.256Z",
+      "sha256": "ae7c5b68e2f157528e62885804e69e88583897b775e03c86fcbe52feaf498aba"
+    },
+    {
+      "path": "sessions/<cwdKey:36d9a97d71b5>/session-26d59014-0e2b-4762-b20a-7cff453f774e/session.v4.jsonl.zstd",
+      "size": 29539,
+      "mtimeMs": 1797517447442.8467,
+      "mtimeIso": "2026-12-17T14:24:07.442Z",
+      "sha256": "537cc0fa868489f441f34cfe05270e6ad67937e2ce025987d094c6a00f925b82"
+    },
+    {
+      "path": "sessions/<cwdKey:36d9a97d71b5>/session-3083e742-13d0-4ba9-bf19-3dae1e2500b9/session.v4.jsonl.zstd",
+      "size": 25775,
+      "mtimeMs": 1797517019386.8179,
+      "mtimeIso": "2026-12-17T14:16:59.386Z",
+      "sha256": "82a0459da758b5dd72c45f5a300fd214daad1f31e2862eedb2e6332936ad0aaf"
+    },
+    {
+      "path": "sessions/<cwdKey:36d9a97d71b5>/session-95f8fb94-6cb6-4481-9474-9761e75eac2e/session.v4.jsonl.zstd",
+      "size": 27905,
+      "mtimeMs": 1797517447442.8467,
+      "mtimeIso": "2026-12-17T14:24:07.442Z",
+      "sha256": "ef6d461ffd0344d2c93d29fce08e14ed7a44212ff57cbf4da35a3bc63a639151"
+    },
+    {
+      "path": "sessions/<cwdKey:36d9a97d71b5>/session-f7ef31a0-fd60-4921-a804-143f96f95688/session.v4.jsonl.zstd",
+      "size": 513,
+      "mtimeMs": 1797517447442.8467,
+      "mtimeIso": "2026-12-17T14:24:07.442Z",
+      "sha256": "58d94cbcb252dc66d28197b04a0cec895715fbbd3a85f88f5b5b8193437e7ee8"
+    },
+    {
+      "path": "sessions/<cwdKey:c73ddb7f8707>/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6/session.v4.jsonl.zstd",
+      "size": 26275,
+      "mtimeMs": 1797517447442.8467,
+      "mtimeIso": "2026-12-17T14:24:07.442Z",
+      "sha256": "13a077ed9b9d9c61a68c3c7f4b4b8ab43ea63097317b985e7082ecc879660caf"
+    },
+    {
+      "path": "storages/cua_permissions_47e1438f33f7228143fbdc93c293fa9293f7b509f99f72c99e9c4a6712be61f0.json",
+      "size": 213,
+      "mtimeMs": 1797517112414.6108,
+      "mtimeIso": "2026-12-17T14:18:32.414Z",
+      "sha256": "aa2fd4b863a3d80058eeec0082a25eea216d621fd575faca0f0da16f744bb824"
+    },
+    {
+      "path": "storages/session_projcache/sessions/session-26d59014-0e2b-4762-b20a-7cff453f774e.json",
+      "size": 29021,
+      "mtimeMs": 1797517452241.1262,
+      "mtimeIso": "2026-12-17T14:24:12.241Z",
+      "sha256": "211f381558a5d047922ef26d471af845edeef114baf73eb4adace2ce3f5943c6"
+    },
+    {
+      "path": "storages/session_projcache/sessions/session-3083e742-13d0-4ba9-bf19-3dae1e2500b9.json",
+      "size": 28757,
+      "mtimeMs": 1797517024176.5452,
+      "mtimeIso": "2026-12-17T14:17:04.176Z",
+      "sha256": "10e37daeb7aa058e287685478604d4da6d96d05e58bb5b4931868081a761d32d"
+    },
+    {
+      "path": "storages/session_projcache/sessions/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6.json",
+      "size": 28653,
+      "mtimeMs": 1797517452245.3667,
+      "mtimeIso": "2026-12-17T14:24:12.245Z",
+      "sha256": "a9ed4e6aaf0ce19d0a15555992b74689f7706f3b72d9b6343df34f2190ae82c3"
+    },
+    {
+      "path": "storages/session_projcache/sessions/session-95f8fb94-6cb6-4481-9474-9761e75eac2e.json",
+      "size": 28998,
+      "mtimeMs": 1797517452243.2139,
+      "mtimeIso": "2026-12-17T14:24:12.243Z",
+      "sha256": "42c9baf0ec758cb7c31bd35862484fa3bcfc793d5bb72c5e4688b32eeefc36f0"
+    },
+    {
+      "path": "storages/session_projcache/sessions/session-f7ef31a0-fd60-4921-a804-143f96f95688.json",
+      "size": 3704,
+      "mtimeMs": 1797517452238.507,
+      "mtimeIso": "2026-12-17T14:24:12.238Z",
+      "sha256": "5fecc0ba2a0c6cc09f9ea5fb8ae68d46a6192191d8db9e13235601bb674e4177"
+    },
+    {
+      "path": "storages/workspace.json",
+      "size": 1243,
+      "mtimeMs": 1797517430031.9475,
+      "mtimeIso": "2026-12-17T14:23:50.031Z",
+      "sha256": "460808d7c1c8f35443b62d19ec23f13777504cae829b2fc3097d97baa1a48c8a"
+    }
+  ],
+  "how": "Reads the isolated DSH_HOME directly (filesystem truth): sessions/<cwdKey>/<sessionId>/session.v4.jsonl.zstd is a concatenated multi-frame Zstandard container (same scan as dsh-session-persistence-jsonl/src/zstd.ts scanZstdFrames; one-shot zstdDecompressSync per frame). Line 0 is the session header record; the remaining lines are SessionWireEvent records (seq 0..cursor, contiguous).",
+  "sessions": {
+    "S_BLANK": {
+      "label": "S_BLANK",
+      "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "present": true,
+      "files": [
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-f7ef31a0-fd60-4921-a804-143f96f95688/session.v4.jsonl.zstd",
+          "size": 513,
+          "mtimeMs": 1797517447442.8467,
+          "mtimeIso": "2026-12-17T14:24:07.442Z",
+          "sha256": "58d94cbcb252dc66d28197b04a0cec895715fbbd3a85f88f5b5b8193437e7ee8"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-f7ef31a0-fd60-4921-a804-143f96f95688.json",
+          "size": 3704,
+          "mtimeMs": 1797517452238.507,
+          "mtimeIso": "2026-12-17T14:24:12.238Z",
+          "sha256": "5fecc0ba2a0c6cc09f9ea5fb8ae68d46a6192191d8db9e13235601bb674e4177"
+        }
+      ],
+      "sessionFile": {
+        "path": "sessions/<cwdKey:36d9a97d71b5>/session-f7ef31a0-fd60-4921-a804-143f96f95688/session.v4.jsonl.zstd",
+        "size": 513,
+        "mtimeMs": 1797517447442.8467,
+        "mtimeIso": "2026-12-17T14:24:07.442Z",
+        "sha256": "58d94cbcb252dc66d28197b04a0cec895715fbbd3a85f88f5b5b8193437e7ee8"
+      },
+      "projCacheFile": {
+        "path": "storages/session_projcache/sessions/session-f7ef31a0-fd60-4921-a804-143f96f95688.json",
+        "size": 3704,
+        "mtimeMs": 1797517452238.507,
+        "mtimeIso": "2026-12-17T14:24:12.238Z",
+        "sha256": "5fecc0ba2a0c6cc09f9ea5fb8ae68d46a6192191d8db9e13235601bb674e4177"
+      },
+      "projCache": {
+        "version": 7,
+        "recordKeys": [
+          "identity",
+          "rows"
+        ],
+        "identityKeys": [
+          "formatVersion",
+          "createdAt",
+          "cwd",
+          "isSeeded",
+          "inheritedEventCount"
+        ],
+        "identityCwdLabel": "<TEST_ROOT>\\a\\same-name",
+        "rowKeys": [
+          "turnBoundary",
+          "sandboxMode",
+          "approvalState",
+          "tokenMeasurement",
+          "systemSections",
+          "messageFeedback",
+          "sessionStats",
+          "turnOutline",
+          "userQuestions",
+          "sessionListMetadata",
+          "tokenUsage",
+          "title",
+          "llmRetry",
+          "agentPreset",
+          "goal",
+          "actionCards",
+          "contextPressure",
+          "workingDirectory",
+          "modelSelection",
+          "permissions",
+          "titleInput",
+          "agentPresetSelectable",
+          "contextBreakdown",
+          "workingDirectoryHost",
+          "inbox",
+          "titleSnapshot",
+          "subagentCatalog",
+          "subagentTiming",
+          "subagent",
+          "agentTeam",
+          "timeContext",
+          "goalToolTurn",
+          "todos",
+          "plan",
+          "compactionAnsweredRoute",
+          "harnessDevLegacyPrompt",
+          "conversationContinuation",
+          "imageLimits"
+        ],
+        "rowKeysCount": 38,
+        "sha256": "5fecc0ba2a0c6cc09f9ea5fb8ae68d46a6192191d8db9e13235601bb674e4177"
+      },
+      "decodeError": null,
+      "jsonl": {
+        "frameCount": 3,
+        "frameSizes": [
+          207,
+          144,
+          162
+        ],
+        "plaintextBytes": 653,
+        "lineCount": 5,
+        "eventCount": 4,
+        "note": "lineCount = header record + event records; eventCount = lineCount - 1"
+      },
+      "header": {
+        "version": 4,
+        "id": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "createdAt": 1797517429960,
+        "createdAtIso": "2026-12-17T14:23:49.960Z",
+        "cwd": "<TEST_ROOT>\\a\\same-name",
+        "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+        "isSeeded": false,
+        "delegationDepth": 0,
+        "agentPreset": "standard"
+      },
+      "hostSummary": {
+        "cursor": 3,
+        "eventCount": 4,
+        "eventTypes": {
+          "approval/policy": 1,
+          "permission/preset": 1,
+          "sandbox/mode": 1,
+          "session/title": 1
+        },
+        "appendMessageCount": 0,
+        "appendUserMessageCount": 0,
+        "appendAssistantMessageCount": 0,
+        "userMessageCount": 0,
+        "humanUserMessageCount": 0,
+        "assistantMessageCount": 0,
+        "turnStartCount": 0,
+        "turnEndCount": 0,
+        "turnEnds": [],
+        "toolCallCount": 0,
+        "toolResultCount": 0,
+        "approvalEventCount": 1,
+        "approvalEventTypes": [
+          "approval/policy"
+        ],
+        "lastEvent": {
+          "seq": 3,
+          "type": "session/title"
+        },
+        "lastMessage": null,
+        "lastAssistantMessage": null,
+        "titleFromEvents": "P0-04 空对话（未发消息）",
+        "modelFromRequestContext": null,
+        "permissionPresetFromEvents": "read-only",
+        "sandboxModeFromEvents": "read-only"
+      },
+      "contiguousSeq0ToCursor": true,
+      "lastMessage": null,
+      "lastAssistantMessage": null,
+      "check": {
+        "sessionFilePresent": true,
+        "decoded": true,
+        "contiguousSeq0ToCursor": true,
+        "eventCount": 4,
+        "appendMessageCount": 0,
+        "rpcAgreement": true
+      },
+      "rpcAgreement": {
+        "httpStatus": 200,
+        "ok": true,
+        "cursor": 3,
+        "cursorEqual": true,
+        "eventCountEqual": true,
+        "eventTypeSequenceEqual": true,
+        "appendMessageCountEqual": true,
+        "humanUserMessageCountEqual": true,
+        "assistantMessageCountEqual": true,
+        "lastMessageTextShaEqual": true,
+        "lastMessageEventShaEqual": true,
+        "lastAssistantTextShaEqual": true,
+        "pass": true
+      },
+      "cursorAtCreate": 3,
+      "cursorNow": 3,
+      "cursorGrewSinceCreate": false
+    },
+    "S_MULTI": {
+      "label": "S_MULTI",
+      "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "present": true,
+      "files": [
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-26d59014-0e2b-4762-b20a-7cff453f774e/session.v4.jsonl.zstd",
+          "size": 29539,
+          "mtimeMs": 1797517447442.8467,
+          "mtimeIso": "2026-12-17T14:24:07.442Z",
+          "sha256": "537cc0fa868489f441f34cfe05270e6ad67937e2ce025987d094c6a00f925b82"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-26d59014-0e2b-4762-b20a-7cff453f774e.json",
+          "size": 29021,
+          "mtimeMs": 1797517452241.1262,
+          "mtimeIso": "2026-12-17T14:24:12.241Z",
+          "sha256": "211f381558a5d047922ef26d471af845edeef114baf73eb4adace2ce3f5943c6"
+        }
+      ],
+      "sessionFile": {
+        "path": "sessions/<cwdKey:36d9a97d71b5>/session-26d59014-0e2b-4762-b20a-7cff453f774e/session.v4.jsonl.zstd",
+        "size": 29539,
+        "mtimeMs": 1797517447442.8467,
+        "mtimeIso": "2026-12-17T14:24:07.442Z",
+        "sha256": "537cc0fa868489f441f34cfe05270e6ad67937e2ce025987d094c6a00f925b82"
+      },
+      "projCacheFile": {
+        "path": "storages/session_projcache/sessions/session-26d59014-0e2b-4762-b20a-7cff453f774e.json",
+        "size": 29021,
+        "mtimeMs": 1797517452241.1262,
+        "mtimeIso": "2026-12-17T14:24:12.241Z",
+        "sha256": "211f381558a5d047922ef26d471af845edeef114baf73eb4adace2ce3f5943c6"
+      },
+      "projCache": {
+        "version": 7,
+        "recordKeys": [
+          "identity",
+          "rows"
+        ],
+        "identityKeys": [
+          "formatVersion",
+          "createdAt",
+          "cwd",
+          "isSeeded",
+          "inheritedEventCount"
+        ],
+        "identityCwdLabel": "<TEST_ROOT>\\a\\same-name",
+        "rowKeys": [
+          "turnBoundary",
+          "sandboxMode",
+          "approvalState",
+          "tokenMeasurement",
+          "systemSections",
+          "messageFeedback",
+          "sessionStats",
+          "turnOutline",
+          "userQuestions",
+          "sessionListMetadata",
+          "tokenUsage",
+          "title",
+          "llmRetry",
+          "agentPreset",
+          "goal",
+          "actionCards",
+          "contextPressure",
+          "workingDirectory",
+          "modelSelection",
+          "permissions",
+          "titleInput",
+          "agentPresetSelectable",
+          "contextBreakdown",
+          "workingDirectoryHost",
+          "inbox",
+          "titleSnapshot",
+          "subagentCatalog",
+          "subagentTiming",
+          "subagent",
+          "agentTeam",
+          "timeContext",
+          "goalToolTurn",
+          "todos",
+          "plan",
+          "compactionAnsweredRoute",
+          "harnessDevLegacyPrompt",
+          "conversationContinuation",
+          "imageLimits"
+        ],
+        "rowKeysCount": 38,
+        "sha256": "211f381558a5d047922ef26d471af845edeef114baf73eb4adace2ce3f5943c6"
+      },
+      "decodeError": null,
+      "jsonl": {
+        "frameCount": 16,
+        "frameSizes": [
+          206,
+          430,
+          23612,
+          711,
+          572,
+          197,
+          345,
+          307,
+          565,
+          351,
+          306,
+          566,
+          343,
+          304,
+          572,
+          152
+        ],
+        "plaintextBytes": 85763,
+        "lineCount": 46,
+        "eventCount": 45,
+        "note": "lineCount = header record + event records; eventCount = lineCount - 1"
+      },
+      "header": {
+        "version": 4,
+        "id": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "createdAt": 1797517429979,
+        "createdAtIso": "2026-12-17T14:23:49.979Z",
+        "cwd": "<TEST_ROOT>\\a\\same-name",
+        "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+        "isSeeded": false,
+        "delegationDepth": 0,
+        "agentPreset": "standard"
+      },
+      "hostSummary": {
+        "cursor": 44,
+        "eventCount": 45,
+        "eventTypes": {
+          "agent/inbox/spliced": 8,
+          "approval/policy": 1,
+          "assistant/message": 4,
+          "permission/preset": 1,
+          "request/context": 1,
+          "request/header": 1,
+          "sandbox/mode": 1,
+          "session/title": 3,
+          "session/title-llm-request": 1,
+          "step/end": 4,
+          "step/start": 4,
+          "system/message": 1,
+          "turn/end": 4,
+          "turn/start": 4,
+          "user/message": 7
+        },
+        "appendMessageCount": 11,
+        "appendUserMessageCount": 7,
+        "appendAssistantMessageCount": 4,
+        "userMessageCount": 7,
+        "humanUserMessageCount": 4,
+        "assistantMessageCount": 4,
+        "turnStartCount": 4,
+        "turnEndCount": 4,
+        "turnEnds": [
+          {
+            "seq": 18,
+            "time": 1797517430481,
+            "kind": "completed"
+          },
+          {
+            "seq": 27,
+            "time": 1797517432326,
+            "kind": "completed"
+          },
+          {
+            "seq": 35,
+            "time": 1797517434358,
+            "kind": "completed"
+          },
+          {
+            "seq": 43,
+            "time": 1797517436412,
+            "kind": "completed"
+          }
+        ],
+        "toolCallCount": 0,
+        "toolResultCount": 0,
+        "approvalEventCount": 1,
+        "approvalEventTypes": [
+          "approval/policy"
+        ],
+        "lastEvent": {
+          "seq": 44,
+          "type": "session/title"
+        },
+        "lastMessage": {
+          "seq": 41,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+          "text": "收到四",
+          "textChars": 3,
+          "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7",
+          "eventSha256": "fe4b641d8bca4654004ecc290cc259d048c45c132f5f0eb3602cba611dd8983f"
+        },
+        "lastAssistantMessage": {
+          "seq": 41,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+          "text": "收到四",
+          "textChars": 3,
+          "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7",
+          "eventSha256": "fe4b641d8bca4654004ecc290cc259d048c45c132f5f0eb3602cba611dd8983f"
+        },
+        "titleFromEvents": "P0-04 多轮会话（4 轮）",
+        "modelFromRequestContext": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "contextWindow": 512000
+        },
+        "permissionPresetFromEvents": "read-only",
+        "sandboxModeFromEvents": "read-only"
+      },
+      "contiguousSeq0ToCursor": true,
+      "lastMessage": {
+        "seq": 41,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+        "text": "收到四",
+        "textChars": 3,
+        "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7",
+        "eventSha256": "fe4b641d8bca4654004ecc290cc259d048c45c132f5f0eb3602cba611dd8983f"
+      },
+      "lastAssistantMessage": {
+        "seq": 41,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+        "text": "收到四",
+        "textChars": 3,
+        "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7",
+        "eventSha256": "fe4b641d8bca4654004ecc290cc259d048c45c132f5f0eb3602cba611dd8983f"
+      },
+      "check": {
+        "sessionFilePresent": true,
+        "decoded": true,
+        "contiguousSeq0ToCursor": true,
+        "eventCount": 45,
+        "appendMessageCount": 11,
+        "rpcAgreement": true
+      },
+      "rpcAgreement": {
+        "httpStatus": 200,
+        "ok": true,
+        "cursor": 44,
+        "cursorEqual": true,
+        "eventCountEqual": true,
+        "eventTypeSequenceEqual": true,
+        "appendMessageCountEqual": true,
+        "humanUserMessageCountEqual": true,
+        "assistantMessageCountEqual": true,
+        "lastMessageTextShaEqual": true,
+        "lastMessageEventShaEqual": true,
+        "lastAssistantTextShaEqual": true,
+        "pass": true
+      },
+      "cursorAtCreate": 44,
+      "cursorNow": 44,
+      "cursorGrewSinceCreate": false
+    },
+    "S_TOOL": {
+      "label": "S_TOOL",
+      "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "present": true,
+      "files": [
+        {
+          "path": "sessions/<cwdKey:36d9a97d71b5>/session-95f8fb94-6cb6-4481-9474-9761e75eac2e/session.v4.jsonl.zstd",
+          "size": 27905,
+          "mtimeMs": 1797517447442.8467,
+          "mtimeIso": "2026-12-17T14:24:07.442Z",
+          "sha256": "ef6d461ffd0344d2c93d29fce08e14ed7a44212ff57cbf4da35a3bc63a639151"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-95f8fb94-6cb6-4481-9474-9761e75eac2e.json",
+          "size": 28998,
+          "mtimeMs": 1797517452243.2139,
+          "mtimeIso": "2026-12-17T14:24:12.243Z",
+          "sha256": "42c9baf0ec758cb7c31bd35862484fa3bcfc793d5bb72c5e4688b32eeefc36f0"
+        }
+      ],
+      "sessionFile": {
+        "path": "sessions/<cwdKey:36d9a97d71b5>/session-95f8fb94-6cb6-4481-9474-9761e75eac2e/session.v4.jsonl.zstd",
+        "size": 27905,
+        "mtimeMs": 1797517447442.8467,
+        "mtimeIso": "2026-12-17T14:24:07.442Z",
+        "sha256": "ef6d461ffd0344d2c93d29fce08e14ed7a44212ff57cbf4da35a3bc63a639151"
+      },
+      "projCacheFile": {
+        "path": "storages/session_projcache/sessions/session-95f8fb94-6cb6-4481-9474-9761e75eac2e.json",
+        "size": 28998,
+        "mtimeMs": 1797517452243.2139,
+        "mtimeIso": "2026-12-17T14:24:12.243Z",
+        "sha256": "42c9baf0ec758cb7c31bd35862484fa3bcfc793d5bb72c5e4688b32eeefc36f0"
+      },
+      "projCache": {
+        "version": 7,
+        "recordKeys": [
+          "identity",
+          "rows"
+        ],
+        "identityKeys": [
+          "formatVersion",
+          "createdAt",
+          "cwd",
+          "isSeeded",
+          "inheritedEventCount"
+        ],
+        "identityCwdLabel": "<TEST_ROOT>\\a\\same-name",
+        "rowKeys": [
+          "turnBoundary",
+          "sandboxMode",
+          "approvalState",
+          "tokenMeasurement",
+          "systemSections",
+          "messageFeedback",
+          "sessionStats",
+          "turnOutline",
+          "userQuestions",
+          "sessionListMetadata",
+          "tokenUsage",
+          "title",
+          "llmRetry",
+          "agentPreset",
+          "goal",
+          "actionCards",
+          "contextPressure",
+          "workingDirectory",
+          "modelSelection",
+          "permissions",
+          "titleInput",
+          "agentPresetSelectable",
+          "contextBreakdown",
+          "workingDirectoryHost",
+          "inbox",
+          "titleSnapshot",
+          "subagentCatalog",
+          "subagentTiming",
+          "subagent",
+          "agentTeam",
+          "timeContext",
+          "goalToolTurn",
+          "todos",
+          "plan",
+          "compactionAnsweredRoute",
+          "harnessDevLegacyPrompt",
+          "conversationContinuation",
+          "imageLimits"
+        ],
+        "rowKeysCount": 38,
+        "sha256": "42c9baf0ec758cb7c31bd35862484fa3bcfc793d5bb72c5e4688b32eeefc36f0"
+      },
+      "decodeError": null,
+      "jsonl": {
+        "frameCount": 11,
+        "frameSizes": [
+          206,
+          143,
+          441,
+          23750,
+          814,
+          608,
+          471,
+          88,
+          1017,
+          213,
+          154
+        ],
+        "plaintextBytes": 82862,
+        "lineCount": 27,
+        "eventCount": 26,
+        "note": "lineCount = header record + event records; eventCount = lineCount - 1"
+      },
+      "header": {
+        "version": 4,
+        "id": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "createdAt": 1797517429994,
+        "createdAtIso": "2026-12-17T14:23:49.994Z",
+        "cwd": "<TEST_ROOT>\\a\\same-name",
+        "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+        "isSeeded": false,
+        "delegationDepth": 0,
+        "agentPreset": "standard"
+      },
+      "hostSummary": {
+        "cursor": 25,
+        "eventCount": 26,
+        "eventTypes": {
+          "agent/inbox/spliced": 2,
+          "approval/policy": 1,
+          "assistant/message": 2,
+          "permission/preset": 1,
+          "request/context": 1,
+          "request/header": 1,
+          "sandbox/mode": 1,
+          "session/title": 3,
+          "session/title-llm-request": 1,
+          "step/end": 2,
+          "step/start": 2,
+          "system/message": 1,
+          "tool/call": 1,
+          "tool/result": 1,
+          "turn/end": 1,
+          "turn/start": 1,
+          "user/message": 4
+        },
+        "appendMessageCount": 6,
+        "appendUserMessageCount": 4,
+        "appendAssistantMessageCount": 2,
+        "userMessageCount": 4,
+        "humanUserMessageCount": 1,
+        "assistantMessageCount": 2,
+        "turnStartCount": 1,
+        "turnEndCount": 1,
+        "turnEnds": [
+          {
+            "seq": 23,
+            "time": 1797517439298,
+            "kind": "completed"
+          }
+        ],
+        "toolCallCount": 1,
+        "toolResultCount": 1,
+        "approvalEventCount": 1,
+        "approvalEventTypes": [
+          "approval/policy"
+        ],
+        "lastEvent": {
+          "seq": 25,
+          "type": "session/title"
+        },
+        "lastMessage": {
+          "seq": 21,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+          "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+          "textChars": 103,
+          "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254",
+          "eventSha256": "311f03a5fc491c3f1e33decaf8adb0fbc5e878a50b9e2b7db7d1aa0c765e9fc2"
+        },
+        "lastAssistantMessage": {
+          "seq": 21,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+          "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+          "textChars": 103,
+          "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254",
+          "eventSha256": "311f03a5fc491c3f1e33decaf8adb0fbc5e878a50b9e2b7db7d1aa0c765e9fc2"
+        },
+        "titleFromEvents": "P0-04 只读工具会话",
+        "modelFromRequestContext": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "contextWindow": 512000
+        },
+        "permissionPresetFromEvents": "read-only",
+        "sandboxModeFromEvents": "read-only"
+      },
+      "contiguousSeq0ToCursor": true,
+      "lastMessage": {
+        "seq": 21,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+        "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+        "textChars": 103,
+        "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254",
+        "eventSha256": "311f03a5fc491c3f1e33decaf8adb0fbc5e878a50b9e2b7db7d1aa0c765e9fc2"
+      },
+      "lastAssistantMessage": {
+        "seq": 21,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+        "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+        "textChars": 103,
+        "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254",
+        "eventSha256": "311f03a5fc491c3f1e33decaf8adb0fbc5e878a50b9e2b7db7d1aa0c765e9fc2"
+      },
+      "check": {
+        "sessionFilePresent": true,
+        "decoded": true,
+        "contiguousSeq0ToCursor": true,
+        "eventCount": 26,
+        "appendMessageCount": 6,
+        "rpcAgreement": true
+      },
+      "rpcAgreement": {
+        "httpStatus": 200,
+        "ok": true,
+        "cursor": 25,
+        "cursorEqual": true,
+        "eventCountEqual": true,
+        "eventTypeSequenceEqual": true,
+        "appendMessageCountEqual": true,
+        "humanUserMessageCountEqual": true,
+        "assistantMessageCountEqual": true,
+        "lastMessageTextShaEqual": true,
+        "lastMessageEventShaEqual": true,
+        "lastAssistantTextShaEqual": true,
+        "pass": true
+      },
+      "cursorAtCreate": 25,
+      "cursorNow": 25,
+      "cursorGrewSinceCreate": false
+    },
+    "S_B": {
+      "label": "S_B",
+      "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "present": true,
+      "files": [
+        {
+          "path": "sessions/<cwdKey:c73ddb7f8707>/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6/session.v4.jsonl.zstd",
+          "size": 26275,
+          "mtimeMs": 1797517447442.8467,
+          "mtimeIso": "2026-12-17T14:24:07.442Z",
+          "sha256": "13a077ed9b9d9c61a68c3c7f4b4b8ab43ea63097317b985e7082ecc879660caf"
+        },
+        {
+          "path": "storages/session_projcache/sessions/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6.json",
+          "size": 28653,
+          "mtimeMs": 1797517452245.3667,
+          "mtimeIso": "2026-12-17T14:24:12.245Z",
+          "sha256": "a9ed4e6aaf0ce19d0a15555992b74689f7706f3b72d9b6343df34f2190ae82c3"
+        }
+      ],
+      "sessionFile": {
+        "path": "sessions/<cwdKey:c73ddb7f8707>/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6/session.v4.jsonl.zstd",
+        "size": 26275,
+        "mtimeMs": 1797517447442.8467,
+        "mtimeIso": "2026-12-17T14:24:07.442Z",
+        "sha256": "13a077ed9b9d9c61a68c3c7f4b4b8ab43ea63097317b985e7082ecc879660caf"
+      },
+      "projCacheFile": {
+        "path": "storages/session_projcache/sessions/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6.json",
+        "size": 28653,
+        "mtimeMs": 1797517452245.3667,
+        "mtimeIso": "2026-12-17T14:24:12.245Z",
+        "sha256": "a9ed4e6aaf0ce19d0a15555992b74689f7706f3b72d9b6343df34f2190ae82c3"
+      },
+      "projCache": {
+        "version": 7,
+        "recordKeys": [
+          "identity",
+          "rows"
+        ],
+        "identityKeys": [
+          "formatVersion",
+          "createdAt",
+          "cwd",
+          "isSeeded",
+          "inheritedEventCount"
+        ],
+        "identityCwdLabel": "<TEST_ROOT>\\b\\same-name",
+        "rowKeys": [
+          "turnBoundary",
+          "sandboxMode",
+          "approvalState",
+          "tokenMeasurement",
+          "systemSections",
+          "messageFeedback",
+          "sessionStats",
+          "turnOutline",
+          "userQuestions",
+          "sessionListMetadata",
+          "tokenUsage",
+          "title",
+          "llmRetry",
+          "agentPreset",
+          "goal",
+          "actionCards",
+          "contextPressure",
+          "workingDirectory",
+          "modelSelection",
+          "permissions",
+          "titleInput",
+          "agentPresetSelectable",
+          "contextBreakdown",
+          "workingDirectoryHost",
+          "inbox",
+          "titleSnapshot",
+          "subagentCatalog",
+          "subagentTiming",
+          "subagent",
+          "agentTeam",
+          "timeContext",
+          "goalToolTurn",
+          "todos",
+          "plan",
+          "compactionAnsweredRoute",
+          "harnessDevLegacyPrompt",
+          "conversationContinuation",
+          "imageLimits"
+        ],
+        "rowKeysCount": 38,
+        "sha256": "a9ed4e6aaf0ce19d0a15555992b74689f7706f3b72d9b6343df34f2190ae82c3"
+      },
+      "decodeError": null,
+      "jsonl": {
+        "frameCount": 8,
+        "frameSizes": [
+          206,
+          143,
+          344,
+          23607,
+          712,
+          915,
+          205,
+          143
+        ],
+        "plaintextBytes": 79483,
+        "lineCount": 22,
+        "eventCount": 21,
+        "note": "lineCount = header record + event records; eventCount = lineCount - 1"
+      },
+      "header": {
+        "version": 4,
+        "id": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "createdAt": 1797517430010,
+        "createdAtIso": "2026-12-17T14:23:50.010Z",
+        "cwd": "<TEST_ROOT>\\b\\same-name",
+        "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+        "isSeeded": false,
+        "delegationDepth": 0,
+        "agentPreset": "standard"
+      },
+      "hostSummary": {
+        "cursor": 20,
+        "eventCount": 21,
+        "eventTypes": {
+          "agent/inbox/spliced": 2,
+          "approval/policy": 1,
+          "assistant/message": 1,
+          "permission/preset": 1,
+          "request/context": 1,
+          "request/header": 1,
+          "sandbox/mode": 1,
+          "session/title": 3,
+          "session/title-llm-request": 1,
+          "step/end": 1,
+          "step/start": 1,
+          "system/message": 1,
+          "turn/end": 1,
+          "turn/start": 1,
+          "user/message": 4
+        },
+        "appendMessageCount": 5,
+        "appendUserMessageCount": 4,
+        "appendAssistantMessageCount": 1,
+        "userMessageCount": 4,
+        "humanUserMessageCount": 1,
+        "assistantMessageCount": 1,
+        "turnStartCount": 1,
+        "turnEndCount": 1,
+        "turnEnds": [
+          {
+            "seq": 18,
+            "time": 1797517440819,
+            "kind": "completed"
+          }
+        ],
+        "toolCallCount": 0,
+        "toolResultCount": 0,
+        "approvalEventCount": 1,
+        "approvalEventTypes": [
+          "approval/policy"
+        ],
+        "lastEvent": {
+          "seq": 20,
+          "type": "session/title"
+        },
+        "lastMessage": {
+          "seq": 16,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+          "text": "乙目录",
+          "textChars": 3,
+          "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a",
+          "eventSha256": "6cb0b1f1d401c37dc352f27df4f9e54fa99d57deeaec921994eee28cf0cf89a9"
+        },
+        "lastAssistantMessage": {
+          "seq": 16,
+          "type": "assistant/message",
+          "role": "assistant",
+          "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+          "text": "乙目录",
+          "textChars": 3,
+          "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a",
+          "eventSha256": "6cb0b1f1d401c37dc352f27df4f9e54fa99d57deeaec921994eee28cf0cf89a9"
+        },
+        "titleFromEvents": "P0-04 同名目录 B",
+        "modelFromRequestContext": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "contextWindow": 512000
+        },
+        "permissionPresetFromEvents": "read-only",
+        "sandboxModeFromEvents": "read-only"
+      },
+      "contiguousSeq0ToCursor": true,
+      "lastMessage": {
+        "seq": 16,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+        "text": "乙目录",
+        "textChars": 3,
+        "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a",
+        "eventSha256": "6cb0b1f1d401c37dc352f27df4f9e54fa99d57deeaec921994eee28cf0cf89a9"
+      },
+      "lastAssistantMessage": {
+        "seq": 16,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+        "text": "乙目录",
+        "textChars": 3,
+        "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a",
+        "eventSha256": "6cb0b1f1d401c37dc352f27df4f9e54fa99d57deeaec921994eee28cf0cf89a9"
+      },
+      "check": {
+        "sessionFilePresent": true,
+        "decoded": true,
+        "contiguousSeq0ToCursor": true,
+        "eventCount": 21,
+        "appendMessageCount": 5,
+        "rpcAgreement": true
+      },
+      "rpcAgreement": {
+        "httpStatus": 200,
+        "ok": true,
+        "cursor": 20,
+        "cursorEqual": true,
+        "eventCountEqual": true,
+        "eventTypeSequenceEqual": true,
+        "appendMessageCountEqual": true,
+        "humanUserMessageCountEqual": true,
+        "assistantMessageCountEqual": true,
+        "lastMessageTextShaEqual": true,
+        "lastMessageEventShaEqual": true,
+        "lastAssistantTextShaEqual": true,
+        "pass": true
+      },
+      "cursorAtCreate": 20,
+      "cursorNow": 20,
+      "cursorGrewSinceCreate": false
+    },
+    "S_DEL": {
+      "label": "S_DEL",
+      "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+      "present": false,
+      "files": [],
+      "deleted": true,
+      "eventsAfterRestart": {
+        "httpStatus": 200,
+        "ok": false,
+        "errorCode": "session/not-found",
+        "error": {
+          "code": "session/not-found",
+          "message": "session \"session-7727840d-1d03-4e4b-b451-838f71ef6462\" not found",
+          "details": {
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          }
+        }
+      },
+      "note": "S_DEL persistent files were removed by the delete stage while the Host was stopped; after restart the same DSH_HOME has no S_DEL files and session/events answers session/not-found. This is Host file removal (rc.3 Web has no delete-session entry), not a Web delete button."
+    }
+  },
+  "deleted": {
+    "S_DEL": {
+      "label": "S_DEL",
+      "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+      "present": false,
+      "files": [],
+      "deleted": true,
+      "eventsAfterRestart": {
+        "httpStatus": 200,
+        "ok": false,
+        "errorCode": "session/not-found",
+        "error": {
+          "code": "session/not-found",
+          "message": "session \"session-7727840d-1d03-4e4b-b451-838f71ef6462\" not found",
+          "details": {
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          }
+        }
+      },
+      "note": "S_DEL persistent files were removed by the delete stage while the Host was stopped; after restart the same DSH_HOME has no S_DEL files and session/events answers session/not-found. This is Host file removal (rc.3 Web has no delete-session entry), not a Web delete button."
+    }
+  },
+  "checks": {
+    "allFourPresent": true,
+    "allFourDecoded": true,
+    "allFourContiguous": true,
+    "allFourRpcAgree": true,
+    "sDelAbsentOnDisk": true,
+    "sDelEventsSessionNotFound": true,
+    "noUnexpectedCursorGrowthSinceCreate": true,
+    "summary": {
+      "total": 7,
+      "pass": 7,
+      "failed": []
+    }
+  },
+  "summary": {
+    "labels": [
+      "S_BLANK",
+      "S_MULTI",
+      "S_TOOL",
+      "S_B",
+      "S_DEL"
+    ],
+    "present": [
+      "S_BLANK",
+      "S_MULTI",
+      "S_TOOL",
+      "S_B"
+    ],
+    "deleted": [
+      "S_DEL"
+    ],
+    "perLabel": {
+      "S_BLANK": {
+        "present": true,
+        "lines": 5,
+        "events": 4,
+        "appendMessages": 0,
+        "humanUserMessages": 0,
+        "assistantMessages": 0,
+        "lastMessageSha256": null
+      },
+      "S_MULTI": {
+        "present": true,
+        "lines": 46,
+        "events": 45,
+        "appendMessages": 11,
+        "humanUserMessages": 4,
+        "assistantMessages": 4,
+        "lastMessageSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7"
+      },
+      "S_TOOL": {
+        "present": true,
+        "lines": 27,
+        "events": 26,
+        "appendMessages": 6,
+        "humanUserMessages": 1,
+        "assistantMessages": 2,
+        "lastMessageSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254"
+      },
+      "S_B": {
+        "present": true,
+        "lines": 22,
+        "events": 21,
+        "appendMessages": 5,
+        "humanUserMessages": 1,
+        "assistantMessages": 1,
+        "lastMessageSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a"
+      },
+      "S_DEL": {
+        "present": false,
+        "lines": 0,
+        "events": 0,
+        "appendMessages": 0,
+        "humanUserMessages": 0,
+        "assistantMessages": 0,
+        "lastMessageSha256": null
+      }
+    }
+  },
+  "finishedAt": "2026-12-17T14:25:50.848Z"
+}

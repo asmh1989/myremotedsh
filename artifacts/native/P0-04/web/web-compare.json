@@ -1,0 +1,1918 @@
+{
+  "schema": "p0-04-web-compare-v1",
+  "generatedAt": "2026-12-17T14:39:59.167Z",
+  "title": "P0-04 Web 对照：官方 Web UI 与 fixtures / Host truth 逐字段比对",
+  "origin": "http://2.0.1.3:3092",
+  "capture": {
+    "startedAt": "2026-12-17T14:38:17.000Z",
+    "finishedAt": "2026-12-17T14:39:00.302Z",
+    "steps": 14,
+    "warnings": [],
+    "manifestUsed": {
+      "path": "artifacts/native/P0-04/fixtures/fixtures-manifest.json",
+      "bytes": 71463,
+      "sha256": "607d7951fb0e732b8ad42ae4150a0ca10ee4f10d006a9c41ffdad71889485500",
+      "generatedAt": "2026-12-17T14:36:08.300Z"
+    }
+  },
+  "manifest": {
+    "path": "artifacts/native/P0-04/fixtures/fixtures-manifest.json",
+    "generatedAt": "2026-12-17T14:36:08.300Z",
+    "sha256": "607d7951fb0e732b8ad42ae4150a0ca10ee4f10d006a9c41ffdad71889485500"
+  },
+  "summary": {
+    "total": 73,
+    "pass": 73,
+    "fail": 0,
+    "byArea": {
+      "identity": {
+        "total": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      "order": {
+        "total": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "cwd": {
+        "total": 5,
+        "pass": 5,
+        "fail": 0
+      },
+      "S_MULTI": {
+        "total": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "S_TOOL": {
+        "total": 16,
+        "pass": 16,
+        "fail": 0
+      },
+      "S_BLANK": {
+        "total": 9,
+        "pass": 9,
+        "fail": 0
+      },
+      "host-state": {
+        "total": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "network": {
+        "total": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "manifest": {
+        "total": 1,
+        "pass": 1,
+        "fail": 0
+      }
+    },
+    "verdict": "PASS — 全部对照项一致（差异均已在 notes 说明）"
+  },
+  "checks": [
+    {
+      "id": "list.count",
+      "area": "identity",
+      "expected": 5,
+      "actual": 5,
+      "pass": true
+    },
+    {
+      "id": "list.order",
+      "area": "identity",
+      "expected": [
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+      ],
+      "actual": [
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+      ],
+      "pass": true,
+      "note": "expected: S_B > S_TOOL > S_MULTI > S_BLANK > smoke (updatedAt desc)"
+    },
+    {
+      "id": "list.ids.unchanged",
+      "area": "identity",
+      "expected": [
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+      ],
+      "actual": [
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+      ],
+      "pass": true,
+      "note": "session/list before vs after all Web viewing (final capture pass)"
+    },
+    {
+      "id": "list.updatedAt.stable",
+      "area": "identity",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "note": "{\"session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6\":{\"before\":1797517440266,\"after\":1797517440266},\"session-95f8fb94-6cb6-4481-9474-9761e75eac2e\":{\"before\":1797517438245,\"after\":1797517438245},\"session-26d59014-0e2b-4762-b20a-7cff453f774e\":{\"before\":1797517436201,\"after\":1797517436201},\"session-f7ef31a0-fd60-4921-a804-143f96f95688\":{\"before\":1797517429960,\"after\":1797517429960},\"session-3083e742-13d0-4ba9-bf19-3dae1e2500b9\":{\"before\":1797517017057,\"after\":1797517017057}}"
+    },
+    {
+      "id": "list.S_DEL.absent",
+      "area": "identity",
+      "expected": {
+        "inList": false,
+        "inWebRows": false
+      },
+      "actual": {
+        "inList": false,
+        "inWebRows": false
+      },
+      "pass": true
+    },
+    {
+      "id": "list.S_DEL2.absent",
+      "area": "identity",
+      "expected": {
+        "inList": false,
+        "inWebRows": false
+      },
+      "actual": {
+        "inList": false,
+        "inWebRows": false
+      },
+      "pass": true,
+      "note": "S_DEL2 = device deletion demo, deleted before final capture; not a P0-04 present fixture"
+    },
+    {
+      "id": "list.titles.host",
+      "area": "identity",
+      "expected": {
+        "S_BLANK": "P0-04 空对话（未发消息）",
+        "S_MULTI": "P0-04 多轮会话（4 轮）",
+        "S_TOOL": "P0-04 只读工具会话",
+        "S_B": "P0-04 同名目录 B",
+        "SMOKE": "请求回复链路已通"
+      },
+      "actual": {
+        "S_B": "P0-04 同名目录 B",
+        "S_TOOL": "P0-04 只读工具会话",
+        "S_MULTI": "P0-04 多轮会话（4 轮）",
+        "S_BLANK": "P0-04 空对话（未发消息）",
+        "SMOKE": "请求回复链路已通"
+      },
+      "pass": true
+    },
+    {
+      "id": "list.blankFlag.host",
+      "area": "identity",
+      "expected": {
+        "S_BLANK": true,
+        "S_MULTI": false,
+        "S_TOOL": false,
+        "S_B": false,
+        "SMOKE": false
+      },
+      "actual": {
+        "S_B": false,
+        "S_TOOL": false,
+        "S_MULTI": false,
+        "S_BLANK": true,
+        "SMOKE": false
+      },
+      "pass": true
+    },
+    {
+      "id": "web.visibleSessionIds",
+      "area": "identity",
+      "expected": [
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+      ],
+      "actual": [
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+      ],
+      "pass": true,
+      "note": "按工作区视图（全部分组展开），S_BLANK 隐藏因为它不是当前会话"
+    },
+    {
+      "id": "web.S_BLANK.hiddenWhenNotSelected",
+      "area": "identity",
+      "expected": {
+        "workspaceRows": false,
+        "flatRows": false
+      },
+      "actual": {
+        "workspaceRows": false,
+        "flatRows": false
+      },
+      "pass": true,
+      "note": "官方 tree.ts sessionVisible(): blank 会话只在它是当前 main-view 会话时显示"
+    },
+    {
+      "id": "web.titles.visible",
+      "area": "identity",
+      "expected": {
+        "S_B": "P0-04 同名目录 B",
+        "S_TOOL": "P0-04 只读工具会话",
+        "S_MULTI": "P0-04 多轮会话（4 轮）",
+        "SMOKE": "请求回复链路已通"
+      },
+      "actual": {
+        "S_B": "P0-04 同名目录 B",
+        "S_TOOL": "P0-04 只读工具会话",
+        "S_MULTI": "P0-04 多轮会话（4 轮）",
+        "SMOKE": "请求回复链路已通"
+      },
+      "pass": true
+    },
+    {
+      "id": "web.workspaceOrder",
+      "area": "order",
+      "expected": [
+        "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "workspace:"
+      ],
+      "actual": [
+        "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "workspace:"
+      ],
+      "pass": true,
+      "note": "组顺序 = workspace/follow baseline items 顺序（b 新于 a，b 在前）+ 「未分组」; 不是全局 updatedAt 顺序"
+    },
+    {
+      "id": "web.groupMembers",
+      "area": "order",
+      "expected": {
+        "b": [
+          "S_B"
+        ],
+        "a": [
+          "S_TOOL",
+          "S_MULTI"
+        ],
+        "ungrouped": [
+          "SMOKE"
+        ]
+      },
+      "actual": {
+        "b": [
+          "S_B"
+        ],
+        "a": [
+          "S_TOOL",
+          "S_MULTI"
+        ],
+        "ungrouped": [
+          "SMOKE"
+        ]
+      },
+      "pass": true,
+      "note": "S_BLANK 在 group a 中，但当前不是它 → 隐藏；smoke 在未分组（cwd 是 a，但未挂 workspace）"
+    },
+    {
+      "id": "web.groupA.updatedDesc",
+      "area": "order",
+      "expected": [
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+      ],
+      "actual": [
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e"
+      ],
+      "pass": true,
+      "note": "updatedAt: S_TOOL 1797517438245 > S_MULTI 1797517436201; S_BLANK 1797517429960 最旧但当前隐藏"
+    },
+    {
+      "id": "web.smoke.ungrouped",
+      "area": "order",
+      "expected": {
+        "group": "workspace:",
+        "cwd": "<TEST_ROOT>\\a\\same-name",
+        "inWorkspaceA": false
+      },
+      "actual": {
+        "group": "workspace:",
+        "cwd": "<TEST_ROOT>\\a\\same-name",
+        "inWorkspaceA": false
+      },
+      "pass": true,
+      "note": "分组按 workspace 成员关系，不按 cwd 自动归属；cwd a 的 smoke 仍在未分组"
+    },
+    {
+      "id": "web.flat.order",
+      "area": "order",
+      "expected": [
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+      ],
+      "actual": [
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+      ],
+      "pass": true,
+      "note": "单列表 = session/list 的 updatedAt 降序，仅去掉隐藏的 blank"
+    },
+    {
+      "id": "web.flat.groupBy",
+      "area": "order",
+      "expected": "flat",
+      "actual": "flat",
+      "pass": true
+    },
+    {
+      "id": "web.default.groupBy",
+      "area": "order",
+      "expected": {
+        "groupBy": "workspace",
+        "orderBy": "updated",
+        "archivedFilter": "default"
+      },
+      "actual": {
+        "groupBy": "workspace",
+        "orderBy": "updated",
+        "archivedFilter": "default"
+      },
+      "pass": true,
+      "note": "fresh profile 默认视图设置"
+    },
+    {
+      "id": "web.default.autoExpandCurrentGroup",
+      "area": "order",
+      "expected": {
+        "expanded": [
+          "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+        ],
+        "collapsed": [
+          "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+          "workspace:"
+        ]
+      },
+      "actual": {
+        "expanded": [
+          "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+        ],
+        "collapsed": [
+          "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+          "workspace:"
+        ]
+      },
+      "pass": true,
+      "note": "boot 后仅自动展开当前会话所在的 a 组；b 与未分组是折叠的（脚本随后点击展开）"
+    },
+    {
+      "id": "workspace.baseline.items",
+      "area": "order",
+      "expected": {
+        "order": [
+          "b",
+          "a"
+        ],
+        "a": {
+          "title": "same-name",
+          "path": "<TEST_ROOT>\\a\\same-name",
+          "sessionIds": [
+            "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+            "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+            "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          ]
+        },
+        "b": {
+          "title": "same-name",
+          "path": "<TEST_ROOT>\\b\\same-name",
+          "sessionIds": [
+            "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          ]
+        }
+      },
+      "actual": {
+        "order": [
+          "b",
+          "a"
+        ],
+        "a": {
+          "title": "same-name",
+          "path": "<TEST_ROOT>\\a\\same-name",
+          "sessionIds": [
+            "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+            "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+            "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+          ]
+        },
+        "b": {
+          "title": "same-name",
+          "path": "<TEST_ROOT>\\b\\same-name",
+          "sessionIds": [
+            "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+          ]
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "workspace.twoSameNameRowsDistinct",
+      "area": "order",
+      "expected": {
+        "namedWorkspaceRows": 2,
+        "titles": [
+          "same-name",
+          "same-name"
+        ],
+        "distinctIds": true
+      },
+      "actual": {
+        "namedWorkspaceRows": 2,
+        "titles": [
+          "same-name",
+          "same-name"
+        ],
+        "distinctIds": true
+      },
+      "pass": true,
+      "note": "两个同名工作区不合并（另有「未分组」行）；用 workspaceId / data-row-key 区分：0dc16202-9c2b-4968-8b92-f829ab296e62, 74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+    },
+    {
+      "id": "web.hover.cwd.sessions",
+      "area": "cwd",
+      "expected": {
+        "S_B": "<TEST_ROOT>\\b\\same-name",
+        "S_TOOL": "<TEST_ROOT>\\a\\same-name",
+        "S_MULTI": "<TEST_ROOT>\\a\\same-name",
+        "SMOKE": "<TEST_ROOT>\\a\\same-name"
+      },
+      "actual": {
+        "S_B": "<TEST_ROOT>\\b\\same-name",
+        "S_TOOL": "<TEST_ROOT>\\a\\same-name",
+        "S_MULTI": "<TEST_ROOT>\\a\\same-name",
+        "SMOKE": "<TEST_ROOT>\\a\\same-name"
+      },
+      "pass": true,
+      "note": "cwd 直接来自 session 悬停卡片第 2 行（已脱敏）；未分组无 hover 卡"
+    },
+    {
+      "id": "web.hover.cwd.workspaces",
+      "area": "cwd",
+      "expected": {
+        "a": "<TEST_ROOT>\\a\\same-name",
+        "b": "<TEST_ROOT>\\b\\same-name"
+      },
+      "actual": {
+        "a": "<TEST_ROOT>\\a\\same-name",
+        "b": "<TEST_ROOT>\\b\\same-name"
+      },
+      "pass": true
+    },
+    {
+      "id": "web.panel.cwd",
+      "area": "cwd",
+      "expected": {
+        "S_MULTI": "<TEST_ROOT>\\a\\same-name",
+        "S_TOOL": "<TEST_ROOT>\\a\\same-name"
+      },
+      "actual": {
+        "S_MULTI": "<TEST_ROOT>\\a\\same-name",
+        "S_TOOL": "<TEST_ROOT>\\a\\same-name"
+      },
+      "pass": true,
+      "note": "环境面板 [data-session-panel-project] 两行（same-name + <TEST_ROOT>\\a）拼出 cwd；与 manifest labels.cwd 一致"
+    },
+    {
+      "id": "web.panel.projectText",
+      "area": "cwd",
+      "expected": {
+        "S_MULTI": "same-name\n<TEST_ROOT>\\a",
+        "S_TOOL": "same-name\n<TEST_ROOT>\\a"
+      },
+      "actual": {
+        "S_MULTI": "same-name\n<TEST_ROOT>\\a",
+        "S_TOOL": "same-name\n<TEST_ROOT>\\a"
+      },
+      "pass": true
+    },
+    {
+      "id": "web.blank.cwdNotShown",
+      "area": "cwd",
+      "expected": {
+        "panelPresent": false,
+        "group": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "manifestCwd": "<TEST_ROOT>\\a\\same-name"
+      },
+      "actual": {
+        "panelPresent": false,
+        "group": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "manifestCwd": "<TEST_ROOT>\\a\\same-name"
+      },
+      "pass": true,
+      "note": "空态下没有环境面板，Web 未直接显示 S_BLANK 的 cwd；只能由它位于 workspace a 分组 + workspace baseline 推出 a 目录"
+    },
+    {
+      "id": "multi.visible.counts",
+      "area": "S_MULTI",
+      "expected": {
+        "user": 4,
+        "assistant": 4,
+        "tool": 0,
+        "error": 0
+      },
+      "actual": {
+        "user": 4,
+        "assistant": 4,
+        "tool": 0,
+        "error": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "multi.user.texts",
+      "area": "S_MULTI",
+      "expected": [
+        "请只回复：收到一",
+        "请只回复：收到二",
+        "请只回复：收到三",
+        "请只回复：收到四"
+      ],
+      "actual": [
+        "请只回复：收到一",
+        "请只回复：收到二",
+        "请只回复：收到三",
+        "请只回复：收到四"
+      ],
+      "pass": true,
+      "note": "Web 用户气泡 [data-message-bubble] 文本 vs fixture prompts[].text（完全一致）"
+    },
+    {
+      "id": "multi.assistant.texts",
+      "area": "S_MULTI",
+      "expected": [
+        "收到一",
+        "收到二",
+        "收到三",
+        "收到四"
+      ],
+      "actual": [
+        "收到一",
+        "收到二",
+        "收到三",
+        "收到四"
+      ],
+      "pass": true,
+      "note": "Web assistant-step(response) 文本 vs fixture assistantTexts（完全一致）"
+    },
+    {
+      "id": "multi.sequence",
+      "area": "S_MULTI",
+      "expected": [
+        "user",
+        "assistant",
+        "user",
+        "assistant",
+        "user",
+        "assistant",
+        "user",
+        "assistant"
+      ],
+      "actual": [
+        "user",
+        "assistant",
+        "user",
+        "assistant",
+        "user",
+        "assistant",
+        "user",
+        "assistant"
+      ],
+      "pass": true
+    },
+    {
+      "id": "multi.host.counts",
+      "area": "S_MULTI",
+      "expected": {
+        "humanUser": 4,
+        "injectedUser": 3,
+        "assistant": 4,
+        "user/message-events": 7,
+        "appendSurfaceTotal": 11
+      },
+      "actual": {
+        "humanUser": 4,
+        "injectedUser": 3,
+        "assistant": 4,
+        "user/message-events": 7,
+        "appendSurfaceTotal": 11
+      },
+      "pass": true
+    },
+    {
+      "id": "multi.host.userTexts",
+      "area": "S_MULTI",
+      "expected": [
+        "请只回复：收到一",
+        "请只回复：收到二",
+        "请只回复：收到三",
+        "请只回复：收到四"
+      ],
+      "actual": [
+        "请只回复：收到一",
+        "请只回复：收到二",
+        "请只回复：收到三",
+        "请只回复：收到四"
+      ],
+      "pass": true,
+      "note": "Host session/events human user/message 文本 vs fixture prompts"
+    },
+    {
+      "id": "multi.host.assistantTexts",
+      "area": "S_MULTI",
+      "expected": [
+        "收到一",
+        "收到二",
+        "收到三",
+        "收到四"
+      ],
+      "actual": [
+        "收到一",
+        "收到二",
+        "收到三",
+        "收到四"
+      ],
+      "pass": true,
+      "note": "Host assistant/message 非空文本 (4) vs fixture assistantTexts"
+    },
+    {
+      "id": "multi.hidden.injectedContext",
+      "area": "S_MULTI",
+      "expected": {
+        "contextNodes": 3,
+        "hiddenUserNodes": 0,
+        "visibleBubbles": 4
+      },
+      "actual": {
+        "contextNodes": 3,
+        "hiddenUserNodes": 0,
+        "visibleBubbles": 4
+      },
+      "pass": true,
+      "note": "Host 的 3 条注入 user/message（runtime-context / skill-catalog / time-context，turn 1）在 Web 中是隐藏 context 节点（data-turn-process-hidden），不占用户气泡；7 user/message 事件 = 4 human + 3 injected"
+    },
+    {
+      "id": "multi.turnProcess.chrome",
+      "area": "S_MULTI",
+      "expected": 4,
+      "actual": 4,
+      "pass": true,
+      "note": "每轮 1 个「已完成，用时 1秒」折叠条（UI chrome，不计入消息）；turn-tail 用量行同理"
+    },
+    {
+      "id": "multi.updatedAt",
+      "area": "S_MULTI",
+      "expected": 1797517436201,
+      "actual": 1797517436201,
+      "pass": true,
+      "note": "fixture updatedAt（host-truth/manifest）1797517436201；采集前后不变"
+    },
+    {
+      "id": "tool.default.visibleMessages",
+      "area": "S_TOOL",
+      "expected": {
+        "roles": [
+          "user",
+          "assistant"
+        ],
+        "toolRowsVisible": 0,
+        "toolNodeHidden": true
+      },
+      "actual": {
+        "roles": [
+          "user",
+          "assistant"
+        ],
+        "toolRowsVisible": 0,
+        "toolNodeHidden": true
+      },
+      "pass": true,
+      "note": "默认打开：已完成轮折叠为「已完成，用时 1秒」；tool-call 节点 data-turn-process-hidden / 不可见；页面不显示 read 工具调用，只显示提问 + 最终回答"
+    },
+    {
+      "id": "tool.expand.chain",
+      "area": "S_TOOL",
+      "expected": {
+        "turnProcess": "已完成，用时 1秒",
+        "stepProcess": "已读取文件",
+        "toolRow": "读取\nnotes.txt"
+      },
+      "actual": {
+        "turnProcess": "已完成",
+        "stepProcess": "已读取文件",
+        "toolRow": "读取\nnotes.txt"
+      },
+      "pass": true,
+      "note": "展开顺序：点击 turn-process「已完成，用时 1秒」→ 出现折叠的「已读取文件」step-process 分组（工具行仍不可见）→ 点它 → 上下文注入 3 行 + 工具行「读取 · notes.txt」+ 思考行 → 点工具行 → ReadBlock"
+    },
+    {
+      "id": "tool.processOnly.hidden",
+      "area": "S_TOOL",
+      "expected": {
+        "toolRowVisible": false,
+        "toolRowText": ""
+      },
+      "actual": {
+        "toolRowVisible": false,
+        "toolRowText": ""
+      },
+      "pass": true,
+      "note": "只展开 turn-process 时工具行仍在折叠的 step-process 分组内 → 不可见/文本空"
+    },
+    {
+      "id": "tool.step.contextRows",
+      "area": "S_TOOL",
+      "expected": {
+        "visibleContextNodes": 3,
+        "hasRuntimeContext": true
+      },
+      "actual": {
+        "visibleContextNodes": 3,
+        "hasRuntimeContext": true
+      },
+      "pass": true,
+      "note": "step-process 展开后出现 3 条「上下文注入」行：runtime-context / skill-catalog / time-context（Host 的 3 条注入 user/message，不占用户气泡）"
+    },
+    {
+      "id": "tool.row.attrs",
+      "area": "S_TOOL",
+      "expected": {
+        "tool": "read",
+        "state": "ok",
+        "variant": "read",
+        "expanded": "true"
+      },
+      "actual": {
+        "tool": "read",
+        "state": "ok",
+        "variant": "read",
+        "expanded": "true"
+      },
+      "pass": true
+    },
+    {
+      "id": "tool.row.text",
+      "area": "S_TOOL",
+      "expected": {
+        "title": "读取",
+        "path": "notes.txt",
+        "readLine": "P0-04 read-only fixture note: alpha-nonce-7f3a"
+      },
+      "actual": {
+        "title": "读取",
+        "path": true,
+        "readLine": true
+      },
+      "pass": true
+    },
+    {
+      "id": "tool.host.call",
+      "area": "S_TOOL",
+      "expected": {
+        "name": "read",
+        "argumentsRaw": "{\"file_path\":\"notes.txt\"}",
+        "callId": "call_800cfc8f842745ed93dcb6bf"
+      },
+      "actual": {
+        "name": "read",
+        "argumentsRaw": "{\"file_path\":\"notes.txt\"}",
+        "callId": "call_800cfc8f842745ed93dcb6bf"
+      },
+      "pass": true
+    },
+    {
+      "id": "tool.host.result",
+      "area": "S_TOOL",
+      "expected": {
+        "isError": false,
+        "containsNonce": true,
+        "matchesCall": true
+      },
+      "actual": {
+        "isError": false,
+        "containsNonce": true,
+        "matchesCall": true
+      },
+      "pass": true
+    },
+    {
+      "id": "tool.web.callId",
+      "area": "S_TOOL",
+      "expected": [
+        "call_800cfc8f842745ed93dcb6bf"
+      ],
+      "actual": [
+        "call_800cfc8f842745ed93dcb6bf"
+      ],
+      "pass": true,
+      "note": "Web 只在工具行/节点上显示 callId 作为 data-chat-call-id；不单独渲染参数 JSON（read variant 用 ReadBlock 展示 notes.txt 内容）"
+    },
+    {
+      "id": "tool.after.sequence",
+      "area": "S_TOOL",
+      "expected": [
+        "user",
+        "tool",
+        "assistant"
+      ],
+      "actual": [
+        "user",
+        "tool",
+        "assistant"
+      ],
+      "pass": true,
+      "note": "完全展开后可见消息序列：user → tool → assistant（上下文注入/思考/已完成/用量不是消息）"
+    },
+    {
+      "id": "tool.user.text",
+      "area": "S_TOOL",
+      "expected": "请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。",
+      "actual": "请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。",
+      "pass": true
+    },
+    {
+      "id": "tool.assistant.text",
+      "area": "S_TOOL",
+      "expected": "alpha-nonce-7f3a\nnotes.txt 的原文是：\nP0-04 read-only fixture note: alpha-nonce-7f3a\n未修改任何文件。",
+      "actual": "alpha-nonce-7f3a\nnotes.txt 的原文是：\nP0-04 read-only fixture note: alpha-nonce-7f3a\n未修改任何文件。",
+      "pass": true,
+      "note": "Web 渲染文本去掉了 Markdown 反引号、加「代码块」标签；normMd 对齐后与 fixture 最终 assistant 文本一致。原始对照见 details.tool.assistantRaw"
+    },
+    {
+      "id": "tool.host.assistantMessages",
+      "area": "S_TOOL",
+      "expected": {
+        "count": 2,
+        "firstEmpty": true,
+        "lastNorm": "alpha-nonce-7f3a\nnotes.txt 的原文是：\nP0-04 read-only fixture note: alpha-nonce-7f3a\n未修改任何文件。"
+      },
+      "actual": {
+        "count": 2,
+        "firstEmpty": true,
+        "lastNorm": "alpha-nonce-7f3a\nnotes.txt 的原文是：\nP0-04 read-only fixture note: alpha-nonce-7f3a\n未修改任何文件。"
+      },
+      "pass": true,
+      "note": "Host 有 2 条 assistant/message：seq16 空 text（tool-call 步）与 seq21 最终文本；Web 默认/展开后只出现 1 个最终回答气泡（空文本步渲染为工具调用，不是消息气泡）"
+    },
+    {
+      "id": "tool.noError",
+      "area": "S_TOOL",
+      "expected": {
+        "turnErrors": 0,
+        "toolState": "ok",
+        "bodyHasErrorStyle": false
+      },
+      "actual": {
+        "turnErrors": 0,
+        "toolState": "ok",
+        "bodyHasErrorStyle": false
+      },
+      "pass": true,
+      "note": "无报错样式、无审批/提问行；tool/result isError=false"
+    },
+    {
+      "id": "tool.reasoning.visibleWhenExpanded",
+      "area": "S_TOOL",
+      "expected": {
+        "reasoningVisibleInFinal": true,
+        "countedAsMessage": false
+      },
+      "actual": {
+        "reasoningVisibleInFinal": true,
+        "countedAsMessage": false
+      },
+      "pass": true,
+      "note": "完全展开后「思考 · The nonce is …」reasoning 行可见；它是 assistant-step(reasoning) 部分，不算消息（Web 只在展开 process 后显示）"
+    },
+    {
+      "id": "tool.before.assistantText",
+      "area": "S_TOOL",
+      "expected": "alpha-nonce-7f3a\nnotes.txt 的原文是：\nP0-04 read-only fixture note: alpha-nonce-7f3a\n未修改任何文件。",
+      "actual": "alpha-nonce-7f3a\nnotes.txt 的原文是：\nP0-04 read-only fixture note: alpha-nonce-7f3a\n未修改任何文件。",
+      "pass": true
+    },
+    {
+      "id": "blank.empty",
+      "area": "S_BLANK",
+      "expected": {
+        "nodes": 0,
+        "userBubbles": 0,
+        "assistant": 0,
+        "toolRows": 0,
+        "messages": 0
+      },
+      "actual": {
+        "nodes": 0,
+        "userBubbles": 0,
+        "assistant": 0,
+        "toolRows": 0,
+        "messages": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "blank.hero",
+      "area": "S_BLANK",
+      "expected": [
+        "探索未至之境",
+        "预览版"
+      ],
+      "actual": [
+        "探索未至之境",
+        "预览版"
+      ],
+      "pass": true,
+      "note": "hero 文案来自真实可见 DOM（span 文本 + previewBadge）；另见 blankState.bodyText 与 web-blank.png"
+    },
+    {
+      "id": "blank.composer",
+      "area": "S_BLANK",
+      "expected": "描述你想要构建的内容, / 调用指令, @ 文件或对话",
+      "actual": "描述你想要构建的内容, / 调用指令, @ 文件或对话",
+      "pass": true,
+      "note": "空态 composer placeholder；「仅可查看」只读提示可见（见 web-blank.png）"
+    },
+    {
+      "id": "blank.rowSelected",
+      "area": "S_BLANK",
+      "expected": {
+        "titleText": "新会话",
+        "ariaSelected": "true",
+        "group": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+      },
+      "actual": {
+        "titleText": "新会话",
+        "ariaSelected": "true",
+        "group": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+      },
+      "pass": true,
+      "note": "S_BLANK 被选中时才出现在侧栏（显示「新会话」而非 host title `P0-04 空对话（未发消息）`）；页面 document.title 仍是 host title"
+    },
+    {
+      "id": "blank.pageTitle",
+      "area": "S_BLANK",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "note": "document.title = P0-04 空对话（未发消息） — DeepSeek Harness"
+    },
+    {
+      "id": "blank.host.counts",
+      "area": "S_BLANK",
+      "expected": {
+        "cursor": 4,
+        "recordCount": 5,
+        "userMessages": 0,
+        "assistantMessages": 0,
+        "endSeed": 1
+      },
+      "actual": {
+        "cursor": 4,
+        "recordCount": 5,
+        "userMessages": 0,
+        "assistantMessages": 0,
+        "endSeed": 1
+      },
+      "pass": true,
+      "note": "Host: 0 消息、0 turn；events = setup + session/title + Web open 追加的 1 条 session/end-seed"
+    },
+    {
+      "id": "blank.reuse.noNewSession",
+      "area": "S_BLANK",
+      "expected": {
+        "beforeCount": 5,
+        "afterCount": 5,
+        "sameIds": true,
+        "createCalls": 1
+      },
+      "actual": {
+        "beforeCount": 5,
+        "afterCount": 5,
+        "sameIds": true,
+        "createCalls": 1
+      },
+      "pass": true,
+      "note": "把浏览器本地 dsh.sessions.current 设为 S_BLANK 后 reload，官方 restoreBlank 发出 POST /api/session/create（blank-reload 阶段，200）复用已有 S_BLANK；list 前后都是 5 条同样 ID，未新建会话。该 create 不发送消息、不改 title/updatedAt"
+    },
+    {
+      "id": "blank.afterBlank.events",
+      "area": "S_BLANK",
+      "expected": {
+        "cursor": 4,
+        "user": 0,
+        "assistant": 0,
+        "endSeed": 1
+      },
+      "actual": {
+        "cursor": 4,
+        "user": 0,
+        "assistant": 0,
+        "endSeed": 1
+      },
+      "pass": true
+    },
+    {
+      "id": "blank.titleVsHost",
+      "area": "S_BLANK",
+      "expected": {
+        "hostTitle": "P0-04 空对话（未发消息）",
+        "webRowTitle": "新会话"
+      },
+      "actual": {
+        "hostTitle": "P0-04 空对话（未发消息）",
+        "webRowTitle": "新会话"
+      },
+      "pass": true,
+      "note": "预期差异：空白会话在侧栏用「新会话」占位标题（Rows.tsx displayTitle）；Host 标题未变"
+    },
+    {
+      "id": "events.cursorNow",
+      "area": "host-state",
+      "expected": {
+        "S_MULTI": 45,
+        "S_TOOL": 26,
+        "S_BLANK": 4,
+        "S_B": 20
+      },
+      "actual": {
+        "S_MULTI": 45,
+        "S_TOOL": 26,
+        "S_BLANK": 4,
+        "S_B": 20
+      },
+      "pass": true,
+      "note": "与最终 manifest labels.*.eventCursor 一致"
+    },
+    {
+      "id": "events.endSeedDelta.from2250",
+      "area": "host-state",
+      "expected": {
+        "S_MULTI": 1,
+        "S_TOOL": 1,
+        "S_BLANK": 1,
+        "S_B": 0
+      },
+      "actual": {
+        "S_MULTI": 1,
+        "S_TOOL": 1,
+        "S_BLANK": 1,
+        "S_B": 0
+      },
+      "pass": true,
+      "note": "22:25 基线（manifest.postWebState.baselineCursors 44/25/3/20）→ 最终 cursor 45/26/4/20：3 条新增均为 session/end-seed（Web 打开/恢复冷会话时 Host restore 追加；非消息/非 turn/非 tool；S_B 未被 Web 打开仍 20）"
+    },
+    {
+      "id": "events.endSeedStableDuringCapture",
+      "area": "host-state",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "note": "最终一轮采集的 before/after 回读 cursor 相同（5→5，无新增 end-seed）；重开已以 end-seed 结尾的会话不会再次追加"
+    },
+    {
+      "id": "events.endSeedInLog",
+      "area": "host-state",
+      "expected": {
+        "S_MULTI": 1,
+        "S_TOOL": 1,
+        "S_BLANK": 1,
+        "S_B": 0
+      },
+      "actual": {
+        "S_MULTI": 1,
+        "S_TOOL": 1,
+        "S_BLANK": 1,
+        "S_B": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "events.S_DEL.notFound",
+      "area": "host-state",
+      "expected": {
+        "httpStatus": 200,
+        "ok": false,
+        "code": "session/not-found"
+      },
+      "actual": {
+        "httpStatus": 200,
+        "ok": false,
+        "code": "session/not-found"
+      },
+      "pass": true,
+      "note": "已删除会话的 session/events 读回：HTTP 200 + result.ok=false + session/not-found；Web 侧栏也无该行"
+    },
+    {
+      "id": "events.messageCountsAfterWeb",
+      "area": "host-state",
+      "expected": {
+        "S_MULTI": {
+          "user": 7,
+          "human": 4,
+          "injected": 3,
+          "assistant": 4,
+          "tools": 0,
+          "toolResults": 0,
+          "turns": 4
+        },
+        "S_TOOL": {
+          "user": 4,
+          "human": 1,
+          "injected": 3,
+          "assistant": 2,
+          "tools": 1,
+          "toolResults": 1,
+          "turns": 1
+        },
+        "S_BLANK": {
+          "user": 0,
+          "human": 0,
+          "injected": 0,
+          "assistant": 0,
+          "tools": 0,
+          "toolResults": 0,
+          "turns": 0
+        },
+        "S_B": {
+          "user": 4,
+          "human": 1,
+          "injected": 3,
+          "assistant": 1,
+          "tools": 0,
+          "toolResults": 0,
+          "turns": 1
+        }
+      },
+      "actual": {
+        "S_BLANK": {
+          "user": 0,
+          "human": 0,
+          "injected": 0,
+          "assistant": 0,
+          "tools": 0,
+          "toolResults": 0,
+          "turns": 0
+        },
+        "S_MULTI": {
+          "user": 7,
+          "human": 4,
+          "injected": 3,
+          "assistant": 4,
+          "tools": 0,
+          "toolResults": 0,
+          "turns": 4
+        },
+        "S_TOOL": {
+          "user": 4,
+          "human": 1,
+          "injected": 3,
+          "assistant": 2,
+          "tools": 1,
+          "toolResults": 1,
+          "turns": 1
+        },
+        "S_B": {
+          "user": 4,
+          "human": 1,
+          "injected": 3,
+          "assistant": 1,
+          "tools": 0,
+          "toolResults": 0,
+          "turns": 1
+        }
+      },
+      "pass": true,
+      "note": "Web 打开前后消息/工具/turn 数量不变；新增只有 3 条 session/end-seed（按 label 逐字段比较）"
+    },
+    {
+      "id": "events.S_B.notOpened",
+      "area": "host-state",
+      "expected": {
+        "cursor": 20,
+        "endSeed": 0
+      },
+      "actual": {
+        "cursor": 20,
+        "endSeed": 0
+      },
+      "pass": true,
+      "note": "S_B 在 Web 侧栏出现过（可 hover/标题），但最终采集未点击打开它 → 没有 end-seed；它的 S_B 消息内容仅以侧栏/列表/悬停证据为准，未做对话 DOM 对照"
+    },
+    {
+      "id": "events.smoke.unmodified",
+      "area": "host-state",
+      "expected": {
+        "cursor": 19
+      },
+      "actual": {
+        "cursor": 19
+      },
+      "pass": true,
+      "note": "lead smoke 会话未被 Web 打开（仅在侧栏可见），manifest 记录 cursor 19 未变"
+    },
+    {
+      "id": "network.noUserMutations",
+      "area": "network",
+      "expected": [],
+      "actual": [],
+      "pass": true,
+      "note": "观测到的 /api/session/* 只有 list/events/projections/create；未调用 prompt/delete/archive/rename/fork/abort。未发送任何消息、未重命名/归档/删除"
+    },
+    {
+      "id": "network.sessionCreate",
+      "area": "network",
+      "expected": [
+        {
+          "path": "/api/session/create",
+          "phase": "blank-reload",
+          "status": 200,
+          "count": 1
+        }
+      ],
+      "actual": [
+        {
+          "path": "/api/session/create",
+          "phase": "blank-reload",
+          "status": 200,
+          "count": 1
+        }
+      ],
+      "pass": true,
+      "note": "唯一的 session/create 在 blank-reload 阶段（官方 restoreBlank 复用 S_BLANK）；boot 恢复 S_MULTI 用 session/follow（WS /api/remote.mux），无 create"
+    },
+    {
+      "id": "network.observedApi",
+      "area": "network",
+      "expected": {
+        "sessionList": 6,
+        "sessionEvents": 11,
+        "create": 1,
+        "wsCount": 4
+      },
+      "actual": {
+        "sessionList": 6,
+        "sessionEvents": 11,
+        "create": 1,
+        "wsCount": 4
+      },
+      "pass": true,
+      "note": "网络证据仅记 path+method+status+phase，无 query/header/body；WS 仅记 open 与握手状态，不记帧"
+    },
+    {
+      "id": "manifest.captureVsFinal",
+      "area": "manifest",
+      "expected": {
+        "sameManifest": true,
+        "generatedAt": "2026-12-17T14:36:08.300Z",
+        "sha256": "607d7951fb0e732b8ad42ae4150a0ca10ee4f10d006a9c41ffdad71889485500"
+      },
+      "actual": {
+        "sameManifest": true,
+        "capture": {
+          "path": "artifacts/native/P0-04/fixtures/fixtures-manifest.json",
+          "bytes": 71463,
+          "sha256": "607d7951fb0e732b8ad42ae4150a0ca10ee4f10d006a9c41ffdad71889485500",
+          "generatedAt": "2026-12-17T14:36:08.300Z"
+        },
+        "compare": {
+          "generatedAt": "2026-12-17T14:36:08.300Z",
+          "sha256": "607d7951fb0e732b8ad42ae4150a0ca10ee4f10d006a9c41ffdad71889485500",
+          "chars": 71463
+        }
+      },
+      "pass": true,
+      "note": "capture 与 compare 读取的是同一份最终 manifest（14:36:08Z, sha256 607d7951…, 71463 chars；含 S_DEL2 deleted、postWebState/endSeed、cursor 45/26/4/20）——无跨版本对齐问题"
+    }
+  ],
+  "failed": [],
+  "notes": [
+    "Web 打开冷会话会由 Host append 1 条 session/end-seed {}（restore marker，dsh-session-store/src/index.ts:271-281），不是 user/assistant/tool 消息、不产生 turn/step、不改 title/updatedAt；本 Web 对照中 S_MULTI/S_TOOL/S_BLANK 各 +1（cursor 44→45、25→26、3→4），S_B 未打开仍 20。fixtures 的 22:25 host-truth / readonly-proof 是 pre-Web 基线；Web 之后的 cursor 以最终 manifest（postWebState + endSeed）与我们的 host-events-* 为准。纯 RPC 读（session/list、session/events）不产生该写入；原生/设备读路径没有该写入（由 p04-fixtures 的 readonly proof 证明）。",
+    "Web 默认把已完成轮折叠为「已完成，用时 1秒」；S_TOOL 还需再展开 step-process「已读取文件」和工具行「读取 · notes.txt」才看到 read 的参数/结果。默认打开 S_TOOL 时页面看不到工具调用（tool-call 节点 data-turn-process-hidden）；展开后 data-tool=\"read\" data-state=\"ok\" + ReadBlock（notes.txt 内容）。",
+    "Web 的 S_BLANK 行仅在它被选中时出现，并用占位标题「新会话」；Host title 仍是 `P0-04 空对话（未发消息）`，document.title 也是 host title。S_BLANK 空态无环境面板，cwd 未直接显示（由 workspace a 分组归属推出）。",
+    "S_MULTI 的 3 条 Host 注入 user/message（runtime-context/skill-catalog/time-context，首轮）在 Web 中是隐藏 context 节点（data-turn-process-hidden），不占用户气泡；展开 turn-1 的 process 才会以「上下文注入」行出现。可见消息 = 4 human + 4 assistant，逐字一致。",
+    "两个同名 workspace（same-name）是两个独立分组（b 在前、a 在后）；顺序为 workspace baseline 注册顺序（items 顺序）后接「未分组」，不是全局 updatedAt；组内/单列表按 updatedAt 降序。单列表 = session/list 顺序去掉隐藏的 blank。smoke 的 cwd 是 a，但因未挂 workspace a 而显示在「未分组」→ 分组按成员关系，不按 cwd 自动归属。",
+    "Web 为进入 S_BLANK 空态：把浏览器本地 dsh.sessions.current 设为 S_BLANK 后 reload；官方 restoreBlank 发了一次 POST /api/session/create（blank-reload 阶段，200），复用已有 S_BLANK（list 前后都是 5 条同 ID，未新建）。boot 时同样用预置的浏览器本地选择直接恢复 S_MULTI。这些是浏览器本地状态与官方恢复路径，没有发送消息/重命名/归档/删除。",
+    "侧栏行内相对时间（“7分钟”等）与未读/空闲运行时状态会随时间和打开行为变化，未纳入内容对照；updatedAt 数值在采集前后不变。Web 打开期间 session/list 的 agentAvailable 会为当前活跃会话短暂变 true，属于运行时状态。",
+    "未在 Web 打开 S_B（只抓了侧栏行/悬停卡/单列表）；因此 S_B 的对话 DOM 内容对照不在本证据范围（其 host/session/list/events 与 fixture 一致性见 p04-fixtures truth）。S_DEL2（设备删除演示）在最终采集前已删，不在本对照；S_DEL 已删（list 无、Web 无、events session/not-found）。",
+    "capture 与 compare 使用同一份最终 manifest（14:36:08Z, sha256 607d7951…, 71463 bytes；含 S_DEL2 deleted、postWebState/endSeed、当前 cursor 45/26/4/20）；无跨版本对齐问题。",
+    "检查项均为 0 失败；所有未纳入检查的差异（S_BLANK 占位标题、默认折叠隐藏工具、relative time 等）都是官方 Web 的预期呈现行为而非数据不一致。"
+  ],
+  "details": {
+    "sessionIdMap": [
+      {
+        "label": "S_BLANK",
+        "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "hostTitle": "P0-04 空对话（未发消息）",
+        "webRowTitle": "新会话",
+        "appearsWhen": "only when selected as current session (blank placeholder row, title 新会话)",
+        "group": "workspace a (when selected)"
+      },
+      {
+        "label": "S_MULTI",
+        "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "hostTitle": "P0-04 多轮会话（4 轮）",
+        "webRowTitle": "P0-04 多轮会话（4 轮）",
+        "appearsWhen": "always (grouped/flat)",
+        "group": "workspace a"
+      },
+      {
+        "label": "S_TOOL",
+        "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "hostTitle": "P0-04 只读工具会话",
+        "webRowTitle": "P0-04 只读工具会话",
+        "appearsWhen": "always (grouped/flat)",
+        "group": "workspace a"
+      },
+      {
+        "label": "S_B",
+        "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "hostTitle": "P0-04 同名目录 B",
+        "webRowTitle": "P0-04 同名目录 B",
+        "appearsWhen": "always (grouped/flat)",
+        "group": "workspace b"
+      },
+      {
+        "label": "S_DEL",
+        "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+        "hostTitle": "P0-04 待删除会话",
+        "webRowTitle": null,
+        "appearsWhen": "never — deleted; session/list absent; session/events → session/not-found",
+        "group": null
+      },
+      {
+        "label": "SMOKE",
+        "sessionId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+        "hostTitle": "请求回复链路已通",
+        "webRowTitle": "请求回复链路已通",
+        "appearsWhen": "always; ungrouped (cwd a, not in workspace a)",
+        "group": "ungrouped"
+      },
+      {
+        "label": "S_DEL2",
+        "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+        "hostTitle": "P0-04 设备删除演示（S_DEL2）",
+        "webRowTitle": null,
+        "appearsWhen": "never in final capture — device deletion demo, deleted before capture",
+        "group": null
+      }
+    ],
+    "sidebarRows": [
+      {
+        "domIndex": 0,
+        "kind": "workspace",
+        "rowKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "title": "same-name",
+        "ariaExpanded": "true",
+        "ariaSelected": null,
+        "groupKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "rowText": "same-name"
+      },
+      {
+        "domIndex": 1,
+        "kind": "session",
+        "rowKey": "session:session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "title": "P0-04 同名目录 B",
+        "ariaExpanded": null,
+        "ariaSelected": "false",
+        "groupKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "rowText": "P0-04 同名目录 B\n14分钟"
+      },
+      {
+        "domIndex": 2,
+        "kind": "workspace",
+        "rowKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "title": "same-name",
+        "ariaExpanded": "true",
+        "ariaSelected": null,
+        "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "rowText": "same-name"
+      },
+      {
+        "domIndex": 3,
+        "kind": "session",
+        "rowKey": "session:session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "title": "P0-04 只读工具会话",
+        "ariaExpanded": null,
+        "ariaSelected": "false",
+        "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "rowText": "P0-04 只读工具会话\n14分钟"
+      },
+      {
+        "domIndex": 4,
+        "kind": "session",
+        "rowKey": "session:session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "title": "P0-04 多轮会话（4 轮）",
+        "ariaExpanded": null,
+        "ariaSelected": "true",
+        "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "rowText": "P0-04 多轮会话（4 轮）\n14分钟"
+      },
+      {
+        "domIndex": 5,
+        "kind": "workspace",
+        "rowKey": "workspace:",
+        "title": "未分组",
+        "ariaExpanded": "true",
+        "ariaSelected": null,
+        "groupKey": "workspace:",
+        "rowText": "未分组"
+      },
+      {
+        "domIndex": 6,
+        "kind": "session",
+        "rowKey": "session:session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+        "title": "请求回复链路已通",
+        "ariaExpanded": null,
+        "ariaSelected": "false",
+        "groupKey": "workspace:",
+        "rowText": "请求回复链路已通\n21分钟"
+      }
+    ],
+    "flatRows": [
+      {
+        "domIndex": 0,
+        "rowKey": "session:session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "title": "P0-04 同名目录 B",
+        "ariaSelected": "false"
+      },
+      {
+        "domIndex": 1,
+        "rowKey": "session:session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "title": "P0-04 只读工具会话",
+        "ariaSelected": "false"
+      },
+      {
+        "domIndex": 2,
+        "rowKey": "session:session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "title": "P0-04 多轮会话（4 轮）",
+        "ariaSelected": "true"
+      },
+      {
+        "domIndex": 3,
+        "rowKey": "session:session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+        "title": "请求回复链路已通",
+        "ariaSelected": "false"
+      }
+    ],
+    "hoverCards": {
+      "a": [
+        "same-name",
+        "<TEST_ROOT>\\a\\same-name",
+        "创建于 2026年12月17日 22:23"
+      ],
+      "b": [
+        "same-name",
+        "<TEST_ROOT>\\b\\same-name",
+        "创建于 2026年12月17日 22:23"
+      ],
+      "sessions": {
+        "S_B": "<TEST_ROOT>\\b\\same-name",
+        "S_TOOL": "<TEST_ROOT>\\a\\same-name",
+        "S_MULTI": "<TEST_ROOT>\\a\\same-name",
+        "SMOKE": "<TEST_ROOT>\\a\\same-name"
+      }
+    },
+    "cwdSources": {
+      "S_MULTI": "环境面板 [data-session-panel-project]（same-name / <TEST_ROOT>\\a）+ hover card",
+      "S_TOOL": "环境面板 + hover card",
+      "S_B": "hover card only（未打开它的对话）",
+      "S_BLANK": "空态无环境面板；仅 workspace a 分组成员关系 + baseline",
+      "SMOKE": "hover card only"
+    },
+    "multi": {
+      "expectedUsers": [
+        "请只回复：收到一",
+        "请只回复：收到二",
+        "请只回复：收到三",
+        "请只回复：收到四"
+      ],
+      "actualUsers": [
+        "请只回复：收到一",
+        "请只回复：收到二",
+        "请只回复：收到三",
+        "请只回复：收到四"
+      ],
+      "expectedAssistants": [
+        "收到一",
+        "收到二",
+        "收到三",
+        "收到四"
+      ],
+      "actualAssistants": [
+        "收到一",
+        "收到二",
+        "收到三",
+        "收到四"
+      ],
+      "hiddenContextNodes": [
+        {
+          "nodeKey": "13:input-messagecedfebb6-c637-400d-9246-3d7be7c0867a",
+          "kind": "context",
+          "hidden": true,
+          "visible": false,
+          "turn": "1"
+        },
+        {
+          "nodeKey": "13:input-message6e185cad-6091-4abd-b173-5efe2558cae6",
+          "kind": "context",
+          "hidden": true,
+          "visible": false,
+          "turn": "1"
+        },
+        {
+          "nodeKey": "13:input-messaged11123ca-542d-446b-a766-e1676b684cba",
+          "kind": "context",
+          "hidden": true,
+          "visible": false,
+          "turn": "1"
+        }
+      ],
+      "host": {
+        "humanUsers": 4,
+        "injectedUsers": 3,
+        "assistantMessages": 4,
+        "userMessageEvents": 7,
+        "turnEnds": [
+          "completed",
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "titles": [
+          "请只回复：收到一",
+          "仅回复收到一",
+          "P0-04 多轮会话（4 轮）"
+        ]
+      },
+      "turns": [
+        {
+          "turn": 1,
+          "user": "请只回复：收到一",
+          "assistant": "收到一"
+        },
+        {
+          "turn": 2,
+          "user": "请只回复：收到二",
+          "assistant": "收到二"
+        },
+        {
+          "turn": 3,
+          "user": "请只回复：收到三",
+          "assistant": "收到三"
+        },
+        {
+          "turn": 4,
+          "user": "请只回复：收到四",
+          "assistant": "收到四"
+        }
+      ]
+    },
+    "tool": {
+      "before": {
+        "roles": [
+          "user",
+          "assistant"
+        ],
+        "visibleToolRows": 0,
+        "toolNode": {
+          "domIndex": 5,
+          "nodeKey": "9:tool-callcall_800cfc8f842745ed93dcb6bf",
+          "kind": "tool-call",
+          "turn": "1",
+          "part": null,
+          "hidden": true,
+          "processMember": true,
+          "visible": false,
+          "rect": [
+            343,
+            263,
+            737,
+            0
+          ],
+          "text": "",
+          "bubbleText": null,
+          "tools": [
+            {
+              "tool": "read",
+              "state": "ok",
+              "variant": "read",
+              "text": ""
+            }
+          ]
+        }
+      },
+      "processOnly": {
+        "role": "step-process group still collapsed; tool row innerText empty",
+        "stepHeaderText": "已读取文件",
+        "visibleToolRows": 0
+      },
+      "stepProcessOpen": {
+        "toolRowText": "读取\nnotes.txt",
+        "toolRowVisible": true
+      },
+      "final": {
+        "toolRowText": "读取\nnotes.txt\n代码块\nnotes.txt\n1\nP0-04 read-only fixture note: alpha-nonce-7f3a\n查看",
+        "toolRowAttrs": {
+          "tool": "read",
+          "state": "ok",
+          "variant": "read",
+          "ariaExpanded": "true"
+        },
+        "callIds": [
+          "call_800cfc8f842745ed93dcb6bf"
+        ],
+        "visibleRoles": [
+          "user",
+          "tool",
+          "assistant"
+        ],
+        "assistantRendered": [
+          "alpha-nonce-7f3a\n\nnotes.txt 的原文是：\n\n代码块\nP0-04 read-only fixture note: alpha-nonce-7f3a\n\n未修改任何文件。"
+        ],
+        "assistantHostMarkdown": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+        "assistantNormEqual": true,
+        "reasoningNodeVisible": true
+      },
+      "host": {
+        "call": {
+          "seq": 17,
+          "time": 1797517438675,
+          "turn": 1,
+          "step": 1,
+          "callId": "call_800cfc8f842745ed93dcb6bf",
+          "name": "read",
+          "argumentsRaw": "{\"file_path\":\"notes.txt\"}",
+          "argumentsPreview": "{\"file_path\":\"notes.txt\"}"
+        },
+        "result": {
+          "isError": false,
+          "toolCallId": "call_800cfc8f842745ed93dcb6bf",
+          "text": "<path><TEST_ROOT>\\a\\same-name\\notes.txt</path>\n<type>file</type>\n<content>\n1: P0-04 read-only fixture note: alpha-nonce-7f3a\n\n(End of file - total 1 lines)\n</content>"
+        },
+        "assistantMessages": [
+          {
+            "seq": 16,
+            "textChars": 0,
+            "textPreview": ""
+          },
+          {
+            "seq": 21,
+            "textChars": 103,
+            "textPreview": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-n"
+          }
+        ]
+      },
+      "expansionSteps": [
+        "默认：已完成，用时 1秒（折叠）",
+        "点击 turn-process → 已读取文件（step-process 折叠）",
+        "点击 step-process → 上下文注入×3、读取 · notes.txt（工具行折叠）、思考行",
+        "点击工具行 → ReadBlock（notes.txt，1 行）、查看"
+      ]
+    },
+    "blank": {
+      "title": "P0-04 空对话（未发消息） — DeepSeek Harness",
+      "heroHits": [
+        {
+          "tag": "SPAN",
+          "text": "探索未至之境",
+          "rect": [
+            771,
+            350,
+            156,
+            32
+          ],
+          "cls": ""
+        },
+        {
+          "tag": "SPAN",
+          "text": "预览版",
+          "rect": [
+            934,
+            352,
+            52,
+            21
+          ],
+          "cls": "WOwLGG_previewBadge"
+        }
+      ],
+      "composerPlaceholder": "描述你想要构建的内容, / 调用指令, @ 文件或对话",
+      "row": {
+        "rowKey": "session:session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "titleText": "新会话",
+        "ariaSelected": "true"
+      },
+      "nodes": 0,
+      "bodyText": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\n更多\n工作区\nsame-name\nP0-04 同名目录 B\n14分钟\nsame-name\n新会话\nP0-04 只读工具会话\n14分钟\nP0-04 多轮会话（4 轮）\n14分钟\n未分组\n请求回复链路已通\n21分钟\n更多\n探索未至之境\n预览版\nsame-name\n标准模式\n描述你想要构建的内容, / 调用指令, @ 文件或对话\n仅可查看\nvigo-dsv41-flash\nLow"
+    },
+    "hostState": {
+      "before2250": {
+        "S_BLANK": 3,
+        "S_MULTI": 44,
+        "S_TOOL": 25,
+        "S_B": 20,
+        "SMOKE": 19
+      },
+      "current": {
+        "S_MULTI": 45,
+        "S_TOOL": 26,
+        "S_BLANK": 4,
+        "S_B": 20
+      },
+      "endSeedCounts": {
+        "S_MULTI": 1,
+        "S_TOOL": 1,
+        "S_BLANK": 1,
+        "S_B": 0
+      },
+      "messageCounts": {
+        "S_BLANK": {
+          "user": 0,
+          "human": 0,
+          "injected": 0,
+          "assistant": 0,
+          "tools": 0,
+          "toolResults": 0,
+          "turns": 0
+        },
+        "S_MULTI": {
+          "user": 7,
+          "human": 4,
+          "injected": 3,
+          "assistant": 4,
+          "tools": 0,
+          "toolResults": 0,
+          "turns": 4
+        },
+        "S_TOOL": {
+          "user": 4,
+          "human": 1,
+          "injected": 3,
+          "assistant": 2,
+          "tools": 1,
+          "toolResults": 1,
+          "turns": 1
+        },
+        "S_B": {
+          "user": 4,
+          "human": 1,
+          "injected": 3,
+          "assistant": 1,
+          "tools": 0,
+          "toolResults": 0,
+          "turns": 1
+        }
+      },
+      "hostEventsStableDuringCapture": true,
+      "updatedAtStable": true
+    },
+    "network": {
+      "byPath": {
+        "POST /api/settings/describe": 4,
+        "POST /api/dynamicCordisRunner/syncInspectManifest": 4,
+        "POST /api/dynamicCordisRunner/inventory": 4,
+        "POST /api/pluginInventory/list": 4,
+        "POST /api/models/catalog": 10,
+        "POST /api/credentials/describe": 8,
+        "POST /api/web/listProviders": 6,
+        "POST /api/agentPresets/list": 9,
+        "POST /api/deviceHub/reportBrowserDetails": 2,
+        "POST /api/remoteConnection/status": 2,
+        "POST /api/session/list": 6,
+        "POST /api/permissionPresets/catalog": 2,
+        "POST /api/cuaAccess/systemInputConfiguration": 2,
+        "POST /api/cuaAccess/previewAvailable": 2,
+        "POST /api/cuaAccess/animationsAvailable": 2,
+        "POST /api/cuaAccess/systemStatus": 2,
+        "POST /api/cuaAccess/applications": 2,
+        "POST /api/cuaAccess/applicationIcons": 2,
+        "POST /api/deviceHub/reportRecognition": 2,
+        "POST /api/schedule/catalog": 2,
+        "POST /api/commands/list": 3,
+        "POST /api/skills/list": 3,
+        "POST /api/session/events": 11,
+        "POST /api/session/projections": 1,
+        "POST /api/llm/listProviders": 1,
+        "POST /api/llm/listConfigurableProviders": 1,
+        "POST /api/session/create": 1
+      },
+      "websockets": [
+        {
+          "phase": "boot",
+          "kind": "websocket",
+          "id": "35328.24",
+          "method": "WS",
+          "path": "/api/remote.mux",
+          "status": 101
+        },
+        {
+          "phase": "boot",
+          "kind": "websocket",
+          "id": "35328.85",
+          "method": "WS",
+          "path": "/api/remote.mux",
+          "status": 101
+        },
+        {
+          "phase": "blank-reload",
+          "kind": "websocket",
+          "id": "35328.118",
+          "method": "WS",
+          "path": "/api/remote.mux",
+          "status": 101
+        },
+        {
+          "phase": "after",
+          "kind": "websocket",
+          "id": "35328.187",
+          "method": "WS",
+          "path": "/api/remote.mux",
+          "status": 101
+        }
+      ],
+      "sessionCreate": [
+        {
+          "phase": "blank-reload",
+          "status": 200
+        }
+      ],
+      "mutatingCalls": []
+    }
+  },
+  "failedChecks": [],
+  "evidence": {
+    "web": [
+      "capture-manifest.json",
+      "web-sessions.png",
+      "web-sessions.text.txt",
+      "web-sessions.rows.json",
+      "web-sessions.state.json",
+      "web-sessions-default.text.txt",
+      "web-sessions-flat.text.txt",
+      "web-sessions-flat.rows.json",
+      "web-view-options.text.txt",
+      "web-sessions.hover.json",
+      "web-multi.png",
+      "web-multi.text.txt",
+      "web-multi.state.json",
+      "web-tool.png",
+      "web-tool.text.txt",
+      "web-tool.state.json",
+      "web-tool.before.text.txt",
+      "web-tool.process.text.txt",
+      "web-tool.step-process.text.txt",
+      "web-blank.png",
+      "web-blank.text.txt",
+      "web-blank.state.json",
+      "web-network.json",
+      "web-browser-localstorage.json"
+    ],
+    "host": [
+      "host-session-list-start.json",
+      "host-session-list-end.json",
+      "host-session-list-before-blank.json",
+      "host-session-list-after-blank.json",
+      "host-workspace-baseline-start.json",
+      "host-workspace-baseline-end.json",
+      "host-events-*.json",
+      "host-events-after-*.json"
+    ],
+    "fixtures": [
+      "../fixtures/fixtures-manifest.json",
+      "../fixtures/fixture-sessions.json"
+    ],
+    "scripts": [
+      "capture.mjs",
+      "compare.mjs",
+      "dom.mjs",
+      "host.mjs",
+      "redact.mjs"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 22:29:04
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Button Button [id:10] [top: 135, left: 12, width: 132, height: 132]
+- Text 会话历史 [id:13] [top: 154, left: 504, width: 181, height: 53]
+- Text 2.0.1.3:3092 [id:14] [top: 210, left: 503, width: 182, height: 39]
+- Button Button [id:15] [top: 135, left: 1044, width: 132, height: 132]
+- Button Button [id:17] [top: 135, left: 1176, width: 132, height: 132]
+- Text ‹ 返回会话列表 [id:24] [top: 336, left: 48, width: 282, height: 70]
+- Text 只读 · session/events [id:26] [top: 352, left: 951, width: 321, height: 39]
+- Text P0-04 设备删除演示（S_DEL2） [id:28] [top: 442, left: 48, width: 1224, height: 63]
+- Text %TEMP%\dsh-p0-test\native-p04\b\same-name [id:29] [top: 520, left: 48, width: 1224, height: 54]
+- Text Session ID：session-7675665c-6d80-411d-aa99-f3a1fbeb72a5 [id:30] [top: 589, left: 48, width: 1224, height: 39]
+- Text 会话不存在 [id:32] [top: 715, left: 99, width: 226, height: 53]
+- Text 会话不存在或已被删除（session/not-found）。 [id:33] [top: 798, left: 99, width: 1122, height: 60]
+- Text 电脑端已删除该会话，或它已不在当前账号的可见范围内。返回列表并刷新即可看到最新结果。 [id:34] [top: 888, left: 99, width: 1122, height: 114]
+- Button Button [id:35] [top: 1032, left: 99, width: 1122, height: 144]
+  - Text 返回会话列表并刷新 [id:36] [top: 1078, left: 457, width: 406, height: 53]
+

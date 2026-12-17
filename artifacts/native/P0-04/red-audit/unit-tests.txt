@@ -1,0 +1,59 @@
+== red-verifier P0-04 independent unit-test run 2026-12-17T22:48:03.4950221+08:00 ==
+command: node --test tests/unit/*.test.ts | node v24.15.0
+exit=0 wall=0.34s
+✔ workspace mode defaults to web and recognizes only the native opt-in (0.8279ms)
+✔ ConnectionEpoch only accepts the latest non-zero generation (0.2419ms)
+✔ session identity carries origin, authority, login tag and generation only (0.6747ms)
+✔ connection phase copy distinguishes 401 re-pair from 403 no-loop (0.246ms)
+✔ only transient read phases are retryable (0.1978ms)
+✔ credential alias is fixed-length and isolates host+port origins (0.3284ms)
+✔ http origin validation rejects paths, queries and non-http schemes (0.1705ms)
+✔ remote cookie name and value shapes accept official formats and bound length (0.337ms)
+✔ accepts the IP:port form shown in the product copy (1.5503ms)
+✔ accepts http://, a trailing slash, hostnames and uppercase hosts (0.3686ms)
+✔ canonicalizes default HTTP port 80 the same way WHATWG URL.origin does (0.254ms)
+✔ rejects an empty value (0.1508ms)
+✔ rejects non-HTTP schemes instead of silently downgrading (0.1446ms)
+✔ requires an explicit, valid port (0.1633ms)
+✔ rejects loopback and wildcard addresses that a phone cannot use (0.1809ms)
+✔ rejects malformed IPv4, IPv6 and hostnames in v1 (0.2078ms)
+✔ rejects paths, query strings, fragments, userinfo and internal whitespace (0.1911ms)
+✔ formats recent connection timestamps in concise Chinese (0.8659ms)
+✔ parseSessionEventsPage accepts the locked page shape and normalizes records (1.121ms)
+✔ parseSessionEventsPage rejects malformed pages instead of guessing (0.4932ms)
+✔ extractHistoryView filters context user messages and renders user/assistant/tool/error entries (2.7151ms)
+✔ extractHistoryView degrades unknown blocks safely and reports tool errors (0.3701ms)
+✔ extractHistoryView handles replacement events and null data without throwing (0.1608ms)
+✔ planOlderPage stops on no-more, empty window, seq 0 or invalid page size (0.2121ms)
+✔ mergeOlderRecords prepends a valid older page and rejects overlap/reorder (0.2863ms)
+✔ client paging loop covers all events exactly once for every page size (0.5585ms)
+✔ generates an official-format UUIDv4 and 43-character base64url secret (1.3621ms)
+✔ validates and accepts a genuine-shape pairing ticket (0.3699ms)
+✔ rejects a ticket with mismatched credentials, authority, code or numbers (0.3806ms)
+✔ parses only known wire statuses and identifies terminal ones (0.1948ms)
+✔ matches official retry policy: 429/5xx recoverable, exponential delay capped (0.8602ms)
+✔ formats pairing code and countdown for humans (0.1816ms)
+✔ extracts the official Remote cookie and its persistence attributes (0.4435ms)
+✔ handles cookie header values without attributes and ignores unrelated cookies (0.2249ms)
+✔ builds the official client-request envelope with exact field names (1.5936ms)
+✔ validates canonical RPC endpoints and rejects traversal or empty segments (0.3173ms)
+✔ parses a server-response success envelope (0.3009ms)
+✔ accepts a success envelope with no value and a null value (0.1486ms)
+✔ passes through a business failure inside HTTP 200 (0.1887ms)
+✔ tolerates absent error details by normalizing to an empty object (0.8489ms)
+✔ rejects malformed RPC envelopes with a short, value-free problem (0.2911ms)
+✔ classifies HTTP status outcomes without treating redirects as success (0.1289ms)
+✔ only safe reads may be retried, and never after 401/403 or redirects (0.109ms)
+✔ builds all four official mux client frames (0.2559ms)
+✔ validates mux endpoints including the internal $events stream (0.1222ms)
+✔ parses Host item/end/error frames (0.2801ms)
+✔ rejects malformed mux server frames (0.2593ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168.189
+

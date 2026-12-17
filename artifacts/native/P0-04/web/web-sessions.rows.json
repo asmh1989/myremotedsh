@@ -1,0 +1,375 @@
+{
+  "capturedAt": "2026-12-17T14:38:37.546Z",
+  "origin": "http://2.0.1.3:3092",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "viewSettings": {
+    "dsh.conversation.session-26d59014-0e2b-4762-b20a-7cff453f774e": "{\"draft\":{\"text\":\"\",\"references\":[]},\"view\":null,\"viewRequest\":null}",
+    "dsh.sessions.current": "{\"sessionId\":\"session-26d59014-0e2b-4762-b20a-7cff453f774e\"}",
+    "dsh.sidebar-right.v1.session-26d59014-0e2b-4762-b20a-7cff453f774e": "{\"bySession\":{\"session-26d59014-0e2b-4762-b20a-7cff453f774e\":{\"layout\":{\"nodes\":{\"pane1\":{\"kind\":\"pane\",\"id\":\"pane1\",\"host\":\"dock\",\"tabs\":[]}},\"tabs\":{},\"rootId\":\"pane1\",\"floats\":[],\"activePaneId\":\"pane1\",\"expanded\":false,\"mode\":\"push\"},\"minted\":1}}}",
+    "dsh.workspace.view.v5": "{\"groupBy\":\"workspace\",\"orderBy\":\"updated\",\"groupExpansion\":{\"74bf1a10-0c11-4a26-9ed1-4f6b95305bac\":true,\"0dc16202-9c2b-4968-8b92-f829ab296e62\":true,\"\":true},\"sessionOrderByAccount\":{},\"archivedFilter\":\"default\"}"
+  },
+  "rows": [
+    {
+      "domIndex": 0,
+      "rowKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "kind": "workspace",
+      "id": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "groupKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "role": "treeitem",
+      "ariaExpanded": "true",
+      "ariaSelected": null,
+      "ariaDescription": null,
+      "titleText": "same-name",
+      "rowText": "same-name",
+      "visible": true,
+      "rect": [
+        7,
+        268,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 1,
+      "rowKey": "session:session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "kind": "session",
+      "id": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "groupKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "false",
+      "ariaDescription": null,
+      "titleText": "P0-04 同名目录 B",
+      "rowText": "P0-04 同名目录 B\n14分钟",
+      "visible": true,
+      "rect": [
+        7,
+        302,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 2,
+      "rowKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "kind": "workspace",
+      "id": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "role": "treeitem",
+      "ariaExpanded": "true",
+      "ariaSelected": null,
+      "ariaDescription": null,
+      "titleText": "same-name",
+      "rowText": "same-name",
+      "visible": true,
+      "rect": [
+        7,
+        338,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 3,
+      "rowKey": "session:session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "kind": "session",
+      "id": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "false",
+      "ariaDescription": null,
+      "titleText": "P0-04 只读工具会话",
+      "rowText": "P0-04 只读工具会话\n14分钟",
+      "visible": true,
+      "rect": [
+        7,
+        372,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 4,
+      "rowKey": "session:session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "kind": "session",
+      "id": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "groupKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "true",
+      "ariaDescription": null,
+      "titleText": "P0-04 多轮会话（4 轮）",
+      "rowText": "P0-04 多轮会话（4 轮）\n14分钟",
+      "visible": true,
+      "rect": [
+        7,
+        406,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 5,
+      "rowKey": "workspace:",
+      "kind": "workspace",
+      "id": "",
+      "groupKey": "workspace:",
+      "role": "treeitem",
+      "ariaExpanded": "true",
+      "ariaSelected": null,
+      "ariaDescription": null,
+      "titleText": "未分组",
+      "rowText": "未分组",
+      "visible": true,
+      "rect": [
+        7,
+        442,
+        264,
+        32
+      ]
+    },
+    {
+      "domIndex": 6,
+      "rowKey": "session:session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "kind": "session",
+      "id": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "groupKey": "workspace:",
+      "role": "treeitem",
+      "ariaExpanded": null,
+      "ariaSelected": "false",
+      "ariaDescription": null,
+      "titleText": "请求回复链路已通",
+      "rowText": "请求回复链路已通\n21分钟",
+      "visible": true,
+      "rect": [
+        7,
+        476,
+        264,
+        32
+      ]
+    }
+  ],
+  "hoverCards": {
+    "workspace": [
+      {
+        "rowKey": "workspace:0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "titleText": "same-name",
+        "cards": [
+          {
+            "lines": [
+              "same-name",
+              "<TEST_ROOT>\\b\\same-name",
+              "创建于 2026年12月17日 22:23"
+            ],
+            "text": "same-name\n<TEST_ROOT>\\b\\same-name\n创建于 2026年12月17日 22:23",
+            "rect": [
+              295,
+              280,
+              212,
+              84
+            ]
+          }
+        ]
+      },
+      {
+        "rowKey": "workspace:74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "titleText": "same-name",
+        "cards": [
+          {
+            "lines": [
+              "same-name",
+              "<TEST_ROOT>\\a\\same-name",
+              "创建于 2026年12月17日 22:23"
+            ],
+            "text": "same-name\n<TEST_ROOT>\\a\\same-name\n创建于 2026年12月17日 22:23",
+            "rect": [
+              295,
+              350,
+              212,
+              84
+            ]
+          }
+        ]
+      },
+      {
+        "rowKey": "workspace:",
+        "titleText": "未分组",
+        "cards": []
+      }
+    ],
+    "session": [
+      {
+        "rowKey": "session:session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "titleText": "P0-04 同名目录 B",
+        "cards": [
+          {
+            "lines": [
+              "P0-04 同名目录 B",
+              "<TEST_ROOT>\\b\\same-name",
+              "14分钟前",
+              "空闲"
+            ],
+            "text": "P0-04 同名目录 B\n<TEST_ROOT>\\b\\same-name\n14分钟前\n空闲",
+            "rect": [
+              295,
+              314,
+              212,
+              112
+            ]
+          }
+        ]
+      },
+      {
+        "rowKey": "session:session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "titleText": "P0-04 只读工具会话",
+        "cards": [
+          {
+            "lines": [
+              "P0-04 只读工具会话",
+              "<TEST_ROOT>\\a\\same-name",
+              "14分钟前",
+              "空闲"
+            ],
+            "text": "P0-04 只读工具会话\n<TEST_ROOT>\\a\\same-name\n14分钟前\n空闲",
+            "rect": [
+              295,
+              384,
+              212,
+              112
+            ]
+          }
+        ]
+      },
+      {
+        "rowKey": "session:session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "titleText": "P0-04 多轮会话（4 轮）",
+        "cards": [
+          {
+            "lines": [
+              "P0-04 多轮会话（4 轮）",
+              "<TEST_ROOT>\\a\\same-name",
+              "14分钟前",
+              "空闲"
+            ],
+            "text": "P0-04 多轮会话（4 轮）\n<TEST_ROOT>\\a\\same-name\n14分钟前\n空闲",
+            "rect": [
+              295,
+              418,
+              212,
+              112
+            ]
+          }
+        ]
+      },
+      {
+        "rowKey": "session:session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+        "sessionId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+        "titleText": "请求回复链路已通",
+        "cards": [
+          {
+            "lines": [
+              "请求回复链路已通",
+              "<TEST_ROOT>\\a\\same-name",
+              "21分钟前",
+              "空闲"
+            ],
+            "text": "请求回复链路已通\n<TEST_ROOT>\\a\\same-name\n21分钟前\n空闲",
+            "rect": [
+              295,
+              488,
+              212,
+              112
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "hostList": {
+    "httpStatus": 200,
+    "count": 5,
+    "items": [
+      {
+        "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "title": "P0-04 同名目录 B",
+        "cwd": "<TEST_ROOT>\\b\\same-name",
+        "updatedAt": 1797517440266,
+        "blank": false,
+        "running": false,
+        "agentAvailable": false
+      },
+      {
+        "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "title": "P0-04 只读工具会话",
+        "cwd": "<TEST_ROOT>\\a\\same-name",
+        "updatedAt": 1797517438245,
+        "blank": false,
+        "running": false,
+        "agentAvailable": true
+      },
+      {
+        "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "title": "P0-04 多轮会话（4 轮）",
+        "cwd": "<TEST_ROOT>\\a\\same-name",
+        "updatedAt": 1797517436201,
+        "blank": false,
+        "running": false,
+        "agentAvailable": true
+      },
+      {
+        "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "title": "P0-04 空对话（未发消息）",
+        "cwd": "<TEST_ROOT>\\a\\same-name",
+        "updatedAt": 1797517429960,
+        "blank": true,
+        "running": false,
+        "agentAvailable": true
+      },
+      {
+        "sessionId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+        "title": "请求回复链路已通",
+        "cwd": "<TEST_ROOT>\\a\\same-name",
+        "updatedAt": 1797517017057,
+        "blank": false,
+        "running": false,
+        "agentAvailable": false
+      }
+    ]
+  },
+  "workspaceBaseline": {
+    "items": [
+      {
+        "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "path": "<TEST_ROOT>\\b\\same-name",
+        "title": "same-name",
+        "sessionIds": [
+          "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+        ],
+        "createdAt": "2026-12-17T14:23:49.947Z",
+        "updatedAt": "2026-12-17T14:23:50.031Z"
+      },
+      {
+        "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "path": "<TEST_ROOT>\\a\\same-name",
+        "title": "same-name",
+        "sessionIds": [
+          "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+        ],
+        "createdAt": "2026-12-17T14:23:49.928Z",
+        "updatedAt": "2026-12-17T14:23:50.002Z"
+      }
+    ],
+    "archivedSessionIds": [],
+    "pinnedSessionIds": []
+  }
+}

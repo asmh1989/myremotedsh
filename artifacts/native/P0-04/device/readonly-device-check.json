@@ -1,0 +1,80 @@
+{
+  "checkedAt": "2026-12-17T22:40:46.843+08:00",
+  "deviceOps": "refresh list; S_MULTI page1+older page2; back; S_BLANK; back; S_TOOL; back",
+  "before": [
+    {
+      "sid": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "sha256": "E85A8CBADE51EEF4CBCFB7C5257148E8FB45758A2B562AC4959B9D6B495753EF",
+      "size": 29620,
+      "mtime": "2026-12-17T22:27:42.826",
+      "rel": "sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--\\session-26d59014-0e2b-4762-b20a-7cff453f774e\\session.v4.jsonl.zstd"
+    },
+    {
+      "sid": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "sha256": "82A0459DA758B5DD72C45F5A300FD214DAAD1F31E2862EEDB2E6332936AD0AAF",
+      "size": 25775,
+      "mtime": "2026-12-17T22:16:59.386",
+      "rel": "sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--\\session-3083e742-13d0-4ba9-bf19-3dae1e2500b9\\session.v4.jsonl.zstd"
+    },
+    {
+      "sid": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "sha256": "821DD5773D0BC0DCD9529516B75B7B98C1EFD6072ED9AB992904434A51D69E34",
+      "size": 27986,
+      "mtime": "2026-12-17T22:28:08.714",
+      "rel": "sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--\\session-95f8fb94-6cb6-4481-9474-9761e75eac2e\\session.v4.jsonl.zstd"
+    },
+    {
+      "sid": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "sha256": "FBBFB4D4C24DC010250F4B77CA9839B028F05AEDE0961C772838409AC8C11863",
+      "size": 593,
+      "mtime": "2026-12-17T22:28:13.443",
+      "rel": "sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--\\session-f7ef31a0-fd60-4921-a804-143f96f95688\\session.v4.jsonl.zstd"
+    },
+    {
+      "sid": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "sha256": "13A077ED9B9D9C61A68C3C7F4B4B8AB43EA63097317B985E7082ECC879660CAF",
+      "size": 26275,
+      "mtime": "2026-12-17T22:24:07.442",
+      "rel": "sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-b-same-name--\\session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6\\session.v4.jsonl.zstd"
+    }
+  ],
+  "after": [
+    {
+      "sid": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "sha256": "E85A8CBADE51EEF4CBCFB7C5257148E8FB45758A2B562AC4959B9D6B495753EF",
+      "size": 29620,
+      "mtime": "2026-12-17T22:27:42.826",
+      "rel": "sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--\\session-26d59014-0e2b-4762-b20a-7cff453f774e\\session.v4.jsonl.zstd"
+    },
+    {
+      "sid": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "sha256": "82A0459DA758B5DD72C45F5A300FD214DAAD1F31E2862EEDB2E6332936AD0AAF",
+      "size": 25775,
+      "mtime": "2026-12-17T22:16:59.386",
+      "rel": "sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--\\session-3083e742-13d0-4ba9-bf19-3dae1e2500b9\\session.v4.jsonl.zstd"
+    },
+    {
+      "sid": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "sha256": "821DD5773D0BC0DCD9529516B75B7B98C1EFD6072ED9AB992904434A51D69E34",
+      "size": 27986,
+      "mtime": "2026-12-17T22:28:08.714",
+      "rel": "sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--\\session-95f8fb94-6cb6-4481-9474-9761e75eac2e\\session.v4.jsonl.zstd"
+    },
+    {
+      "sid": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "sha256": "FBBFB4D4C24DC010250F4B77CA9839B028F05AEDE0961C772838409AC8C11863",
+      "size": 593,
+      "mtime": "2026-12-17T22:28:13.443",
+      "rel": "sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--\\session-f7ef31a0-fd60-4921-a804-143f96f95688\\session.v4.jsonl.zstd"
+    },
+    {
+      "sid": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "sha256": "13A077ED9B9D9C61A68C3C7F4B4B8AB43EA63097317B985E7082ECC879660CAF",
+      "size": 26275,
+      "mtime": "2026-12-17T22:24:07.442",
+      "rel": "sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-b-same-name--\\session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6\\session.v4.jsonl.zstd"
+    }
+  ],
+  "changedFiles": 0,
+  "result": "pass: no session file hash/size/mtime change after device read-only UI ops"
+}

@@ -1,0 +1,669 @@
+{
+  "schema": "P0-04-session-list-v1",
+  "generatedAt": "2026-12-17T14:24:09.478Z",
+  "origin": "http://2.0.1.3:3092",
+  "phase": "after-create (all 5 fixtures exist; live; pre-restart)",
+  "request": {
+    "endpoint": "session/list",
+    "args": {
+      "_request": {}
+    }
+  },
+  "response": {
+    "httpStatus": 200,
+    "ok": true,
+    "valueKeys": [
+      "items"
+    ],
+    "itemCount": 6
+  },
+  "cursorProbe": {
+    "request": {
+      "endpoint": "session/list",
+      "args": {
+        "_request": {
+          "cursor": "p0-04-cursor-probe"
+        }
+      }
+    },
+    "httpStatus": 200,
+    "ok": true,
+    "itemCount": 6,
+    "sameSessionIdOrder": true,
+    "sameValueKeys": [
+      "items"
+    ]
+  },
+  "items": [
+    {
+      "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+      "cwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "title": "P0-04 待删除会话",
+      "updatedAt": 1797517442298,
+      "updatedAtIso": "2026-12-17T14:24:02.298Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 20,
+      "projectionValueKeys": [
+        "userQuestions",
+        "sessionListMetadata",
+        "tokenUsage",
+        "title",
+        "agentPreset",
+        "goal",
+        "workingDirectory",
+        "modelSelection",
+        "permissions",
+        "agentPresetSelectable",
+        "inbox",
+        "subagentCatalog",
+        "subagentTiming",
+        "subagent",
+        "agentTeam",
+        "plan",
+        "conversationContinuation"
+      ],
+      "titleProjection": "P0-04 待删除会话",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517442298
+      },
+      "workingDirectoryProjection": "<TEST_ROOT>\\b\\same-name",
+      "modelSelection": {
+        "lastUsed": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        },
+        "next": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        }
+      },
+      "permissions": {
+        "currentValue": "read-only"
+      },
+      "hasParentSessionId": false,
+      "hasOrigin": false
+    },
+    {
+      "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "cwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "title": "P0-04 同名目录 B",
+      "updatedAt": 1797517440266,
+      "updatedAtIso": "2026-12-17T14:24:00.266Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 20,
+      "projectionValueKeys": [
+        "userQuestions",
+        "sessionListMetadata",
+        "tokenUsage",
+        "title",
+        "agentPreset",
+        "goal",
+        "workingDirectory",
+        "modelSelection",
+        "permissions",
+        "agentPresetSelectable",
+        "inbox",
+        "subagentCatalog",
+        "subagentTiming",
+        "subagent",
+        "agentTeam",
+        "plan",
+        "conversationContinuation"
+      ],
+      "titleProjection": "P0-04 同名目录 B",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517440266
+      },
+      "workingDirectoryProjection": "<TEST_ROOT>\\b\\same-name",
+      "modelSelection": {
+        "lastUsed": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        },
+        "next": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        }
+      },
+      "permissions": {
+        "currentValue": "read-only"
+      },
+      "hasParentSessionId": false,
+      "hasOrigin": false
+    },
+    {
+      "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 只读工具会话",
+      "updatedAt": 1797517438245,
+      "updatedAtIso": "2026-12-17T14:23:58.245Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 25,
+      "projectionValueKeys": [
+        "userQuestions",
+        "sessionListMetadata",
+        "tokenUsage",
+        "title",
+        "agentPreset",
+        "goal",
+        "workingDirectory",
+        "modelSelection",
+        "permissions",
+        "agentPresetSelectable",
+        "inbox",
+        "subagentCatalog",
+        "subagentTiming",
+        "subagent",
+        "agentTeam",
+        "plan",
+        "conversationContinuation"
+      ],
+      "titleProjection": "P0-04 只读工具会话",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517438245
+      },
+      "workingDirectoryProjection": "<TEST_ROOT>\\a\\same-name",
+      "modelSelection": {
+        "lastUsed": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        },
+        "next": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        }
+      },
+      "permissions": {
+        "currentValue": "read-only"
+      },
+      "hasParentSessionId": false,
+      "hasOrigin": false
+    },
+    {
+      "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 多轮会话（4 轮）",
+      "updatedAt": 1797517436201,
+      "updatedAtIso": "2026-12-17T14:23:56.201Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 44,
+      "projectionValueKeys": [
+        "userQuestions",
+        "sessionListMetadata",
+        "tokenUsage",
+        "title",
+        "agentPreset",
+        "goal",
+        "workingDirectory",
+        "modelSelection",
+        "permissions",
+        "agentPresetSelectable",
+        "inbox",
+        "subagentCatalog",
+        "subagentTiming",
+        "subagent",
+        "agentTeam",
+        "plan",
+        "conversationContinuation"
+      ],
+      "titleProjection": "P0-04 多轮会话（4 轮）",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517436201
+      },
+      "workingDirectoryProjection": "<TEST_ROOT>\\a\\same-name",
+      "modelSelection": {
+        "lastUsed": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        },
+        "next": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        }
+      },
+      "permissions": {
+        "currentValue": "read-only"
+      },
+      "hasParentSessionId": false,
+      "hasOrigin": false
+    },
+    {
+      "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 空对话（未发消息）",
+      "updatedAt": 1797517429960,
+      "updatedAtIso": "2026-12-17T14:23:49.960Z",
+      "running": false,
+      "blank": true,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 3,
+      "projectionValueKeys": [
+        "userQuestions",
+        "sessionListMetadata",
+        "tokenUsage",
+        "title",
+        "agentPreset",
+        "goal",
+        "workingDirectory",
+        "modelSelection",
+        "permissions",
+        "agentPresetSelectable",
+        "inbox",
+        "subagentCatalog",
+        "subagentTiming",
+        "subagent",
+        "agentTeam",
+        "plan",
+        "conversationContinuation"
+      ],
+      "titleProjection": "P0-04 空对话（未发消息）",
+      "sessionListMetadata": {
+        "blank": true,
+        "lastPromptAt": null
+      },
+      "workingDirectoryProjection": "<TEST_ROOT>\\a\\same-name",
+      "modelSelection": {
+        "lastUsed": null,
+        "next": null
+      },
+      "permissions": {
+        "currentValue": "read-only"
+      },
+      "hasParentSessionId": false,
+      "hasOrigin": false
+    },
+    {
+      "sessionId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "请求回复链路已通",
+      "updatedAt": 1797517017057,
+      "updatedAtIso": "2026-12-17T14:16:57.057Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 19,
+      "projectionValueKeys": [
+        "userQuestions",
+        "sessionListMetadata",
+        "tokenUsage",
+        "title",
+        "agentPreset",
+        "goal",
+        "workingDirectory",
+        "modelSelection",
+        "permissions",
+        "agentPresetSelectable",
+        "inbox",
+        "subagentCatalog",
+        "subagentTiming",
+        "subagent",
+        "agentTeam",
+        "plan",
+        "conversationContinuation"
+      ],
+      "titleProjection": "请求回复链路已通",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517017057
+      },
+      "workingDirectoryProjection": "<TEST_ROOT>\\a\\same-name",
+      "modelSelection": {
+        "lastUsed": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        },
+        "next": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        }
+      },
+      "permissions": {
+        "currentValue": "read-only"
+      },
+      "hasParentSessionId": false,
+      "hasOrigin": false
+    }
+  ],
+  "fixtureItems": {
+    "S_BLANK": {
+      "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 空对话（未发消息）",
+      "updatedAt": 1797517429960,
+      "updatedAtIso": "2026-12-17T14:23:49.960Z",
+      "running": false,
+      "blank": true,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 3,
+      "projectionValueKeys": [
+        "userQuestions",
+        "sessionListMetadata",
+        "tokenUsage",
+        "title",
+        "agentPreset",
+        "goal",
+        "workingDirectory",
+        "modelSelection",
+        "permissions",
+        "agentPresetSelectable",
+        "inbox",
+        "subagentCatalog",
+        "subagentTiming",
+        "subagent",
+        "agentTeam",
+        "plan",
+        "conversationContinuation"
+      ],
+      "titleProjection": "P0-04 空对话（未发消息）",
+      "sessionListMetadata": {
+        "blank": true,
+        "lastPromptAt": null
+      },
+      "workingDirectoryProjection": "<TEST_ROOT>\\a\\same-name",
+      "modelSelection": {
+        "lastUsed": null,
+        "next": null
+      },
+      "permissions": {
+        "currentValue": "read-only"
+      },
+      "hasParentSessionId": false,
+      "hasOrigin": false
+    },
+    "S_MULTI": {
+      "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 多轮会话（4 轮）",
+      "updatedAt": 1797517436201,
+      "updatedAtIso": "2026-12-17T14:23:56.201Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 44,
+      "projectionValueKeys": [
+        "userQuestions",
+        "sessionListMetadata",
+        "tokenUsage",
+        "title",
+        "agentPreset",
+        "goal",
+        "workingDirectory",
+        "modelSelection",
+        "permissions",
+        "agentPresetSelectable",
+        "inbox",
+        "subagentCatalog",
+        "subagentTiming",
+        "subagent",
+        "agentTeam",
+        "plan",
+        "conversationContinuation"
+      ],
+      "titleProjection": "P0-04 多轮会话（4 轮）",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517436201
+      },
+      "workingDirectoryProjection": "<TEST_ROOT>\\a\\same-name",
+      "modelSelection": {
+        "lastUsed": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        },
+        "next": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        }
+      },
+      "permissions": {
+        "currentValue": "read-only"
+      },
+      "hasParentSessionId": false,
+      "hasOrigin": false
+    },
+    "S_TOOL": {
+      "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 只读工具会话",
+      "updatedAt": 1797517438245,
+      "updatedAtIso": "2026-12-17T14:23:58.245Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 25,
+      "projectionValueKeys": [
+        "userQuestions",
+        "sessionListMetadata",
+        "tokenUsage",
+        "title",
+        "agentPreset",
+        "goal",
+        "workingDirectory",
+        "modelSelection",
+        "permissions",
+        "agentPresetSelectable",
+        "inbox",
+        "subagentCatalog",
+        "subagentTiming",
+        "subagent",
+        "agentTeam",
+        "plan",
+        "conversationContinuation"
+      ],
+      "titleProjection": "P0-04 只读工具会话",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517438245
+      },
+      "workingDirectoryProjection": "<TEST_ROOT>\\a\\same-name",
+      "modelSelection": {
+        "lastUsed": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        },
+        "next": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        }
+      },
+      "permissions": {
+        "currentValue": "read-only"
+      },
+      "hasParentSessionId": false,
+      "hasOrigin": false
+    },
+    "S_B": {
+      "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "cwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "title": "P0-04 同名目录 B",
+      "updatedAt": 1797517440266,
+      "updatedAtIso": "2026-12-17T14:24:00.266Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 20,
+      "projectionValueKeys": [
+        "userQuestions",
+        "sessionListMetadata",
+        "tokenUsage",
+        "title",
+        "agentPreset",
+        "goal",
+        "workingDirectory",
+        "modelSelection",
+        "permissions",
+        "agentPresetSelectable",
+        "inbox",
+        "subagentCatalog",
+        "subagentTiming",
+        "subagent",
+        "agentTeam",
+        "plan",
+        "conversationContinuation"
+      ],
+      "titleProjection": "P0-04 同名目录 B",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517440266
+      },
+      "workingDirectoryProjection": "<TEST_ROOT>\\b\\same-name",
+      "modelSelection": {
+        "lastUsed": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        },
+        "next": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        }
+      },
+      "permissions": {
+        "currentValue": "read-only"
+      },
+      "hasParentSessionId": false,
+      "hasOrigin": false
+    },
+    "S_DEL": {
+      "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+      "cwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "title": "P0-04 待删除会话",
+      "updatedAt": 1797517442298,
+      "updatedAtIso": "2026-12-17T14:24:02.298Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 20,
+      "projectionValueKeys": [
+        "userQuestions",
+        "sessionListMetadata",
+        "tokenUsage",
+        "title",
+        "agentPreset",
+        "goal",
+        "workingDirectory",
+        "modelSelection",
+        "permissions",
+        "agentPresetSelectable",
+        "inbox",
+        "subagentCatalog",
+        "subagentTiming",
+        "subagent",
+        "agentTeam",
+        "plan",
+        "conversationContinuation"
+      ],
+      "titleProjection": "P0-04 待删除会话",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517442298
+      },
+      "workingDirectoryProjection": "<TEST_ROOT>\\b\\same-name",
+      "modelSelection": {
+        "lastUsed": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        },
+        "next": {
+          "provider": "np",
+          "model": "vigo-dsv41-flash",
+          "reasoningEffort": "low"
+        }
+      },
+      "permissions": {
+        "currentValue": "read-only"
+      },
+      "hasParentSessionId": false,
+      "hasOrigin": false
+    }
+  },
+  "checks": {
+    "listOk": true,
+    "listReturnedOnlyItemsKey": true,
+    "cursorFieldIgnoredSameItems": true,
+    "updatedAtDescending": true,
+    "allFixtureSessionsListed": true,
+    "twoSameNameDirsDifferentCwd": true,
+    "sMultiCwdIsA": true,
+    "sBCwdIsB": true,
+    "sBlankBlankTrue": true,
+    "sBlankBlankFlagMatchesProjection": true,
+    "nonBlankFixturesBlankFalse": true,
+    "sBlankHasZeroMessages": true,
+    "sMultiHasFourAssistantMessages": true,
+    "sMultiHasFourHumanUserMessages": true,
+    "sMultiAllTurnsCompleted": true,
+    "titlesDeterministic": true,
+    "allAgentAvailableLiveBeforeRestart": true,
+    "leadSmokeStillPresent": true,
+    "noNextCursorField": true,
+    "cursorIgnoredByHost": true
+  },
+  "notes": [
+    "session/list has no pagination: _request.cursor is accepted by the schema but ignored by the implementation; response value has only `items` (no nextCursor/hasMore).",
+    "updatedAt = max(header.createdAt, sessionListMetadata.lastPromptAt); human prompts update lastPromptAt, so live ordering follows the last human prompt time.",
+    "S_BLANK has no prompts: createdAt is its updatedAt, blank=true and zero append-surface messages; session/rename only adds a session/title event and does not clear blank.",
+    "cwd is the raw Host path for the session; it is only replaced by <TEST_ROOT> labels in this evidence file."
+  ]
+}

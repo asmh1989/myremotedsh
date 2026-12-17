@@ -162,9 +162,33 @@
 
 ---
 
-## 7. 缺口 / 风险 / 下一步（截至 P0-03）
+## 6.1 P0-04 设备实测回填（会话只读）
+
+> 完整记录、时间线、命令见 [artifacts/native/P0-04/README.md](../artifacts/native/P0-04/README.md)；
+> 夹具/Host 真相 [fixtures/findings.md](../artifacts/native/P0-04/fixtures/findings.md)；Web 对照 [web/web-compare.md](../artifacts/native/P0-04/web/web-compare.md)（73/73）。
+> 隔离实例 `http://2.0.1.3:3092`（真实模型夹具）；最终 HAP `7C96BDB8…`（1,841,052 B，22:27:37）；模拟器 API 26。验收结论以 [native-acceptance.md](native-acceptance.md) P0-04 为准。
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| 只读会话列表（`session/list`，无分页） | ✅ 设备冷启动 → 5 条（S_B > S_TOOL > S_MULTI > S_BLANK > smoke）；标题/`updatedAt`/完整 sessionId/`空对话`/`冷会话`；空态“暂无会话”在 3093 空 profile 上实测 | `device/ui-01`、`ui-11`、`ui-12`；`p04-01/11`；`fixtures/session-list.json` 20/20 |
+| 同名目录 / 两工作区 | ✅ `a\same-name` 与 `b\same-name` 并列不合并（cwd、workspaceId 不同）；Web 分组 b→a→未分组，不按名字合并 | `device/ui-01`、`ui-10`；`web/web-compare.md`；`fixtures/session-list.json` |
+| `session/events` 多页 / 边界 | ✅ 设备页大小 6：S_MULTI 22 事件（用户 3/助手 3）→“加载更早”→ 46 事件（4/4）/2 页到底；S_TOOL 19→27；`throughSeq` 固定、`beforeSeq` 前插无重无漏；Node 分页 39/39（maxMessages 1..12/22/50、throughSeq 越界→`gateway/bad-request`、`beforeSeq:0`、turnWindow{2,2}） | `device/ui-02/03/07/08`；`fixtures/pagination-checks.json` 39/39；`tests/unit/history.test.ts` |
+| 历史渲染（合同 §5） | ✅ 4 轮 user/assistant 逐字一致；`read notes.txt` → `工具调用 · read` + args + `工具结果 · read`（含 nonce，isError=false）+ 思考 + 回答；Host 注入的 3 条 user/message 不渲染只计数；S_BLANK 空态；未知块占位/未知事件隐藏（unit） | `device/ui-03/07/08/09`；`web/web-tool*.png` \| `txt`；`web/web-multi.png` |
+| 空对话 | ✅ S_BLANK `blank=true`、0 human/assistant、5 事件（初始化 4 + Web restore end-seed 1）；设备“此会话还没有消息”；无假消息 | `device/ui-09`；`web/web-blank.png`；`fixtures/fixtures-manifest.json` |
+| 已删除会话（DATA-05） | ⚠️ **有保留**：rc.3 Web **无删除入口/端点**（仅归档）→ 以“停 Host→删隔离存储 2 文件→重启”替代；`session/list` 不含、`session/events` HTTP 200 `session/not-found`；设备陈旧行点开显示“会话不存在”→ 返回并刷新 → 5 条 | `device/ui-04/05/06`；`fixtures/delete-check*.json` 16/16、12/12；`device-delete-demo.json` |
+| 与 Web 对照（DATA-06/08） | ✅ 73/73：ID/cwd/title/顺序/4+4 文本逐字/工具调用+结果/空态；`session/list` 无“最近消息文本”字段 → 以 updatedAt/顺序 + events/Web 气泡对照（非只比标题）；S_B 仅侧栏/hover 未开正文 | `web/web-compare.json` 73/73；`fixtures/fixtures-manifest.json` |
+| 只读性（DATA-09） | ✅ 纯 RPC 读 13 次前后 6 目标 + 5 共享文件 sha/size/mtime 不变；设备 UI 操作前后 5 个会话文件 0 变化；**Web 打开冷会话**会由 Host 追加 `session/end-seed {}` restore marker（非消息/非 native 写；`dsh-session-store/src/index.ts:271-281`） | `fixtures/readonly-proof.json`；`device/readonly-device-check.json`；`fixtures/post-web-state.json` 18/18 |
+| 脱敏/日志 | ✅ hilog 53 行只含 origin/phase/status/count/elapsedMs/persisted；无 Cookie/token/配对码；fixtures 扫描 32 文件 50 字面量 0 命中，web 54 文本 0 命中 | `device/hilog-excerpt.txt`；`fixtures/leak-scan.json`；`web/leak-scan.json` |
+
+**P0-04 未证/受限**：① DATA-05 原文“经官方 Web UI 删除”在 rc.3 不可构造（Host 文件删除 + 设备刷新演示）；② `session/list` 无最近消息文本；③ Web 打开冷会话有 restore marker 写入（对只读证明的时间点要求）；④ 设备端未见 `gateway/*` 等错误 UI（仅 `session/not-found`）；⑤ `turnWindow` 仅 Node 证据，App 未用；`surfaceOp:'replace'`、subagent/附件/`workspace/follow` 未测；⑥ S_B 未 Web 正文打开；⑦ 模拟器非真机；单模型/单实例、页大小固定 6；⑧ 隔离 profile 用本机 provider `np/vigo-dsv41-flash`（`NP_API_KEY` 引用仅 `%TEMP%`，8 轮 prompt，可能计费）。
+
+---
+
+## 7. 缺口 / 风险 / 下一步（截至 P0-04）
 
 **P0-03 已证明**：凭据受保护存储与冷启动恢复、HEAD 200/401/403 分流、只读 `session/list`、退出/离开/重新配对/模式切换、403 不清凭据不循环。
+**P0-04 已证明**：原生只读会话列表 + 历史（真实夹具、空列表/空对话/同名目录/删除/分页 39/39/Web 73/73/只读）；详见 §6.1。
+
 **P0-03 未证/受限（须保留在验收）**：
 1. 同主机不同端口**设备端**隔离：仅单测 + wire（设备无多 origin 入口可切 lastOrigin；如需强证需加“设备端多 origin 切换”入口或调试夹具——未做）。
 2. 跨源重定向（3xx）行为、`response.header` 形态、`maxRedirects:0` 遇 302 结果未实测。
@@ -172,13 +196,13 @@
 4. `persisted=false`（内存降级）时用户可见提示未做（自检页有文案；Index 只 hilog）——后续补。
 5. `performLogout` 的 ArkWeb `clearAllCookiesSync(false)` 是**全局清**（会清同设备其他 Web 登录态），验收按“全局”记录；原生 Asset 按 origin 隔离。
 6. P0-05（WS）全部待设备实测：`supportOriginPort:true`、Cookie 头、自动 Pong/心跳存活、deflate 协商与解压、帧上限、close code、101 后首帧。
-7. P0-04：多会话排序/同名/分页边界/已删除会话/与 Web 对比（真实数据）；`session/events` 多页 `hasMore`。
-8. P0-06：running cancel、assistant 完成、tool 只读、电脑端对照——**隔离环境无模型 key**，需有模型的已授权测试环境（费用风险；不拿生产项目做测试）。
+7. P0-04 剩余受限（详见 §6.1）：DATA-05 rc.3 无 Web 删除入口（Host 文件删除替代）；`session/list` 无最近消息文本；Web 打开冷会话会写 `session/end-seed` restore marker；设备端未见 `gateway/*` 等错误 UI；`turnWindow` App 未用 / `surfaceOp:'replace'` 等未测；S_B 未 Web 正文对照；单模型/单实例、模拟器非真机。
+8. P0-06：running cancel、assistant 完成、tool 只读、电脑端对照——隔离环境**已可跑真实模型**（`np/vigo-dsv41-flash`，`NP_API_KEY` 引用仅 `%TEMP%` 隔离 home；P0-04 已用 8 轮 prompt，可能计费）；P0-06 的取消/审批等仍待做。
 9. `workspace/follow` 无 wire 实测；P1 项目树前需补测。
-10. Web 盘点中未测项（真实用户 profile 插件、真实会话数据、审批/工具交互等）见 web-inventory §7；其隔离环境无模型 key，消息/工具类多为源码级。
+10. Web 盘点中未测项（真实用户 profile 插件、真实会话数据、审批/工具交互等）见 web-inventory §7。
 
-**下一编号**：P0-04 会话只读（`session/list` + `session/events` 分页 + 真实会话夹具 + 与 Web 对比），然后 P0-05（Network Kit WS）。
+**下一编号**：P0-05 实时流（Network Kit WS `/api/remote.mux` + mux 逻辑流；`session/control`、`$events`、心跳、取消、错误/结束），随后 P0-06（发送/流/停止/只读工具）与 P0-07（恢复/故障注入）。
 
 ---
 
-*来源与签署：lead 整合；P0-01 盘点：web-inventory；P0-02 合同：contract-scout + wire-prober；P0-03 平台：platform-spike；红队：red-verifier。任何状态如需升级，必须补落盘证据并同步更新本表与 native-acceptance。*
+*来源与签署：lead 整合；P0-01 盘点：web-inventory；P0-02 合同：contract-scout + wire-prober；P0-03 平台：platform-spike；P0-04 夹具/Host 真相：p04-fixtures，Web 对照：p04-web；红队：red-verifier。任何状态如需升级，必须补落盘证据并同步更新本表与 native-acceptance。*

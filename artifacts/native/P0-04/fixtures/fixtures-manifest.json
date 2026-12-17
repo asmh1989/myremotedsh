@@ -1,0 +1,1840 @@
+{
+  "schema": "P0-04-fixtures-manifest-v1",
+  "generatedAt": "2026-12-17T14:36:08.300Z",
+  "origin": "http://2.0.1.3:3092",
+  "dshRuntime": "%TEMP%\\dsh-native-p04",
+  "dshHome": "%TEMP%\\dsh-native-p04\\home",
+  "testRoot": "%TEMP%\\dsh-p0-test\\native-p04",
+  "testDirs": {
+    "a": "<TEST_ROOT>\\a\\same-name",
+    "b": "<TEST_ROOT>\\b\\same-name"
+  },
+  "model": {
+    "provider": "np",
+    "model": "vigo-dsv41-flash",
+    "reasoningEffort": "low",
+    "note": "isolated web profile cordis.patch.yml; apiKeyEnv ref only, no key recorded"
+  },
+  "dshVersion": "0.3.0-rc.3",
+  "labels": {
+    "S_BLANK": {
+      "label": "S_BLANK",
+      "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "workspace": "a",
+      "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "title": "P0-04 空对话（未发消息）",
+      "titleBeforeRename": null,
+      "titleRenamed": true,
+      "blank": true,
+      "state": "present",
+      "listAfterRestart": {
+        "present": true,
+        "agentAvailable": false,
+        "running": false,
+        "projectionsKind": "cached"
+      },
+      "messages": {
+        "user": 0,
+        "userAllUserMessageEvents": 0,
+        "assistant": 0,
+        "appendSurfaceTotal": 0,
+        "note": "user = human prompts (user/message source.kind=\"user\"); userAllUserMessageEvents also counts Host-injected user/message (runtime-context/skill-catalog/time-context); appendSurfaceTotal is the count pagination maxMessages applies to."
+      },
+      "turns": 0,
+      "turnEndCount": 0,
+      "turnEndKinds": [],
+      "toolCallCount": 0,
+      "toolResultCount": 0,
+      "eventCount": 5,
+      "eventCursor": 4,
+      "lastMessage": null,
+      "lastAssistantMessage": null,
+      "hostTruthAfterRestart": {
+        "present": true,
+        "sessionFile": "sessions/<cwdKey:36d9a97d71b5>/session-f7ef31a0-fd60-4921-a804-143f96f95688/session.v4.jsonl.zstd",
+        "sessionFileSha256": "fbbfb4d4c24dc010250f4b77ca9839b028f05aede0961c772838409ac8c11863",
+        "lines": 6,
+        "events": 5,
+        "appendMessages": 0,
+        "lastMessageSha256": null,
+        "rpcAgreement": true,
+        "asOf": "post-Web current (post-web-state.json)",
+        "at2250Snapshot": {
+          "sessionFileSha256": "58d94cbcb252dc66d28197b04a0cec895715fbbd3a85f88f5b5b8193437e7ee8",
+          "lines": 5,
+          "events": 4
+        }
+      },
+      "prompts": [],
+      "listCurrent": {
+        "asOf": "post-Web current (session-list-current.json)",
+        "updatedAt": 1797517429960,
+        "updatedAtUnchanged": true,
+        "title": "P0-04 空对话（未发消息）",
+        "blank": true,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 4,
+        "sessionListMetadata": {
+          "blank": true,
+          "lastPromptAt": null
+        }
+      },
+      "cursorAt2250Snapshot": 3,
+      "eventCountAt2250Snapshot": 4,
+      "endSeed": {
+        "delta": 1,
+        "cursorBefore": 3,
+        "cursorNow": 4,
+        "addedEvents": [
+          {
+            "seq": 4,
+            "type": "session/end-seed",
+            "time": 1797517693442,
+            "timeIso": "2026-12-17T14:28:13.442Z",
+            "data": {},
+            "surfaceOp": null,
+            "ignorable": null
+          }
+        ],
+        "causes": "official Web UI opened/restored this cold session during p04-web capture → Session.fromData(mode:\"restore\") appended session/end-seed {} (dsh-session-store/src/index.ts:271-281)",
+        "notAMessage": true,
+        "note": "NOT a message/turn/tool event; appendMessageCount/lastMessage/title/updatedAt unchanged. See post-web-state.json."
+      }
+    },
+    "S_MULTI": {
+      "label": "S_MULTI",
+      "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "workspace": "a",
+      "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "title": "P0-04 多轮会话（4 轮）",
+      "titleBeforeRename": "仅回复收到一",
+      "titleRenamed": true,
+      "blank": false,
+      "state": "present",
+      "listAfterRestart": {
+        "present": true,
+        "agentAvailable": false,
+        "running": false,
+        "projectionsKind": "cached"
+      },
+      "messages": {
+        "user": 4,
+        "userAllUserMessageEvents": 7,
+        "assistant": 4,
+        "appendSurfaceTotal": 11,
+        "note": "user = human prompts (user/message source.kind=\"user\"); userAllUserMessageEvents also counts Host-injected user/message (runtime-context/skill-catalog/time-context); appendSurfaceTotal is the count pagination maxMessages applies to."
+      },
+      "turns": 4,
+      "turnEndCount": 4,
+      "turnEndKinds": [
+        "completed",
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "toolCallCount": 0,
+      "toolResultCount": 0,
+      "eventCount": 46,
+      "eventCursor": 45,
+      "lastMessage": {
+        "seq": 41,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+        "text": "收到四",
+        "textChars": 3,
+        "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7",
+        "eventSha256": "fe4b641d8bca4654004ecc290cc259d048c45c132f5f0eb3602cba611dd8983f"
+      },
+      "lastAssistantMessage": {
+        "seq": 41,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+        "text": "收到四",
+        "textChars": 3,
+        "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7",
+        "eventSha256": "fe4b641d8bca4654004ecc290cc259d048c45c132f5f0eb3602cba611dd8983f"
+      },
+      "hostTruthAfterRestart": {
+        "present": true,
+        "sessionFile": "sessions/<cwdKey:36d9a97d71b5>/session-26d59014-0e2b-4762-b20a-7cff453f774e/session.v4.jsonl.zstd",
+        "sessionFileSha256": "e85a8cbade51eef4cbcfb7c5257148e8fb45758a2b562ac4959b9d6b495753ef",
+        "lines": 47,
+        "events": 46,
+        "appendMessages": 11,
+        "lastMessageSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7",
+        "rpcAgreement": true,
+        "asOf": "post-Web current (post-web-state.json)",
+        "at2250Snapshot": {
+          "sessionFileSha256": "537cc0fa868489f441f34cfe05270e6ad67937e2ce025987d094c6a00f925b82",
+          "lines": 46,
+          "events": 45
+        }
+      },
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请只回复：收到一",
+          "requestId": "c1fef3ca-0c46-4921-8f58-5390dc7f5046",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 18,
+          "observedAfterMs": 2023,
+          "assistantTexts": [
+            "收到一"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        },
+        {
+          "promptIndex": 1,
+          "text": "请只回复：收到二",
+          "requestId": "e3f1dff1-da5c-44db-8b41-f10c90ca2ca4",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 27,
+          "observedAfterMs": 2035,
+          "assistantTexts": [
+            "收到二"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        },
+        {
+          "promptIndex": 2,
+          "text": "请只回复：收到三",
+          "requestId": "577b82c9-3055-4a1b-b052-037b3c2f2f5a",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 35,
+          "observedAfterMs": 2044,
+          "assistantTexts": [
+            "收到三"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        },
+        {
+          "promptIndex": 3,
+          "text": "请只回复：收到四",
+          "requestId": "b834c9bc-8795-4cc4-bd4d-5c233324d19d",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 43,
+          "observedAfterMs": 2043,
+          "assistantTexts": [
+            "收到四"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        }
+      ],
+      "listCurrent": {
+        "asOf": "post-Web current (session-list-current.json)",
+        "updatedAt": 1797517436201,
+        "updatedAtUnchanged": true,
+        "title": "P0-04 多轮会话（4 轮）",
+        "blank": false,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 45,
+        "sessionListMetadata": {
+          "blank": false,
+          "lastPromptAt": 1797517436201
+        }
+      },
+      "cursorAt2250Snapshot": 44,
+      "eventCountAt2250Snapshot": 45,
+      "endSeed": {
+        "delta": 1,
+        "cursorBefore": 44,
+        "cursorNow": 45,
+        "addedEvents": [
+          {
+            "seq": 45,
+            "type": "session/end-seed",
+            "time": 1797517662824,
+            "timeIso": "2026-12-17T14:27:42.824Z",
+            "data": {},
+            "surfaceOp": null,
+            "ignorable": null
+          }
+        ],
+        "causes": "official Web UI opened/restored this cold session during p04-web capture → Session.fromData(mode:\"restore\") appended session/end-seed {} (dsh-session-store/src/index.ts:271-281)",
+        "notAMessage": true,
+        "note": "NOT a message/turn/tool event; appendMessageCount/lastMessage/title/updatedAt unchanged. See post-web-state.json."
+      }
+    },
+    "S_TOOL": {
+      "label": "S_TOOL",
+      "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "workspace": "a",
+      "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "title": "P0-04 只读工具会话",
+      "titleBeforeRename": "只读查看 notes.txt 中的 nonce",
+      "titleRenamed": true,
+      "blank": false,
+      "state": "present",
+      "listAfterRestart": {
+        "present": true,
+        "agentAvailable": false,
+        "running": false,
+        "projectionsKind": "cached"
+      },
+      "messages": {
+        "user": 1,
+        "userAllUserMessageEvents": 4,
+        "assistant": 2,
+        "appendSurfaceTotal": 6,
+        "note": "user = human prompts (user/message source.kind=\"user\"); userAllUserMessageEvents also counts Host-injected user/message (runtime-context/skill-catalog/time-context); appendSurfaceTotal is the count pagination maxMessages applies to."
+      },
+      "turns": 1,
+      "turnEndCount": 1,
+      "turnEndKinds": [
+        "completed"
+      ],
+      "toolCallCount": 1,
+      "toolResultCount": 1,
+      "eventCount": 27,
+      "eventCursor": 26,
+      "lastMessage": {
+        "seq": 21,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+        "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+        "textChars": 103,
+        "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254",
+        "eventSha256": "311f03a5fc491c3f1e33decaf8adb0fbc5e878a50b9e2b7db7d1aa0c765e9fc2"
+      },
+      "lastAssistantMessage": {
+        "seq": 21,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+        "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+        "textChars": 103,
+        "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254",
+        "eventSha256": "311f03a5fc491c3f1e33decaf8adb0fbc5e878a50b9e2b7db7d1aa0c765e9fc2"
+      },
+      "hostTruthAfterRestart": {
+        "present": true,
+        "sessionFile": "sessions/<cwdKey:36d9a97d71b5>/session-95f8fb94-6cb6-4481-9474-9761e75eac2e/session.v4.jsonl.zstd",
+        "sessionFileSha256": "821dd5773d0bc0dcd9529516b75b7b98c1efd6072ed9ab992904434a51d69e34",
+        "lines": 28,
+        "events": 27,
+        "appendMessages": 6,
+        "lastMessageSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254",
+        "rpcAgreement": true,
+        "asOf": "post-Web current (post-web-state.json)",
+        "at2250Snapshot": {
+          "sessionFileSha256": "ef6d461ffd0344d2c93d29fce08e14ed7a44212ff57cbf4da35a3bc63a639151",
+          "lines": 27,
+          "events": 26
+        }
+      },
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。",
+          "requestId": "258a417a-0d74-404c-b353-a3eca6de4746",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 23,
+          "observedAfterMs": 2015,
+          "assistantTexts": [
+            "",
+            "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。"
+          ],
+          "toolCalls": [
+            {
+              "seq": 17,
+              "callId": "call_800cfc8f842745ed93dcb6bf",
+              "name": "read",
+              "argumentsChars": 25
+            }
+          ],
+          "toolResults": [
+            {
+              "seq": 18,
+              "callId": "call_800cfc8f842745ed93dcb6bf",
+              "isError": false,
+              "textChars": 209
+            }
+          ]
+        }
+      ],
+      "listCurrent": {
+        "asOf": "post-Web current (session-list-current.json)",
+        "updatedAt": 1797517438245,
+        "updatedAtUnchanged": true,
+        "title": "P0-04 只读工具会话",
+        "blank": false,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 26,
+        "sessionListMetadata": {
+          "blank": false,
+          "lastPromptAt": 1797517438245
+        }
+      },
+      "cursorAt2250Snapshot": 25,
+      "eventCountAt2250Snapshot": 26,
+      "endSeed": {
+        "delta": 1,
+        "cursorBefore": 25,
+        "cursorNow": 26,
+        "addedEvents": [
+          {
+            "seq": 26,
+            "type": "session/end-seed",
+            "time": 1797517688714,
+            "timeIso": "2026-12-17T14:28:08.714Z",
+            "data": {},
+            "surfaceOp": null,
+            "ignorable": null
+          }
+        ],
+        "causes": "official Web UI opened/restored this cold session during p04-web capture → Session.fromData(mode:\"restore\") appended session/end-seed {} (dsh-session-store/src/index.ts:271-281)",
+        "notAMessage": true,
+        "note": "NOT a message/turn/tool event; appendMessageCount/lastMessage/title/updatedAt unchanged. See post-web-state.json."
+      },
+      "toolSession": {
+        "ok": true,
+        "turnEndKind": "completed",
+        "toolCalls": [
+          {
+            "seq": 17,
+            "time": 1797517438675,
+            "callId": "call_800cfc8f842745ed93dcb6bf",
+            "name": "read",
+            "argumentsRaw": "{\"file_path\":\"notes.txt\"}",
+            "argumentsChars": 25,
+            "turn": 1,
+            "step": 1
+          }
+        ],
+        "toolResults": [
+          {
+            "seq": 18,
+            "time": 1797517438683,
+            "callId": "call_800cfc8f842745ed93dcb6bf",
+            "messageId": "5bd8132e-b645-49c5-be95-7b4ef150f6f4",
+            "isError": false,
+            "contentTypes": [
+              "text"
+            ],
+            "text": "<path><TEST_ROOT>\\a\\same-name\\notes.txt</path>\n<type>file</type>\n<content>\n1: P0-04 read-only fixture note: alpha-nonce-7f3a\n\n(End of file - total 1 lines)\n</content>",
+            "textChars": 209,
+            "error": null,
+            "metaKeys": [
+              "path",
+              "offset",
+              "lines",
+              "totalLines"
+            ],
+            "turn": 1,
+            "step": 1
+          }
+        ],
+        "approvalEvents": [],
+        "note": "tool/call + tool/result presence in session/events; arguments and result text are in tool-session-events.json and fixture-sessions.json (prompts[].toolCalls/toolResults)."
+      }
+    },
+    "S_B": {
+      "label": "S_B",
+      "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "cwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "workspace": "b",
+      "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "title": "P0-04 同名目录 B",
+      "titleBeforeRename": "要求只回复乙目录",
+      "titleRenamed": true,
+      "blank": false,
+      "state": "present",
+      "listAfterRestart": {
+        "present": true,
+        "agentAvailable": false,
+        "running": false,
+        "projectionsKind": "cached"
+      },
+      "messages": {
+        "user": 1,
+        "userAllUserMessageEvents": 4,
+        "assistant": 1,
+        "appendSurfaceTotal": 5,
+        "note": "user = human prompts (user/message source.kind=\"user\"); userAllUserMessageEvents also counts Host-injected user/message (runtime-context/skill-catalog/time-context); appendSurfaceTotal is the count pagination maxMessages applies to."
+      },
+      "turns": 1,
+      "turnEndCount": 1,
+      "turnEndKinds": [
+        "completed"
+      ],
+      "toolCallCount": 0,
+      "toolResultCount": 0,
+      "eventCount": 21,
+      "eventCursor": 20,
+      "lastMessage": {
+        "seq": 16,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+        "text": "乙目录",
+        "textChars": 3,
+        "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a",
+        "eventSha256": "6cb0b1f1d401c37dc352f27df4f9e54fa99d57deeaec921994eee28cf0cf89a9"
+      },
+      "lastAssistantMessage": {
+        "seq": 16,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+        "text": "乙目录",
+        "textChars": 3,
+        "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a",
+        "eventSha256": "6cb0b1f1d401c37dc352f27df4f9e54fa99d57deeaec921994eee28cf0cf89a9"
+      },
+      "hostTruthAfterRestart": {
+        "present": true,
+        "sessionFile": "sessions/<cwdKey:c73ddb7f8707>/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6/session.v4.jsonl.zstd",
+        "sessionFileSha256": "13a077ed9b9d9c61a68c3c7f4b4b8ab43ea63097317b985e7082ecc879660caf",
+        "lines": 22,
+        "events": 21,
+        "appendMessages": 5,
+        "lastMessageSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a",
+        "rpcAgreement": true,
+        "asOf": "post-Web current (post-web-state.json)",
+        "at2250Snapshot": {
+          "sessionFileSha256": "13a077ed9b9d9c61a68c3c7f4b4b8ab43ea63097317b985e7082ecc879660caf",
+          "lines": 22,
+          "events": 21
+        }
+      },
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请只回复：乙目录",
+          "requestId": "52dd69b3-b1eb-41aa-9e7d-b57aa8c70508",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 18,
+          "observedAfterMs": 2024,
+          "assistantTexts": [
+            "乙目录"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        }
+      ],
+      "listCurrent": {
+        "asOf": "post-Web current (session-list-current.json)",
+        "updatedAt": 1797517440266,
+        "updatedAtUnchanged": true,
+        "title": "P0-04 同名目录 B",
+        "blank": false,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 20,
+        "sessionListMetadata": {
+          "blank": false,
+          "lastPromptAt": 1797517440266
+        }
+      },
+      "cursorAt2250Snapshot": 20,
+      "eventCountAt2250Snapshot": 21,
+      "endSeed": {
+        "delta": 0,
+        "cursorBefore": 20,
+        "cursorNow": 20,
+        "addedEvents": [],
+        "causes": "official Web UI opened/restored this cold session during p04-web capture → Session.fromData(mode:\"restore\") appended session/end-seed {} (dsh-session-store/src/index.ts:271-281)",
+        "notAMessage": true,
+        "note": "NOT a message/turn/tool event; appendMessageCount/lastMessage/title/updatedAt unchanged. See post-web-state.json."
+      }
+    },
+    "S_DEL": {
+      "label": "S_DEL",
+      "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+      "cwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "workspace": "b",
+      "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "title": "P0-04 待删除会话",
+      "titleBeforeRename": "仅回复待删除",
+      "titleRenamed": true,
+      "blank": false,
+      "state": "deleted-after-restart",
+      "listAfterRestart": {
+        "present": false,
+        "expected": "absent (session/not-found)"
+      },
+      "messages": {
+        "user": 1,
+        "userAllUserMessageEvents": 4,
+        "assistant": 1,
+        "appendSurfaceTotal": 5,
+        "note": "user = human prompts (user/message source.kind=\"user\"); userAllUserMessageEvents also counts Host-injected user/message (runtime-context/skill-catalog/time-context); appendSurfaceTotal is the count pagination maxMessages applies to."
+      },
+      "turns": 1,
+      "turnEndCount": 1,
+      "turnEndKinds": [
+        "completed"
+      ],
+      "toolCallCount": 0,
+      "toolResultCount": 0,
+      "eventCount": 21,
+      "eventCursor": 20,
+      "lastMessage": {
+        "seq": 16,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "c0589f0a-681a-48fa-8bf2-a7aa8c59f3ce",
+        "text": "待删除",
+        "textChars": 3,
+        "textSha256": "ee96dc1ebe963f571e8b83be56e21816841c7231d0d6a6f3d74399ef84415497",
+        "eventSha256": "90232d6ee1fade8e9f7a31c0af6b089fe19bcbace9dc452ff9642734f6de4f2b"
+      },
+      "lastAssistantMessage": {
+        "seq": 16,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "c0589f0a-681a-48fa-8bf2-a7aa8c59f3ce",
+        "text": "待删除",
+        "textChars": 3,
+        "textSha256": "ee96dc1ebe963f571e8b83be56e21816841c7231d0d6a6f3d74399ef84415497",
+        "eventSha256": "90232d6ee1fade8e9f7a31c0af6b089fe19bcbace9dc452ff9642734f6de4f2b"
+      },
+      "hostTruthAfterRestart": {
+        "present": false,
+        "sessionFile": null,
+        "sessionFileSha256": null,
+        "lines": null,
+        "events": null,
+        "appendMessages": null,
+        "lastMessageSha256": null,
+        "rpcAgreement": null
+      },
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请只回复：待删除",
+          "requestId": "c96aa20b-017d-4c4b-bc55-c1f356e81159",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 18,
+          "observedAfterMs": 2020,
+          "assistantTexts": [
+            "待删除"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        }
+      ]
+    },
+    "S_DEL2": {
+      "label": "S_DEL2",
+      "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+      "cwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "workspace": null,
+      "workspaceId": null,
+      "title": "P0-04 设备删除演示（S_DEL2）",
+      "titleBeforeRename": "仅回复删除演示",
+      "titleRenamed": true,
+      "blank": false,
+      "state": "deleted-after-restart (device deletion demo)",
+      "listAfterRestart": {
+        "present": false,
+        "expected": "absent (session/not-found)"
+      },
+      "messages": {
+        "user": 1,
+        "userAllUserMessageEvents": 4,
+        "assistant": 1,
+        "appendSurfaceTotal": 5,
+        "note": "same counting rules as the other fixtures: user = human prompts; appendSurfaceTotal includes Host-injected user/message."
+      },
+      "turns": 1,
+      "turnEndCount": 1,
+      "turnEndKinds": [
+        "completed"
+      ],
+      "toolCallCount": 0,
+      "toolResultCount": 0,
+      "eventCount": 21,
+      "eventCursor": 20,
+      "lastMessage": {
+        "seq": 16,
+        "type": "assistant/message",
+        "messageId": "55153100-b95f-47bf-964a-da2338c1dd77",
+        "text": "删除演示",
+        "textSha256": "82649658f596e2eb5c994e1a9e5fe787967e0c6748a27080f6812fd88e4d2070"
+      },
+      "lastAssistantMessage": null,
+      "hostTruthAfterRestart": null,
+      "deviceDeletionDemo": true,
+      "createdVia": "session/create {request:{cwd}} — not attached to workspace b (so it groups under 未分组 in the Web sidebar like the lead smoke session)",
+      "promptText": "请只回复：删除演示",
+      "requestId": "2880d5d1-47c1-4633-81ed-0d1b47df4bf9",
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请只回复：删除演示",
+          "requestId": "2880d5d1-47c1-4633-81ed-0d1b47df4bf9",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 18,
+          "observedAfterMs": 2036,
+          "assistantTexts": [
+            "删除演示"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        }
+      ]
+    }
+  },
+  "sessions": [
+    {
+      "label": "S_BLANK",
+      "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "workspace": "a",
+      "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "title": "P0-04 空对话（未发消息）",
+      "titleBeforeRename": null,
+      "titleRenamed": true,
+      "blank": true,
+      "state": "present",
+      "listAfterRestart": {
+        "present": true,
+        "agentAvailable": false,
+        "running": false,
+        "projectionsKind": "cached"
+      },
+      "messages": {
+        "user": 0,
+        "userAllUserMessageEvents": 0,
+        "assistant": 0,
+        "appendSurfaceTotal": 0,
+        "note": "user = human prompts (user/message source.kind=\"user\"); userAllUserMessageEvents also counts Host-injected user/message (runtime-context/skill-catalog/time-context); appendSurfaceTotal is the count pagination maxMessages applies to."
+      },
+      "turns": 0,
+      "turnEndCount": 0,
+      "turnEndKinds": [],
+      "toolCallCount": 0,
+      "toolResultCount": 0,
+      "eventCount": 5,
+      "eventCursor": 4,
+      "lastMessage": null,
+      "lastAssistantMessage": null,
+      "hostTruthAfterRestart": {
+        "present": true,
+        "sessionFile": "sessions/<cwdKey:36d9a97d71b5>/session-f7ef31a0-fd60-4921-a804-143f96f95688/session.v4.jsonl.zstd",
+        "sessionFileSha256": "fbbfb4d4c24dc010250f4b77ca9839b028f05aede0961c772838409ac8c11863",
+        "lines": 6,
+        "events": 5,
+        "appendMessages": 0,
+        "lastMessageSha256": null,
+        "rpcAgreement": true,
+        "asOf": "post-Web current (post-web-state.json)",
+        "at2250Snapshot": {
+          "sessionFileSha256": "58d94cbcb252dc66d28197b04a0cec895715fbbd3a85f88f5b5b8193437e7ee8",
+          "lines": 5,
+          "events": 4
+        }
+      },
+      "prompts": [],
+      "listCurrent": {
+        "asOf": "post-Web current (session-list-current.json)",
+        "updatedAt": 1797517429960,
+        "updatedAtUnchanged": true,
+        "title": "P0-04 空对话（未发消息）",
+        "blank": true,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 4,
+        "sessionListMetadata": {
+          "blank": true,
+          "lastPromptAt": null
+        }
+      },
+      "cursorAt2250Snapshot": 3,
+      "eventCountAt2250Snapshot": 4,
+      "endSeed": {
+        "delta": 1,
+        "cursorBefore": 3,
+        "cursorNow": 4,
+        "addedEvents": [
+          {
+            "seq": 4,
+            "type": "session/end-seed",
+            "time": 1797517693442,
+            "timeIso": "2026-12-17T14:28:13.442Z",
+            "data": {},
+            "surfaceOp": null,
+            "ignorable": null
+          }
+        ],
+        "causes": "official Web UI opened/restored this cold session during p04-web capture → Session.fromData(mode:\"restore\") appended session/end-seed {} (dsh-session-store/src/index.ts:271-281)",
+        "notAMessage": true,
+        "note": "NOT a message/turn/tool event; appendMessageCount/lastMessage/title/updatedAt unchanged. See post-web-state.json."
+      }
+    },
+    {
+      "label": "S_MULTI",
+      "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "workspace": "a",
+      "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "title": "P0-04 多轮会话（4 轮）",
+      "titleBeforeRename": "仅回复收到一",
+      "titleRenamed": true,
+      "blank": false,
+      "state": "present",
+      "listAfterRestart": {
+        "present": true,
+        "agentAvailable": false,
+        "running": false,
+        "projectionsKind": "cached"
+      },
+      "messages": {
+        "user": 4,
+        "userAllUserMessageEvents": 7,
+        "assistant": 4,
+        "appendSurfaceTotal": 11,
+        "note": "user = human prompts (user/message source.kind=\"user\"); userAllUserMessageEvents also counts Host-injected user/message (runtime-context/skill-catalog/time-context); appendSurfaceTotal is the count pagination maxMessages applies to."
+      },
+      "turns": 4,
+      "turnEndCount": 4,
+      "turnEndKinds": [
+        "completed",
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "toolCallCount": 0,
+      "toolResultCount": 0,
+      "eventCount": 46,
+      "eventCursor": 45,
+      "lastMessage": {
+        "seq": 41,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+        "text": "收到四",
+        "textChars": 3,
+        "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7",
+        "eventSha256": "fe4b641d8bca4654004ecc290cc259d048c45c132f5f0eb3602cba611dd8983f"
+      },
+      "lastAssistantMessage": {
+        "seq": 41,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "0d22b9f5-6000-458f-8274-087ff9c7ac8b",
+        "text": "收到四",
+        "textChars": 3,
+        "textSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7",
+        "eventSha256": "fe4b641d8bca4654004ecc290cc259d048c45c132f5f0eb3602cba611dd8983f"
+      },
+      "hostTruthAfterRestart": {
+        "present": true,
+        "sessionFile": "sessions/<cwdKey:36d9a97d71b5>/session-26d59014-0e2b-4762-b20a-7cff453f774e/session.v4.jsonl.zstd",
+        "sessionFileSha256": "e85a8cbade51eef4cbcfb7c5257148e8fb45758a2b562ac4959b9d6b495753ef",
+        "lines": 47,
+        "events": 46,
+        "appendMessages": 11,
+        "lastMessageSha256": "d93c3932bc5b44b77c22e816e7b3a731a0fb9951c5107233b3e56c2e5bfdc7e7",
+        "rpcAgreement": true,
+        "asOf": "post-Web current (post-web-state.json)",
+        "at2250Snapshot": {
+          "sessionFileSha256": "537cc0fa868489f441f34cfe05270e6ad67937e2ce025987d094c6a00f925b82",
+          "lines": 46,
+          "events": 45
+        }
+      },
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请只回复：收到一",
+          "requestId": "c1fef3ca-0c46-4921-8f58-5390dc7f5046",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 18,
+          "observedAfterMs": 2023,
+          "assistantTexts": [
+            "收到一"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        },
+        {
+          "promptIndex": 1,
+          "text": "请只回复：收到二",
+          "requestId": "e3f1dff1-da5c-44db-8b41-f10c90ca2ca4",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 27,
+          "observedAfterMs": 2035,
+          "assistantTexts": [
+            "收到二"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        },
+        {
+          "promptIndex": 2,
+          "text": "请只回复：收到三",
+          "requestId": "577b82c9-3055-4a1b-b052-037b3c2f2f5a",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 35,
+          "observedAfterMs": 2044,
+          "assistantTexts": [
+            "收到三"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        },
+        {
+          "promptIndex": 3,
+          "text": "请只回复：收到四",
+          "requestId": "b834c9bc-8795-4cc4-bd4d-5c233324d19d",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 43,
+          "observedAfterMs": 2043,
+          "assistantTexts": [
+            "收到四"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        }
+      ],
+      "listCurrent": {
+        "asOf": "post-Web current (session-list-current.json)",
+        "updatedAt": 1797517436201,
+        "updatedAtUnchanged": true,
+        "title": "P0-04 多轮会话（4 轮）",
+        "blank": false,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 45,
+        "sessionListMetadata": {
+          "blank": false,
+          "lastPromptAt": 1797517436201
+        }
+      },
+      "cursorAt2250Snapshot": 44,
+      "eventCountAt2250Snapshot": 45,
+      "endSeed": {
+        "delta": 1,
+        "cursorBefore": 44,
+        "cursorNow": 45,
+        "addedEvents": [
+          {
+            "seq": 45,
+            "type": "session/end-seed",
+            "time": 1797517662824,
+            "timeIso": "2026-12-17T14:27:42.824Z",
+            "data": {},
+            "surfaceOp": null,
+            "ignorable": null
+          }
+        ],
+        "causes": "official Web UI opened/restored this cold session during p04-web capture → Session.fromData(mode:\"restore\") appended session/end-seed {} (dsh-session-store/src/index.ts:271-281)",
+        "notAMessage": true,
+        "note": "NOT a message/turn/tool event; appendMessageCount/lastMessage/title/updatedAt unchanged. See post-web-state.json."
+      }
+    },
+    {
+      "label": "S_TOOL",
+      "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "workspace": "a",
+      "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "title": "P0-04 只读工具会话",
+      "titleBeforeRename": "只读查看 notes.txt 中的 nonce",
+      "titleRenamed": true,
+      "blank": false,
+      "state": "present",
+      "listAfterRestart": {
+        "present": true,
+        "agentAvailable": false,
+        "running": false,
+        "projectionsKind": "cached"
+      },
+      "messages": {
+        "user": 1,
+        "userAllUserMessageEvents": 4,
+        "assistant": 2,
+        "appendSurfaceTotal": 6,
+        "note": "user = human prompts (user/message source.kind=\"user\"); userAllUserMessageEvents also counts Host-injected user/message (runtime-context/skill-catalog/time-context); appendSurfaceTotal is the count pagination maxMessages applies to."
+      },
+      "turns": 1,
+      "turnEndCount": 1,
+      "turnEndKinds": [
+        "completed"
+      ],
+      "toolCallCount": 1,
+      "toolResultCount": 1,
+      "eventCount": 27,
+      "eventCursor": 26,
+      "lastMessage": {
+        "seq": 21,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+        "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+        "textChars": 103,
+        "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254",
+        "eventSha256": "311f03a5fc491c3f1e33decaf8adb0fbc5e878a50b9e2b7db7d1aa0c765e9fc2"
+      },
+      "lastAssistantMessage": {
+        "seq": 21,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "82b468af-4b76-4d8b-90a9-c99f681f3fde",
+        "text": "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。",
+        "textChars": 103,
+        "textSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254",
+        "eventSha256": "311f03a5fc491c3f1e33decaf8adb0fbc5e878a50b9e2b7db7d1aa0c765e9fc2"
+      },
+      "hostTruthAfterRestart": {
+        "present": true,
+        "sessionFile": "sessions/<cwdKey:36d9a97d71b5>/session-95f8fb94-6cb6-4481-9474-9761e75eac2e/session.v4.jsonl.zstd",
+        "sessionFileSha256": "821dd5773d0bc0dcd9529516b75b7b98c1efd6072ed9ab992904434a51d69e34",
+        "lines": 28,
+        "events": 27,
+        "appendMessages": 6,
+        "lastMessageSha256": "67ba6625aeadbdc1190a62b32f47ecb2df5d4e83fa9c0d72db8d7eac886c1254",
+        "rpcAgreement": true,
+        "asOf": "post-Web current (post-web-state.json)",
+        "at2250Snapshot": {
+          "sessionFileSha256": "ef6d461ffd0344d2c93d29fce08e14ed7a44212ff57cbf4da35a3bc63a639151",
+          "lines": 27,
+          "events": 26
+        }
+      },
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。",
+          "requestId": "258a417a-0d74-404c-b353-a3eca6de4746",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 23,
+          "observedAfterMs": 2015,
+          "assistantTexts": [
+            "",
+            "`alpha-nonce-7f3a`\n\n`notes.txt` 的原文是：\n\n```\nP0-04 read-only fixture note: alpha-nonce-7f3a\n```\n\n未修改任何文件。"
+          ],
+          "toolCalls": [
+            {
+              "seq": 17,
+              "callId": "call_800cfc8f842745ed93dcb6bf",
+              "name": "read",
+              "argumentsChars": 25
+            }
+          ],
+          "toolResults": [
+            {
+              "seq": 18,
+              "callId": "call_800cfc8f842745ed93dcb6bf",
+              "isError": false,
+              "textChars": 209
+            }
+          ]
+        }
+      ],
+      "listCurrent": {
+        "asOf": "post-Web current (session-list-current.json)",
+        "updatedAt": 1797517438245,
+        "updatedAtUnchanged": true,
+        "title": "P0-04 只读工具会话",
+        "blank": false,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 26,
+        "sessionListMetadata": {
+          "blank": false,
+          "lastPromptAt": 1797517438245
+        }
+      },
+      "cursorAt2250Snapshot": 25,
+      "eventCountAt2250Snapshot": 26,
+      "endSeed": {
+        "delta": 1,
+        "cursorBefore": 25,
+        "cursorNow": 26,
+        "addedEvents": [
+          {
+            "seq": 26,
+            "type": "session/end-seed",
+            "time": 1797517688714,
+            "timeIso": "2026-12-17T14:28:08.714Z",
+            "data": {},
+            "surfaceOp": null,
+            "ignorable": null
+          }
+        ],
+        "causes": "official Web UI opened/restored this cold session during p04-web capture → Session.fromData(mode:\"restore\") appended session/end-seed {} (dsh-session-store/src/index.ts:271-281)",
+        "notAMessage": true,
+        "note": "NOT a message/turn/tool event; appendMessageCount/lastMessage/title/updatedAt unchanged. See post-web-state.json."
+      },
+      "toolSession": {
+        "ok": true,
+        "turnEndKind": "completed",
+        "toolCalls": [
+          {
+            "seq": 17,
+            "time": 1797517438675,
+            "callId": "call_800cfc8f842745ed93dcb6bf",
+            "name": "read",
+            "argumentsRaw": "{\"file_path\":\"notes.txt\"}",
+            "argumentsChars": 25,
+            "turn": 1,
+            "step": 1
+          }
+        ],
+        "toolResults": [
+          {
+            "seq": 18,
+            "time": 1797517438683,
+            "callId": "call_800cfc8f842745ed93dcb6bf",
+            "messageId": "5bd8132e-b645-49c5-be95-7b4ef150f6f4",
+            "isError": false,
+            "contentTypes": [
+              "text"
+            ],
+            "text": "<path><TEST_ROOT>\\a\\same-name\\notes.txt</path>\n<type>file</type>\n<content>\n1: P0-04 read-only fixture note: alpha-nonce-7f3a\n\n(End of file - total 1 lines)\n</content>",
+            "textChars": 209,
+            "error": null,
+            "metaKeys": [
+              "path",
+              "offset",
+              "lines",
+              "totalLines"
+            ],
+            "turn": 1,
+            "step": 1
+          }
+        ],
+        "approvalEvents": [],
+        "note": "tool/call + tool/result presence in session/events; arguments and result text are in tool-session-events.json and fixture-sessions.json (prompts[].toolCalls/toolResults)."
+      }
+    },
+    {
+      "label": "S_B",
+      "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "cwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "workspace": "b",
+      "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "title": "P0-04 同名目录 B",
+      "titleBeforeRename": "要求只回复乙目录",
+      "titleRenamed": true,
+      "blank": false,
+      "state": "present",
+      "listAfterRestart": {
+        "present": true,
+        "agentAvailable": false,
+        "running": false,
+        "projectionsKind": "cached"
+      },
+      "messages": {
+        "user": 1,
+        "userAllUserMessageEvents": 4,
+        "assistant": 1,
+        "appendSurfaceTotal": 5,
+        "note": "user = human prompts (user/message source.kind=\"user\"); userAllUserMessageEvents also counts Host-injected user/message (runtime-context/skill-catalog/time-context); appendSurfaceTotal is the count pagination maxMessages applies to."
+      },
+      "turns": 1,
+      "turnEndCount": 1,
+      "turnEndKinds": [
+        "completed"
+      ],
+      "toolCallCount": 0,
+      "toolResultCount": 0,
+      "eventCount": 21,
+      "eventCursor": 20,
+      "lastMessage": {
+        "seq": 16,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+        "text": "乙目录",
+        "textChars": 3,
+        "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a",
+        "eventSha256": "6cb0b1f1d401c37dc352f27df4f9e54fa99d57deeaec921994eee28cf0cf89a9"
+      },
+      "lastAssistantMessage": {
+        "seq": 16,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "2b9f776c-354e-414d-ad0e-a48942d40819",
+        "text": "乙目录",
+        "textChars": 3,
+        "textSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a",
+        "eventSha256": "6cb0b1f1d401c37dc352f27df4f9e54fa99d57deeaec921994eee28cf0cf89a9"
+      },
+      "hostTruthAfterRestart": {
+        "present": true,
+        "sessionFile": "sessions/<cwdKey:c73ddb7f8707>/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6/session.v4.jsonl.zstd",
+        "sessionFileSha256": "13a077ed9b9d9c61a68c3c7f4b4b8ab43ea63097317b985e7082ecc879660caf",
+        "lines": 22,
+        "events": 21,
+        "appendMessages": 5,
+        "lastMessageSha256": "69f9f6c530596325fca12ae14868f6f432f560f0dee2a193a632cb5cefc55b8a",
+        "rpcAgreement": true,
+        "asOf": "post-Web current (post-web-state.json)",
+        "at2250Snapshot": {
+          "sessionFileSha256": "13a077ed9b9d9c61a68c3c7f4b4b8ab43ea63097317b985e7082ecc879660caf",
+          "lines": 22,
+          "events": 21
+        }
+      },
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请只回复：乙目录",
+          "requestId": "52dd69b3-b1eb-41aa-9e7d-b57aa8c70508",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 18,
+          "observedAfterMs": 2024,
+          "assistantTexts": [
+            "乙目录"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        }
+      ],
+      "listCurrent": {
+        "asOf": "post-Web current (session-list-current.json)",
+        "updatedAt": 1797517440266,
+        "updatedAtUnchanged": true,
+        "title": "P0-04 同名目录 B",
+        "blank": false,
+        "running": false,
+        "agentAvailable": false,
+        "projectionsKind": "cached",
+        "projectionsAsOfSeq": 20,
+        "sessionListMetadata": {
+          "blank": false,
+          "lastPromptAt": 1797517440266
+        }
+      },
+      "cursorAt2250Snapshot": 20,
+      "eventCountAt2250Snapshot": 21,
+      "endSeed": {
+        "delta": 0,
+        "cursorBefore": 20,
+        "cursorNow": 20,
+        "addedEvents": [],
+        "causes": "official Web UI opened/restored this cold session during p04-web capture → Session.fromData(mode:\"restore\") appended session/end-seed {} (dsh-session-store/src/index.ts:271-281)",
+        "notAMessage": true,
+        "note": "NOT a message/turn/tool event; appendMessageCount/lastMessage/title/updatedAt unchanged. See post-web-state.json."
+      }
+    },
+    {
+      "label": "S_DEL",
+      "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+      "cwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "workspace": "b",
+      "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "title": "P0-04 待删除会话",
+      "titleBeforeRename": "仅回复待删除",
+      "titleRenamed": true,
+      "blank": false,
+      "state": "deleted-after-restart",
+      "listAfterRestart": {
+        "present": false,
+        "expected": "absent (session/not-found)"
+      },
+      "messages": {
+        "user": 1,
+        "userAllUserMessageEvents": 4,
+        "assistant": 1,
+        "appendSurfaceTotal": 5,
+        "note": "user = human prompts (user/message source.kind=\"user\"); userAllUserMessageEvents also counts Host-injected user/message (runtime-context/skill-catalog/time-context); appendSurfaceTotal is the count pagination maxMessages applies to."
+      },
+      "turns": 1,
+      "turnEndCount": 1,
+      "turnEndKinds": [
+        "completed"
+      ],
+      "toolCallCount": 0,
+      "toolResultCount": 0,
+      "eventCount": 21,
+      "eventCursor": 20,
+      "lastMessage": {
+        "seq": 16,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "c0589f0a-681a-48fa-8bf2-a7aa8c59f3ce",
+        "text": "待删除",
+        "textChars": 3,
+        "textSha256": "ee96dc1ebe963f571e8b83be56e21816841c7231d0d6a6f3d74399ef84415497",
+        "eventSha256": "90232d6ee1fade8e9f7a31c0af6b089fe19bcbace9dc452ff9642734f6de4f2b"
+      },
+      "lastAssistantMessage": {
+        "seq": 16,
+        "type": "assistant/message",
+        "role": "assistant",
+        "messageId": "c0589f0a-681a-48fa-8bf2-a7aa8c59f3ce",
+        "text": "待删除",
+        "textChars": 3,
+        "textSha256": "ee96dc1ebe963f571e8b83be56e21816841c7231d0d6a6f3d74399ef84415497",
+        "eventSha256": "90232d6ee1fade8e9f7a31c0af6b089fe19bcbace9dc452ff9642734f6de4f2b"
+      },
+      "hostTruthAfterRestart": {
+        "present": false,
+        "sessionFile": null,
+        "sessionFileSha256": null,
+        "lines": null,
+        "events": null,
+        "appendMessages": null,
+        "lastMessageSha256": null,
+        "rpcAgreement": null
+      },
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请只回复：待删除",
+          "requestId": "c96aa20b-017d-4c4b-bc55-c1f356e81159",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 18,
+          "observedAfterMs": 2020,
+          "assistantTexts": [
+            "待删除"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        }
+      ]
+    },
+    {
+      "label": "S_DEL2",
+      "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+      "cwd": "<TEST_ROOT>\\b\\same-name",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "workspace": null,
+      "workspaceId": null,
+      "title": "P0-04 设备删除演示（S_DEL2）",
+      "titleBeforeRename": "仅回复删除演示",
+      "titleRenamed": true,
+      "blank": false,
+      "state": "deleted-after-restart (device deletion demo)",
+      "listAfterRestart": {
+        "present": false,
+        "expected": "absent (session/not-found)"
+      },
+      "messages": {
+        "user": 1,
+        "userAllUserMessageEvents": 4,
+        "assistant": 1,
+        "appendSurfaceTotal": 5,
+        "note": "same counting rules as the other fixtures: user = human prompts; appendSurfaceTotal includes Host-injected user/message."
+      },
+      "turns": 1,
+      "turnEndCount": 1,
+      "turnEndKinds": [
+        "completed"
+      ],
+      "toolCallCount": 0,
+      "toolResultCount": 0,
+      "eventCount": 21,
+      "eventCursor": 20,
+      "lastMessage": {
+        "seq": 16,
+        "type": "assistant/message",
+        "messageId": "55153100-b95f-47bf-964a-da2338c1dd77",
+        "text": "删除演示",
+        "textSha256": "82649658f596e2eb5c994e1a9e5fe787967e0c6748a27080f6812fd88e4d2070"
+      },
+      "lastAssistantMessage": null,
+      "hostTruthAfterRestart": null,
+      "deviceDeletionDemo": true,
+      "createdVia": "session/create {request:{cwd}} — not attached to workspace b (so it groups under 未分组 in the Web sidebar like the lead smoke session)",
+      "promptText": "请只回复：删除演示",
+      "requestId": "2880d5d1-47c1-4633-81ed-0d1b47df4bf9",
+      "prompts": [
+        {
+          "promptIndex": 0,
+          "text": "请只回复：删除演示",
+          "requestId": "2880d5d1-47c1-4633-81ed-0d1b47df4bf9",
+          "accepted": true,
+          "turnEndKind": "completed",
+          "turnEndSeq": 18,
+          "observedAfterMs": 2036,
+          "assistantTexts": [
+            "删除演示"
+          ],
+          "toolCalls": [],
+          "toolResults": []
+        }
+      ]
+    }
+  ],
+  "workspaces": {
+    "a": {
+      "ok": true,
+      "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+      "path": "<TEST_ROOT>\\a\\same-name",
+      "pathLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "same-name",
+      "created": true,
+      "sessionIds": [
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+      ],
+      "sessionIdsBeforeDelete": [
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+      ],
+      "sessionIdsAfterRestartCheck": null,
+      "sessionIdsNote": "sessionIds = current membership (S_DEL filtered out after its deletion; verified via delete-check.json → steps.workspaceBAfterRestart.sessionIds = [S_B]). sessionIdsBeforeDelete is what workspace/create returned right after attaching sessions in the create stage."
+    },
+    "b": {
+      "ok": true,
+      "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "path": "<TEST_ROOT>\\b\\same-name",
+      "pathLabel": "<TEST_ROOT>\\b\\same-name",
+      "title": "same-name",
+      "created": true,
+      "sessionIds": [
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+      ],
+      "sessionIdsBeforeDelete": [
+        "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+      ],
+      "sessionIdsAfterRestartCheck": [
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+      ],
+      "sessionIdsNote": "sessionIds = current membership (S_DEL filtered out after its deletion; verified via delete-check.json → steps.workspaceBAfterRestart.sessionIds = [S_B]). sessionIdsBeforeDelete is what workspace/create returned right after attaching sessions in the create stage."
+    }
+  },
+  "otherSessions": [
+    {
+      "sessionId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "请求回复链路已通",
+      "updatedAt": 1797517017057,
+      "note": "pre-existing lead smoke session (not a P0-04 fixture; expected to remain visible in list and Web sidebar \"未分组\")"
+    }
+  ],
+  "deviceDeletionDemo": {
+    "label": "S_DEL2",
+    "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+    "title": "P0-04 设备删除演示（S_DEL2）",
+    "createdVia": "session/create {request:{cwd}} — not attached to workspace b (so it groups under 未分组 in the Web sidebar like the lead smoke session)",
+    "cursorAtCreate": 20,
+    "messagesAtCreate": {
+      "user": 1,
+      "assistant": 1,
+      "appendSurfaceTotal": 5
+    },
+    "state": "deleted-after-restart",
+    "purpose": "Lead-requested device-side DATA-05 deletion demo: create → lead refreshes device to see S_DEL2 → stop DSH, remove only S_DEL2 persistent files, restart same runtime → device refreshes to see it gone.",
+    "createRecord": "device-delete-demo.json",
+    "deletionRecord": "delete-check-del2.json",
+    "mechanism": "Device-side DATA-05 demonstration: stop the isolated DSH instance → remove ONLY S_DEL2's persistent files under %TEMP%\\dsh-native-p04\\home (session log + per-session projection cache) → restart the SAME runtime → verify session/list no longer contains S_DEL2 and session/events returns session/not-found. rc.3 Web has no delete-session entry (archive only); this is Host file removal, not a Web delete button.",
+    "deletedAfterRestart": true,
+    "removedPaths": [
+      "sessions/<cwdKey:c73ddb7f8707>/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5/session.v4.jsonl.zstd",
+      "storages/session_projcache/sessions/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5.json"
+    ],
+    "removedEmptySessionDirs": [
+      "sessions/<cwdKey:c73ddb7f8707>/session-7675665c-6d80-411d-aa99-f3a1fbeb72a5/"
+    ],
+    "emptyDirCleanup": {
+      "at": "2026-12-17T14:33:21.117Z",
+      "filesInsideBeforeRemoval": 0,
+      "note": "After unlinking the S_DEL2 session log + projcache, the now-empty per-session directory remained because the delete script rmdir guard used path depth 3 instead of 4 (sessions/<cwdKey>/<sessionId>). During evidence finalization the empty directory was verified to contain 0 files and removed with rmdir. No session file or other session was touched; list/events already showed the session absent before this cleanup (empty dir is not a session). Script guard fixed for future re-runs."
+    },
+    "deletionChecks": {
+      "total": 12,
+      "pass": 12,
+      "failed": []
+    },
+    "eventsAfterRestart": {
+      "httpStatus": 200,
+      "ok": false,
+      "envelopeType": "server-response",
+      "resultOk": false,
+      "error": {
+        "code": "session/not-found",
+        "message": "session \"session-7675665c-6d80-411d-aa99-f3a1fbeb72a5\" not found",
+        "details": {
+          "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5"
+        }
+      }
+    },
+    "listAfterRestart": {
+      "itemCount": 5,
+      "containsSDel2": false,
+      "sessionIds": [
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+      ]
+    },
+    "listAtCreate": {
+      "itemCount": 6,
+      "position": 0,
+      "sessionIdsOrder": [
+        "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+        "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+      ]
+    },
+    "note": "Kept SEPARATE from S_DEL: S_DEL was deleted in fixtures.mjs --stage delete; S_DEL2 is the device deletion demo deleted by device-delete-demo.mjs --stage delete after the lead confirmed the device showed it. Both are Host file removals (rc.3 Web has no delete-session entry). S_DEL2 was created with cwd=b/same-name (not attached to workspace b; it shows in 未分组 in the Web sidebar)."
+  },
+  "postWebState": {
+    "generatedAt": "2026-12-17T14:30:25.221Z",
+    "capturedAtNote": "after 22:25 host-truth snapshot; after official Web UI opened S_MULTI/S_TOOL/S_BLANK; after S_DEL2 device deletion",
+    "conclusion": "The three extra events are Host restore markers (`session/end-seed`, data {}) appended when the official Web UI opened/restored those cold sessions during p04-web's capture (~22:27:42–22:28:13 +08:00). Source: dsh-session-store/src/index.ts:271-281 — in mode \"restore\" (Session.fromData over opened stored data) the constructor appends `session/end-seed {}` unless the log already ends with an end-seed. NOT caused by fixtures create/prompt/rename (all finished 22:24:07) nor by the S_DEL/S_DEL2 deletion. NOT by lead's native list refresh (session/list is passive; S_B and smoke were listed by the device and unchanged). It is a write by the official Web UI path, so \"opening a cold session in the Web UI\" is not zero-write — but it does not add messages, tools, turns, or change title/updatedAt. S_B was never opened in the Web capture and stayed at cursor 20; smoke stayed 19. p04-web independently confirmed the same cursors and that its restoreBlank reused S_BLANK via session/create (no new session).",
+    "baselineCursors": {
+      "S_BLANK": 3,
+      "S_MULTI": 44,
+      "S_TOOL": 25,
+      "S_B": 20,
+      "SMOKE": 19
+    },
+    "cursorsNow": {
+      "S_BLANK": {
+        "cursorBefore": 3,
+        "cursorNow": 4,
+        "deltaEvents": 1,
+        "added": [
+          {
+            "seq": 4,
+            "type": "session/end-seed",
+            "time": "2026-12-17T14:28:13.442Z",
+            "data": {}
+          }
+        ]
+      },
+      "S_MULTI": {
+        "cursorBefore": 44,
+        "cursorNow": 45,
+        "deltaEvents": 1,
+        "added": [
+          {
+            "seq": 45,
+            "type": "session/end-seed",
+            "time": "2026-12-17T14:27:42.824Z",
+            "data": {}
+          }
+        ]
+      },
+      "S_TOOL": {
+        "cursorBefore": 25,
+        "cursorNow": 26,
+        "deltaEvents": 1,
+        "added": [
+          {
+            "seq": 26,
+            "type": "session/end-seed",
+            "time": "2026-12-17T14:28:08.714Z",
+            "data": {}
+          }
+        ]
+      },
+      "S_B": {
+        "cursorBefore": 20,
+        "cursorNow": 20,
+        "deltaEvents": 0,
+        "added": []
+      },
+      "SMOKE": {
+        "cursorBefore": 19,
+        "cursorNow": 19,
+        "deltaEvents": 0,
+        "added": []
+      }
+    },
+    "source": {
+      "file": "dsh-session-store/src/index.ts",
+      "lines": "277-281",
+      "code": "if (mode === 'create' && needsInheritedSeedMarker(...)) this.append('session/end-seed', { inherited: true }); else if ((mode === 'restore' || (!this.header.isSeeded && !data.isEmpty)) && this.log.at(-1)?.type !== 'session/end-seed') this.append('session/end-seed', {});",
+      "notes": [
+        "Event data is {} (not {inherited:true}), which matches the restore marker branch, not buildForkSeed (dsh-session/src/fork.ts, used only for forked children).",
+        "A restore appends the marker only if the log does not already end with session/end-seed; re-opening again will not add more.",
+        "session/end-seed has no surfaceOp; it is not user/message or assistant/message, so maxMessages / appendMessageCount / lastMessage are unaffected; list metadata blank/lastPromptAt/updatedAt/title are unaffected.",
+        "The 22:25 host-truth.json and readonly-proof.json remain valid snapshots of that moment (before any Web open). They must not be used to claim zero-write after the Web UI opened the sessions; see readonly-proof.json notes and this file for the post-Web state."
+      ]
+    },
+    "checks": {
+      "total": 18,
+      "pass": 18,
+      "failed": []
+    },
+    "correlation": {
+      "note": "p04-web (official Web UI capture) ran ~22:27:42–22:28:17 (+08:00). Its own host-events snapshots cross-check the transition: at 22:27:45 S_MULTI was already cursor 45 while S_TOOL=25 and S_BLANK=3; at 22:28:16 S_TOOL=26 and S_BLANK=4. S_B was never opened in the Web capture (stays 20). Times below are artifact mtimes, used only as corroboration; the mechanism is from the rc.3 source.",
+      "inferredSequence": [
+        "22:27:42.824 — S_MULTI restored/opened by the official Web UI → append session/end-seed seq 45 {}.",
+        "22:28:08.714 — S_TOOL opened by the official Web UI → append session/end-seed seq 26 {}.",
+        "22:28:13.442 — S_BLANK restored via official Web restoreBlank (session/create reused it; no new session created) → append session/end-seed seq 4 {}.",
+        "S_B never opened in Web → cursor stays 20; lead smoke untouched → 19."
+      ],
+      "endSeedEvents": [
+        {
+          "label": "S_BLANK",
+          "seq": 4,
+          "timeIso": "2026-12-17T14:28:13.442Z",
+          "type": "session/end-seed",
+          "data": {}
+        },
+        {
+          "label": "S_MULTI",
+          "seq": 45,
+          "timeIso": "2026-12-17T14:27:42.824Z",
+          "type": "session/end-seed",
+          "data": {}
+        },
+        {
+          "label": "S_TOOL",
+          "seq": 26,
+          "timeIso": "2026-12-17T14:28:08.714Z",
+          "type": "session/end-seed",
+          "data": {}
+        }
+      ]
+    },
+    "evidence": [
+      "post-web-state.json",
+      "session-list-current.json",
+      "host-truth.json",
+      "readonly-proof.json"
+    ],
+    "note": "host-truth.json + readonly-proof.json are the 22:25:50 snapshot BEFORE any Web open; they remain valid for that moment/pure-read round only. After Web opened the cold sessions, S_MULTI/S_TOOL/S_BLANK each gained one session/end-seed (cursor 44→45, 25→26, 3→4); S_B (never opened) stayed 20; smoke stayed 19. Listed labels above show current eventCursor/eventCount plus cursorAt2250Snapshot/endSeed."
+  },
+  "emptyProfile": {
+    "purpose": "DATA-01 空列表 (Node-side): a brand-new throwaway isolated DSH_HOME has zero sessions → session/list returns {items: []}.",
+    "origin": "http://2.0.1.3:3193",
+    "runtime": "%TEMP%\\dsh-native-p04-empty2",
+    "executedAt": "2026-12-17T14:32:31.486Z",
+    "checks": {
+      "total": 6,
+      "pass": 6,
+      "failed": []
+    },
+    "sessionList": {
+      "httpStatus": 200,
+      "resultOk": true,
+      "itemCount": 0,
+      "valueKeys": [
+        "items"
+      ]
+    },
+    "withCursorProbe": {
+      "request": {
+        "endpoint": "session/list",
+        "args": {
+          "_request": {
+            "cursor": "probe-empty-cursor"
+          }
+        }
+      },
+      "httpStatus": 200,
+      "resultOk": true,
+      "itemCount": 0
+    },
+    "readSideEffectFree": {
+      "sessionsDirExists": false,
+      "sessionFileCount": 0
+    },
+    "stoppedAndRuntimeRemoved": true,
+    "note": "Separate throwaway instance (port 3193, runtime %TEMP%\\dsh-native-p04-empty2) — NOT the 3092 runtime, NOT lead's 3093 device empty-profile instance. Never touched 3080/3082. The device-side empty-state evidence is the lead's artifacts/native/P0-04/device/ui-11-empty-list.txt (3093, 暂无会话)."
+  },
+  "deletion": {
+    "label": "S_DEL",
+    "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462",
+    "mechanism": "Host file removal while the isolated DSH instance is stopped, followed by restart of the SAME runtime/DSH_HOME. rc.3 Web has no delete-session entry (only archive); this is the \"Host deleted session\" semantics (persisted session files removed), NOT a Web delete button.",
+    "deletedAfterRestart": true,
+    "removedPaths": [
+      "sessions/<cwdKey:c73ddb7f8707>/session-7727840d-1d03-4e4b-b451-838f71ef6462/session.v4.jsonl.zstd",
+      "storages/session_projcache/sessions/session-7727840d-1d03-4e4b-b451-838f71ef6462.json"
+    ],
+    "removedEmptySessionDirs": [
+      "sessions/<cwdKey:c73ddb7f8707>/session-7727840d-1d03-4e4b-b451-838f71ef6462/"
+    ],
+    "emptyDirCleanup": {
+      "at": "2026-12-17T14:33:21.117Z",
+      "filesInsideBeforeRemoval": 0,
+      "note": "After unlinking the S_DEL session log + projcache, the now-empty per-session directory remained because the delete script rmdir guard used path depth 3 instead of 4 (sessions/<cwdKey>/<sessionId>). During evidence finalization the empty directory was verified to contain 0 files and removed with rmdir. No session file or other session was touched; list/events already showed the session absent before this cleanup (empty dir is not a session). Script guard fixed for future re-runs."
+    },
+    "eventsErrorCode": "session/not-found",
+    "eventsHttpStatus": 200,
+    "listAfterRestartItemCount": 5,
+    "listAfterRestartContainsSDel": false
+  },
+  "verification": {
+    "sessionList": {
+      "listOk": true,
+      "listReturnedOnlyItemsKey": true,
+      "cursorFieldIgnoredSameItems": true,
+      "updatedAtDescending": true,
+      "allFixtureSessionsListed": true,
+      "twoSameNameDirsDifferentCwd": true,
+      "sMultiCwdIsA": true,
+      "sBCwdIsB": true,
+      "sBlankBlankTrue": true,
+      "sBlankBlankFlagMatchesProjection": true,
+      "nonBlankFixturesBlankFalse": true,
+      "sBlankHasZeroMessages": true,
+      "sMultiHasFourAssistantMessages": true,
+      "sMultiHasFourHumanUserMessages": true,
+      "sMultiAllTurnsCompleted": true,
+      "titlesDeterministic": true,
+      "allAgentAvailableLiveBeforeRestart": true,
+      "leadSmokeStillPresent": true,
+      "noNextCursorField": true,
+      "cursorIgnoredByHost": true
+    },
+    "pagination": {
+      "total": 39,
+      "pass": 39,
+      "failed": [],
+      "referenceCursor": 44,
+      "appendMessageCount": 11,
+      "maxMessagesTested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        22,
+        50
+      ]
+    },
+    "delete": {
+      "total": 16,
+      "pass": 16,
+      "failed": []
+    },
+    "deviceDeletionDemo": {
+      "total": 12,
+      "pass": 12,
+      "failed": []
+    },
+    "postWeb": {
+      "total": 18,
+      "pass": 18,
+      "failed": []
+    },
+    "emptyProfile": {
+      "total": 6,
+      "pass": 6,
+      "failed": []
+    },
+    "sessionListCurrent": {
+      "itemCount": 5,
+      "ok": true,
+      "valueKeys": [
+        "items"
+      ]
+    },
+    "hostTruth": {
+      "total": 7,
+      "pass": 7,
+      "failed": []
+    },
+    "readonly": {
+      "pass": true,
+      "checks": {
+        "allReadCallsOk": true,
+        "allReadCallsAreDeclaredReadOnlyEndpoints": true,
+        "targetFilesUnchangedSha256": true,
+        "targetFilesUnchangedSize": true,
+        "targetFilesUnchangedMtime": true,
+        "targetFilesUnchanged": true,
+        "delayedSnapshotUnchanged": true,
+        "sharedFilesUnchanged": true,
+        "wholeTruthStageSessionStateUnchanged": true,
+        "pass": true
+      },
+      "requestCount": 13,
+      "endpointCounts": {
+        "session/events": 12,
+        "session/list": 1
+      }
+    }
+  },
+  "evidence": {
+    "dir": "artifacts/native/P0-04/fixtures",
+    "files": [
+      "fixtures-manifest.json",
+      "fixture-sessions.json",
+      "session-list.json",
+      "session-list-after-restart.json",
+      "events-page-1.json",
+      "events-page-2.json",
+      "pagination-checks.json",
+      "tool-session-events.json",
+      "delete-check.json",
+      "host-truth.json",
+      "readonly-proof.json",
+      "device-delete-demo.json",
+      "delete-check-del2.json",
+      "post-web-state.json",
+      "session-list-current.json",
+      "empty-profile-check.json",
+      "leak-scan.json",
+      "rpc-log-*.json",
+      "findings.md"
+    ]
+  },
+  "notes": [
+    "All sessions were created on the isolated instance via official pairing + official RPC session/create (workspaceId path, after workspace/create registered the two same-name directories). No JSONL was hand-written; host-truth.json is decoded from the files the Host itself wrote.",
+    "S_DEL was deleted by stopping the isolated Host, removing ONLY its persistent files under %TEMP%\\dsh-native-p04\\home (session .v4.jsonl.zstd + per-session projection cache), then restarting the SAME runtime. rc.3 Web has no delete-session entry (archive only); this is \"Host-deleted session\" semantics, not a Web delete button. After restart session/list no longer contains S_DEL and session/events(S_DEL) answers HTTP 200 + result.ok=false + error.code=\"session/not-found\".",
+    "After the restart the remaining 4 fixtures are cold (agentAvailable=false, running=false) but still listed with titles/blank/updatedAt preserved. S_BLANK stays blank=true.",
+    "Two workspaces (a and b) have the SAME title \"same-name\" (default basename of each directory) but different paths and workspaceIds; sessions S_BLANK/S_MULTI/S_TOOL belong to a, S_B belongs to b (S_DEL also belonged to b before deletion). The sidebar will show two project groups both named same-name — do not merge them by name; use workspaceId/path.",
+    "S_BLANK has 0 prompts and 0 append-surface messages; its event log still contains setup events + session/title from rename, so \"blank\" means no turn/start, not zero events. Messages count only user/message + assistant/message append-surface events.",
+    "S_MULTI: 4 short human prompts (请只回复：收到一..四) → 4 assistant replies; append-surface message count includes Host-injected user/message (runtime-context, skill-catalog, time-context), so it is larger than 8; see labels.S_MULTI.messages and pagination-checks.json.",
+    "The pre-existing lead smoke session (session-3083e742-13d0-4ba9-bf19-3dae1e2500b9) also lives in a/same-name but is not attached to workspace a; it remains in session/list and in the Web sidebar 未分组 section. It is listed under otherSessions, not as a fixture.",
+    "cwd values are real Host paths; this manifest shows them as <TEST_ROOT> labels (<TEST_ROOT> = %TEMP%\\dsh-p0-test\\native-p04). Titles are real projection values after session/rename.",
+    "S_DEL2 (session-7675665c-6d80-411d-aa99-f3a1fbeb72a5) is a lead-requested DEVICE DATA-05 deletion demo, separate from S_DEL: created via cwd=b/same-name + 1 prompt 「请只回复：删除演示」+ rename「P0-04 设备删除演示（S_DEL2）」, cursor 20. While present it is at session/list position 0 (items=6). After the lead confirms the device showed it, it is deleted the same way (stop → remove only its persistent files → restart) and list returns to 5 items with S_DEL2 absent + events session/not-found. See deviceDeletionDemo above / device-delete-demo.json / delete-check-del2.json.",
+    "empty-profile-check.json: a separate THROWAWAY fresh DSH_HOME instance on 2.0.1.3:3193, runtime %TEMP%\\dsh-native-p04-empty2 (never the 3092 runtime, never 3080/3082) returned session/list {items: []} (valueKeys=[\"items\"], HTTP 200 ok=true) for DATA-01, also with a cursor probe; 6/6 checks; it was stopped and its throwaway runtime removed after the check. The device-side DATA-01 evidence is the lead's 3093 empty instance: artifacts/native/P0-04/device/ui-11-empty-list.txt (暂无会话).",
+    "SESSION/END-SEED (post-22:25): the official Web UI opening/restoring a cold session appends one Host write, session/end-seed {}. After p04-web opened S_MULTI/S_TOOL/S_BLANK, their cursors became 45/26/4 (each +1; S_MULTI 44→45, S_TOOL 25→26, S_BLANK 3→4) at 22:27:42.824 / 22:28:08.714 / 22:28:13.442 (+08:00); S_B never opened stayed 20; smoke 19. NOT a message/turn/tool event — appendMessageCount, lastMessage, title, updatedAt, blank unchanged. Source: dsh-session-store/src/index.ts:271-281 (restore mode appends session/end-seed {} unless log already ends with one). It was NOT caused by fixture create/prompt/rename (ended 22:24:07) nor by the S_DEL/S_DEL2 file removals or the device list refresh. See postWebState / post-web-state.json. Host-truth.json + readonly-proof.json (22:25:50) are the pre-Web baseline; do not read them as zero-write after the Web UI opened sessions.",
+    "Instance must stay running on http://2.0.1.3:3092 (owner-url.txt in the runtime changes on restart; the remote cookie survives restart for the same DSH_HOME)."
+  ]
+}

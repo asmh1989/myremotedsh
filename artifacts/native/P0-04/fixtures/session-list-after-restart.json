@@ -1,0 +1,196 @@
+{
+  "schema": "P0-04-session-list-v1",
+  "generatedAt": "2026-12-17T14:25:23.551Z",
+  "origin": "http://2.0.1.3:3092",
+  "phase": "after-restart-after-S_DEL-file-removal (cold sessions)",
+  "request": {
+    "endpoint": "session/list",
+    "args": {
+      "_request": {}
+    }
+  },
+  "response": {
+    "httpStatus": 200,
+    "ok": true,
+    "valueKeys": [
+      "items"
+    ],
+    "itemCount": 5
+  },
+  "items": [
+    {
+      "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "title": "P0-04 同名目录 B",
+      "updatedAt": 1797517440266,
+      "updatedAtIso": "2026-12-17T14:24:00.266Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 20,
+      "titleProjection": "P0-04 同名目录 B",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517440266
+      }
+    },
+    {
+      "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 只读工具会话",
+      "updatedAt": 1797517438245,
+      "updatedAtIso": "2026-12-17T14:23:58.245Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 25,
+      "titleProjection": "P0-04 只读工具会话",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517438245
+      }
+    },
+    {
+      "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 多轮会话（4 轮）",
+      "updatedAt": 1797517436201,
+      "updatedAtIso": "2026-12-17T14:23:56.201Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 44,
+      "titleProjection": "P0-04 多轮会话（4 轮）",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517436201
+      }
+    },
+    {
+      "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 空对话（未发消息）",
+      "updatedAt": 1797517429960,
+      "updatedAtIso": "2026-12-17T14:23:49.960Z",
+      "running": false,
+      "blank": true,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 3,
+      "titleProjection": "P0-04 空对话（未发消息）",
+      "sessionListMetadata": {
+        "blank": true,
+        "lastPromptAt": null
+      }
+    },
+    {
+      "sessionId": "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "请求回复链路已通",
+      "updatedAt": 1797517017057,
+      "updatedAtIso": "2026-12-17T14:16:57.057Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 19,
+      "titleProjection": "请求回复链路已通",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517017057
+      }
+    }
+  ],
+  "fixtureItems": {
+    "S_BLANK": {
+      "sessionId": "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 空对话（未发消息）",
+      "updatedAt": 1797517429960,
+      "updatedAtIso": "2026-12-17T14:23:49.960Z",
+      "running": false,
+      "blank": true,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 3,
+      "titleProjection": "P0-04 空对话（未发消息）",
+      "sessionListMetadata": {
+        "blank": true,
+        "lastPromptAt": null
+      }
+    },
+    "S_MULTI": {
+      "sessionId": "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 多轮会话（4 轮）",
+      "updatedAt": 1797517436201,
+      "updatedAtIso": "2026-12-17T14:23:56.201Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 44,
+      "titleProjection": "P0-04 多轮会话（4 轮）",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517436201
+      }
+    },
+    "S_TOOL": {
+      "sessionId": "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+      "title": "P0-04 只读工具会话",
+      "updatedAt": 1797517438245,
+      "updatedAtIso": "2026-12-17T14:23:58.245Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 25,
+      "titleProjection": "P0-04 只读工具会话",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517438245
+      }
+    },
+    "S_B": {
+      "sessionId": "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "title": "P0-04 同名目录 B",
+      "updatedAt": 1797517440266,
+      "updatedAtIso": "2026-12-17T14:24:00.266Z",
+      "running": false,
+      "blank": false,
+      "agentAvailable": false,
+      "formatStatus": "current",
+      "projectionsKind": "cached",
+      "projectionsAsOfSeq": 20,
+      "titleProjection": "P0-04 同名目录 B",
+      "sessionListMetadata": {
+        "blank": false,
+        "lastPromptAt": 1797517440266
+      }
+    },
+    "S_DEL": null
+  },
+  "checks": {
+    "sDelAbsent": true,
+    "allOtherFixturesPresent": true,
+    "allCold": true,
+    "sBlankStillBlankTrue": true
+  },
+  "notes": [
+    "After restart the same DSH_HOME is reopened: remaining fixtures are cold (agentAvailable=false, running=false) but still listed, with titles/blank/updatedAt preserved. S_DEL is gone from list."
+  ]
+}

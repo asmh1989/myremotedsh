@@ -1,0 +1,81 @@
+{
+  "stage": "delete-after-restart",
+  "generatedAt": "2026-12-17T14:25:23.582Z",
+  "origin": "http://2.0.1.3:3092",
+  "note": "One entry per HTTP RPC attempt made by this stage. No Cookie/token values are recorded; `args` are the exact wire args sent (test data only). Classification of each endpoint: see findings.md / README.md.",
+  "calls": [
+    {
+      "endpoint": "session/list",
+      "at": "2026-12-17T14:25:23.536Z",
+      "ms": 15,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "7e524922-9805-45e2-8848-659f0ebaf60e",
+      "args": {
+        "_request": {}
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:23.553Z",
+      "ms": 8,
+      "httpStatus": 200,
+      "ok": false,
+      "rpcId": "688dbd5c-2873-4638-b0e4-c9df8c830fba",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+          },
+          "maxMessages": 4
+        }
+      },
+      "error": {
+        "code": "session/not-found",
+        "message": "session \"session-7727840d-1d03-4e4b-b451-838f71ef6462\" not found",
+        "details": {
+          "sessionId": "session-7727840d-1d03-4e4b-b451-838f71ef6462"
+        }
+      }
+    },
+    {
+      "endpoint": "session/events",
+      "at": "2026-12-17T14:25:23.561Z",
+      "ms": 8,
+      "httpStatus": 200,
+      "ok": false,
+      "rpcId": "5bc8c32e-f0f1-4b5b-a9d9-09932bd305ba",
+      "args": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-00000000-0000-4000-8000-000000000000"
+          },
+          "maxMessages": 4
+        }
+      },
+      "error": {
+        "code": "session/not-found",
+        "message": "session \"session-00000000-0000-4000-8000-000000000000\" not found",
+        "details": {
+          "sessionId": "session-00000000-0000-4000-8000-000000000000"
+        }
+      }
+    },
+    {
+      "endpoint": "workspace/create",
+      "at": "2026-12-17T14:25:23.570Z",
+      "ms": 4,
+      "httpStatus": 200,
+      "ok": true,
+      "rpcId": "89ad4b48-15ca-4ae8-80aa-988059818f91",
+      "args": {
+        "request": {
+          "path": "<TEST_ROOT>\\b\\same-name"
+        }
+      },
+      "note": "idempotent workspace view after restart (fixture registration; no mutation expected)"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "schema": "P0-04-device-delete-demo-v1",
+  "generatedAt": "2026-12-17T14:28:15.861Z",
+  "origin": "http://2.0.1.3:3092",
+  "label": "S_DEL2",
+  "purpose": "DATA-05 设备端删除演示（lead 要求）：先创建 S_DEL2 并让 lead 刷新设备看到它；lead 确认后停 DSH → 只删 S_DEL2 持久化 → 同 runtime 重启 → 设备刷新应看到它消失、events=session/not-found。与 S_DEL 的删除记录分开保存。",
+  "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+  "cwd": "<TEST_ROOT>\\b\\same-name",
+  "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+  "createdVia": "session/create {request:{cwd}} — not attached to workspace b (so it groups under 未分组 in the Web sidebar like the lead smoke session)",
+  "agentPreset": "standard",
+  "createMs": 23,
+  "baselineCursorBeforePrompt": 2,
+  "prompt": {
+    "text": "请只回复：删除演示",
+    "requestId": "2880d5d1-47c1-4633-81ed-0d1b47df4bf9",
+    "accepted": true,
+    "promptHttpStatus": 200,
+    "turnEnd": {
+      "seq": 18,
+      "time": 1797517693146,
+      "kind": "completed",
+      "error": null
+    },
+    "timedOut": false,
+    "observedAfterMs": 2036,
+    "polls": 2,
+    "userMessageSeq": 8,
+    "assistantMessages": [
+      {
+        "seq": 16,
+        "messageId": "55153100-b95f-47bf-964a-da2338c1dd77",
+        "text": "删除演示"
+      }
+    ],
+    "newEventTypes": {
+      "agent/inbox/spliced": 2,
+      "assistant/message": 1,
+      "request/context": 1,
+      "request/header": 1,
+      "session/title": 2,
+      "session/title-llm-request": 1,
+      "step/end": 1,
+      "step/start": 1,
+      "system/message": 1,
+      "turn/end": 1,
+      "turn/start": 1,
+      "user/message": 4
+    },
+    "newEventSeqRange": [
+      3,
+      19
+    ]
+  },
+  "titleBeforeRename": "仅回复删除演示",
+  "title": "P0-04 设备删除演示（S_DEL2）",
+  "rename": {
+    "ok": true,
+    "title": "P0-04 设备删除演示（S_DEL2）",
+    "seq": 20
+  },
+  "summary": {
+    "cursor": 20,
+    "eventCount": 21,
+    "eventTypes": {
+      "agent/inbox/spliced": 2,
+      "approval/policy": 1,
+      "assistant/message": 1,
+      "permission/preset": 1,
+      "request/context": 1,
+      "request/header": 1,
+      "sandbox/mode": 1,
+      "session/title": 3,
+      "session/title-llm-request": 1,
+      "step/end": 1,
+      "step/start": 1,
+      "system/message": 1,
+      "turn/end": 1,
+      "turn/start": 1,
+      "user/message": 4
+    },
+    "appendMessageCount": 5,
+    "appendUserMessageCount": 4,
+    "humanUserMessageCount": 1,
+    "assistantMessageCount": 1,
+    "turnStartCount": 1,
+    "turnEndCount": 1,
+    "turnEnds": [
+      {
+        "seq": 18,
+        "time": 1797517693146,
+        "kind": "completed"
+      }
+    ],
+    "toolCallCount": 0,
+    "toolResultCount": 0,
+    "approvalEventTypes": [
+      "approval/policy"
+    ],
+    "lastEvent": {
+      "seq": 20,
+      "type": "session/title"
+    },
+    "lastMessage": {
+      "seq": 16,
+      "type": "assistant/message",
+      "messageId": "55153100-b95f-47bf-964a-da2338c1dd77",
+      "text": "删除演示",
+      "textSha256": "82649658f596e2eb5c994e1a9e5fe787967e0c6748a27080f6812fd88e4d2070"
+    },
+    "titleFromEvents": "P0-04 设备删除演示（S_DEL2）"
+  },
+  "messages": {
+    "user": 1,
+    "assistant": 1,
+    "appendSurfaceTotal": 5
+  },
+  "cursor": 20,
+  "eventCount": 21,
+  "listAtCreate": {
+    "httpStatus": 200,
+    "ok": true,
+    "itemCount": 6,
+    "previousItemCount": 5,
+    "position": 0,
+    "sessionIdsOrder": [
+      "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+      "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+    ],
+    "item": {
+      "sessionId": "session-7675665c-6d80-411d-aa99-f3a1fbeb72a5",
+      "cwdLabel": "<TEST_ROOT>\\b\\same-name",
+      "title": "P0-04 设备删除演示（S_DEL2）",
+      "updatedAt": 1797517692040,
+      "updatedAtIso": "2026-12-17T14:28:12.040Z",
+      "blank": false,
+      "running": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced"
+    }
+  },
+  "state": "deleted-after-restart",
+  "pendingDeviceDelete": false,
+  "nextStep": "Wait for lead \"设备已刷新\" → run --stage delete (stop DSH, delete only S_DEL2 persistent files, restart same runtime, verify list/events).",
+  "deletedAt": "2026-12-17T14:28:50.518Z",
+  "deletionCheck": "delete-check-del2.json"
+}

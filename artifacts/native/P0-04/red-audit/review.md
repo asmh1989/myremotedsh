@@ -1,6 +1,6 @@
 # P0-04（会话只读）红队独立复核 — red-verifier
 
-- 复核时间：2026-12-17 22:44–22:49（Asia/Shanghai）
+- 复核时间：2026-12-17 22:44–22:49（Asia/Shanghai）；**后记 22:49:54：交付提交 `f153d1c` 已创建，工作树 clean（见 §7 Must-fix #1）**
 - 对象：`artifacts/native/P0-04/`（README 22:42:12，33,877 B）、`tools/native-p04/`、`docs/native-capabilities.md §6.1`、代码 `history.ts` / `NativeSessionSdk.ets` / `NativeWorkspacePage.ets` / `tests/unit/history.test.ts`
 - 方式：只读文件解析 + 本地单测 + 增量 build + `hdc bm dump` 只读 + 截图抽查。**未重启/写 3092、未用 Edge 打开会话、未改 app/tests/其它 docs。**
 - 产物（本目录）：`review.md`（本文件）、`consistency-checks.cjs/.txt`（独立自洽复算）、`leak-audit-p04.cjs/.txt`（独立泄漏审计）、`build-check.txt`、`device-facts.txt`、`unit-tests.txt`
@@ -70,8 +70,8 @@
 
 ## 7. 发现 / 必修 / 可保留
 
-**Must-fix（提交前，非内容缺陷）**
-1. **交付提交尚不存在**：复核时 `HEAD=9dd143f`；`git status --short` 7 行（M `NativeSessionSdk.ets`、`NativeWorkspacePage.ets`、`docs/native-capabilities.md`；?? `history.ts`、`artifacts/native/P0-04/`、`tests/unit/history.test.ts`、`tools/native-p04/`），`-uall` 139 项，`git diff --stat HEAD` 3 files +885/-27。README §2 已写“见 git log `feat(native): P0-04 read-only session list and history`”，但该 commit 当前不存在 → **请 lead commit 并回填 §2 与验收台账“提交”字段的 SHA**；commit 后确认 README/台账/workspace 勾选一致。这是 P0-04 目前唯一“提交前必须做”的事项。
+**Must-fix（已关闭，22:49:54 复核）**
+1. **交付提交已创建**：`f153d1c8d986bf8165f5903ad660040591e58763`（short `f153d1c`，`feat(native): P0-04 read-only session list and history`，2026-12-17 22:49:44 +0800，父 `9dd143f`；`git show --stat`：**141 files changed, 54,767 insertions(+), 34 deletions(-)**）；commit 后 **`git status --short` 0 行 / `-uall` 0 项（clean）**。复核时（commit 前）为 `HEAD=9dd143f` + 7 行 short/139 项未提交（3 files +885/−27；M `NativeSessionSdk.ets`、`NativeWorkspacePage.ets`、`docs/native-capabilities.md`；?? `history.ts`、`artifacts/native/P0-04/`、`tests/unit/history.test.ts`、`tools/native-p04/`）→ 已由该 commit 收口；`docs/native-acceptance.md` §4B“提交”/OPEN-21 已回填（README §2/workspace/capabilities 由 lead 同步）。无其他 must-fix。
 2. 若 lead 期望按“通过”记：须先在 `docs/native-workspace.md` / 台账中明确 **DATA-05/06 的替代口径为例外并接受**；red 建议不这么做，保持“部分通过”。
 
 **可保留缺口（不得写成已满足）**

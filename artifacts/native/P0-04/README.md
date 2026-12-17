@@ -4,6 +4,7 @@
 > 对照 [docs/native-contracts.md](../../../docs/native-contracts.md) §4.1 / §4.3 / §5；
 > 验收清单 [verification-plan §2](../../../artifacts/native/P0-01/red-audit/verification-plan.md)。
 > 验收结论与逐项判定由 red-verifier 独立复核后写入 [docs/native-acceptance.md](../../../docs/native-acceptance.md)（本文件不自行宣告“通过”）。
+> **红队复核结论（22:49 +08）：P0-04 部分通过（有保留）**——核心链路证据充分可复算；DATA-05“经官方 Web UI 删除”在 rc.3 不可构造、DATA-06 无最近消息字段为替代口径；详见台账 §4B 与 `artifacts/native/P0-04/red-audit/review.md`。`docs/native-workspace.md` P0-04 不勾选，仅加“部分通过·有保留”注记。
 >
 > 采集时间：2026-12-17 22:20–22:41（Asia/Shanghai）。
 > 隔离实例：`http://2.0.1.3:3092`（runtime `%TEMP%\dsh-native-p04`，DSH_HOME `%TEMP%\dsh-native-p04\home`）；
@@ -32,7 +33,7 @@
 | 项 | 值 |
 |---|---|
 | 基线 HEAD | `9dd143f`（P0-01/02/03 交付后，P0-04 修改前） |
-| **P0-04 交付提交** | 见 git log `feat(native): P0-04 read-only session list and history`（hash 由验收台账回填；本文件随该提交入库；**dev 树干净**见提交） |
+| **P0-04 交付提交** | **`f153d1c8d986bf8165f5903ad660040591e58763`**（short `f153d1c`；`feat(native): P0-04 read-only session list and history`；2026-12-17 22:50 +08；父 `9dd143f`；提交后 `git status --short` 0 行）。**红队复核：部分通过（有保留）**，见 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4B（务必读其中 DATA-05/06 替代口径）；`docs/native-workspace.md` P0-04 保持 `[ ]` 并加注记（与 P0-03 同） |
 | **最终 HAP** | `app/entry/build/default/outputs/default/entry-default-unsigned.hap` · **1,841,052 B** · mtime **2026-12-17 22:27:37.596** · SHA-256 **`7C96BDB8A59A83A6E7AE1B38870373B6CB4DB81C1B3135E20014952F4963E8E5`** |
 | 设备安装 | `hdc install -r` 后 `bm dump`：`versionName 0.1.0` / `versionCode 1000000`；`installTime 1797515339464`（21:48:59.464）；**`updateTime 1797517660223`（22:27:40.223）**；随后 `aa force-stop` + `aa start`（PID 25108，`Ability onCreate 22:27:41.739`） |
 | 构建历史（不入最终结论） | 22:20:25 `E6629F5E…` 1,839,985 B（初始 P0-04；仅 smoke）；22:24:07 `689D423B…` 1,840,112 B（Scroll 顶对齐；22:26:34 首个夹具列表，未存证据）；**22:27:37 `7C96BDB8…`（修“累计加载耗时”；本目录全部设备证据均来自此 HAP）** |

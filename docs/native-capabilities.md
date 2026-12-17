@@ -167,6 +167,7 @@
 > 完整记录、时间线、命令见 [artifacts/native/P0-04/README.md](../artifacts/native/P0-04/README.md)；
 > 夹具/Host 真相 [fixtures/findings.md](../artifacts/native/P0-04/fixtures/findings.md)；Web 对照 [web/web-compare.md](../artifacts/native/P0-04/web/web-compare.md)（73/73）。
 > 隔离实例 `http://2.0.1.3:3092`（真实模型夹具）；最终 HAP `7C96BDB8…`（1,841,052 B，22:27:37）；模拟器 API 26。验收结论以 [native-acceptance.md](native-acceptance.md) P0-04 为准。
+> 交付提交 `f153d1c`（`feat(native): P0-04 read-only session list and history`，22:50）；**红队复核：部分通过（有保留）**（§4B；DATA-05/06 为替代口径，未勾选）。
 
 | 项 | 结果 | 证据 |
 |---|---|---|

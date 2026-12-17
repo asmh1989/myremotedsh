@@ -1,6 +1,6 @@
 # P0-06 — 原生最小会话自检（RUN-01..07）
 
-> 状态：**作者交付完成，待红队独立复核**（2026-12-17 23:36 +08）。本 README 只记录作者侧证据与自检；独立复核、验收结论以红队写入的 [docs/native-acceptance.md](../../../docs/native-acceptance.md) 与 [docs/native-workspace.md](../../../docs/native-workspace.md) 回填为准。
+> 状态：**作者交付完成 → 红队复核：通过（有保留）**（2026-12-17 23:36 交付；23:54 最终结论）。本 README 记录作者侧证据、自检与 lead 的 docs 修正；独立复核、验收结论以红队写入的 [docs/native-acceptance.md](../../../docs/native-acceptance.md) 与 [docs/native-workspace.md](../../../docs/native-workspace.md) 回填为准。
 >
 > 交付提交：**`4208d6f`**（`feat(native): P0-06 native minimal session run`，完整 `4208d6fac9e468292bd7428e7461afbdb620ec14`；含本 README、代码、工具与证据）。docs 回填见 `docs/native-capabilities.md` §6.3 与 `docs/native-workspace.md` P0-06 注记（本 feat 之后的 docs 提交）。构建 HAP 的工作树 == 该 feat 提交树（见 §2 重构建校验）。
 
@@ -24,7 +24,7 @@
 | workspace 只读守卫（before 23:26:52 → after 23:32:18，覆盖 dry-run + 主跑） | **6/6 PASS**，树哈希 `6e94eadc…` 不变，2 文件 0 增删改 |
 | 脱敏扫描（修订版：**946 文本 / 283 已知隔离凭据值**；含 red-audit 与当时 P0-07 在写文件） | **0 已知秘密命中；P0-06 高风险模式 0**；16 个文件含隔离测试路径（4 dump + 7 host JSON + README/扫描器/red-audit），已披露见 §7 |
 
-作者未发现阻断缺陷；保留项见 §9。**红队复核（red-verifier，23:38–23:48）已回填至 [native-acceptance.md](../../../docs/native-acceptance.md) §4D 与 [`red-audit/`](red-audit/)：首轮结论部分通过（有保留），无阻断失败、无红线违反、无凭据泄漏；must-fix 3 项为 docs/证据口径（LOW），已在本轮修正（§7/§9/§10）。最终结论/提交字段以 acceptance §4D 为准。**
+作者未发现阻断缺陷；保留项见 §9。**红队复核（red-verifier，23:38–23:48）已回填至 [native-acceptance.md](../../../docs/native-acceptance.md) §4D 与 [`red-audit/`](red-audit/)：首轮部分通过（有保留）→ lead 接受 RUN-03 pending 瞬态例外并修正 docs 后，最终结论 通过（有保留）；无阻断失败、无红线违反、无凭据泄漏；must-fix 3 项为 docs/证据口径（LOW），已在本轮修正（§7/§9/§10）。最终结论/提交字段以 acceptance §4D 为准。**
 
 ## 1. 交付物
 
@@ -172,7 +172,7 @@ node artifacts/native/P0-06/leak-scan.cjs
 
 ## 7. 脱敏 / 证据卫生
 
-- `leak-scan.cjs` → `leak-scan.txt` / `leak-scan.json`（**红队复核后重跑（修订版）**，generatedAt 2026-12-17T15:49:16.550Z；计数见 `leak-scan.txt`）：扫描仓库文本 **946** 文件、**283** 个去重已知隔离秘密值（owner-token 3、credential-secret 9、cookie-fingerprint-key 134、deviceId 132、generic-credential-scalar 2、anonymous-user-id 3；读取自隔离 runtime / 用户 profile / 环境变量，**值从不打印**）→ **仓库命中 0**；P0-06 文本高风险模式（sk-/Bearer/Cookie 值/query token/pairing code/api key/owner-url 字面量）→ **0**；隔离测试路径规则命中 16 文件（含 4 device dump、7 host JSON、README/扫描器/red-audit 文本本身）。扫描口径为 P0-06 收口时点（含 red-audit 与当时在写的 P0-07 文件），非后续状态。
+- `leak-scan.cjs` → `leak-scan.txt` / `leak-scan.json`（**红队复核后重跑（修订版）**，generatedAt：`leak-scan.txt` 2026-12-17T15:49:22.651Z / `leak-scan.json` 15:49:23.148Z；计数见 `leak-scan.txt`）：扫描仓库文本 **946** 文件、**283** 个去重已知隔离秘密值（owner-token 3、credential-secret 9、cookie-fingerprint-key 134、deviceId 132、generic-credential-scalar 2、anonymous-user-id 3；读取自隔离 runtime / 用户 profile / 环境变量，**值从不打印**）→ **仓库命中 0**；P0-06 文本高风险模式（sk-/Bearer/Cookie 值/query token/pairing code/api key/owner-url 字面量）→ **0**；隔离测试路径规则命中 16 文件（含 4 device dump、7 host JSON、README/扫描器/red-audit 文本本身）。扫描口径为 P0-06 收口时点（含 red-audit 与当时在写的 P0-07 文件），非后续状态。
 - 未写任何 cookie、token、配对码、owner URL、真实用户数据、真实项目源码或未脱敏流量；`web/web-compare.json`、`web-state.json`、`web-conversation.txt` 经 redactor（owner URL/token、runtime、test root、TEMP）处理，文本中 0 处 `Users/AppData/dsh-p0-test`。**`host/readback-*.json` 与 `host/workspace-*.json` 并非全部脱敏（撤回旧表述）**：`<TEST_ROOT>/<TEMP>/<RUNTIME>` 占位符只覆盖 owner URL/runtime 引用；隔离测试路径仍在如下 7 个 host JSON 中，已如实披露（LOW，非秘密）。
 - **如实披露的隔离测试路径（非秘密；同类 P0-04 红队已裁 LOW；含红队 must-fix 所指 host JSON）**：
   - 4 个 device dump + 1 张 Web 截图：`06-tool-round.txt`（read 参数）、`07-history-readback.txt`（工具调用/结果）、`09-reopen-history.txt`、`dryrun-build1/04b-first-round.txt` 含完整 `C:\Users\sun\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name`；`web-p06-conversation-top.png` 的「环境」面板截断显示同一路径。
@@ -188,7 +188,7 @@ node artifacts/native/P0-06/leak-scan.cjs
 - 测试 cwd 保持 2 文件（`notes.txt` + `p06-note.txt`）；未清理（供复核）。
 - 设备停在「会话历史」屏（主会话），HAP 为最终 build2（`1D1B…`）。
 
-## 9. 限制与保留（作者自述；待红队判断）
+## 9. 限制与保留（作者自述；红队已复核）
 
 1. **模拟器、单实例、单模型**（`vigo-dsv41-flash` Low）、隔离 Host、无弱网/TLS/真机；P0-06 仅 3 条主跑 prompt（2 完成 + 1 停止轮 + 工具轮），未做重复稳定性/长会话压测。
 2. **dry-run 与迭代**：build1 试跑 1 次（会话 `3e1967…`，留在列表）；模型对裸 nonce 自动触发 **1 次 `pwsh` 只读列目录**（`Get-Location; Get-ChildItem -Force | Select-Object Mode,Length,Name`）+ 2 次 `read`；命令只读、sandbox 只读、workspace 树哈希自 23:26:52 至 23:32:18 未变；**主跑工具仅 `read`**。dry-run 还出现 `-fill` 追加/IME 遮挡与首快照标签旧版；build2 已修标签但**未重跑 dry-run 会话**。红队若认为 `pwsh` 属“写工具”范畴，请按事实裁决（非提示要求、无写操作、已披露）。

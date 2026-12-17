@@ -1,9 +1,10 @@
 # P0-06 红队独立复核 — 原生最小会话（RUN-01..07）
 
 > 复核者：red-verifier（独立于实现；不操作模拟器、不发 prompt/取消、不停 Host/重启、不改作者证据、不 commit）
-> 复核时间：2026-12-17 23:38–23:48（Asia/Shanghai）；对象：交付提交 **`4208d6f`**、docs 回填 **`1ca94f9`**
+> 复核时间：2026-12-17 23:38–23:48（首轮，Asia/Shanghai）；复核后注记 23:49–23:54（§9）。对象：交付提交 **`4208d6f`**、docs 回填 **`1ca94f9`**、收口 **`33f2079`**（23:49）
 > 主证据：[`artifacts/native/P0-06/README.md`](../README.md)；清单：[`verification-plan.md` §4](../../P0-01/red-audit/verification-plan.md)
 > **结论：部分通过（有保留）** —— 核心链路（新建→先订阅后发→首条唯一文本→停止→只读工具→回读→Web 对照）真实、闭环、可独立复算，**未发现红线违反、无凭据泄漏、无阻断失败**；但 RUN-03 的必须观察项“**本地 pending→确认**”没有落盘证据（accepted 23–41 ms，作者已披露 pending 瞬态未截取、无独立乐观气泡）；RUN-02 的“连接代次/generation 记录”只在 `NativeMuxClient` 内部 guard，未在设备证据显式记录；RUN-06 重开历史屏只加载首屏 25/41（`hasMore=true`，旧页未点）。故**不满足 §4“RUN-01–05 必过”的字面全项**，记**部分通过（有保留）**。另有 **docs/证据卫生 must-fix**（LOW，无秘密）：README §7/leak-scan 的“readback JSON 已全部脱敏”不实（host 7 文件含隔离测试路径/编码路径）；README 的列表 9 条 ↔ 实际 10 条等。详见 §7/§8。
+> **最终结论（23:53，经 lead 23:49 决定与 `33f2079` 处置；见 §9）：通过（有保留）** —— lead 接受 RUN-03 pending 瞬态未截取例外（不重跑、永久披露）；RUN-02 generation / RUN-06 重开旧页按 §4 并入 P0-07；docs/证据卫生 must-fix 3 项已修并复扫确认。§1–§8 为首轮记录；最终以 §9 为准。
 
 ---
 
@@ -90,4 +91,19 @@
 
 ---
 
-*复核产物：`review.md`（本文件）、`consistency-checks.cjs/.txt`、`jsonl-independent.json`、`leak-audit-p06.cjs/.txt`、`unit-tests.txt`、`build-check.txt`、`device-facts.txt`、`session-list-readonly.txt`、`main-snapshot-readonly.json`。*
+*复核产物：`review.md`（本文件）、`consistency-checks.cjs/.txt`、`jsonl-independent.json`、`leak-audit-p06.cjs/.txt`、`unit-tests.txt`、`build-check.txt`、`device-facts.txt`、`session-list-readonly.txt`、`main-snapshot-readonly.json`；复核后新增 `leak-audit-p06-after-fix.txt`。*
+
+---
+
+## 9. 复核后注记（2026-12-17 23:49–23:54；最终结论）
+
+> 本节为 lead 处置 must-fix 并作出决定后的补充；§1–§8 是 23:38–23:48 的首轮记录（首轮结论：部分通过（有保留））。**最终结论以本节为准：通过（有保留）。**
+
+- **lead 决定（2026-12-17 23:49，README §10）**：① **接受 RUN-03 “本地 pending→确认”瞬态未截取例外（不重跑）**——accepted 23–41 ms、无独立乐观气泡；代码有 pending 文案/禁重入/回执后才计 accepted，但未留 pending 画面；为不改已审计 41 events 基线、不新增计费，接受并永久披露（README §9.3/§10）。② **RUN-02 generation 与 RUN-06 重开旧页按 §4 并入 P0-07**（P0-07 将显式记录 epoch/generation gate、旧帧拒收与恢复对账；P0-06 不补跑）。③ **workspace P0-06 保持 `[ ]`**（即使结论通过（有保留）；§0.3 前置 P0-03/P0-04 未收口；不升级前置）。**red 据此将最终结论改为：通过（有保留）**；首轮字面判断保留在 §8 作为审计轨迹。若 P0-07 未覆盖并入项，应在 P0-07 验收时重开。
+- **must-fix 处置（`33f2079` 已关闭）**：首轮 3 项 docs/证据卫生 must-fix（LOW，非秘密，不阻断核心 RUN 证据）已在 `33f2079`（完整 `33f207962e2810ec53c3193fc1347a567ba353c6`，`docs(native): record P0-06 red review and fix evidence hygiene`，23:49:24 +0800，父 `1ca94f9`，**16 files changed, 4,192 insertions(+), 46 deletions(-)**：acceptance 首版 + red-audit 11 文件 + README must-fix + leak-scan 修订版）处置并复核关闭：
+  - README §7/§9.9 已撤回“readback JSON 已全部脱敏”，如实披露 **host 7 JSON**：`readback-01/02` 的 `hostTruth.path` dash 编码目录；`readback-03/04/05` 的 `toolCheck.allToolCalls[0].arguments` JSON 转义完整路径 + 编码目录；`workspace-before/after.json` 的 `workspace` 完整 cwd；leak-scan 扩为四类规则（literal-backslash / json-escaped-backslash / dash-encoded-dir / posix-users-sun）并重跑 **946 文本 / 283 已知值 / 0 秘密命中 / 0 高风险 / 16 文件含隔离测试路径**（4 dump + 7 host JSON + README/扫描器/red-audit）；§0/§7 计数已统一为 946。
+  - 列表数改为 `readback-04-final` 9 条 / `after-web` 及之后 10 条；`a2962f22…` 来源已按 lead 交代（见下）；§2 源码绑定改为 HAP→feat 实际 **7m42s**（HAP 23:29:21.691→feat 23:37:03）。
+  - **red 23:49:55 独立复扫**（`leak-audit-p06-after-fix.txt`）：**692 文本（red 口径）/ 283 值 / 0 命中 / 高风险 0 / 16 路径文件**（host 7 = readback 5 + workspace 2；Web 0；hilog 0），与修订版一致 → **must-fix 全部关闭，无剩余阻断 must-fix**。
+- **`a2962f22…` 来源（lead 交代，非确证；README §4/§5/§9.10）**：不属 P0-06 主跑/dry-run，也不是最终 web-compare（startedAt 23:34:42）。Host 设备目录显示 **23:34:14.9 有一次早于正式 web-compare 的临时 Edge owner 登录（设备 `f58376cd…`）**，1.3 s 后官方 Web 在最近工作区 `b\same-name` 自动建了空白会话（cwd `b\same-name`、title null、createdAt 23:34:16.169、JSONL 351 B 仅 header、cursor 2）。该次早先 Edge 尝试未留独立产物，只能判为 **Web 侧副作用（推断）**；保留未删、**不计入 P0-06 结果**。首轮 §7 的 `origin TBD` 保留为当时记录；与 `readback-05 count=10` / red `--list`=10 一致，不影响主会话 41 events/sha。
+- **最终结论与剩余项**：**通过（有保留）**；无剩余 must-fix。保留项（永久披露）：RUN-03 pending 瞬态未截取（lead 例外）；RUN-02 generation / RUN-06 旧页并入 P0-07；以及 §8 其余保留（RUN-01 UA 未抓包、-11 ms 显示、文本增量含 reasoning、工具轮 619 续写、Web 只读/折叠 read 行、SessionRunView 不按 id 恢复、dry-run 1 次只读 pwsh、单模型/单实例/模拟器、未做失败/审批/并发/断网/重启/撤销等）。workspace P0-06 保持 `[ ]`（§0.3 前置未收口）。**可选低文档小差（非 must-fix）**：README §7 写 leak-scan `generatedAt 15:49:16.550Z`，实际 `leak-scan.txt` 15:49:22.651Z / `leak-scan.json` 15:49:23.148Z；README 首行仍“待红队独立复核”、§9 标题仍“待红队判断”；计数/结论一致，建议 lead 顺手改。
+- **本次回填**：`docs/native-acceptance.md`（§4D 最终通过/提交字段；顶部/§0/§5/§6/§7 OPEN-28..32/§8）与本节（`review.md` §9）+ `leak-audit-p06-after-fix.txt`；`33f2079` 已含首轮 11 文件；**本次 acceptance 更新由 lead 再提交，新 SHA 待回填**。

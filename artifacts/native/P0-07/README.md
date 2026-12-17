@@ -212,7 +212,7 @@
 
 ## 8. 泄漏与证据卫生
 
-- `artifacts/native/P0-07/leak-scan.cjs`（P0-06 规则集 + P0-07 `p07-cookie.txt` 等已知值 + **MUST-1 新增 4 反斜杠嵌套规则**）→ 最新 `leak-scan.txt` / `leak-scan.json`（**2026-12-18 00:32 +08**）：**1012 个仓库文本文件 / 326 个已知隔离秘密值 / known-secret literal hits 0 / P0-07 高风险模式 0（62 个 P0-07 文本文件）**；P0-07 完整/嵌套用户路径 **7 文件** = 6 truth JSON（每文件 x4）+ `leak-scan.cjs` 自身规则字面量 x3；规则 totals `json-escaped-x2-nested: 25`、`json-escaped-backslash: 1`、`dash-encoded-dir: 1`。已知秘密值含 owner-token、credential-secret、cookie fingerprint keys、deviceId、anonymous-user-id、NP_API_KEY、p07-cookie 等。
+- `artifacts/native/P0-07/leak-scan.cjs`（P0-06 规则集 + P0-07 `p07-cookie.txt` 等已知值 + **MUST-1 新增 4 反斜杠嵌套规则**）→ 最新 `leak-scan.txt` / `leak-scan.json`（**2026-12-18 00:38 +08**）：**1012 个仓库文本文件 / 326 个已知隔离秘密值 / known-secret literal hits 0 / P0-07 高风险模式 0（62 个 P0-07 文本文件）**；P0-07 完整/嵌套用户路径 **7 文件** = 6 truth JSON（每文件 x4）+ `leak-scan.cjs` 自身规则字面量 x3；规则 totals `json-escaped-x2-nested: 25`、`json-escaped-backslash: 1`、`dash-encoded-dir: 1`。已知秘密值含 owner-token、credential-secret、cookie fingerprint keys、deviceId、anonymous-user-id、NP_API_KEY、p07-cookie 等。
 - `red-audit/leak-audit-p07.cjs` 独立复扫（`leak-audit-p07.txt/.json`）：**1,012 文本（含 red-audit）/ 326 已知值 / 0 secret hits / 0 high-risk / P0-07 62 文本 / 路径 7 文件 = 6 truth x4 + scanner x3**；red 首轮独立发现 MUST-1（6 truth 24 处 4 反斜杠嵌套完整路径；作者旧规则漏检）→ 本版改规则/披露（§7.6）后 **red 终审复扫与作者逐项一致，MUST-1 已关闭**（`red-audit/leak-audit-p07.json.authorScanConsistency`）。`p07-cookie.txt` 仅作秘密源、从未打印；`device-revoke.json` 无完整 deviceId（仅 `<TARGET_DEVICE_ID>`/8 位前缀）；截图已检查无凭据；设备 dump 仅 `%TEMP%` cwd；truth 注入文本保留完整用户路径（§7.6）。
 - 临时目录（`%TEMP%\p07-final`、`%TEMP%\p07-cookie.txt`、Edge profile 等）不入库；`p07-cookie.txt` 仅作扫描器秘密源，从未打印/复制。
 
@@ -234,7 +234,7 @@
 - **结论**：**通过（有保留）**（lead 00:31 决定 + `657aaff` 修复/MUST 关闭 + red 复扫；首轮严格部分通过（有保留）保留为审计轨迹）。详见 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4E / [red-audit/review.md](red-audit/review.md) §10。
 - **终审核对**：`657aaff`（16 files +1,943/−61，父 `6944970`）已核；`d99af62..657aaff` 仅 docs/README/leak-scan/red-audit，app/device/host/truth/compare/tools/HAP 未变（HAP 仍 `85304A11…`/2,603,472 B/00:04:04.947）。终审 `consistency-checks` **273 ok / 0 FAIL**、`docFindings=0`、4 条 P0-06 carry-over 检查仍成立；MUST-1 关闭（作者/red leak **1,012 文本 / 326 值 / 0 secret / 0 high-risk / 62 P0-07 文本 / 路径 7 文件 = 6 truth x4 + scanner x3；totals 25/1/1**）；MUST-2 关闭；低 docs/§7.5 UI 低项核实。终审新增残留 LOW OPEN-39（§7.6 每 target 1+1 措辞、§3 REC-04 措辞、终审状态同步）已在本版修订，随最终 docs commit 处理。
 - **边界**：4 项例外永久披露、不补测（不标已实测/已通过）；P0-06 仍通过（有保留）+ RUN-06 旧页重开例外（OPEN-38，不写并入项全部关闭）；T3 仅 A/B、T4 部分；**P0-07 workspace 保持 `[ ]`、P0 未完成、不得原生默认**。
-- **收口**：本终审回填（acceptance + red-audit 终审版）由 lead 紧随 `657aaff` 提交为 `docs(native): finalize P0-07 acceptance and close review`；随后 red 一行回填最终 SHA（见 §11）。
+- **收口**：本终审回填（acceptance + red-audit 终审版 + OPEN-39 修订）已提交 **`851cd42`**（`docs(native): finalize P0-07 acceptance and close review`，14 files +177/−78，父 `657aaff`，00:38:36）；随后 red 00:39 一行回填 OPEN-37/39 关闭与 `851cd42` 引用，由 lead 提交 `docs(native): record P0-07 final commit references`（见 §11 与 git log）。
 
 ## 10. 复现命令（摘要）
 
@@ -263,6 +263,6 @@ node artifacts\native\P0-07\leak-scan.cjs
 ## 11. 交付提交
 
 - **feat 提交**：`28472101e6b1ecb31acbdc539a5f835eee7f1ea9` — `feat(native): P0-07 recovery and fault injection probe`（2026-12-18 00:16:26 +08；63 files changed, 9669 insertions(+), 3 deletions(-)；父提交 `0f8215f1bce632a1f2bdec3ac8d429ecf73da550`）。P0-06 收口链：`4208d6f → 1ca94f9 → 33f2079 → ecf2fa0 → 0f8215f`。
-- **P0-07 回填/收口链**：`2847210`（feat）→ `d99af62`（README 回填 feat SHA）→ `6944970`（P0-06 回填 + P0-07 交付/pending 记录）→ `657aaff`（MUST fix + lead 决定 + red 首轮回填）→ **`docs(native): finalize P0-07 acceptance and close review`**（终审回填 + OPEN-39 修订；作为本 README 所属 commit，紧随 `657aaff`；SHA 见 git log）→ red 终审核对后一行回填最终 SHA（见 git log）。
+- **P0-07 回填/收口链**：`2847210`（feat）→ `d99af62`（README 回填 feat SHA）→ `6944970`（P0-06 回填 + P0-07 交付/pending 记录）→ `657aaff`（MUST fix + lead 决定 + red 首轮回填）→ **`851cd42`**（`docs(native): finalize P0-07 acceptance and close review`；终审回填 + OPEN-39 修订；14 files +177/−78，父 `657aaff`，00:38:36）→ `docs(native): record P0-07 final commit references`（red 00:39 一行回填 OPEN-37/39 关闭与 `851cd42` 引用；本 README 所属 commit，SHA 见 git log）。
 - 本 feat 含：`app/…/core/protocol/recovery.ts`、`app/…/views/RecoveryProbeView.ets`、`EntryAbility.ets`、`NativeWorkspacePage.ets`、`tests/unit/recovery.test.ts`、`tools/native-p07/*`、`artifacts/native/P0-07/*`（含本 README）。
 - 终审后 `docs/native-acceptance.md` §4E、`docs/native-capabilities.md` §6.4/§7、`docs/native-workspace.md` P0-07 注记已同步为终审口径；**仅注记、不勾选**。

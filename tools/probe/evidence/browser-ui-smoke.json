@@ -1,0 +1,117 @@
+{
+  "probe": "dsh-pairing-browser-smoke",
+  "probeVersion": "1.0.0",
+  "generatedAt": "2026-12-17T09:56:14.910Z",
+  "node": "v24.15.0",
+  "platform": "win32 x64",
+  "browser": {
+    "product": "Edg/159.0.4402.55",
+    "protocolVersion": "1.3"
+  },
+  "service": {
+    "mode": "launched",
+    "origin": "http://127.0.0.1:3081",
+    "host": "127.0.0.1",
+    "port": 3081,
+    "requestedPort": 3081,
+    "fallbackPort": false,
+    "isolatedHome": true,
+    "approvalVia": "official owner RPC"
+  },
+  "aborted": null,
+  "summary": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "durationMs": 7737
+  },
+  "checks": [
+    {
+      "name": "browser: local Chromium-family browser exposes the DevTools Protocol",
+      "ok": true,
+      "durationMs": 368,
+      "details": {
+        "browser": "Edg/159.0.4402.55",
+        "protocolVersion": "1.3",
+        "cdpPort": 9222
+      }
+    },
+    {
+      "name": "browser: anonymous GET / renders the pairing screen (pair button, hidden code, Token form)",
+      "ok": true,
+      "durationMs": 120,
+      "details": {
+        "title": "连接到此 Host",
+        "hasPairButton": true,
+        "hasCodeElement": true,
+        "hasCancelButton": true,
+        "codeHiddenBeforeRequest": true,
+        "tokenForm": true,
+        "documentCookieEmpty": true
+      }
+    },
+    {
+      "name": "browser: clicking Request pairing displays exactly one 4+4 code from the official alphabet",
+      "ok": true,
+      "durationMs": 32,
+      "details": {
+        "displayFormat": "4+4",
+        "codeLength": 8,
+        "alphabetOk": true,
+        "codeHiddenNow": false
+      }
+    },
+    {
+      "name": "browser code == owner RPC pending row; owner approves via official decidePairing",
+      "ok": true,
+      "durationMs": 33,
+      "details": {
+        "ownerRpcSawSameCode": true,
+        "ownerRowCount": 1,
+        "ownerRowHasNoSecret": true,
+        "authority": "http://127.0.0.1:3081",
+        "decision": "approved"
+      }
+    },
+    {
+      "name": "browser: next poll receives Set-Cookie, navigates to the clean root and boots the app (no token in URL)",
+      "ok": true,
+      "durationMs": 3894,
+      "details": {
+        "hrefIsCleanRoot": true,
+        "title": "DeepSeek Harness",
+        "appBodyRendered": true,
+        "loginControlsGone": true,
+        "remoteCookieInvisibleToJs": true
+      }
+    },
+    {
+      "name": "browser cookie jar: one HttpOnly + SameSite=Strict dsh-remote cookie, 30-day expiry, v2 value",
+      "ok": true,
+      "durationMs": 1,
+      "details": {
+        "remoteCookiePresent": true,
+        "nameLength": 54,
+        "domain": "127.0.0.1",
+        "path": "/",
+        "httpOnly": true,
+        "sameSite": "Strict",
+        "secure": false,
+        "persistent": true,
+        "expiresInDays": 30,
+        "valuePrefix": "v2",
+        "tokenCookieInBrowser": false
+      }
+    },
+    {
+      "name": "page fetch: same-origin /api call succeeds with the HttpOnly cookie (owner RPC 200)",
+      "ok": true,
+      "durationMs": 4,
+      "details": {
+        "status": 200,
+        "ok": true,
+        "hasRequests": true
+      }
+    }
+  ]
+}

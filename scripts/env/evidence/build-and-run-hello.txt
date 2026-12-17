@@ -1,0 +1,28 @@
+# 2026-12-17: commands and output of the build of the minimal hello project
+# cwd: C:\Users\sun\AppData\Local\Temp\harmony-env-scratch\hello
+# env: activate.ps1 (DEVECO_SDK_HOME, DEVECO_NODE_HOME, JAVA_HOME, PATH)
+# command:
+#   ohpm install --all
+#   hvigorw assembleHap --mode module -p product=default -p buildMode=debug -p properties.enableSignTask=false --no-daemon
+
+BUILD SUCCESSFUL in 2 s 195 ms
+33 tasks in total: 16 executed, 17 up-to-date
+hvigor WARN: No signingConfig found for product default
+hvigor Finished :entry:default@PackageHap... after 346 ms
+hvigor Finished :entry:default@SignHap... after 1 ms
+hvigor Finished :entry:assembleHap... after 1 ms
+
+Artifact: C:\Users\sun\AppData\Local\Temp\harmony-env-scratch\hello\entry\build\default\outputs\default\entry-default-unsigned.hap (64,025 bytes)
+
+# install / launch / click evidence (all exit code 0):
+#   hdc -t 127.0.0.1:5555 install -r <entry-default-unsigned.hap>
+#     -> [Info]App install path:... msg:install bundle successfully.
+#   hdc -t 127.0.0.1:5555 shell aa start -a EntryAbility -b com.example.harmonyhello
+#     -> start ability successfully.
+#   Emulator -instance dsh_remote_api26 -uiLayout -i
+#     -> Button Tap me [id:6] ...
+#   Emulator -instance dsh_remote_api26 -click 6
+#     -> Click performed successfully
+#     -> next uiLayout: Text Button tapped! [id:4]
+#   Emulator -instance dsh_remote_api26 -screenshot -screenshotPath <dir>
+#     -> Screenshot_2026-12-17T174958.png (before click), Screenshot_2026-12-17T175011.png (after click)

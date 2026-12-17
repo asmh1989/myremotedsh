@@ -1,0 +1,220 @@
+qt.network.monitor: Could not get the INetworkConnection instance for the adapter GUID.
+qt.network.monitor: Could not get the INetworkConnection instance for the adapter GUID.
+
+Downloading: 100.0% (2563/2563 bytes)
+Phone  - Mate 90 Pro
+       density: 560
+       screen: 1280 x 2832
+       diagonal: 6.75 inch
+  - Mate 90
+       density: 560
+       screen: 1280 x 2832
+       diagonal: 6.75 inch
+  - Mate 90 Pro Max
+       density: 540
+       screen: 1320 x 2848
+       diagonal: 6.9 inch
+  - Mate 90 RS
+       density: 540
+       screen: 1320 x 2848
+       diagonal: 6.9 inch
+  - Pura X View
+       density: 480
+       screen: 1320 x 2232
+       diagonal: 6.39 inch
+  - Pura 90 Pro
+       density: 560
+       screen: 1256 x 2760
+       diagonal: 6.6 inch
+  - Pura 90
+       density: 560
+       screen: 1320 x 2856
+       diagonal: 6.8 inch
+  - Pura 90 Plus
+       density: 560
+       screen: 1276 x 2848
+       diagonal: 6.8 inch
+  - Pura 90 Pro Max
+       density: 560
+       screen: 1308 x 2880
+       diagonal: 6.9 inch
+  - nova 16 Pro
+       density: 560
+       screen: 1320 x 2856
+       diagonal: 6.84 inch
+  - nova 16
+       density: 560
+       screen: 1280 x 2800
+       diagonal: 6.68 inch
+  - nova 16 Ultra
+       density: 560
+       screen: 1320 x 2856
+       diagonal: 6.84 inch
+  - nova 16z
+       density: 480
+       screen: 1084 x 2412
+       diagonal: 6.7 inch
+  - Enjoy 100 Pro
+       density: 480
+       screen: 1080 x 2412
+       diagonal: 6.7 inch
+  - Enjoy 100
+       density: 480
+       screen: 1080 x 2418
+       diagonal: 6.56 inch
+  - Enjoy 100 Pro Max
+       density: 480
+       screen: 1128 x 2444
+       diagonal: 6.84 inch
+  - Mate 80 Pro
+       density: 560
+       screen: 1280 x 2832
+       diagonal: 6.75 inch
+  - Mate 80
+       density: 560
+       screen: 1280 x 2832
+       diagonal: 6.75 inch
+  - Mate 80 Pro Max
+       density: 540
+       screen: 1320 x 2848
+       diagonal: 6.9 inch
+  - Mate 80 RS
+       density: 540
+       screen: 1320 x 2848
+       diagonal: 6.9 inch
+  - Pura 80 Pro
+       density: 560
+       screen: 1276 x 2848
+       diagonal: 6.8 inch
+  - Pura 80
+       density: 560
+       screen: 1256 x 2760
+       diagonal: 6.6 inch
+  - Pura 80 Pro+
+       density: 560
+       screen: 1276 x 2848
+       diagonal: 6.8 inch
+  - Pura 80 Ultra
+       density: 560
+       screen: 1276 x 2848
+       diagonal: 6.8 inch
+  - nova 15 Pro
+       density: 560
+       screen: 1320 x 2856
+       diagonal: 6.84 inch
+  - nova 15
+       density: 480
+       screen: 1084 x 2412
+       diagonal: 6.7 inch
+  - nova 15 Ultra
+       density: 560
+       screen: 1320 x 2856
+       diagonal: 6.84 inch
+  - Enjoy 90 Plus
+       density: 320
+       screen: 720 x 1604
+       diagonal: 6.67 inch
+  - Enjoy 90
+       density: 320
+       screen: 720 x 1604
+       diagonal: 6.67 inch
+  - Enjoy 90 Pro Max
+       density: 540
+       screen: 1272 x 2756
+       diagonal: 6.84 inch
+  - nova 14 Pro
+       density: 540
+       screen: 1224 x 2776
+       diagonal: 6.78 inch
+  - nova 14
+       density: 480
+       screen: 1084 x 2412
+       diagonal: 6.7 inch
+  - nova 14 Ultra
+       density: 560
+       screen: 1272 x 2860
+       diagonal: 6.81 inch
+  - Mate 70 Pro
+       density: 560
+       screen: 1316 x 2832
+       diagonal: 6.9 inch
+  - Mate 70
+       density: 520
+       screen: 1216 x 2688
+       diagonal: 6.7 inch
+  - Mate 70 Pro+
+       density: 560
+       screen: 1316 x 2832
+       diagonal: 6.9 inch
+  - Mate 70 RS
+       density: 560
+       screen: 1316 x 2832
+       diagonal: 6.9 inch
+  - Mate 70 Air
+       density: 520
+       screen: 1320 x 2760
+       diagonal: 6.96 inch
+  - Pura 70 Pro
+       density: 540
+       screen: 1260 x 2844
+       diagonal: 6.8 inch
+  - Pura 70
+       density: 540
+       screen: 1256 x 2760
+       diagonal: 6.6 inch
+  - Pura 70 Pro+
+       density: 540
+       screen: 1260 x 2844
+       diagonal: 6.8 inch
+  - Pura 70 Ultra
+       density: 540
+       screen: 1260 x 2844
+       diagonal: 6.8 inch
+  - nova 13 Pro
+       density: 540
+       screen: 1224 x 2776
+       diagonal: 6.76 inch
+  - nova 13
+       density: 480
+       screen: 1084 x 2412
+       diagonal: 6.7 inch
+  - nova flip
+       density: 500
+       screen: 1136 x 2690
+       diagonal: 6.94 inch
+  - nova flip S
+       density: 500
+       screen: 1136 x 2690
+       diagonal: 6.94 inch
+  - Pocket 2
+       density: 500
+       screen: 1136 x 2690
+       diagonal: 6.94 inch
+  - Mate 60 Pro
+       density: 520
+       screen: 1260 x 2720
+       diagonal: 6.82 inch
+  - Mate 60
+       density: 520
+       screen: 1216 x 2688
+       diagonal: 6.69 inch
+  - Mate 60 Pro+
+       density: 520
+       screen: 1260 x 2720
+       diagonal: 6.82 inch
+  - Mate 60 RS
+       density: 520
+       screen: 1260 x 2720
+       diagonal: 6.82 inch
+  - nova 12 Pro
+       density: 540
+       screen: 1224 x 2776
+       diagonal: 6.76 inch
+  - nova 12
+       density: 480
+       screen: 1084 x 2412
+       diagonal: 6.7 inch
+  - nova 12 Ultra
+       density: 540
+       screen: 1224 x 2776
+       diagonal: 6.76 inch

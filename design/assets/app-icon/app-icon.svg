@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+
+  <defs>
+    <linearGradient id="bg-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#173958"/>
+      <stop offset="0.52" stop-color="#0D2238"/>
+      <stop offset="1" stop-color="#07131F"/>
+    </linearGradient>
+    <radialGradient id="bg-haloTeal" cx="50%" cy="47%" r="58%">
+      <stop offset="0" stop-color="#3FD3C1" stop-opacity="0.46"/>
+      <stop offset="0.52" stop-color="#1B8E8C" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#0B3A44" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg-haloWarm" cx="62%" cy="68%" r="42%">
+      <stop offset="0" stop-color="#FFB45C" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#FFB45C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg-skyLight" cx="50%" cy="-4%" r="86%">
+      <stop offset="0" stop-color="#CFE8FF" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#9AC8F0" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#9AC8F0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg-vignette" cx="50%" cy="50%" r="74%">
+      <stop offset="0.62" stop-color="#02070D" stop-opacity="0"/>
+      <stop offset="1" stop-color="#02070D" stop-opacity="0.34"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg-bg)"/>
+  <rect width="1024" height="1024" fill="url(#bg-haloTeal)"/>
+  <rect width="1024" height="1024" fill="url(#bg-haloWarm)"/>
+  <rect width="1024" height="1024" fill="url(#bg-skyLight)"/>
+  <rect width="1024" height="1024" fill="url(#bg-vignette)"/>
+
+
+  <defs>
+    <filter id="fg-arcGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+    <filter id="fg-emberGlow" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <radialGradient id="fg-emberHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFC46B" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#FF9F3D" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FF9F3D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fg-spec" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="fg-embCore" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#FFF4DB"/>
+      <stop offset="0.42" stop-color="#FFD07F"/>
+      <stop offset="0.84" stop-color="#FFB44D"/>
+      <stop offset="1" stop-color="#E99530"/>
+    </radialGradient>
+  </defs>
+  <!-- halo -->
+  
+    <defs>
+      <linearGradient id="fg-iglg1" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#5FE6D6"/><stop offset="1" stop-color="#5FE6D6"/>
+      </linearGradient>
+      <linearGradient id="fg-iglg2" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#49D7C7"/><stop offset="1" stop-color="#2CB9AB"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(-28 516 522)" filter="url(#fg-arcGlow)" opacity="0.32">
+      <path d="M273.33 403.64A270 270 0 0 1 758.67 403.64" fill="none" stroke="url(#fg-iglg1)" stroke-width="80" stroke-linecap="round"/>
+      <path d="M758.67 640.36A270 270 0 0 1 273.33 640.36" fill="none" stroke="url(#fg-iglg2)" stroke-width="80" stroke-linecap="round"/>
+    </g>
+  <circle cx="512" cy="512" r="168" fill="url(#fg-emberHalo)"/>
+  <!-- main twin arcs -->
+  
+    <defs>
+      <linearGradient id="fg-igmg1" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#F0FFFC"/><stop offset="1" stop-color="#6CE9D8"/>
+      </linearGradient>
+      <linearGradient id="fg-igmg2" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#86EFE2"/><stop offset="1" stop-color="#1E9F93"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(-28 512 512)" >
+      <path d="M269.33 393.64A270 270 0 0 1 754.67 393.64" fill="none" stroke="url(#fg-igmg1)" stroke-width="64" stroke-linecap="round"/>
+      <path d="M754.67 630.36A270 270 0 0 1 269.33 630.36" fill="none" stroke="url(#fg-igmg2)" stroke-width="64" stroke-linecap="round"/>
+    </g>
+  <path d="M638.76 273.6A270 270 0 0 0 446.68 250.02" stroke="url(#fg-spec)" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- ember light point -->
+  <circle cx="512" cy="512" r="86" fill="#FFB455" opacity="0.42" filter="url(#fg-emberGlow)"/>
+  <circle cx="512" cy="512" r="56" fill="url(#fg-embCore)"/>
+  <ellipse cx="495" cy="493" rx="20" ry="11.5" fill="#FFFFFF" opacity="0.55" transform="rotate(-28 495 493)"/>
+
+</svg>

@@ -1,0 +1,26 @@
+Windows: Microsoft Windows 11 专业版 10.0.26300 (64-bit)
+CPU: AMD Ryzen 7 8745HS, 8 cores, 32 GB RAM; HypervisorPresent=True
+
+Command Line Tools: 26.0.0.865 (windows-x64) @ D:\HarmonyOS\command-line-tools
+  hvigor         : 6.26.9
+  ohpm           : 26.0.0.630
+  hdc            : Ver: 3.2.0f
+  Emulator       : 26.0.0.402
+  bundled Node   : v24.14.1
+  SDK            : HarmonyOS 26.0.0 Release, Ohos_sdk_public 26.0.0.105 (API Version 26 Release), apiVersion 26, platformVersion 26.0.0
+  hstack         : 6.1.0
+  codelinter     : 6.0.240
+JDK: Microsoft Build of OpenJDK 21.0.13.1 (21.0.13.1+2-LTS) @ D:\HarmonyOS\jdk\jdk-21.0.13.1+2
+Emulator image: phone / HarmonyOS 7.0.0(26.0.0) / SoftWareVersion 7.0.0.107 / Release
+Emulator instance: dsh_remote_api26, Pura X View (PHEMU-FD00), 1320x2232 @ 480 dpi, 6.39 inch, 4 cores, 4 GB RAM, 6 GB data
+Emulator device props: const.ohos.apiversion=26; const.ohos.fullname=OpenHarmony-7.0.0.105; const.product.software.version=emulator 7.0.0.107(SP8DEVC00E999R4P11)
+UDID: 454D55057494E05838360211CDED844CE41D1890FB27E7481C12B00000000000
+hdc target: 127.0.0.1:5555
+
+CLT zip (merged): 2,722,330,971 bytes
+  sha256 FEDD06DCCFD6134E93CA7727B6D202FCF47C3BC9C3A26A61AE7F2CCB97CF159A
+  part1 (1,361,165,485 bytes) sha256 3cf0d00bdafde304893be377a62b120abfca85804e2d1b3dc8d03a8400e63858
+  part2 (1,361,165,486 bytes) sha256 c3193ef0519ccf41fcef2d5ff1805692988aa42e593348e58142e1bb2dfb560e
+JDK zip (microsoft-jdk-21-windows-x64.zip): 202,060,375 bytes
+  sha256 206E1FFF36E6651CF3317901F185B66E755B4A4CBAC916260B3595444DEB5452
+Emulator image archive: 2,090,038,765 bytes (HarmonyOS 7.0.0 phone, downloaded by Emulator -install)

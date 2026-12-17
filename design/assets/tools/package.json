@@ -1,0 +1,2 @@
+{ "name": "dsh-remote-design-tools", "private": true, "type": "module", "description": "Design asset generators for DSH Remote (not part of the app bundle)", "scripts": { "build": "node build-brand.mjs && node build-mockups.mjs", "render": "node render-png.mjs" }, "dependencies": { "svg-path-properties": "^2.2.0" } }
+

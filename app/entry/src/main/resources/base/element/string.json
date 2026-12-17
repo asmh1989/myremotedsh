@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "DSH Remote 原生入口"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "通过官方远程配对连接局域网内的 DeepSeek Harness"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "DSH Remote"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none">
+  <title>DSH Remote · 已获批准</title>
+  <defs>
+      <radialGradient id="bgTeal" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1BD4BE" stop-opacity="0.28"/><stop offset="0.55" stop-color="#129E95" stop-opacity="0.10"/><stop offset="1" stop-color="#129E95" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bgBlue" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#355DFF" stop-opacity="0.20"/><stop offset="1" stop-color="#355DFF" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bgWarm" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFB35C" stop-opacity="0.08"/><stop offset="1" stop-color="#FFB35C" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="390" height="844" fill="#080C11"/>
+    <ellipse cx="404" cy="-16" rx="340" ry="318" fill="url(#bgTeal)"/>
+    <ellipse cx="-6" cy="430" rx="286" ry="336" fill="url(#bgBlue)"/>
+    <ellipse cx="300" cy="866" rx="328" ry="236" fill="url(#bgWarm)"/>
+  <defs>
+    <filter id="cardShadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.42"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.3"/>
+    </filter>
+    <filter id="ctaShadow" x="-30%" y="-40%" width="160%" height="200%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="ctaFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#86EFE1"/><stop offset="0.55" stop-color="#5FE0CF"/><stop offset="1" stop-color="#48D2C1"/>
+    </linearGradient>
+    <linearGradient id="ctaHighlight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="codeFill" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0" stop-color="#122A43"/>
+      <stop offset="1" stop-color="#091524"/>
+    </linearGradient>
+    <radialGradient id="codeTeal" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#49DDCB" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#49DDCB" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="codeWarm" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFB85C" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#FFB85C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="barFill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ED6C4"/>
+      <stop offset="1" stop-color="#9BF6EA"/>
+    </linearGradient>
+    <linearGradient id="guideBadge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#173B38"/>
+      <stop offset="1" stop-color="#0E2B29"/>
+    </linearGradient>
+    <filter id="softBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <g>
+    <text x="26" y="24.5" font-family="'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="600" fill="#F2F5F8" letter-spacing="0.2">10:08</text>
+    <rect x="298" y="22" width="3" height="4" rx="1.2" fill="#F2F5F8"/><rect x="303" y="19" width="3" height="7" rx="1.2" fill="#F2F5F8"/><rect x="308" y="16" width="3" height="10" rx="1.2" fill="#F2F5F8"/><rect x="313" y="13" width="3" height="13" rx="1.2" fill="#F2F5F8"/>
+    <g transform="translate(322 9.5) scale(0.75)"><path d="M2.5 9a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM2.95 8.59a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM3.42 8.19a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM3.91 7.83a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM4.42 7.48a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM4.95 7.17a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM5.49 6.88a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM6.04 6.61a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM6.61 6.38a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM7.18 6.17a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM7.77 5.99a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM8.36 5.84a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM8.96 5.72a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM9.57 5.63a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM10.18 5.57a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM10.79 5.54a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM11.41 5.54a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM12.02 5.57a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM12.63 5.63a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM13.24 5.72a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM13.84 5.84a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM14.43 5.99a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM15.02 6.17a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM15.59 6.38a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM16.16 6.61a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM16.71 6.88a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM17.25 7.17a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM17.78 7.48a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM18.29 7.83a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM18.78 8.19a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM19.25 8.59a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM19.7 9a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM5.6 12.4a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM6.06 12a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM6.54 11.64a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM7.05 11.31a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM7.59 11.02a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM8.14 10.78a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM8.71 10.57a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM9.3 10.42a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM9.89 10.3a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM10.49 10.23a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM11.1 10.21a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM11.71 10.23a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM12.31 10.3a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM12.9 10.42a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM13.49 10.57a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM14.06 10.78a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM14.61 11.02a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM15.15 11.31a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM15.66 11.64a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM16.14 12a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM16.6 12.4a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM8.7 15.8a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM9.16 15.45a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM9.68 15.18a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM10.23 14.99a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM10.81 14.9a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM11.39 14.9a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM11.97 14.99a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM12.52 15.18a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM13.04 15.45a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM13.5 15.8a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0Z" fill="#F2F5F8"/><circle cx="12" cy="19.1" r="1.15" fill="#F2F5F8"/></g>
+    <rect x="346" y="13" width="24" height="13" rx="4" fill="none" stroke="#F2F5F8" stroke-opacity="0.55" stroke-width="1.3"/>
+    <rect x="348.6" y="15.6" width="15.4" height="7.8" rx="2" fill="#F2F5F8"/>
+    <rect x="371.4" y="17" width="2" height="5" rx="1" fill="#F2F5F8" opacity="0.55"/>
+  </g>
+  <g>
+    <defs>
+    <radialGradient id="appHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#45DDCC" stop-opacity="0.3"/>
+      <stop offset="0.6" stop-color="#2BA99E" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#2BA99E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="appEmber" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFC46B" stop-opacity="0.50"/>
+      <stop offset="0.55" stop-color="#FFA63F" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#FFA63F" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+    <ellipse cx="195" cy="312" rx="170" ry="170" fill="url(#appHalo)"/>
+    <circle cx="195" cy="312" r="102" fill="none" stroke="rgba(127,240,223,0.22)" stroke-width="1.2" stroke-dasharray="1 8" stroke-linecap="round"/>
+    <circle cx="195" cy="312" r="86" fill="none" stroke="rgba(127,240,223,0.10)" stroke-width="1"/>
+    
+    <defs>
+      <linearGradient id="apprg1" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#E4FFFB"/><stop offset="1" stop-color="#5FE0CF"/>
+      </linearGradient>
+      <linearGradient id="apprg2" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8FF3E6"/><stop offset="1" stop-color="#2BB6A8"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(-28 195 312)" >
+      <path d="M131.7 302.54A64 64 0 0 1 258.3 302.54" fill="none" stroke="url(#apprg1)" stroke-width="11" stroke-linecap="round"/>
+      <path d="M258.3 321.46A64 64 0 0 1 131.7 321.46" fill="none" stroke="url(#apprg2)" stroke-width="11" stroke-linecap="round"/>
+    </g>
+    <circle cx="195" cy="312" r="50" fill="url(#appEmber)"/>
+    
+    <defs>
+      <radialGradient id="apprEg" cx="38%" cy="32%" r="75%">
+        <stop offset="0" stop-color="#FFE9C4"/>
+        <stop offset="0.52" stop-color="#FFC46B"/>
+        <stop offset="1" stop-color="#F2A33A"/>
+      </radialGradient>
+    </defs>
+    <circle cx="195" cy="312" r="28" fill="url(#apprEg)"/>
+    <path d="M183.6 314l8.2 8.2 15.8-16.8" fill="none" stroke="#3A2408" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- eyebrow -->
+    <g transform="translate(155 90) scale(0.67)"><path d="M19.7 12a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM19.68 12.61a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM19.61 13.22a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM19.5 13.83a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM19.35 14.42a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM19.16 15.01a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM18.92 15.57a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM18.65 16.12a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM18.33 16.65a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM17.98 17.15a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM17.6 17.63a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM17.18 18.08a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM16.73 18.5a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM16.25 18.88a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM15.75 19.23a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM15.22 19.55a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM14.67 19.82a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM14.11 20.06a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM13.52 20.25a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM12.93 20.4a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM12.32 20.51a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM11.71 20.58a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM11.1 20.6a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM10.49 20.58a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM9.88 20.51a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM9.27 20.4a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM8.68 20.25a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM8.09 20.06a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM7.53 19.82a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM6.98 19.55a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM6.45 19.23a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM5.95 18.88a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM5.47 18.5a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM5.02 18.08a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM4.6 17.63a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM4.22 17.15a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM3.87 16.65a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM3.55 16.12a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM3.28 15.57a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM3.04 15.01a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM2.85 14.42a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM2.7 13.83a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM2.59 13.22a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM2.52 12.61a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM2.5 12a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM2.52 11.39a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM2.59 10.78a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM2.7 10.17a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM2.85 9.58a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM3.04 8.99a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM3.28 8.43a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM3.55 7.88a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM3.87 7.35a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM4.22 6.85a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM4.6 6.37a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM5.02 5.92a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM5.47 5.5a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM5.95 5.12a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM6.45 4.77a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM6.98 4.45a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM7.53 4.18a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM8.09 3.94a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM8.68 3.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM9.27 3.6a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM9.88 3.49a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM10.49 3.42a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM11.1 3.4a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM11.71 3.42a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM12.32 3.49a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM12.93 3.6a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM13.52 3.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM14.11 3.94a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM14.67 4.18a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM15.22 4.45a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM15.75 4.77a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM16.25 5.12a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM16.73 5.5a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM17.18 5.92a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM17.6 6.37a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM17.98 6.85a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM18.33 7.35a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM18.65 7.88a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM18.92 8.43a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM19.16 8.99a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM19.35 9.58a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM19.5 10.17a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM19.61 10.78a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM19.68 11.39a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM7.1 12.2a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM7.53 12.63a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM7.96 13.06a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM8.39 13.49a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM8.82 13.92a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM9.25 14.35a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM9.67 14.77a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM10.09 14.59a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM10.51 14.15a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM10.93 13.71a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM11.35 13.27a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM11.76 12.83a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM12.18 12.38a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM12.6 11.94a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM13.01 11.5a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM13.43 11.06a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM13.85 10.62a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM14.27 10.18a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM14.68 9.74a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM15.1 9.3a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0Z" fill="#7BEBDD"/></g>
+    <text x="176" y="102.5" font-family="'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="500" fill="#7BEBDD" letter-spacing="1.8">配对完成</text>
+    <text x="195" y="486" font-family="'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="24" font-weight="700" fill="#F2F5F8" text-anchor="middle" letter-spacing="1.2">已获批准</text>
+    <text x="173" y="523" font-family="'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#B0BCC8" text-anchor="middle" letter-spacing="0.2">正在进入 DSH</text>
+    <circle cx="230" cy="518" r="2.3" fill="#5FE0CF" opacity="0.95"/>
+    <circle cx="240" cy="518" r="2.3" fill="#5FE0CF" opacity="0.55"/>
+    <circle cx="250" cy="518" r="2.3" fill="#5FE0CF" opacity="0.25"/>
+    <!-- host chip -->
+    <rect x="110" y="552" width="170" height="36" rx="18" fill="rgba(26, 38, 52, 0.72)" stroke="rgba(160, 220, 235, 0.16)" stroke-width="1"/>
+    <circle cx="128" cy="570" r="8.32" fill="#5FE0CF" opacity="0.16"/><circle cx="128" cy="570" r="3.2" fill="#5FE0CF"/>
+    <text x="140" y="574.5" font-family="'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="500" fill="#F2F5F8" letter-spacing="0.1">192.168.3.52:3080</text>
+    <rect x="129" y="634" width="132" height="3" rx="1.5" fill="rgba(127,240,223,0.16)"/>
+    <rect x="131" y="634" width="46" height="3" rx="1.5" fill="url(#barFill)"/>
+    <text x="195" y="771" font-family="'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="400" fill="#8E9AA8" text-anchor="middle" letter-spacing="0.2">首次载入可能需要一点时间，请保持页面开启。</text>
+  </g>
+  <rect x="135" y="834" width="120" height="4" rx="2" fill="rgba(242, 245, 248, 0.42)"/>
+</svg>

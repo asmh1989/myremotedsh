@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#173958"/>
+      <stop offset="0.52" stop-color="#0D2238"/>
+      <stop offset="1" stop-color="#07131F"/>
+    </linearGradient>
+    <radialGradient id="haloTeal" cx="50%" cy="47%" r="58%">
+      <stop offset="0" stop-color="#3FD3C1" stop-opacity="0.46"/>
+      <stop offset="0.52" stop-color="#1B8E8C" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#0B3A44" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="haloWarm" cx="62%" cy="68%" r="42%">
+      <stop offset="0" stop-color="#FFB45C" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#FFB45C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="skyLight" cx="50%" cy="-4%" r="86%">
+      <stop offset="0" stop-color="#CFE8FF" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#9AC8F0" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#9AC8F0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="74%">
+      <stop offset="0.62" stop-color="#02070D" stop-opacity="0"/>
+      <stop offset="1" stop-color="#02070D" stop-opacity="0.34"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#haloTeal)"/>
+  <rect width="1024" height="1024" fill="url(#haloWarm)"/>
+  <rect width="1024" height="1024" fill="url(#skyLight)"/>
+  <rect width="1024" height="1024" fill="url(#vignette)"/>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <clipPath id="sq"><rect x="4" y="4" width="248" height="248" rx="64"/></clipPath>
+    <linearGradient id="sbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173958"/><stop offset="0.55" stop-color="#0D2238"/><stop offset="1" stop-color="#07131F"/></linearGradient>
+    <radialGradient id="sc" cx="50%" cy="46%" r="58%"><stop offset="0" stop-color="#3FD3C1" stop-opacity="0.46"/><stop offset="0.55" stop-color="#1B8E8C" stop-opacity="0.18"/><stop offset="1" stop-color="#0B3A44" stop-opacity="0"/></radialGradient>
+    <filter id="sglow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <g clip-path="url(#sq)">
+    <rect x="4" y="4" width="248" height="248" fill="url(#sbg)"/>
+    <rect x="4" y="4" width="248" height="248" fill="url(#sc)"/>
+  <g transform="translate(128 128) scale(0.27)">
+      
+    <defs>
+      <linearGradient id="swgg1" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#5FE6D6"/><stop offset="1" stop-color="#5FE6D6"/>
+      </linearGradient>
+      <linearGradient id="swgg2" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#49D7C7"/><stop offset="1" stop-color="#2CB9AB"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(-28 0 0)" filter="url(#sglow)" opacity="0.32">
+      <path d="M-242.67 -118.36A270 270 0 0 1 242.67 -118.36" fill="none" stroke="url(#swgg1)" stroke-width="82" stroke-linecap="round"/>
+      <path d="M242.67 118.36A270 270 0 0 1 -242.67 118.36" fill="none" stroke="url(#swgg2)" stroke-width="82" stroke-linecap="round"/>
+    </g>
+      
+    <defs>
+      <linearGradient id="swmg1" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#F0FFFC"/><stop offset="1" stop-color="#6CE9D8"/>
+      </linearGradient>
+      <linearGradient id="swmg2" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#86EFE2"/><stop offset="1" stop-color="#1E9F93"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(-28 0 0)" >
+      <path d="M-242.67 -118.36A270 270 0 0 1 242.67 -118.36" fill="none" stroke="url(#swmg1)" stroke-width="64" stroke-linecap="round"/>
+      <path d="M242.67 118.36A270 270 0 0 1 -242.67 118.36" fill="none" stroke="url(#swmg2)" stroke-width="64" stroke-linecap="round"/>
+    </g>
+    </g>
+    <circle cx="128" cy="128" r="28" fill="#FFB455" opacity="0.4" filter="url(#sglow)"/>
+    <circle cx="128" cy="128" r="15.2" fill="#FFC46B"/>
+    <circle cx="122.6" cy="122.6" r="4.4" fill="#FFF2D8" opacity="0.8"/>
+  </g>
+  <rect x="4" y="4" width="248" height="248" rx="64" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/>
+</svg>

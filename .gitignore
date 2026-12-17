@@ -1,0 +1,39 @@
+# HarmonyOS / Hvigor build output
+**/build/
+**/.preview/
+**/.cxx/
+**/oh_modules/
+**/node_modules/
+.hvigor/
+local.properties
+
+# IDE and local machine state
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
+
+# Signing material and local secrets — never commit these
+*.p12
+*.p7b
+*.cer
+*.csr
+*.jks
+*.keystore
+signing/
+*.local.json5
+.env
+.env.*
+
+# Test artifacts / runtime credentials
+artifacts/local/
+artifacts/tmp/
+.test-state/
+*.cookie
+*.cookies
+playwright-report/
+test-results/
+
+# Scratch
+.scratch-*/

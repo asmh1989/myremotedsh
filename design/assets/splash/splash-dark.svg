@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none">
+  <defs>
+    <radialGradient id="sGlowTeal" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#1BD4BE" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#1BD4BE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sGlowBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#355DFF" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#355DFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sGlowWarm" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFB35C" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#FFB35C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="markHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#45DDCC" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#45DDCC" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="390" height="844" fill="#07111C"/>
+       <ellipse cx="400" cy="-10" rx="330" ry="300" fill="url(#sGlowTeal)"/>
+       <ellipse cx="10" cy="430" rx="260" ry="330" fill="url(#sGlowBlue)"/>
+       <ellipse cx="310" cy="860" rx="320" ry="220" fill="url(#sGlowWarm)"/>
+  <ellipse cx="195" cy="318" rx="178" ry="178" fill="url(#markHalo)"/>
+  <g transform="translate(95 228)">
+
+    <defs>
+      <linearGradient id="bmg1" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#D8FFF8"/><stop offset="1" stop-color="#5FE0CF"/>
+      </linearGradient>
+      <linearGradient id="bmg2" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#7BEBDD"/><stop offset="1" stop-color="#2CB5A7"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(-28 100 100)" >
+      <path d="M48.77 75.01A56.99999999999999 56.99999999999999 0 0 1 151.23 75.01" fill="none" stroke="url(#bmg1)" stroke-width="13.600000000000001" stroke-linecap="round"/>
+      <path d="M151.23 124.99A56.99999999999999 56.99999999999999 0 0 1 48.77 124.99" fill="none" stroke="url(#bmg2)" stroke-width="13.600000000000001" stroke-linecap="round"/>
+    </g>
+
+    <defs>
+      <radialGradient id="bmeg" cx="38%" cy="32%" r="75%">
+        <stop offset="0" stop-color="#FFE9C4"/>
+        <stop offset="0.52" stop-color="#FFC46B"/>
+        <stop offset="1" stop-color="#F2A33A"/>
+      </radialGradient>
+    </defs>
+    <circle cx="100" cy="100" r="12" fill="url(#bmeg)"/>
+</g>
+  <text x="195" y="488" text-anchor="middle" font-family="'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="26" font-weight="700" letter-spacing="0.4" fill="#F2F5F8">DSH Remote</text>
+  <text x="195" y="518" text-anchor="middle" font-family="'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="500" letter-spacing="3.2" fill="#9FB4C8">远程工作台</text>
+  <text x="195" y="778" text-anchor="middle" font-family="'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="400" letter-spacing="0.2" fill="rgba(168,189,210,0.66)">独立第三方 HarmonyOS 客户端</text>
+  <rect x="135" y="832" width="120" height="4" rx="2" fill="rgba(242,245,248,0.42)"/>
+</svg>

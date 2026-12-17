@@ -1,0 +1,5 @@
+const.ohos.apiversion = 26
+const.ohos.fullname = OpenHarmony-7.0.0.105
+const.product.software.version = emulator 7.0.0.107(SP8DEVC00E999R4P11)
+const.product.devicetype = phone
+udid = udid of current device is : 454D55057494E05838360211CDED844CE41D1890FB27E7481C12B00000000000

@@ -1,0 +1,17 @@
+# 2026-12-17: hdc -t 127.0.0.1:5555 shell bm dump -n com.example.harmonyhello | selected fields
+bundleName: com.example.harmonyhello
+vendor: example
+versionCode: 1000000
+versionName: 1.0.0
+compileSdkVersion: 26.0.0.105
+apiCompatibleVersion: 260000026
+apiTargetVersion: 260000026
+appProvisionType: debug
+debug: true
+appId: com.example.harmonyhello_
+
+# hdc -t 127.0.0.1:5555 shell aa dump -a | selected
+Mission name: [#com.example.harmonyhello:entry:EntryAbility]
+  app name [com.example.harmonyhello]
+  main name [EntryAbility]
+  ability type [PAGE]

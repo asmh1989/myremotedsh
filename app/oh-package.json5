@@ -1,0 +1,11 @@
+{
+  "modelVersion": "5.0.0",
+  "license": "MIT",
+  "name": "dsh-remote",
+  "description": "DSH Remote — HarmonyOS 7 native companion for DeepSeek Harness LAN remote pairing",
+  "main": "",
+  "version": "0.1.0",
+  "author": "asmh1989",
+  "dependencies": {},
+  "devDependencies": {}
+}

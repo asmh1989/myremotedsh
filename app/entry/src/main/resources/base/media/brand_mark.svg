@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none" role="img" aria-label="DSH Remote 双弧信标">
+
+    <defs>
+      <linearGradient id="bmg1" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#0A8A7E"/><stop offset="1" stop-color="#2FC9B7"/>
+      </linearGradient>
+      <linearGradient id="bmg2" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#138E82"/><stop offset="1" stop-color="#5EDDCD"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(-28 120 120)" >
+      <path d="M58.52 90.02A68.39999999999999 68.39999999999999 0 0 1 181.48 90.02" fill="none" stroke="url(#bmg1)" stroke-width="16.32" stroke-linecap="round"/>
+      <path d="M181.48 149.98A68.39999999999999 68.39999999999999 0 0 1 58.52 149.98" fill="none" stroke="url(#bmg2)" stroke-width="16.32" stroke-linecap="round"/>
+    </g>
+
+    <defs>
+      <radialGradient id="bmeg" cx="38%" cy="32%" r="75%">
+        <stop offset="0" stop-color="#FFE9C4"/>
+        <stop offset="0.52" stop-color="#FFC46B"/>
+        <stop offset="1" stop-color="#F2A33A"/>
+      </radialGradient>
+    </defs>
+    <circle cx="120" cy="120" r="14.399999999999999" fill="url(#bmeg)"/>
+</svg>

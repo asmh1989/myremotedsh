@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "0.1.0",
+  "description": "DSH Remote entry module",
+  "main": "",
+  "author": "asmh1989",
+  "license": "MIT",
+  "dependencies": {}
+}

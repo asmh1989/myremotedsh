@@ -1,0 +1,14 @@
+{
+  "name": "dsh-remote-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HarmonyOS 7 native client for DeepSeek Harness remote pairing — repository tooling and tests.",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.ts",
+    "test:unit": "node --test tests/unit/*.test.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

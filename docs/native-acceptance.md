@@ -2,7 +2,7 @@
 
 > 维护：red-verifier（红队验收官，独立复核；不参与实现、不操作模拟器）
 > 依据：[`docs/native-workspace.md`](native-workspace.md) §2、§3、§4、§9（工程基线 `1207010`，API 26，DSH 0.3.0-rc.3）
-> 最后更新：2026-12-17 22:50（Asia/Shanghai；回填 P0-04 交付提交 `f153d1c`）
+> 最后更新：2026-12-17 22:50（Asia/Shanghai；**P0-04 收尾完成**：交付 `f153d1c` + docs 回填 `60af004`）
 > 状态词沿用：`未查 / 已核源码 / 已实测 / 不支持 / 受限`；只有「已实测」可写入“实际”。
 
 本台账是 P0 阶段的**唯一验收记录**。每条由 lead 提交、red-verifier 独立复核；证据不齐不写“通过”，不能实测写 `未查/受限`，禁止用假数据、编译通过或 101 握手冒充完成。详细红线与 P0-03–P0-07 检查表见 [`artifacts/native/P0-01/red-audit/verification-plan.md`](../artifacts/native/P0-01/red-audit/verification-plan.md)；泄漏审计见 [`leaks.md`](../artifacts/native/P0-01/red-audit/leaks.md)。
@@ -16,7 +16,7 @@
 | P0-01 | 基线和功能盘点 | **通过（有保留）** | 基线 1207010 独立复核 + **当前树 §2 全量复跑 + clean-room（34/34 executed，HAP 等价）通过**；功能盘点+web 产物（inventory.json/repro 147 文件）已审；保留仅环境限制（模拟器/unsigned/无真实插件/未人工批准） | [`P0-01` 记录](#p0-01-记录) |
 | P0-02 | 锁定业务合同 | **通过（有保留）** | 合同 §0–§12（1453 行/223,093 B）已审；wire 两批（终批 82 checks/76 pass/6 info/0 fail）；未实测项明示；保留：未实测清单（workspace/follow 等） | [`P0-02` 记录](#p0-02-记录) |
 | P0-03 | 认证与 HTTP | **部分通过（有保留）** | AUTH-01/02/03/04/07 已实测（B4+hilog）；AUTH-05（设备端）/06/08 部分；缺口见 §4A.2 | [`P0-03` 记录](#4a-p0-03-记录认证与-http) |
-| P0-04 | 会话只读 | **部分通过（有保留）** | 原生只读列表 + events 多页/空态/同名目录/删除 not-found/Web 73/73/分页 39/39/只读通过；47 测、HAP `7C96…` 与设备 22:27:40.223 独立核对；**交付 `f153d1c`**（141 files, +54,767/−34；clean）；**保留**：DATA-05 官方 Web 删除不可构造（Host 删除替代）、DATA-06 无最近消息字段、Web end-seed、设备错误路径未测、S_B 未开 Web 正文、单模型/模拟器 | [`P0-04` 记录](#4b-p0-04-记录会话只读) |
+| P0-04 | 会话只读 | **部分通过（有保留）** | 原生只读列表 + events 多页/空态/同名目录/删除 not-found/Web 73/73/分页 39/39/只读通过；47 测、HAP `7C96…` 与设备 22:27:40.223 独立核对；**交付 `f153d1c`**（141 files, +54,767/−34；clean）；**docs 回填 `60af004`（收尾完成）**；**保留**：DATA-05 官方 Web 删除不可构造（Host 删除替代）、DATA-06 无最近消息字段、Web end-seed、设备错误路径未测、S_B 未开 Web 正文、单模型/模拟器 | [`P0-04` 记录](#4b-p0-04-记录会话只读) |
 | P0-05 | 实时流 | 未验收（代码进行中） | 未查；清单见 verification-plan §3 | — |
 | P0-06 | 原生最小会话 | 未验收（代码进行中） | 未查；清单见 verification-plan §4 | — |
 | P0-07 | 恢复与故障注入 | 未验收（代码进行中） | 未查；清单见 verification-plan §5 | — |
@@ -274,7 +274,7 @@
 | 字段 | 内容 |
 |---|---|
 | **编号** | P0-04（会话只读；映射 T2 前半 / DATA-01…09） |
-| **提交** | **交付提交 `f153d1c`**（完整 `f153d1c8d986bf8165f5903ad660040591e58763`，`feat(native): P0-04 read-only session list and history`，2026-12-17 22:49:44 +0800，父 `9dd143f`；`git show --stat f153d1c`：**141 files changed, 54,767 insertions(+), 34 deletions(-)**，含 `docs/native-acceptance.md` §4B 73 行、`docs/native-capabilities.md`、`history.ts`、`history.test.ts`、`artifacts/native/P0-04/`、`tools/native-p04/` 等；**提交后工作树 clean：`git status --short` 0 行 / `-uall` 0 项**（red 22:49:54 复核））。复核时（commit 前）曾为 `HEAD=9dd143f` + `git status --short` 7 行 / `-uall` 139 项（3 files +885/−27）→ 该 Must-fix 已关闭。最终 HAP **`7C96BDB8…`** / 1,841,052 B / 22:27:37.596；设备 updateTime **22:27:40.223**；构建史 22:20:25 `E662…` 1,839,985 B → 22:24:07 `689D…` 1,840,112 B → **22:27:37 `7C96…`**；全部设备证据来自最终 HAP |
+| **提交** | **交付提交 `f153d1c`**（完整 `f153d1c8d986bf8165f5903ad660040591e58763`，`feat(native): P0-04 read-only session list and history`，2026-12-17 22:49:44 +0800，父 `9dd143f`；`git show --stat f153d1c`：**141 files changed, 54,767 insertions(+), 34 deletions(-)**，含 `docs/native-acceptance.md` §4B 73 行、`docs/native-capabilities.md`、`history.ts`、`history.test.ts`、`artifacts/native/P0-04/`、`tools/native-p04/` 等；**提交后工作树 clean：`git status --short` 0 行 / `-uall` 0 项**（red 22:49:54 复核））。**docs 回填提交 `60af004`**（完整 `60af004ba27aabc1ca884ab93888f801e76d5b84`，`docs(native): record P0-04 delivery commit and review`，22:50:36 +0800；5 files changed, 17 insertions(+), 14 deletions(-)：README §2/红队结论、capabilities §6.1、workspace P0-04 注记（仍 `[ ]`）、acceptance §4B、red-audit review.md；提交后 clean）→ **P0-04 收尾完成**。复核时（commit 前）曾为 `HEAD=9dd143f` + `git status --short` 7 行 / `-uall` 139 项（3 files +885/−27）→ 该 Must-fix 已关闭。最终 HAP **`7C96BDB8…`** / 1,841,052 B / 22:27:37.596；设备 updateTime **22:27:40.223**；构建史 22:20:25 `E662…` 1,839,985 B → 22:24:07 `689D…` 1,840,112 B → **22:27:37 `7C96…`**；全部设备证据来自最终 HAP |
 | **DSH/SDK 版本** | DSH `@deepseek-ai/dsh-desktop 0.3.0-rc.3`；隔离实例 `http://2.0.1.3:3092`（`%TEMP%\dsh-native-p04`，PID 26956 在线）；空列表演示 3093（`dsh-native-p04-empty`，已停+删）；HarmonyOS SDK 26.0.0.105 / API 26；CLT 26.0.0.865；hvigor 6.26.9；Node v24.15.0 |
 | **设备/窗口** | 模拟器 `dsh_remote_api26`（PHEMU-FD00 / Pura X View，HarmonyOS 7.0.0(26.0.0)，API 26，1320×2232@480dpi）；`hdc 127.0.0.1:5555`；unsigned debug HAP；原生「会话（只读）」列表页 +「会话历史」页 |
 | **前提** | 隔离 `DSH_HOME=%TEMP%\dsh-native-p04\home`；真实模型（本机 provider `np` / `vigo-dsv41-flash`，`reasoningEffort low`，`defaultPreset read-only`；**8 轮真实 prompt，可能计费**；key 仅存 `%TEMP%` 隔离 home、未打印/未入库）；测试目录 `%TEMP%\dsh-p0-test\native-p04\{a,b}\same-name`（含 `notes.txt`，nonce `alpha-nonce-7f3a`/beta）；6 夹具（S_BLANK/S_MULTI/S_TOOL/S_B + 已删 S_DEL/S_DEL2）+ 1 个既有 smoke；未碰 3080/3082 或真实用户数据；red 不操作模拟器、未重启/写 3092、未用 Edge 打开会话 |
@@ -437,4 +437,5 @@
 | 2026-12-17 22:49 | **P0-04 红队独立复核（§4B）→ 部分通过（有保留）**：47/47 测、HAP `7C96…`/1,841,052 B/22:27:37.596 与 updateTime 22:27:40.223 一致、增量 build HAP 未变；分页 39/39 独立复算（18 full 并集）、web 73/73、post-web 18/18、readonly 13 读；设备 dump/截图/hilog 抽查一致；代码只读审计（仅 list/events）；泄漏独立扫 502 文件/139 值 0 命中（`ui-07/08` 环境路径裁定可接受）；记 OPEN-19..23；**P0-03 不升级** | red-verifier |
 | 2026-12-17 22:49 | red 复核产物：`artifacts/native/P0-04/red-audit/{review.md,consistency-checks.cjs/.txt,leak-audit-p04.cjs/.txt,build-check.txt,device-facts.txt,unit-tests.txt}`；**待办：lead commit P0-04 并回填 SHA；P0-04 勾选建议暂不勾（注记 部分通过·有保留）** | red-verifier |
 | 2026-12-17 22:50 | lead P0-04 交付提交 **`f153d1c`**（`feat(native): P0-04 read-only session list and history`，22:49:44 +0800，父 `9dd143f`；141 files changed, 54,767 insertions(+), 34 deletions(-)；commit 后 `git status --short` 0 行）；red 22:49:54 复核 `git show --stat` 与 clean，回填 §4B“提交”/Must-fix/OPEN-21/§0/§6/§8（结论保持 **部分通过（有保留）**；workspace P0-04 保持 `[ ]`+注记，由 lead 改） | lead / red-verifier |
-| *(待补)* | P0-05–P0-07 记录与 T1–T4 证据；lead 的 docs 回填 commit SHA（`docs(native): record P0-04 delivery commit and review`） | lead / red-verifier |
+| 2026-12-17 22:50 | lead docs 回填提交 **`60af004`**（完整 `60af004ba27aabc1ca884ab93888f801e76d5b84`，`docs(native): record P0-04 delivery commit and review`，22:50:36 +0800；5 files changed, 17 insertions(+), 14 deletions(-)：`artifacts/native/P0-04/README.md`、`red-audit/review.md`、`docs/native-acceptance.md`、`docs/native-capabilities.md`、`docs/native-workspace.md`（P0-04 仍 `[ ]` + 部分通过·有保留注记）；提交后 `git status --short` 0 行）；red 回填 §8/顶部/§4B“提交” `60af004` → **P0-04 收尾完成**（部分通过·有保留；不升级 P0-03） | lead / red-verifier |
+| *(待补)* | P0-05–P0-07 记录与 T1–T4 证据（**P0-04 已收尾**：交付 `f153d1c` + docs 回填 `60af004`） | lead / red-verifier |

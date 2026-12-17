@@ -2,7 +2,7 @@
 
 > 维护：red-verifier（红队验收官，独立复核；不参与实现、不操作模拟器）
 > 依据：[`docs/native-workspace.md`](native-workspace.md) §2、§3、§4、§9（工程基线 `1207010`，API 26，DSH 0.3.0-rc.3）
-> 最后更新：2026-12-17 22:10（Asia/Shanghai）
+> 最后更新：2026-12-17 22:12（Asia/Shanghai；lead 回填交付提交并记录收尾清理）
 > 状态词沿用：`未查 / 已核源码 / 已实测 / 不支持 / 受限`；只有「已实测」可写入“实际”。
 
 本台账是 P0 阶段的**唯一验收记录**。每条由 lead 提交、red-verifier 独立复核；证据不齐不写“通过”，不能实测写 `未查/受限`，禁止用假数据、编译通过或 101 握手冒充完成。详细红线与 P0-03–P0-07 检查表见 [`artifacts/native/P0-01/red-audit/verification-plan.md`](../artifacts/native/P0-01/red-audit/verification-plan.md)；泄漏审计见 [`leaks.md`](../artifacts/native/P0-01/red-audit/leaks.md)。
@@ -124,7 +124,7 @@
 | 字段 | 内容 |
 |---|---|
 | **编号** | P0-01（基线和功能盘点） |
-| **提交** | 基线 `1207010`（`1207010252804ca2d85f6920f18da18642d26b0a`，`main`）；基线时 `git diff --stat HEAD` 空。**当前树 = 1207010 + 未提交工作树**（21:43 起新增 `core/protocol`、`core/connection`、`Native*`、`workspace/`、新单测、wire/probe 工具与证据，见 §3.4；待 lead commit）。基线 HAP `9A3AACE8…E86E6F1`/1,474,934 B/18:15:41；**当前 HAP `D250EE0D…98F7`/1,678,942 B/21:55:01.99**（lead 22:06 确认最终；22:07 复核未变）；**当前树 clean-room HAP `3CE84156…5F68`/1,678,942 B/22:08:31**（同大小、141 条目 140 同，仅 `ets/sourceMaps.map` 不同） |
+| **提交** | 基线 `1207010`（`1207010252804ca2d85f6920f18da18642d26b0a`，`main`）；**交付提交 `eddeab7`**（`docs(native): P0-01 baseline, capabilities and web inventory`，326 文件；基于 `1207010`），其后 `5998b7c`（P0-02）、`e232887`（P0-03）。基线时 `git diff --stat HEAD` 空；实现后 1207010 + 新代码/文档/证据（`core/protocol`、`core/connection`、`Native*`、`workspace/`、新单测、wire/probe 工具与证据，见 §3.4）。基线 HAP `9A3AACE8…E86E6F1`/1,474,934 B/18:15:41；**最终 HAP `D250EE0D…98F7`/1,678,942 B/21:55:01.99**（22:07 复核未变）；**当前树 clean-room HAP `3CE84156…5F68`/1,678,942 B/22:08:31**（同大小、141 条目 140 同，仅 `ets/sourceMaps.map` 不同） |
 | **DSH/SDK 版本** | DSH `@deepseek-ai/dsh-desktop 0.3.0-rc.3`；隔离 profile bundles `dsh-base` + `dsh-web-app`；HarmonyOS SDK 26.0.0.105 / API 26；CLT 26.0.0.865；hvigor 6.26.9；ohpm 26.0.0.630；hdc 3.2.0f；Emulator 26.0.0.402；JDK 21.0.13.1；Node v24.15.0（pre-activate）/ v24.14.1（post-activate） |
 | **设备/窗口** | 模拟器 `dsh_remote_api26`（PHEMU-FD00 / Pura X View，HarmonyOS 7.0.0(26.0.0)，API 26，1320×2232@480dpi ≈ 440×744 vp，4 核 x86_64）；`hdc 127.0.0.1:5555`；已装 `com.asmh1989.dshremote` v0.1.0 (1000000)、debug、unsigned（`appSignType none`）、`installTime 21:48:59.464`、**updateTime 21:55:01.833**（21:55:46 hdc 查）；基线时 updateTime 21:39:57.839 |
 | **前提** | 仓库根 `D:\git\myremotedsh`；Node ≥24；`. .\scripts\env\activate.ps1` 可用；隔离 `DSH_HOME=%TEMP%\dsh-remote-e2e\home`（无用户插件/数据）；旧版 HAP 已安装在模拟器；无真实项目/生产数据；red 不操作模拟器 |
@@ -193,7 +193,7 @@
 | 字段 | 内容 |
 |---|---|
 | **编号** | P0-02（锁定业务合同：HTTP、mux、session 各方法、启动依赖、授权、错误） |
-| **提交** | `1207010` + 未提交工作树（文档/证据；`tools/native-probe/` 与 wire 证据未跟踪，待 lead commit；无产品代码由本任务引入） |
+| **提交** | **交付提交 `5998b7c`**（`docs(native): P0-02 lock remote business contracts`，36 文件：`docs/native-contracts.md` + `artifacts/native/P0-02/` + `tools/native-probe/`；基于 `1207010`）；无产品代码由本任务引入 |
 | **DSH/SDK 版本** | DSH 0.3.0-rc.3（官方 Windows Desktop 安装 + `%TEMP%\dsh-src-rc3` 源码快照）；Node v24.15.0；隔离实例 3083（请求 3082 被占，portFallback）与 3084（第二隔离 home）；SDK 26.0.0.105 / API 26（环境同 §2） |
 | **设备/窗口** | 不依赖模拟器（静态源码 + Node wire 实测）；设备端验证分别归 P0-03（HTTP）与 P0-05（WS） |
 | **前提** | 以已安装 0.3.0-rc.3 的生成产物为源（`*/lib/typert.remote-client.js`、`dsh-api-gateway/src/stream-protocol.ts`、session 包等）；隔离 DSH_HOME（`%TEMP%\dsh-native-probe\{home,home-isolation}`、workspace）；仅通过官方配对取得 owner Cookie（只在内存）；prompt 为固定测试串；不触碰 3080–3082 既有实例/真实 DSH_HOME；证据脱敏 |
@@ -215,7 +215,7 @@
 | 字段 | 内容 |
 |---|---|
 | **编号** | P0-03（认证与 HTTP；映射 T1 子集） |
-| **提交** | `1207010` + 未提交工作树（M：`.gitignore`、`pages/Index.ets`、`services/AppPreferences.ets`、`views/SettingsSheet.ets`、`views/WorkspaceView.ets`；新增 `core/protocol/`、`core/connection/`、`services/{CredentialStore,NativeHttp,NativeSessionSdk}.ets`、`workspace/`）；HAP 见 §3.4：当前 `D250EE0D…` / 1,678,942 B / 21:55:01.99（**待 lead 确认最终**），P0-03 早期证据跨 `EF7D917E…`（21:51:36）；设备 `updateTime=21:55:01.833` |
+| **提交** | **交付提交 `e232887`**（`feat(native): P0-03 protected credential store, HTTP probe and self-check`，65 文件：修改 `pages/Index.ets`、`services/AppPreferences.ets`、`views/SettingsSheet.ets`、`views/WorkspaceView.ets`；新增 `core/protocol/`、`core/connection/`、`services/{CredentialStore,NativeHttp,NativeSessionSdk}.ets`、`workspace/`、2 个新单测、`docs/native-platform-spike.md`、`artifacts/native/P0-03/`；基于 `1207010`）。HAP 见 §3.4：**最终 B4 `D250EE0D…` / 1,678,942 B / 21:55:01.99**；B4 证据自 21:55:03 起；早期证据属 B1/B2（`EF7D917E…` 21:51:36 等，见 `P0-03/README.md` §2）；设备 `updateTime=21:55:01.833` |
 | **DSH/SDK 版本** | DSH 0.3.0-rc.3；隔离实例 `http://2.0.1.3:3090`（监听 PID 34072）；SDK 26.0.0.105 / API 26；CLT 26.0.0.865；hvigor 6.26.9；Node 24.15.0（pre-activate）；其余同 §2 |
 | **设备/窗口** | 模拟器 `dsh_remote_api26`（PHEMU-FD00，HarmonyOS 7.0.0(26.0.0)/API 26，1320×2232@480dpi ≈ 440×744 vp）；窗口：原生工作台（标题「原生工作台」，2.0.1.3:3090）与连接页；截图状态栏设备时间 09:51/09:52（与宿主 +8 时区不同，记录用宿主时间） |
 | **前提** | 隔离 DSH_HOME 的 3090 实例（由 lead 启停；与旧 3082/3081 隔离）；设置中切到「实验性原生工作台」；官方配对成功（`ui-10/12`，配对码 NDY3 KE9F 已消耗——见剩余问题）；凭据存 ASSET（`persisted=true` 来自 lead 回执）；只做只读 `HEAD /`、`session/list`；无真实用户数据；未挂完整 Web 页 |
@@ -321,7 +321,7 @@
 | OPEN-17 | 低 | README §2 已按 B1/B2/B3/B4 绑定证据、`p03-01/02` 过程说明、`p03-03` B2 终态；B4 起为最终结论 | lead | **已关闭** |
 | OPEN-18 | 低 | wire README/FINDINGS 已补（22:02）；两批差异/失败史已写；合同 §11 已对齐 | wire-prober / contract-scout | **已关闭** |
 
-> 剩余可提交前小项（均不阻断）：① **3080 仍监听 PID 35676**（web-inventory）→ 停实例并清 `%TEMP%\dsh-native-inventory*`（3081/3090 已停、3083/3084 已停）；② 可选：`docs/native-capabilities.md` §1 “3090/3091”→ 注明 3091 未用；`P0-03/spike/docs-sources.md:82` 环境路径（低）；③ commit 后请把三段“提交”字段的 `1207010 + 未提交工作树` 更新为 commit SHA。**P0-01/02/03 记录本身可提交；web-inventory 的原“文档-产物不一致”已关闭（22:08）。**
+> 提交与收尾记录（lead，22:12）：① 三段“提交”字段已回填 `eddeab7` / `5998b7c` / `e232887`；② 已清 `%TEMP%\dsh-native-{inventory*,probe,p03,p03b}` 与 `dsh-red-clean-build*`；`dsh-native-p03b` 已停（3090 释放）、3081/3083/3084 已停；**3080 PID 35676 并非 web-inventory**——启动于 18:00:33（早于本轮），父进程为 `node tools/probe/serve.mjs run --host 2.0.1.3 --port 3080 --runtime %TEMP%\dsh-pairing-serve-3080`，属既有 E2E 实例，本轮未动（3082 同为既有）；③ `docs/native-capabilities.md` §1 已改“3090（3091 未用）”；④ 遗留低项：`P0-03/spike/docs-sources.md:82` 环境路径、`LEAK-04` 未覆盖 `*+revoked`/har/cookie jar（当前无实体）。**P0-01/02 通过（有保留）；P0-03 部分通过（有保留，见 §4A）；P0-04–P0-07 未开始。**
 
 > 文档审查发现（web-inventory / contracts）将在此表与 §3.5/§4 追加；作者修正后 red 复核并注明。
 
@@ -376,4 +376,5 @@
 | 2026-12-17 22:07 | P0-01 功能盘点审查（主体通过，§3.5）；LEAK-06 关闭、终扫 0/93；新增 §4A.2 P0-03 终审（README+hilog+B4→部分通过有保留）；审 `docs/native-capabilities.md`；更新 §0/§5/§7 | red-verifier |
 | 2026-12-17 22:08 | **当前树全量 §2 复跑**（39/39；增量 build 33 tasks/15 executed/18 up-to-date；exit 0）+ **clean-room**（34/34 executed；0 up-to-date；clean HAP `3CE84156…`/1,678,942 B；141 条目 140 同，仅 sourceMaps.map）；副本已删；证据 `clean-build-final-*.txt`；更新 §3.3/§3.4/§0/§7 | red-verifier |
 | 2026-12-17 22:10 | web-inventory 收尾复核（inventory.json/repro 147/临时脚本清/`C:\Users` 0）；`docs/native-web-inventory.md` 22:08 终版；LEAK-06 复核 0；22:09:47/22:10:32 终扫 651 文件/94 值 0 命中；OPEN-01/03 关闭；更新 §3.5/§5/§7 | red-verifier |
-| *(待补)* | P0-04–P0-07 记录与 T1–T4 证据；lead 停 3080 / 清 `%TEMP%` runtime；commit 后回填三段 SHA | lead / red-verifier |
+| 2026-12-17 22:12 | lead 交付提交：`eddeab7`（P0-01）、`5998b7c`（P0-02）、`e232887`（P0-03）；回填三段“提交”字段；清理 `%TEMP%` 自建 runtime；注明 3080/3082 为既有实例（未动） | lead |
+| *(待补)* | P0-04–P0-07 记录与 T1–T4 证据 | lead / red-verifier |

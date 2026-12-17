@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-17T16:16:23.572Z",
+  "scannedRepoTextFiles": 1003,
+  "knownSecrets": 326,
+  "knownSecretKinds": {
+    "owner-token": 3,
+    "credential-secret": 9,
+    "cookie-fingerprint-key": 155,
+    "deviceId": 153,
+    "generic-credential-scalar": 2,
+    "anonymous-user-id": 3,
+    "p07-node-owner-cookie": 1
+  },
+  "knownSecretHits": 0,
+  "p07TextFiles": 53,
+  "highRiskMatches": 0,
+  "envPathRuleTotals": {
+    "json-escaped-backslash": 1,
+    "dash-encoded-dir": 1
+  },
+  "envPathFiles": [
+    {
+      "file": "artifacts\\native\\P0-07\\leak-scan.cjs",
+      "matches": 2,
+      "rules": [
+        "json-escaped-backslash",
+        "dash-encoded-dir"
+      ],
+      "ruleCounts": {
+        "json-escaped-backslash": 1,
+        "dash-encoded-dir": 1
+      }
+    }
+  ],
+  "pass": true
+}

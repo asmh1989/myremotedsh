@@ -1,0 +1,63 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-18 00:04:33
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text ‹ 返回 [id:9] [top: 138, left: 0, width: 181, height: 133]
+- Text 恢复与故障注入自检（P0-07） [id:11] [top: 157, left: 398, width: 623, height: 53]
+- Text 2.0.1.3:3092 · 纯 ArkUI · 无 WebView [id:12] [top: 213, left: 430, width: 558, height: 39]
+- Text   [id:13] [top: 139, left: 1237, width: 83, height: 130]
+- Scroll [id:15] [top: 294, left: 0, width: 1320, height: 1938]
+  - Text ① 恢复状态（REC-01/02/05/06/07/08/09） [id:17] [top: 387, left: 99, width: 1122, height: 42]
+  - Text idle · 未连接 [id:19] [top: 453, left: 99, width: 294, height: 60]
+  - Text epoch 0 [id:21] [top: 464, left: 1100, width: 121, height: 39]
+  - Text 测试目录 cwd：%TEMP%\dsh-p0-test\native-p04\a\same-name [id:22] [top: 537, left: 99, width: 1122, height: 51]
+  - Text 尚未选择/连接会话。 [id:23] [top: 612, left: 99, width: 1122, height: 51]
+  - Text 写冻结：当前未就绪（idle）。发送按钮禁用；草稿保留；恢复后不自动重放写，需显式重读与再次发送。 [id:24] [top: 687, left: 99, width: 1122, height: 108]
+  - Text ② 准备 A/B 真实测试会话并连接（session/create · session/follow） [id:28] [top: 981, left: 99, width: 1122, height: 42]
+  - Text 先准备两个真实测试会话（A/B），再连接其一。 [id:29] [top: 1047, left: 99, width: 1122, height: 54]
+  - Text A：尚未创建
+B：尚未创建 [id:30] [top: 1125, left: 99, width: 1122, height: 102]
+  - Button 创建 A/B 测试会话（各一次 session/create） [id:31] [top: 1251, left: 99, width: 1122, height: 132]
+  - Button 连接/重连 A [id:33] [top: 1407, left: 99, width: 549, height: 126]
+  - Button 切到/连接 B [id:34] [top: 1407, left: 672, width: 549, height: 126]
+  - Text 切会话会 dispose 旧连接并递增 epoch，重新订阅后只接受当前会话的帧；草稿按 A/B 独立保存。 [id:35] [top: 1557, left: 99, width: 1122, height: 96]
+  - Text ③ 发送与草稿（REC-01 回执未知 · REC-02 流中断 · REC-04 切会话 · REC-09 写冻结） [id:37] [top: 1791, left: 99, width: 1122, height: 84]
+  - Text 本页发送按钮仅在 live 且已有快照时可用；断线时禁用并保留草稿；不自动重放写。 [id:38] [top: 1899, left: 99, width: 1122, height: 102]
+  - TextInput [id:39] [top: 2025, left: 99, width: 1122, height: 126]
+  - Button A：发送短提示（P0-07-A-9…） [id:40] [top: 2175, left: 99, width: 1122, height: 126]
+  - Button A：发送长回复（切会话 / 流中断用） [id:41] [top: 2325, left: 99, width: 1122, height: 126]
+  - Button A：发送 Raft 长回复（REC-02 流中断用） [id:42] [top: 2475, left: 99, width: 1122, height: 126]
+  - Button B：发送短提示（P0-07-B-4…） [id:43] [top: 2625, left: 99, width: 1122, height: 126]
+  - Button REC-01：延时 1500 ms 发送（供外部断网） [id:44] [top: 2775, left: 99, width: 1122, height: 126]
+  - Button REC-01：短超时 20 ms 发送（回执窗口注入） [id:45] [top: 2925, left: 99, width: 1122, height: 126]
+  - Text 尚未发送。 [id:46] [top: 3075, left: 99, width: 1122, height: 54]
+  - Text ④ 当前会话快照、follow 与事件（REC-04 归属 / REC-02 补齐） [id:49] [top: 3291, left: 99, width: 1122, height: 42]
+  - Text 尚未收到当前会话的快照（须先连接并等 session/follow snapshot）。 [id:50] [top: 3357, left: 99, width: 1122, height: 51]
+  - Text follow opening · cursor -1 · records 0 · 快照数 0 · event 帧 0 · appended 0 · dup 0 · gap 0 · assistant-stream 帧 0（rev 0，文本 +0 字）
+WS 文本帧 0 · binary 0 · malformed 0 · unknown 0 · wrongSession 0 [id:51] [top: 3432, left: 99, width: 1122, height: 153]
+  - Text user/message 0 · 注入 user 0 · assistant/message 0 · tool 0 · turn/end 0
+（尚无 turn/end） [id:52] [top: 3609, left: 99, width: 1122, height: 102]
+  - Text ⑤ 恢复指标与回读对账（REC-02/05/08；显式重读，不把界面当最终一致） [id:54] [top: 3849, left: 99, width: 1122, height: 84]
+  - Text 尚未经历断线恢复。 [id:55] [top: 3957, left: 99, width: 1122, height: 54]
+  - Text 尚无断线前基线（未经历过断线/强制重订阅）。 [id:56] [top: 4035, left: 99, width: 1122, height: 51]
+  - Text 当前无待发重连定时器。 [id:57] [top: 4110, left: 99, width: 1122, height: 51]
+  - Text 断线次数 0 · 恢复次数 0 · 本轮重试 0 次 · tick 校验 0/0 通过
+ [id:58] [top: 4185, left: 99, width: 1122, height: 96]
+  - Text 尚未触发回前台强制核对。 [id:59] [top: 4305, left: 99, width: 1122, height: 51]
+  - Button session/events 回读对账（手动） [id:60] [top: 4380, left: 99, width: 1122, height: 132]
+  - Text 尚未回读对账。 [id:61] [top: 4536, left: 99, width: 1122, height: 51]
+  - Text ⑥ REC-07 旧代次帧（真实旧快照内容，合成再次投递；记录 generation 日志） [id:63] [top: 4725, left: 99, width: 1122, height: 84]
+  - Text 旧代次候选：尚无（需一次重连/重订阅） · 注入 0 次 · gate 丢弃 0 次 · 状态写入 0 [id:64] [top: 4833, left: 99, width: 1122, height: 102]
+  - Button 注入上一连接的旧代次快照（合成投递） [id:65] [top: 4959, left: 99, width: 1122, height: 132]
+  - Text 说明：旧帧内容来自上一连接真实首快照；本按钮做一次合成投递以验证 gate。网络真实迟到帧难以稳定复现，未声称网络实测。 [id:66] [top: 5115, left: 99, width: 1122, height: 96]
+  - Text 事件与恢复日志（最近 20 条；不含凭据/帧原文） [id:68] [top: 5349, left: 99, width: 1122, height: 42]
+  - Text 00:04:29.337  P0-07 页面就绪 · cwd=%TEMP%\dsh-p0-test\native-p04\a\same-name
+ [id:69] [top: 5409, left: 99, width: 1122, height: 144]
+

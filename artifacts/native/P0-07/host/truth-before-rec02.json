@@ -1,0 +1,428 @@
+{
+  "schema": "dsh-native-p07/truth@1",
+  "generatedAt": "2026-12-17T16:07:37.568Z",
+  "label": "before-rec02",
+  "origin": "http://2.0.1.3:3092",
+  "runtime": "<RUNTIME>",
+  "readOnly": {
+    "rpcs": [
+      "session/list",
+      "session/state",
+      "session/events"
+    ],
+    "pairing": "official pairing; cookie kept in memory only (not written)",
+    "note": "No prompt/cancel/create/rename/delete; raw JSONL read directly from isolated DSH_HOME."
+  },
+  "list": {
+    "ok": true,
+    "httpStatus": 200,
+    "count": 22,
+    "sessionIds": [
+      "session-3357c086-fe03-492c-8405-0a4e006a4ee4",
+      "session-bd3e1665-a45f-4645-b8da-e58b54a688d3",
+      "session-02954c4b-86b8-4687-846b-f8701184fb16",
+      "session-acc2c362-8a20-42ed-a4f9-44186f697802",
+      "session-cd93f221-697e-4115-b83d-986506a8bf80",
+      "session-c2348c69-1054-4f8e-b485-3b2163a8ccd7",
+      "session-9eac58d4-27ee-4de4-8a71-8fd598866c7a",
+      "session-646b2182-a0a0-4d2d-b6d6-af3f53d789a9",
+      "session-e0b033f2-731b-4bb5-9e5b-69e9c55afbaf",
+      "session-cbefc3f2-61ce-4dd4-bdc1-d7644bbfff18",
+      "session-ac713798-2b06-4573-adef-5f73bdb466b2",
+      "session-aca8abbb-3005-4805-9cd5-01103fbce127",
+      "session-a2962f22-26a1-48ed-9564-266919f1d270",
+      "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+      "session-3e1967b5-52bd-4faa-8157-6cad5a8243e1",
+      "session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469",
+      "session-299fd9cf-f13b-4149-b7c3-d76772bcce68",
+      "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+      "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+      "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+      "session-f7ef31a0-fd60-4921-a804-143f96f95688",
+      "session-3083e742-13d0-4ba9-bf19-3dae1e2500b9"
+    ],
+    "targetsPresent": {
+      "A": true,
+      "B": true
+    }
+  },
+  "targets": {
+    "A": {
+      "sessionId": "session-3357c086-fe03-492c-8405-0a4e006a4ee4",
+      "listItem": {
+        "sessionId": "session-3357c086-fe03-492c-8405-0a4e006a4ee4",
+        "title": null,
+        "cwd": "<TEST_ROOT>\\a\\same-name",
+        "createdAt": null,
+        "updatedAt": 1797523542734
+      },
+      "events": {
+        "ok": true,
+        "httpStatus": 200,
+        "cursor": 27,
+        "count": 28,
+        "hasMore": false,
+        "seqs": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ],
+        "types": [
+          "permission/preset",
+          "sandbox/mode",
+          "approval/policy",
+          "agent/inbox/spliced",
+          "turn/start",
+          "agent/inbox/spliced",
+          "step/start",
+          "system/message",
+          "user/message",
+          "user/message",
+          "user/message",
+          "user/message",
+          "request/header",
+          "request/context",
+          "session/title",
+          "session/title-llm-request",
+          "session/title",
+          "assistant/message",
+          "step/end",
+          "turn/end",
+          "agent/inbox/spliced",
+          "turn/start",
+          "agent/inbox/spliced",
+          "step/start",
+          "user/message",
+          "assistant/message",
+          "step/end",
+          "turn/end"
+        ],
+        "error": null
+      },
+      "state": {
+        "cursor": 27,
+        "active": true,
+        "running": false,
+        "queue": [],
+        "pendingInput": []
+      },
+      "summary": {
+        "types": {
+          "permission/preset": 1,
+          "sandbox/mode": 1,
+          "approval/policy": 1,
+          "agent/inbox/spliced": 4,
+          "turn/start": 2,
+          "step/start": 2,
+          "system/message": 1,
+          "user/message": 5,
+          "request/header": 1,
+          "request/context": 1,
+          "session/title": 2,
+          "session/title-llm-request": 1,
+          "assistant/message": 2,
+          "step/end": 2,
+          "turn/end": 2
+        },
+        "userMessages": [
+          {
+            "seq": 8,
+            "rpcId": "28d52f8e-cb82-4a6e-ae1a-d4faa77d392f",
+            "sourceKind": "user",
+            "textLen": 105,
+            "textSha256": "ac0f9a420d583e8b346e49321bd305e1435bec883cd2bb5b368507bc1ae0608a",
+            "text": "P0-07-A-LONG-91c4e2：请用约 900 字分点解释线性一致性（linearizability）的定义、直观解释、与顺序一致性的区别，并给出一个满足和一个不满足的例子。直接输出正文，不要调用工具。"
+          },
+          {
+            "seq": 24,
+            "rpcId": "90b7b9f0-921b-4bc4-8056-a645cd23557d",
+            "sourceKind": "user",
+            "textLen": 48,
+            "textSha256": "1e6c007907db2d282154acc8dc634c81567db9ac47b3dda68e91191d3aea7320",
+            "text": "P0-07-REC01-5c8f31：请只回复「REC01-OK-5c8f31」，不要调用工具。"
+          }
+        ],
+        "injectedUserMessages": [
+          {
+            "seq": 9,
+            "rpcId": null,
+            "sourceKind": "runtime-context",
+            "textLen": 1073,
+            "textSha256": "d26b2e0249cd1f9971126a3993c97056c37fe1d1d7e5880f1a297bfff89d1c46",
+            "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"C:\\\\Users\\\\sun\\\\AppData\\\\Local\\\\Temp\\\\dsh-p0-test\\\\native-p04\\\\a\\\\same-name\".\n\nCurrent DSH file policy: read-only. Any available operation enforced by the DSH file sandbox cannot modify files in the standing mode. Do not refuse a required modification from this policy alone: try an available tool normally and follow any denial and escalation guidance it returns.\n\nApproval prompts are enabled in this session: operations that require approval may ask through the configured answerers; without an available answerer, the request fails closed.\n\nYou are the root agent. Your name is \"lead\".\n\nTo message other agents, use send_message({ agent: \"<agent-name>\", message: \"...\" }).\nUse list_agents({}) to find your collaborator agents and their names.\n\nCurrent DeepSeek Harness implementation checkout: \"C:\\\\Users\\\\sun\\\\AppData\\\\Local\\\\Programs\\\\DeepSeek Harness\\\\resources\\\\app.asar\\\\dsh\\\\\".\n\nCurrent DeepSeek Harness Web GUI URL: \"http://2.0.1.3:3092\".\n</system-reminder>"
+          },
+          {
+            "seq": 10,
+            "rpcId": null,
+            "sourceKind": "skill-catalog",
+            "textLen": 3340,
+            "textSha256": "cc5c692cfb7b0e0903aa232f9d9f872d793998f7583087917406353f213c2e0f",
+            "text": "<system-reminder>\nA skill is a reusable set of task-specific instructions. The following skills are available in this session:\n\n<available_skills>\n- `computer-use`: MUST read and follow this entire skill before any cua tool call, including capability queries, accessibility reads, screenshots, app/window operations, and input actions. Defines rules for minimizing disruption, handling failures, obtaining user approval, and protecting privacy. If this skill cannot be read, stop before using cua.\n- `diagnose-windows-sandbox-acl`: Use on Windows for unexpected DSH sandbox access denials: workspace writes or listing fail, or an ordinarily readable path cannot be read. One bundled command inspects the path and every ancestor and repairs the ACL problems it proves in that same run. Expected confinement denials need no ACL repair.\n- `dsh-doc`: Use when a task needs facts about DeepSeek Harness (DSH) itself, such as how a feature, setting, plugin, agent preset, tool, or Cordis API of the running installation works; when the user asks to design, review, build, install, enable, or debug a DSH plugin, bundle, MCP connection, agent preset, plugin icon or detail page, or a DSH tool definition or skill; and when upgrading a plugin or profile to a newer DSH release. Loading it grants no permission to change files or the profile.\n- `dsh-upgrade-plugin`: Use when installed DSH plugins stopped loading after a DSH upgrade, or when asked to find, fix, re-enable, upgrade, or check compatibility of profile plugins against the running DSH version.\n- `office`: Create, read, edit, and validate Word, PowerPoint, and Excel files; render Office files and PDFs; convert or recalculate. Load first to enable document_render, document_convert, document_recalculate.\n- `official-plugins`: Check DSH’s plugins when the user asks how to do something in this app, whether it can, or says a capability is missing or should change: input, thinking or title display, session search, terminals, worktrees, desktop control, automation, access, approvals, badges or signatures, plugin sources; or a task needs Feishu, WeCom, DingTalk, Tencent Meeting, Notion, Tencent Docs or Linear. Not a request to develop DSH, even in its repo: load before reading files. Not for other tasks or quoted wishes.\n- `personalized-pages`: Plan an optional page or small tool when the user asks for a page, tab, panel, tool or interface in this app (even for one-off use), wants something to keep, revisit or update later, will keep changing data in your answer, or wants a live view of this app’s own data (Sessions, tasks, logs, workspace). Load this before reading any files or source; it says how to submit the proposal. Not for requested files or code, ordinary answers, existing-feature questions, quoted wishes or declined offers.\n</available_skills>\n\nIf the user names a skill, or the task clearly matches a skill's description, call the `skill` tool with the exact skill name before taking task actions. Load all applicable skills, then follow their full instructions. This catalog contains summaries only; do not infer or follow a skill's instructions until it has been loaded.\nA user may also invoke a skill directly; its <skill_content> block then appears in this conversation. Follow it, and do not call the `skill` tool again for that skill.\n</system-reminder>"
+          },
+          {
+            "seq": 11,
+            "rpcId": null,
+            "sourceKind": "time-context",
+            "textLen": 299,
+            "textSha256": "33aa27efdb1052d57ae35cf6e0cc0b1c31ea4918fd049d4b6c67d3cc069c7a5f",
+            "text": "<system-reminder>\nTime sampled while preparing turn 1, step 1: 2026-12-18T00:05:06+08:00[Asia/Shanghai]\nBrowser time zone for this request: Asia/Shanghai. Interpret otherwise-unqualified dates and times in this zone.\nElapsed since the preceding model-visible message: unavailable.\n</system-reminder>"
+          }
+        ],
+        "assistantMessages": [
+          {
+            "seq": 17,
+            "turn": 1,
+            "step": 1,
+            "textLen": 1133,
+            "textSha256": "5d6104e9a81bffe779ba2dc71652ac60a7116191e917865b6377c80b9d1ebffd",
+            "tail": "注意的是，它仍然满足顺序一致性：可以按“先执行 P2 的读 0，再执行 P1 的写 1”来串行化，这与两个进程各自的程序顺序都不冲突。它违反的正是线性一致性所要求的实时可见性约束。"
+          },
+          {
+            "seq": 25,
+            "turn": 2,
+            "step": 1,
+            "textLen": 15,
+            "textSha256": "8922628bd18bac1fc662a6b6b25819a8675f9c44236e5dc9a5ff416763b4f2ad",
+            "tail": "REC01-OK-5c8f31"
+          }
+        ],
+        "turnEnds": [
+          {
+            "seq": 19,
+            "turn": 1,
+            "kind": "completed",
+            "abortReason": null,
+            "errorCode": null
+          },
+          {
+            "seq": 27,
+            "turn": 2,
+            "kind": "completed",
+            "abortReason": null,
+            "errorCode": null
+          }
+        ]
+      },
+      "jsonl": {
+        "path": "<RUNTIME>\\home\\sessions\\--<TEST_ROOT_ENCODED>--\\session-3357c086-fe03-492c-8405-0a4e006a4ee4\\session.v4.jsonl.zstd",
+        "bytes": 36157,
+        "sha256": "261d9431753f345e094805c068a54cbfab0948d2bba8a081a295ec4459098c20",
+        "mtimeMs": 1797523543030.4072,
+        "frameCount": 10,
+        "lineCount": 29,
+        "eventCount": 28,
+        "firstSeq": 0,
+        "lastSeq": 27,
+        "rpcVsJsonlSeqsEqual": true,
+        "rpcVsJsonlTypesEqual": true,
+        "header": {
+          "type": "session",
+          "version": 4,
+          "id": "session-3357c086-fe03-492c-8405-0a4e006a4ee4",
+          "createdAt": 1797523473754,
+          "cwd": "<TEST_ROOT>\\a\\same-name",
+          "isSeeded": false,
+          "delegationDepth": 0,
+          "agentPreset": "standard"
+        }
+      }
+    },
+    "B": {
+      "sessionId": "session-bd3e1665-a45f-4645-b8da-e58b54a688d3",
+      "listItem": {
+        "sessionId": "session-bd3e1665-a45f-4645-b8da-e58b54a688d3",
+        "title": null,
+        "cwd": "<TEST_ROOT>\\a\\same-name",
+        "createdAt": null,
+        "updatedAt": 1797523517775
+      },
+      "events": {
+        "ok": true,
+        "httpStatus": 200,
+        "cursor": 19,
+        "count": 20,
+        "hasMore": false,
+        "seqs": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "types": [
+          "permission/preset",
+          "sandbox/mode",
+          "approval/policy",
+          "agent/inbox/spliced",
+          "turn/start",
+          "agent/inbox/spliced",
+          "step/start",
+          "system/message",
+          "user/message",
+          "user/message",
+          "user/message",
+          "user/message",
+          "request/header",
+          "request/context",
+          "session/title",
+          "session/title-llm-request",
+          "assistant/message",
+          "step/end",
+          "turn/end",
+          "session/title"
+        ],
+        "error": null
+      },
+      "state": {
+        "cursor": 19,
+        "active": true,
+        "running": false,
+        "queue": [],
+        "pendingInput": []
+      },
+      "summary": {
+        "types": {
+          "permission/preset": 1,
+          "sandbox/mode": 1,
+          "approval/policy": 1,
+          "agent/inbox/spliced": 2,
+          "turn/start": 1,
+          "step/start": 1,
+          "system/message": 1,
+          "user/message": 4,
+          "request/header": 1,
+          "request/context": 1,
+          "session/title": 2,
+          "session/title-llm-request": 1,
+          "assistant/message": 1,
+          "step/end": 1,
+          "turn/end": 1
+        },
+        "userMessages": [
+          {
+            "seq": 8,
+            "rpcId": "d925fe45-0388-4738-ae73-31c6c7634d04",
+            "sourceKind": "user",
+            "textLen": 40,
+            "textSha256": "bb6c71eff1b4be041e13194afe4cd07221b091ad576a2b82ebd06e28cca75417",
+            "text": "P0-07-B-4a7d90：请只回复「B-OK-4a7d90」，不要调用工具。"
+          }
+        ],
+        "injectedUserMessages": [
+          {
+            "seq": 9,
+            "rpcId": null,
+            "sourceKind": "runtime-context",
+            "textLen": 1073,
+            "textSha256": "d26b2e0249cd1f9971126a3993c97056c37fe1d1d7e5880f1a297bfff89d1c46",
+            "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"C:\\\\Users\\\\sun\\\\AppData\\\\Local\\\\Temp\\\\dsh-p0-test\\\\native-p04\\\\a\\\\same-name\".\n\nCurrent DSH file policy: read-only. Any available operation enforced by the DSH file sandbox cannot modify files in the standing mode. Do not refuse a required modification from this policy alone: try an available tool normally and follow any denial and escalation guidance it returns.\n\nApproval prompts are enabled in this session: operations that require approval may ask through the configured answerers; without an available answerer, the request fails closed.\n\nYou are the root agent. Your name is \"lead\".\n\nTo message other agents, use send_message({ agent: \"<agent-name>\", message: \"...\" }).\nUse list_agents({}) to find your collaborator agents and their names.\n\nCurrent DeepSeek Harness implementation checkout: \"C:\\\\Users\\\\sun\\\\AppData\\\\Local\\\\Programs\\\\DeepSeek Harness\\\\resources\\\\app.asar\\\\dsh\\\\\".\n\nCurrent DeepSeek Harness Web GUI URL: \"http://2.0.1.3:3092\".\n</system-reminder>"
+          },
+          {
+            "seq": 10,
+            "rpcId": null,
+            "sourceKind": "skill-catalog",
+            "textLen": 3340,
+            "textSha256": "cc5c692cfb7b0e0903aa232f9d9f872d793998f7583087917406353f213c2e0f",
+            "text": "<system-reminder>\nA skill is a reusable set of task-specific instructions. The following skills are available in this session:\n\n<available_skills>\n- `computer-use`: MUST read and follow this entire skill before any cua tool call, including capability queries, accessibility reads, screenshots, app/window operations, and input actions. Defines rules for minimizing disruption, handling failures, obtaining user approval, and protecting privacy. If this skill cannot be read, stop before using cua.\n- `diagnose-windows-sandbox-acl`: Use on Windows for unexpected DSH sandbox access denials: workspace writes or listing fail, or an ordinarily readable path cannot be read. One bundled command inspects the path and every ancestor and repairs the ACL problems it proves in that same run. Expected confinement denials need no ACL repair.\n- `dsh-doc`: Use when a task needs facts about DeepSeek Harness (DSH) itself, such as how a feature, setting, plugin, agent preset, tool, or Cordis API of the running installation works; when the user asks to design, review, build, install, enable, or debug a DSH plugin, bundle, MCP connection, agent preset, plugin icon or detail page, or a DSH tool definition or skill; and when upgrading a plugin or profile to a newer DSH release. Loading it grants no permission to change files or the profile.\n- `dsh-upgrade-plugin`: Use when installed DSH plugins stopped loading after a DSH upgrade, or when asked to find, fix, re-enable, upgrade, or check compatibility of profile plugins against the running DSH version.\n- `office`: Create, read, edit, and validate Word, PowerPoint, and Excel files; render Office files and PDFs; convert or recalculate. Load first to enable document_render, document_convert, document_recalculate.\n- `official-plugins`: Check DSH’s plugins when the user asks how to do something in this app, whether it can, or says a capability is missing or should change: input, thinking or title display, session search, terminals, worktrees, desktop control, automation, access, approvals, badges or signatures, plugin sources; or a task needs Feishu, WeCom, DingTalk, Tencent Meeting, Notion, Tencent Docs or Linear. Not a request to develop DSH, even in its repo: load before reading files. Not for other tasks or quoted wishes.\n- `personalized-pages`: Plan an optional page or small tool when the user asks for a page, tab, panel, tool or interface in this app (even for one-off use), wants something to keep, revisit or update later, will keep changing data in your answer, or wants a live view of this app’s own data (Sessions, tasks, logs, workspace). Load this before reading any files or source; it says how to submit the proposal. Not for requested files or code, ordinary answers, existing-feature questions, quoted wishes or declined offers.\n</available_skills>\n\nIf the user names a skill, or the task clearly matches a skill's description, call the `skill` tool with the exact skill name before taking task actions. Load all applicable skills, then follow their full instructions. This catalog contains summaries only; do not infer or follow a skill's instructions until it has been loaded.\nA user may also invoke a skill directly; its <skill_content> block then appears in this conversation. Follow it, and do not call the `skill` tool again for that skill.\n</system-reminder>"
+          },
+          {
+            "seq": 11,
+            "rpcId": null,
+            "sourceKind": "time-context",
+            "textLen": 299,
+            "textSha256": "94d2c4f3d5fee7c69e9b2ff700a952a0fd68e8aca24b44042c9417ae7535f5cf",
+            "text": "<system-reminder>\nTime sampled while preparing turn 1, step 1: 2026-12-18T00:05:17+08:00[Asia/Shanghai]\nBrowser time zone for this request: Asia/Shanghai. Interpret otherwise-unqualified dates and times in this zone.\nElapsed since the preceding model-visible message: unavailable.\n</system-reminder>"
+          }
+        ],
+        "assistantMessages": [
+          {
+            "seq": 16,
+            "turn": 1,
+            "step": 1,
+            "textLen": 11,
+            "textSha256": "f88fecdbe654b9279917ea7a190bf5712a5d798c095cce529442d78bc6388331",
+            "tail": "B-OK-4a7d90"
+          }
+        ],
+        "turnEnds": [
+          {
+            "seq": 18,
+            "turn": 1,
+            "kind": "completed",
+            "abortReason": null,
+            "errorCode": null
+          }
+        ]
+      },
+      "jsonl": {
+        "path": "<RUNTIME>\\home\\sessions\\--<TEST_ROOT_ENCODED>--\\session-bd3e1665-a45f-4645-b8da-e58b54a688d3\\session.v4.jsonl.zstd",
+        "bytes": 26137,
+        "sha256": "641a04ec9142961d06cdf2909365b836b56b965d1b00d910e31534aa3b8d19ef",
+        "mtimeMs": 1797523518922.6487,
+        "frameCount": 7,
+        "lineCount": 21,
+        "eventCount": 20,
+        "firstSeq": 0,
+        "lastSeq": 19,
+        "rpcVsJsonlSeqsEqual": true,
+        "rpcVsJsonlTypesEqual": true,
+        "header": {
+          "type": "session",
+          "version": 4,
+          "id": "session-bd3e1665-a45f-4645-b8da-e58b54a688d3",
+          "createdAt": 1797523473783,
+          "cwd": "<TEST_ROOT>\\a\\same-name",
+          "isSeeded": false,
+          "delegationDepth": 0,
+          "agentPreset": "standard"
+        }
+      }
+    }
+  },
+  "checks": {
+    "A_state_ok": true,
+    "B_state_ok": true,
+    "A_jsonl_seq_equal": true,
+    "B_jsonl_seq_equal": true
+  }
+}

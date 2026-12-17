@@ -1,0 +1,65 @@
+{
+  "schema": "dsh-native-p07/truth-compare@1",
+  "generatedAt": "2026-12-17T16:13:04.261Z",
+  "session": "A",
+  "beforeLabel": "before-host-restart",
+  "afterLabel": "after-host-restart",
+  "counts": {
+    "before": {
+      "cursor": 35,
+      "records": 36,
+      "userMessages": 3,
+      "injected": 3,
+      "assistantMessages": 3,
+      "turnEnds": 3,
+      "jsonlSha256": "0898e9f2d0e5569760b8cff651e7e57f2d86b3b1ac68a2e4ce6f95ca501240d9",
+      "jsonlLineCount": 37
+    },
+    "after": {
+      "cursor": 36,
+      "records": 37,
+      "userMessages": 3,
+      "injected": 3,
+      "assistantMessages": 3,
+      "turnEnds": 3,
+      "jsonlSha256": "3374e71b934b106905e950877db1784f392c62dd10f8ee8c7984303cfd6d21b8",
+      "jsonlLineCount": 38
+    },
+    "delta": {
+      "userMessages": 0,
+      "assistantMessages": 0,
+      "turnEnds": 0
+    }
+  },
+  "sequences": {
+    "newSeqs": [
+      36
+    ],
+    "goneSeqs": [],
+    "newEventTypes": [
+      "session/end-seed"
+    ]
+  },
+  "rpcMultiplicity": {
+    "before": {
+      "28d52f8e-cb82-4a6e-ae1a-d4faa77d392f": 1,
+      "90b7b9f0-921b-4bc4-8056-a645cd23557d": 1,
+      "727d4bc9-747a-4396-8ceb-4f760dcbd3ca": 1
+    },
+    "after": {
+      "28d52f8e-cb82-4a6e-ae1a-d4faa77d392f": 1,
+      "90b7b9f0-921b-4bc4-8056-a645cd23557d": 1,
+      "727d4bc9-747a-4396-8ceb-4f760dcbd3ca": 1
+    },
+    "duplicateRpcsAfter": []
+  },
+  "newUsers": [],
+  "newAssistants": [],
+  "newTurnEnds": [],
+  "checks": {
+    "noShrinkingEventSet": true,
+    "noDuplicateRpcIdsAfter": true,
+    "jsonlSeqEqual": true,
+    "jsonlTypesEqual": true
+  }
+}

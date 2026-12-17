@@ -1,0 +1,102 @@
+{
+  "schema": "dsh-native-p07/truth-compare@1",
+  "generatedAt": "2026-12-17T16:13:04.151Z",
+  "session": "A",
+  "beforeLabel": "before-rec01",
+  "afterLabel": "before-rec02",
+  "counts": {
+    "before": {
+      "cursor": 19,
+      "records": 20,
+      "userMessages": 1,
+      "injected": 3,
+      "assistantMessages": 1,
+      "turnEnds": 1,
+      "jsonlSha256": "256146b4b601a47474e6f051004381a9d02343ce68341060b100a35c4bff8b2b",
+      "jsonlLineCount": 21
+    },
+    "after": {
+      "cursor": 27,
+      "records": 28,
+      "userMessages": 2,
+      "injected": 3,
+      "assistantMessages": 2,
+      "turnEnds": 2,
+      "jsonlSha256": "261d9431753f345e094805c068a54cbfab0948d2bba8a081a295ec4459098c20",
+      "jsonlLineCount": 29
+    },
+    "delta": {
+      "userMessages": 1,
+      "assistantMessages": 1,
+      "turnEnds": 1
+    }
+  },
+  "sequences": {
+    "newSeqs": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    "goneSeqs": [],
+    "newEventTypes": [
+      "agent/inbox/spliced",
+      "turn/start",
+      "agent/inbox/spliced",
+      "step/start",
+      "user/message",
+      "assistant/message",
+      "step/end",
+      "turn/end"
+    ]
+  },
+  "rpcMultiplicity": {
+    "before": {
+      "28d52f8e-cb82-4a6e-ae1a-d4faa77d392f": 1
+    },
+    "after": {
+      "28d52f8e-cb82-4a6e-ae1a-d4faa77d392f": 1,
+      "90b7b9f0-921b-4bc4-8056-a645cd23557d": 1
+    },
+    "duplicateRpcsAfter": []
+  },
+  "newUsers": [
+    {
+      "seq": 24,
+      "rpcId": "90b7b9f0-921b-4bc4-8056-a645cd23557d",
+      "sourceKind": "user",
+      "textLen": 48,
+      "textSha256": "1e6c007907db2d282154acc8dc634c81567db9ac47b3dda68e91191d3aea7320",
+      "text": "P0-07-REC01-5c8f31：请只回复「REC01-OK-5c8f31」，不要调用工具。"
+    }
+  ],
+  "newAssistants": [
+    {
+      "seq": 25,
+      "turn": 2,
+      "step": 1,
+      "textLen": 15,
+      "textSha256": "8922628bd18bac1fc662a6b6b25819a8675f9c44236e5dc9a5ff416763b4f2ad",
+      "tail": "REC01-OK-5c8f31"
+    }
+  ],
+  "newTurnEnds": [
+    {
+      "seq": 27,
+      "turn": 2,
+      "kind": "completed",
+      "abortReason": null,
+      "errorCode": null
+    }
+  ],
+  "checks": {
+    "noShrinkingEventSet": true,
+    "noDuplicateRpcIdsAfter": true,
+    "jsonlSeqEqual": true,
+    "jsonlTypesEqual": true
+  }
+}

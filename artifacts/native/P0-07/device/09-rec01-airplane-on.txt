@@ -1,0 +1,94 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-18 00:06:01
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text ‹ 返回 [id:9] [top: 138, left: 0, width: 181, height: 133]
+- Text 恢复与故障注入自检（P0-07） [id:11] [top: 157, left: 398, width: 623, height: 53]
+- Text 2.0.1.3:3092 · 纯 ArkUI · 无 WebView [id:12] [top: 213, left: 430, width: 558, height: 39]
+- Text   [id:13] [top: 139, left: 1237, width: 83, height: 130]
+- Scroll [id:15] [top: 294, left: 0, width: 1320, height: 1938]
+  - Text ① 恢复状态（REC-01/02/05/06/07/08/09） [id:17] [top: -775, left: 99, width: 1122, height: 42]
+  - Text retrying · 回退重连中 [id:19] [top: -709, left: 99, width: 505, height: 60]
+  - Text epoch 3 [id:21] [top: -698, left: 1100, width: 121, height: 39]
+  - Text 测试目录 cwd：%TEMP%\dsh-p0-test\native-p04\a\same-name [id:22] [top: -625, left: 99, width: 1122, height: 51]
+  - Text 当前会话 A · session-3357c086-fe03-492c-8405-0a4e006a4ee4 · epoch 3 [id:23] [top: -550, left: 99, width: 1122, height: 102]
+  - Text 写冻结：当前未就绪（retrying）。发送按钮禁用；草稿保留；恢复后不自动重放写，需显式重读与再次发送。 [id:24] [top: -424, left: 99, width: 1122, height: 108]
+  - Text 草稿（按会话独立）：A「」 · B「」 · 当前=A [id:25] [top: -292, left: 99, width: 1122, height: 51]
+  - Text ② 准备 A/B 真实测试会话并连接（session/create · session/follow） [id:28] [top: -79, left: 99, width: 1122, height: 42]
+  - Text 已创建 A/B 两个独立测试会话（各一次 session/create，不自动重试）。 [id:29] [top: -13, left: 99, width: 1122, height: 108]
+  - Text A：session-3357c086-fe03-492c-8405-0a4e006a4ee4
+B：session-bd3e1665-a45f-4645-b8da-e58b54a688d3 [id:30] [top: 119, left: 99, width: 1122, height: 102]
+  - Button 创建 A/B 测试会话（各一次 session/create） [id:31] [top: 245, left: 99, width: 1122, height: 132]
+  - Button 连接/重连 A [id:33] [top: 401, left: 99, width: 549, height: 126]
+  - Button 切到/连接 B [id:34] [top: 401, left: 672, width: 549, height: 126]
+  - Text 切会话会 dispose 旧连接并递增 epoch，重新订阅后只接受当前会话的帧；草稿按 A/B 独立保存。 [id:35] [top: 551, left: 99, width: 1122, height: 96]
+  - Text ③ 发送与草稿（REC-01 回执未知 · REC-02 流中断 · REC-04 切会话 · REC-09 写冻结） [id:37] [top: 785, left: 99, width: 1122, height: 84]
+  - Text 本页发送按钮仅在 live 且已有快照时可用；断线时禁用并保留草稿；不自动重放写。 [id:38] [top: 893, left: 99, width: 1122, height: 102]
+  - TextInput [id:39] [top: 1019, left: 99, width: 1122, height: 126]
+  - Button A：发送短提示（P0-07-A-9…） [id:40] [top: 1169, left: 99, width: 1122, height: 126]
+  - Button A：发送长回复（切会话 / 流中断用） [id:41] [top: 1319, left: 99, width: 1122, height: 126]
+  - Button A：发送 Raft 长回复（REC-02 流中断用） [id:42] [top: 1469, left: 99, width: 1122, height: 126]
+  - Button B：发送短提示（P0-07-B-4…） [id:43] [top: 1619, left: 99, width: 1122, height: 126]
+  - Button REC-01：延时 1500 ms 发送（供外部断网） [id:44] [top: 1769, left: 99, width: 1122, height: 126]
+  - Button REC-01：短超时 20 ms 发送（回执窗口注入） [id:45] [top: 1919, left: 99, width: 1122, height: 126]
+  - Text ⚠ 未确认 accepted（network-error · status 0 · 连接 DSH 超时，请确认电脑端仍在运行。）·「REC-01 短超时 20ms（回执窗口注入）」· rpcId 90b7b9f0-921b-4bc4-8056-a645cd23557d · 结果未知；不自动重发；恢复后按 rpcId 对账。 [id:46] [top: 2069, left: 99, width: 1122, height: 216]
+  - Text 已对账：Host 中该 rpcId 的 user/message 0 条 → 未送达/结果未知；未自动重发。 [id:47] [top: 2309, left: 99, width: 1122, height: 108]
+  - Text ④ 当前会话快照、follow 与事件（REC-04 归属 / REC-02 补齐） [id:49] [top: 2555, left: 99, width: 1122, height: 42]
+  - Text 快照 @ 00:05:27.038 · epoch 3 · cursor 19 · records 20 · 会话 A [id:50] [top: 2621, left: 99, width: 1122, height: 51]
+  - Text follow socket-lost · cursor 27 · records 28 · 快照数 1 · event 帧 8 · appended 8 · dup 0 · gap 0 · assistant-stream 帧 8（rev 832，文本 +15 字）
+WS 文本帧 17 · binary 0 · malformed 0 · unknown 0 · wrongSession 0 [id:51] [top: 2696, left: 99, width: 1122, height: 204]
+  - Text user/message 2 · 注入 user 3 · assistant/message 2 · tool 0 · turn/end 2
+user seq 8 · rpc 28d52f8e… · 「P0-07-A-LONG-91c4e2：请用约 900 字分点解释线性一致性（lineari…」
+user seq 24 · rpc 90b7b9f0… · 「P0-07-REC01-5c8f31：请只回复「REC01-OK-5c8f31」，不要调用工…」
+assistant seq 25 · 15 字 · 尾「REC01-OK-5c8f31」
+turn/end seq 27 · completed · abort= [id:52] [top: 2924, left: 99, width: 1122, height: 357]
+  - Text ⑤ 恢复指标与回读对账（REC-02/05/08；显式重读，不把界面当最终一致） [id:54] [top: 3419, left: 99, width: 1122, height: 84]
+  - Text 尚未恢复到新快照：断线中 · epoch 3 · outage#1 / recover#0 [id:55] [top: 3527, left: 99, width: 1122, height: 54]
+  - Text 断线前基线（error-200 code=200 @ 00:06:00.074）：epoch 3 · cursor 27 · records 28 [id:56] [top: 3605, left: 99, width: 1122, height: 102]
+  - Text 回退等待中：下一次 attempt=0（上限 1s + 向下抖动 0–20%） [id:57] [top: 3731, left: 99, width: 1122, height: 51]
+  - Text 断线次数 1 · 恢复次数 0 · 本轮重试 1 次 · tick 校验 1/1 通过
+#1 delay 833 ms（cap 1000）· scheduled 00:06:00.074 · fired 待发
+ [id:58] [top: 3806, left: 99, width: 1122, height: 144]
+  - Text 尚未触发回前台强制核对。 [id:59] [top: 3974, left: 99, width: 1122, height: 51]
+  - Button session/events 回读对账（手动） [id:60] [top: 4049, left: 99, width: 1122, height: 132]
+  - Text 回执未知后 回读 @ 00:05:41.718：session session-3357c086-fe03-492c-8405-0a4e006a4ee4
+Readback cursor 22 · records 23 · hasMore false · follow cursor 22 · follow records 23
+seq 对账：added 0 · missing 0 · duplicate 0 · lost 0 · contiguous true · cursorMatchesLast true · ok true
+用户消息 1（注入 3）· assistant 1 · turn/end 1
+最近发送「REC-01 短超时 20ms（回执窗口注入）」rpcId 90b7b9f0-921b-4bc4-8056-a645cd23557d → Host user/message 0 条 · 同文本 0 条
+最后 assistant：seq 17 · 1133 字 · 尾「…程各自的程序顺序都不冲突。它违反的正是线性一致性所要求的实时可见性约束。」
+turn/end：seq 19 · completed · abort= [id:61] [top: 4205, left: 99, width: 1122, height: 663]
+  - Text ⑥ REC-07 旧代次帧（真实旧快照内容，合成再次投递；记录 generation 日志） [id:63] [top: 5006, left: 99, width: 1122, height: 84]
+  - Text 旧代次候选：尚无（需一次重连/重订阅） · 注入 0 次 · gate 丢弃 0 次 · 状态写入 0 [id:64] [top: 5114, left: 99, width: 1122, height: 102]
+  - Button 注入上一连接的旧代次快照（合成投递） [id:65] [top: 5240, left: 99, width: 1122, height: 132]
+  - Text 说明：旧帧内容来自上一连接真实首快照；本按钮做一次合成投递以验证 gate。网络真实迟到帧难以稳定复现，未声称网络实测。 [id:66] [top: 5396, left: 99, width: 1122, height: 96]
+  - Text 事件与恢复日志（最近 20 条；不含凭据/帧原文） [id:68] [top: 5630, left: 99, width: 1122, height: 42]
+  - Text 00:05:41.702  follow event seq 22 · agent/inbox/spliced
+00:05:41.718  send 未确认「REC-01 短超时 20ms（回执窗口注入）」network-error · status 0 · 连接 DSH 超时，请确认电脑端仍在运行。 · 不自动重发
+00:05:41.718  session/events 回读对账（回执未知后）
+00:05:41.738  reconcile 回执未知后：readback 22/23 · follow 22/23 · ok=true
+00:05:41.739  follow event seq 23 · step/start
+00:05:41.739  follow event seq 24 · user/message
+00:05:41.739  assistant-stream rev 825 · +0 字
+00:05:42.026  assistant-stream rev 826 · +0 字
+00:05:42.027  assistant-stream rev 827 · +8 字
+00:05:42.027  assistant-stream rev 828 · +15 字
+00:05:42.027  assistant-stream rev 829 · +15 字
+00:05:42.035  assistant-stream rev 830 · +15 字
+00:05:42.035  assistant-stream rev 831 · +15 字
+00:05:42.035  follow event seq 25 · assistant/message
+00:05:42.035  assistant-stream rev 832 · +15 字
+00:05:42.036  follow event seq 26 · step/end
+00:05:42.036  follow event seq 27 · turn/end
+00:06:00.073  WS error epoch=3 code=200 data=0 message=ws error
+00:06:00.074  进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+00:06:00.074  retry schedule #1 attempt=0 delayMs=833 cap=1s at=00:06:00.074
+ [id:69] [top: 5690, left: 99, width: 1122, height: 1296]
+

@@ -1,0 +1,60 @@
+12-18 00:07:43.330 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663330 assistant-stream rev 1030 · +2478 字
+12-18 00:07:43.330 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663330 assistant-stream rev 1031 · +2481 字
+12-18 00:07:43.330 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663330 assistant-stream rev 1032 · +2491 字
+12-18 00:07:43.330 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663330 assistant-stream rev 1033 · +2506 字
+12-18 00:07:43.330 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663330 assistant-stream rev 1034 · +2516 字
+12-18 00:07:43.331 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663331 assistant-stream rev 1035 · +2523 字
+12-18 00:07:43.331 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663331 assistant-stream rev 1036 · +2534 字
+12-18 00:07:43.331 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663331 assistant-stream rev 1037 · +2534 字
+12-18 00:07:43.331 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663331 assistant-stream rev 1038 · +2535 字
+12-18 00:07:43.331 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663331 assistant-stream rev 1039 · +2540 字
+12-18 00:07:43.331 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663331 assistant-stream rev 1040 · +2543 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1041 · +2552 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1042 · +2558 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1043 · +2560 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1044 · +2562 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1045 · +2564 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1046 · +2571 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1047 · +2574 字
+12-18 00:07:47.048 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523667048 WS error epoch=10 code=200 data=0 message=ws error
+12-18 00:07:47.049 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523667049 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:07:47.049 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523667049 retry schedule #1 attempt=0 delayMs=984 cap=1s at=00:07:47.049
+12-18 00:07:48.040 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523668039 retry fire #1 attempt=0 → 发起连接
+12-18 00:07:48.040 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523668040 connect start epoch=11 reason=retry attempt=0 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:07:48.043 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523668043 WS error epoch=11 code=200 data=0 message=ws error
+12-18 00:07:48.044 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523668044 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:07:48.044 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523668044 retry schedule #2 attempt=1 delayMs=1886 cap=2s at=00:07:48.044
+12-18 00:07:48.044 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=false epoch=11 reason=retry
+12-18 00:07:49.944 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669944 retry fire #2 attempt=1 → 发起连接
+12-18 00:07:49.945 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669945 connect start epoch=12 reason=retry attempt=1 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:07:49.947 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669947 WS error epoch=12 code=-1 data=（空） message=Websocket connect failed
+12-18 00:07:49.948 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669948 进入断线态 kind=error--1 → 单任务回退重连（不自动重放写）
+12-18 00:07:49.948 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669948 retry schedule #3 attempt=2 delayMs=3522 cap=4s at=00:07:49.948
+12-18 00:07:49.948 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=false epoch=12 reason=retry
+12-18 00:07:53.482 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673481 retry fire #3 attempt=2 → 发起连接
+12-18 00:07:53.482 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673482 connect start epoch=13 reason=retry attempt=2 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:07:53.485 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673485 WS error epoch=13 code=-1 data=（空） message=Websocket connect failed
+12-18 00:07:53.485 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673485 进入断线态 kind=error--1 → 单任务回退重连（不自动重放写）
+12-18 00:07:53.485 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673485 retry schedule #4 attempt=3 delayMs=6893 cap=8s at=00:07:53.485
+12-18 00:07:53.485 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=false epoch=13 reason=retry
+12-18 00:08:00.392 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680392 retry fire #4 attempt=3 → 发起连接
+12-18 00:08:00.392 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680392 connect start epoch=14 reason=retry attempt=3 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:08:00.396 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=14 reason=retry
+12-18 00:08:00.399 29939 29939 I A0d5a0/DshRemoteRecovery: WS headers epoch=14 names=connection,sec-websocket-accept,upgrade
+12-18 00:08:00.399 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680399 WS 101 open epoch=14 · follow open follow-6-mxrr6sgf（先于发送/快照）
+12-18 00:08:00.415 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680415 live epoch=14 snapshot cursor=35 records 36（快照数 1） · 断线→新快照 13366 ms · reason=retry
+12-18 00:08:00.415 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680415 session/events 回读对账（恢复后）
+12-18 00:08:00.441 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680441 reconcile 恢复后：readback 35/36 · follow 35/36 · ok=true
+12-18 00:08:12.898 29939 29939 I A0d5a0/DshRemote: Ability onBackground tick=2
+12-18 00:08:13.217 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523693212 app 退后台（foreground tick=2）· 保留草稿与当前视图
+12-18 00:08:48.445 29939 29939 I A0d5a0/DshRemote: [a92ab109105c778, 53af75, 11824de] Ability onForeground tick=3
+12-18 00:08:48.578 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728578 回前台 @ 00:08:48.578 → 强制核对（epoch next、重订阅、session/events 回读）
+12-18 00:08:48.579 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728579 connect start epoch=15 reason=foreground attempt=0 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:08:48.599 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=15 reason=foreground
+12-18 00:08:48.601 29939 29939 I A0d5a0/DshRemoteRecovery: WS headers epoch=15 names=connection,sec-websocket-accept,upgrade
+12-18 00:08:48.601 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728601 WS 101 open epoch=15 · follow open follow-7-mxrr7tnd（先于发送/快照）
+12-18 00:08:48.613 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728613 live epoch=15 snapshot cursor=35 records 36（快照数 1） · 回前台→新快照 35 ms
+12-18 00:08:48.614 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728614 session/events 回读对账（恢复后）
+12-18 00:08:48.634 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728634 reconcile 恢复后：readback 35/36 · follow 35/36 · ok=true
+12-18 00:09:09.051 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523749051 REC-07 开始合成投递旧帧（真实快照内容）：epoch=14 → current=15 · 注入前 cursor=35 records=36
+12-18 00:09:09.051 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523749051 REC-07 generation gate 丢弃旧帧 epoch=14 current=15 · 状态未写入 cursor=35 records=36

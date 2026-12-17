@@ -1,0 +1,13 @@
+== P0-07 author leak / evidence-hygiene scan ==
+generatedAt: 2026-12-17T16:16:22.951Z
+repo text files scanned: 1003 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes artifacts and P0-07 evidence)
+runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
+distinct known secret values loaded: 326 {"owner-token":3,"credential-secret":9,"cookie-fingerprint-key":155,"deviceId":153,"generic-credential-scalar":2,"anonymous-user-id":3,"p07-node-owner-cookie":1}
+known-secret literal hits in repo text files: 0
+P0-07 high-risk pattern matches: 0 (scanned 53 P0-07 text files)
+P0-07 isolated test-path occurrences (C:\Users\...\Temp\dsh-p0-test — test fixture path, same class red accepted LOW in P0-04): 1 files
+path pattern totals (literal-backslash / json-escaped-backslash / dash-encoded-dir / posix-users-sun): {"json-escaped-backslash":1,"dash-encoded-dir":1}
+  TESTPATH artifacts\native\P0-07\leak-scan.cjs x2
+Note: isolated test paths are NOT secrets and are disclosed. P0-07 device UI dumps and README mention the fixture cwd (isolated test path); P0-07 host truth JSONs use <TEST_ROOT>/<RUNTIME>/<TEMP> redaction placeholders where present. Screenshots are binary and not text-scanned; reviewed to show no credentials/tokens.
+Revision note (lead): this P0-07 scan includes JSON-escaped (double-backslash) and dash-encoded directory-name patterns, same ruleset as the revised P0-06 scan. Counts are a snapshot at P0-07 close (including red-audit/in-progress working files), not a claim about later states.
+pass: true

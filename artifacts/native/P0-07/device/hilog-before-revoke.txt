@@ -1,0 +1,80 @@
+12-18 00:07:49.945 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669945 connect start epoch=12 reason=retry attempt=1 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:07:49.947 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669947 WS error epoch=12 code=-1 data=（空） message=Websocket connect failed
+12-18 00:07:49.948 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669948 进入断线态 kind=error--1 → 单任务回退重连（不自动重放写）
+12-18 00:07:49.948 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669948 retry schedule #3 attempt=2 delayMs=3522 cap=4s at=00:07:49.948
+12-18 00:07:49.948 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=false epoch=12 reason=retry
+12-18 00:07:53.482 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673481 retry fire #3 attempt=2 → 发起连接
+12-18 00:07:53.482 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673482 connect start epoch=13 reason=retry attempt=2 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:07:53.485 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673485 WS error epoch=13 code=-1 data=（空） message=Websocket connect failed
+12-18 00:07:53.485 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673485 进入断线态 kind=error--1 → 单任务回退重连（不自动重放写）
+12-18 00:07:53.485 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673485 retry schedule #4 attempt=3 delayMs=6893 cap=8s at=00:07:53.485
+12-18 00:07:53.485 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=false epoch=13 reason=retry
+12-18 00:08:00.392 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680392 retry fire #4 attempt=3 → 发起连接
+12-18 00:08:00.392 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680392 connect start epoch=14 reason=retry attempt=3 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:08:00.396 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=14 reason=retry
+12-18 00:08:00.399 29939 29939 I A0d5a0/DshRemoteRecovery: WS headers epoch=14 names=connection,sec-websocket-accept,upgrade
+12-18 00:08:00.399 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680399 WS 101 open epoch=14 · follow open follow-6-mxrr6sgf（先于发送/快照）
+12-18 00:08:00.415 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680415 live epoch=14 snapshot cursor=35 records 36（快照数 1） · 断线→新快照 13366 ms · reason=retry
+12-18 00:08:00.415 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680415 session/events 回读对账（恢复后）
+12-18 00:08:00.441 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680441 reconcile 恢复后：readback 35/36 · follow 35/36 · ok=true
+12-18 00:08:12.898 29939 29939 I A0d5a0/DshRemote: Ability onBackground tick=2
+12-18 00:08:13.217 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523693212 app 退后台（foreground tick=2）· 保留草稿与当前视图
+12-18 00:08:48.445 29939 29939 I A0d5a0/DshRemote: [a92ab109105c778, 53af75, 11824de] Ability onForeground tick=3
+12-18 00:08:48.578 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728578 回前台 @ 00:08:48.578 → 强制核对（epoch next、重订阅、session/events 回读）
+12-18 00:08:48.579 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728579 connect start epoch=15 reason=foreground attempt=0 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:08:48.599 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=15 reason=foreground
+12-18 00:08:48.601 29939 29939 I A0d5a0/DshRemoteRecovery: WS headers epoch=15 names=connection,sec-websocket-accept,upgrade
+12-18 00:08:48.601 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728601 WS 101 open epoch=15 · follow open follow-7-mxrr7tnd（先于发送/快照）
+12-18 00:08:48.613 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728613 live epoch=15 snapshot cursor=35 records 36（快照数 1） · 回前台→新快照 35 ms
+12-18 00:08:48.614 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728614 session/events 回读对账（恢复后）
+12-18 00:08:48.634 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728634 reconcile 恢复后：readback 35/36 · follow 35/36 · ok=true
+12-18 00:09:09.051 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523749051 REC-07 开始合成投递旧帧（真实快照内容）：epoch=14 → current=15 · 注入前 cursor=35 records=36
+12-18 00:09:09.051 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523749051 REC-07 generation gate 丢弃旧帧 epoch=14 current=15 · 状态未写入 cursor=35 records=36
+12-18 00:09:22.309 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523762309 WS error epoch=15 code=200 data=0 message=ws error
+12-18 00:09:22.310 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523762309 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:09:22.310 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523762310 retry schedule #1 attempt=0 delayMs=804 cap=1s at=00:09:22.310
+12-18 00:09:23.121 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523763120 retry fire #1 attempt=0 → 发起连接
+12-18 00:09:23.121 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523763121 connect start epoch=16 reason=retry attempt=0 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:09:23.123 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=16 reason=retry
+12-18 00:09:30.260 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523770260 WS error epoch=16 code=200 data=0 message=ws error
+12-18 00:09:30.261 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523770261 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:09:30.261 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523770261 retry schedule #2 attempt=1 delayMs=1609 cap=2s at=00:09:30.261
+12-18 00:09:31.877 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523771877 retry fire #2 attempt=1 → 发起连接
+12-18 00:09:31.877 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523771877 connect start epoch=17 reason=retry attempt=1 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:09:31.880 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=17 reason=retry
+12-18 00:09:38.965 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523778964 WS error epoch=17 code=200 data=0 message=ws error
+12-18 00:09:38.965 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523778965 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:09:38.965 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523778965 retry schedule #3 attempt=2 delayMs=3516 cap=4s at=00:09:38.965
+12-18 00:09:42.484 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523782484 retry fire #3 attempt=2 → 发起连接
+12-18 00:09:42.484 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523782484 connect start epoch=18 reason=retry attempt=2 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:09:42.487 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=18 reason=retry
+12-18 00:09:49.595 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523789595 WS error epoch=18 code=200 data=0 message=ws error
+12-18 00:09:49.595 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523789595 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:09:49.595 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523789595 retry schedule #4 attempt=3 delayMs=6533 cap=8s at=00:09:49.595
+12-18 00:09:56.127 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523796127 retry fire #4 attempt=3 → 发起连接
+12-18 00:09:56.127 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523796127 connect start epoch=19 reason=retry attempt=3 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:09:56.130 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=19 reason=retry
+12-18 00:10:03.223 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523803222 WS error epoch=19 code=200 data=0 message=ws error
+12-18 00:10:03.223 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523803223 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:10:03.223 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523803223 retry schedule #5 attempt=4 delayMs=13589 cap=15s at=00:10:03.223
+12-18 00:10:16.814 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523816813 retry fire #5 attempt=4 → 发起连接
+12-18 00:10:16.814 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523816814 connect start epoch=20 reason=retry attempt=4 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:10:16.817 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=20 reason=retry
+12-18 00:10:23.964 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523823963 WS error epoch=20 code=200 data=0 message=ws error
+12-18 00:10:23.964 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523823964 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:10:23.964 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523823964 retry schedule #6 attempt=5 delayMs=24837 cap=30s at=00:10:23.964
+12-18 00:10:48.809 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523848808 retry fire #6 attempt=5 → 发起连接
+12-18 00:10:48.809 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523848809 connect start epoch=21 reason=retry attempt=5 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:10:48.814 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=21 reason=retry
+12-18 00:10:55.971 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523855970 WS error epoch=21 code=200 data=0 message=ws error
+12-18 00:10:55.971 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523855971 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:10:55.971 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523855971 retry schedule #7 attempt=6 delayMs=28835 cap=30s at=00:10:55.971
+12-18 00:11:24.809 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884808 retry fire #7 attempt=6 → 发起连接
+12-18 00:11:24.809 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884809 connect start epoch=22 reason=retry attempt=6 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:11:24.815 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=22 reason=retry
+12-18 00:11:24.826 29939 29939 I A0d5a0/DshRemoteRecovery: WS headers epoch=22 names=connection,sec-websocket-accept,upgrade
+12-18 00:11:24.826 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884826 WS 101 open epoch=22 · follow open follow-8-mxrrb66y（先于发送/快照）
+12-18 00:11:24.878 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884878 live epoch=22 snapshot cursor=35 records 36（快照数 1） · 断线→新快照 122569 ms · reason=retry
+12-18 00:11:24.879 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884879 session/events 回读对账（恢复后）
+12-18 00:11:24.880 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884880 follow event seq 36 · session/end-seed
+12-18 00:11:24.907 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884907 reconcile 恢复后：readback 36/37 · follow 36/37 · ok=true

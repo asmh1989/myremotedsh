@@ -1,0 +1,185 @@
+12-18 00:07:42.855 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662854 assistant-stream rev 961 · +1510 字
+12-18 00:07:42.856 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662856 assistant-stream rev 962 · +1522 字
+12-18 00:07:42.856 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662856 assistant-stream rev 963 · +1547 字
+12-18 00:07:42.856 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662856 assistant-stream rev 964 · +1550 字
+12-18 00:07:42.857 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662857 assistant-stream rev 965 · +1556 字
+12-18 00:07:42.857 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662857 assistant-stream rev 966 · +1573 字
+12-18 00:07:42.857 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662857 assistant-stream rev 967 · +1591 字
+12-18 00:07:42.858 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662858 assistant-stream rev 968 · +1603 字
+12-18 00:07:42.858 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662858 assistant-stream rev 969 · +1624 字
+12-18 00:07:42.858 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662858 assistant-stream rev 970 · +1649 字
+12-18 00:07:42.870 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662870 assistant-stream rev 971 · +1656 字
+12-18 00:07:42.870 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662870 assistant-stream rev 972 · +1667 字
+12-18 00:07:42.871 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662870 assistant-stream rev 973 · +1690 字
+12-18 00:07:42.871 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662871 assistant-stream rev 974 · +1706 字
+12-18 00:07:42.871 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662871 assistant-stream rev 975 · +1725 字
+12-18 00:07:42.871 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662871 assistant-stream rev 976 · +1739 字
+12-18 00:07:42.872 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662872 assistant-stream rev 977 · +1748 字
+12-18 00:07:42.872 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662872 assistant-stream rev 978 · +1755 字
+12-18 00:07:42.872 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662872 assistant-stream rev 979 · +1761 字
+12-18 00:07:42.872 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662872 assistant-stream rev 980 · +1791 字
+12-18 00:07:42.873 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662873 assistant-stream rev 981 · +1804 字
+12-18 00:07:42.873 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662873 assistant-stream rev 982 · +1821 字
+12-18 00:07:42.873 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662873 assistant-stream rev 983 · +1834 字
+12-18 00:07:42.873 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662873 assistant-stream rev 984 · +1840 字
+12-18 00:07:42.874 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662874 assistant-stream rev 985 · +1865 字
+12-18 00:07:42.874 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662874 assistant-stream rev 986 · +1870 字
+12-18 00:07:42.874 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662874 assistant-stream rev 987 · +1887 字
+12-18 00:07:42.874 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662874 assistant-stream rev 988 · +1890 字
+12-18 00:07:42.874 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662874 assistant-stream rev 989 · +1909 字
+12-18 00:07:42.875 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662875 assistant-stream rev 990 · +1934 字
+12-18 00:07:42.875 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662875 assistant-stream rev 991 · +1958 字
+12-18 00:07:42.875 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662875 assistant-stream rev 992 · +1962 字
+12-18 00:07:42.875 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662875 assistant-stream rev 993 · +1964 字
+12-18 00:07:42.875 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662875 assistant-stream rev 994 · +1985 字
+12-18 00:07:42.876 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662876 assistant-stream rev 995 · +1995 字
+12-18 00:07:42.876 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662876 assistant-stream rev 996 · +1998 字
+12-18 00:07:42.876 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662876 assistant-stream rev 997 · +2029 字
+12-18 00:07:42.876 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662876 assistant-stream rev 998 · +2060 字
+12-18 00:07:42.876 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662876 assistant-stream rev 999 · +2076 字
+12-18 00:07:42.877 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662877 assistant-stream rev 1000 · +2080 字
+12-18 00:07:42.877 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662877 assistant-stream rev 1001 · +2112 字
+12-18 00:07:42.877 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662877 assistant-stream rev 1002 · +2118 字
+12-18 00:07:42.877 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523662877 assistant-stream rev 1003 · +2127 字
+12-18 00:07:43.323 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663322 assistant-stream rev 1004 · +2131 字
+12-18 00:07:43.324 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663324 assistant-stream rev 1005 · +2140 字
+12-18 00:07:43.325 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663325 assistant-stream rev 1006 · +2154 字
+12-18 00:07:43.325 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663325 assistant-stream rev 1007 · +2163 字
+12-18 00:07:43.325 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663325 assistant-stream rev 1008 · +2173 字
+12-18 00:07:43.326 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663326 assistant-stream rev 1009 · +2186 字
+12-18 00:07:43.326 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663326 assistant-stream rev 1010 · +2199 字
+12-18 00:07:43.326 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663326 assistant-stream rev 1011 · +2211 字
+12-18 00:07:43.326 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663326 assistant-stream rev 1012 · +2226 字
+12-18 00:07:43.327 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663327 assistant-stream rev 1013 · +2231 字
+12-18 00:07:43.327 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663327 assistant-stream rev 1014 · +2248 字
+12-18 00:07:43.327 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663327 assistant-stream rev 1015 · +2260 字
+12-18 00:07:43.327 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663327 assistant-stream rev 1016 · +2273 字
+12-18 00:07:43.327 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663327 assistant-stream rev 1017 · +2301 字
+12-18 00:07:43.328 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663328 assistant-stream rev 1018 · +2317 字
+12-18 00:07:43.328 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663328 assistant-stream rev 1019 · +2327 字
+12-18 00:07:43.328 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663328 assistant-stream rev 1020 · +2342 字
+12-18 00:07:43.328 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663328 assistant-stream rev 1021 · +2348 字
+12-18 00:07:43.328 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663328 assistant-stream rev 1022 · +2356 字
+12-18 00:07:43.329 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663329 assistant-stream rev 1023 · +2369 字
+12-18 00:07:43.329 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663329 assistant-stream rev 1024 · +2397 字
+12-18 00:07:43.329 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663329 assistant-stream rev 1025 · +2416 字
+12-18 00:07:43.329 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663329 assistant-stream rev 1026 · +2437 字
+12-18 00:07:43.329 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663329 assistant-stream rev 1027 · +2459 字
+12-18 00:07:43.329 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663329 assistant-stream rev 1028 · +2465 字
+12-18 00:07:43.330 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663330 assistant-stream rev 1029 · +2472 字
+12-18 00:07:43.330 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663330 assistant-stream rev 1030 · +2478 字
+12-18 00:07:43.330 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663330 assistant-stream rev 1031 · +2481 字
+12-18 00:07:43.330 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663330 assistant-stream rev 1032 · +2491 字
+12-18 00:07:43.330 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663330 assistant-stream rev 1033 · +2506 字
+12-18 00:07:43.330 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663330 assistant-stream rev 1034 · +2516 字
+12-18 00:07:43.331 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663331 assistant-stream rev 1035 · +2523 字
+12-18 00:07:43.331 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663331 assistant-stream rev 1036 · +2534 字
+12-18 00:07:43.331 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663331 assistant-stream rev 1037 · +2534 字
+12-18 00:07:43.331 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663331 assistant-stream rev 1038 · +2535 字
+12-18 00:07:43.331 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663331 assistant-stream rev 1039 · +2540 字
+12-18 00:07:43.331 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663331 assistant-stream rev 1040 · +2543 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1041 · +2552 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1042 · +2558 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1043 · +2560 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1044 · +2562 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1045 · +2564 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1046 · +2571 字
+12-18 00:07:43.332 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523663332 assistant-stream rev 1047 · +2574 字
+12-18 00:07:47.048 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523667048 WS error epoch=10 code=200 data=0 message=ws error
+12-18 00:07:47.049 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523667049 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:07:47.049 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523667049 retry schedule #1 attempt=0 delayMs=984 cap=1s at=00:07:47.049
+12-18 00:07:48.040 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523668039 retry fire #1 attempt=0 → 发起连接
+12-18 00:07:48.040 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523668040 connect start epoch=11 reason=retry attempt=0 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:07:48.043 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523668043 WS error epoch=11 code=200 data=0 message=ws error
+12-18 00:07:48.044 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523668044 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:07:48.044 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523668044 retry schedule #2 attempt=1 delayMs=1886 cap=2s at=00:07:48.044
+12-18 00:07:48.044 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=false epoch=11 reason=retry
+12-18 00:07:49.944 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669944 retry fire #2 attempt=1 → 发起连接
+12-18 00:07:49.945 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669945 connect start epoch=12 reason=retry attempt=1 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:07:49.947 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669947 WS error epoch=12 code=-1 data=（空） message=Websocket connect failed
+12-18 00:07:49.948 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669948 进入断线态 kind=error--1 → 单任务回退重连（不自动重放写）
+12-18 00:07:49.948 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523669948 retry schedule #3 attempt=2 delayMs=3522 cap=4s at=00:07:49.948
+12-18 00:07:49.948 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=false epoch=12 reason=retry
+12-18 00:07:53.482 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673481 retry fire #3 attempt=2 → 发起连接
+12-18 00:07:53.482 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673482 connect start epoch=13 reason=retry attempt=2 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:07:53.485 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673485 WS error epoch=13 code=-1 data=（空） message=Websocket connect failed
+12-18 00:07:53.485 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673485 进入断线态 kind=error--1 → 单任务回退重连（不自动重放写）
+12-18 00:07:53.485 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523673485 retry schedule #4 attempt=3 delayMs=6893 cap=8s at=00:07:53.485
+12-18 00:07:53.485 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=false epoch=13 reason=retry
+12-18 00:08:00.392 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680392 retry fire #4 attempt=3 → 发起连接
+12-18 00:08:00.392 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680392 connect start epoch=14 reason=retry attempt=3 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:08:00.396 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=14 reason=retry
+12-18 00:08:00.399 29939 29939 I A0d5a0/DshRemoteRecovery: WS headers epoch=14 names=connection,sec-websocket-accept,upgrade
+12-18 00:08:00.399 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680399 WS 101 open epoch=14 · follow open follow-6-mxrr6sgf（先于发送/快照）
+12-18 00:08:00.415 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680415 live epoch=14 snapshot cursor=35 records 36（快照数 1） · 断线→新快照 13366 ms · reason=retry
+12-18 00:08:00.415 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680415 session/events 回读对账（恢复后）
+12-18 00:08:00.441 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523680441 reconcile 恢复后：readback 35/36 · follow 35/36 · ok=true
+12-18 00:08:12.898 29939 29939 I A0d5a0/DshRemote: Ability onBackground tick=2
+12-18 00:08:13.217 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523693212 app 退后台（foreground tick=2）· 保留草稿与当前视图
+12-18 00:08:48.445 29939 29939 I A0d5a0/DshRemote: [a92ab109105c778, 53af75, 11824de] Ability onForeground tick=3
+12-18 00:08:48.578 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728578 回前台 @ 00:08:48.578 → 强制核对（epoch next、重订阅、session/events 回读）
+12-18 00:08:48.579 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728579 connect start epoch=15 reason=foreground attempt=0 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:08:48.599 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=15 reason=foreground
+12-18 00:08:48.601 29939 29939 I A0d5a0/DshRemoteRecovery: WS headers epoch=15 names=connection,sec-websocket-accept,upgrade
+12-18 00:08:48.601 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728601 WS 101 open epoch=15 · follow open follow-7-mxrr7tnd（先于发送/快照）
+12-18 00:08:48.613 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728613 live epoch=15 snapshot cursor=35 records 36（快照数 1） · 回前台→新快照 35 ms
+12-18 00:08:48.614 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728614 session/events 回读对账（恢复后）
+12-18 00:08:48.634 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523728634 reconcile 恢复后：readback 35/36 · follow 35/36 · ok=true
+12-18 00:09:09.051 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523749051 REC-07 开始合成投递旧帧（真实快照内容）：epoch=14 → current=15 · 注入前 cursor=35 records=36
+12-18 00:09:09.051 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523749051 REC-07 generation gate 丢弃旧帧 epoch=14 current=15 · 状态未写入 cursor=35 records=36
+12-18 00:09:22.309 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523762309 WS error epoch=15 code=200 data=0 message=ws error
+12-18 00:09:22.310 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523762309 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:09:22.310 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523762310 retry schedule #1 attempt=0 delayMs=804 cap=1s at=00:09:22.310
+12-18 00:09:23.121 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523763120 retry fire #1 attempt=0 → 发起连接
+12-18 00:09:23.121 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523763121 connect start epoch=16 reason=retry attempt=0 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:09:23.123 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=16 reason=retry
+12-18 00:09:30.260 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523770260 WS error epoch=16 code=200 data=0 message=ws error
+12-18 00:09:30.261 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523770261 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:09:30.261 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523770261 retry schedule #2 attempt=1 delayMs=1609 cap=2s at=00:09:30.261
+12-18 00:09:31.877 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523771877 retry fire #2 attempt=1 → 发起连接
+12-18 00:09:31.877 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523771877 connect start epoch=17 reason=retry attempt=1 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:09:31.880 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=17 reason=retry
+12-18 00:09:38.965 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523778964 WS error epoch=17 code=200 data=0 message=ws error
+12-18 00:09:38.965 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523778965 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:09:38.965 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523778965 retry schedule #3 attempt=2 delayMs=3516 cap=4s at=00:09:38.965
+12-18 00:09:42.484 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523782484 retry fire #3 attempt=2 → 发起连接
+12-18 00:09:42.484 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523782484 connect start epoch=18 reason=retry attempt=2 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:09:42.487 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=18 reason=retry
+12-18 00:09:49.595 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523789595 WS error epoch=18 code=200 data=0 message=ws error
+12-18 00:09:49.595 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523789595 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:09:49.595 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523789595 retry schedule #4 attempt=3 delayMs=6533 cap=8s at=00:09:49.595
+12-18 00:09:56.127 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523796127 retry fire #4 attempt=3 → 发起连接
+12-18 00:09:56.127 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523796127 connect start epoch=19 reason=retry attempt=3 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:09:56.130 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=19 reason=retry
+12-18 00:10:03.223 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523803222 WS error epoch=19 code=200 data=0 message=ws error
+12-18 00:10:03.223 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523803223 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:10:03.223 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523803223 retry schedule #5 attempt=4 delayMs=13589 cap=15s at=00:10:03.223
+12-18 00:10:16.814 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523816813 retry fire #5 attempt=4 → 发起连接
+12-18 00:10:16.814 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523816814 connect start epoch=20 reason=retry attempt=4 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:10:16.817 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=20 reason=retry
+12-18 00:10:23.964 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523823963 WS error epoch=20 code=200 data=0 message=ws error
+12-18 00:10:23.964 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523823964 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:10:23.964 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523823964 retry schedule #6 attempt=5 delayMs=24837 cap=30s at=00:10:23.964
+12-18 00:10:48.809 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523848808 retry fire #6 attempt=5 → 发起连接
+12-18 00:10:48.809 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523848809 connect start epoch=21 reason=retry attempt=5 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:10:48.814 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=21 reason=retry
+12-18 00:10:55.971 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523855970 WS error epoch=21 code=200 data=0 message=ws error
+12-18 00:10:55.971 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523855971 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:10:55.971 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523855971 retry schedule #7 attempt=6 delayMs=28835 cap=30s at=00:10:55.971
+12-18 00:11:24.809 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884808 retry fire #7 attempt=6 → 发起连接
+12-18 00:11:24.809 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884809 connect start epoch=22 reason=retry attempt=6 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:11:24.815 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=22 reason=retry
+12-18 00:11:24.826 29939 29939 I A0d5a0/DshRemoteRecovery: WS headers epoch=22 names=connection,sec-websocket-accept,upgrade
+12-18 00:11:24.826 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884826 WS 101 open epoch=22 · follow open follow-8-mxrrb66y（先于发送/快照）
+12-18 00:11:24.878 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884878 live epoch=22 snapshot cursor=35 records 36（快照数 1） · 断线→新快照 122569 ms · reason=retry
+12-18 00:11:24.879 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884879 session/events 回读对账（恢复后）
+12-18 00:11:24.880 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884880 follow event seq 36 · session/end-seed
+12-18 00:11:24.907 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523884907 reconcile 恢复后：readback 36/37 · follow 36/37 · ok=true
+12-18 00:12:14.833 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523934832 WS error epoch=22 code=200 data=0 message=ws error
+12-18 00:12:14.834 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523934834 进入断线态 kind=error-200 → 单任务回退重连（不自动重放写）
+12-18 00:12:14.835 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523934835 retry schedule #1 attempt=0 delayMs=932 cap=1s at=00:12:14.835
+12-18 00:12:15.778 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523935778 retry fire #1 attempt=0 → 发起连接
+12-18 00:12:15.779 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523935778 connect start epoch=23 reason=retry attempt=0 session=session-3357c086-fe03-492c-8405-0a4e006a4ee4
+12-18 00:12:15.789 29939 29939 I A0d5a0/DshRemoteRecovery: connect() resolved ok=true epoch=23 reason=retry
+12-18 00:12:15.789 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523935789 WS error epoch=23 code=200 data=401 message=ws error
+12-18 00:12:15.790 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523935790 auth-expired（WS 401）→ 停止重连，不循环配对（epoch=23）

@@ -1,0 +1,104 @@
+{
+  "schema": "dsh-native-p07/truth-compare@1",
+  "generatedAt": "2026-12-17T16:13:04.206Z",
+  "session": "A",
+  "beforeLabel": "before-rec02",
+  "afterLabel": "after-rec02",
+  "counts": {
+    "before": {
+      "cursor": 27,
+      "records": 28,
+      "userMessages": 2,
+      "injected": 3,
+      "assistantMessages": 2,
+      "turnEnds": 2,
+      "jsonlSha256": "261d9431753f345e094805c068a54cbfab0948d2bba8a081a295ec4459098c20",
+      "jsonlLineCount": 29
+    },
+    "after": {
+      "cursor": 35,
+      "records": 36,
+      "userMessages": 3,
+      "injected": 3,
+      "assistantMessages": 3,
+      "turnEnds": 3,
+      "jsonlSha256": "0898e9f2d0e5569760b8cff651e7e57f2d86b3b1ac68a2e4ce6f95ca501240d9",
+      "jsonlLineCount": 37
+    },
+    "delta": {
+      "userMessages": 1,
+      "assistantMessages": 1,
+      "turnEnds": 1
+    }
+  },
+  "sequences": {
+    "newSeqs": [
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "goneSeqs": [],
+    "newEventTypes": [
+      "agent/inbox/spliced",
+      "turn/start",
+      "agent/inbox/spliced",
+      "step/start",
+      "user/message",
+      "assistant/message",
+      "step/end",
+      "turn/end"
+    ]
+  },
+  "rpcMultiplicity": {
+    "before": {
+      "28d52f8e-cb82-4a6e-ae1a-d4faa77d392f": 1,
+      "90b7b9f0-921b-4bc4-8056-a645cd23557d": 1
+    },
+    "after": {
+      "28d52f8e-cb82-4a6e-ae1a-d4faa77d392f": 1,
+      "90b7b9f0-921b-4bc4-8056-a645cd23557d": 1,
+      "727d4bc9-747a-4396-8ceb-4f760dcbd3ca": 1
+    },
+    "duplicateRpcsAfter": []
+  },
+  "newUsers": [
+    {
+      "seq": 32,
+      "rpcId": "727d4bc9-747a-4396-8ceb-4f760dcbd3ca",
+      "sourceKind": "user",
+      "textLen": 86,
+      "textSha256": "12440c2f85ad4d2ea1667b713ea81c8dd0362ebb55da976e80dcc07fe0e58d15",
+      "text": "P0-07-STREAM-7e29b0：请用约 900 字分点解释 Raft 的 leader election 与日志复制，并说明安全性约束。直接输出正文，不要调用工具。"
+    }
+  ],
+  "newAssistants": [
+    {
+      "seq": 33,
+      "turn": 3,
+      "step": 1,
+      "textLen": 1077,
+      "textSha256": "f2b9395d95a6452082430cc23929c798cdf3a84aa3a2a5bcd55d934edf52e857",
+      "tail": "在索引 i 应用了条目，则任何其他节点不会在索引 i 应用不同的条目；已提交条目持久保留，领导者从不覆盖或删除自己的日志条目，只能追加。这样所有副本最终收敛到同一顺序的状态机历史。"
+    }
+  ],
+  "newTurnEnds": [
+    {
+      "seq": 35,
+      "turn": 3,
+      "kind": "completed",
+      "abortReason": null,
+      "errorCode": null
+    }
+  ],
+  "checks": {
+    "noShrinkingEventSet": true,
+    "noDuplicateRpcIdsAfter": true,
+    "jsonlSeqEqual": true,
+    "jsonlTypesEqual": true
+  }
+}

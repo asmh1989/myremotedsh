@@ -2,6 +2,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { AmbientBackground } from '../components/AmbientBackground';
 import { StreamProbeView } from '../views/StreamProbeView';
 import { SessionRunView } from '../views/SessionRunView';
+import { RecoveryProbeView } from '../views/RecoveryProbeView';
 import { ConnectionPhase, canRetryPhase, describeConnectionPhase } from '../core/connection/session-context';
 import {
   NativeProbeReport,
@@ -71,6 +72,8 @@ export struct NativeWorkspacePage {
   @State streamTargetId: string = '';
   @State showRun: boolean = false;
   @State runCwd: string = '';
+  @State showRecovery: boolean = false;
+  @State recoveryCwd: string = '';
 
   // P0-04 read-only session list
   @State sessions: SessionSummary[] = [];
@@ -295,6 +298,11 @@ export struct NativeWorkspacePage {
   private openSessionRun(): void {
     this.runCwd = this.chooseRunCwd();
     this.showRun = true;
+  }
+
+  private openRecoveryProbe(): void {
+    this.recoveryCwd = this.chooseRunCwd();
+    this.showRecovery = true;
   }
 
   private handleAuthOutcome(outcome: RpcCallOutcome): void {
@@ -948,6 +956,9 @@ export struct NativeWorkspacePage {
         this.SecondaryButton('原生最小会话自检（P0-06）', () => {
           this.openSessionRun();
         })
+        this.SecondaryButton('恢复与故障注入自检（P0-07）', () => {
+          this.openRecoveryProbe();
+        })
       }
 
       if (this.phase === 'protocol-error') {
@@ -1095,6 +1106,14 @@ export struct NativeWorkspacePage {
           .padding(8)
           .onClick(() => {
             this.openSessionRun();
+          })
+
+        Text('P0-07 恢复')
+          .fontSize(12)
+          .fontColor($r('app.color.brand_text'))
+          .padding(8)
+          .onClick(() => {
+            this.openRecoveryProbe();
           })
 
         Text('链路自检')
@@ -1440,7 +1459,18 @@ export struct NativeWorkspacePage {
 
   build() {
     Stack() {
-      if (this.showRun) {
+      if (this.showRecovery) {
+        RecoveryProbeView({
+          authority: this.authority,
+          origin: this.origin,
+          cwd: this.recoveryCwd,
+          safeTop: this.safeTop,
+          safeBottom: this.safeBottom,
+          onBack: () => {
+            this.showRecovery = false;
+          },
+        })
+      } else if (this.showRun) {
         SessionRunView({
           authority: this.authority,
           origin: this.origin,

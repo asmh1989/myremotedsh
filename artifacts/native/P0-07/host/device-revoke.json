@@ -1,0 +1,162 @@
+{
+  "schema": "dsh-native-p07/device-revoke@1",
+  "generatedAt": "2026-12-17T16:12:12.165Z",
+  "mode": "revoke",
+  "method": "headless Edge (throwaway profile) -> official owner URL login -> same-origin fetch /api/deviceHub/list + /api/deviceHub/requestLogout",
+  "secretsRedacted": [
+    "owner URL/token",
+    "target device id (prefix only)",
+    "isolated runtime path"
+  ],
+  "steps": [
+    {
+      "name": "owner URL login (throwaway Edge profile)",
+      "ok": true,
+      "at": "2026-12-17T16:12:15.802Z"
+    },
+    {
+      "name": "deviceHub/list before",
+      "ok": true,
+      "count": 4
+    },
+    {
+      "name": "deviceHub/requestLogout target",
+      "ok": true
+    },
+    {
+      "name": "deviceHub/list after",
+      "ok": true,
+      "count": 3
+    }
+  ],
+  "listBefore": {
+    "httpStatus": 200,
+    "ok": true,
+    "devices": [
+      {
+        "idPrefix": "1a702418",
+        "kind": "unknown",
+        "browserName": null,
+        "lastLoginAt": 1797517912627,
+        "createdAt": null,
+        "revokedAt": null,
+        "states": [
+          {
+            "issuer": "dsh/admission",
+            "state": null
+          }
+        ]
+      },
+      {
+        "idPrefix": "128a1dd1",
+        "kind": "browser",
+        "browserName": "Microsoft Edge",
+        "lastLoginAt": 1797523903182,
+        "createdAt": null,
+        "revokedAt": null,
+        "states": [
+          {
+            "issuer": "dsh/gateway",
+            "state": null
+          }
+        ]
+      },
+      {
+        "idPrefix": "b1c38fb9",
+        "kind": "browser",
+        "browserName": "Microsoft Edge",
+        "lastLoginAt": 1797523911503,
+        "createdAt": null,
+        "revokedAt": null,
+        "states": [
+          {
+            "issuer": "dsh/gateway",
+            "state": null
+          }
+        ]
+      },
+      {
+        "idPrefix": "cabcf0bb",
+        "kind": "browser",
+        "browserName": "Microsoft Edge",
+        "lastLoginAt": 1797523932957,
+        "createdAt": null,
+        "revokedAt": null,
+        "states": [
+          {
+            "issuer": "dsh/gateway",
+            "state": null
+          }
+        ]
+      }
+    ],
+    "currentDeviceIdPrefix": "cabcf0bb",
+    "error": null
+  },
+  "revoke": {
+    "httpStatus": 200,
+    "ok": true,
+    "value": {
+      "deviceId": "<TARGET_DEVICE_ID>",
+      "issuers": [
+        {
+          "issuer": "client-remote-connection",
+          "state": "revoked"
+        }
+      ],
+      "status": "completed"
+    },
+    "error": null
+  },
+  "listAfter": {
+    "httpStatus": 200,
+    "ok": true,
+    "devices": [
+      {
+        "idPrefix": "128a1dd1",
+        "kind": "browser",
+        "browserName": "Microsoft Edge",
+        "lastLoginAt": 1797523903182,
+        "createdAt": null,
+        "revokedAt": null,
+        "states": [
+          {
+            "issuer": "dsh/gateway",
+            "state": null
+          }
+        ]
+      },
+      {
+        "idPrefix": "b1c38fb9",
+        "kind": "browser",
+        "browserName": "Microsoft Edge",
+        "lastLoginAt": 1797523911503,
+        "createdAt": null,
+        "revokedAt": null,
+        "states": [
+          {
+            "issuer": "dsh/gateway",
+            "state": null
+          }
+        ]
+      },
+      {
+        "idPrefix": "cabcf0bb",
+        "kind": "browser",
+        "browserName": "Microsoft Edge",
+        "lastLoginAt": 1797523932957,
+        "createdAt": null,
+        "revokedAt": null,
+        "states": [
+          {
+            "issuer": "dsh/gateway",
+            "state": null
+          }
+        ]
+      }
+    ],
+    "error": null
+  },
+  "targetDeviceIdPrefix": "1a702418",
+  "finishedAt": "2026-12-17T16:12:17.770Z"
+}

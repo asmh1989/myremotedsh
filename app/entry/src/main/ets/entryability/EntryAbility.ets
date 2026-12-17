@@ -8,9 +8,12 @@ const TAG: string = 'DshRemote';
 export default class EntryAbility extends UIAbility {
   private mainWindow: window.Window | null = null;
   private avoidAreaListener: ((options: window.AvoidAreaOptions) => void) | null = null;
+  private foregroundTick: number = 0;
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(DOMAIN, TAG, 'Ability onCreate');
+    AppStorage.setOrCreate('appForeground', true);
+    AppStorage.setOrCreate('appForegroundTick', 0);
   }
 
   onDestroy(): void {
@@ -117,10 +120,16 @@ export default class EntryAbility extends UIAbility {
   }
 
   onForeground(): void {
-    hilog.info(DOMAIN, TAG, 'Ability onForeground');
+    this.foregroundTick = (AppStorage.get<number>('appForegroundTick') ?? 0) + 1;
+    AppStorage.setOrCreate('appForeground', true);
+    AppStorage.setOrCreate('appForegroundTick', this.foregroundTick);
+    hilog.info(DOMAIN, TAG, 'Ability onForeground tick=%{public}d', this.foregroundTick);
   }
 
   onBackground(): void {
-    hilog.info(DOMAIN, TAG, 'Ability onBackground');
+    this.foregroundTick = (AppStorage.get<number>('appForegroundTick') ?? 0) + 1;
+    AppStorage.setOrCreate('appForeground', false);
+    AppStorage.setOrCreate('appForegroundTick', this.foregroundTick);
+    hilog.info(DOMAIN, TAG, 'Ability onBackground tick=%{public}d', this.foregroundTick);
   }
 }

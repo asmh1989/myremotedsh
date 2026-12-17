@@ -1,0 +1,117 @@
+{
+  "schema": "dsh-native-p07/truth-compare@1",
+  "generatedAt": "2026-12-17T16:13:04.093Z",
+  "session": "B",
+  "beforeLabel": "before-rec04",
+  "afterLabel": "before-rec01",
+  "counts": {
+    "before": {
+      "cursor": 2,
+      "records": 3,
+      "userMessages": 0,
+      "injected": 0,
+      "assistantMessages": 0,
+      "turnEnds": 0,
+      "jsonlSha256": "bbb5d3faedad7117e61b67136a12f9af112267e754ce9a02a2ee04260e3fb146",
+      "jsonlLineCount": 4
+    },
+    "after": {
+      "cursor": 19,
+      "records": 20,
+      "userMessages": 1,
+      "injected": 3,
+      "assistantMessages": 1,
+      "turnEnds": 1,
+      "jsonlSha256": "641a04ec9142961d06cdf2909365b836b56b965d1b00d910e31534aa3b8d19ef",
+      "jsonlLineCount": 21
+    },
+    "delta": {
+      "userMessages": 1,
+      "assistantMessages": 1,
+      "turnEnds": 1
+    }
+  },
+  "sequences": {
+    "newSeqs": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "goneSeqs": [],
+    "newEventTypes": [
+      "agent/inbox/spliced",
+      "turn/start",
+      "agent/inbox/spliced",
+      "step/start",
+      "system/message",
+      "user/message",
+      "user/message",
+      "user/message",
+      "user/message",
+      "request/header",
+      "request/context",
+      "session/title",
+      "session/title-llm-request",
+      "assistant/message",
+      "step/end",
+      "turn/end",
+      "session/title"
+    ]
+  },
+  "rpcMultiplicity": {
+    "before": {},
+    "after": {
+      "d925fe45-0388-4738-ae73-31c6c7634d04": 1
+    },
+    "duplicateRpcsAfter": []
+  },
+  "newUsers": [
+    {
+      "seq": 8,
+      "rpcId": "d925fe45-0388-4738-ae73-31c6c7634d04",
+      "sourceKind": "user",
+      "textLen": 40,
+      "textSha256": "bb6c71eff1b4be041e13194afe4cd07221b091ad576a2b82ebd06e28cca75417",
+      "text": "P0-07-B-4a7d90：请只回复「B-OK-4a7d90」，不要调用工具。"
+    }
+  ],
+  "newAssistants": [
+    {
+      "seq": 16,
+      "turn": 1,
+      "step": 1,
+      "textLen": 11,
+      "textSha256": "f88fecdbe654b9279917ea7a190bf5712a5d798c095cce529442d78bc6388331",
+      "tail": "B-OK-4a7d90"
+    }
+  ],
+  "newTurnEnds": [
+    {
+      "seq": 18,
+      "turn": 1,
+      "kind": "completed",
+      "abortReason": null,
+      "errorCode": null
+    }
+  ],
+  "checks": {
+    "noShrinkingEventSet": true,
+    "noDuplicateRpcIdsAfter": true,
+    "jsonlSeqEqual": true,
+    "jsonlTypesEqual": true
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "schema": "dsh-native-p07/truth-compare@1",
+  "generatedAt": "2026-12-17T16:13:04.038Z",
+  "session": "A",
+  "beforeLabel": "before-rec04",
+  "afterLabel": "before-rec01",
+  "counts": {
+    "before": {
+      "cursor": 2,
+      "records": 3,
+      "userMessages": 0,
+      "injected": 0,
+      "assistantMessages": 0,
+      "turnEnds": 0,
+      "jsonlSha256": "fb72fe157a01942d3775b6da7de0257428b5a29091ddc8c55c320ac80e16c22d",
+      "jsonlLineCount": 4
+    },
+    "after": {
+      "cursor": 19,
+      "records": 20,
+      "userMessages": 1,
+      "injected": 3,
+      "assistantMessages": 1,
+      "turnEnds": 1,
+      "jsonlSha256": "256146b4b601a47474e6f051004381a9d02343ce68341060b100a35c4bff8b2b",
+      "jsonlLineCount": 21
+    },
+    "delta": {
+      "userMessages": 1,
+      "assistantMessages": 1,
+      "turnEnds": 1
+    }
+  },
+  "sequences": {
+    "newSeqs": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "goneSeqs": [],
+    "newEventTypes": [
+      "agent/inbox/spliced",
+      "turn/start",
+      "agent/inbox/spliced",
+      "step/start",
+      "system/message",
+      "user/message",
+      "user/message",
+      "user/message",
+      "user/message",
+      "request/header",
+      "request/context",
+      "session/title",
+      "session/title-llm-request",
+      "session/title",
+      "assistant/message",
+      "step/end",
+      "turn/end"
+    ]
+  },
+  "rpcMultiplicity": {
+    "before": {},
+    "after": {
+      "28d52f8e-cb82-4a6e-ae1a-d4faa77d392f": 1
+    },
+    "duplicateRpcsAfter": []
+  },
+  "newUsers": [
+    {
+      "seq": 8,
+      "rpcId": "28d52f8e-cb82-4a6e-ae1a-d4faa77d392f",
+      "sourceKind": "user",
+      "textLen": 105,
+      "textSha256": "ac0f9a420d583e8b346e49321bd305e1435bec883cd2bb5b368507bc1ae0608a",
+      "text": "P0-07-A-LONG-91c4e2：请用约 900 字分点解释线性一致性（linearizability）的定义、直观解释、与顺序一致性的区别，并给出一个满足和一个不满足的例子。直接输出正文，不要调用工具。"
+    }
+  ],
+  "newAssistants": [
+    {
+      "seq": 17,
+      "turn": 1,
+      "step": 1,
+      "textLen": 1133,
+      "textSha256": "5d6104e9a81bffe779ba2dc71652ac60a7116191e917865b6377c80b9d1ebffd",
+      "tail": "注意的是，它仍然满足顺序一致性：可以按“先执行 P2 的读 0，再执行 P1 的写 1”来串行化，这与两个进程各自的程序顺序都不冲突。它违反的正是线性一致性所要求的实时可见性约束。"
+    }
+  ],
+  "newTurnEnds": [
+    {
+      "seq": 19,
+      "turn": 1,
+      "kind": "completed",
+      "abortReason": null,
+      "errorCode": null
+    }
+  ],
+  "checks": {
+    "noShrinkingEventSet": true,
+    "noDuplicateRpcIdsAfter": true,
+    "jsonlSeqEqual": true,
+    "jsonlTypesEqual": true
+  }
+}

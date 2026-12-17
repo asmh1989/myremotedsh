@@ -1,0 +1,67 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-18 00:07:14
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Row [id:7] [top: 246, left: 288, width: 744, height: 84]
+- Row [id:8] [top: 0, left: 168, width: 984, height: 396]
+  - Row [id:12] [top: 228, left: 168, width: 120, height: 120]
+  - Text   [id:14] [top: 228, left: 270, width: 18, height: 18]
+  - Row [id:17] [top: 228, left: 1032, width: 120, height: 120]
+- Column [id:19] [top: 0, left: 0, width: 1320, height: 2232]
+- List List [id:21] [top: 0, left: 168, width: 984, height: 3192]
+  - Stack media_card [id:33] [top: 396, left: 168, width: 456, height: 432]
+    - Flex 未在播放 [id:50] [top: 588, left: 204, width: 384, height: 141]
+      - Text 未在播放 [id:53] [top: 600, left: 204, width: 384, height: 42]
+    - Button Button [id:59] [top: 704, left: 183, width: 114, height: 114]
+    - Button Button [id:68] [top: 704, left: 339, width: 114, height: 114]
+    - Button Button [id:71] [top: 704, left: 495, width: 114, height: 114]
+    - Button MCC_Audio_button [id:83] [top: 432, left: 504, width: 84, height: 84]
+  - Stack [id:91] [top: 420, left: 720, width: 144, height: 144]
+  - Column [id:94] [top: 396, left: 864, width: 288, height: 192]
+    - Text WLAN [id:95] [top: 396, left: 888, width: 210, height: 192]
+  - Stack [id:100] [top: 660, left: 720, width: 144, height: 144]
+  - Column [id:103] [top: 636, left: 864, width: 288, height: 192]
+    - Text 蓝牙 [id:104] [top: 636, left: 888, width: 210, height: 192]
+  - Row [id:111] [top: 876, left: 168, width: 456, height: 192]
+    - __Common__ [id:112] [top: 936, left: 228, width: 72, height: 72]
+  - Stack [id:124] [top: 876, left: 696, width: 456, height: 192]
+  - Row [id:129] [top: 876, left: 1224, width: 0, height: 192]
+  - Stack [id:137] [top: 1140, left: 192, width: 144, height: 144]
+  - Column [id:139] [top: 1116, left: 336, width: 288, height: 192]
+    - Text 情景模式 [id:140] [top: 1116, left: 360, width: 210, height: 192]
+  - Stack slider_layer_volume [id:147] [top: 1116, left: 696, width: 456, height: 192]
+  - Row [id:152] [top: 1116, left: 1224, width: 0, height: 192]
+  - Stack [id:157] [top: 1356, left: 168, width: 192, height: 192]
+  - Text 手电筒 [id:161] [top: 1560, left: 168, width: 192, height: 48]
+  - Stack [id:163] [top: 1356, left: 432, width: 192, height: 192]
+  - Text 响铃 [id:167] [top: 1560, left: 432, width: 192, height: 48]
+  - Stack [id:169] [top: 1356, left: 696, width: 192, height: 192]
+  - Text 旋转锁定 [id:173] [top: 1560, left: 696, width: 192, height: 48]
+  - Stack [id:175] [top: 1356, left: 960, width: 192, height: 192]
+  - Text 扫一扫 [id:179] [top: 1560, left: 960, width: 192, height: 48]
+  - Column [id:180] [top: 1356, left: 1224, width: 0, height: 252]
+  - Stack [id:185] [top: 1656, left: 168, width: 192, height: 192]
+  - Text 华为分享 [id:189] [top: 1860, left: 168, width: 192, height: 48]
+  - Stack [id:191] [top: 1656, left: 432, width: 192, height: 192]
+  - Text 飞行模式 [id:195] [top: 1860, left: 432, width: 192, height: 48]
+  - Stack [id:197] [top: 1656, left: 696, width: 192, height: 192]
+  - Text 个人热点 [id:201] [top: 1860, left: 696, width: 192, height: 48]
+  - Stack [id:203] [top: 1656, left: 960, width: 192, height: 192]
+  - Text 截屏 [id:207] [top: 1860, left: 960, width: 192, height: 48]
+  - Column [id:208] [top: 1656, left: 1224, width: 0, height: 252]
+  - Stack [id:213] [top: 1956, left: 168, width: 192, height: 192]
+  - Text 录屏 [id:217] [top: 2160, left: 168, width: 192, height: 48]
+  - Stack [id:219] [top: 1956, left: 432, width: 192, height: 192]
+  - Text 无线投屏 [id:223] [top: 2160, left: 432, width: 192, height: 48]
+  - Stack [id:225] [top: 1956, left: 696, width: 192, height: 192]
+  - Text 位置 [id:229] [top: 2160, left: 696, width: 192, height: 48]
+  - Column [id:230] [top: 1956, left: 960, width: 192, height: 252]
+- Column [id:235] [top: 2232, left: 0, width: 1320, height: 1]
+

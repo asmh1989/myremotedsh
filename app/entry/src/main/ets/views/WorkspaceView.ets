@@ -1,5 +1,7 @@
 import { webview } from '@kit.ArkWeb';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { cookieValueForWeb } from '../core/pairing';
+import { credentialStore, StoredCredential } from '../services/CredentialStore';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteWeb';
@@ -10,8 +12,6 @@ type WorkspaceErrorKind = 'none' | 'expired' | 'network' | 'http';
 export struct WorkspaceView {
   @Prop authority: string = '';
   @Prop origin: string = '';
-  /** Full Set-Cookie value captured after pairing; empty when reusing ArkWeb's jar. */
-  @Prop cookieValue: string = '';
   @Prop safeTop: number = 0;
   @Prop safeBottom: number = 0;
 
@@ -124,31 +124,55 @@ export struct WorkspaceView {
       this.loadFallbackTimer = -1;
     }
     this.navigationStarted = true;
-    if (this.cookieValue.length > 0) {
-      try {
-        // configCookieSync expects Set-Cookie format. This sets the official
-        // Remote cookie before the first document request, so DSH sees the
-        // same authenticated browser session it issued to this device.
-        webview.WebCookieManager.configCookieSync(this.origin + '/', this.cookieValue, false, true);
-        webview.WebCookieManager.saveCookieSync();
-        hilog.info(DOMAIN, TAG, 'remote cookie injected before navigation');
-      } catch (error) {
-        hilog.warn(DOMAIN, TAG, 'cookie injection failed: %{public}s', JSON.stringify(error));
+    let existing: string = '';
+    try {
+      existing = webview.WebCookieManager.fetchCookieSync(this.origin + '/');
+    } catch (error) {
+      existing = '';
+    }
+    if (existing.includes('dsh-remote-')) {
+      hilog.info(DOMAIN, TAG, 'reusing persisted remote cookie');
+      this.startLoadingDocument();
+      return;
+    }
+    // The WebView jar has no cookie yet (first Web entry after pairing, or a
+    // transition from the native workspace): read the same protected credential
+    // source the native stack uses, then inject it before the first request.
+    credentialStore.load(this.origin).then((stored: StoredCredential | null) => {
+      if (this.disposed || !this.navigationStarted) {
+        return;
       }
-    } else {
-      let existing: string = '';
-      try {
-        existing = webview.WebCookieManager.fetchCookieSync(this.origin + '/');
-      } catch (error) {
-        existing = '';
-      }
-      if (!existing.includes('dsh-remote-')) {
+      if (stored === null) {
         this.firstLoad = false;
         this.loading = false;
         this.errorKind = 'expired';
         return;
       }
-      hilog.info(DOMAIN, TAG, 'reusing persisted remote cookie');
+      try {
+        // configCookieSync expects Set-Cookie format. This sets the official
+        // Remote cookie before the first document request, so DSH sees the
+        // same authenticated browser session it issued to this device.
+        webview.WebCookieManager.configCookieSync(
+          this.origin + '/', cookieValueForWeb(stored.cookie, true), false, true);
+        webview.WebCookieManager.saveCookieSync();
+        hilog.info(DOMAIN, TAG, 'remote cookie injected before navigation');
+      } catch (error) {
+        hilog.warn(DOMAIN, TAG, 'cookie injection failed: %{public}s', JSON.stringify(error));
+      }
+      this.startLoadingDocument();
+    }).catch(() => {
+      if (this.disposed) {
+        return;
+      }
+      this.firstLoad = false;
+      this.loading = false;
+      this.errorKind = 'expired';
+    });
+  }
+
+  private startLoadingDocument(): void {
+    if (this.disposed) {
+      return;
     }
     this.errorKind = 'none';
     this.errorMessage = '';

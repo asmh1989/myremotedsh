@@ -1,0 +1,949 @@
+{
+  "generatedAt": "2026-12-17T13:49:11.749Z",
+  "purpose": "P0-03/P0-05 HarmonyOS API 26 SDK declaration facts (read-only extraction).",
+  "sdk": {
+    "root": "D:\\HarmonyOS\\command-line-tools\\sdk\\default\\openharmony\\ets",
+    "apiVersion": "26",
+    "platformVersion": "26.0.0",
+    "sdkVersion": "26.0.0.105",
+    "releaseType": "Release"
+  },
+  "files": [
+    {
+      "key": "http",
+      "path": "D:\\HarmonyOS\\command-line-tools\\sdk\\default\\openharmony\\ets\\api\\@ohos.net.http.d.ts",
+      "bytes": 131334,
+      "sha256": "0b0336e7ace65d785f56ab1a923255ba285f3c50290506c4c1a10fd5fc913310"
+    },
+    {
+      "key": "ws",
+      "path": "D:\\HarmonyOS\\command-line-tools\\sdk\\default\\openharmony\\ets\\api\\@ohos.net.webSocket.d.ts",
+      "bytes": 56318,
+      "sha256": "3dc1632623eb833fcb1990f09844ad5b0e4040bf5a249c372dbf972229157b86"
+    },
+    {
+      "key": "asset",
+      "path": "D:\\HarmonyOS\\command-line-tools\\sdk\\default\\openharmony\\ets\\api\\@ohos.security.asset.d.ts",
+      "bytes": 52376,
+      "sha256": "64bcd492d4c03e8507afd6da87c14b4cc0f88f4c8feacfeba04649244ed68d32"
+    },
+    {
+      "key": "web",
+      "path": "D:\\HarmonyOS\\command-line-tools\\sdk\\default\\openharmony\\ets\\api\\@ohos.web.webview.d.ts",
+      "bytes": 349683,
+      "sha256": "50a9f20ed47de94e27dbb4d09603764cfdc543098f06955ff962acda4bc5825c"
+    },
+    {
+      "key": "kitNet",
+      "path": "D:\\HarmonyOS\\command-line-tools\\sdk\\default\\openharmony\\ets\\kits\\@kit.NetworkKit.d.ts",
+      "bytes": 1530,
+      "sha256": "6b4ff0fa9ddd1bc4429d3571ccd26239f823387726229e2f2f6dafc509f34170"
+    },
+    {
+      "key": "kitAsset",
+      "path": "D:\\HarmonyOS\\command-line-tools\\sdk\\default\\openharmony\\ets\\kits\\@kit.AssetStoreKit.d.ts",
+      "bytes": 707,
+      "sha256": "6ef147bafe3e3fb7d0cc67c23aa1a9e10c76702420a3c91972c9dc421428e30b"
+    },
+    {
+      "key": "kitWeb",
+      "path": "D:\\HarmonyOS\\command-line-tools\\sdk\\default\\openharmony\\ets\\kits\\@kit.ArkWeb.d.ts",
+      "bytes": 1243,
+      "sha256": "afdc8715c6329c26d02102df5efd2ee33bfbc9ed6d8db744323fec38c4f77900"
+    },
+    {
+      "key": "kitData",
+      "path": "D:\\HarmonyOS\\command-line-tools\\sdk\\default\\openharmony\\ets\\kits\\@kit.ArkData.d.ts",
+      "bytes": 2070,
+      "sha256": "486f19ecc8f65224d54887542edf4c87b38eaa1c476852b3f1a94d65a5b75da0"
+    },
+    {
+      "key": "kitHuks",
+      "path": "D:\\HarmonyOS\\command-line-tools\\sdk\\default\\openharmony\\ets\\kits\\@kit.UniversalKeystoreKit.d.ts",
+      "bytes": 1188,
+      "sha256": "cb07d2c230b776e939275b50bf053523d9add90d6d9fa8031c417acca7dbe666"
+    }
+  ],
+  "facts": [
+    {
+      "id": "http.createHttp.single-use",
+      "kind": "note",
+      "claim": "Each HttpRequest object corresponds to ONE HTTP request; create a new object per request and destroy it when done.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "51-66",
+      "quote": "An **HttpRequest** object corresponds to an HTTP request"
+    },
+    {
+      "id": "http.options.method",
+      "kind": "option",
+      "claim": "HttpRequestOptions.method (default GET).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "76-84",
+      "quote": "method?: RequestMethod"
+    },
+    {
+      "id": "http.options.extraData",
+      "kind": "option",
+      "claim": "extraData legacy body/query carrier; API 26 advises body + queryParams.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "85-124",
+      "quote": "extraData?: string | Object | ArrayBuffer"
+    },
+    {
+      "id": "http.options.expectDataType",
+      "kind": "option",
+      "claim": "expectDataType selects the HttpResponse.result JS type.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "125-135",
+      "quote": "expectDataType?: HttpDataType"
+    },
+    {
+      "id": "http.options.usingCache",
+      "kind": "option",
+      "claim": "usingCache default true; set false for API/auth responses.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "136-146",
+      "quote": "usingCache?: boolean"
+    },
+    {
+      "id": "http.options.priority",
+      "kind": "option",
+      "claim": "priority 1..1000, default 1.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "147-156",
+      "quote": "priority?: number"
+    },
+    {
+      "id": "http.options.header",
+      "kind": "option",
+      "claim": "header supports JSON object or Record<string,string>; custom headers; Map is NOT supported.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "157-171",
+      "quote": "header?: Object"
+    },
+    {
+      "id": "http.options.readTimeout",
+      "kind": "option",
+      "claim": "readTimeout ms, default 60000, 0 = no timeout; guide says it is the total request time.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "172-182",
+      "quote": "readTimeout?: number"
+    },
+    {
+      "id": "http.options.connectTimeout",
+      "kind": "option",
+      "claim": "connectTimeout ms, default 60000.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "183-191",
+      "quote": "connectTimeout?: number"
+    },
+    {
+      "id": "http.options.usingProtocol",
+      "kind": "option",
+      "claim": "usingProtocol optional (auto by default).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "192-200",
+      "quote": "usingProtocol?: HttpProtocol"
+    },
+    {
+      "id": "http.options.usingProxy",
+      "kind": "option",
+      "claim": "usingProxy: false disables proxies; default uses system proxy.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "201-216",
+      "quote": "usingProxy?: boolean | HttpProxy"
+    },
+    {
+      "id": "http.options.caPath",
+      "kind": "option",
+      "claim": "caPath custom CA (sandbox path, PEM).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "217-230",
+      "quote": "caPath?: string"
+    },
+    {
+      "id": "http.options.maxLimit",
+      "kind": "option",
+      "claim": "maxLimit response byte cap; default 5*1024*1024, max 100*1024*1024.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "320-329",
+      "quote": "maxLimit?: number"
+    },
+    {
+      "id": "http.options.addressFamily",
+      "kind": "option",
+      "claim": "addressFamily (since 15): DEFAULT / ONLY_V4 / ONLY_V6.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "370-376",
+      "quote": "addressFamily?: AddressFamily"
+    },
+    {
+      "id": "http.options.maxRedirects",
+      "kind": "option",
+      "claim": "maxRedirects (since 23): default 30; 0 disables redirection; exceeding -> 2300047.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "389-400",
+      "quote": "maxRedirects?: number"
+    },
+    {
+      "id": "http.options.customMethod",
+      "kind": "option",
+      "claim": "customMethod overrides method (WebDAV); not needed.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "401-416",
+      "quote": "customMethod?: string"
+    },
+    {
+      "id": "http.options.pathPreference",
+      "kind": "option",
+      "claim": "pathPreference selects network path.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "417-423",
+      "quote": "pathPreference?: PathPreference"
+    },
+    {
+      "id": "http.options.reuseConnections",
+      "kind": "option",
+      "claim": "reuseConnections (since 26): default true; same-target TCP pool reuse.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "424-439",
+      "quote": "reuseConnections?: boolean"
+    },
+    {
+      "id": "http.options.inactivityMs",
+      "kind": "option",
+      "claim": "inactivityMs (since 26): idle pooled connection TTL, default 118s.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "440-454",
+      "quote": "inactivityMs?: number"
+    },
+    {
+      "id": "http.options.usingSocks5Proxy",
+      "kind": "option",
+      "claim": "usingSocks5Proxy (since 26); takes precedence over usingProxy.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "455-463",
+      "quote": "usingSocks5Proxy?: Socks5Proxy"
+    },
+    {
+      "id": "http.options.queryParams",
+      "kind": "option",
+      "claim": "queryParams (since 26).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "476-492",
+      "quote": "queryParams?: string | QueryParamObject"
+    },
+    {
+      "id": "http.options.body",
+      "kind": "option",
+      "claim": "body (since 26) preferred over extraData; string sent as-is.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "493-508",
+      "quote": "body?: string | Object | ArrayBuffer"
+    },
+    {
+      "id": "http.request.promise",
+      "kind": "method",
+      "claim": "request(url, options): Promise<HttpResponse>.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1437-1500",
+      "quote": "request(url: string, options?: HttpRequestOptions): Promise<HttpResponse>"
+    },
+    {
+      "id": "http.requestSync",
+      "kind": "method",
+      "claim": "requestSync (since 26) exists; blocks caller; async request preferred.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1501-1562",
+      "quote": "requestSync(url: string, options?: HttpRequestOptions): HttpResponse"
+    },
+    {
+      "id": "http.requestInStream",
+      "kind": "method",
+      "claim": "requestInStream exists for streaming responses; not needed for unary RPC.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1664-1713",
+      "quote": "requestInStream(url: string, options?: HttpRequestOptions): Promise<number>"
+    },
+    {
+      "id": "http.destroy",
+      "kind": "method",
+      "claim": "destroy() stops the request task and releases system resources.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1714-1722",
+      "quote": "destroy(): void"
+    },
+    {
+      "id": "http.on.headersReceive",
+      "kind": "method",
+      "claim": "headersReceive event exists.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1749-1759",
+      "quote": "on(type: \"headersReceive\", callback: Callback<Object>): void"
+    },
+    {
+      "id": "http.on.dataReceive",
+      "kind": "method",
+      "claim": "dataReceive event exists (streaming).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1788-1800",
+      "quote": "on(type: \"dataReceive\", callback: Callback<ArrayBuffer>): void"
+    },
+    {
+      "id": "http.on.dataEnd",
+      "kind": "method",
+      "claim": "dataEnd event exists (streaming).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1814-1825",
+      "quote": "on(type: \"dataEnd\", callback: Callback<void>): void"
+    },
+    {
+      "id": "http.enableAutoCookie",
+      "kind": "method",
+      "claim": "enableAutoCookie (since 26): default false; cookie sharing only among requests of the SAME HttpRequest instance.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1898-1917",
+      "quote": "enableAutoCookie(enable: boolean): void"
+    },
+    {
+      "id": "http.enum.RequestMethod",
+      "kind": "enum",
+      "claim": "RequestMethod enum includes HEAD, POST, GET, PUT, DELETE, OPTIONS, TRACE, CONNECT, PATCH.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1919-2012",
+      "quote": "HEAD = \"HEAD\""
+    },
+    {
+      "id": "http.enum.ResponseCode",
+      "kind": "enum",
+      "claim": "ResponseCode enum covers 200..505; NOTE: 429 is NOT a member (responseCode is ResponseCode | number).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "2013-2355",
+      "quote": "UNSUPPORTED_TYPE = 415"
+    },
+    {
+      "id": "http.enum.HttpDataType",
+      "kind": "enum",
+      "claim": "HttpDataType STRING=0, OBJECT=1, ARRAY_BUFFER=2.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "2395-2437",
+      "quote": "ARRAY_BUFFER = 2"
+    },
+    {
+      "id": "http.type.HttpResponse",
+      "kind": "type",
+      "claim": "HttpResponse: result, resultType, responseCode, header, cookies, performanceTiming, connectionExtraInfo?.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "2438-2524",
+      "quote": "export interface HttpResponse"
+    },
+    {
+      "id": "http.response.result",
+      "kind": "type",
+      "claim": "result type is string | Object | ArrayBuffer.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "2447-2464",
+      "quote": "result: string | Object | ArrayBuffer"
+    },
+    {
+      "id": "http.response.responseCode",
+      "kind": "type",
+      "claim": "responseCode is ResponseCode | number.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "2474-2484",
+      "quote": "responseCode: ResponseCode | number"
+    },
+    {
+      "id": "http.response.header",
+      "kind": "type",
+      "claim": "header is an Object (documented as JSON-format string; implementation returns an object with lowercase keys).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "2485-2499",
+      "quote": "header: Object"
+    },
+    {
+      "id": "http.response.cookies",
+      "kind": "type",
+      "claim": "cookies: raw cookie data returned by the server; format is platform-defined (libcurl cookie list in OpenHarmony source).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "2500-2508",
+      "quote": "cookies: string"
+    },
+    {
+      "id": "http.response.performanceTiming",
+      "kind": "type",
+      "claim": "performanceTiming available.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "2509-2516",
+      "quote": "performanceTiming: PerformanceTiming"
+    },
+    {
+      "id": "http.throw.timeout",
+      "kind": "error",
+      "claim": "2300028 = operation timeout (connect or read).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1344-1346",
+      "quote": "2300028 - Operation timeout"
+    },
+    {
+      "id": "http.throw.redirect",
+      "kind": "error",
+      "claim": "2300047 = max redirections reached.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1345-1347",
+      "quote": "2300047"
+    },
+    {
+      "id": "http.throw.cleartext",
+      "kind": "error",
+      "claim": "2300997 = cleartext traffic not permitted (only when network_config disables it).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1361-1363",
+      "quote": "2300997 - Cleartext traffic not permitted"
+    },
+    {
+      "id": "http.throw.domain",
+      "kind": "error",
+      "claim": "2300998 = domain access not allowed (atomic service domain config).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1361-1362",
+      "quote": "2300998"
+    },
+    {
+      "id": "http.passCookieInOptions.1",
+      "kind": "note",
+      "claim": "Docs explicitly say: pass cookies via the options parameter (no shared cookie jar).",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1322-1322",
+      "quote": "If you need to pass in cookies, add them to the **options** parameter"
+    },
+    {
+      "id": "http.passCookieInOptions.2",
+      "kind": "note",
+      "claim": "Same cookie note on the options overload.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1384-1384",
+      "quote": "pass in cookies"
+    },
+    {
+      "id": "http.passCookieInOptions.3",
+      "kind": "note",
+      "claim": "Same cookie note on the promise overload.",
+      "source": "api/@ohos.net.http.d.ts",
+      "lines": "1450-1450",
+      "quote": "pass in cookies"
+    },
+    {
+      "id": "ws.createWebSocket",
+      "kind": "method",
+      "claim": "createWebSocket(): WebSocket; one WebSocket object per connection.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "74-85",
+      "quote": "function createWebSocket(): WebSocket"
+    },
+    {
+      "id": "ws.options.header",
+      "kind": "option",
+      "claim": "WebSocketRequestOptions.header: custom handshake headers (Object, e.g. Record<string,string>).",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "95-104",
+      "quote": "header?: Object"
+    },
+    {
+      "id": "ws.options.caPath",
+      "kind": "option",
+      "claim": "caPath custom CA.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "105-115",
+      "quote": "caPath?: string"
+    },
+    {
+      "id": "ws.options.skipServerCertVerification",
+      "kind": "option",
+      "claim": "skipServerCertVerification (default false).",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "116-124",
+      "quote": "skipServerCertVerification?: boolean"
+    },
+    {
+      "id": "ws.options.clientCert",
+      "kind": "option",
+      "claim": "clientCert.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "125-132",
+      "quote": "clientCert?: ClientCert"
+    },
+    {
+      "id": "ws.options.proxy",
+      "kind": "option",
+      "claim": "proxy: system | no-proxy | HttpProxy; default system.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "133-140",
+      "quote": "proxy?: ProxyConfiguration"
+    },
+    {
+      "id": "ws.options.protocol",
+      "kind": "option",
+      "claim": "protocol sets Sec-WebSocket-Protocol; default empty.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "141-148",
+      "quote": "protocol?: string"
+    },
+    {
+      "id": "ws.options.pingInterval",
+      "kind": "option",
+      "claim": "pingInterval (since 21): default 30s; 0 disables; max 30000s.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "149-158",
+      "quote": "pingInterval?: number"
+    },
+    {
+      "id": "ws.options.pongTimeout",
+      "kind": "option",
+      "claim": "pongTimeout (since 21): default 30s; must be <= pingInterval.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "159-168",
+      "quote": "pongTimeout?: number"
+    },
+    {
+      "id": "ws.options.minSupportTlsProtocol",
+      "kind": "option",
+      "claim": "minSupportTlsProtocol (since 26).",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "169-177",
+      "quote": "minSupportTlsProtocol?: TlsProtocol"
+    },
+    {
+      "id": "ws.options.supportOriginPort",
+      "kind": "option",
+      "claim": "supportOriginPort (since 26): default false -> Origin omits custom port; set true for ws on non-80 ports (DSH origin fence needs the port).",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "178-185",
+      "quote": "supportOriginPort?: boolean"
+    },
+    {
+      "id": "ws.enum.ProxyConfiguration",
+      "kind": "type",
+      "claim": "ProxyConfiguration union.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "187-197",
+      "quote": "export type ProxyConfiguration = 'system' | 'no-proxy' | HttpProxy"
+    },
+    {
+      "id": "ws.WebSocketCloseOptions",
+      "kind": "type",
+      "claim": "close options: code 1000..1015 (default 1000), reason (default CLOSE_NORMAL).",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "231-261",
+      "quote": "export interface WebSocketCloseOptions"
+    },
+    {
+      "id": "ws.CloseResult",
+      "kind": "type",
+      "claim": "CloseResult { code: number; reason: string }.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "262-289",
+      "quote": "export interface CloseResult"
+    },
+    {
+      "id": "ws.WebSocketOpenInfo",
+      "kind": "type",
+      "claim": "openInfo event payload (since 26): { status, message, protocol? }.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "290-322",
+      "quote": "export interface WebSocketOpenInfo"
+    },
+    {
+      "id": "ws.ResponseHeaders",
+      "kind": "type",
+      "claim": "ResponseHeaders = { [k:string]: string | string[] | undefined }.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "323-332",
+      "quote": "export type ResponseHeaders"
+    },
+    {
+      "id": "ws.connect.promise",
+      "kind": "method",
+      "claim": "connect(url, options?): Promise<boolean>; boolean only means request created, listen to open.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "411-444",
+      "quote": "connect(url: string, options?: WebSocketRequestOptions): Promise<boolean>"
+    },
+    {
+      "id": "ws.urlLimit",
+      "kind": "limit",
+      "claim": "URL length limit 8196 chars since API 26 (was 2048).",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "354-357",
+      "quote": "8196"
+    },
+    {
+      "id": "ws.send.promise",
+      "kind": "method",
+      "claim": "send(data: string | ArrayBuffer): Promise<boolean>.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "463-480",
+      "quote": "send(data: string | ArrayBuffer): Promise<boolean>"
+    },
+    {
+      "id": "ws.send.maxBytes",
+      "kind": "limit",
+      "claim": "Max outbound message payload 5,242,864 bytes (5 MiB - 16); larger -> 401.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "448-452",
+      "quote": "5,242,864 bytes"
+    },
+    {
+      "id": "ws.close.promise",
+      "kind": "method",
+      "claim": "close(options?): Promise<boolean>.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "512-527",
+      "quote": "close(options?: WebSocketCloseOptions): Promise<boolean>"
+    },
+    {
+      "id": "ws.on.open",
+      "kind": "method",
+      "claim": "on('open') fires only on successful 101.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "528-541",
+      "quote": "on(type: 'open', callback: AsyncCallback<Object>): void"
+    },
+    {
+      "id": "ws.on.message",
+      "kind": "method",
+      "claim": "on('message') value is string (text) or ArrayBuffer (binary).",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "559-575",
+      "quote": "on(type: 'message', callback: AsyncCallback<string | ArrayBuffer>): void"
+    },
+    {
+      "id": "ws.on.openInfo",
+      "kind": "method",
+      "claim": "on('openInfo') available since 26.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "576-585",
+      "quote": "on(type: 'openInfo', callback: AsyncCallback<WebSocketOpenInfo>): void"
+    },
+    {
+      "id": "ws.on.close",
+      "kind": "method",
+      "claim": "on('close') delivers CloseResult.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "616-629",
+      "quote": "on(type: 'close', callback: AsyncCallback<CloseResult>): void"
+    },
+    {
+      "id": "ws.on.error",
+      "kind": "method",
+      "claim": "on('error') ErrorCallback; docs note rejection/non-101 surface here.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "649-666",
+      "quote": "on(type: 'error', callback: ErrorCallback): void"
+    },
+    {
+      "id": "ws.on.dataEnd",
+      "kind": "method",
+      "claim": "on('dataEnd') exists.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "684-695",
+      "quote": "on(type: 'dataEnd', callback: Callback<void>): void"
+    },
+    {
+      "id": "ws.on.headerReceive",
+      "kind": "method",
+      "claim": "on('headerReceive') exists (since 12).",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "713-722",
+      "quote": "on(type: 'headerReceive', callback: Callback<ResponseHeaders>): void"
+    },
+    {
+      "id": "ws.errors",
+      "kind": "error",
+      "claim": "WS errors: 2302001 URL, 2302002 cert, 2302003 connection already exists, 2302998 domain, 2302999 unknown.",
+      "source": "api/@ohos.net.webSocket.d.ts",
+      "lines": "359-369",
+      "quote": "2302003 - Websocket connection already exists"
+    },
+    {
+      "id": "asset.add",
+      "kind": "method",
+      "claim": "asset.add(AssetMap): Promise<void> (since 11).",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "27-58",
+      "quote": "function add(attributes: AssetMap): Promise<void>"
+    },
+    {
+      "id": "asset.addSync",
+      "kind": "method",
+      "claim": "asset.addSync (since 12).",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "87-116",
+      "quote": "function addSync(attributes: AssetMap): void"
+    },
+    {
+      "id": "asset.remove",
+      "kind": "method",
+      "claim": "asset.remove(query): Promise<void>; NOT_FOUND 24000002 when absent.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "117-140",
+      "quote": "function remove(query: AssetMap): Promise<void>"
+    },
+    {
+      "id": "asset.update",
+      "kind": "method",
+      "claim": "asset.update(query, attributesToUpdate).",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "189-216",
+      "quote": "function update(query: AssetMap, attributesToUpdate: AssetMap): Promise<void>"
+    },
+    {
+      "id": "asset.query",
+      "kind": "method",
+      "claim": "asset.query(query): Promise<Array<AssetMap>>; throws 24000002 if no asset is found (does not return []).",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "330-363",
+      "quote": "function query(query: AssetMap): Promise<Array<AssetMap>>"
+    },
+    {
+      "id": "asset.query.notFound",
+      "kind": "note",
+      "claim": "Query no-match is signaled by exception 24000002, not an empty result.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "336-348",
+      "quote": "no asset is found"
+    },
+    {
+      "id": "asset.querySync",
+      "kind": "method",
+      "claim": "asset.querySync (since 12).",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "364-397",
+      "quote": "function querySync(query: AssetMap): Array<AssetMap>"
+    },
+    {
+      "id": "asset.batchAdd",
+      "kind": "method",
+      "claim": "batchAdd (since 26); only same GROUP_ID + REQUIRE_ATTR_ENCRYPTED.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "59-86",
+      "quote": "function batchAdd(attributesArray: Array<AssetMap>): Promise<BatchResult>"
+    },
+    {
+      "id": "asset.AssetMap",
+      "kind": "type",
+      "claim": "AssetMap = Map<Tag, Value>; Value = boolean | number | Uint8Array.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "461-480",
+      "quote": "type AssetMap = Map<Tag, Value>"
+    },
+    {
+      "id": "asset.Accessibility",
+      "kind": "enum",
+      "claim": "Accessibility: DEVICE_POWERED_ON=0, DEVICE_FIRST_UNLOCKED=1, DEVICE_UNLOCKED=2.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "481-517",
+      "quote": "DEVICE_FIRST_UNLOCKED = 1"
+    },
+    {
+      "id": "asset.AuthType",
+      "kind": "enum",
+      "claim": "AuthType: NONE=0, ANY=0xFF.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "518-543",
+      "quote": "NONE = 0x00"
+    },
+    {
+      "id": "asset.SyncType",
+      "kind": "enum",
+      "claim": "SyncType: NEVER=0, THIS_DEVICE, TRUSTED_DEVICE, TRUSTED_ACCOUNT (reserved).",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "544-589",
+      "quote": "NEVER = 0"
+    },
+    {
+      "id": "asset.ConflictResolution",
+      "kind": "enum",
+      "claim": "ConflictResolution: OVERWRITE=0, THROW_ERROR=1.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "612-636",
+      "quote": "OVERWRITE = 0"
+    },
+    {
+      "id": "asset.ReturnType",
+      "kind": "enum",
+      "claim": "ReturnType: ALL=0 (attributes + plaintext), ATTRIBUTES=1.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "637-665",
+      "quote": "ALL = 0"
+    },
+    {
+      "id": "asset.Tag.SECRET",
+      "kind": "enum",
+      "claim": "Tag.SECRET (plaintext, Uint8Array 1..1024 bytes) and Tag.ALIAS (1..256 bytes).",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "817-833",
+      "quote": "SECRET = TagType.BYTES | 0x01"
+    },
+    {
+      "id": "asset.Tag.ACCESSIBILITY",
+      "kind": "enum",
+      "claim": "Tag.ACCESSIBILITY / REQUIRE_PASSWORD_SET / AUTH_TYPE / AUTH_VALIDITY_PERIOD.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "834-866",
+      "quote": "ACCESSIBILITY = TagType.NUMBER | 0x03"
+    },
+    {
+      "id": "asset.Tag.SYNC_TYPE",
+      "kind": "enum",
+      "claim": "Tag.SYNC_TYPE, Tag.IS_PERSISTENT (retain across uninstall; needs STORE_PERSISTENT_DATA).",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "882-896",
+      "quote": "IS_PERSISTENT = TagType.BOOL | 0x11"
+    },
+    {
+      "id": "asset.Tag.DATA_LABEL",
+      "kind": "enum",
+      "claim": "DATA_LABEL_CRITICAL_1..4, NORMAL_1..4, NORMAL_LOCAL_1..4 (all Uint8Array, not encrypted, no sensitive data).",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "897-996",
+      "quote": "DATA_LABEL_NORMAL_LOCAL_1 = TagType.BYTES | 0x34"
+    },
+    {
+      "id": "asset.Tag.RETURN_TYPE",
+      "kind": "enum",
+      "claim": "Tag.RETURN_TYPE / RETURN_LIMIT / RETURN_OFFSET / RETURN_ORDERED_BY / CONFLICT_RESOLUTION / UPDATE_TIME.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "997-1048",
+      "quote": "RETURN_TYPE = TagType.NUMBER | 0x40"
+    },
+    {
+      "id": "asset.Tag.GROUP_ID",
+      "kind": "enum",
+      "claim": "Tag.OPERATION_TYPE, REQUIRE_ATTR_ENCRYPTED, GROUP_ID (18+), WRAP_TYPE (18+).",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "1049-1078",
+      "quote": "GROUP_ID = TagType.BYTES | 0x48"
+    },
+    {
+      "id": "asset.ErrorCode",
+      "kind": "enum",
+      "claim": "ErrorCode: 24000001 unavailable, 24000002 not found, 24000003 duplicate, 24000004 access denied, 24000005 screen lock mismatch, 24000006 OOM, 24000007 corrupted, 24000008 DB, 24000009 crypto, 24000010 IPC, 24000017 unsupported, 24000018 param, 24000019 inconsistent.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "1080-1262",
+      "quote": "NOT_FOUND = 24000002"
+    },
+    {
+      "id": "asset.IS_PERSISTENT.permission",
+      "kind": "note",
+      "claim": "IS_PERSISTENT requires ohos.permission.STORE_PERSISTENT_DATA.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "30-32",
+      "quote": "ohos.permission.STORE_PERSISTENT_DATA"
+    },
+    {
+      "id": "asset.add.duplicate",
+      "kind": "error",
+      "claim": "add duplicate alias -> 24000003 unless CONFLICT_RESOLUTION=OVERWRITE.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "41-43",
+      "quote": "24000003"
+    },
+    {
+      "id": "asset.remove.notFound",
+      "kind": "error",
+      "claim": "remove absent asset -> 24000002.",
+      "source": "api/@ohos.security.asset.d.ts",
+      "lines": "126-128",
+      "quote": "24000002"
+    },
+    {
+      "id": "web.WebCookieManager",
+      "kind": "type",
+      "claim": "webview.WebCookieManager class (ArkWeb cookie jar).",
+      "source": "api/@ohos.web.webview.d.ts",
+      "lines": "1067-1075",
+      "quote": "class WebCookieManager"
+    },
+    {
+      "id": "web.fetchCookieSync",
+      "kind": "method",
+      "claim": "fetchCookieSync(url, incognito?): string; returns ALL cookies for URL joined by semicolons; no per-cookie extraction.",
+      "source": "api/@ohos.web.webview.d.ts",
+      "lines": "1090-1110",
+      "quote": "static fetchCookieSync(url: string, incognito?: boolean): string"
+    },
+    {
+      "id": "web.fetchCookieSync.26",
+      "kind": "method",
+      "claim": "API 26 adds includePartitionedCookies to fetchCookieSync.",
+      "source": "api/@ohos.web.webview.d.ts",
+      "lines": "1506-1525",
+      "quote": "static fetchCookieSync(url: string, incognito?: boolean, includePartitionedCookies?: boolean): string"
+    },
+    {
+      "id": "web.configCookieSync",
+      "kind": "method",
+      "claim": "configCookieSync(url, Set-Cookie value, incognito?): writes to ArkWeb jar; same host/path/name replaced; periodic 30s disk save.",
+      "source": "api/@ohos.web.webview.d.ts",
+      "lines": "1170-1207",
+      "quote": "static configCookieSync(url: string, value: string, incognito?: boolean): void"
+    },
+    {
+      "id": "web.configCookieSync.httpOnly",
+      "kind": "method",
+      "claim": "configCookieSync 4-arg overload: includeHttpOnly=true can overwrite HttpOnly cookie; recommended before Web loaded.",
+      "source": "api/@ohos.web.webview.d.ts",
+      "lines": "1208-1247",
+      "quote": "static configCookieSync(url: string, value: string, incognito: boolean, includeHttpOnly: boolean): void"
+    },
+    {
+      "id": "web.saveCookieSync",
+      "kind": "method",
+      "claim": "saveCookieSync forces disk persistence; session cookies are not persisted on PC/2-in-1/tablet even when called.",
+      "source": "api/@ohos.web.webview.d.ts",
+      "lines": "1302-1315",
+      "quote": "static saveCookieSync(): void"
+    },
+    {
+      "id": "web.clearAllCookiesSync",
+      "kind": "method",
+      "claim": "clearAllCookiesSync removes ALL cookies (global jar), not per host/port.",
+      "source": "api/@ohos.web.webview.d.ts",
+      "lines": "1402-1410",
+      "quote": "static clearAllCookiesSync(incognito?: boolean): void"
+    },
+    {
+      "id": "web.clearSessionCookieSync",
+      "kind": "method",
+      "claim": "clearSessionCookieSync removes session cookies only (also global).",
+      "source": "api/@ohos.web.webview.d.ts",
+      "lines": "1444-1450",
+      "quote": "static clearSessionCookieSync(): void"
+    },
+    {
+      "id": "web.fetchAllCookies",
+      "kind": "method",
+      "claim": "fetchAllCookies (since 23) can enumerate cookie attributes (name/path/domain/isHttpOnly/isSecure/...).",
+      "source": "api/@ohos.web.webview.d.ts",
+      "lines": "1485-1492",
+      "quote": "static fetchAllCookies(incognito: boolean): Promise<Array<WebHttpCookie>>"
+    },
+    {
+      "id": "web.WebHttpCookie",
+      "kind": "type",
+      "claim": "WebHttpCookie fields: samesitePolicy, expiresDate, name, value, path, isHttpOnly, isSecure, domain — NO port field; cookie scope is host/path only.",
+      "source": "api/@ohos.web.webview.d.ts",
+      "lines": "8085-8157",
+      "quote": "interface WebHttpCookie"
+    },
+    {
+      "id": "web.WebHttpCookie.maxAttr",
+      "kind": "limit",
+      "claim": "Each cookie attribute value max 1024 chars.",
+      "source": "api/@ohos.web.webview.d.ts",
+      "lines": "8085-8093",
+      "quote": "maximum length allowed for each attribute value in a cookie string is 1024"
+    }
+  ]
+}

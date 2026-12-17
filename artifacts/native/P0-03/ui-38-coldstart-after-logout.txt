@@ -1,0 +1,34 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 22:00:47
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text DSH Remote [id:11] [top: 171, left: 180, width: 301, height: 60]
+- Button Button [id:13] [top: 135, left: 1152, width: 132, height: 132]
+- Text 局域网连接 [id:21] [top: 334, left: 126, width: 193, height: 42]
+- Text 连接到你的 DSH [id:22] [top: 421, left: 60, width: 665, height: 114]
+- Text 在同一 Wi-Fi 下，输入电脑上的局域网地址，通过官方远程配对进入你的工作台。 [id:23] [top: 565, left: 60, width: 842, height: 132]
+- Text 电脑地址 [id:29] [top: 874, left: 123, width: 169, height: 49]
+- Row image 如何查看？ [id:31] [top: 875, left: 941, width: 250, height: 46]
+- Text http:// [id:33] [top: 1034, left: 168, width: 134, height: 53]
+- TextInput [id:34] [top: 976, left: 320, width: 844, height: 168]
+- Text 在电脑端 DSH Web 的「远程连接」中查看访问地址 [id:35] [top: 1168, left: 123, width: 1074, height: 54]
+- Button Button [id:36] [top: 1270, left: 123, width: 1074, height: 156]
+  - Text 申请配对 [id:38] [top: 1320, left: 525, width: 193, height: 56]
+- Text 配对码由电脑端 DSH 生成；核对后请在电脑上批准。 [id:42] [top: 1468, left: 195, width: 1002, height: 54]
+- Text 最近连接 [id:45] [top: 1672, left: 111, width: 169, height: 49]
+- Text 轻触填入地址 [id:47] [top: 1676, left: 1004, width: 217, height: 42]
+- Row [id:50] [top: 1733, left: 111, width: 1110, height: 180]
+  - Text 2.0.1.3:3090 [id:55] [top: 1773, left: 255, width: 254, height: 53]
+  - Text 上次连接 · 5 分钟前 [id:56] [top: 1832, left: 255, width: 320, height: 42]
+- Text 仅在同一局域网内连接 [id:59] [top: 2015, left: 364, width: 361, height: 42]
+- Text  ·  [id:60] [top: 2015, left: 725, width: 38, height: 42]
+- Text 隐私与安全 [id:61] [top: 1988, left: 763, width: 193, height: 96]
+
+

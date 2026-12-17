@@ -5,11 +5,13 @@ export struct SettingsSheet {
   @Prop autoReconnect: boolean = true;
   @Prop recentCount: number = 0;
   @Prop safeBottom: number = 0;
+  @Prop workspaceMode: string = 'web';
 
   onClose: () => void = () => {};
   onToggleAutoReconnect: (value: boolean) => void = (value: boolean) => {};
   onClearRecent: () => void = () => {};
   onLogout: () => void = () => {};
+  onChangeWorkspaceMode: (mode: string) => void = (mode: string) => {};
 
   @Builder
   CloseButton() {
@@ -95,6 +97,15 @@ export struct SettingsSheet {
   }
 
   @Builder
+  WorkspaceModeTrailing() {
+    Toggle({ type: ToggleType.Switch, isOn: this.workspaceMode === 'native' })
+      .selectedColor($r('app.color.brand'))
+      .onChange((isOn: boolean) => {
+        this.onChangeWorkspaceMode(isOn ? 'native' : 'web');
+      })
+  }
+
+  @Builder
   ClearTrailing() {
     Text('清除')
       .fontSize(13)
@@ -133,7 +144,7 @@ export struct SettingsSheet {
             .width(18)
             .height(18)
             .margin({ top: 1 })
-          Text('配对成功后，官方 Remote Cookie 由系统 ArkWeb 的 Cookie 管理器保存，仅用于访问当前服务器。')
+          Text('配对成功后，官方 Remote Cookie 保存在系统受保护的凭据存储中（不支持时仅本次内存），仅用于访问当前服务器，不写入明文偏好。')
             .fontSize(13)
             .fontColor($r('app.color.text_secondary'))
             .lineHeight(20)
@@ -199,7 +210,7 @@ export struct SettingsSheet {
           .lineHeight(19)
           .width('100%')
 
-        Text('配对采用 DeepSeek Harness 官方远程连接协议；工作台由 ArkWeb 原样加载 DSH Web，不改动电脑端数据或权限。')
+        Text('配对采用 DeepSeek Harness 官方远程连接协议；默认由 ArkWeb 原样加载官方 DSH Web，可在设置中手动切换到实验性原生工作台（当前仅用于数据链路自检）。')
           .fontSize(12)
           .fontColor($r('app.color.text_secondary'))
           .lineHeight(19)
@@ -271,6 +282,20 @@ export struct SettingsSheet {
           Column() {
             this.SectionTitle('连接')
             Column() {
+              Row({ space: 12 }) {
+                this.SettingLead($r('app.media.ic_desktop_brand'), $r('app.color.brand_tint'), '工作台模式',
+                  this.workspaceMode === 'native'
+                    ? '原生工作台（实验预览 · 数据链路自检）'
+                    : '官方 DSH Web 工作台（默认）')
+                this.WorkspaceModeTrailing()
+              }
+              .width('100%')
+              .padding({ top: 12, bottom: 12 })
+              .alignItems(VerticalAlign.Center)
+              Divider()
+                .color($r('app.color.divider'))
+                .strokeWidth(1)
+                .margin({ left: 48 })
               Row({ space: 12 }) {
                 this.SettingLead($r('app.media.ic_sun'), $r('app.color.brand_tint'), '外观', '自动适配系统浅色与深色模式')
                 this.AppearanceTrailing()

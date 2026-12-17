@@ -2,10 +2,12 @@ import { common } from '@kit.AbilityKit';
 import { pasteboard } from '@kit.BasicServicesKit';
 import { webview } from '@kit.ArkWeb';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { util } from '@kit.ArkTS';
 import { AmbientBackground } from '../components/AmbientBackground';
 import { ConnectView } from '../views/ConnectView';
 import { PairingView } from '../views/PairingView';
 import { WorkspaceView } from '../views/WorkspaceView';
+import { NativeWorkspacePage } from '../workspace/NativeWorkspacePage';
 import { SettingsSheet } from '../views/SettingsSheet';
 import { HelpSheet } from '../views/HelpSheet';
 import {
@@ -13,6 +15,7 @@ import {
   RecentConnection,
   StoredState,
   addRecentConnection,
+  emptyStoredState,
 } from '../services/AppPreferences';
 import {
   PairingCoordinator,
@@ -21,6 +24,19 @@ import {
 } from '../services/PairingCoordinator';
 import { EndpointParseFailure, NormalizedEndpoint, normalizeEndpoint } from '../core/endpoint';
 import { RemoteCookie, formatPairingCode } from '../core/pairing';
+import {
+  ConnectionEpoch,
+  WORKSPACE_MODE_NATIVE,
+  WORKSPACE_MODE_WEB,
+  WorkspaceMode,
+  parseWorkspaceMode,
+} from '../core/connection/session-context';
+import { credentialStore } from '../services/CredentialStore';
+
+function generateLoginTag(): string {
+  const raw: string = util.generateRandomUUID(false).replace(/-/g, '');
+  return raw.slice(0, 12);
+}
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemote';
@@ -40,7 +56,9 @@ struct Index {
   @State pairingSnapshot: PairingSnapshot = initialPairingSnapshot();
   @State workspaceAuthority: string = '';
   @State workspaceOrigin: string = '';
-  @State workspaceCookie: string = '';
+  @State workspaceMode: WorkspaceMode = WORKSPACE_MODE_WEB;
+  @State loginTag: string = '';
+  @State connectionGeneration: number = 0;
   @State recentServers: RecentConnection[] = [];
   @State lastSessionAuthority: string = '';
   @State lastSessionOrigin: string = '';
@@ -52,6 +70,8 @@ struct Index {
   private pairing: PairingCoordinator | null = null;
   private activeEndpoint: NormalizedEndpoint | null = null;
   private approvalTimer: number = -1;
+  private switchTimer: number = -1;
+  private epoch: ConnectionEpoch = new ConnectionEpoch();
   private booted: boolean = false;
 
   aboutToAppear(): void {
@@ -59,7 +79,7 @@ struct Index {
       return;
     }
     this.booted = true;
-    let state: StoredState = { recent: [], lastOrigin: '', lastAuthority: '', autoReconnect: true };
+    let state: StoredState = emptyStoredState();
     try {
       const context = getContext(this) as common.UIAbilityContext;
       state = this.prefs.init(context);
@@ -70,6 +90,8 @@ struct Index {
     this.lastSessionAuthority = state.lastAuthority;
     this.lastSessionOrigin = state.lastOrigin;
     this.autoReconnect = state.autoReconnect;
+    this.workspaceMode = parseWorkspaceMode(state.workspaceMode);
+    this.loginTag = state.loginTag;
     if (state.lastAuthority.length > 0) {
       this.serverInput = state.lastAuthority;
     }
@@ -82,7 +104,7 @@ struct Index {
       },
     });
     if (state.autoReconnect && state.lastOrigin.length > 0) {
-      this.openWorkspace(state.lastOrigin, state.lastAuthority, '');
+      this.openWorkspace(state.lastOrigin, state.lastAuthority);
     }
   }
 
@@ -90,6 +112,10 @@ struct Index {
     if (this.approvalTimer !== -1) {
       clearTimeout(this.approvalTimer);
       this.approvalTimer = -1;
+    }
+    if (this.switchTimer !== -1) {
+      clearTimeout(this.switchTimer);
+      this.switchTimer = -1;
     }
     this.pairing?.dispose();
   }
@@ -126,6 +152,8 @@ struct Index {
       lastOrigin: this.lastSessionOrigin,
       lastAuthority: this.lastSessionAuthority,
       autoReconnect: this.autoReconnect,
+      workspaceMode: this.workspaceMode,
+      loginTag: this.loginTag,
     });
   }
 
@@ -216,7 +244,6 @@ struct Index {
   private onPairingApproved(endpoint: NormalizedEndpoint, cookie: RemoteCookie, cookieValue: string): void {
     this.workspaceOrigin = endpoint.origin;
     this.workspaceAuthority = endpoint.authority;
-    this.workspaceCookie = cookieValue;
     this.currentOrigin = endpoint.origin;
     this.currentAuthority = endpoint.authority;
     this.activeEndpoint = endpoint;
@@ -225,13 +252,39 @@ struct Index {
     this.recentServers = addRecentConnection(
       this.recentServers, endpoint.authority, endpoint.origin, Date.now(),
     );
+    this.loginTag = generateLoginTag();
+    const generation: number = this.epoch.next();
+    this.connectionGeneration = generation;
     this.persist();
     if (this.approvalTimer !== -1) {
       clearTimeout(this.approvalTimer);
+      this.approvalTimer = -1;
+    }
+    // Persist the credential before any workspace mounts, so the native page
+    // never depends on the old WebView having populated its cookie jar.
+    credentialStore.save(endpoint.origin, cookie).then((persisted: boolean) => {
+      hilog.info(DOMAIN, TAG, 'pairing credential saved: persisted=%{public}s', String(persisted));
+      this.scheduleEnterWorkspace(generation);
+    }).catch(() => {
+      hilog.warn(DOMAIN, TAG, 'pairing credential save rejected; memory fallback expected');
+      this.scheduleEnterWorkspace(generation);
+    });
+  }
+
+  private scheduleEnterWorkspace(generation: number): void {
+    if (generation !== this.epoch.current()) {
+      return;
+    }
+    if (this.approvalTimer !== -1) {
+      clearTimeout(this.approvalTimer);
+      this.approvalTimer = -1;
     }
     // Let the native "approved" moment breathe before replacing the page.
     this.approvalTimer = setTimeout(() => {
       this.approvalTimer = -1;
+      if (generation !== this.epoch.current()) {
+        return;
+      }
       if (this.stage !== 'pairing' || this.pairingSnapshot.phase !== 'approved') {
         return;
       }
@@ -329,12 +382,12 @@ struct Index {
     }
   }
 
-  private openWorkspace(origin: string, authority: string, cookieValue: string): void {
+  private openWorkspace(origin: string, authority: string): void {
     this.workspaceOrigin = origin;
     this.workspaceAuthority = authority;
-    this.workspaceCookie = cookieValue;
     this.currentOrigin = origin;
     this.currentAuthority = authority;
+    this.connectionGeneration = this.epoch.next();
     this.showSettings = false;
     this.showHelp = false;
     this.stage = 'workspace';
@@ -344,7 +397,7 @@ struct Index {
     if (this.lastSessionOrigin.length === 0) {
       return;
     }
-    this.openWorkspace(this.lastSessionOrigin, this.lastSessionAuthority, '');
+    this.openWorkspace(this.lastSessionOrigin, this.lastSessionAuthority);
   }
 
   private handleWorkspaceBack(): void {
@@ -361,7 +414,9 @@ struct Index {
   private leaveWorkspace(): void {
     const authority: string = this.workspaceAuthority;
     const endpoint: NormalizedEndpoint | null = this.activeEndpoint;
-    this.workspaceCookie = '';
+    // Leaving keeps the credential, but invalidates every in-flight callback
+    // of the page being unmounted by advancing the connection generation.
+    this.connectionGeneration = this.epoch.next();
     this.stage = 'connect';
     this.connectBusy = false;
     this.showSettings = false;
@@ -375,10 +430,19 @@ struct Index {
 
   private handleWebNeedPair(): void {
     const authority: string = this.workspaceAuthority.length > 0 ? this.workspaceAuthority : this.currentAuthority;
+    const origin: string = this.workspaceOrigin.length > 0 ? this.workspaceOrigin : this.currentOrigin;
     this.lastSessionOrigin = '';
     this.lastSessionAuthority = '';
     this.persist();
-    this.workspaceCookie = '';
+    this.connectionGeneration = this.epoch.next();
+    this.loginTag = '';
+    if (origin.length > 0) {
+      // 401/revocation: drop the stale credential for this exact origin so the
+      // next attempt asks for a fresh pairing instead of looping on it.
+      credentialStore.clear(origin).then(() => {
+        hilog.info(DOMAIN, TAG, 'stale credential cleared after auth failure');
+      }).catch(() => {});
+    }
     this.workspaceOrigin = '';
     this.workspaceAuthority = '';
     this.showSettings = false;
@@ -431,6 +495,7 @@ struct Index {
   }
 
   private performLogout(): void {
+    const origin: string = this.currentOrigin.length > 0 ? this.currentOrigin : this.workspaceOrigin;
     try {
       webview.WebCookieManager.clearAllCookiesSync(false);
       try {
@@ -442,9 +507,15 @@ struct Index {
       hilog.warn(DOMAIN, TAG, 'clear cookies failed: %{public}s', JSON.stringify(error));
     }
     const authority: string = this.currentAuthority.length > 0 ? this.currentAuthority : this.workspaceAuthority;
+    this.connectionGeneration = this.epoch.next();
+    this.loginTag = '';
+    if (origin.length > 0) {
+      credentialStore.clear(origin).then(() => {
+        hilog.info(DOMAIN, TAG, 'protected credential cleared on local logout');
+      }).catch(() => {});
+    }
     this.lastSessionOrigin = '';
     this.lastSessionAuthority = '';
-    this.workspaceCookie = '';
     this.workspaceOrigin = '';
     this.workspaceAuthority = '';
     this.persist();
@@ -456,6 +527,61 @@ struct Index {
       this.serverInput = authority;
     }
     this.showToast('已退出此设备的登录');
+  }
+
+  /**
+   * Manual workspace mode switch from Settings. Switching while inside a
+   * workspace tears the current page down first (cancelling its subscriptions
+   * and timers), advances the connection generation, then mounts the target
+   * page for the same origin. No remote state is changed by the switch.
+   */
+  private onChangeWorkspaceMode(value: string): void {
+    const next: WorkspaceMode = parseWorkspaceMode(value);
+    if (next === this.workspaceMode) {
+      return;
+    }
+    if (this.stage !== 'workspace') {
+      this.workspaceMode = next;
+      this.persist();
+      this.showToast(next === WORKSPACE_MODE_NATIVE
+        ? '已选择原生工作台（下次进入工作台生效）'
+        : '已选择官方 Web 工作台（下次进入工作台生效）');
+      return;
+    }
+    const toNative: boolean = next === WORKSPACE_MODE_NATIVE;
+    this.showDialog(
+      toNative ? '切到原生工作台？' : '切回官方 Web 工作台？',
+      '当前工作台会先被卸载并重新建立连接；未发送的草稿与临时状态不会保留。',
+      '切换', '取消',
+      () => {
+        this.applyWorkspaceMode(next);
+      },
+    );
+  }
+
+  private applyWorkspaceMode(next: WorkspaceMode): void {
+    const origin: string = this.workspaceOrigin;
+    const authority: string = this.workspaceAuthority;
+    this.showSettings = false;
+    this.showHelp = false;
+    this.connectionGeneration = this.epoch.next();
+    this.stage = 'switching';
+    this.workspaceMode = next;
+    this.persist();
+    if (this.switchTimer !== -1) {
+      clearTimeout(this.switchTimer);
+    }
+    this.switchTimer = setTimeout(() => {
+      this.switchTimer = -1;
+      if (this.stage !== 'switching') {
+        return;
+      }
+      if (origin.length === 0) {
+        this.stage = 'connect';
+        return;
+      }
+      this.openWorkspace(origin, authority);
+    }, 80);
   }
 
   build() {
@@ -520,23 +646,46 @@ struct Index {
           },
         })
       } else if (this.stage === 'workspace') {
-        WorkspaceView({
-          authority: this.workspaceAuthority,
-          origin: this.workspaceOrigin,
-          cookieValue: this.workspaceCookie,
-          safeTop: this.safeTop,
-          safeBottom: this.safeBottom,
-          onBack: () => {
-            this.handleWorkspaceBack();
-          },
-          onOpenSettings: () => {
-            this.showHelp = false;
-            this.showSettings = true;
-          },
-          onNeedPair: () => {
-            this.handleWebNeedPair();
-          },
-        })
+        if (this.workspaceMode === WORKSPACE_MODE_NATIVE) {
+          NativeWorkspacePage({
+            authority: this.workspaceAuthority,
+            origin: this.workspaceOrigin,
+            loginTag: this.loginTag,
+            generation: this.connectionGeneration,
+            safeTop: this.safeTop,
+            safeBottom: this.safeBottom,
+            onBack: () => {
+              this.handleWorkspaceBack();
+            },
+            onOpenSettings: () => {
+              this.showHelp = false;
+              this.showSettings = true;
+            },
+            onNeedPair: () => {
+              this.handleWebNeedPair();
+            },
+            onSwitchToWeb: () => {
+              this.applyWorkspaceMode(WORKSPACE_MODE_WEB);
+            },
+          })
+        } else {
+          WorkspaceView({
+            authority: this.workspaceAuthority,
+            origin: this.workspaceOrigin,
+            safeTop: this.safeTop,
+            safeBottom: this.safeBottom,
+            onBack: () => {
+              this.handleWorkspaceBack();
+            },
+            onOpenSettings: () => {
+              this.showHelp = false;
+              this.showSettings = true;
+            },
+            onNeedPair: () => {
+              this.handleWebNeedPair();
+            },
+          })
+        }
       } else {
         Stack() {
           AmbientBackground()
@@ -551,6 +700,7 @@ struct Index {
           currentAuthority: this.stage === 'workspace' ? this.workspaceAuthority : this.currentAuthority,
           autoReconnect: this.autoReconnect,
           recentCount: this.recentServers.length,
+          workspaceMode: this.workspaceMode,
           safeBottom: this.safeBottom,
           onClose: () => {
             this.showSettings = false;
@@ -563,6 +713,9 @@ struct Index {
           },
           onLogout: () => {
             this.onLogoutRequest();
+          },
+          onChangeWorkspaceMode: (mode: string) => {
+            this.onChangeWorkspaceMode(mode);
           },
         })
       }

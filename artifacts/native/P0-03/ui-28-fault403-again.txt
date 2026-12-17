@@ -1,0 +1,49 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 21:59:07
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Button Button [id:10] [top: 135, left: 12, width: 132, height: 132]
+- Text 原生工作台 [id:13] [top: 154, left: 481, width: 226, height: 53]
+- Text 2.0.1.3:3090 [id:14] [top: 210, left: 503, width: 182, height: 39]
+- Button Button [id:15] [top: 135, left: 1044, width: 132, height: 132]
+- Button Button [id:17] [top: 135, left: 1176, width: 132, height: 132]
+- Scroll [id:20] [top: 288, left: 0, width: 1320, height: 1944]
+  - Text 原生数据链路自检 [id:23] [top: 128, left: 105, width: 432, height: 63]
+  - Text 访问被拒绝 [id:27] [top: 138, left: 998, width: 181, height: 42]
+  - Text DSH 拒绝了这次访问（信任或来源校验失败）。 [id:28] [top: 231, left: 105, width: 1110, height: 63]
+  - Text 受保护凭据 [id:35] [top: 348, left: 225, width: 211, height: 49]
+  - Text 已从受保护存储读取 [id:36] [top: 403, left: 225, width: 325, height: 54]
+  - Text 2 [id:41] [top: 552, left: 135, width: 24, height: 46]
+  - Text HEAD / 鉴权校验 [id:43] [top: 520, left: 225, width: 321, height: 49]
+  - Text HTTP 403 [id:44] [top: 575, left: 225, width: 161, height: 54]
+  - Text 3 [id:49] [top: 724, left: 135, width: 24, height: 46]
+  - Text session/list 只读 RPC [id:51] [top: 692, left: 225, width: 403, height: 49]
+  - Text 未完成 [id:52] [top: 747, left: 225, width: 109, height: 54]
+  - Text origin http://2.0.1.3:3090 [id:54] [top: 867, left: 105, width: 996, height: 39]
+  - Text 42 ms [id:55] [top: 867, left: 1125, width: 90, height: 39]
+  - Button Button [id:57] [top: 1005, left: 48, width: 1224, height: 150]
+    - Text 重新校验（只读） [id:58] [top: 1052, left: 468, width: 385, height: 56]
+  - Button Button [id:59] [top: 1185, left: 48, width: 1224, height: 144]
+    - Text 切回官方 Web 工作台 [id:60] [top: 1231, left: 443, width: 434, height: 53]
+  - Text 403 表示 DSH 的信任/来源校验未通过。应用不会自动循环配对，也不会清除凭据；请核对地址与电脑端设置后重试。 [id:61] [top: 1359, left: 48, width: 1224, height: 114]
+  - Text 连接身份（不含凭据） [id:64] [top: 1566, left: 99, width: 361, height: 42]
+  - Text 已停止自动重试 [id:66] [top: 1568, left: 990, width: 231, height: 39]
+  - Text authority：2.0.1.3:3090 [id:67] [top: 1626, left: 99, width: 1122, height: 42]
+  - Text 登录隔离标识：5f4638950e64 · 代次 7 [id:68] [top: 1686, left: 99, width: 1122, height: 42]
+  - Text Cookie 只在凭据提供器与传输层之间使用，不进入页面状态、URL 或日志。 [id:69] [top: 1752, left: 99, width: 1122, height: 51]
+  - Row [id:71] [top: 1947, left: 99, width: 1122, height: 42]
+    - Text 开发者自检 [id:72] [top: 1947, left: 99, width: 181, height: 42]
+    - Text 收起 [id:74] [top: 1947, left: 1148, width: 73, height: 42]
+  - Text 故障注入只发起一次不带凭据的跨站来源 HEAD 请求，用于验证 DSH 的 403 处理：不清凭据、不循环配对、不自动重发写操作。 [id:75] [top: 2013, left: 99, width: 1122, height: 102]
+  - Button 注入错误来源（预期 403） [id:77] [top: 2139, left: 99, width: 549, height: 114]
+  - Button 恢复正常校验 [id:78] [top: 2139, left: 672, width: 549, height: 114]
+  - Text 注入结果：HTTP 403 → phase forbidden（符合预期） [id:79] [top: 2277, left: 99, width: 1122, height: 39]
+
+

@@ -1,0 +1,30 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 21:57:07
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Button Button [id:6] [top: 135, left: 12, width: 132, height: 132]
+- Text 2.0.1.3:3090 [id:9] [top: 156, left: 476, width: 237, height: 49]
+- Text 已配对 [id:12] [top: 208, left: 561, width: 99, height: 39]
+- Button Button [id:13] [top: 135, left: 1044, width: 132, height: 132]
+- Button Button [id:15] [top: 135, left: 1176, width: 132, height: 132]
+- Web about:blank [id:19] [top: 288, left: 0, width: 1320, height: 1860]
+  - genericContainer [id:21] [top: 288, left: 0, width: 1320, height: 1860]
+    - genericContainer [id:26] [top: 408, left: 0, width: 1320, height: 1740]
+      - staticText 探索未至之境 [id:27] [top: 920, left: 394, width: 469, height: 91]
+      - staticText 预览版 [id:28] [top: 934, left: 906, width: 109, height: 42]
+      - popUpButton 选择工作区 [id:30] [top: 1086, left: 60, width: 352, height: 84]
+      - popUpButton 标准模式 [id:31] [top: 1086, left: 423, width: 319, height: 84]
+      - genericContainer [id:32] [top: 1194, left: 48, width: 1203, height: 348]
+        - textField [id:34] [top: 1218, left: 48, width: 1191, height: 156]
+        - popUpButton 添加文件或调用指令 [id:35] [top: 1422, left: 72, width: 96, height: 96]
+        - button 发送消息 [id:36] [top: 1422, left: 1131, width: 96, height: 96]
+    - button 打开侧边栏 [id:40] [top: 321, left: 36, width: 84, height: 84]
+
+

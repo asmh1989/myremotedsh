@@ -1,0 +1,30 @@
+== red-verifier P0-06 independent leak audit ==
+generatedAt: 2026-12-17T15:42:24.872Z
+repo text files scanned: 688 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes red-audit and in-progress P0-07 untracked files)
+runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
+distinct known secret values loaded: 283 {"owner-token":3,"credential-secret":9,"cookie-fingerprint-key":134,"deviceId":132,"generic-credential-scalar":2,"anonymous-user-id":3}
+known-secret literal hits in repo text files: 0
+P0-06 high-risk pattern matches: 0 (scanned 40 P0-06 text files incl red-audit)
+P0-06 files with isolated test-path / encoded path occurrences (incl JSON-escaped): 15
+  TESTPATH device\06-tool-round.txt x2
+  TESTPATH device\07-history-readback.txt x4
+  TESTPATH device\09-reopen-history.txt x2
+  TESTPATH device\dryrun-build1\04b-first-round.txt x4
+  TESTPATH host\readback-01-after-first.json x2
+  TESTPATH host\readback-02-after-stop.json x2
+  TESTPATH host\readback-03-after-tool.json x2
+  TESTPATH host\readback-04-final.json x2
+  TESTPATH host\readback-05-after-web.json x2
+  TESTPATH host\workspace-after.json x1
+  TESTPATH host\workspace-before.json x1
+  TESTPATH leak-scan.cjs x4
+  TESTPATH README.md x2
+  TESTPATH red-audit\consistency-checks.cjs x1
+  TESTPATH red-audit\leak-audit-p06.cjs x1
+web/ text files with Users/AppData/dsh-p0-test/dsh-native-p04: 0
+host/ JSON files with raw/escaped/encoded test path: 7 -> host\readback-01-after-first.json, host\readback-02-after-stop.json, host\readback-03-after-tool.json, host\readback-04-final.json, host\readback-05-after-web.json, host\workspace-after.json, host\workspace-before.json
+hap-facts hilog lines: 6; sensitive-pattern hits: 0
+red-audit snapshot main-snapshot-readonly.json path-pattern hits: 0
+
+RESULT: NO KNOWN-SECRET OR HIGH-RISK PATTERN HIT; TEST-PATH OCCURRENCES = LOW (see review)
+

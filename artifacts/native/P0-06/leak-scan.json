@@ -1,39 +1,197 @@
 {
-  "generatedAt": "2026-12-17T15:38:09.555Z",
-  "scannedRepoTextFiles": 932,
-  "knownSecrets": 259,
+  "generatedAt": "2026-12-17T15:49:23.148Z",
+  "scannedRepoTextFiles": 946,
+  "knownSecrets": 283,
   "knownSecretKinds": {
     "owner-token": 3,
     "credential-secret": 9,
-    "cookie-fingerprint-key": 122,
-    "deviceId": 120,
+    "cookie-fingerprint-key": 134,
+    "deviceId": 132,
     "generic-credential-scalar": 2,
     "anonymous-user-id": 3
   },
   "knownSecretHits": 0,
-  "p06TextFiles": 32,
+  "p06TextFiles": 43,
   "highRiskMatches": 0,
+  "envPathRuleTotals": {
+    "literal-backslash": 8,
+    "json-escaped-backslash": 8,
+    "dash-encoded-dir": 16
+  },
   "envPathFiles": [
     {
       "file": "artifacts\\native\\P0-06\\device\\06-tool-round.txt",
-      "matches": 1
+      "matches": 2,
+      "rules": [
+        "literal-backslash",
+        "json-escaped-backslash"
+      ],
+      "ruleCounts": {
+        "literal-backslash": 1,
+        "json-escaped-backslash": 1
+      }
     },
     {
       "file": "artifacts\\native\\P0-06\\device\\07-history-readback.txt",
-      "matches": 2
+      "matches": 4,
+      "rules": [
+        "literal-backslash",
+        "json-escaped-backslash"
+      ],
+      "ruleCounts": {
+        "literal-backslash": 2,
+        "json-escaped-backslash": 2
+      }
     },
     {
       "file": "artifacts\\native\\P0-06\\device\\09-reopen-history.txt",
-      "matches": 1
+      "matches": 2,
+      "rules": [
+        "literal-backslash",
+        "json-escaped-backslash"
+      ],
+      "ruleCounts": {
+        "literal-backslash": 1,
+        "json-escaped-backslash": 1
+      }
     },
     {
       "file": "artifacts\\native\\P0-06\\device\\dryrun-build1\\04b-first-round.txt",
-      "matches": 4
+      "matches": 3,
+      "rules": [
+        "literal-backslash"
+      ],
+      "ruleCounts": {
+        "literal-backslash": 3
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\host\\readback-01-after-first.json",
+      "matches": 2,
+      "rules": [
+        "dash-encoded-dir"
+      ],
+      "ruleCounts": {
+        "dash-encoded-dir": 2
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\host\\readback-02-after-stop.json",
+      "matches": 2,
+      "rules": [
+        "dash-encoded-dir"
+      ],
+      "ruleCounts": {
+        "dash-encoded-dir": 2
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\host\\readback-03-after-tool.json",
+      "matches": 2,
+      "rules": [
+        "dash-encoded-dir"
+      ],
+      "ruleCounts": {
+        "dash-encoded-dir": 2
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\host\\readback-04-final.json",
+      "matches": 2,
+      "rules": [
+        "dash-encoded-dir"
+      ],
+      "ruleCounts": {
+        "dash-encoded-dir": 2
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\host\\readback-05-after-web.json",
+      "matches": 2,
+      "rules": [
+        "dash-encoded-dir"
+      ],
+      "ruleCounts": {
+        "dash-encoded-dir": 2
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\host\\workspace-after.json",
+      "matches": 1,
+      "rules": [
+        "json-escaped-backslash"
+      ],
+      "ruleCounts": {
+        "json-escaped-backslash": 1
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\host\\workspace-before.json",
+      "matches": 1,
+      "rules": [
+        "json-escaped-backslash"
+      ],
+      "ruleCounts": {
+        "json-escaped-backslash": 1
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\leak-scan.cjs",
+      "matches": 2,
+      "rules": [
+        "json-escaped-backslash",
+        "dash-encoded-dir"
+      ],
+      "ruleCounts": {
+        "json-escaped-backslash": 1,
+        "dash-encoded-dir": 1
+      }
     },
     {
       "file": "artifacts\\native\\P0-06\\README.md",
-      "matches": 1
+      "matches": 3,
+      "rules": [
+        "literal-backslash",
+        "dash-encoded-dir"
+      ],
+      "ruleCounts": {
+        "literal-backslash": 1,
+        "dash-encoded-dir": 2
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\red-audit\\consistency-checks.cjs",
+      "matches": 1,
+      "rules": [
+        "dash-encoded-dir"
+      ],
+      "ruleCounts": {
+        "dash-encoded-dir": 1
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\red-audit\\leak-audit-p06.cjs",
+      "matches": 1,
+      "rules": [
+        "dash-encoded-dir"
+      ],
+      "ruleCounts": {
+        "dash-encoded-dir": 1
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\red-audit\\review.md",
+      "matches": 2,
+      "rules": [
+        "json-escaped-backslash",
+        "dash-encoded-dir"
+      ],
+      "ruleCounts": {
+        "json-escaped-backslash": 1,
+        "dash-encoded-dir": 1
+      }
     }
   ],
+  "readbackJsonFullyRedacted": false,
   "pass": true
 }

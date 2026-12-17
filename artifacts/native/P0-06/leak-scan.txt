@@ -1,15 +1,28 @@
 == P0-06 author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-17T15:38:09.122Z
-repo text files scanned: 932 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes artifacts and P0-06 evidence)
+generatedAt: 2026-12-17T15:49:22.651Z
+repo text files scanned: 946 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes artifacts and P0-06 evidence)
 runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
-distinct known secret values loaded: 259 {"owner-token":3,"credential-secret":9,"cookie-fingerprint-key":122,"deviceId":120,"generic-credential-scalar":2,"anonymous-user-id":3}
+distinct known secret values loaded: 283 {"owner-token":3,"credential-secret":9,"cookie-fingerprint-key":134,"deviceId":132,"generic-credential-scalar":2,"anonymous-user-id":3}
 known-secret literal hits in repo text files: 0
-P0-06 high-risk pattern matches: 0 (scanned 32 P0-06 text files)
-P0-06 isolated test-path occurrences (C:\Users\...\Temp\dsh-p0-test — test fixture path, same class red accepted LOW in P0-04): 5 files
-  TESTPATH artifacts\native\P0-06\device\06-tool-round.txt x1
-  TESTPATH artifacts\native\P0-06\device\07-history-readback.txt x2
-  TESTPATH artifacts\native\P0-06\device\09-reopen-history.txt x1
-  TESTPATH artifacts\native\P0-06\device\dryrun-build1\04b-first-round.txt x4
-  TESTPATH artifacts\native\P0-06\README.md x1
-Note: raw device UI dumps show the test workspace path from read/tool output and the Web "环境" panel shows the same test path; readback JSON is redacted to <TEST_ROOT>/<TEMP>/<RUNTIME>.
+P0-06 high-risk pattern matches: 0 (scanned 43 P0-06 text files)
+P0-06 isolated test-path occurrences (C:\Users\...\Temp\dsh-p0-test — test fixture path, same class red accepted LOW in P0-04): 16 files
+path pattern totals (literal-backslash / json-escaped-backslash / dash-encoded-dir / posix-users-sun): {"literal-backslash":8,"json-escaped-backslash":8,"dash-encoded-dir":16}
+  TESTPATH artifacts\native\P0-06\device\06-tool-round.txt x2
+  TESTPATH artifacts\native\P0-06\device\07-history-readback.txt x4
+  TESTPATH artifacts\native\P0-06\device\09-reopen-history.txt x2
+  TESTPATH artifacts\native\P0-06\device\dryrun-build1\04b-first-round.txt x3
+  TESTPATH artifacts\native\P0-06\host\readback-01-after-first.json x2
+  TESTPATH artifacts\native\P0-06\host\readback-02-after-stop.json x2
+  TESTPATH artifacts\native\P0-06\host\readback-03-after-tool.json x2
+  TESTPATH artifacts\native\P0-06\host\readback-04-final.json x2
+  TESTPATH artifacts\native\P0-06\host\readback-05-after-web.json x2
+  TESTPATH artifacts\native\P0-06\host\workspace-after.json x1
+  TESTPATH artifacts\native\P0-06\host\workspace-before.json x1
+  TESTPATH artifacts\native\P0-06\leak-scan.cjs x2
+  TESTPATH artifacts\native\P0-06\README.md x3
+  TESTPATH artifacts\native\P0-06\red-audit\consistency-checks.cjs x1
+  TESTPATH artifacts\native\P0-06\red-audit\leak-audit-p06.cjs x1
+  TESTPATH artifacts\native\P0-06\red-audit\review.md x2
+Note: isolated test paths are NOT secrets and are disclosed. Raw device UI dumps show the fixture cwd; the Web screenshot shows the same path; host/readback-*.json are NOT fully redacted (hostTruth.path has the dash-encoded session directory name; toolCheck.allToolCalls[].arguments and host/workspace-*.json carry the JSON-escaped fixture cwd). Redactor placeholders <TEST_ROOT>/<TEMP>/<RUNTIME> cover owner URL/runtime references only. Web text artifacts are redacted (0 Users/AppData).
+Correction (lead, after red P0-06 review): the earlier scan only matched single-backslash literals; this rerun adds JSON-escaped (double-backslash) and dash-encoded directory-name patterns. Counts are a snapshot taken at P0-06 close (including red-audit and in-progress P0-07 working files), not a claim about later states.
 pass: true

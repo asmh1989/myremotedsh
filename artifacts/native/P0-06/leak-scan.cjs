@@ -85,23 +85,39 @@ for (const f of p06files) {
 lines.push('P0-06 high-risk pattern matches: ' + ph.length + ' (scanned ' + p06files.length + ' P0-06 text files)');
 for (const h of ph.slice(0, 30)) lines.push('  HIGH ' + h.file + ':' + h.line + ' [' + h.rule + '] ' + h.sample);
 
-const envPathRe = /C:\\Users\\sun\\AppData\\Local\\Temp|C:\\Users\\sun|AppData\\Local\\Temp/g;
+// Lead docs fix after red review: the first scan only matched single-backslash
+// literals, missing JSON-escaped (double-backslash) paths and the dash-encoded
+// directory name that appears in Host session paths (hostTruth.path).
+const envPathRules = [
+  ['literal-backslash', /C:\\Users\\sun\\AppData\\Local\\Temp/g],
+  ['json-escaped-backslash', /C:\\\\Users\\\\sun\\\\AppData\\\\Local\\\\Temp/g],
+  ['dash-encoded-dir', /C-Users-sun-AppData-Local-Temp/g],
+  ['posix-users-sun', /\/Users\/sun\//g],
+];
 const envFiles = [];
+const envRuleTotals = {};
 for (const f of p06files) {
   let t; try { t = fs.readFileSync(f, 'utf8'); } catch { continue; }
-  envPathRe.lastIndex = 0; let n = 0; let m;
-  while ((m = envPathRe.exec(t)) !== null) n += 1;
-  if (n > 0) envFiles.push({ file: path.relative(ROOT, f), matches: n });
+  const ruleCounts = {};
+  let n = 0;
+  for (const [ruleName, re] of envPathRules) {
+    re.lastIndex = 0;
+    const found = (t.match(re) || []).length;
+    if (found > 0) { ruleCounts[ruleName] = found; n += found; envRuleTotals[ruleName] = (envRuleTotals[ruleName] || 0) + found; }
+  }
+  if (n > 0) envFiles.push({ file: path.relative(ROOT, f), matches: n, rules: Object.keys(ruleCounts), ruleCounts });
 }
 lines.push('P0-06 isolated test-path occurrences (C:\\Users\\...\\Temp\\dsh-p0-test — test fixture path, same class red accepted LOW in P0-04): ' + envFiles.length + ' files');
+lines.push('path pattern totals (literal-backslash / json-escaped-backslash / dash-encoded-dir / posix-users-sun): ' + JSON.stringify(envRuleTotals));
 for (const e of envFiles.slice(0, 40)) lines.push('  TESTPATH ' + e.file + ' x' + e.matches);
-lines.push('Note: raw device UI dumps show the test workspace path from read/tool output and the Web "环境" panel shows the same test path; readback JSON is redacted to <TEST_ROOT>/<TEMP>/<RUNTIME>.');
+lines.push('Note: isolated test paths are NOT secrets and are disclosed. Raw device UI dumps show the fixture cwd; the Web screenshot shows the same path; host/readback-*.json are NOT fully redacted (hostTruth.path has the dash-encoded session directory name; toolCheck.allToolCalls[].arguments and host/workspace-*.json carry the JSON-escaped fixture cwd). Redactor placeholders <TEST_ROOT>/<TEMP>/<RUNTIME> cover owner URL/runtime references only. Web text artifacts are redacted (0 Users/AppData).');
+lines.push('Correction (lead, after red P0-06 review): the earlier scan only matched single-backslash literals; this rerun adds JSON-escaped (double-backslash) and dash-encoded directory-name patterns. Counts are a snapshot taken at P0-06 close (including red-audit and in-progress P0-07 working files), not a claim about later states.');
 lines.push('pass: ' + (hits.length === 0 && ph.length === 0));
 
 const outTxt = path.join(P06, 'leak-scan.txt');
 const outJson = path.join(P06, 'leak-scan.json');
 fs.writeFileSync(outTxt, lines.join('\n') + '\n');
-fs.writeFileSync(outJson, JSON.stringify({ generatedAt: new Date().toISOString(), scannedRepoTextFiles: files.length, knownSecrets: secrets.size, knownSecretKinds: kinds, knownSecretHits: hits.length, p06TextFiles: p06files.length, highRiskMatches: ph.length, envPathFiles: envFiles, pass: hits.length === 0 && ph.length === 0 }, null, 2) + '\n');
+fs.writeFileSync(outJson, JSON.stringify({ generatedAt: new Date().toISOString(), scannedRepoTextFiles: files.length, knownSecrets: secrets.size, knownSecretKinds: kinds, knownSecretHits: hits.length, p06TextFiles: p06files.length, highRiskMatches: ph.length, envPathRuleTotals: envRuleTotals, envPathFiles: envFiles, readbackJsonFullyRedacted: false, pass: hits.length === 0 && ph.length === 0 }, null, 2) + '\n');
 console.log(lines.slice(0, 6).join('\n'));
 console.log('P0-06 high-risk matches:', ph.length, '| env-path files:', envFiles.length, '| pass:', hits.length === 0 && ph.length === 0);
 for (const e of envFiles.slice(0, 20)) console.log('  TESTPATH', e.file, 'x' + e.matches);

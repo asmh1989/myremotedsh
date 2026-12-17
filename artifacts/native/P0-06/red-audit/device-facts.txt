@@ -1,0 +1,14 @@
+== red-verifier P0-06 device facts ==
+collectedAt: 2026-12-17 23:38:57 +08:00 (hdc bm dump -n com.asmh1989.dshremote; read-only; hdc target 127.0.0.1:5555)
+bundleName: com.asmh1989.dshremote
+versionName: 0.1.0
+versionCode: 1000000
+appSignType: none
+debug: true
+installTime: 1797515339464 = 2026-12-17T21:48:59.464+08:00
+updateTime: 1797521364861 = 2026-12-17T23:29:24.861+08:00 (+3.169 s after HAP mtime)
+ports: 3092=listen(pid 24392); 3093=none
+HAP: entry-default-unsigned.hap | 2356058 B | mtime 2026-12-17T23:29:21.6917320+08:00 | SHA256 1D1B121689055E52833AE665E8518C6D234131FCA6174F7C3EDD57CC7FD2F6C8
+max app/entry/src/main/ets source mtime: app\entry\src\main\ets\views\SessionRunView.ets | 2026-12-17T23:29:07.0456044+08:00 (< HAP)
+read-only session/list at 2026-12-17 23:41: (reference.mjs --list): count=10; main session present cursor/projectionsAsOfSeq=40; dry-run 3e1967b5 present asOfSeq=33; extra blank session-a2962f22-26a1-48ed-9564-266919f1d270 cwd b\\same-name createdAt 23:34:16.169, title null -- appears after readback-04-final (count 9) and before readback-05-after-web (count 10); not from web-compare (started 23:34:42); origin TBD by lead (low observation; see review).
+read-only main snapshot (red-audit/main-snapshot-readonly.json, 23:40:36): cursor=40 eventCount=41 state={active:true,running:false,queue:[],pendingInput:[]}

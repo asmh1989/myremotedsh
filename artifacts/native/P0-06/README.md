@@ -22,9 +22,9 @@
 | Host readback（`after-first` / `after-stop` / `after-tool` / `final` / `after-web`） | **24/24, 29/29, 36/36, 38/38, 32/32** 全 PASS（[`host/`](host/)） |
 | Web 同会话对照 | **13/13 PASS**（[`web/web-compare.json`](web/web-compare.json)） |
 | workspace 只读守卫（before 23:26:52 → after 23:32:18，覆盖 dry-run + 主跑） | **6/6 PASS**，树哈希 `6e94eadc…` 不变，2 文件 0 增删改 |
-| 脱敏扫描（926 文本 / 259 已知隔离凭据值） | **0 已知秘密命中；P0-06 高风险模式 0**；隔离测试路径披露见 §7 |
+| 脱敏扫描（修订版：**946 文本 / 283 已知隔离凭据值**；含 red-audit 与当时 P0-07 在写文件） | **0 已知秘密命中；P0-06 高风险模式 0**；16 个文件含隔离测试路径（4 dump + 7 host JSON + README/扫描器/red-audit），已披露见 §7 |
 
-作者未发现阻断缺陷；保留项见 §9（红队待复核，不自行判定通过）。
+作者未发现阻断缺陷；保留项见 §9。**红队复核（red-verifier，23:38–23:48）已回填至 [native-acceptance.md](../../../docs/native-acceptance.md) §4D 与 [`red-audit/`](red-audit/)：首轮结论部分通过（有保留），无阻断失败、无红线违反、无凭据泄漏；must-fix 3 项为 docs/证据口径（LOW），已在本轮修正（§7/§9/§10）。最终结论/提交字段以 acceptance §4D 为准。**
 
 ## 1. 交付物
 
@@ -51,9 +51,9 @@
 | 大小 / mtime | **2,356,058 B** / `2026-12-17 23:29:21.691 +08` |
 | **SHA-256** | **`1D1B121689055E52833AE665E8518C6D234131FCA6174F7C3EDD57CC7FD2F6C8`** |
 | 构建 | `Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned` → BUILD SUCCESSFUL 23:29:21，8 s 112 ms，33 tasks（17 executed / 16 up-to-date）；仅既有 ArkTS warnings；`build-log.txt` |
-| 设备安装 | `hdc -t 127.0.0.1:5555 install -r <HAP>` 成功；force-stop + start 后列表 8 条（含 dry-run）→ 主跑后 9 条 |
+| 设备安装 | `hdc -t 127.0.0.1:5555 install -r <HAP>` 成功；force-stop + start 后列表 8 条（含 dry-run）→ 主跑后 9 条（23:33）；`after-web` 时点 10 条，多出的 Web 侧空白会话见 §4/§9.10 |
 | `bm dump -n com.asmh1989.dshremote` | `versionName 0.1.0` / `versionCode 1000000` / `appSignType none` / `debug true`；`installTime 1797515339464` = 21:48:59.464 +08；**`updateTime 1797521364861` = 23:29:24.861 +08**；`device/hap-facts.txt` |
-| 源码绑定 | 最终 HAP 由本 feat 提交的同一工作树构建（构建于提交前 1–2 分钟；提交只新增 README/不改源码）；`run.ts`/`SessionRunView.ets` 未再改动 |
+| 源码绑定 | 最终 HAP 由本 feat 提交的同一工作树构建（HAP mtime 23:29:21.691 → feat `4208d6f` 23:37:03，**7 m 42 s**；期间做测试/回读/Web 对照；提交只新增 README/不改源码；`run.ts`/`SessionRunView.ets` 未再改动）；红队已独立重构建验证 HAP 未变 |
 | 提交后重构建校验（23:38） | 从 `4208d6f` 干净树再次 `Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned`：BUILD SUCCESSFUL 1 s 605 ms，33 tasks（15 executed / 18 up-to-date）；HAP **SHA/size/mtime 完全不变**（`1D1B…F6C8` / 2,356,058 B / 23:29:21.691）→ `build-check.txt`；仅作者校验，红队应独立重构建 |
 | 设备 | 模拟器 `dsh_remote_api26`，HarmonyOS 7.0.0(26.0.0)，1320×2232，hdc `127.0.0.1:5555` |
 
@@ -104,7 +104,8 @@
   - `notes.txt` 47 B `76cae67f0f797ec36df8684bf7cce2d3acb3b7a11e1f770d9eeddda500308e3b`（P0-04 夹具，未变）
   - `p06-note.txt` 62 B `e20f4dd865a37094a051e82da946bbfb0391b4b42e8f4a5c095148b7a2f64911`，内容 `P0-06 read-only tool fixture note: P0-06-ONLY-READ-NONCE-4b9e\n`
   - 树清单哈希 **`6e94eadc4232e337c4083d0ecc30c2af68c751d9538afab4390431611b30ea04`** 前后一致；6/6 检查通过（无增/删/改/内容变）。
-- `session/list` 现 9 条（P0-04 的 7 条 + dry-run `3e1967…` + 主会话 `9d7826…`）；主会话标题「Identifier-only session request」（Host 自动生成），`running=false`，`projectionsAsOfSeq=40`。
+- `session/list` 时点（修订，红队 must-fix）：`readback-04-final`（23:32:20）**9 条** = P0-04 的 7 条 + dry-run `3e1967…` + 主会话 `9d7826…`；`readback-05-after-web`（23:34:39）与红队 23:41 `--list` 为 **10 条**，多出空白 `session-a2962f22-26a1-48ed-9564-266919f1d270`（title null、cwd `b\same-name`、createdAt **23:34:16.169**、JSONL 351 B 仅 header、cursor 2）。主会话标题「Identifier-only session request」（Host 自动生成），`running=false`，`projectionsAsOfSeq=40`。
+- **空白 `a2962f22…` 来源（lead 交代，非确证）**：它不属于 P0-06 主跑/dry-run，也**不是**最终 web-compare（`startedAt 23:34:42`）创建。Host 设备目录显示 23:34:14.9 有一次早于正式 web-compare 的临时 Edge owner 登录（设备 `f58376cd…`），1.3 s 后官方 Web 在最近工作区 `b\same-name` 自动建了这一空白会话；该次早先 Edge 尝试未留下独立产物，故只能判为 **Web 侧副作用的推断**。保留未删，不计入 P0-06 结果；红队独立报告已按 `origin TBD` 记录。
 
 ## 5. 时间线（+08）
 
@@ -126,8 +127,9 @@
 | 23:32:10.231 | 设备内「回读最终历史」：cursor 40/records 41，seq 逐项相等=是；历史视图 3/2/1/1 |
 | 23:32:18 / 23:32:20 | workspace after（树哈希不变）/ final readback 38/38 |
 | 23:33 前后 | 返回列表（刷新 26 ms，9 条）→ 点开主会话历史（23:33:14 list loaded / 23:33:23 history loaded） |
+| 23:34:14.9 → .16 | 一次早于正式 web-compare 的临时 Edge owner 登录（设备 `f58376cd…`）；官方 Web 在 `b\same-name` 自动新建空白 `a2962f22…`（未计入 P0-06 结果；见 §4/§9.10） |
 | 23:34:39 | after-web readback 32/32（cursor 40 未变，无新增事件） |
-| 23:34:42 → .50 | Web 对照 PASS 13/13（throwaway Edge，不写） |
+| 23:34:42 → .50 | 正式 Web 对照 PASS 13/13（throwaway Edge；`startedAt` 23:34:42、boot 步骤 23:34:46；不写） |
 
 ## 6. 复跑命令（PowerShell，仓库根；先 `. .\scripts\env\activate.ps1`）
 
@@ -170,16 +172,19 @@ node artifacts/native/P0-06/leak-scan.cjs
 
 ## 7. 脱敏 / 证据卫生
 
-- `leak-scan.cjs` → `leak-scan.txt` / `leak-scan.json`（23:35 初扫；终扫覆盖 README/文档，generatedAt 见 `leak-scan.txt`）：扫描仓库文本 **932** 文件、**259** 个去重已知隔离秘密值（owner-token 3、credential-secret 9、cookie-fingerprint-key 122、deviceId 120、generic-credential-scalar 2、anonymous-user-id 3；读取自隔离 runtime / 用户 profile / 环境变量，**值从不打印**）→ **仓库命中 0**；P0-06 文本高风险模式（sk-/Bearer/Cookie 值/query token/pairing code/api key/owner-url 字面量）→ **0**。
-- 未写任何 cookie、token、配对码、owner URL、真实用户数据、真实项目源码或未脱敏流量；`host/readback-*.json` 的 cwd/路径统一 `<TEST_ROOT>` / `<TEMP>` / `<RUNTIME>`；`web/web-compare.json`、`web-state.json`、`web-conversation.txt` 经 redactor（owner URL/token、runtime、test root、TEMP）处理，文本中 0 处 `Users/AppData/dsh-p0-test`。
-- **如实披露的隔离测试路径（非秘密；同类 P0-04 红队已裁 LOW）**：4 个 device dump 文本含完整 `C:\Users\sun\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name`（`06-tool-round.txt` 的 read 参数、`07-history-readback.txt` 的工具调用/结果条目、`09-reopen-history.txt`、`dryrun-build1/04b-first-round.txt` 的 `notes.txt`/`p06-note.txt` 结果）；Web 截图 `web-p06-conversation-top.png` 的「环境」面板截断显示同一测试路径。均为**隔离夹具 cwd**，不含真实项目/用户数据/凭据；readback JSON 已全部脱敏。
+- `leak-scan.cjs` → `leak-scan.txt` / `leak-scan.json`（**红队复核后重跑（修订版）**，generatedAt 2026-12-17T15:49:16.550Z；计数见 `leak-scan.txt`）：扫描仓库文本 **946** 文件、**283** 个去重已知隔离秘密值（owner-token 3、credential-secret 9、cookie-fingerprint-key 134、deviceId 132、generic-credential-scalar 2、anonymous-user-id 3；读取自隔离 runtime / 用户 profile / 环境变量，**值从不打印**）→ **仓库命中 0**；P0-06 文本高风险模式（sk-/Bearer/Cookie 值/query token/pairing code/api key/owner-url 字面量）→ **0**；隔离测试路径规则命中 16 文件（含 4 device dump、7 host JSON、README/扫描器/red-audit 文本本身）。扫描口径为 P0-06 收口时点（含 red-audit 与当时在写的 P0-07 文件），非后续状态。
+- 未写任何 cookie、token、配对码、owner URL、真实用户数据、真实项目源码或未脱敏流量；`web/web-compare.json`、`web-state.json`、`web-conversation.txt` 经 redactor（owner URL/token、runtime、test root、TEMP）处理，文本中 0 处 `Users/AppData/dsh-p0-test`。**`host/readback-*.json` 与 `host/workspace-*.json` 并非全部脱敏（撤回旧表述）**：`<TEST_ROOT>/<TEMP>/<RUNTIME>` 占位符只覆盖 owner URL/runtime 引用；隔离测试路径仍在如下 7 个 host JSON 中，已如实披露（LOW，非秘密）。
+- **如实披露的隔离测试路径（非秘密；同类 P0-04 红队已裁 LOW；含红队 must-fix 所指 host JSON）**：
+  - 4 个 device dump + 1 张 Web 截图：`06-tool-round.txt`（read 参数）、`07-history-readback.txt`（工具调用/结果）、`09-reopen-history.txt`、`dryrun-build1/04b-first-round.txt` 含完整 `C:\Users\sun\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name`；`web-p06-conversation-top.png` 的「环境」面板截断显示同一路径。
+  - **7 个 host JSON（红队独立发现）**：`host/readback-01/02.json` 的 `hostTruth.path` 含 dash 编码目录名 `--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--`；`readback-03/04/05.json` 还含 `toolCheck.allToolCalls[0].arguments` 的 JSON 转义完整路径（`C:\\Users\\sun\\...\\p06-note.txt`）+ 该编码目录；`host/workspace-before.json` / `host/workspace-after.json` 的 `workspace` 为 JSON 转义完整 cwd。均为**隔离夹具 cwd**，不含真实项目/用户数据/凭据。
+  - 扫描器修正：旧 `envPathRe` 只匹配单反斜杠字面量，漏 JSON 转义（双反斜杠）与 dash 编码目录名；修订版新增 `literal-backslash` / `json-escaped-backslash` / `dash-encoded-dir` / `posix-users-sun` 四类规则并逐文件列出（`envPathRuleTotals`/`envPathFiles` 见 `leak-scan.json`）。
 - 本目录所有证据为 `.txt/.json/.md/.jpeg/.png/.cjs`（无 `*.log` 入库；构建日志保存为 `build-log.txt`、单测为 `unit-tests.txt`）；`device/hap-facts.txt` 含 6 行 hilog（`DshRemoteMux` 3 + `DshRemoteNative` 3，无凭据）。
 - 隔离 runtime（含 owner-url/凭据）只在 `%TEMP%\dsh-native-p04`，未入库；供 P0-07 继续用，收尾再清理。
 
 ## 8. 清理
 
 - throwaway Edge profile `%TEMP%\dsh-p06-web-edge` 与调试端口 9356 由 `web-compare.mjs` finally 关闭并删除；未改 registry/浏览器默认配置；未动真实 Edge profile。
-- Host `3092` 保持运行、DSH runtime 保留供红队/P0-07；未停 Host、未删会话（dry-run + 主会话 + 既有 7 条共 9 条）。
+- Host `3092` 保持运行、DSH runtime 保留供红队/P0-07；未停 Host、未删会话（dry-run + 主会话 + 既有 7 条 = 9 条；另 23:34:16 Web 侧出现 1 个空白会话 `a2962f22…`，现列表 10 条，未删，见 §4/§9.10）。
 - 测试 cwd 保持 2 文件（`notes.txt` + `p06-note.txt`）；未清理（供复核）。
 - 设备停在「会话历史」屏（主会话），HAP 为最终 build2（`1D1B…`）。
 
@@ -193,6 +198,16 @@ node artifacts/native/P0-06/leak-scan.cjs
 6. **工具轮 assistant 最终回答 619 字**除 nonce 外还附了一段线性一致性正文（模型自行续答被停止的第二条请求；不属于提示要求，也不影响 read/result 对账）；**没有**发生任何写入；`p06-note.txt`/`notes.txt` 与树哈希不变。
 7. **Web 对照范围**：只读 DOM + 截图；read 工具行在折叠的 turn-process 内（`visible=false, state=ok`），未展开过程；未在 Web 发消息/新建/删除；Web 未触发 end-seed（cursor 40 不变，与 P0-04 S_B 不同）；Web 中 assistant 显示文本为 markdown 渲染后文本，比较时去反引号/星号并按空白归一（首答）；`web-state.json` 35 KB 原始 DOM 摘要。
 8. **回读/重开路径**：RUN-06 通过返回列表 → 刷新 → 点开 **P0-04 历史屏** 验证持久化；`SessionRunView` 本身不提供输入已有 sessionId 恢复（每次重新建会话），未验证「杀进程后重开 P0-06 视图续跑」；重连/后台/断网归 P0-07。
-9. **证据环境路径**：见 §7（4 个 dump + 1 张 Web 截图含隔离测试路径，非秘密）；leak-scan 对 JSON 转义的双反斜杠路径识别有限，已人工确认 Web 文本 0 处 `Users/AppData`。
-10. **列表/证据时点**：P0-06 新增 2 个会话后 `session/list` 为 9 条（P0-04 历史证据的 7 条为当时快照，未回改）；主机时钟与 HAP mtime 差 ~3.17 s 属安装耗时，无 P0-05 的负差。
+9. **证据环境路径**：见 §7（4 个 device dump + 1 张 Web 截图 + **7 个 host JSON** 含隔离测试路径，非秘密）；旧 leak-scan 对 JSON 转义/编码路径识别有限（仅报出 4 dump + README），**修订版已扩为四类规则并重跑**；Web 文本 0 处 `Users/AppData`。
+10. **列表/证据时点**：P0-06 新增 2 个会话后 `readback-04-final`（23:32:20）为 9 条；`readback-05-after-web` 与红队 `--list` 为 10 条（多出 23:34:16 Web 侧空白 `a2962f22…`，来源推断见 §4，未计入结果、未删）；P0-04 历史证据的 7 条为当时快照，未回改。主机时钟与 HAP mtime 差 ~3.17 s 属安装耗时，无 P0-05 的负差。
 11. **未做**：审批/批准、多轮并发、失败注入、断网/退后台、Host 重启、身份撤销、旧帧隔离（P0-07）；没有 `session/prompt` 失败分支、`session/cancel` 被拒分支、畸形/未知流的界面表现（P0-05 已测 reducer 边界）。
+
+## 10. 红队复核 must-fix 处置与 lead 决定（2026-12-17 深夜）
+
+- **红队独立复核**：见 [native-acceptance.md](../../../docs/native-acceptance.md) §4D 与 [`red-audit/review.md`](red-audit/review.md)（红队独占写入；本 README 不改 acceptance）。首轮结论为**部分通过（有保留）**：核心 RUN-01/02/04/05/07 已实测，无阻断失败、无红线违反、无凭据泄漏；60/60 测、独立 JSONL 解码 16 帧/42 行/41 events、89 断言 0 失败、readback 24/29/36/38/32、Web 13/13、workspace 不变均独立复算。
+- **本轮 docs 修正（对应红队 must-fix 3 项，LOW）**：① 撤回“host readback JSON 已全部脱敏”，如实披露 7 个 host JSON 的隔离测试路径，并把 leak-scan 扩为四类路径规则后重跑（§7/§9.9）；② 列表数改为 `readback-04-final` 9 条 / `after-web` 及之后 10 条，交代 `a2962f22…` 为 23:34:14.9 早先临时 Edge owner 登录后官方 Web 自动建的空白会话（推断；不属 P0-06 结果），见 §4/§5/§9.10；③ §0 扫描计数统一为修订版数字，§2 源码绑定时间改为 HAP→feat 实际 7 m 42 s。
+- **lead 决定（供红队回填 acceptance）**：
+  1. **接受 RUN-03 “本地 pending→确认”瞬态未截取例外（不重跑）**：主跑 accepted 23–41 ms，无独立乐观气泡；代码具备 pending 文案/禁重入/回执确认后才计 accepted，但未留 pending 落盘画面。为不改已审计的 41 events 基线、不新增计费回合，接受该例外并永久披露为保留项（§9.3）。
+  2. **RUN-02 generation 与 RUN-06 重开旧页**：按 §4 并入 **P0-07**（P0-07 将显式记录 epoch/generation gate、旧帧拒收与重开/恢复对账；P0-06 不补跑）。
+  3. **workspace P0-06 勾选**：按 §0.3，前置 P0-03/P0-04 仍未收口，**保持 `[ ]` 不勾选**（即使结论为通过（有保留））；不因此升级任何前置。
+- **收口提交**：本轮 docs 修正与 red-audit 入库见 `docs(native): close P0-06 ...`（SHA 由红队回填 acceptance §4D/§8；以 `git log` 为准）。

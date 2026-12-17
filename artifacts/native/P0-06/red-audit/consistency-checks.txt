@@ -1,0 +1,94 @@
+== red-verifier P0-06 independent consistency checks ==
+generatedAt: 2026-12-17T15:42:13.255Z (read-only recompute)
+ok   device: 9 main-run screenshots
+ok   device: 9 main-run dumps
+ok   dryrun-build1: 7 screenshots
+ok   web screenshots present
+ok   HAP sha256 == 1D1B...F6C8
+ok   HAP size == 2,356,058 B
+ok   HAP mtime == 23:29:21.691 +08
+ok   max mtime of the 3 P0-06 source files < HAP mtime (23:29:07 < 23:29:21.691; P0-07 untracked recovery.ts 23:42 later excluded)
+ok   author hap-facts records updateTime 23:29:24.861 / 0.1.0 / 1000000 (red independently read bm dump, device-facts.txt)
+ok   main JSONL sha256 == 7bfca49e...c736
+ok   main JSONL 33198 B / 16 frames / 42 lines / 96220 plaintext bytes
+ok   main JSONL header id/cwd/isSeeded=false/agentPreset=standard
+ok   main JSONL: 41 events, seq 0..40 contiguous
+ok   main JSONL type counts == readback-04 hostTruth.eventTypes
+ok   readback-04: RPC seq/type lists equal JSONL (author)
+ok   readback-04 eventTimeline seq/type == independently decoded JSONL
+ok   user/message: 6 total = 3 user prompts + 3 injected
+ok   user prompt seqs == 8,24,32
+ok   user prompt text lengths == 12,125,52
+ok   user prompt texts match README (P0-06-a7c31f / long RUN-04 / read-only prompt)
+ok   injected messages seq 9/10/11 kinds runtime-context/skill-catalog/time-context
+ok   runtime-context records DSH file policy read-only
+ok   three distinct rpcIds
+ok   each rpcId appears exactly once among user/message (duplicates 0)
+ok   rpcIds == readback-04 userRows rpcIds
+ok   readback-04 userRows texts == independently decoded JSONL user texts
+ok   assistant/message seqs == 16,25,33,38
+ok   assistant text lengths == 89,0,0,619 (89 / 0 reasoning-only / 0 tool-call / 619)
+ok   assistant seq25 reasoning-only (426 chars, text 0, no text block)
+ok   assistant seq38 mentions read-only nonce
+ok   assistant seq16 text == readback-04 round1 finalAssistant text
+ok   single tool/call seq34 name=read callId match, arguments -> p06-note.txt
+ok   single tool/result seq35 same callId, isError=false, contains nonce
+ok   main session tool name set == {read}
+ok   turn/end seqs == 18,27,40
+ok   turn/end: t1 completed / t2 aborted(user) / t3 completed
+ok   turn/end order 18 < 27 < 40
+ok   between stopped seq27 and next prompt seq32: setup events only (no assistant/tool/turn-end)
+ok   no events after final turn/end seq40
+ok   independent workspace tree sha256 (manifest notes.txt + p06-note.txt) == 6e94...ea04
+ok   workspace actual files == [notes.txt, p06-note.txt]
+ok   actual p06-note.txt content/nonce unchanged
+ok   actual notes.txt content unchanged
+ok   workspace-before/after tree hash == independent 6e94...ea04, fileCount 2
+ok   workspace-after: 0 added/removed/changed, 6/6 guard checks pass
+ok   workspace guard before 23:26:52.335 / after 23:32:18.073 (+08 23:26:52 / 23:32:18)
+ok   dry-run JSONL: 29843 B / 14 frames / 34 events (seq 0..33)
+ok   dry-run header id == 3e1967b5... and seq contiguous
+ok   dry-run user text == P0-06-a7c31fP0-06-f3a9c (appended via -fill)
+ok   dry-run tool calls: exactly 1 pwsh + 2 read
+ok   dry-run pwsh args == Get-Location; Get-ChildItem -Force | Select-Object Mode,Length,Name
+ok   dry-run: no write-like token in any tool argument
+ok   dry-run: 3 tool/result all isError=false
+ok   dry-run pwsh result is a directory listing (notes.txt/p06-note.txt/Mode/Length)
+ok   dry-run turn/end 1 completed
+ok   dry-run runtime-context also says DSH file policy read-only
+ok   readback-01-after-first: checks 24/24, 0 failed, pass=true
+ok   readback-01-after-first: cursor 19 / events 20 / sha starts 04d22c7826e3e98f
+ok   readback-01-after-first: sessionId main, state active/running=false/queue=[]/pendingInput=[]
+ok   readback-02-after-stop: checks 29/29, 0 failed, pass=true
+ok   readback-02-after-stop: cursor 27 / events 28 / sha starts b27f7bf1f7c160ab
+ok   readback-02-after-stop: sessionId main, state active/running=false/queue=[]/pendingInput=[]
+ok   readback-03-after-tool: checks 36/36, 0 failed, pass=true
+ok   readback-03-after-tool: cursor 40 / events 41 / sha starts 7bfca49e9e614f3a
+ok   readback-03-after-tool: sessionId main, state active/running=false/queue=[]/pendingInput=[]
+ok   readback-04-final: checks 38/38, 0 failed, pass=true
+ok   readback-04-final: cursor 40 / events 41 / sha starts 7bfca49e9e614f3a
+ok   readback-04-final: sessionId main, state active/running=false/queue=[]/pendingInput=[]
+ok   readback-05-after-web: checks 32/32, 0 failed, pass=true
+ok   readback-05-after-web: cursor 40 / events 41 / sha starts 7bfca49e9e614f3a
+ok   readback-05-after-web: sessionId main, state active/running=false/queue=[]/pendingInput=[]
+ok   readback-02 stopCheck: seq27 aborted/user; 0 events after stop before next prompt
+ok   readback-04: only setup 28..31 after stopped turn; none after seq40
+ok   readback-04 toolCheck: toolNames [read], 1 call, 1 result isError=false
+ok   readback-04 hostTruth: 42 lines / 16 frames / 33198 B / 96220 plain
+ok   listCount observation: readback-04 count 9 -> readback-05 count 10 (extra session appears between; see review)
+ok   main session list item: title Identifier-only session request, asOfSeq 40, running=false
+ok   web-compare: same session, 13/13 ok, 0 warnings
+ok   web: sessionAttr matches, 3 user nodes, role counts user3/assistant2
+ok   web: 3 user bubble texts exactly equal Host user prompt texts (unique, no duplicates)
+ok   web hostCompare: JSONL sha / cursor 40 / turnEndKinds completed,aborted,completed
+ok   web turn process: 1 已完成, 2 已停止, 3 已完成
+ok   web: read tool row ok (in collapsed process), 1 tool-call node, 0 error nodes
+ok   web: visible first answer + nonce final answer
+ok   web-compare startedAt 15:34:42 > extra blank session createdAt 15:34:16 -> web-compare did not create it
+ok   red read-only snapshot 23:40:36: cursor 40 / 41 events
+ok   red snapshot: last event seq40 turn/end completed
+ok   red snapshot state: cursor40, active true, running false, queue/pendingInput empty
+ok   red snapshot listItem title/cwd/redaction/asOfSeq 40
+
+RESULT: ALL ASSERTIONS PASSED (read-only recomputation)
+

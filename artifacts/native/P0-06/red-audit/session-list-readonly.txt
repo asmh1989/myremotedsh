@@ -1,0 +1,15 @@
+== red-verifier P0-06 read-only session/list (node tools/native-p05/reference.mjs --list) ==
+generatedAt: 2026-12-17 23:41 +08:00 (Asia/Shanghai); read-only owner RPC; cwd values omitted (isolated test path)
+count: 10
+sessions (sessionId | title | blank | projectionsAsOfSeq | updatedAt +08):
+session-a2962f22-26a1-48ed-9564-266919f1d270 | (null) | true | 2 | 23:34:16.169  (b\same-name; EXTRA vs README "9 条"; createdAt 23:34:16.169, 351 B JSONL header-only; origin TBD by lead)
+session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625 | Identifier-only session request | false | 40 | 23:31:36.221  (main P0-06)
+session-3e1967b5-52bd-4faa-8157-6cad5a8243e1 | Cryptic Identifier String | false | 33 | 23:28:38.962  (build1 dry-run)
+session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 | P0-05 实时流会话 | false | 86 | 23:13:27.853
+session-299fd9cf-f13b-4149-b7c3-d76772bcce68 | P0-05 参考流会话 | false | 25 | 22:56:46.456
+session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6 | P0-04 同名目录 B | false | 21 | 22:24:00.266
+session-95f8fb94-6cb6-4481-9474-9761e75eac2e | P0-04 只读工具会话 | false | 26 | 22:23:58.245
+session-26d59014-0e2b-4762-b20a-7cff453f774e | P0-04 多轮会话（4 轮） | false | 45 | 22:23:56.201
+session-f7ef31a0-fd60-4921-a804-143f96f95688 | P0-04 空对话（未发消息） | true | 4 | 22:23:49.960
+session-3083e742-13d0-4ba9-bf19-3dae1e2500b9 | 请求回复链路已通 | false | 19 | 22:16:57.057
+note: readback-04-final (23:32:20) recorded count=9; readback-05-after-web (23:34:39) recorded count=10 -> the extra blank session appeared between 23:32:20 and 23:34:39 (created 23:34:16.169). web-compare startedAt 23:34:42.426, i.e. after it. Not a P0-06 main/session side effect observed; lead to confirm origin.

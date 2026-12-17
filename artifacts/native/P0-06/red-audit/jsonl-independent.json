@@ -1,0 +1,173 @@
+{
+  "schema": "red-verifier/p06-jsonl-independent@1",
+  "generatedAt": "2026-12-17T15:42:13.275Z",
+  "main": {
+    "sessionId": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+    "sha256": "7bfca49e9e614f3afb50257fade64b4b2c9f209df435e148a9d902ceed97c736",
+    "bytes": 33198,
+    "frames": 16,
+    "lines": 42,
+    "plaintextBytes": 96220,
+    "eventCount": 41,
+    "types": {
+      "permission/preset": 1,
+      "sandbox/mode": 1,
+      "approval/policy": 1,
+      "agent/inbox/spliced": 6,
+      "turn/start": 3,
+      "step/start": 4,
+      "system/message": 1,
+      "user/message": 6,
+      "request/header": 1,
+      "request/context": 1,
+      "session/title": 2,
+      "session/title-llm-request": 1,
+      "assistant/message": 4,
+      "step/end": 4,
+      "turn/end": 3,
+      "tool/call": 1,
+      "tool/result": 1
+    },
+    "userTexts": [
+      "P0-06-a7c31f",
+      "P0-06 长文本（RUN-04）：请用大约 500 字，分点说明分布式系统中的线性一致性（linearizability）：定义、直观解释、一个满足的例子、一个不满足的例子，并比较它与顺序一致性的区别。请直接输出正文，不要调用工具，不要只写一句话。",
+      "请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。"
+    ],
+    "rpcIds": [
+      "571d454b-a32c-4d7b-8ca6-12020ca21a33",
+      "d7be21f3-f7c3-4cf7-88c0-dde3b0cdca33",
+      "a5b26a3a-676c-47e2-84ab-b97aedf0e49c"
+    ],
+    "assistant": [
+      {
+        "seq": 16,
+        "textLength": 89,
+        "blocks": [
+          "reasoning",
+          "text"
+        ],
+        "reasoningLength": 300,
+        "hasNonce": false
+      },
+      {
+        "seq": 25,
+        "textLength": 0,
+        "blocks": [
+          "reasoning"
+        ],
+        "reasoningLength": 426,
+        "hasNonce": false
+      },
+      {
+        "seq": 33,
+        "textLength": 0,
+        "blocks": [
+          "reasoning",
+          "tool-call"
+        ],
+        "reasoningLength": 243,
+        "hasNonce": false
+      },
+      {
+        "seq": 38,
+        "textLength": 619,
+        "blocks": [
+          "text"
+        ],
+        "reasoningLength": 0,
+        "hasNonce": true
+      }
+    ],
+    "toolCalls": [
+      {
+        "seq": 34,
+        "name": "read",
+        "callId": "call_e49e3ea94f134990b62a3e98",
+        "argumentsRedacted": "{\"file_path\":\"<TEST_ROOT>\\a\\same-name\\\\p06-note.txt\"}"
+      }
+    ],
+    "toolResults": [
+      {
+        "seq": 35,
+        "callId": "call_e49e3ea94f134990b62a3e98",
+        "isError": false
+      }
+    ],
+    "turnEnds": [
+      {
+        "seq": 18,
+        "turn": 1,
+        "kind": "completed",
+        "abortReasonKind": null
+      },
+      {
+        "seq": 27,
+        "turn": 2,
+        "kind": "aborted",
+        "abortReasonKind": "user"
+      },
+      {
+        "seq": 40,
+        "turn": 3,
+        "kind": "completed",
+        "abortReasonKind": null
+      }
+    ]
+  },
+  "dryrun": {
+    "sessionId": "session-3e1967b5-52bd-4faa-8157-6cad5a8243e1",
+    "sha256": "385da782e86ab82c68ed5dbdfd90476cf959a5d8cd2c8d8f1d86014249ee7c08",
+    "bytes": 29843,
+    "frames": 14,
+    "eventCount": 34,
+    "toolCalls": [
+      {
+        "seq": 17,
+        "name": "pwsh",
+        "callId": "call_15609c130e4e4cba876f71b0",
+        "argumentsRedacted": "{\"command\":\"Get-Location; Get-ChildItem -Force | Select-Object Mode,Length,Name\",\"description\":\"Inspect workspace contents for context\"}"
+      },
+      {
+        "seq": 25,
+        "name": "read",
+        "callId": "call_2a583601ef6f4bdc83090efb",
+        "argumentsRedacted": "{\"file_path\":\"notes.txt\"}"
+      },
+      {
+        "seq": 26,
+        "name": "read",
+        "callId": "call_6a20880f1e744a6b83e8576c",
+        "argumentsRedacted": "{\"file_path\":\"p06-note.txt\"}"
+      }
+    ],
+    "toolResults": [
+      {
+        "seq": 21,
+        "isError": false
+      },
+      {
+        "seq": 27,
+        "isError": false
+      },
+      {
+        "seq": 28,
+        "isError": false
+      }
+    ],
+    "readOnlyPolicyInContext": true,
+    "note": "build1 dry-run, disclosed; not main evidence"
+  },
+  "workspace": {
+    "treeSha256": "6e94eadc4232e337c4083d0ecc30c2af68c751d9538afab4390431611b30ea04",
+    "files": [
+      "notes.txt",
+      "p06-note.txt"
+    ],
+    "fileCount": 2
+  },
+  "observation": {
+    "readback04ListCount": 9,
+    "readback05ListCount": 10,
+    "extraSession": "session-a2962f22-26a1-48ed-9564-266919f1d270 (blank, b\\same-name, createdAt 23:34:16.169; origin TBD)"
+  }
+}

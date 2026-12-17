@@ -3,7 +3,7 @@
 > 状态：**作者交付完成，待红队独立复核**（2026-12-18 00:20 +08）。
 > 本 README 记录作者侧证据、自检与披露；独立复核与验收结论以红队写入的 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4E 与 [docs/native-workspace.md](../../../docs/native-workspace.md) 为准。当前 P0 未完成，**不得把原生设为默认**。
 >
-> 交付提交：见 §11（feat 提交后回填；后续 docs 回填单独记录）。本轮所有设备实测均来自同一最终 HAP：`entry-default-unsigned.hap` SHA-256 `85304A11CD0CF683E42491DF61C1B1A4D5330917D512BEA35792825735734B46`，2,603,472 B，mtime 2026-12-18 00:04:04.947（见 [`hap-facts.txt`](hap-facts.txt) 与 [`build-log.txt`](build-log.txt)）。
+> 交付提交：`28472101e6b1ecb31acbdc539a5f835eee7f1ea9`（`feat(native): P0-07 recovery and fault injection probe`，2026-12-18 00:16:26 +08；见 §11）。本轮所有设备实测均来自同一最终 HAP：`entry-default-unsigned.hap` SHA-256 `85304A11CD0CF683E42491DF61C1B1A4D5330917D512BEA35792825735734B46`，2,603,472 B，mtime 2026-12-18 00:04:04.947（见 [`hap-facts.txt`](hap-facts.txt) 与 [`build-log.txt`](build-log.txt)）。
 
 ## 0. 结论摘要（作者侧）
 
@@ -178,7 +178,7 @@
 
 ## 8. 泄漏与证据卫生
 
-- `artifacts/native/P0-07/leak-scan.cjs`（P0-06 规则集 + P0-07 的 `p07-cookie.txt` 等已知值）→ `leak-scan.txt` / `leak-scan.json`：本次为 **1001 个仓库文本文件、326 个已知隔离秘密值；known-secret literal hits 0；P0-07 高风险模式 0（51 个 P0-07 文本文件）**。规则：仓库文本对已知隔离秘密值（owner-token、credential-secret、cookie fingerprint keys、deviceId、anonymous-user-id、NP_API_KEY 等）逐字命中；P0-07 文本高风险模式（sk-/Bearer/Cookie 值/query token/pairing code/api key/owner-url 字面量）；隔离测试路径模式（literal-backslash / json-escaped-backslash / dash-encoded-dir / posix-users-sun）。
+- `artifacts/native/P0-07/leak-scan.cjs`（P0-06 规则集 + P0-07 的 `p07-cookie.txt` 等已知值）→ `leak-scan.txt` / `leak-scan.json`：本次为 **1003 个仓库文本文件、326 个已知隔离秘密值；known-secret literal hits 0；P0-07 高风险模式 0（53 个 P0-07 文本文件）**。规则：仓库文本对已知隔离秘密值（owner-token、credential-secret、cookie fingerprint keys、deviceId、anonymous-user-id、NP_API_KEY 等）逐字命中；P0-07 文本高风险模式（sk-/Bearer/Cookie 值/query token/pairing code/api key/owner-url 字面量）；隔离测试路径模式（literal-backslash / json-escaped-backslash / dash-encoded-dir / posix-users-sun）。
 - 隔离路径扫描只命中 **`leak-scan.cjs` 自身的正则字面量（x2，JSON 转义与 dash 编码）**；设备 dump 内含的是 `%TEMP%\dsh-p0-test\native-p04\a\same-name`（未出现 `C:\Users\sun\...` 全路径）；Host truth 文件经 `truth.mjs` 脱敏（`<TEST_ROOT>`/`<RUNTIME>`/`<TEMP>`），完整 deviceId 用 `<TARGET_DEVICE_ID>`；截图已人工检查（仅见会话 id/隔离 cwd，无 cookie/token）。
 - 临时目录（`%TEMP%\p07-final`、`%TEMP%\p07-cookie.txt`、Edge profile 等）不入库；`p07-cookie.txt` 仅作扫描器秘密源，从未打印/复制。
 
@@ -212,6 +212,6 @@ node artifacts\native\P0-07\leak-scan.cjs
 
 ## 11. 交付提交
 
-- 待 feat 提交后回填：`feat(native): P0-07 recovery and fault injection`（提交前环境 HEAD 为 `0f8215f1bce632a1f2bdec3ac8d429ecf73da550`；P0-06 收口链 `4208d6f → 1ca94f9 → 33f2079 → ecf2fa0 → 0f8215f`）。
+- **feat 提交**：`28472101e6b1ecb31acbdc539a5f835eee7f1ea9` — `feat(native): P0-07 recovery and fault injection probe`（2026-12-18 00:16:26 +08；63 files changed, 9669 insertions(+), 3 deletions(-)；父提交 `0f8215f1bce632a1f2bdec3ac8d429ecf73da550`）。P0-06 收口链：`4208d6f → 1ca94f9 → 33f2079 → ecf2fa0 → 0f8215f`。
 - 本 feat 含：`app/…/core/protocol/recovery.ts`、`app/…/views/RecoveryProbeView.ets`、`EntryAbility.ets`、`NativeWorkspacePage.ets`、`tests/unit/recovery.test.ts`、`tools/native-p07/*`、`artifacts/native/P0-07/*`（含本 README）。
 - 红队复核通过后，`docs/native-acceptance.md` §4E、`docs/native-capabilities.md` §6.4/§7、`docs/native-workspace.md` P0-07 注记另行回填（仅注记、不勾选）。

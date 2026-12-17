@@ -1,0 +1,928 @@
+{
+  "schema": "dsh-native-probe/http-boundary@1",
+  "exchanges": [
+    {
+      "id": "head-root-with-cookie",
+      "note": "same-origin remote cookie accepted at the application root",
+      "request": {
+        "method": "HEAD",
+        "path": "/",
+        "headers": {
+          "cookie": "<present>",
+          "origin": "http://2.0.1.3:3083",
+          "host": "2.0.1.3:3083"
+        }
+      },
+      "response": {
+        "status": 200,
+        "ms": 6,
+        "headers": {
+          "content-type": "text/html; charset=utf-8",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close"
+        },
+        "contentType": "text/html; charset=utf-8",
+        "setCookies": [],
+        "text": ""
+      }
+    },
+    {
+      "id": "head-root-no-cookie",
+      "request": {
+        "method": "HEAD",
+        "path": "/",
+        "headers": {
+          "cookie": "<absent>",
+          "origin": "http://2.0.1.3:3083",
+          "host": "2.0.1.3:3083"
+        }
+      },
+      "response": {
+        "status": 401,
+        "ms": 3,
+        "headers": {
+          "accept-ch": "Sec-CH-UA-Model, Sec-CH-UA-Platform-Version, Sec-CH-UA-Full-Version-List",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "x-content-type-options": "nosniff",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close"
+        },
+        "contentType": "text/html; charset=utf-8",
+        "setCookies": [],
+        "text": ""
+      }
+    },
+    {
+      "id": "get-root-no-cookie",
+      "note": "anonymous login page / unauthorized response",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {
+          "cookie": "<absent>",
+          "origin": "http://2.0.1.3:3083",
+          "host": "2.0.1.3:3083"
+        }
+      },
+      "response": {
+        "status": 401,
+        "ms": 2,
+        "headers": {
+          "accept-ch": "Sec-CH-UA-Model, Sec-CH-UA-Platform-Version, Sec-CH-UA-Full-Version-List",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "x-content-type-options": "nosniff",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "contentType": "text/html; charset=utf-8",
+        "text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"referrer\" content=\"no-referrer\"><meta name=\"robots\" content=\"noindex\"><title>Connect to this Host</title><style>\n:root{color-scheme:light dark;font-family:var(-…(12921 chars total)"
+      }
+    },
+    {
+      "id": "session-list-valid",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"5c34def8-5979-494a-9672-475dcab1ac1d\",\"method\":\"session/list\",\"payload\":{\"args\":{\"_request\":{}}}}"
+      },
+      "response": {
+        "status": 200,
+        "ms": 6,
+        "contentType": "application/json",
+        "headers": {
+          "content-type": "application/json",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "envelope": {
+          "type": "server-response",
+          "rpcId": "5c34def8-5979-494a-9672-475dcab1ac1d",
+          "result": {
+            "ok": true,
+            "value": {
+              "items": []
+            }
+          }
+        }
+      },
+      "correlation": {
+        "rpcId": "5c34def8-5979-494a-9672-475dcab1ac1d",
+        "rpcIdEcho": "5c34def8-5979-494a-9672-475dcab1ac1d",
+        "rpcIdMatches": true
+      }
+    },
+    {
+      "id": "session-list-missing-args",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"a4481ded-5853-4840-94f2-e837e6807582\",\"method\":\"session/list\",\"payload\":{\"args\":{}}}"
+      },
+      "response": {
+        "status": 200,
+        "ms": 5,
+        "contentType": "application/json",
+        "headers": {
+          "content-type": "application/json",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "envelope": {
+          "type": "server-response",
+          "rpcId": "a4481ded-5853-4840-94f2-e837e6807582",
+          "result": {
+            "ok": false,
+            "error": {
+              "code": "gateway/arguments-invalid",
+              "message": "typert gateway: session/list: args fields do not match the descriptor: missing \"_request\"",
+              "details": {
+                "endpoint": "session/list"
+              }
+            }
+          }
+        }
+      },
+      "correlation": {
+        "rpcId": "a4481ded-5853-4840-94f2-e837e6807582",
+        "rpcIdEcho": "a4481ded-5853-4840-94f2-e837e6807582",
+        "rpcIdMatches": true
+      }
+    },
+    {
+      "id": "session-list-wrong-args-key",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"94fd25f9-42b4-4a62-a56b-5a66936019c9\",\"method\":\"session/list\",\"payload\":{\"args\":{\"request\":{}}}}"
+      },
+      "response": {
+        "status": 200,
+        "ms": 4,
+        "contentType": "application/json",
+        "headers": {
+          "content-type": "application/json",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "envelope": {
+          "type": "server-response",
+          "rpcId": "94fd25f9-42b4-4a62-a56b-5a66936019c9",
+          "result": {
+            "ok": false,
+            "error": {
+              "code": "gateway/arguments-invalid",
+              "message": "typert gateway: session/list: args fields do not match the descriptor: missing \"_request\"; unexpected \"request\"",
+              "details": {
+                "endpoint": "session/list"
+              }
+            }
+          }
+        }
+      },
+      "correlation": {
+        "rpcId": "94fd25f9-42b4-4a62-a56b-5a66936019c9",
+        "rpcIdEcho": "94fd25f9-42b4-4a62-a56b-5a66936019c9",
+        "rpcIdMatches": true
+      }
+    },
+    {
+      "id": "session-list-cursor-accepted-before-create",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"609a5fca-0e54-4e46-a0bd-e6018faa76ad\",\"method\":\"session/list\",\"payload\":{\"args\":{\"_request\":{\"cursor\":\"native-probe-cursor\"}}}}"
+      },
+      "response": {
+        "status": 200,
+        "ms": 4,
+        "contentType": "application/json",
+        "headers": {
+          "content-type": "application/json",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "envelope": {
+          "type": "server-response",
+          "rpcId": "609a5fca-0e54-4e46-a0bd-e6018faa76ad",
+          "result": {
+            "ok": true,
+            "value": {
+              "items": []
+            }
+          }
+        }
+      },
+      "correlation": {
+        "rpcId": "609a5fca-0e54-4e46-a0bd-e6018faa76ad",
+        "rpcIdEcho": "609a5fca-0e54-4e46-a0bd-e6018faa76ad",
+        "rpcIdMatches": true
+      }
+    },
+    {
+      "id": "rpc-no-cookie",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"755f8122-f9c2-4eb0-a550-17cd3ba4c529\",\"method\":\"session/list\",\"payload\":{\"args\":{\"_request\":{}}}}"
+      },
+      "response": {
+        "status": 401,
+        "ms": 2,
+        "contentType": null,
+        "headers": {
+          "cache-control": "no-store",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "text": "unauthorized"
+      }
+    },
+    {
+      "id": "rpc-foreign-origin",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:9999",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"390482f7-9595-4661-91fa-2afbe8241697\",\"method\":\"session/list\",\"payload\":{\"args\":{\"_request\":{}}}}"
+      },
+      "response": {
+        "status": 403,
+        "ms": 1,
+        "contentType": null,
+        "headers": {
+          "cache-control": "no-store",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "text": "forbidden"
+      }
+    },
+    {
+      "id": "rpc-origin-null",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "null",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"400942f1-9026-4dc5-b6db-1ebc87b5fb46\",\"method\":\"session/list\",\"payload\":{\"args\":{\"_request\":{}}}}"
+      },
+      "response": {
+        "status": 403,
+        "ms": 1,
+        "contentType": null,
+        "headers": {
+          "cache-control": "no-store",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "text": "forbidden"
+      }
+    },
+    {
+      "id": "rpc-sec-fetch-site-cross-site",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "cross-site",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"c74ca0a1-6bb7-408c-a4fa-f52ca43750e7\",\"method\":\"session/list\",\"payload\":{\"args\":{\"_request\":{}}}}"
+      },
+      "response": {
+        "status": 403,
+        "ms": 1,
+        "contentType": null,
+        "headers": {
+          "cache-control": "no-store",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "text": "forbidden"
+      }
+    },
+    {
+      "id": "rpc-no-cookie-text-plain",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "text/plain",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"0fd037ad-d00b-46cd-a43c-b470d3059d21\",\"method\":\"session/list\",\"payload\":{\"args\":{\"_request\":{}}}}"
+      },
+      "response": {
+        "status": 401,
+        "ms": 1,
+        "contentType": null,
+        "headers": {
+          "cache-control": "no-store",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "text": "unauthorized"
+      }
+    },
+    {
+      "id": "rpc-text-plain",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "text/plain",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"71ee595f-271e-4321-a3dd-8fc73ee1c0de\",\"method\":\"session/list\",\"payload\":{\"args\":{\"_request\":{}}}}"
+      },
+      "response": {
+        "status": 415,
+        "ms": 3,
+        "contentType": "text/plain;charset=UTF-8",
+        "headers": {
+          "content-type": "text/plain;charset=UTF-8",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "text": "content type must be application/json"
+      }
+    },
+    {
+      "id": "rpc-bad-json",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"probe-bad-json\", broken"
+      },
+      "response": {
+        "status": 400,
+        "ms": 3,
+        "contentType": "text/plain;charset=UTF-8",
+        "headers": {
+          "content-type": "text/plain;charset=UTF-8",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "text": "body is not JSON"
+      }
+    },
+    {
+      "id": "rpc-json-charset-param",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"b0e77ab7-3de1-43e6-96bc-b0b85867f4c6\",\"method\":\"session/list\",\"payload\":{\"args\":{\"_request\":{}}}}"
+      },
+      "response": {
+        "status": 200,
+        "ms": 5,
+        "contentType": "application/json",
+        "headers": {
+          "content-type": "application/json",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "envelope": {
+          "type": "server-response",
+          "rpcId": "b0e77ab7-3de1-43e6-96bc-b0b85867f4c6",
+          "result": {
+            "ok": true,
+            "value": {
+              "items": []
+            }
+          }
+        }
+      },
+      "correlation": {
+        "rpcId": "b0e77ab7-3de1-43e6-96bc-b0b85867f4c6",
+        "rpcIdEcho": "b0e77ab7-3de1-43e6-96bc-b0b85867f4c6",
+        "rpcIdMatches": true
+      }
+    },
+    {
+      "id": "rpc-unknown-endpoint",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/nope",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"3c2b049e-60bb-473a-b270-61164419bff0\",\"method\":\"session/nope\",\"payload\":{\"args\":{}}}"
+      },
+      "response": {
+        "status": 404,
+        "ms": 4,
+        "contentType": "text/plain;charset=UTF-8",
+        "headers": {
+          "content-type": "text/plain;charset=UTF-8",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "text": "not found"
+      }
+    },
+    {
+      "id": "rpc-unknown-namespace",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/nope/nope",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"b93f8060-390a-40e3-85a0-c4b5ab53f09a\",\"method\":\"nope/nope\",\"payload\":{\"args\":{}}}"
+      },
+      "response": {
+        "status": 404,
+        "ms": 2,
+        "contentType": "text/plain;charset=UTF-8",
+        "headers": {
+          "content-type": "text/plain;charset=UTF-8",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "text": "not found"
+      }
+    },
+    {
+      "id": "rpc-get-on-api-endpoint",
+      "request": {
+        "method": "GET",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"c04a6c06-ca68-4584-9039-907c26dc44d5\",\"method\":\"session/list\",\"payload\":{}}"
+      },
+      "response": {
+        "status": 404,
+        "ms": 3,
+        "contentType": "text/plain;charset=UTF-8",
+        "headers": {
+          "content-type": "text/plain;charset=UTF-8",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "text": "not found"
+      }
+    },
+    {
+      "id": "rpc-options-on-api-endpoint",
+      "request": {
+        "method": "OPTIONS",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"4570ca9a-2ea5-42b7-81a0-d8b616893c45\",\"method\":\"session/list\",\"payload\":{}}"
+      },
+      "response": {
+        "status": 404,
+        "ms": 3,
+        "contentType": "text/plain;charset=UTF-8",
+        "headers": {
+          "content-type": "text/plain;charset=UTF-8",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "text": "not found"
+      }
+    },
+    {
+      "id": "rpc-envelope-method-mismatch",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"0707d770-ca63-4af6-a214-1865f1f076d7\",\"method\":\"session/create\",\"payload\":{\"args\":{\"_request\":{}}}}"
+      },
+      "response": {
+        "status": 200,
+        "ms": 3,
+        "contentType": "application/json",
+        "headers": {
+          "content-type": "application/json",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "envelope": {
+          "type": "server-response",
+          "rpcId": "0707d770-ca63-4af6-a214-1865f1f076d7",
+          "result": {
+            "ok": false,
+            "error": {
+              "code": "gateway/bad-request",
+              "message": "method \"session/create\" does not match endpoint \"session/list\"",
+              "details": {
+                "issues": []
+              }
+            }
+          }
+        }
+      },
+      "correlation": {
+        "rpcId": "0707d770-ca63-4af6-a214-1865f1f076d7",
+        "rpcIdEcho": "0707d770-ca63-4af6-a214-1865f1f076d7",
+        "rpcIdMatches": true
+      }
+    },
+    {
+      "id": "rpc-bad-envelope-missing-type",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"rpcId\":\"probe-bad-envelope\",\"method\":\"session/list\",\"payload\":{\"args\":{\"_request\":{}}}}"
+      },
+      "response": {
+        "status": 200,
+        "ms": 3,
+        "contentType": "application/json",
+        "headers": {
+          "content-type": "application/json",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "envelope": {
+          "type": "server-response",
+          "rpcId": "probe-bad-envelope",
+          "result": {
+            "ok": false,
+            "error": {
+              "code": "gateway/bad-request",
+              "message": "invalid client-request message",
+              "details": {
+                "issues": [
+                  {
+                    "code": "invalid_value",
+                    "values": [
+                      "client-request"
+                    ],
+                    "path": [
+                      "type"
+                    ],
+                    "message": "Invalid input: expected \"client-request\""
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "correlation": {
+        "rpcId": "probe-bad-envelope",
+        "rpcIdEcho": "probe-bad-envelope",
+        "rpcIdMatches": true
+      }
+    },
+    {
+      "id": "rpc-bad-envelope-no-rpcid",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"method\":\"session/list\",\"payload\":{\"args\":{\"_request\":{}}}}"
+      },
+      "response": {
+        "status": 200,
+        "ms": 3,
+        "contentType": "application/json",
+        "headers": {
+          "content-type": "application/json",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "envelope": {
+          "type": "server-response",
+          "rpcId": "invalid-request",
+          "result": {
+            "ok": false,
+            "error": {
+              "code": "gateway/bad-request",
+              "message": "invalid client-request message",
+              "details": {
+                "issues": [
+                  {
+                    "expected": "string",
+                    "code": "invalid_type",
+                    "path": [
+                      "rpcId"
+                    ],
+                    "message": "Invalid input: expected string, received undefined"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "correlation": {
+        "rpcId": "61cc3062-6fdb-4428-bb19-a880a3112013",
+        "rpcIdEcho": "invalid-request",
+        "rpcIdMatches": false
+      }
+    },
+    {
+      "id": "rpc-payload-missing-args",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/list",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"probe-payload-missing-args\",\"method\":\"session/list\",\"payload\":{}}"
+      },
+      "response": {
+        "status": 200,
+        "ms": 4,
+        "contentType": "application/json",
+        "headers": {
+          "content-type": "application/json",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "envelope": {
+          "type": "server-response",
+          "rpcId": "probe-payload-missing-args",
+          "result": {
+            "ok": false,
+            "error": {
+              "code": "gateway/internal",
+              "message": "Remote payload must contain exactly one plain-object args field",
+              "details": {}
+            }
+          }
+        }
+      },
+      "correlation": {
+        "rpcId": "probe-payload-missing-args",
+        "rpcIdEcho": "probe-payload-missing-args",
+        "rpcIdMatches": true
+      }
+    },
+    {
+      "id": "rpc-missing-required-field",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/events",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"805aceee-522e-477b-85de-8fc6b73565a4\",\"method\":\"session/events\",\"payload\":{\"args\":{\"request\":{}}}}"
+      },
+      "response": {
+        "status": 200,
+        "ms": 6,
+        "contentType": "application/json",
+        "headers": {
+          "content-type": "application/json",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:37 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "envelope": {
+          "type": "server-response",
+          "rpcId": "805aceee-522e-477b-85de-8fc6b73565a4",
+          "result": {
+            "ok": false,
+            "error": {
+              "code": "gateway/input-invalid",
+              "message": "typert gateway: session/events: wire field \"request\" failed boundary validation",
+              "details": {
+                "endpoint": "session/events",
+                "field": "request"
+              }
+            }
+          }
+        }
+      },
+      "correlation": {
+        "rpcId": "805aceee-522e-477b-85de-8fc6b73565a4",
+        "rpcIdEcho": "805aceee-522e-477b-85de-8fc6b73565a4",
+        "rpcIdMatches": true
+      }
+    },
+    {
+      "id": "http-stream-method-via-post",
+      "request": {
+        "method": "POST",
+        "targetOrigin": "http://2.0.1.3:3083",
+        "path": "/api/session/follow",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "same-origin",
+          "cookie": "<present>"
+        },
+        "body": "{\"type\":\"client-request\",\"rpcId\":\"9b4f8055-9b01-4a06-b7c8-12ad0bc42ebf\",\"method\":\"session/follow\",\"payload\":{\"args\":{\"request\":{\"address\":{\"kind\":\"session\",\"sessionId\":\"session-cde63e03-a6f6-4377-8dd7-b58aba7284d8\"}}}}}"
+      },
+      "response": {
+        "status": 200,
+        "ms": 3,
+        "contentType": "application/json",
+        "headers": {
+          "content-type": "application/json",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:56:43 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "setCookies": [],
+        "envelope": {
+          "type": "server-response",
+          "rpcId": "9b4f8055-9b01-4a06-b7c8-12ad0bc42ebf",
+          "result": {
+            "ok": false,
+            "error": {
+              "code": "gateway/signature-invalid",
+              "message": "typert gateway: session/follow: stream Remote methods must be opened through the stream carrier",
+              "details": {
+                "endpoint": "session/follow"
+              }
+            }
+          }
+        }
+      },
+      "correlation": {
+        "rpcId": "9b4f8055-9b01-4a06-b7c8-12ad0bc42ebf",
+        "rpcIdEcho": "9b4f8055-9b01-4a06-b7c8-12ad0bc42ebf",
+        "rpcIdMatches": true
+      }
+    }
+  ]
+}

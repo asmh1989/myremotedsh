@@ -1,0 +1,9 @@
+{
+  "type": "error",
+  "streamId": "bad-payload-empty",
+  "error": {
+    "code": "gateway/internal",
+    "message": "Remote payload must contain exactly one plain-object args field",
+    "details": {}
+  }
+}

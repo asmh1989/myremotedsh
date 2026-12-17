@@ -1,0 +1,11 @@
+{
+  "type": "error",
+  "streamId": "err-1",
+  "error": {
+    "code": "gateway/invocation-unavailable",
+    "message": "typert gateway: session/doesNotExist: no active Remote method exports this endpoint",
+    "details": {
+      "endpoint": "session/doesNotExist"
+    }
+  }
+}

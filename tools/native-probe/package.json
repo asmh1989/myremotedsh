@@ -1,0 +1,14 @@
+{
+  "name": "dsh-native-probe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency Node 24 wire probe for DSH Remote HTTP RPC and the /api/remote.mux WebSocket mux",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "probe": "node probe.mjs",
+    "stop": "node stop.mjs"
+  }
+}

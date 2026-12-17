@@ -1,0 +1,15 @@
+{
+  "type": "item",
+  "streamId": "follow-2",
+  "value": {
+    "type": "assistant-stream",
+    "frame": {
+      "type": "start",
+      "attemptId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8:1",
+      "revision": 1,
+      "turn": 1,
+      "step": 1,
+      "startedAfterSeq": 13
+    }
+  }
+}

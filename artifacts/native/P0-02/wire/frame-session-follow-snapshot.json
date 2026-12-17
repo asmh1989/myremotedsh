@@ -1,0 +1,140 @@
+{
+  "type": "item",
+  "streamId": "follow-1",
+  "value": {
+    "type": "snapshot",
+    "header": {
+      "version": 4,
+      "id": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+      "createdAt": 1797515797866,
+      "cwd": "<WORKSPACE>",
+      "isSeeded": false,
+      "agentPreset": "standard"
+    },
+    "projections": {
+      "asOfSeq": 2,
+      "values": {
+        "sessionStats": {
+          "turns": 0,
+          "steps": 0,
+          "llmMs": 0,
+          "toolMs": 0,
+          "ttftMs": 0,
+          "ttftSteps": 0,
+          "decodeMs": 0,
+          "decodeTokens": 0
+        },
+        "turnOutline": [],
+        "userQuestions": {
+          "active": [],
+          "settled": []
+        },
+        "sessionListMetadata": {
+          "blank": true,
+          "lastPromptAt": null
+        },
+        "tokenUsage": {
+          "uncachedInputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "title": null,
+        "agentPreset": "standard",
+        "goal": null,
+        "actionCards": {
+          "proposals": {},
+          "decisions": {}
+        },
+        "contextPressure": {},
+        "workingDirectory": "<WORKSPACE>",
+        "modelSelection": {
+          "lastUsed": null,
+          "next": null
+        },
+        "permissions": {
+          "currentValue": "workspace-write"
+        },
+        "agentPresetSelectable": true,
+        "contextBreakdown": {
+          "systemTokens": 0,
+          "toolsTokens": 0,
+          "messageTokens": 0
+        },
+        "workingDirectoryHost": null,
+        "inbox": {
+          "next-turn": [],
+          "next-step": []
+        },
+        "subagentCatalog": [],
+        "subagentTiming": {
+          "settledMs": 0
+        },
+        "subagent": null,
+        "agentTeam": {
+          "enabled": false,
+          "tasks": []
+        },
+        "todos": null,
+        "plan": {
+          "active": false,
+          "pending": false
+        },
+        "conversationContinuation": null,
+        "imageLimits": {
+          "maxImageBytes": 52428800,
+          "maxImagesPerMessage": 20,
+          "maxMessageImageBytes": 209715200,
+          "maxImagePixels": 64000000,
+          "maxImageDimension": 65535,
+          "mediaTypes": [
+            "image/png",
+            "image/jpeg",
+            "image/webp",
+            "image/gif"
+          ]
+        }
+      }
+    },
+    "cursor": 2,
+    "records": [
+      {
+        "type": "event",
+        "event": {
+          "type": "permission/preset",
+          "seq": 0,
+          "time": 1797515797874,
+          "data": {
+            "preset": "workspace-write"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "sandbox/mode",
+          "seq": 1,
+          "time": 1797515797878,
+          "data": {
+            "mode": "workspace-write"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "approval/policy",
+          "seq": 2,
+          "time": 1797515797878,
+          "data": {
+            "policy": "ask"
+          }
+        }
+      }
+    ],
+    "hasMore": false,
+    "assistantStream": {
+      "revision": 0
+    }
+  }
+}

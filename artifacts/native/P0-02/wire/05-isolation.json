@@ -1,0 +1,326 @@
+{
+  "schema": "dsh-native-probe/isolation@1",
+  "calls": [
+    {
+      "id": "baseline-main-cookie-same-origin",
+      "targetOrigin": "http://2.0.1.3:3083",
+      "request": {
+        "method": "POST",
+        "path": "/api/session/list",
+        "hostHeader": "2.0.1.3:3083",
+        "origin": "http://2.0.1.3:3083",
+        "cookie": "<main remote cookie>"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "content-type": "application/json",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:57:06 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "text": "{\"type\":\"server-response\",\"rpcId\":\"b4d9a339-4c6d-496a-9c40-8ff01ede579b\",\"result\":{\"ok\":true,\"value\":{\"items\":[{\"sessionId\":\"session-cde63e03-a6f6-4377-8dd7-b58aba7284d8\",\"updatedAt\":1797515798384,\"ag…(1248 chars total)",
+        "envelope": {
+          "type": "server-response",
+          "rpcId": "b4d9a339-4c6d-496a-9c40-8ff01ede579b",
+          "result": {
+            "ok": true,
+            "value": {
+              "items": [
+                {
+                  "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+                  "updatedAt": 1797515798384,
+                  "agentAvailable": true,
+                  "formatStatus": "current",
+                  "running": false,
+                  "blank": false,
+                  "cwd": "<WORKSPACE>",
+                  "projections": {
+                    "kind": "sequenced",
+                    "asOfSeq": 18,
+                    "values": {
+                      "userQuestions": {
+                        "active": [],
+                        "settled": []
+                      },
+                      "sessionListMetadata": {
+                        "blank": false,
+                        "lastPromptAt": 1797515798384
+                      },
+                      "tokenUsage": {
+                        "uncachedInputTokens": 0,
+                        "outputTokens": 0,
+                        "cacheReadTokens": 0,
+                        "cacheWriteTokens": 0
+                      },
+                      "title": "DSH-NATIVE-PROBE-P0-02 fixed test messag",
+                      "agentPreset": "standard",
+                      "goal": null,
+                      "workingDirectory": "<WORKSPACE>",
+                      "modelSelection": {
+                        "lastUsed": {
+                          "provider": "deepseek-official",
+                          "model": "deepseek-flash"
+                        },
+                        "next": {
+                          "provider": "deepseek-official",
+                          "model": "deepseek-flash"
+                        }
+                      },
+                      "permissions": {
+                        "currentValue": "workspace-write"
+                      },
+                      "agentPresetSelectable": false,
+                      "inbox": {
+                        "next-turn": [],
+                        "next-step": []
+                      },
+                      "subagentCatalog": [],
+                      "subagentTiming": {
+                        "settledMs": 0
+                      },
+                      "subagent": null,
+                      "agentTeam": {
+                        "enabled": false,
+                        "tasks": []
+                      },
+                      "plan": {
+                        "active": false,
+                        "pending": false
+                      },
+                      "conversationContinuation": null
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "same-cookie-other-port-head-root",
+      "targetOrigin": "http://2.0.1.3:3084",
+      "request": {
+        "method": "HEAD",
+        "path": "/",
+        "hostHeader": "2.0.1.3:3084",
+        "origin": "http://2.0.1.3:3084",
+        "cookie": "<main remote cookie>"
+      },
+      "response": {
+        "status": 401,
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "accept-ch": "Sec-CH-UA-Model, Sec-CH-UA-Platform-Version, Sec-CH-UA-Full-Version-List",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "x-content-type-options": "nosniff",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:57:06 GMT",
+          "connection": "close"
+        },
+        "text": ""
+      }
+    },
+    {
+      "id": "same-cookie-other-port-session-list",
+      "targetOrigin": "http://2.0.1.3:3084",
+      "request": {
+        "method": "POST",
+        "path": "/api/session/list",
+        "hostHeader": "2.0.1.3:3084",
+        "origin": "http://2.0.1.3:3084",
+        "cookie": "<main remote cookie>"
+      },
+      "response": {
+        "status": 401,
+        "contentType": null,
+        "headers": {
+          "cache-control": "no-store",
+          "date": "Thu, 17 Dec 2026 13:57:06 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "text": "unauthorized"
+      }
+    },
+    {
+      "id": "main-cookie-renamed-for-second-authority",
+      "targetOrigin": "http://2.0.1.3:3084",
+      "request": {
+        "method": "HEAD",
+        "path": "/",
+        "hostHeader": "2.0.1.3:3084",
+        "origin": "http://2.0.1.3:3084",
+        "cookie": "<main value renamed to sha256(second authority)>"
+      },
+      "response": {
+        "status": 401,
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "accept-ch": "Sec-CH-UA-Model, Sec-CH-UA-Platform-Version, Sec-CH-UA-Full-Version-List",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "x-content-type-options": "nosniff",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:57:06 GMT",
+          "connection": "close"
+        },
+        "text": ""
+      }
+    },
+    {
+      "id": "tampered-cookie-on-main",
+      "targetOrigin": "http://2.0.1.3:3083",
+      "request": {
+        "method": "POST",
+        "path": "/api/session/list",
+        "hostHeader": "2.0.1.3:3083",
+        "origin": "http://2.0.1.3:3083",
+        "cookie": "<main cookie with one byte appended>"
+      },
+      "response": {
+        "status": 401,
+        "contentType": null,
+        "headers": {
+          "cache-control": "no-store",
+          "date": "Thu, 17 Dec 2026 13:57:06 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "text": "unauthorized"
+      }
+    },
+    {
+      "id": "same-ip-other-port-origin-http",
+      "targetOrigin": "http://2.0.1.3:3083",
+      "request": {
+        "method": "POST",
+        "path": "/api/session/list",
+        "hostHeader": "2.0.1.3:3083",
+        "origin": "http://2.0.1.3:3084",
+        "cookie": "<main remote cookie>"
+      },
+      "response": {
+        "status": 403,
+        "contentType": null,
+        "headers": {
+          "cache-control": "no-store",
+          "date": "Thu, 17 Dec 2026 13:57:06 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "text": "forbidden"
+      }
+    },
+    {
+      "id": "host-header-other-authority-no-origin-cookie-main",
+      "targetOrigin": "http://2.0.1.3:3083",
+      "request": {
+        "method": "POST",
+        "path": "/api/session/list",
+        "hostHeader": "2.0.1.3:3084",
+        "origin": null,
+        "cookie": "<main remote cookie>"
+      },
+      "response": {
+        "status": 401,
+        "contentType": null,
+        "headers": {
+          "cache-control": "no-store",
+          "date": "Thu, 17 Dec 2026 13:57:06 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "text": "unauthorized"
+      }
+    },
+    {
+      "id": "host-header-other-authority-origin-main",
+      "targetOrigin": "http://2.0.1.3:3083",
+      "request": {
+        "method": "POST",
+        "path": "/api/session/list",
+        "hostHeader": "2.0.1.3:3084",
+        "origin": "http://2.0.1.3:3083",
+        "cookie": "<main remote cookie>"
+      },
+      "response": {
+        "status": 403,
+        "contentType": null,
+        "headers": {
+          "cache-control": "no-store",
+          "date": "Thu, 17 Dec 2026 13:57:06 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "text": "forbidden"
+      }
+    },
+    {
+      "id": "host-and-origin-other-authority-cookie-main",
+      "targetOrigin": "http://2.0.1.3:3083",
+      "request": {
+        "method": "POST",
+        "path": "/api/session/list",
+        "hostHeader": "2.0.1.3:3084",
+        "origin": "http://2.0.1.3:3084",
+        "cookie": "<main remote cookie>"
+      },
+      "response": {
+        "status": 401,
+        "contentType": null,
+        "headers": {
+          "cache-control": "no-store",
+          "date": "Thu, 17 Dec 2026 13:57:06 GMT",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "text": "unauthorized"
+      }
+    },
+    {
+      "id": "second-instance-no-cookie",
+      "targetOrigin": "http://2.0.1.3:3084",
+      "request": {
+        "method": "HEAD",
+        "path": "/",
+        "hostHeader": "2.0.1.3:3084",
+        "origin": "http://2.0.1.3:3084",
+        "cookie": "<absent>"
+      },
+      "response": {
+        "status": 401,
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "accept-ch": "Sec-CH-UA-Model, Sec-CH-UA-Platform-Version, Sec-CH-UA-Full-Version-List",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "x-content-type-options": "nosniff",
+          "vary": "Accept-Encoding",
+          "date": "Thu, 17 Dec 2026 13:57:06 GMT",
+          "connection": "close"
+        },
+        "text": ""
+      }
+    }
+  ],
+  "summary": {
+    "mainAuthority": "http://2.0.1.3:3083",
+    "secondAuthority": "http://2.0.1.3:3084",
+    "remoteCookieName": "dsh-remote-3ksi48Z_69cN8mOgjXNAB-VDlcV5F5nSgoO6GgW4LPk",
+    "remoteCookieNameExpectedForMain": "dsh-remote-3ksi48Z_69cN8mOgjXNAB-VDlcV5F5nSgoO6GgW4LPk",
+    "secondCookieNameExpected": "dsh-remote-m7-cKJIeLEM-Qhx4V5UrV3HPXcEBW6VP4g-M7zeaSM4",
+    "cookieNameDependsOnAuthority": true,
+    "note": "dsh-remote-<base64url(sha256(authority))> where authority is the normalized HTTP origin (scheme://host:port). The signed payload also carries authority, so renaming the cookie for another port still fails verification."
+  }
+}

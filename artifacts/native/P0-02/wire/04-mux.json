@@ -1,0 +1,2281 @@
+{
+  "schema": "dsh-native-probe/mux@1",
+  "main": {
+    "control": {
+      "openFrame": {
+        "type": "open",
+        "streamId": "control-1",
+        "endpoint": "session/control",
+        "payload": {
+          "args": {}
+        }
+      },
+      "firstFrame": {
+        "type": "item",
+        "streamId": "control-1",
+        "value": {
+          "type": "baseline",
+          "value": {
+            "projections": {
+              "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8": {
+                "asOfSeq": 2,
+                "values": {
+                  "sessionStats": {
+                    "turns": 0,
+                    "steps": 0,
+                    "llmMs": 0,
+                    "toolMs": 0,
+                    "ttftMs": 0,
+                    "ttftSteps": 0,
+                    "decodeMs": 0,
+                    "decodeTokens": 0
+                  },
+                  "turnOutline": [],
+                  "userQuestions": {
+                    "active": [],
+                    "settled": []
+                  },
+                  "sessionListMetadata": {
+                    "blank": true,
+                    "lastPromptAt": null
+                  },
+                  "tokenUsage": {
+                    "uncachedInputTokens": 0,
+                    "outputTokens": 0,
+                    "cacheReadTokens": 0,
+                    "cacheWriteTokens": 0
+                  },
+                  "title": null,
+                  "agentPreset": "standard",
+                  "goal": null,
+                  "actionCards": {
+                    "proposals": {},
+                    "decisions": {}
+                  },
+                  "contextPressure": {},
+                  "workingDirectory": "<WORKSPACE>",
+                  "modelSelection": {
+                    "lastUsed": null,
+                    "next": null
+                  },
+                  "permissions": {
+                    "currentValue": "workspace-write"
+                  },
+                  "agentPresetSelectable": true,
+                  "contextBreakdown": {
+                    "systemTokens": 0,
+                    "toolsTokens": 0,
+                    "messageTokens": 0
+                  },
+                  "workingDirectoryHost": null,
+                  "inbox": {
+                    "next-turn": [],
+                    "next-step": []
+                  },
+                  "subagentCatalog": [],
+                  "subagentTiming": {
+                    "settledMs": 0
+                  },
+                  "subagent": null,
+                  "agentTeam": {
+                    "enabled": false,
+                    "tasks": []
+                  },
+                  "todos": null,
+                  "plan": {
+                    "active": false,
+                    "pending": false
+                  },
+                  "conversationContinuation": null,
+                  "imageLimits": {
+                    "maxImageBytes": 52428800,
+                    "maxImagesPerMessage": 20,
+                    "maxMessageImageBytes": 209715200,
+                    "maxImagePixels": 64000000,
+                    "maxImageDimension": 65535,
+                    "mediaTypes": [
+                      "image/png",
+                      "image/jpeg",
+                      "image/webp",
+                      "image/gif"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "firstFrameAtMs": 4
+    },
+    "follow": {
+      "requestArgs": {
+        "request": {
+          "address": {
+            "kind": "session",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8"
+          },
+          "activate": true,
+          "assistantStream": true
+        }
+      },
+      "follow1FirstFrame": {
+        "type": "item",
+        "streamId": "follow-1",
+        "value": {
+          "type": "snapshot",
+          "header": {
+            "version": 4,
+            "id": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "createdAt": 1797515797866,
+            "cwd": "<WORKSPACE>",
+            "isSeeded": false,
+            "agentPreset": "standard"
+          },
+          "projections": {
+            "asOfSeq": 2,
+            "values": {
+              "sessionStats": {
+                "turns": 0,
+                "steps": 0,
+                "llmMs": 0,
+                "toolMs": 0,
+                "ttftMs": 0,
+                "ttftSteps": 0,
+                "decodeMs": 0,
+                "decodeTokens": 0
+              },
+              "turnOutline": [],
+              "userQuestions": {
+                "active": [],
+                "settled": []
+              },
+              "sessionListMetadata": {
+                "blank": true,
+                "lastPromptAt": null
+              },
+              "tokenUsage": {
+                "uncachedInputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "title": null,
+              "agentPreset": "standard",
+              "goal": null,
+              "actionCards": {
+                "proposals": {},
+                "decisions": {}
+              },
+              "contextPressure": {},
+              "workingDirectory": "<WORKSPACE>",
+              "modelSelection": {
+                "lastUsed": null,
+                "next": null
+              },
+              "permissions": {
+                "currentValue": "workspace-write"
+              },
+              "agentPresetSelectable": true,
+              "contextBreakdown": {
+                "systemTokens": 0,
+                "toolsTokens": 0,
+                "messageTokens": 0
+              },
+              "workingDirectoryHost": null,
+              "inbox": {
+                "next-turn": [],
+                "next-step": []
+              },
+              "subagentCatalog": [],
+              "subagentTiming": {
+                "settledMs": 0
+              },
+              "subagent": null,
+              "agentTeam": {
+                "enabled": false,
+                "tasks": []
+              },
+              "todos": null,
+              "plan": {
+                "active": false,
+                "pending": false
+              },
+              "conversationContinuation": null,
+              "imageLimits": {
+                "maxImageBytes": 52428800,
+                "maxImagesPerMessage": 20,
+                "maxMessageImageBytes": 209715200,
+                "maxImagePixels": 64000000,
+                "maxImageDimension": 65535,
+                "mediaTypes": [
+                  "image/png",
+                  "image/jpeg",
+                  "image/webp",
+                  "image/gif"
+                ]
+              }
+            }
+          },
+          "cursor": 2,
+          "records": [
+            {
+              "type": "event",
+              "event": {
+                "type": "permission/preset",
+                "seq": 0,
+                "time": 1797515797874,
+                "data": {
+                  "preset": "workspace-write"
+                }
+              }
+            },
+            {
+              "type": "event",
+              "event": {
+                "type": "sandbox/mode",
+                "seq": 1,
+                "time": 1797515797878,
+                "data": {
+                  "mode": "workspace-write"
+                }
+              }
+            },
+            {
+              "type": "event",
+              "event": {
+                "type": "approval/policy",
+                "seq": 2,
+                "time": 1797515797878,
+                "data": {
+                  "policy": "ask"
+                }
+              }
+            }
+          ],
+          "hasMore": false,
+          "assistantStream": {
+            "revision": 0
+          }
+        }
+      },
+      "follow2FirstFrame": {
+        "type": "item",
+        "streamId": "follow-2",
+        "value": {
+          "type": "snapshot",
+          "header": {
+            "version": 4,
+            "id": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "createdAt": 1797515797866,
+            "cwd": "<WORKSPACE>",
+            "isSeeded": false,
+            "agentPreset": "standard"
+          },
+          "projections": {
+            "asOfSeq": 2,
+            "values": {
+              "sessionStats": {
+                "turns": 0,
+                "steps": 0,
+                "llmMs": 0,
+                "toolMs": 0,
+                "ttftMs": 0,
+                "ttftSteps": 0,
+                "decodeMs": 0,
+                "decodeTokens": 0
+              },
+              "turnOutline": [],
+              "userQuestions": {
+                "active": [],
+                "settled": []
+              },
+              "sessionListMetadata": {
+                "blank": true,
+                "lastPromptAt": null
+              },
+              "tokenUsage": {
+                "uncachedInputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "title": null,
+              "agentPreset": "standard",
+              "goal": null,
+              "actionCards": {
+                "proposals": {},
+                "decisions": {}
+              },
+              "contextPressure": {},
+              "workingDirectory": "<WORKSPACE>",
+              "modelSelection": {
+                "lastUsed": null,
+                "next": null
+              },
+              "permissions": {
+                "currentValue": "workspace-write"
+              },
+              "agentPresetSelectable": true,
+              "contextBreakdown": {
+                "systemTokens": 0,
+                "toolsTokens": 0,
+                "messageTokens": 0
+              },
+              "workingDirectoryHost": null,
+              "inbox": {
+                "next-turn": [],
+                "next-step": []
+              },
+              "subagentCatalog": [],
+              "subagentTiming": {
+                "settledMs": 0
+              },
+              "subagent": null,
+              "agentTeam": {
+                "enabled": false,
+                "tasks": []
+              },
+              "todos": null,
+              "plan": {
+                "active": false,
+                "pending": false
+              },
+              "conversationContinuation": null,
+              "imageLimits": {
+                "maxImageBytes": 52428800,
+                "maxImagesPerMessage": 20,
+                "maxMessageImageBytes": 209715200,
+                "maxImagePixels": 64000000,
+                "maxImageDimension": 65535,
+                "mediaTypes": [
+                  "image/png",
+                  "image/jpeg",
+                  "image/webp",
+                  "image/gif"
+                ]
+              }
+            }
+          },
+          "cursor": 2,
+          "records": [
+            {
+              "type": "event",
+              "event": {
+                "type": "permission/preset",
+                "seq": 0,
+                "time": 1797515797874,
+                "data": {
+                  "preset": "workspace-write"
+                }
+              }
+            },
+            {
+              "type": "event",
+              "event": {
+                "type": "sandbox/mode",
+                "seq": 1,
+                "time": 1797515797878,
+                "data": {
+                  "mode": "workspace-write"
+                }
+              }
+            },
+            {
+              "type": "event",
+              "event": {
+                "type": "approval/policy",
+                "seq": 2,
+                "time": 1797515797878,
+                "data": {
+                  "policy": "ask"
+                }
+              }
+            }
+          ],
+          "hasMore": false,
+          "assistantStream": {
+            "revision": 0
+          }
+        }
+      },
+      "firstFrameKeys": [
+        "assistantStream",
+        "cursor",
+        "hasMore",
+        "header",
+        "projections",
+        "records",
+        "type"
+      ],
+      "headerKeys": [
+        "agentPreset",
+        "createdAt",
+        "cwd",
+        "id",
+        "isSeeded",
+        "version"
+      ],
+      "recordsCount": 3,
+      "hasMore": false,
+      "cursor": 2,
+      "projectionsKeys": [
+        "asOfSeq",
+        "values"
+      ],
+      "projectionsValuesKeys": [
+        "actionCards",
+        "agentPreset",
+        "agentPresetSelectable",
+        "agentTeam",
+        "contextBreakdown",
+        "contextPressure",
+        "conversationContinuation",
+        "goal",
+        "imageLimits",
+        "inbox",
+        "modelSelection",
+        "permissions",
+        "plan",
+        "sessionListMetadata",
+        "sessionStats",
+        "subagent",
+        "subagentCatalog",
+        "subagentTiming",
+        "title",
+        "todos",
+        "tokenUsage",
+        "turnOutline",
+        "userQuestions",
+        "workingDirectory",
+        "workingDirectoryHost"
+      ],
+      "assistantStreamPresent": true,
+      "assistantStream": {
+        "revision": 0
+      }
+    },
+    "timeline": [
+      {
+        "t": 1,
+        "dir": "out",
+        "type": "open",
+        "streamId": "control-1",
+        "bytesPayload": 89
+      },
+      {
+        "t": 4,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 1372,
+        "valueType": "baseline"
+      },
+      {
+        "t": 27,
+        "dir": "out",
+        "type": "open",
+        "streamId": "follow-1",
+        "bytesPayload": 225
+      },
+      {
+        "t": 27,
+        "dir": "out",
+        "type": "open",
+        "streamId": "follow-2",
+        "bytesPayload": 225
+      },
+      {
+        "t": 29,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-1",
+        "bytes": 1937,
+        "valueType": "snapshot",
+        "cursor": 2,
+        "recordCount": 3
+      },
+      {
+        "t": 31,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 1937,
+        "valueType": "snapshot",
+        "cursor": 2,
+        "recordCount": 3
+      },
+      {
+        "t": 43,
+        "dir": "out",
+        "type": "cancel",
+        "streamId": "follow-1",
+        "bytesPayload": 39
+      },
+      {
+        "t": 43,
+        "dir": "marker",
+        "note": "client sent cancel for follow-1"
+      },
+      {
+        "t": 403,
+        "dir": "marker",
+        "note": "HTTP session/prompt sent"
+      },
+      {
+        "t": 415,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 446,
+        "valueType": "event",
+        "eventType": "agent/inbox/spliced",
+        "seq": 3
+      },
+      {
+        "t": 415,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 463,
+        "valueType": "projection",
+        "seq": 3,
+        "changedKeys": [
+          "inbox"
+        ]
+      },
+      {
+        "t": 415,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 139,
+        "valueType": "event",
+        "eventType": "turn/start",
+        "seq": 4
+      },
+      {
+        "t": 415,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 385,
+        "valueType": "projection",
+        "seq": 4,
+        "changedKeys": [
+          "turnOutline",
+          "sessionListMetadata",
+          "agentPresetSelectable",
+          "subagentTiming"
+        ]
+      },
+      {
+        "t": 415,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 201,
+        "valueType": "event",
+        "eventType": "agent/inbox/spliced",
+        "seq": 5
+      },
+      {
+        "t": 415,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 201,
+        "valueType": "projection",
+        "seq": 5,
+        "changedKeys": [
+          "inbox"
+        ]
+      },
+      {
+        "t": 465,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 148,
+        "valueType": "event",
+        "eventType": "step/start",
+        "seq": 6
+      },
+      {
+        "t": 482,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 274,
+        "valueType": "projection",
+        "seq": 6,
+        "changedKeys": [
+          "sessionStats"
+        ]
+      },
+      {
+        "t": 482,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 25577,
+        "valueType": "event",
+        "eventType": "system/message",
+        "seq": 7
+      },
+      {
+        "t": 482,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 271,
+        "valueType": "projection",
+        "seq": 7,
+        "changedKeys": [
+          "contextPressure",
+          "contextBreakdown"
+        ]
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 414,
+        "valueType": "event",
+        "eventType": "user/message",
+        "seq": 8
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 480,
+        "valueType": "projection",
+        "seq": 8,
+        "changedKeys": [
+          "turnOutline",
+          "sessionListMetadata",
+          "contextPressure",
+          "contextBreakdown"
+        ]
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 2672,
+        "valueType": "event",
+        "eventType": "user/message",
+        "seq": 9
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 273,
+        "valueType": "projection",
+        "seq": 9,
+        "changedKeys": [
+          "contextPressure",
+          "contextBreakdown"
+        ]
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 6487,
+        "valueType": "event",
+        "eventType": "user/message",
+        "seq": 10
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 915,
+        "valueType": "event",
+        "eventType": "user/message",
+        "seq": 11
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 275,
+        "valueType": "projection",
+        "seq": 10,
+        "changedKeys": [
+          "contextPressure",
+          "contextBreakdown"
+        ]
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 38059,
+        "valueType": "event",
+        "eventType": "request/header",
+        "seq": 12
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 275,
+        "valueType": "projection",
+        "seq": 11,
+        "changedKeys": [
+          "contextPressure",
+          "contextBreakdown"
+        ]
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 250,
+        "valueType": "event",
+        "eventType": "request/context",
+        "seq": 13
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 410,
+        "valueType": "projection",
+        "seq": 12,
+        "changedKeys": [
+          "modelSelection",
+          "contextBreakdown"
+        ]
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 211,
+        "valueType": "assistant-stream",
+        "assistantFrameType": "start"
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 206,
+        "valueType": "projection",
+        "seq": 13,
+        "changedKeys": [
+          "contextPressure"
+        ]
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 232,
+        "valueType": "event",
+        "eventType": "session/title",
+        "seq": 14
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 1125,
+        "valueType": "event",
+        "eventType": "session/title-llm-request",
+        "seq": 15
+      },
+      {
+        "t": 483,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 213,
+        "valueType": "projection",
+        "seq": 14,
+        "changedKeys": [
+          "title"
+        ]
+      },
+      {
+        "t": 491,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 518,
+        "valueType": "assistant-stream",
+        "assistantFrameType": "chunk"
+      },
+      {
+        "t": 493,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 520,
+        "valueType": "event",
+        "eventType": "assistant/attempt",
+        "seq": 16
+      },
+      {
+        "t": 493,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 252,
+        "valueType": "assistant-stream",
+        "assistantFrameType": "end"
+      },
+      {
+        "t": 493,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 275,
+        "valueType": "projection",
+        "seq": 17,
+        "changedKeys": [
+          "sessionStats"
+        ]
+      },
+      {
+        "t": 493,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 147,
+        "valueType": "event",
+        "eventType": "step/end",
+        "seq": 17
+      },
+      {
+        "t": 493,
+        "dir": "in",
+        "type": "item",
+        "streamId": "control-1",
+        "bytes": 195,
+        "valueType": "projection",
+        "seq": 18,
+        "changedKeys": [
+          "subagentTiming"
+        ]
+      },
+      {
+        "t": 493,
+        "dir": "in",
+        "type": "item",
+        "streamId": "follow-2",
+        "bytes": 425,
+        "valueType": "event",
+        "eventType": "turn/end",
+        "seq": 18
+      }
+    ],
+    "follow2AfterCancel": {
+      "eventItemCount": 16,
+      "assistantStreamFrameCount": 3,
+      "terminalCount": 0,
+      "events": [
+        {
+          "t": 415,
+          "abs": 1797515798331,
+          "seq": 3,
+          "eventType": "agent/inbox/spliced",
+          "eventKeys": [
+            "data",
+            "seq",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 415,
+          "abs": 1797515798331,
+          "seq": 4,
+          "eventType": "turn/start",
+          "eventKeys": [
+            "data",
+            "seq",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 415,
+          "abs": 1797515798331,
+          "seq": 5,
+          "eventType": "agent/inbox/spliced",
+          "eventKeys": [
+            "data",
+            "seq",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 465,
+          "abs": 1797515798381,
+          "seq": 6,
+          "eventType": "step/start",
+          "eventKeys": [
+            "data",
+            "seq",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 482,
+          "abs": 1797515798398,
+          "seq": 7,
+          "eventType": "system/message",
+          "eventKeys": [
+            "data",
+            "seq",
+            "surfaceOp",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 483,
+          "abs": 1797515798399,
+          "seq": 8,
+          "eventType": "user/message",
+          "eventKeys": [
+            "data",
+            "seq",
+            "surfaceOp",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 483,
+          "abs": 1797515798399,
+          "seq": 9,
+          "eventType": "user/message",
+          "eventKeys": [
+            "data",
+            "seq",
+            "surfaceOp",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 483,
+          "abs": 1797515798399,
+          "seq": 10,
+          "eventType": "user/message",
+          "eventKeys": [
+            "data",
+            "seq",
+            "surfaceOp",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 483,
+          "abs": 1797515798399,
+          "seq": 11,
+          "eventType": "user/message",
+          "eventKeys": [
+            "data",
+            "seq",
+            "surfaceOp",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 483,
+          "abs": 1797515798399,
+          "seq": 12,
+          "eventType": "request/header",
+          "eventKeys": [
+            "data",
+            "seq",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 483,
+          "abs": 1797515798399,
+          "seq": 13,
+          "eventType": "request/context",
+          "eventKeys": [
+            "data",
+            "seq",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 483,
+          "abs": 1797515798399,
+          "seq": 14,
+          "eventType": "session/title",
+          "eventKeys": [
+            "data",
+            "seq",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 483,
+          "abs": 1797515798399,
+          "seq": 15,
+          "eventType": "session/title-llm-request",
+          "eventKeys": [
+            "data",
+            "seq",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 493,
+          "abs": 1797515798409,
+          "seq": 16,
+          "eventType": "assistant/attempt",
+          "eventKeys": [
+            "data",
+            "seq",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 493,
+          "abs": 1797515798409,
+          "seq": 17,
+          "eventType": "step/end",
+          "eventKeys": [
+            "data",
+            "seq",
+            "time",
+            "type"
+          ]
+        },
+        {
+          "t": 493,
+          "abs": 1797515798409,
+          "seq": 18,
+          "eventType": "turn/end",
+          "eventKeys": [
+            "data",
+            "seq",
+            "time",
+            "type"
+          ]
+        }
+      ],
+      "firstUserMessage": {
+        "type": "event",
+        "event": {
+          "type": "user/message",
+          "seq": 8,
+          "time": 1797515798384,
+          "data": {
+            "content": [
+              {
+                "type": "text",
+                "text": "DSH-NATIVE-PROBE-P0-02 fixed test message (isolated runtime)"
+              }
+            ],
+            "source": {
+              "kind": "user",
+              "rpcId": "22db1a5a-4659-4162-bd74-85f6dc2351b9",
+              "clientTimeZone": "Asia/Shanghai"
+            },
+            "role": "user",
+            "id": "325c7fbc-ebd7-4be4-b62c-f7da47f37dbb"
+          },
+          "surfaceOp": "append"
+        }
+      },
+      "containsPromptText": true,
+      "promptRequestIdEchoed": true
+    },
+    "follow1AfterCancel": {
+      "messages": [],
+      "itemCount": 0,
+      "terminalCount": 0,
+      "note": "Source: a client cancel with a non-RemoteError reason makes the mux stop the stream without sending end or error. The stream id is dropped."
+    },
+    "controlProjections": {
+      "count": 14,
+      "frames": [
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 3,
+            "changes": [
+              {
+                "key": "inbox",
+                "val": {
+                  "next-turn": [
+                    {
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "DSH-NATIVE-PROBE-P0-02 fixed test message (isolated runtime)"
+                        }
+                      ],
+                      "source": {
+                        "kind": "user",
+                        "rpcId": "22db1a5a-4659-4162-bd74-85f6dc2351b9",
+                        "clientTimeZone": "Asia/Shanghai"
+                      },
+                      "role": "user",
+                      "id": "325c7fbc-ebd7-4be4-b62c-f7da47f37dbb"
+                    }
+                  ],
+                  "next-step": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 4,
+            "changes": [
+              {
+                "key": "turnOutline",
+                "val": [
+                  {
+                    "turn": 1,
+                    "seq": 4,
+                    "prompt": "",
+                    "response": ""
+                  }
+                ]
+              },
+              {
+                "key": "sessionListMetadata",
+                "val": {
+                  "blank": false,
+                  "lastPromptAt": null
+                }
+              },
+              {
+                "key": "agentPresetSelectable",
+                "val": false
+              },
+              {
+                "key": "subagentTiming",
+                "val": {
+                  "settledMs": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 5,
+            "changes": [
+              {
+                "key": "inbox",
+                "val": {
+                  "next-turn": [],
+                  "next-step": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 6,
+            "changes": [
+              {
+                "key": "sessionStats",
+                "val": {
+                  "turns": 0,
+                  "steps": 0,
+                  "llmMs": 0,
+                  "toolMs": 0,
+                  "ttftMs": 0,
+                  "ttftSteps": 0,
+                  "decodeMs": 0,
+                  "decodeTokens": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 7,
+            "changes": [
+              {
+                "key": "contextPressure",
+                "val": {}
+              },
+              {
+                "key": "contextBreakdown",
+                "val": {
+                  "systemTokens": 5783,
+                  "toolsTokens": 0,
+                  "messageTokens": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 8,
+            "changes": [
+              {
+                "key": "turnOutline",
+                "val": [
+                  {
+                    "turn": 1,
+                    "seq": 4,
+                    "prompt": "DSH-NATIVE-PROBE-P0-02 fixed test message (isolat…",
+                    "response": ""
+                  }
+                ]
+              },
+              {
+                "key": "sessionListMetadata",
+                "val": {
+                  "blank": false,
+                  "lastPromptAt": 1797515798384
+                }
+              },
+              {
+                "key": "contextPressure",
+                "val": {}
+              },
+              {
+                "key": "contextBreakdown",
+                "val": {
+                  "systemTokens": 5783,
+                  "toolsTokens": 0,
+                  "messageTokens": 23
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 9,
+            "changes": [
+              {
+                "key": "contextPressure",
+                "val": {}
+              },
+              {
+                "key": "contextBreakdown",
+                "val": {
+                  "systemTokens": 5783,
+                  "toolsTokens": 0,
+                  "messageTokens": 292
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 10,
+            "changes": [
+              {
+                "key": "contextPressure",
+                "val": {}
+              },
+              {
+                "key": "contextBreakdown",
+                "val": {
+                  "systemTokens": 5783,
+                  "toolsTokens": 0,
+                  "messageTokens": 1135
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 11,
+            "changes": [
+              {
+                "key": "contextPressure",
+                "val": {}
+              },
+              {
+                "key": "contextBreakdown",
+                "val": {
+                  "systemTokens": 5783,
+                  "toolsTokens": 0,
+                  "messageTokens": 1218
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 12,
+            "changes": [
+              {
+                "key": "modelSelection",
+                "val": {
+                  "lastUsed": {
+                    "provider": "deepseek-official",
+                    "model": "deepseek-flash"
+                  },
+                  "next": {
+                    "provider": "deepseek-official",
+                    "model": "deepseek-flash"
+                  }
+                }
+              },
+              {
+                "key": "contextBreakdown",
+                "val": {
+                  "systemTokens": 5783,
+                  "toolsTokens": 9421,
+                  "messageTokens": 1218
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 13,
+            "changes": [
+              {
+                "key": "contextPressure",
+                "val": {
+                  "contextWindow": 1048576
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 14,
+            "changes": [
+              {
+                "key": "title",
+                "val": "DSH-NATIVE-PROBE-P0-02 fixed test messag"
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 17,
+            "changes": [
+              {
+                "key": "sessionStats",
+                "val": {
+                  "turns": 1,
+                  "steps": 1,
+                  "llmMs": 0,
+                  "toolMs": 0,
+                  "ttftMs": 0,
+                  "ttftSteps": 0,
+                  "decodeMs": 0,
+                  "decodeTokens": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "item",
+          "streamId": "control-1",
+          "value": {
+            "type": "projection",
+            "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+            "seq": 18,
+            "changes": [
+              {
+                "key": "subagentTiming",
+                "val": {
+                  "settledMs": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "concurrentStreams": {
+      "streams": [
+        "control-1",
+        "follow-1",
+        "follow-2"
+      ],
+      "follow1CancelledAtMs": 43,
+      "follow2ItemsAfterCancelMs": [
+        415,
+        415,
+        415,
+        465,
+        482,
+        483,
+        483,
+        483,
+        483,
+        483,
+        483,
+        483,
+        483,
+        493,
+        493,
+        493
+      ],
+      "follow1MessagesAfterCancel": 0,
+      "otherStreamContinuesAfterCancel": true
+    },
+    "heartbeat": {
+      "pings": [
+        {
+          "t": 2014,
+          "bytes": 0
+        },
+        {
+          "t": 4026,
+          "bytes": 0
+        }
+      ],
+      "pongsSent": 2,
+      "pingIntervalsMs": [
+        2012
+      ],
+      "autoPong": true,
+      "stillOpenAfterPings": true,
+      "note": "Server Ping is an RFC6455 control frame, not an application text frame. Client pongs with the same payload."
+    },
+    "close": {
+      "clientSentClose": {
+        "code": 1000,
+        "reason": "probe main done"
+      },
+      "serverCloseFrame": {
+        "code": 1000,
+        "reason": "probe main done",
+        "t": 4044
+      },
+      "closed": true,
+      "closedAtMs": 4044,
+      "eventCounts": {
+        "in:text": 36,
+        "in:ping": 2,
+        "out:pong": 2,
+        "in:close": 1,
+        "in:transport-close": 1
+      }
+    }
+  },
+  "protocol": {
+    "rejections": [
+      {
+        "id": "ws-no-cookie",
+        "request": {
+          "host": "2.0.1.3:3083",
+          "path": "/api/remote.mux",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": null,
+          "connection": "Upgrade",
+          "upgrade": "websocket",
+          "sec-websocket-version": "13",
+          "sec-websocket-key": "<client random 16 bytes, base64, not logged>",
+          "sec-websocket-extensions": null,
+          "cookie": "<absent>"
+        },
+        "kind": "rejected",
+        "status": 401,
+        "headers": {
+          "connection": "close",
+          "cache-control": "no-store",
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "12"
+        },
+        "body": "unauthorized",
+        "elapsedMs": 2
+      },
+      {
+        "id": "ws-wrong-origin-other-port",
+        "request": {
+          "host": "2.0.1.3:3083",
+          "path": "/api/remote.mux",
+          "origin": "http://2.0.1.3:3084",
+          "sec-fetch-site": null,
+          "connection": "Upgrade",
+          "upgrade": "websocket",
+          "sec-websocket-version": "13",
+          "sec-websocket-key": "<client random 16 bytes, base64, not logged>",
+          "sec-websocket-extensions": null,
+          "cookie": "<present>"
+        },
+        "kind": "rejected",
+        "status": 403,
+        "headers": {
+          "connection": "close",
+          "cache-control": "no-store",
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "9"
+        },
+        "body": "forbidden",
+        "elapsedMs": 0
+      },
+      {
+        "id": "ws-origin-null",
+        "request": {
+          "host": "2.0.1.3:3083",
+          "path": "/api/remote.mux",
+          "origin": "null",
+          "sec-fetch-site": null,
+          "connection": "Upgrade",
+          "upgrade": "websocket",
+          "sec-websocket-version": "13",
+          "sec-websocket-key": "<client random 16 bytes, base64, not logged>",
+          "sec-websocket-extensions": null,
+          "cookie": "<present>"
+        },
+        "kind": "rejected",
+        "status": 403,
+        "headers": {
+          "connection": "close",
+          "cache-control": "no-store",
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "9"
+        },
+        "body": "forbidden",
+        "elapsedMs": 1
+      },
+      {
+        "id": "ws-cross-site-fetch-metadata",
+        "request": {
+          "host": "2.0.1.3:3083",
+          "path": "/api/remote.mux",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": "cross-site",
+          "connection": "Upgrade",
+          "upgrade": "websocket",
+          "sec-websocket-version": "13",
+          "sec-websocket-key": "<client random 16 bytes, base64, not logged>",
+          "sec-websocket-extensions": null,
+          "cookie": "<present>"
+        },
+        "kind": "rejected",
+        "status": 403,
+        "headers": {
+          "connection": "close",
+          "cache-control": "no-store",
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "9"
+        },
+        "body": "forbidden",
+        "elapsedMs": 1
+      },
+      {
+        "id": "ws-wrong-cookie-value",
+        "request": {
+          "host": "2.0.1.3:3083",
+          "path": "/api/remote.mux",
+          "origin": "http://2.0.1.3:3083",
+          "sec-fetch-site": null,
+          "connection": "Upgrade",
+          "upgrade": "websocket",
+          "sec-websocket-version": "13",
+          "sec-websocket-key": "<client random 16 bytes, base64, not logged>",
+          "sec-websocket-extensions": null,
+          "cookie": "<present>"
+        },
+        "kind": "rejected",
+        "status": 401,
+        "headers": {
+          "connection": "close",
+          "cache-control": "no-store",
+          "content-type": "text/plain; charset=utf-8",
+          "content-length": "12"
+        },
+        "body": "unauthorized",
+        "elapsedMs": 2
+      }
+    ],
+    "originOmitted": {
+      "kind": "upgraded",
+      "status": 101,
+      "request": {
+        "host": "2.0.1.3:3083",
+        "path": "/api/remote.mux",
+        "origin": null,
+        "sec-fetch-site": null,
+        "connection": "Upgrade",
+        "upgrade": "websocket",
+        "sec-websocket-version": "13",
+        "sec-websocket-key": "<client random 16 bytes, base64, not logged>",
+        "sec-websocket-extensions": null,
+        "cookie": "<present>"
+      },
+      "headers": {
+        "upgrade": "websocket",
+        "connection": "Upgrade",
+        "sec-websocket-accept": "pQgJ9nJopgsLn9K8IFf7U72KpyU="
+      }
+    },
+    "binaryFrame": {
+      "sent": {
+        "opcode": 2,
+        "bytes": 85
+      },
+      "closed": true,
+      "closedAtMs": 1,
+      "serverCloseFrame": {
+        "code": 1003,
+        "reason": "text messages required",
+        "t": 1
+      },
+      "messages": [],
+      "events": [
+        {
+          "dir": "in",
+          "kind": "close",
+          "t": 1,
+          "code": 1003,
+          "reason": "text messages required",
+          "bytes": 24
+        },
+        {
+          "dir": "in",
+          "kind": "transport-close",
+          "t": 1
+        }
+      ]
+    },
+    "invalidJsonText": {
+      "sent": "this is not json",
+      "closed": true,
+      "closedAtMs": 1,
+      "serverCloseFrame": {
+        "code": 1008,
+        "reason": "invalid Remote stream request",
+        "t": 1
+      }
+    },
+    "duplicateOpen": {
+      "closed": true,
+      "closedAtMs": 2,
+      "serverCloseFrame": {
+        "code": 1008,
+        "reason": "invalid Remote stream request",
+        "t": 1
+      },
+      "messagesBeforeClose": []
+    },
+    "unknownEndpoint": {
+      "errorFrame": {
+        "type": "error",
+        "streamId": "err-1",
+        "error": {
+          "code": "gateway/invocation-unavailable",
+          "message": "typert gateway: session/doesNotExist: no active Remote method exports this endpoint",
+          "details": {
+            "endpoint": "session/doesNotExist"
+          }
+        }
+      },
+      "validStreamAfterError": {
+        "type": "item",
+        "streamId": "ok-after-error",
+        "value": {
+          "type": "baseline",
+          "value": {
+            "projections": {
+              "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8": {
+                "asOfSeq": 18,
+                "values": {
+                  "sessionStats": {
+                    "turns": 1,
+                    "steps": 1,
+                    "llmMs": 0,
+                    "toolMs": 0,
+                    "ttftMs": 0,
+                    "ttftSteps": 0,
+                    "decodeMs": 0,
+                    "decodeTokens": 0
+                  },
+                  "turnOutline": [
+                    {
+                      "turn": 1,
+                      "seq": 4,
+                      "prompt": "DSH-NATIVE-PROBE-P0-02 fixed test message (isolat…",
+                      "response": ""
+                    }
+                  ],
+                  "userQuestions": {
+                    "active": [],
+                    "settled": []
+                  },
+                  "sessionListMetadata": {
+                    "blank": false,
+                    "lastPromptAt": 1797515798384
+                  },
+                  "tokenUsage": {
+                    "uncachedInputTokens": 0,
+                    "outputTokens": 0,
+                    "cacheReadTokens": 0,
+                    "cacheWriteTokens": 0
+                  },
+                  "title": "DSH-NATIVE-PROBE-P0-02 fixed test messag",
+                  "agentPreset": "standard",
+                  "goal": null,
+                  "actionCards": {
+                    "proposals": {},
+                    "decisions": {}
+                  },
+                  "contextPressure": {
+                    "contextWindow": 1048576
+                  },
+                  "workingDirectory": "<WORKSPACE>",
+                  "modelSelection": {
+                    "lastUsed": {
+                      "provider": "deepseek-official",
+                      "model": "deepseek-flash"
+                    },
+                    "next": {
+                      "provider": "deepseek-official",
+                      "model": "deepseek-flash"
+                    }
+                  },
+                  "permissions": {
+                    "currentValue": "workspace-write"
+                  },
+                  "agentPresetSelectable": false,
+                  "contextBreakdown": {
+                    "systemTokens": 5783,
+                    "toolsTokens": 9421,
+                    "messageTokens": 1218
+                  },
+                  "workingDirectoryHost": null,
+                  "inbox": {
+                    "next-turn": [],
+                    "next-step": []
+                  },
+                  "subagentCatalog": [],
+                  "subagentTiming": {
+                    "settledMs": 0
+                  },
+                  "subagent": null,
+                  "agentTeam": {
+                    "enabled": false,
+                    "tasks": []
+                  },
+                  "todos": null,
+                  "plan": {
+                    "active": false,
+                    "pending": false
+                  },
+                  "conversationContinuation": null,
+                  "imageLimits": {
+                    "maxImageBytes": 52428800,
+                    "maxImagesPerMessage": 20,
+                    "maxMessageImageBytes": 209715200,
+                    "maxImagePixels": 64000000,
+                    "maxImageDimension": 65535,
+                    "mediaTypes": [
+                      "image/png",
+                      "image/jpeg",
+                      "image/webp",
+                      "image/gif"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "connectionAlive": true,
+      "frames": [
+        {
+          "t": 1,
+          "type": "error",
+          "streamId": "err-1",
+          "errorCode": "gateway/invocation-unavailable"
+        },
+        {
+          "t": 31,
+          "type": "item",
+          "streamId": "ok-after-error"
+        }
+      ]
+    },
+    "followPayloadErrors": {
+      "payloadEmpty": {
+        "type": "error",
+        "streamId": "bad-payload-empty",
+        "error": {
+          "code": "gateway/internal",
+          "message": "Remote payload must contain exactly one plain-object args field",
+          "details": {}
+        }
+      },
+      "payloadArgsEmpty": {
+        "type": "error",
+        "streamId": "bad-payload-noargs",
+        "error": {
+          "code": "gateway/arguments-invalid",
+          "message": "typert gateway: session/follow: args fields do not match the descriptor: missing \"request\"",
+          "details": {
+            "endpoint": "session/follow"
+          }
+        }
+      },
+      "payloadArgsMissingRequest": {
+        "type": "error",
+        "streamId": "bad-args-follow",
+        "error": {
+          "code": "gateway/arguments-invalid",
+          "message": "typert gateway: session/follow: args fields do not match the descriptor: missing \"request\"",
+          "details": {
+            "endpoint": "session/follow"
+          }
+        }
+      }
+    },
+    "nonStreamViaMux": {
+      "errorFrame": {
+        "type": "error",
+        "streamId": "nonstream-1",
+        "error": {
+          "code": "gateway/signature-invalid",
+          "message": "typert gateway: session/list: unary Remote methods cannot be opened through the stream carrier",
+          "details": {
+            "endpoint": "session/list"
+          }
+        }
+      },
+      "kind": "error"
+    },
+    "streamMethodViaHttp": {
+      "status": 200,
+      "envelope": {
+        "type": "server-response",
+        "rpcId": "9b4f8055-9b01-4a06-b7c8-12ad0bc42ebf",
+        "result": {
+          "ok": false,
+          "error": {
+            "code": "gateway/signature-invalid",
+            "message": "typert gateway: session/follow: stream Remote methods must be opened through the stream carrier",
+            "details": {
+              "endpoint": "session/follow"
+            }
+          }
+        }
+      }
+    },
+    "uplinkOverflow": {
+      "streamInboxBytesDefault": 262144,
+      "framesSent": 6,
+      "cumulativeJsonTextBytes": 300372,
+      "frameSizeJsonTextBytes": 50062,
+      "errorFrame": {
+        "type": "error",
+        "streamId": "ov-1",
+        "error": {
+          "code": "gateway/uplink-overflow",
+          "message": "api gateway: Remote stream uplink exceeded 262144 buffered bytes",
+          "details": {
+            "endpoint": "session/control"
+          }
+        }
+      },
+      "connectionStillOpen": true
+    },
+    "itemAfterEnd": {
+      "errorFrame": {
+        "type": "error",
+        "streamId": "ie-1",
+        "error": {
+          "code": "gateway/protocol",
+          "message": "api gateway: Remote stream uplink item after end",
+          "details": {
+            "endpoint": "session/control"
+          }
+        }
+      }
+    },
+    "naturalEnd": {
+      "attempts": [
+        {
+          "streamId": "end-ue-1",
+          "endpoint": "userQuestions/watchTimeout",
+          "payload": {
+            "args": {
+              "agentId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+              "id": "native-probe-no-such-timeout"
+            }
+          },
+          "responseFrame": {
+            "type": "end",
+            "streamId": "end-ue-1"
+          }
+        }
+      ],
+      "endFrame": {
+        "type": "end",
+        "streamId": "end-ue-1"
+      },
+      "note": "A stream whose source iterable finishes without error is closed by {type:\"end\",streamId} with no value."
+    },
+    "idleSurvival": {
+      "target": ">10 s quiet client with auto-pong and zero application frames",
+      "elapsedMs": 10010,
+      "survived10sWithAtLeast5Pings": true,
+      "pings": [
+        {
+          "t": 277,
+          "bytes": 0
+        },
+        {
+          "t": 2281,
+          "bytes": 0
+        },
+        {
+          "t": 4286,
+          "bytes": 0
+        },
+        {
+          "t": 6296,
+          "bytes": 0
+        },
+        {
+          "t": 8308,
+          "bytes": 0
+        }
+      ],
+      "pingIntervalsMs": [
+        2004,
+        2005,
+        2010,
+        2012
+      ],
+      "pongRepliesSent": 5,
+      "clientApplicationTextFramesSent": 0,
+      "stillOpen": true,
+      "serverCloseFrame": null
+    },
+    "noPong": {
+      "connected": true,
+      "autoPong": false,
+      "closedAfterMs": 4271,
+      "closed": true,
+      "pings": [
+        {
+          "t": 265,
+          "bytes": 0
+        },
+        {
+          "t": 2268,
+          "bytes": 0
+        }
+      ],
+      "pongsSent": 0,
+      "serverCloseFrame": null,
+      "transportError": null,
+      "lastEvents": [
+        {
+          "dir": "in",
+          "kind": "ping",
+          "t": 265,
+          "bytes": 0
+        },
+        {
+          "dir": "in",
+          "kind": "ping",
+          "t": 2268,
+          "bytes": 0
+        },
+        {
+          "dir": "in",
+          "kind": "transport-close",
+          "t": 4271
+        }
+      ],
+      "sourceExpectation": "heartbeat every 2000 ms; terminate after 2 missed heartbeats (so TCP termination occurs at a tick >= 4 s after connect, with no RFC6455 close frame)"
+    },
+    "deflateNegotiation": {
+      "offered": "permessage-deflate; client_max_window_bits",
+      "responseStatus": 101,
+      "responseSecWebSocketExtensions": "permessage-deflate",
+      "negotiated": true,
+      "compressedFrames": 1,
+      "inflatedFrames": 1,
+      "compressedTextFrames": [
+        {
+          "dir": "in",
+          "kind": "text",
+          "t": 3,
+          "bytes": 1662,
+          "compressed": true,
+          "frameType": "item",
+          "streamId": "deflate-control"
+        }
+      ],
+      "baselineDecoded": true,
+      "baselineValueType": "baseline",
+      "baselineFirstFrame": {
+        "type": "item",
+        "streamId": "deflate-control",
+        "value": {
+          "type": "baseline",
+          "value": {
+            "projections": {
+              "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8": {
+                "asOfSeq": 18,
+                "values": {
+                  "sessionStats": {
+                    "turns": 1,
+                    "steps": 1,
+                    "llmMs": 0,
+                    "toolMs": 0,
+                    "ttftMs": 0,
+                    "ttftSteps": 0,
+                    "decodeMs": 0,
+                    "decodeTokens": 0
+                  },
+                  "turnOutline": [
+                    {
+                      "turn": 1,
+                      "seq": 4,
+                      "prompt": "DSH-NATIVE-PROBE-P0-02 fixed test message (isolat…",
+                      "response": ""
+                    }
+                  ],
+                  "userQuestions": {
+                    "active": [],
+                    "settled": []
+                  },
+                  "sessionListMetadata": {
+                    "blank": false,
+                    "lastPromptAt": 1797515798384
+                  },
+                  "tokenUsage": {
+                    "uncachedInputTokens": 0,
+                    "outputTokens": 0,
+                    "cacheReadTokens": 0,
+                    "cacheWriteTokens": 0
+                  },
+                  "title": "DSH-NATIVE-PROBE-P0-02 fixed test messag",
+                  "agentPreset": "standard",
+                  "goal": null,
+                  "actionCards": {
+                    "proposals": {},
+                    "decisions": {}
+                  },
+                  "contextPressure": {
+                    "contextWindow": 1048576
+                  },
+                  "workingDirectory": "<WORKSPACE>",
+                  "modelSelection": {
+                    "lastUsed": {
+                      "provider": "deepseek-official",
+                      "model": "deepseek-flash"
+                    },
+                    "next": {
+                      "provider": "deepseek-official",
+                      "model": "deepseek-flash"
+                    }
+                  },
+                  "permissions": {
+                    "currentValue": "workspace-write"
+                  },
+                  "agentPresetSelectable": false,
+                  "contextBreakdown": {
+                    "systemTokens": 5783,
+                    "toolsTokens": 9421,
+                    "messageTokens": 1218
+                  },
+                  "workingDirectoryHost": null,
+                  "inbox": {
+                    "next-turn": [],
+                    "next-step": []
+                  },
+                  "subagentCatalog": [],
+                  "subagentTiming": {
+                    "settledMs": 0
+                  },
+                  "subagent": null,
+                  "agentTeam": {
+                    "enabled": false,
+                    "tasks": []
+                  },
+                  "todos": null,
+                  "plan": {
+                    "active": false,
+                    "pending": false
+                  },
+                  "conversationContinuation": null,
+                  "imageLimits": {
+                    "maxImageBytes": 52428800,
+                    "maxImagesPerMessage": 20,
+                    "maxMessageImageBytes": 209715200,
+                    "maxImagePixels": 64000000,
+                    "maxImageDimension": 65535,
+                    "mediaTypes": [
+                      "image/png",
+                      "image/jpeg",
+                      "image/webp",
+                      "image/gif"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "note": "Server accepted permessage-deflate. When compression is negotiated it sends RSV1-compressed text frames for payloads >=1024 chars (the session/control baseline here is >1024 chars because projections exist). The probe inflated the first message with node:zlib and decoded it. A client that does not offer the extension receives uncompressed text frames.",
+      "events": [
+        {
+          "dir": "in",
+          "kind": "compressed-frame",
+          "t": 3,
+          "compressedBytes": 852,
+          "inflatedBytes": 1662
+        },
+        {
+          "dir": "in",
+          "kind": "text",
+          "t": 3,
+          "bytes": 1662,
+          "compressed": true,
+          "frameType": "item",
+          "streamId": "deflate-control"
+        }
+      ]
+    }
+  },
+  "limits": {
+    "source": "snapshot @deepseek-ai/dsh-api-gateway 0.3.0-rc.3 src/index.ts:148-150,222-228; src/stream-server.ts:42,81-86,381",
+    "websocketHeartbeatIntervalMsDefault": 2000,
+    "maxMissedHeartbeats": 2,
+    "streamInboxBytesDefault": 262144,
+    "streamOutboxBytesDefault": 1048576,
+    "websocketCompressionDefault": "deflate",
+    "compressionThreshold": "text.length >= 1024 when permessage-deflate was negotiated (source index.ts:381); observed: session/control baseline >1024 chars arrived RSV1-compressed and was inflated locally",
+    "wsMaxPayload": "not probed; no separate ws maxPayload option is set by the gateway defaults"
+  },
+  "transport": {
+    "path": "/api/remote.mux",
+    "client": "tools/native-probe/lib/ws.mjs — node:http upgrade + hand-rolled RFC6455 frames",
+    "clientToServerFrames": "masked text frames carrying JSON; pong replies to ping control frames",
+    "extensionsRequested": [],
+    "deflateNegotiated": false
+  },
+  "handshake": {
+    "request": {
+      "host": "2.0.1.3:3083",
+      "path": "/api/remote.mux",
+      "origin": "http://2.0.1.3:3083",
+      "sec-fetch-site": null,
+      "connection": "Upgrade",
+      "upgrade": "websocket",
+      "sec-websocket-version": "13",
+      "sec-websocket-key": "<client random 16 bytes, base64, not logged>",
+      "sec-websocket-extensions": null,
+      "cookie": "<present>"
+    },
+    "response": {
+      "status": 101,
+      "headers": {
+        "upgrade": "websocket",
+        "connection": "Upgrade",
+        "sec-websocket-accept": "WxvM2MTnIfi0uaMA5OOkDD3zehI="
+      },
+      "acceptValid": true,
+      "secWebSocketExtensions": null,
+      "upgrade": "websocket",
+      "connection": "Upgrade"
+    },
+    "handshakeMs": 4,
+    "note": "Client offered no Sec-WebSocket-Extensions, so the server must not negotiate permessage-deflate; frames below are uncompressed text."
+  }
+}

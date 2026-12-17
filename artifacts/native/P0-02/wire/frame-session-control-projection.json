@@ -1,0 +1,34 @@
+{
+  "type": "item",
+  "streamId": "control-1",
+  "value": {
+    "type": "projection",
+    "sessionId": "session-cde63e03-a6f6-4377-8dd7-b58aba7284d8",
+    "seq": 3,
+    "changes": [
+      {
+        "key": "inbox",
+        "val": {
+          "next-turn": [
+            {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "DSH-NATIVE-PROBE-P0-02 fixed test message (isolated runtime)"
+                }
+              ],
+              "source": {
+                "kind": "user",
+                "rpcId": "22db1a5a-4659-4162-bd74-85f6dc2351b9",
+                "clientTimeZone": "Asia/Shanghai"
+              },
+              "role": "user",
+              "id": "325c7fbc-ebd7-4be4-b62c-f7da47f37dbb"
+            }
+          ],
+          "next-step": []
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "error",
+  "streamId": "ie-1",
+  "error": {
+    "code": "gateway/protocol",
+    "message": "api gateway: Remote stream uplink item after end",
+    "details": {
+      "endpoint": "session/control"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "error",
+  "streamId": "ov-1",
+  "error": {
+    "code": "gateway/uplink-overflow",
+    "message": "api gateway: Remote stream uplink exceeded 262144 buffered bytes",
+    "details": {
+      "endpoint": "session/control"
+    }
+  }
+}

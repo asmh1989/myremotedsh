@@ -1,0 +1,11 @@
+{
+  "type": "error",
+  "streamId": "nonstream-1",
+  "error": {
+    "code": "gateway/signature-invalid",
+    "message": "typert gateway: session/list: unary Remote methods cannot be opened through the stream carrier",
+    "details": {
+      "endpoint": "session/list"
+    }
+  }
+}

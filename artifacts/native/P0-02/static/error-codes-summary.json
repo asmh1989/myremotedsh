@@ -1,0 +1,810 @@
+{
+  "generatedAt": "2026-12-17T13:45:31.666Z",
+  "tool": "artifacts/native/P0-02/static/extract-error-codes.cjs",
+  "source": "rc3 extracted source snapshot, src/**/*.ts RemoteErrorDetailsMap declarations (source of truth for wire codes)",
+  "count": 129,
+  "byPrefix": {
+    "agent-preset": 5,
+    "connectors": 2,
+    "credential": 1,
+    "device-hub": 11,
+    "directory-picker": 4,
+    "document-render": 1,
+    "gateway": 24,
+    "job": 1,
+    "llm": 1,
+    "models": 2,
+    "office": 2,
+    "pairing": 1,
+    "plan": 3,
+    "plugin-manager": 3,
+    "plugin-market": 8,
+    "remote-access": 1,
+    "remote-connection": 5,
+    "schedule": 2,
+    "session-status": 2,
+    "session": 16,
+    "settings": 2,
+    "speech": 2,
+    "subagent": 10,
+    "terminal": 4,
+    "workspace-file": 10,
+    "workspace": 6
+  },
+  "codes": [
+    {
+      "code": "agent-preset/conflict",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:143"
+      ]
+    },
+    {
+      "code": "agent-preset/invalid",
+      "locations": [
+        "dsh-agent-preset-registry/src/types.ts:71"
+      ]
+    },
+    {
+      "code": "agent-preset/locked",
+      "locations": [
+        "dsh-agent-preset-registry/src/types.ts:73"
+      ]
+    },
+    {
+      "code": "agent-preset/no-default",
+      "locations": [
+        "dsh-agent-preset-registry/src/types.ts:67"
+      ]
+    },
+    {
+      "code": "agent-preset/not-found",
+      "locations": [
+        "dsh-agent-preset-registry/src/types.ts:69"
+      ]
+    },
+    {
+      "code": "connectors/conflict",
+      "locations": [
+        "dsh-client-ui-connectors/src/types.ts:142"
+      ]
+    },
+    {
+      "code": "connectors/refused",
+      "locations": [
+        "dsh-client-ui-connectors/src/types.ts:147"
+      ]
+    },
+    {
+      "code": "credential/rejected",
+      "locations": [
+        "dsh-api-settings-controller/src/types.ts:29"
+      ]
+    },
+    {
+      "code": "device-hub/browser-report-unavailable",
+      "locations": [
+        "dsh-device-hub/src/types.ts:205"
+      ]
+    },
+    {
+      "code": "device-hub/current-device",
+      "locations": [
+        "dsh-device-hub/src/types.ts:199"
+      ]
+    },
+    {
+      "code": "device-hub/device-required",
+      "locations": [
+        "dsh-device-hub/src/types.ts:197"
+      ]
+    },
+    {
+      "code": "device-hub/disposed",
+      "locations": [
+        "dsh-device-hub/src/types.ts:215"
+      ]
+    },
+    {
+      "code": "device-hub/invalid-browser-report",
+      "locations": [
+        "dsh-device-hub/src/types.ts:207"
+      ]
+    },
+    {
+      "code": "device-hub/invalid-profile",
+      "locations": [
+        "dsh-device-hub/src/types.ts:209"
+      ]
+    },
+    {
+      "code": "device-hub/owner-required",
+      "locations": [
+        "dsh-device-hub/src/types.ts:201"
+      ]
+    },
+    {
+      "code": "device-hub/read-failed",
+      "locations": [
+        "dsh-device-hub/src/client/device-resource.ts:21"
+      ]
+    },
+    {
+      "code": "device-hub/recognition-conflict",
+      "locations": [
+        "dsh-device-hub/src/types.ts:211"
+      ]
+    },
+    {
+      "code": "device-hub/recognition-unavailable",
+      "locations": [
+        "dsh-device-hub/src/types.ts:213"
+      ]
+    },
+    {
+      "code": "device-hub/unbound",
+      "locations": [
+        "dsh-device-hub/src/types.ts:203"
+      ]
+    },
+    {
+      "code": "directory-picker/create-failed",
+      "locations": [
+        "dsh-api-workspace-controller/src/types.ts:72"
+      ]
+    },
+    {
+      "code": "directory-picker/exists",
+      "locations": [
+        "dsh-api-workspace-controller/src/types.ts:70"
+      ]
+    },
+    {
+      "code": "directory-picker/unavailable",
+      "locations": [
+        "dsh-api-workspace-controller/src/types.ts:66"
+      ]
+    },
+    {
+      "code": "directory-picker/unreadable",
+      "locations": [
+        "dsh-api-workspace-controller/src/types.ts:68"
+      ]
+    },
+    {
+      "code": "document-render/failed",
+      "locations": [
+        "dsh-office-kit/src/types.ts:179"
+      ]
+    },
+    {
+      "code": "gateway/ambiguous-endpoint",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:17"
+      ]
+    },
+    {
+      "code": "gateway/arguments-invalid",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:18"
+      ]
+    },
+    {
+      "code": "gateway/bad-request",
+      "locations": [
+        "dsh-typert-protocol/src/types.ts:105"
+      ]
+    },
+    {
+      "code": "gateway/binding-invalid",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:19"
+      ]
+    },
+    {
+      "code": "gateway/cancelled",
+      "locations": [
+        "dsh-typert-protocol/src/types.ts:107"
+      ]
+    },
+    {
+      "code": "gateway/context-failed",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:20"
+      ]
+    },
+    {
+      "code": "gateway/context-not-found",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:21"
+      ]
+    },
+    {
+      "code": "gateway/context-unavailable",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:22"
+      ]
+    },
+    {
+      "code": "gateway/definition-unavailable",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:23"
+      ]
+    },
+    {
+      "code": "gateway/input-invalid",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:24"
+      ]
+    },
+    {
+      "code": "gateway/interactions-forbidden",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:25"
+      ]
+    },
+    {
+      "code": "gateway/internal",
+      "locations": [
+        "dsh-typert-protocol/src/types.ts:109"
+      ]
+    },
+    {
+      "code": "gateway/invocation-unavailable",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:26"
+      ]
+    },
+    {
+      "code": "gateway/lookup-failed",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:27"
+      ]
+    },
+    {
+      "code": "gateway/lookup-not-found",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:28"
+      ]
+    },
+    {
+      "code": "gateway/lookup-unavailable",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:29"
+      ]
+    },
+    {
+      "code": "gateway/method-unavailable",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:30"
+      ]
+    },
+    {
+      "code": "gateway/peer-disposed",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:31"
+      ]
+    },
+    {
+      "code": "gateway/protocol",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:32"
+      ]
+    },
+    {
+      "code": "gateway/provider-mismatch",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:33"
+      ]
+    },
+    {
+      "code": "gateway/result-invalid",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:34"
+      ]
+    },
+    {
+      "code": "gateway/service-unavailable",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:35"
+      ]
+    },
+    {
+      "code": "gateway/signature-invalid",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:36"
+      ]
+    },
+    {
+      "code": "gateway/uplink-overflow",
+      "locations": [
+        "dsh-api-gateway/src/remote-error-codes.ts:37"
+      ]
+    },
+    {
+      "code": "job/not-found",
+      "locations": [
+        "dsh-api-job-controller/src/types.ts:44"
+      ]
+    },
+    {
+      "code": "llm/model-discovery-rejected",
+      "locations": [
+        "dsh-llm/src/types.ts:329"
+      ]
+    },
+    {
+      "code": "models/provider-credentials-unavailable",
+      "locations": [
+        "dsh-api-settings-controller/src/types.ts:31"
+      ]
+    },
+    {
+      "code": "models/provider-models-unavailable",
+      "locations": [
+        "dsh-api-settings-controller/src/types.ts:33"
+      ]
+    },
+    {
+      "code": "office/document-expired",
+      "locations": [
+        "dsh-client-ui-office-frame-forwarding/src/types.ts:9"
+      ]
+    },
+    {
+      "code": "office/frame-retry",
+      "locations": [
+        "dsh-client-ui-office-frame-forwarding/src/types.ts:11"
+      ]
+    },
+    {
+      "code": "pairing/read-failed",
+      "locations": [
+        "dsh-client-remote-connection/src/client/pairing-resource.ts:19"
+      ]
+    },
+    {
+      "code": "plan/invalid-address",
+      "locations": [
+        "dsh-client-ui-plan/src/client/plan-resource.ts:11"
+      ]
+    },
+    {
+      "code": "plan/not-found",
+      "locations": [
+        "dsh-client-ui-plan/src/client/plan-resource.ts:13"
+      ]
+    },
+    {
+      "code": "plan/read-failed",
+      "locations": [
+        "dsh-client-ui-plan/src/client/plan-resource.ts:15"
+      ]
+    },
+    {
+      "code": "plugin-manager/detail-unavailable",
+      "locations": [
+        "dsh-plugin-manager/src/types.ts:21"
+      ]
+    },
+    {
+      "code": "plugin-manager/invalid-language",
+      "locations": [
+        "dsh-plugin-manager/src/types.ts:15"
+      ]
+    },
+    {
+      "code": "plugin-manager/unknown-bundle",
+      "locations": [
+        "dsh-plugin-manager/src/types.ts:13"
+      ]
+    },
+    {
+      "code": "plugin-market/detail-unavailable",
+      "locations": [
+        "dsh-plugin-market/src/types.ts:30"
+      ]
+    },
+    {
+      "code": "plugin-market/fetch-failed",
+      "locations": [
+        "dsh-plugin-market/src/types.ts:15"
+      ]
+    },
+    {
+      "code": "plugin-market/invalid-index",
+      "locations": [
+        "dsh-plugin-market/src/types.ts:17"
+      ]
+    },
+    {
+      "code": "plugin-market/invalid-index-url",
+      "locations": [
+        "dsh-plugin-market/src/types.ts:11"
+      ]
+    },
+    {
+      "code": "plugin-market/invalid-query",
+      "locations": [
+        "dsh-plugin-market/src/types.ts:19"
+      ]
+    },
+    {
+      "code": "plugin-market/settings-unavailable",
+      "locations": [
+        "dsh-plugin-market/src/types.ts:21"
+      ]
+    },
+    {
+      "code": "plugin-market/unknown-index",
+      "locations": [
+        "dsh-plugin-market/src/types.ts:13"
+      ]
+    },
+    {
+      "code": "plugin-market/unknown-plugin",
+      "locations": [
+        "dsh-plugin-market/src/types.ts:23"
+      ]
+    },
+    {
+      "code": "remote-access/denied",
+      "locations": [
+        "dsh-api-remote-access/src/types.ts:120"
+      ]
+    },
+    {
+      "code": "remote-connection/disposed",
+      "locations": [
+        "dsh-client-remote-connection/src/types.ts:42"
+      ]
+    },
+    {
+      "code": "remote-connection/owner-required",
+      "locations": [
+        "dsh-client-remote-connection/src/types.ts:41"
+      ]
+    },
+    {
+      "code": "remote-connection/token-unavailable",
+      "locations": [
+        "dsh-client-remote-connection/src/types.ts:45"
+      ]
+    },
+    {
+      "code": "remote-connection/unavailable",
+      "locations": [
+        "dsh-client-remote-connection/src/types.ts:43"
+      ]
+    },
+    {
+      "code": "remote-connection/url-too-long",
+      "locations": [
+        "dsh-client-remote-connection/src/types.ts:46"
+      ]
+    },
+    {
+      "code": "schedule/input-invalid",
+      "locations": [
+        "dsh-schedule/src/types.ts:606"
+      ]
+    },
+    {
+      "code": "schedule/target-archived",
+      "locations": [
+        "dsh-schedule/src/types.ts:608"
+      ]
+    },
+    {
+      "code": "session-status/not-found",
+      "locations": [
+        "dsh-client-ui-session-status/src/types.ts:28"
+      ]
+    },
+    {
+      "code": "session-status/unavailable",
+      "locations": [
+        "dsh-client-ui-session-status/src/types.ts:30"
+      ]
+    },
+    {
+      "code": "session/agent-busy",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:140"
+      ]
+    },
+    {
+      "code": "session/attachment-invalid",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:147"
+      ]
+    },
+    {
+      "code": "session/conflict",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:133"
+      ]
+    },
+    {
+      "code": "session/fork-unavailable",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:151"
+      ]
+    },
+    {
+      "code": "session/invalid-time-zone",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:141"
+      ]
+    },
+    {
+      "code": "session/migration-required",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:152"
+      ]
+    },
+    {
+      "code": "session/model-unavailable",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:132"
+      ]
+    },
+    {
+      "code": "session/not-found",
+      "locations": [
+        "dsh-session/src/types.ts:564"
+      ]
+    },
+    {
+      "code": "session/observation-ended",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:129"
+      ]
+    },
+    {
+      "code": "session/projections-unavailable",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:138"
+      ]
+    },
+    {
+      "code": "session/queue-item-not-found",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:148"
+      ]
+    },
+    {
+      "code": "session/steer-unavailable",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:149"
+      ]
+    },
+    {
+      "code": "session/title-invalid",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:150"
+      ]
+    },
+    {
+      "code": "session/wait-timeout",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:131"
+      ]
+    },
+    {
+      "code": "session/workspace-attach-failed",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:142"
+      ]
+    },
+    {
+      "code": "session/writer-held",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:139"
+      ]
+    },
+    {
+      "code": "settings/conflict",
+      "locations": [
+        "dsh-api-settings-controller/src/types.ts:23"
+      ]
+    },
+    {
+      "code": "settings/rejected",
+      "locations": [
+        "dsh-api-settings-controller/src/types.ts:18"
+      ]
+    },
+    {
+      "code": "speech/invalid-audio",
+      "locations": [
+        "dsh-experimental-api-speech-to-text/src/types.ts:8"
+      ]
+    },
+    {
+      "code": "speech/transcription-failed",
+      "locations": [
+        "dsh-experimental-api-speech-to-text/src/types.ts:10"
+      ]
+    },
+    {
+      "code": "subagent/attachment-invalid",
+      "locations": [
+        "dsh-subagent/src/control-types.ts:137"
+      ]
+    },
+    {
+      "code": "subagent/catalog-diagnostic",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:157"
+      ]
+    },
+    {
+      "code": "subagent/delivery-unavailable",
+      "locations": [
+        "dsh-subagent/src/control-types.ts:139"
+      ]
+    },
+    {
+      "code": "subagent/invalid-time-zone",
+      "locations": [
+        "dsh-subagent/src/control-types.ts:131"
+      ]
+    },
+    {
+      "code": "subagent/model-selection-unavailable",
+      "locations": [
+        "dsh-subagent/src/control-types.ts:143"
+      ]
+    },
+    {
+      "code": "subagent/model-selection-unconfirmed",
+      "locations": [
+        "dsh-subagent/src/control-types.ts:145"
+      ]
+    },
+    {
+      "code": "subagent/model-unavailable",
+      "locations": [
+        "dsh-subagent/src/control-types.ts:141"
+      ]
+    },
+    {
+      "code": "subagent/not-found",
+      "locations": [
+        "dsh-api-session-controller/src/types.ts:153"
+      ]
+    },
+    {
+      "code": "subagent/not-resumable",
+      "locations": [
+        "dsh-subagent/src/control-types.ts:133"
+      ]
+    },
+    {
+      "code": "subagent/unauthorized",
+      "locations": [
+        "dsh-subagent/src/control-types.ts:135"
+      ]
+    },
+    {
+      "code": "terminal/control-unavailable",
+      "locations": [
+        "dsh-api-terminal-controller/src/types.ts:10"
+      ]
+    },
+    {
+      "code": "terminal/limit-reached",
+      "locations": [
+        "dsh-api-terminal-controller/src/types.ts:12"
+      ]
+    },
+    {
+      "code": "terminal/unavailable",
+      "locations": [
+        "dsh-api-terminal-controller/src/types.ts:8"
+      ]
+    },
+    {
+      "code": "terminal/view",
+      "locations": [
+        "dsh-api-terminal-controller/src/client/model.ts:24"
+      ]
+    },
+    {
+      "code": "workspace-file/not-directory",
+      "locations": [
+        "dsh-api-workspace-files/src/types.ts:230"
+      ]
+    },
+    {
+      "code": "workspace-file/not-found",
+      "locations": [
+        "dsh-api-workspace-files/src/types.ts:214"
+      ]
+    },
+    {
+      "code": "workspace-file/not-regular-file",
+      "locations": [
+        "dsh-api-workspace-files/src/types.ts:225"
+      ]
+    },
+    {
+      "code": "workspace-file/not-text",
+      "locations": [
+        "dsh-api-workspace-files/src/types.ts:223"
+      ]
+    },
+    {
+      "code": "workspace-file/outside-workspace",
+      "locations": [
+        "dsh-api-workspace-files/src/types.ts:219"
+      ]
+    },
+    {
+      "code": "workspace-file/search-failed",
+      "locations": [
+        "dsh-api-workspace-files/src/types.ts:210"
+      ]
+    },
+    {
+      "code": "workspace-file/too-large",
+      "locations": [
+        "dsh-api-workspace-files/src/types.ts:221"
+      ]
+    },
+    {
+      "code": "workspace-file/unknown-workspace",
+      "locations": [
+        "dsh-api-workspace-files/src/client/types.ts:40"
+      ]
+    },
+    {
+      "code": "workspace-file/unsupported-address",
+      "locations": [
+        "dsh-api-workspace-files/src/client/types.ts:34"
+      ]
+    },
+    {
+      "code": "workspace-file/watch-unsupported",
+      "locations": [
+        "dsh-api-workspace-files/src/types.ts:212"
+      ]
+    },
+    {
+      "code": "workspace/invalid-path",
+      "locations": [
+        "dsh-api-workspace-controller/src/types.ts:35"
+      ]
+    },
+    {
+      "code": "workspace/move-invalid",
+      "locations": [
+        "dsh-api-workspace-controller/src/types.ts:60"
+      ]
+    },
+    {
+      "code": "workspace/name-conflict",
+      "locations": [
+        "dsh-api-workspace-controller/src/types.ts:37"
+      ]
+    },
+    {
+      "code": "workspace/not-found",
+      "locations": [
+        "dsh-workspace/src/types.ts:26"
+      ]
+    },
+    {
+      "code": "workspace/session-active",
+      "locations": [
+        "dsh-api-workspace-controller/src/types.ts:43"
+      ]
+    },
+    {
+      "code": "workspace/sessions-active",
+      "locations": [
+        "dsh-api-workspace-controller/src/types.ts:52"
+      ]
+    }
+  ]
+}

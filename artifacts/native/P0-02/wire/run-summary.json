@@ -1,0 +1,805 @@
+{
+  "schema": "dsh-native-probe/run-summary@1",
+  "status": "passed",
+  "exitCode": 0,
+  "startedAt": "2026-12-17T13:56:29.910Z",
+  "finishedAt": "2026-12-17T13:57:07.170Z",
+  "meta": {
+    "schema": "dsh-native-probe/run@1",
+    "probe": "tools/native-probe/probe.mjs",
+    "dshVersion": "0.3.0-rc.3",
+    "dshInstall": "official Windows Desktop install (profile web)",
+    "node": "v24.15.0",
+    "os": "win32 10.0.26300 x64",
+    "host": "2.0.1.3",
+    "requestedPort": 3082,
+    "mainPort": 3083,
+    "portFallback": true,
+    "secondPort": 3084,
+    "isolatedHome": "<HOME>",
+    "isolatedSecondHome": "<HOME_ISOLATION>",
+    "workspace": "<WORKSPACE>",
+    "promptText": "DSH-NATIVE-PROBE-P0-02 fixed test message (isolated runtime)",
+    "startedAt": "2026-12-17T13:56:29.910Z",
+    "role": "owner peer (credentials obtained through official pairing only)",
+    "secrets": "Cookie/token/secret/pairing code are never included in evidence; values are memory-only and paths are placeholdered."
+  },
+  "counts": {
+    "checks": 82,
+    "passed": 76,
+    "failed": 0,
+    "info": 6
+  },
+  "highlights": {
+    "sameHostOtherPortIsolation": {
+      "sameCookieOtherPortHeadRoot": 401,
+      "sameCookieOtherPortSessionList": 401,
+      "mainCookieRenamedToSecondAuthorityHeadRoot": 401,
+      "tamperedCookieOnMain": 401,
+      "sameIpOtherPortOriginHttp": 403,
+      "hostHeaderOtherAuthorityNoOriginWithMainCookie": 401,
+      "note": "Two isolated instances on 2.0.1.3: main and isolation ports. The main dsh-remote cookie was sent to the other port (HEAD / and POST session/list): both 401. Renaming the same value to the other authority hash: 401. A same-IP different-port Origin on the main instance: 403."
+    },
+    "wsHeartbeat": {
+      "healthyMainConnection": {
+        "pings": [
+          {
+            "t": 2014,
+            "bytes": 0
+          },
+          {
+            "t": 4026,
+            "bytes": 0
+          }
+        ],
+        "pongsSent": 2,
+        "pingIntervalsMs": [
+          2012
+        ],
+        "autoPong": true,
+        "stillOpenAfterPings": true,
+        "note": "Server Ping is an RFC6455 control frame, not an application text frame. Client pongs with the same payload."
+      },
+      "idleSurvival": {
+        "target": ">10 s quiet client with auto-pong and zero application frames",
+        "elapsedMs": 10010,
+        "survived10sWithAtLeast5Pings": true,
+        "pings": [
+          {
+            "t": 277,
+            "bytes": 0
+          },
+          {
+            "t": 2281,
+            "bytes": 0
+          },
+          {
+            "t": 4286,
+            "bytes": 0
+          },
+          {
+            "t": 6296,
+            "bytes": 0
+          },
+          {
+            "t": 8308,
+            "bytes": 0
+          }
+        ],
+        "pingIntervalsMs": [
+          2004,
+          2005,
+          2010,
+          2012
+        ],
+        "pongRepliesSent": 5,
+        "clientApplicationTextFramesSent": 0,
+        "stillOpen": true,
+        "serverCloseFrame": null
+      },
+      "noPong": {
+        "closedAfterMs": 4271,
+        "pings": [
+          {
+            "t": 265,
+            "bytes": 0
+          },
+          {
+            "t": 2268,
+            "bytes": 0
+          }
+        ],
+        "pongsSent": 0,
+        "serverCloseFrame": null
+      },
+      "note": "Healthy auto-pong connection stays open >10 s with zero client application frames. Server Ping control frames arrive at ~2 s intervals; client replies Pong. With autoPong disabled and no inbound activity the server terminates the TCP connection after ~5.8 s without an RFC6455 close frame."
+    },
+    "permessageDeflate": {
+      "noOfferHandshake": {
+        "status": 101,
+        "responseSecWebSocketExtensions": null,
+        "compressedFramesOnMainConnection": 0
+      },
+      "withOffer": {
+        "offered": "permessage-deflate; client_max_window_bits",
+        "responseSecWebSocketExtensions": "permessage-deflate",
+        "compressedFrames": 1,
+        "inflatedFrames": 1,
+        "baselineDecoded": true,
+        "note": "Server accepted permessage-deflate. When compression is negotiated it sends RSV1-compressed text frames for payloads >=1024 chars (the session/control baseline here is >1024 chars because projections exist). The probe inflated the first message with node:zlib and decoded it. A client that does not offer the extension receives uncompressed text frames."
+      },
+      "note": "Without offering the extension the 101 response carries no sec-websocket-extensions and every text frame is uncompressed (RSV=0). When offered, the server echoes permessage-deflate and sends RSV1-compressed text frames for >=1024-char payloads; the probe inflated the first compressed baseline via node:zlib."
+    },
+    "limits": {
+      "sourceDefaults": {
+        "source": "snapshot @deepseek-ai/dsh-api-gateway 0.3.0-rc.3 src/index.ts:148-150,222-228; src/stream-server.ts:42,81-86,381",
+        "websocketHeartbeatIntervalMsDefault": 2000,
+        "maxMissedHeartbeats": 2,
+        "streamInboxBytesDefault": 262144,
+        "streamOutboxBytesDefault": 1048576,
+        "websocketCompressionDefault": "deflate",
+        "compressionThreshold": "text.length >= 1024 when permessage-deflate was negotiated (source index.ts:381); observed: session/control baseline >1024 chars arrived RSV1-compressed and was inflated locally",
+        "wsMaxPayload": "not probed; no separate ws maxPayload option is set by the gateway defaults"
+      },
+      "uplinkOverflowObserved": {
+        "streamInboxBytesDefault": 262144,
+        "framesSent": 6,
+        "frameSizeJsonTextBytes": 50062,
+        "cumulativeJsonTextBytes": 300372,
+        "errorCode": "gateway/uplink-overflow",
+        "errorMessage": "api gateway: Remote stream uplink exceeded 262144 buffered bytes",
+        "connectionStillOpen": true
+      },
+      "notExercised": [
+        "streamOutboxBytes=1048576 backpressure (no slow-consumer saturation)",
+        "a single WS frame above the ws library maxPayload (no separate gateway maxPayload option)",
+        "compressed-message context takeover beyond the first inflated message"
+      ]
+    },
+    "promptIdempotency": {
+      "sameRequestIdResent": "22db1a5a-4659-4162-bd74-85f6dc2351b9",
+      "newRpcId": true,
+      "responseOk": true,
+      "responseValue": {
+        "accepted": true
+      },
+      "accepted": true,
+      "afterEvents": {
+        "cursor": 18,
+        "recordCount": 19,
+        "userMessagesWithPromptText": 1,
+        "turnStartCount": 1,
+        "seqsWithPromptText": [
+          8
+        ]
+      },
+      "stateAfter": {
+        "cursor": 18,
+        "active": true,
+        "running": false,
+        "queue": [],
+        "pendingInput": []
+      },
+      "note": "Same requestId, same prompt text, new RPC rpcId. If the Host deduped it, the response is accepted:true and history still has exactly one user/message carrying the fixed prompt text (the other user/message records are injected system-reminder messages, not the prompt)."
+    },
+    "cancelStateReadback": {
+      "idleCancel": {
+        "accepted": true
+      },
+      "stateAfterIdleCancel": {
+        "value": {
+          "cursor": 18,
+          "active": true,
+          "running": false,
+          "queue": [],
+          "pendingInput": []
+        },
+        "cursorUnchanged": true,
+        "running": false
+      },
+      "cancelWhileRunning": {
+        "tested": false,
+        "reason": "The isolated fresh DSH_HOME has no model provider credential, so the turn ended with a provider error before a running state could be observed. Only session/cancel while not running was exercised."
+      }
+    },
+    "notTested": [
+      "cancel while a turn is actively running, and the resulting running->false transition (isolated fresh DSH_HOME has no model API key, so the turn ended with an error before a running poll)",
+      "streamOutboxBytes=1048576 slow-consumer backpressure",
+      "ws library maxPayload / a single oversized WebSocket frame",
+      "HTTPS listener, Secure cookie, reverse-proxy publicUrl",
+      "session proxy/tool file access endpoints outside the P0-02 session/list/events/prompt/follow/control/state/wait surface"
+    ]
+  },
+  "checks": [
+    {
+      "id": "launch-main",
+      "area": "service",
+      "status": "info",
+      "detail": "origin=http://2.0.1.3:3083 pid=37520 readyMs=2647 requestedPort=3082 fallback=true"
+    },
+    {
+      "id": "launch-isolation",
+      "area": "service",
+      "status": "info",
+      "detail": "origin=http://2.0.1.3:3084 pid=27864 readyMs=2891"
+    },
+    {
+      "id": "pairing-request",
+      "area": "pairing",
+      "status": "pass",
+      "detail": "http=200 codeLength=8"
+    },
+    {
+      "id": "pairing-owner-listed-and-approved",
+      "area": "pairing",
+      "status": "pass",
+      "detail": "listed=true decide=approved"
+    },
+    {
+      "id": "pairing-completed-set-cookie",
+      "area": "pairing",
+      "status": "pass",
+      "detail": "http=200 cookies=1"
+    },
+    {
+      "id": "pairing-cookie-name-binds-authority",
+      "area": "pairing",
+      "status": "pass",
+      "detail": "nameMatches=true"
+    },
+    {
+      "id": "http-head-root-with-cookie",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=200"
+    },
+    {
+      "id": "http-head-root-no-cookie",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=401"
+    },
+    {
+      "id": "http-get-root-no-cookie",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=401"
+    },
+    {
+      "id": "session-list-valid-args",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=200 ok=true items=0"
+    },
+    {
+      "id": "session-list-missing-args-business-error",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=200 code=gateway/arguments-invalid"
+    },
+    {
+      "id": "session-list-wrong-args-key-business-error",
+      "area": "http",
+      "status": "pass",
+      "detail": "code=gateway/arguments-invalid"
+    },
+    {
+      "id": "session-list-cursor-accepted",
+      "area": "http",
+      "status": "pass",
+      "detail": "ok=true"
+    },
+    {
+      "id": "http-rpc-no-cookie-401",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=401"
+    },
+    {
+      "id": "http-rpc-foreign-origin-403",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=403"
+    },
+    {
+      "id": "http-rpc-origin-null-403",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=403"
+    },
+    {
+      "id": "http-rpc-cross-site-403",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=403"
+    },
+    {
+      "id": "http-auth-before-content-type",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=401 (401 precedes 415)"
+    },
+    {
+      "id": "http-rpc-text-plain-415",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=415"
+    },
+    {
+      "id": "http-rpc-bad-json-400",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=400"
+    },
+    {
+      "id": "http-rpc-json-charset-accepted",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=200 ok=true"
+    },
+    {
+      "id": "http-rpc-unknown-endpoint-404",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=404 text=not found"
+    },
+    {
+      "id": "http-rpc-unknown-namespace-404",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=404"
+    },
+    {
+      "id": "http-rpc-get-404",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=404"
+    },
+    {
+      "id": "http-rpc-options-404",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=404"
+    },
+    {
+      "id": "http-rpc-method-mismatch-business-error",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=200 code=gateway/bad-request"
+    },
+    {
+      "id": "http-rpc-bad-envelope-business-error",
+      "area": "http",
+      "status": "pass",
+      "detail": "code=gateway/bad-request rpcIdEcho=probe-bad-envelope"
+    },
+    {
+      "id": "http-rpc-bad-envelope-no-rpcid-invalid-request",
+      "area": "http",
+      "status": "pass",
+      "detail": "rpcId=invalid-request"
+    },
+    {
+      "id": "http-rpc-payload-missing-args-internal",
+      "area": "http",
+      "status": "pass",
+      "detail": "code=gateway/internal"
+    },
+    {
+      "id": "http-rpc-missing-required-field-business-error",
+      "area": "http",
+      "status": "pass",
+      "detail": "code=gateway/input-invalid field=request"
+    },
+    {
+      "id": "session-create",
+      "area": "session",
+      "status": "pass",
+      "detail": "ok=true sessionId=session-cde63e03-a6f6-4377-8dd7-b58aba7284d8"
+    },
+    {
+      "id": "session-list-after-create",
+      "area": "session",
+      "status": "pass",
+      "detail": "items=1"
+    },
+    {
+      "id": "session-list-cursor-ignored",
+      "area": "session",
+      "status": "pass",
+      "detail": "sameItems=true"
+    },
+    {
+      "id": "session-events-empty-page-shape",
+      "area": "session",
+      "status": "pass",
+      "detail": "cursor=2 records=3 hasMore=false"
+    },
+    {
+      "id": "session-page-alias-equals-events",
+      "area": "session",
+      "status": "pass",
+      "detail": "equal=true"
+    },
+    {
+      "id": "session-state-shape",
+      "area": "session",
+      "status": "pass",
+      "detail": "running=false active=true"
+    },
+    {
+      "id": "ws-mux-101",
+      "area": "ws",
+      "status": "pass",
+      "detail": "status=101 acceptValid=true extensions=null"
+    },
+    {
+      "id": "ws-control-baseline-item",
+      "area": "ws",
+      "status": "pass",
+      "detail": "firstValueType=baseline"
+    },
+    {
+      "id": "ws-follow-snapshot-item",
+      "area": "ws",
+      "status": "pass",
+      "detail": "type=snapshot cursor=2 records=3 hasMore=false"
+    },
+    {
+      "id": "ws-follow-two-streams-snapshot",
+      "area": "ws",
+      "status": "pass",
+      "detail": "follow1=29ms follow2=31ms"
+    },
+    {
+      "id": "session-prompt-accepted",
+      "area": "session",
+      "status": "pass",
+      "detail": "ok=true value={\"accepted\":true}"
+    },
+    {
+      "id": "ws-cancel-one-stream-silent",
+      "area": "ws",
+      "status": "pass",
+      "detail": "follow1 frames after cancel=0 (expected 0: silent cancel)"
+    },
+    {
+      "id": "ws-concurrent-other-stream-continues",
+      "area": "ws",
+      "status": "pass",
+      "detail": "follow2 event items after cancel=16"
+    },
+    {
+      "id": "ws-follow-event-user-message",
+      "area": "ws",
+      "status": "pass",
+      "detail": "user/message seen=true"
+    },
+    {
+      "id": "ws-heartbeat-ping-pong",
+      "area": "ws",
+      "status": "pass",
+      "detail": "pings=2 pongs=2 intervals=2012"
+    },
+    {
+      "id": "session-events-contains-prompt",
+      "area": "session",
+      "status": "pass",
+      "detail": "records=19 userMessages=4 textPresent=true types=permission/preset,sandbox/mode,approval/policy,agent/inbox/spliced,turn/start,agent/inbox/spliced,step/start,system/message,user/message,user/message,user/message,user/message,request/header,request/context,session/title,session/title-llm-request,assistant/attempt,step/end,turn/end"
+    },
+    {
+      "id": "session-page-after-equals-events",
+      "area": "session",
+      "status": "pass",
+      "detail": "equal=true"
+    },
+    {
+      "id": "session-state-after-prompt",
+      "area": "session",
+      "status": "pass",
+      "detail": "running=false active=true"
+    },
+    {
+      "id": "session-wait-shape",
+      "area": "session",
+      "status": "pass",
+      "detail": "reason=idle"
+    },
+    {
+      "id": "session-cancel-when-not-running",
+      "area": "session",
+      "status": "pass",
+      "detail": "ok=true value={\"accepted\":true}"
+    },
+    {
+      "id": "session-state-after-idle-cancel-readback",
+      "area": "session",
+      "status": "pass",
+      "detail": "cursor=18 running=false"
+    },
+    {
+      "id": "session-prompt-duplicate-request-id-idempotent",
+      "area": "session",
+      "status": "pass",
+      "detail": "accepted=true promptTextUserMessages=1 turnStarts=1 cursor=18"
+    },
+    {
+      "id": "ws-no-cookie-401",
+      "area": "ws",
+      "status": "pass",
+      "detail": "kind=rejected status=401"
+    },
+    {
+      "id": "ws-wrong-origin-403",
+      "area": "ws",
+      "status": "pass",
+      "detail": "kind=rejected status=403"
+    },
+    {
+      "id": "ws-origin-omitted-behavior",
+      "area": "ws",
+      "status": "info",
+      "detail": "kind=upgraded status=101 (Host fence still applies; browsers always attach Origin on WS)"
+    },
+    {
+      "id": "ws-binary-frame-close-1003",
+      "area": "ws",
+      "status": "pass",
+      "detail": "code=1003 reason=text messages required"
+    },
+    {
+      "id": "ws-invalid-json-close-1008",
+      "area": "ws",
+      "status": "pass",
+      "detail": "code=1008 reason=invalid Remote stream request"
+    },
+    {
+      "id": "ws-duplicate-open-close-1008",
+      "area": "ws",
+      "status": "pass",
+      "detail": "code=1008 reason=invalid Remote stream request"
+    },
+    {
+      "id": "ws-unknown-endpoint-error-frame",
+      "area": "ws",
+      "status": "pass",
+      "detail": "frameType=error code=gateway/invocation-unavailable"
+    },
+    {
+      "id": "ws-connection-survives-stream-error",
+      "area": "ws",
+      "status": "pass",
+      "detail": "alive=true"
+    },
+    {
+      "id": "ws-open-payload-empty-error",
+      "area": "ws",
+      "status": "pass",
+      "detail": "code=gateway/internal"
+    },
+    {
+      "id": "ws-open-payload-noargs-error",
+      "area": "ws",
+      "status": "pass",
+      "detail": "code=gateway/arguments-invalid"
+    },
+    {
+      "id": "ws-nonstream-method-error-frame",
+      "area": "ws",
+      "status": "pass",
+      "detail": "frameType=error code=gateway/signature-invalid"
+    },
+    {
+      "id": "http-stream-method-business-error",
+      "area": "http",
+      "status": "pass",
+      "detail": "status=200 code=gateway/signature-invalid"
+    },
+    {
+      "id": "ws-uplink-overflow-error",
+      "area": "ws",
+      "status": "pass",
+      "detail": "frames=6 bytes=300372 code=gateway/uplink-overflow"
+    },
+    {
+      "id": "ws-item-after-end-error",
+      "area": "ws",
+      "status": "pass",
+      "detail": "code=gateway/protocol"
+    },
+    {
+      "id": "ws-server-end-frame",
+      "area": "ws",
+      "status": "pass",
+      "detail": "end frame received (streamId=end-ue-1)"
+    },
+    {
+      "id": "ws-idle-survival-10s-auto-pong",
+      "area": "ws",
+      "status": "pass",
+      "detail": "elapsedMs=10010 pings=277,2281,4286,6296,8308 pongs=5 open=true"
+    },
+    {
+      "id": "ws-no-pong-heartbeat-termination",
+      "area": "ws",
+      "status": "pass",
+      "detail": "closedAfterMs=4271 pings=265,2268 closeFrame=none"
+    },
+    {
+      "id": "ws-deflate-negotiation",
+      "area": "ws",
+      "status": "pass",
+      "detail": "responseExtensions=permessage-deflate compressedFrames=1 inflatedFrames=1 decoded=true"
+    },
+    {
+      "id": "isolation-baseline-main-200",
+      "area": "isolation",
+      "status": "pass",
+      "detail": "status=200"
+    },
+    {
+      "id": "isolation-same-cookie-other-port-head-401",
+      "area": "isolation",
+      "status": "pass",
+      "detail": "status=401"
+    },
+    {
+      "id": "isolation-same-cookie-other-port-api-401",
+      "area": "isolation",
+      "status": "pass",
+      "detail": "status=401"
+    },
+    {
+      "id": "isolation-renamed-cookie-other-port-401",
+      "area": "isolation",
+      "status": "pass",
+      "detail": "status=401"
+    },
+    {
+      "id": "isolation-tampered-cookie-401",
+      "area": "isolation",
+      "status": "pass",
+      "detail": "status=401"
+    },
+    {
+      "id": "isolation-same-ip-other-origin-http-403",
+      "area": "isolation",
+      "status": "pass",
+      "detail": "status=403"
+    },
+    {
+      "id": "isolation-host-override-authority-cookie-rejected",
+      "area": "isolation",
+      "status": "pass",
+      "detail": "host=2.0.1.3:3084 status=401"
+    },
+    {
+      "id": "isolation-host-origin-mismatch-403",
+      "area": "isolation",
+      "status": "pass",
+      "detail": "status=403"
+    },
+    {
+      "id": "isolation-host-and-origin-other-with-main-cookie",
+      "area": "isolation",
+      "status": "info",
+      "detail": "status=401 (Host/Origin match the other authority; cookie value/name still bound to main authority)"
+    },
+    {
+      "id": "isolation-second-instance-no-cookie-401",
+      "area": "isolation",
+      "status": "pass",
+      "detail": "status=401"
+    },
+    {
+      "id": "stop-main",
+      "area": "cleanup",
+      "status": "info",
+      "detail": "pid=37520 port=3083 stopped=true stillListening=false ownerUrlFileRemoved=true"
+    },
+    {
+      "id": "stop-isolation",
+      "area": "cleanup",
+      "status": "info",
+      "detail": "pid=27864 port=3084 stopped=true stillListening=false ownerUrlFileRemoved=true"
+    }
+  ],
+  "failure": null,
+  "written": {
+    "01-pairing.json": {
+      "bytes": 4300,
+      "sha256": "d6954eb1bf201c567ac38b51f0c9ffffe355d39a441d2275b41a453833379a6e"
+    },
+    "02-http-boundary.json": {
+      "bytes": 30561,
+      "sha256": "f8ba2aacbc615a10842b60574e46f29a7cd916322626531cdc4f0e30bf784002"
+    },
+    "03-session-http.json": {
+      "bytes": 165912,
+      "sha256": "3a522cfedcae81e57852164c32e9c626cd1c4110d2cbb8815ccee58300c79e96"
+    },
+    "04-mux.json": {
+      "bytes": 61465,
+      "sha256": "e01cedf777403716cac1427d423afac7192f5a022aefce47a3d4fa0d719d3770"
+    },
+    "05-isolation.json": {
+      "bytes": 11425,
+      "sha256": "74617996a8af44a9ea74d2d9d353be3bc21d6651d66d224f4adb80c47797b45b"
+    },
+    "frame-session-control-baseline.json": {
+      "bytes": 2615,
+      "sha256": "e4f6b3da2d14e36fb92e80f238f2204af046ac7345a04e937b190d0ba954ba23"
+    },
+    "frame-session-follow-snapshot.json": {
+      "bytes": 3209,
+      "sha256": "366c0012eb5accd952fcdc16404f56c0fde025812a227843b7c5b72c586cf99a"
+    },
+    "frame-session-follow-event.json": {
+      "bytes": 776,
+      "sha256": "78198e4a046bb5f9da7898d1ebcc31aa1a62d41a1957d3bead85cf9c22c29622"
+    },
+    "frame-session-follow-user-message.json": {
+      "bytes": 639,
+      "sha256": "e07ed45a942c2ada5cab4ec747684f6090c8722ba5d01ad2997c075cbd59d0f6"
+    },
+    "frame-session-follow-assistant-stream.json": {
+      "bytes": 293,
+      "sha256": "cd646a3dfeac3cc925b3abc80e45e082090885e9b0dd64b061aebc554ab676fd"
+    },
+    "frame-session-control-projection.json": {
+      "bytes": 835,
+      "sha256": "038d7f4f584e57f3f20e1f648ee4852923b9c8090af98d5646770413c2cb3b72"
+    },
+    "frame-error-unknown-endpoint.json": {
+      "bytes": 275,
+      "sha256": "88d9543e0d91088ab32bece31c5ce8ab9e3521901680b3d4587bd6288984522b"
+    },
+    "frame-error-open-payload-empty.json": {
+      "bytes": 207,
+      "sha256": "8f269dca5b38428af3c191e97431839270b6020d4ee29ea51fa041b7398851ed"
+    },
+    "frame-error-follow-missing-request.json": {
+      "bytes": 283,
+      "sha256": "6a3a824a70b481d24756861397018c6386247439e36c7e0f4a3a1c5de4be588d"
+    },
+    "frame-error-nonstream-via-mux.json": {
+      "bytes": 279,
+      "sha256": "a3d50d6e87cf6a3e662cc084e74ab24705712f7c28fd8d08a20685fdb6e39338"
+    },
+    "frame-error-uplink-overflow.json": {
+      "bytes": 243,
+      "sha256": "919e8898ebb2b5b712dad443108097929e007466fc4a03a81dcbb1504b62ad89"
+    },
+    "frame-error-item-after-end.json": {
+      "bytes": 220,
+      "sha256": "7e4a48b9360f1e658c9902d5febf34d1fcdf3f46a561f4e6123afc4dc13e04b3"
+    },
+    "frame-stream-end.json": {
+      "bytes": 46,
+      "sha256": "758097f54f9d1a0ea51f089d32d0c98671075b676dc510448ed903131601fbb2"
+    },
+    "frame-session-control-baseline-deflate-negotiated.json": {
+      "bytes": 3151,
+      "sha256": "7ca2467ea0fd0ee4f032eed3f296daf671f76ad85222d5879028deeda2e2866e"
+    }
+  },
+  "redaction": {
+    "excluded": [
+      "dsh-remote cookie value",
+      "dsh-auth owner cookie value",
+      "launch token",
+      "owner URL",
+      "pairing secret",
+      "pairing code",
+      "pairing request id"
+    ],
+    "placeholders": [
+      "<RUNTIME>",
+      "<WORKSPACE>",
+      "<HOME>",
+      "<HOME_ISOLATION>"
+    ],
+    "leakGuard": "every evidence file is scanned for registered secret literals and token= URLs before writing",
+    "secretLiteralsChecked": 8
+  }
+}

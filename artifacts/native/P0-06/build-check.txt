@@ -1,0 +1,9 @@
+P0-06 author rebuild check (deterministic HAP from committed tree)
+checkedAt: 2026-12-17 23:38 +08
+commit: 4208d6f (feat(native): P0-06 native minimal session run) — git status clean before & after
+command: . .\scripts\env\activate.ps1; .\scripts\env\Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned
+result: BUILD SUCCESSFUL in 1 s 605 ms; 33 tasks in total: 15 executed, 18 up-to-date
+HAP before: 2,356,058 B | mtime 2026-12-17 23:29:21.691 | SHA-256 1D1B121689055E52833AE665E8518C6D234131FCA6174F7C3EDD57CC7FD2F6C8
+HAP after : 2,356,058 B | mtime 2026-12-17 23:29:21.691 | SHA-256 1D1B121689055E52833AE665E8518C6D234131FCA6174F7C3EDD57CC7FD2F6C8
+same SHA/size/mtime: TRUE
+note: the HAP installed on the emulator for all main P0-06 evidence is this same 1D1B1216…F6C8 build (device updateTime 23:29:24.861). This rebuild is an author check only; red-verifier should independently rebuild/re-check.

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17T15:36:53.308Z",
-  "scannedRepoTextFiles": 931,
+  "generatedAt": "2026-12-17T15:38:09.555Z",
+  "scannedRepoTextFiles": 932,
   "knownSecrets": 259,
   "knownSecretKinds": {
     "owner-token": 3,
@@ -11,7 +11,7 @@
     "anonymous-user-id": 3
   },
   "knownSecretHits": 0,
-  "p06TextFiles": 31,
+  "p06TextFiles": 32,
   "highRiskMatches": 0,
   "envPathFiles": [
     {

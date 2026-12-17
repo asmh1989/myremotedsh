@@ -1,6 +1,6 @@
 # DSH Remote 原生能力清单与合同登记表
 
-> 编号：P0-01（盘点）＋ P0-02（合同）整合；P0-03 设备结果见 §6。
+> 编号：P0-01（盘点）＋ P0-02（合同）整合；P0-03–P0-06 设备结果见 §6。
 > 目标安装：DeepSeek Harness **0.3.0-rc.3**（Windows Desktop，`app.asar` 内 `@deepseek-ai/*` 均为 0.3.0-rc.3）。
 > 设备：HarmonyOS 7.0.0(26.0.0) 模拟器 `dsh_remote_api26`，1320×2232 @480dpi（约 440×744vp），API 26。
 > 编写：lead（整合 web-inventory / contract-scout / wire-prober / platform-spike / red-verifier 的证据）；日期：2026-12-17（UTC+8）。
@@ -208,11 +208,35 @@
 
 ---
 
-## 7. 缺口 / 风险 / 下一步（截至 P0-05）
+## 6.3 P0-06 设备实测回填（原生最小会话）
+
+> 完整记录、时间线、命令见 [artifacts/native/P0-06/README.md](../artifacts/native/P0-06/README.md)；Host 对账 `tools/native-p06/readback.mjs`、Web 对照 `tools/native-p06/web-compare.mjs`、workspace 守卫 `tools/native-p06/workspace-guard.mjs`。
+> 隔离实例 `http://2.0.1.3:3092`（真实模型 `vigo-dsv41-flash` Low，`%TEMP%\dsh-native-p04`）；**最终 HAP `1D1B121689055E52833AE665E8518C6D234131FCA6174F7C3EDD57CC7FD2F6C8`**（2,356,058 B，23:29:21.691；设备 `updateTime 1797521364861` = 23:29:24.861 +08）；模拟器 API 26。
+> 交付提交 `4208d6f`（`feat(native): P0-06 native minimal session run`，23:38）。**状态：作者交付完成，待红队独立复核**；验收记录以 [native-acceptance.md](native-acceptance.md) 为准。提交后从干净树重构建 HAP sha/size/mtime 不变（`artifacts/native/P0-06/build-check.txt`）；单测 **60 pass / 0 fail**（新增 5）。
+> 主会话 `session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625`（cwd `<TEST_ROOT>\a\same-name`）；3 条 user 发起消息 seq 8/24/32；`turn/end` seq 18 completed / 27 aborted(user) / 40 completed；cursor 40 / records 41；JSONL sha `7bfca49e9e614f3afb50257fade64b4b2c9f209df435e148a9d902ceed97c736`（42 行 / 16 帧 / 33,198 B）。另有 build1 dry-run 会话 `3e1967b5…`（已披露，非主证据）。
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| RUN-01 入口/新建 | ✅ 纯 ArkUI `SessionRunView`（无 WebView）从列表选 cwd → `session/create` → `session-9d7826…`（23:29:38.838，28 ms）；Host list 出现、cwd 为测试 workspace；`session/create` 不自动重试 | `device/01-open-view.txt`、`02-created.txt`、`p06-01/02*.jpeg`；`host/readback-01-*` |
+| RUN-02 订阅先于发送 | ✅ WS 101 `23:29:46.314` → 首快照 `.318`（4 ms）cursor 2/records 3/hasMore false/header cwd 回读=是；**初始窗口 0/0/0/0**；首次发送 `23:29:56.696`（晚于快照 10378 ms） | `device/03-subscribed.txt`、`p06-03*.jpeg` |
+| RUN-03 唯一文本 | ✅ `P0-06-a7c31f`：requestId `571d454b…` accepted 23 ms；`user/message` seq 8 恰 1 条（rpcId 匹配、同 rpcId 条数 1、重复 0）；assistant seq 16（89 字）；`turn/end` seq 18 completed；assistant-stream 37 帧/rev 37/缺口 0；follow 19/20；readback 24/24；JSONL 21 行 sha `04d22c78…` | `device/04-first-round.txt`、`p06-04*.jpeg`；`host/readback-01-after-first.json` |
+| RUN-04 第二条+停止 | ✅ `requestId d7be21f3…` accepted `23:31:05.680`（41 ms）；user seq 24；assistant seq 25 仅 reasoning（426 字，text 0）；**`turn/end` seq 27 aborted/user**；cancel POST `23:31:06.769`→accepted `.800`；停止后 1.5 s `cursor 27 / records 28 / assistant 2` 冻结；after-stop readback 29/29（停止后无事件）；随后工具轮可再次发送；无自动重发。**显示 `cancel 受理→turn/end 可见 -11 ms` 为 WS 先到/HTTP 回执后记的符号瑕疵**（停止本身生效） | `device/05-second-stopped.txt`、`p06-05*.jpeg`；`host/readback-02-after-stop.json` |
+| RUN-05 只读工具 | ✅ 专用提示 → user seq 32 → `tool/call` seq 34 **read**（`p06-note.txt`）→ `tool/result` seq 35 `isError=false` 含 `P0-06-ONLY-READ-NONCE-4b9e` → assistant seq 38（619 字含 nonce）→ `turn/end` seq 40 completed；主会话唯一工具名 `read`；readback 36/36；**workspace 树哈希 `6e94eadc…` 前后不变**（2 文件 0 增删改，覆盖 dry-run+主跑） | `device/06-tool-round.txt`、`p06-06*.jpeg`；`host/readback-03-after-tool.json`、`workspace-before/after.json` |
+| RUN-06 离开重开/回读 | ✅ 返回列表刷新 9 条 → 主会话标题「Identifier-only session request」→ 点开原生历史屏显示同 session（首答/长文本/「本轮已停止」/read 结果/nonce）；设备内 `session/events` 回读 cursor 40/records 41、与 follow 窗口 seq 逐项相等=是；历史视图 user 3/assistant 2/toolCalls 1/toolResults 1/hidden 31；Web 访问未新增事件 | `device/07-history-readback.txt`、`08-after-back-list.txt`、`09-reopen-history.txt`、`p06-07/08/09*.jpeg`；`host/readback-04-final.json`、`05-after-web.json` |
+| RUN-07 电脑端 Web 对照 | ✅ 官方 Web（headless Edge，只读）打开**同一 session**：标题一致、3 条 user 气泡与 Host 逐字一致且唯一、首答渲染文本匹配（去 markdown）、**turn 2 过程条「已停止」**、turn 1/3「已完成」、nonce 与 read 工具行在 DOM；**13/13 PASS**；访问前后 cursor 40 / JSONL sha 不变（无 end-seed） | `web/web-compare.json`、`web-state.json`、`web-conversation.txt`、`web-p06-*.png`；`host/readback-05-after-web.json` |
+| Host 对账 / 状态 | ✅ 5 次 readback 全 PASS（24/29/36/38/32 项）；RPC events 与 JSONL 的 seq/type 列表逐项全等；state `active=true,running=false,queue=[],pendingInput=[]`；41 事件 = 3 基线 + turn1(3..18) + title(19) + turn2(20..27) + turn3(28..40)；user/message 6 条 = 3 user 发起 + 3 注入 | `host/readback-01..05*.json`；README §4 |
+| 构建 / 单测 / 脱敏 | ✅ 单测 60 pass；提交后重构建 HAP 完全一致（1 s 605 ms，33 tasks）；leak-scan：926+ 文本 / 259 已知隔离凭据值 / **0 命中**，P0-06 高风险 0；4 个 device dump + 1 张 Web 截图含隔离测试路径（P0-04 同类 LOW，披露见 README §7） | `unit-tests.txt`、`build-check.txt`、`build-log.txt`、`leak-scan.*`、`device/hap-facts.txt` |
+
+**P0-06 未证/受限（须保留）**：① 模拟器/单实例/单模型（`vigo-dsv41-flash` Low）；主跑 3 条 prompt（2 完成 + 1 停止轮 + 工具轮），无长会话/重复稳定性压测；② build1 dry-run（会话 `3e1967…`）中模型对裸 nonce 自动触发 **1 次 `pwsh` 只读列目录** + 2 次 `read`（命令仅 `Get-Location; Get-ChildItem -Force | Select-Object Mode,Length,Name`，sandbox 只读、workspace 哈希未变）；**主跑仅 `read`**；dry-run 的 `-fill` 追加/IME 遮挡、旧标签已留档于 `device/dryrun-build1/`，build2 修复后未重跑该会话；③ pending 瞬间未截取（accepted 23–41 ms；无独立乐观气泡，靠 rpcNote 状态 + 服务端 rpcId 对账）；④ 停止显示 `-11 ms` 符号瑕疵（WS turn/end 先于 cancel HTTP 回执）；停止轮 assistant 仅 reasoning 无正文；⑤ UI「文本增量」含 reasoning（首轮 389 vs 正文 89；停止轮 815 全 reasoning；累计 1677 vs 最终 619），最终正文以 `assistant/message`/Host 回读为准；⑥ 工具轮 assistant 最终 619 字除 nonce 外还续写了线性一致性正文（模型自发，不影响 read/result 对账、无写操作）；⑦ Web 只读 DOM/截图，`read` 工具行在折叠过程内未展开，assistant 渲染文本去 markdown 后比较；Web 未触发 end-seed；⑧ `SessionRunView` 不支持输入已有 sessionId 恢复（每次新建）；RUN-06 经列表 → P0-04 历史屏重开；杀进程/断网/后台/重连归 P0-07；⑨ 4 个 device dump + `web-p06-conversation-top.png` 含隔离测试路径 `C:\Users\…\Temp\dsh-p0-test\native-p04\a\same-name`（测试夹具，非秘密；readback/Web 文本已脱敏）；⑩ 未做失败分支（`session/prompt` 失败、`session/cancel` 被拒、畸形/未知流界面）、审批、并发、断网/退后台/Host 重启/撤销/旧帧（P0-07）。
+
+---
+
+## 7. 缺口 / 风险 / 下一步（截至 P0-06）
 
 **P0-03 已证明**：凭据受保护存储与冷启动恢复、HEAD 200/401/403 分流、只读 `session/list`、退出/离开/重新配对/模式切换、403 不清凭据不循环。
 **P0-04 已证明**：原生只读会话列表 + 历史（真实夹具、空列表/空对话/同名目录/删除/分页 39/39/Web 73/73/只读）；详见 §6.1。
 **P0-05 已证明**：Network Kit 同源 WS 101 + Cookie/Origin 存在性（`dsh-remote-*`、含端口 Origin=Host）、101 后 2–30 ms 业务数据、`session/control`+`session/follow` 快照/事件/`assistant-stream`（与 Host 参考/真实 prompt 逐项一致）、并发两流与取消隔离、error/end/cancel、1000/1001/1008、1 MiB 文本帧、binary 标记、心跳存活与 `--no-pong` 传输断开、401/403 栅栏（不建业务流）、同视图重连与 Host 重启恢复；详见 §6.2。**红队 23:27 复核：通过（有保留）**；MUX-06 `受限`；按 §0.3 前置 P0-03/P0-04 仍未收口（不升级前置）。
+**P0-06 已证明**：纯 ArkUI 最小会话闭环（新建 → 订阅首快照先于发送 → 唯一文本 → 长文本+停止 → 只读 read → session/events 回读 → 离开重开）；Host RPC/JSONL 对账 38/38、Web 同会话对照 13/13、workspace 只读未变；详见 §6.3。**待红队复核**（不自行判通过）。
 
 **P0-03 未证/受限（须保留在验收）**：
 1. 同主机不同端口**设备端**隔离：仅单测 + wire（设备无多 origin 入口可切 lastOrigin；如需强证需加“设备端多 origin 切换”入口或调试夹具——未做）。
@@ -222,11 +246,11 @@
 5. `performLogout` 的 ArkWeb `clearAllCookiesSync(false)` 是**全局清**（会清同设备其他 Web 登录态），验收按“全局”记录；原生 Asset 按 origin 隔离。
 6. P0-05 剩余受限（详见 §6.2）：设备不 offer deflate → 压缩协商成功/失败路径仅 mock/Node；只测到 1 MiB 文本帧；服务端畸形帧/未知 streamId 仅单测；真实 Host `end` 未观察（mock 验证）；`1003/1009/1011` 未触发；控制投影基线值未逐项对账；`workspace/follow`/`observeState`/`$events` 未在设备测；模拟器/单实例；pong 超时 UI 标题被 error 覆盖（日志保留 close）；4 次 HAP 构建（最终 `F730…`）；11 轮真实模型可能计费。
 7. P0-04 剩余受限（详见 §6.1）：DATA-05 rc.3 无 Web 删除入口（Host 文件删除替代）；`session/list` 无最近消息文本；Web 打开冷会话会写 `session/end-seed` restore marker；设备端未见 `gateway/*` 等错误 UI；`turnWindow` App 未用 / `surfaceOp:'replace'` 等未测；S_B 未 Web 正文对照；单模型/单实例、模拟器非真机。
-8. P0-06：running cancel、assistant 完成、tool 只读、电脑端对照——隔离环境**已可跑真实模型**（`np/vigo-dsv41-flash`，`NP_API_KEY` 引用仅 `%TEMP%` 隔离 home；P0-04 已用 8 轮 prompt，可能计费）；P0-06 的取消/审批等仍待做。
+8. P0-06 剩余受限（详见 §6.3）：模拟器/单模型；build1 dry-run 会话 `3e1967…` 有模型自发的 1 次只读 `pwsh` 列目录 + 2 次 `read`（主跑仅 `read`，无写、workspace 未变）；pending 未截取；停止 `-11 ms` 显示瑕疵；文本增量含 reasoning；工具轮 assistant 续写线性一致性正文；Web 仅只读 DOM（read 行在折叠过程内）；SessionRunView 不支持按 sessionId 恢复；4 个 device dump + 1 张 Web 截图含隔离测试路径（P0-04 同类 LOW）；未做失败分支/审批/并发/断网/后台/Host 重启/撤销/旧帧（P0-07）。**待红队复核**。
 9. `workspace/follow` 无 wire 实测；P1 项目树前需补测。
 10. Web 盘点中未测项（真实用户 profile 插件、真实会话数据、审批/工具交互等）见 web-inventory §7。
 
-**下一编号**：P0-06 原生最小会话（新建测试会话 → 订阅 → 发送唯一测试文本 → 增量/完成/最终历史 → 第二条并停止 → 只读工具；电脑端核对同一会话、无重复、停止状态一致；禁止依赖完整 Web 页）与 P0-07 恢复与故障注入（T1–T4）。
+**下一编号**：P0-07 恢复与故障注入（发送回执前断网、流中断网、退后台、切会话、Host 重启、身份撤销、晚到旧帧；T1–T4；见 `artifacts/native/P0-01/red-audit/verification-plan.md` §5 REC-01..09）。P0-06 已交付待红队复核。
 
 ---
 

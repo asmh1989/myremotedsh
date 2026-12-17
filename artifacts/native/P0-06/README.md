@@ -2,7 +2,7 @@
 
 > 状态：**作者交付完成，待红队独立复核**（2026-12-17 23:36 +08）。本 README 只记录作者侧证据与自检；独立复核、验收结论以红队写入的 [docs/native-acceptance.md](../../../docs/native-acceptance.md) 与 [docs/native-workspace.md](../../../docs/native-workspace.md) 回填为准。
 >
-> 交付提交：`__FEAT_SHA__`（feat，含本 README、代码、工具与证据）；docs 回填：`__DOCS_SHA__`（capabilities §6.3 / workspace 注记 / 本行）。构建 HAP 的工作树 == 该 feat 提交树（见 §2）。
+> 交付提交：**`4208d6f`**（`feat(native): P0-06 native minimal session run`，完整 `4208d6fac9e468292bd7428e7461afbdb620ec14`；含本 README、代码、工具与证据）。docs 回填见 `docs/native-capabilities.md` §6.3 与 `docs/native-workspace.md` P0-06 注记（本 feat 之后的 docs 提交）。构建 HAP 的工作树 == 该 feat 提交树（见 §2 重构建校验）。
 
 ## 0. 结论
 
@@ -40,7 +40,7 @@
 | `artifacts/native/P0-06/host/` | 5 份 readback JSON + workspace before/after JSON |
 | `artifacts/native/P0-06/device/` | 9 份 UI layout dump + 9 张截图 + `hap-facts.txt`（含 hilog 摘录）；`dryrun-build1/` 为 build1 试跑归档 |
 | `artifacts/native/P0-06/web/` | `web-compare.json`、`web-state.json`、`web-conversation.txt`、3 张 Web 截图 |
-| `artifacts/native/P0-06/` 根 | `leak-scan.cjs/.json/.txt`、`unit-tests.txt`、`build-log.txt` |
+| `artifacts/native/P0-06/` 根 | `leak-scan.cjs/.json/.txt`、`unit-tests.txt`、`build-log.txt`、`build-check.txt`（提交后从干净树重构建的确定性校验） |
 | docs（docs 回填 commit） | `docs/native-capabilities.md` §6.3 + §7；`docs/native-workspace.md` P0-06 行注记（**不自行勾选**）；红队负责 `docs/native-acceptance.md` |
 
 ## 2. HAP 绑定与构建迭代
@@ -54,6 +54,7 @@
 | 设备安装 | `hdc -t 127.0.0.1:5555 install -r <HAP>` 成功；force-stop + start 后列表 8 条（含 dry-run）→ 主跑后 9 条 |
 | `bm dump -n com.asmh1989.dshremote` | `versionName 0.1.0` / `versionCode 1000000` / `appSignType none` / `debug true`；`installTime 1797515339464` = 21:48:59.464 +08；**`updateTime 1797521364861` = 23:29:24.861 +08**；`device/hap-facts.txt` |
 | 源码绑定 | 最终 HAP 由本 feat 提交的同一工作树构建（构建于提交前 1–2 分钟；提交只新增 README/不改源码）；`run.ts`/`SessionRunView.ets` 未再改动 |
+| 提交后重构建校验（23:38） | 从 `4208d6f` 干净树再次 `Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned`：BUILD SUCCESSFUL 1 s 605 ms，33 tasks（15 executed / 18 up-to-date）；HAP **SHA/size/mtime 完全不变**（`1D1B…F6C8` / 2,356,058 B / 23:29:21.691）→ `build-check.txt`；仅作者校验，红队应独立重构建 |
 | 设备 | 模拟器 `dsh_remote_api26`，HarmonyOS 7.0.0(26.0.0)，1320×2232，hdc `127.0.0.1:5555` |
 
 **构建迭代（如实披露）**：
@@ -169,7 +170,7 @@ node artifacts/native/P0-06/leak-scan.cjs
 
 ## 7. 脱敏 / 证据卫生
 
-- `leak-scan.cjs` → `leak-scan.txt` / `leak-scan.json`（23:35 运行，23:36 在写 README 后重跑以覆盖终稿）：扫描仓库文本 **926+** 文件、**259** 个去重已知隔离秘密值（owner-token 3、credential-secret 9、cookie-fingerprint-key 122、deviceId 120、generic-credential-scalar 2、anonymous-user-id 3；读取自隔离 runtime / 用户 profile / 环境变量，**值从不打印**）→ **仓库命中 0**；P0-06 文本高风险模式（sk-/Bearer/Cookie 值/query token/pairing code/api key/owner-url 字面量）→ **0**。
+- `leak-scan.cjs` → `leak-scan.txt` / `leak-scan.json`（23:35 初扫；终扫覆盖 README/文档，generatedAt 见 `leak-scan.txt`）：扫描仓库文本 **932** 文件、**259** 个去重已知隔离秘密值（owner-token 3、credential-secret 9、cookie-fingerprint-key 122、deviceId 120、generic-credential-scalar 2、anonymous-user-id 3；读取自隔离 runtime / 用户 profile / 环境变量，**值从不打印**）→ **仓库命中 0**；P0-06 文本高风险模式（sk-/Bearer/Cookie 值/query token/pairing code/api key/owner-url 字面量）→ **0**。
 - 未写任何 cookie、token、配对码、owner URL、真实用户数据、真实项目源码或未脱敏流量；`host/readback-*.json` 的 cwd/路径统一 `<TEST_ROOT>` / `<TEMP>` / `<RUNTIME>`；`web/web-compare.json`、`web-state.json`、`web-conversation.txt` 经 redactor（owner URL/token、runtime、test root、TEMP）处理，文本中 0 处 `Users/AppData/dsh-p0-test`。
 - **如实披露的隔离测试路径（非秘密；同类 P0-04 红队已裁 LOW）**：4 个 device dump 文本含完整 `C:\Users\sun\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name`（`06-tool-round.txt` 的 read 参数、`07-history-readback.txt` 的工具调用/结果条目、`09-reopen-history.txt`、`dryrun-build1/04b-first-round.txt` 的 `notes.txt`/`p06-note.txt` 结果）；Web 截图 `web-p06-conversation-top.png` 的「环境」面板截断显示同一测试路径。均为**隔离夹具 cwd**，不含真实项目/用户数据/凭据；readback JSON 已全部脱敏。
 - 本目录所有证据为 `.txt/.json/.md/.jpeg/.png/.cjs`（无 `*.log` 入库；构建日志保存为 `build-log.txt`、单测为 `unit-tests.txt`）；`device/hap-facts.txt` 含 6 行 hilog（`DshRemoteMux` 3 + `DshRemoteNative` 3，无凭据）。

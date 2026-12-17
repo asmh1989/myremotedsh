@@ -185,10 +185,34 @@
 
 ---
 
-## 7. 缺口 / 风险 / 下一步（截至 P0-04）
+## 6.2 P0-05 设备实测回填（实时流 WebSocket）
+
+> 完整记录、时间线、命令见 [artifacts/native/P0-05/README.md](../artifacts/native/P0-05/README.md)；真实 Host 参考/prompt 助手 [REFERENCE.md](../tools/native-p05/REFERENCE.md)；同源 mock [MOCK.md](../tools/native-p05/MOCK.md)；纯 reducer 回放 `reference/reducer-replay.json`（38/38）。
+> 隔离实例 `http://2.0.1.3:3092`（真实模型，`%TEMP%\dsh-native-p04`）；**最终 HAP `F73017A2E1E4D6A9E0E13C80C2231AD8C7DAA9EAE3F6DA5EAD2FA1975C5140EE`**（2,126,368 B，23:12:25；设备 `updateTime 1797520345539` = 23:12:25.539 +08）；模拟器 API 26。最终 HAP 的 MUX-01..07 证据在 `artifacts/native/P0-05/device/final/`；早期 3 次构建为长对话/迭代补充（README §2）。
+> 交付提交 `e5e2629`（`feat(native): P0-05 native mux websocket stream probe`，23:20）。**红队复核：待定**（见 task-11；验收记录以 [native-acceptance.md](native-acceptance.md) 为准）。
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| MUX-01 握手（101 / Cookie / Origin / 扩展 / 子协议） | ✅ 同源 `/api/remote.mux` → **101**；响应头仅 3 个：`connection, sec-websocket-accept, upgrade`；`Sec-WebSocket-Accept` 存在；**无** `Sec-WebSocket-Extensions` / `Sec-WebSocket-Protocol` / `Set-Cookie`。mock 握手记录：`hasCookie=true,cookieCount=1,cookiePrefixDshRemote=true,cookieName="dsh-remote-*",hasOtherCookie=false`；`origin="http://2.0.1.3:3092"`、`host="2.0.1.3:3092"`、`originHasPort=true`、`originAuthorityEqualsHost=true`；`hasUpgrade/Connection/SecKey=true,secVersion=13`；客户端帧 masked；无 Cookie 值/Key 值入库 | `device/final/01-real-connect-snapshot.txt`、`13-mock-connect.txt`；`mock/final-state-01-after-connect.json`（handshakes[0]）；`final/hilog-excerpt.txt` |
+| MUX-02 101 后业务数据 / 首快照 | ✅ 101 后 **2 ms** 收到首个可解码文本帧（control baseline 2231 B），随后 follow 快照 `cursor 66/records 67/hasMore false/title「P0-05 实时流会话」`（Host 重启后）；构建 2 空会话首快照 `cursor 3/records 4` 与 `s-stream.json before` 一致。第 8 轮设备：`cursor 66→77, records 67→78, event 11, assistant 7(start1/chunk5/end1), revision 7, 文本 4「实时流八」, committed@75` = prompt 输出 `range [67,77], user 71, assistant 75, stateAfter.cursor 77`；第 9 轮 → `cursor 85/records 86/event 8/assistant 14/revision 14/文本 8「实时流八实时流九」/@83` = `[78,85]`。S_REF 真实帧回放 reducer **38/38** | `device/final/01/03/05/24`、`p05-F01/F03/F05`；`reference/device-s-stream-round-8/9.json`；`reference/reducer-replay.json`、`s-stream.json`、`s-ref-frames.json`；`tests/unit/stream.test.ts` |
+| MUX-03 生命周期 / 错误 / 取消 / 结束 / 关闭码 | ✅ 打开→快照→增量→取消（真实 Host 取消后无 error/end；B 冻结 A 继续；mock +200 ms 迟到 item 被忽略=1）→服务端 `end`（mock/end）→错误 `session/not-found`、`gateway/invocation-unavailable`、`mock/error`；重复 streamId → 整条 WS **1008** `invalid Remote stream request`；客户端 close **1000** `p05-leave`；mock close **1001** `mock peer left` / **1008** `mock policy`；pong 超时传输断 `code=0 The link is down`；同视图重连成功（新快照 85/86、计数归零） | `device/final/04/05/06/07/10/11/12/16/17/18/19/20`；`mock/final-state-02/04/05/06`；`ui-13a..14b`（构建 2） |
+| MUX-04 并发两流 / 取消隔离 | ✅ 最终 HAP 真实 Host：A+B 同开，同一第 8 轮两流均 `77/78/11 events/7 assistant/rev7/文本4/@75`（各自独立计数）；取消 B → 第 9 轮 A `85/86/19 events/14 assistant/rev14/文本8/@83`，B 冻结 `77/78/11/7/4/@75`（`cancelled`，迟 0）；control 18 projections（60 变更）；`文本帧 72`。mock：开 B→两流推进→取消 A（late 1 忽略）→B 继续、control 继续（`activeStreams=[control,followB]`） | `device/final/02/03/04/05/14/15/16`；`mock/final-state-02`；`ui-13b/14b`（构建 2） |
+| MUX-05 帧形态 / 限制 / 心跳 / 关闭码 | ✅ 全文本 JSON；mock binary（175 B payload/177 B 帧）→ `二进制 1` 标记协议异常、不解析、socket 仍可用；`mock/large` 64/256/1024 KB → 文本帧 65,630 / 262,239 / **1,048,672 B** 全成功、`maxTextBytes=1,048,672`、malformed/unknown=0；真实 Host 连接存活 33 s/145 s 持续收帧；`--no-pong`：t=5009 ms 客户端 Ping 收到无 Pong（`pongsSent=0`）→ t=9039 ms 传输断开（activeConnections 0）；设备 close 0 link down + error 200/0、计数冻结 18、不崩 | `device/final/17`、`21`、`22`；`mock/final-state-03/07`；`mock/node-selftest.json`（27/27）；`ui-01..03`、`ui-15` |
+| MUX-06 压缩协商 | ⚠️ **部分**：设备未 offer（Network Kit 不暴露 permessage-deflate）→ 响应无 `Sec-WebSocket-Extensions`，全程未压缩文本 JSON（含 1 MiB 帧）可工作；**压缩协商成功（压缩帧）/协商失败降级未在设备触发**。mock 自测：客户端 offer deflate → mock 不回扩展 → 未压缩仍工作；真实 Host deflate 仅 P0-02 Node wire 验证 | `device/final/01/13/17`；`mock/node-selftest.json`；`docs/native-contracts.md` §3.1；P0-02 `wire/04-mux.json` |
+| MUX-07 鉴权边界 | ✅ 无 Cookie 独立探测 → `error code=200 data=401`；`supportOriginPort=false` → `error code=200 data=403`；**均未 101、未开业务流**（`已发 6` 不变），主 WS 仍已连接（`文本帧 74`），之后仍可继续/重连；WS URL 仅由 origin 派生、Cookie 仅从该 origin 的凭据 store 取、`proxy:'no-proxy'`、不手写 Origin/Host | `device/final/08-real-auth-nocookie.txt`、`09-real-auth-origin.txt`、`p05-F09-auth-boundary.jpeg`；`final/hilog-excerpt.txt`（data=401/403）；`NativeMuxClient.ets` |
+| 恢复 / 重启 | ✅ 1008 关闭后同视图重连（新快照 85/86、rev14、`文本帧 2/已发 2`）；停 DSH→mock→重启 3092 后列表刷新 7 条（23:17, 50 ms）→重连快照 85/86→Host restore `end-seed` seq 86→86/87（既有 `activate:true` 语义）；旧事件不进入新连接 | `device/final/11/23/24`、`p05-F23/F24`；`ui-41/42` |
+| 纯逻辑 / 单测 | ✅ `node --test tests/unit/*.test.ts` **55 pass**（47 既有 + 8 新：follow snapshot/event/assistant-stream/control/UTF-8）；`stream.ts` 严格校验非法值；真实 S_REF 帧回放 **38/38**（follow 25/26、22 events、14 assistant、rev 14/gap0、文本「流参考一流参考二」、committed@23；control 1 baseline/22 projections/45 changes） | `tests/unit/stream.test.ts`、`artifacts/native/P0-05/reference/reducer-replay.json` |
+| 脱敏 / 日志 | ✅ hilog 61 行（`DshRemoteMux` 51 + `DshRemoteNative` 10；22:56:06–23:17:58）只含 code/count/布尔/毫秒；无 Cookie/token/配对码/owner-url/帧文本；mock state 仅 `cookieName` 掩码/布尔；`artifacts/native/P0-05`+`tools/native-p05` 扫描无凭据值 | `device/final/hilog-excerpt.txt`；`mock/final-state-*.json`；README §6 |
+
+**P0-05 未证/受限**：① MUX-06 压缩协商成功/失败路径仅 mock+Node 参考，设备不 offer、全程无压缩；② 只测到 1 MiB 单文本帧（>1 MiB/100 MiB 上限未压测；原生未设自定义帧上限）；③ 服务端畸形 JSON/未知 value/未知 streamId 帧仅单测，未在设备注入（设备 `unknown/malformed=0`；mock 迟到帧走 cancelled 丢弃路径）；④ 真实 Host 未观察到 `end` 帧（无限流；`end` 仅 mock；真实 Host 的 1000/1001/1008/error 已测）；`1003/1009/1011/4000/4002` 未触发；⑤ control 的 projections 基线数量随 Host 进程缓存变化（新进程 0/1 个，旧构建首连 6 个），未逐项对账控制投影值；⑥ 模拟器非真机、单 origin/单实例/单 provider、无弱网/TLS/跨域；`workspace/follow`/`observeState`/`$events` 未在设备测；⑦ `--no-pong` 时 SDK 先 close(0,"The link is down") 再 error(200,0)，UI 标题被后者覆盖为「连接失败」（日志保留 close；语义仍为传输断开）；⑧ `follow(activate:true)` 对冷会话的 Host `session/end-seed` restore（S_B 21→22；S_STREAM 两次 +1）为 Host 既有行为（P0-04 已知）；⑨ 4 次 HAP 构建（最终 `F730…`；早期仅长对话补充）；⑩ 11 轮真实模型 prompt 可能计费（设备 9 + S_REF 2）。
+
+---
+
+## 7. 缺口 / 风险 / 下一步（截至 P0-05）
 
 **P0-03 已证明**：凭据受保护存储与冷启动恢复、HEAD 200/401/403 分流、只读 `session/list`、退出/离开/重新配对/模式切换、403 不清凭据不循环。
 **P0-04 已证明**：原生只读会话列表 + 历史（真实夹具、空列表/空对话/同名目录/删除/分页 39/39/Web 73/73/只读）；详见 §6.1。
+**P0-05 已证明**：Network Kit 同源 WS 101 + Cookie/Origin 存在性（`dsh-remote-*`、含端口 Origin=Host）、101 后 2–30 ms 业务数据、`session/control`+`session/follow` 快照/事件/`assistant-stream`（与 Host 参考/真实 prompt 逐项一致）、并发两流与取消隔离、error/end/cancel、1000/1001/1008、1 MiB 文本帧、binary 标记、心跳存活与 `--no-pong` 传输断开、401/403 栅栏（不建业务流）、同视图重连与 Host 重启恢复；详见 §6.2。
 
 **P0-03 未证/受限（须保留在验收）**：
 1. 同主机不同端口**设备端**隔离：仅单测 + wire（设备无多 origin 入口可切 lastOrigin；如需强证需加“设备端多 origin 切换”入口或调试夹具——未做）。
@@ -196,14 +220,14 @@
 3. 卸载应用后 Asset 记录清除、锁屏/首次解锁前读取（ASSET `DEVICE_FIRST_UNLOCKED`）、24000002/OVERWRITE 边界未单独实测。
 4. `persisted=false`（内存降级）时用户可见提示未做（自检页有文案；Index 只 hilog）——后续补。
 5. `performLogout` 的 ArkWeb `clearAllCookiesSync(false)` 是**全局清**（会清同设备其他 Web 登录态），验收按“全局”记录；原生 Asset 按 origin 隔离。
-6. P0-05（WS）全部待设备实测：`supportOriginPort:true`、Cookie 头、自动 Pong/心跳存活、deflate 协商与解压、帧上限、close code、101 后首帧。
+6. P0-05 剩余受限（详见 §6.2）：设备不 offer deflate → 压缩协商成功/失败路径仅 mock/Node；只测到 1 MiB 文本帧；服务端畸形帧/未知 streamId 仅单测；真实 Host `end` 未观察（mock 验证）；`1003/1009/1011` 未触发；控制投影基线值未逐项对账；`workspace/follow`/`observeState`/`$events` 未在设备测；模拟器/单实例；pong 超时 UI 标题被 error 覆盖（日志保留 close）；4 次 HAP 构建（最终 `F730…`）；11 轮真实模型可能计费。
 7. P0-04 剩余受限（详见 §6.1）：DATA-05 rc.3 无 Web 删除入口（Host 文件删除替代）；`session/list` 无最近消息文本；Web 打开冷会话会写 `session/end-seed` restore marker；设备端未见 `gateway/*` 等错误 UI；`turnWindow` App 未用 / `surfaceOp:'replace'` 等未测；S_B 未 Web 正文对照；单模型/单实例、模拟器非真机。
 8. P0-06：running cancel、assistant 完成、tool 只读、电脑端对照——隔离环境**已可跑真实模型**（`np/vigo-dsv41-flash`，`NP_API_KEY` 引用仅 `%TEMP%` 隔离 home；P0-04 已用 8 轮 prompt，可能计费）；P0-06 的取消/审批等仍待做。
 9. `workspace/follow` 无 wire 实测；P1 项目树前需补测。
 10. Web 盘点中未测项（真实用户 profile 插件、真实会话数据、审批/工具交互等）见 web-inventory §7。
 
-**下一编号**：P0-05 实时流（Network Kit WS `/api/remote.mux` + mux 逻辑流；`session/control`、`$events`、心跳、取消、错误/结束），随后 P0-06（发送/流/停止/只读工具）与 P0-07（恢复/故障注入）。
+**下一编号**：P0-06 原生最小会话（新建测试会话 → 订阅 → 发送唯一测试文本 → 增量/完成/最终历史 → 第二条并停止 → 只读工具；电脑端核对同一会话、无重复、停止状态一致；禁止依赖完整 Web 页）与 P0-07 恢复与故障注入（T1–T4）。
 
 ---
 
-*来源与签署：lead 整合；P0-01 盘点：web-inventory；P0-02 合同：contract-scout + wire-prober；P0-03 平台：platform-spike；P0-04 夹具/Host 真相：p04-fixtures，Web 对照：p04-web；红队：red-verifier。任何状态如需升级，必须补落盘证据并同步更新本表与 native-acceptance。*
+*来源与签署：lead 整合；P0-01 盘点：web-inventory；P0-02 合同：contract-scout + wire-prober；P0-03 平台：platform-spike；P0-04 夹具/Host 真相：p04-fixtures，Web 对照：p04-web；P0-05 mock：p05-mock，真实 Host 参考/prompt 助手：p05-wire；红队：red-verifier。任何状态如需升级，必须补落盘证据并同步更新本表与 native-acceptance。*

@@ -3,7 +3,7 @@
 > 目标：`docs/native-workspace.md` P0-05（实时流）／`artifacts/native/P0-01/red-audit/verification-plan.md` §3 `MUX-01..07`。
 > 合同：`docs/native-contracts.md` §3（WS 握手/帧/生命周期/缓冲/心跳/关闭码）、§4.4 `session/follow`、§4.6 `observeState`、§4.7 `session/control`、§4.8/4.9 prompt/cancel、§5.1/5.6 事件与 `assistant-stream`。
 > 平台：`docs/native-platform-spike.md` §2（Network Kit WebSocket、`supportOriginPort`、心跳、deflate、事件）。
-> 状态：**待红队复核**；验收结论与是否勾选以 [docs/native-acceptance.md](../../../docs/native-acceptance.md) 为准（本文件不写验收结论）。
+> 状态：**待红队复核**；验收结论与是否勾选以 [docs/native-acceptance.md](../../../docs/native-acceptance.md) 为准（本文件不写验收结论）。交付提交 `e5e2629`（`feat(native): P0-05 native mux websocket stream probe`，2026-12-17 23:20）。
 > 日期：2026-12-17（UTC+8）。环境：DSH **0.3.0-rc.3**；隔离 runtime `%TEMP%\dsh-native-p04`，origin `http://2.0.1.3:3092`；模拟器 `dsh_remote_api26`（HarmonyOS 7.0.0 / API 26，1320×2232，hdc `127.0.0.1:5555`）。**单实例/单模型（np/vigo-dsv41-flash）/模拟器，非真机**。
 
 ---
@@ -53,7 +53,7 @@
 | SHA-256 | `F73017A2E1E4D6A9E0E13C80C2231AD8C7DAA9EAE3F6DA5EAD2FA1975C5140EE` |
 | 安装 | `hdc -t 127.0.0.1:5555 install -r <hap>` → `AppMod finish`；`bm dump -n com.asmh1989.dshremote`：`versionName 0.1.0`、`versionCode 1000000`、`updateTime 1797520345539`（= `2026-12-17T15:12:25.539Z` = 23:12:25.539 +08）、`installTime 1797515339464` |
 | 设备 | 模拟器 `dsh_remote_api26`，HarmonyOS 7.0.0(26.0.0)，1320×2232，hdc `127.0.0.1:5555` |
-| 源码 | 本次提交（`feat(native): P0-05 ...`）即构建此 HAP 的工作树；`node --test tests/unit/*.test.ts` 55 pass；`replay-reference.mjs` 38/38 |
+| 源码 | 交付提交 `e5e2629`（`feat(native): P0-05 native mux websocket stream probe`）即构建此 HAP 的工作树；`node --test tests/unit/*.test.ts` 55 pass；`replay-reference.mjs` 38/38 |
 
 **4 次 HAP 迭代（诚实记录）**：
 

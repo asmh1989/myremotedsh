@@ -94,8 +94,9 @@ for (const h of ph.slice(0, 30)) lines.push('  HIGH ' + h.file + ':' + h.line + 
 // Lead docs fix after red P0-07 review (MUST-1): the first scan only matched 1x/2x
 // backslash paths. Six host truth JSONs additionally embed the raw runtime-context
 // text in summary.injectedUserMessages[].text, where the full user path is nested
-// JSON-encoded with FOUR backslashes (2 fixture cwd + 2 DSH install dir per
-// session, 4 per file, 24 occurrences). Add the 4-backslash rule below.
+// JSON-encoded with FOUR backslashes: each target (A or B) has 1 fixture cwd +
+// 1 DSH install dir = 2 occurrences; A+B = 4 per file; 6 files = 24 (12+12).
+// Add the 4-backslash rule below.
 const NESTED_4_BS = '\\\\'.repeat(4);
 const envPathRules = [
   ['literal-backslash', /C:\\Users\\sun\\AppData\\Local\\Temp/g],
@@ -120,7 +121,7 @@ for (const f of p07files) {
 lines.push('P0-07 full/nested user-path occurrences (test fixture cwd + DSH install dir under the user profile; same class red accepted LOW in P0-04/P0-06): ' + envFiles.length + ' files');
 lines.push('path pattern totals (literal-backslash / json-escaped-backslash / dash-encoded-dir / posix-users-sun / json-escaped-x2-nested): ' + JSON.stringify(envRuleTotals));
 for (const e of envFiles.slice(0, 40)) lines.push('  TESTPATH ' + e.file + ' x' + e.matches);
-lines.push('Note: user/temp paths are NOT secrets and are disclosed. P0-07 device UI dumps show the fixture cwd as %TEMP%\\dsh-p0-test\\native-p04\\a\\same-name (no C:\\Users path). Host truth JSONs: top-level runtime is redacted (<RUNTIME>), but 6 of 7 truth snapshots (all except baseline before-rec04) embed raw runtime-context text in summary.injectedUserMessages[].text with the FULL user path (4-backslash nested JSON): 2 fixture cwd + 2 DSH install dir per session, 4 per file, 24 occurrences total. Files are kept unmodified as original evidence; same LOW class as P0-04/P0-06. Screenshots are binary, reviewed to show no credentials/tokens.');
+lines.push('Note: user/temp paths are NOT secrets and are disclosed. P0-07 device UI dumps show the fixture cwd as %TEMP%\\dsh-p0-test\\native-p04\\a\\same-name (no C:\\Users path). Host truth JSONs: top-level runtime is redacted (<RUNTIME>), but 6 of 7 truth snapshots (all except baseline before-rec04) embed raw runtime-context text in summary.injectedUserMessages[].text with the FULL user path (4-backslash nested JSON): each target (A or B) has 1 fixture cwd + 1 DSH install dir = 2 occurrences; A+B = 4 per file; 6 files = 24 total (12 fixture + 12 install). Files are kept unmodified as original evidence; same LOW class as P0-04/P0-06. Screenshots are binary, reviewed to show no credentials/tokens.');
 lines.push('Revision note (lead, after red first-round review MUST-1): added json-escaped-x2-nested (4-backslash) rule; rerun now reports the 6 host truth JSONs + leak-scan.cjs own regex literals. Red audit independently counted 1,012 text / 326 values / 0 secret hits / 0 high-risk / path 7 files (6 truth + scanner). Counts are a snapshot at P0-07 close (including red-audit/in-progress working files), not a claim about later states.');
 lines.push('pass: ' + (hits.length === 0 && ph.length === 0));
 

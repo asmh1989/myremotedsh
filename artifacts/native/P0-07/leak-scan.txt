@@ -1,5 +1,5 @@
 == P0-07 author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-17T16:32:35.752Z
+generatedAt: 2026-12-17T16:38:30.188Z
 repo text files scanned: 1012 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes artifacts and P0-07 evidence)
 runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
 distinct known secret values loaded: 326 {"owner-token":3,"credential-secret":9,"cookie-fingerprint-key":155,"deviceId":153,"generic-credential-scalar":2,"anonymous-user-id":3,"p07-node-owner-cookie":1}
@@ -14,6 +14,6 @@ path pattern totals (literal-backslash / json-escaped-backslash / dash-encoded-d
   TESTPATH artifacts\native\P0-07\host\truth-before-rec01.json x4
   TESTPATH artifacts\native\P0-07\host\truth-before-rec02.json x4
   TESTPATH artifacts\native\P0-07\leak-scan.cjs x3
-Note: user/temp paths are NOT secrets and are disclosed. P0-07 device UI dumps show the fixture cwd as %TEMP%\dsh-p0-test\native-p04\a\same-name (no C:\Users path). Host truth JSONs: top-level runtime is redacted (<RUNTIME>), but 6 of 7 truth snapshots (all except baseline before-rec04) embed raw runtime-context text in summary.injectedUserMessages[].text with the FULL user path (4-backslash nested JSON): 2 fixture cwd + 2 DSH install dir per session, 4 per file, 24 occurrences total. Files are kept unmodified as original evidence; same LOW class as P0-04/P0-06. Screenshots are binary, reviewed to show no credentials/tokens.
+Note: user/temp paths are NOT secrets and are disclosed. P0-07 device UI dumps show the fixture cwd as %TEMP%\dsh-p0-test\native-p04\a\same-name (no C:\Users path). Host truth JSONs: top-level runtime is redacted (<RUNTIME>), but 6 of 7 truth snapshots (all except baseline before-rec04) embed raw runtime-context text in summary.injectedUserMessages[].text with the FULL user path (4-backslash nested JSON): each target (A or B) has 1 fixture cwd + 1 DSH install dir = 2 occurrences; A+B = 4 per file; 6 files = 24 total (12 fixture + 12 install). Files are kept unmodified as original evidence; same LOW class as P0-04/P0-06. Screenshots are binary, reviewed to show no credentials/tokens.
 Revision note (lead, after red first-round review MUST-1): added json-escaped-x2-nested (4-backslash) rule; rerun now reports the 6 host truth JSONs + leak-scan.cjs own regex literals. Red audit independently counted 1,012 text / 326 values / 0 secret hits / 0 high-risk / path 7 files (6 truth + scanner). Counts are a snapshot at P0-07 close (including red-audit/in-progress working files), not a claim about later states.
 pass: true

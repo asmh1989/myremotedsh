@@ -148,3 +148,30 @@ P0-06 §4D.3（lead 23:49）明确：“**RUN-02 generation 与 RUN-06 重开旧
   - `node artifacts/native/P0-07/red-audit/consistency-checks.cjs` → `consistency-checks.txt`
   - `node artifacts/native/P0-07/red-audit/leak-audit-p07.cjs` → `leak-audit-p07.txt`
 - 未运行 `truth.mjs`/`revoke-device.mjs`；未发 prompt/cancel；未停/重启 Host；未操作模拟器；未改作者证据；未 commit。
+
+---
+
+## 10. 复核后注记（终审回填，2026-12-18 00:33–00:37）
+
+> 首轮（00:17–00:31）记录保持原样为审计轨迹：严格按 §5 字面 **部分通过（有保留）**。lead 于 **00:31** 决定接受 4 项例外并永久披露、不补测（写入 README §7.7/§7.8/§9.2、capabilities §6.4/§7、workspace 注记）；MUST 修复/首轮记录提交 **`657aaff`**。red 终审复扫/核对后，按 lead 决定把最终结论回填为 **通过（有保留）**（非无保留；保留项逐条保留，不写“已实测/已通过”；T3/T4 不完整；P0-06 仍通过（有保留），RUN-06 旧页不写“已覆盖/全部关闭”）。
+
+### 10.1 lead 决定（00:31）与提交
+
+- **接受 4 项例外 + 永久披露、不补测**：① REC-01 物理“回执前断网”未覆盖（仅 20 ms 回执窗口注入 + 本轮完成后真实 55.005 s 断网）；② 草稿文本输入/按会话保留未实测（T3 草稿/滚动/20 次快切/旋转/深色未测，T3 仅 A/B 部分）；③ REC-07 为合成再投递（非网络迟到帧；gate 机制已证）；④ **P0-06 RUN-06 旧页未覆盖 → 重开；lead 接受例外、永久披露、不补测；不写“P0-06 并入项已全部关闭”**；RUN-02 按并入定义（epoch/gate、旧帧拒收、恢复对账）覆盖，`NativeMuxClient.generation` 原字段未单独取证照旧披露。理由：核心恢复/退避/gate/无重放与无重复、无丢失、无串会话、无凭据泄漏已独立证实；设备 auth-expired 且目标设备已撤销，重配会改变已审计末态；与 P0-06 RUN-03 pending 例外同一路径。**上述均不标为已实测/已通过。**
+- **`657aafffa77c80eb537209e57ad078c6428f647e`** — `docs(native): fix P0-07 must-fix and record first-round review`（2026-12-18 00:32:38 +08；父 `69449706e5c66b7c2ac36fd8b2b54892e5ec840a`；**16 files, +1,943/−61**）：README §7.6–§7.9/§8/§9、leak-scan 4 反斜杠规则+重扫、我们的首轮 acceptance + red-audit 9 文件、capabilities §6.3/§6.4/§7、workspace P0-06/P0-07 注记。其父 **`6944970`** — `docs(native): finalize P0-06 backfill and record P0-07 delivery`（00:17:48，父 `d99af62`，2 files +31/−11：capabilities/workspace）。提交后工作树 clean；red 终审改动未 commit，由 lead 紧随其后提交 `docs(native): finalize P0-07 ...`（最终 SHA 见 git log；不在 acceptance 预填）。
+- 已核 `git diff --name-only d99af62..HEAD`：**只改 docs/README/leak-scan/red-audit**；`app/`、`device/`、`host/`（truth/compare）、`tools/`、最终 HAP 未变（HAP 仍 `85304A11…4B46`/2,603,472 B/00:04:04.947；独立 consistency 断言通过）。truth JSON 保留原始证据、未脱敏/未改动（lead 决定，与 P0-04/P0-06 同类 LOW 非秘密）。
+
+### 10.2 终审复扫/核对结果（独立；`consistency-checks.txt` 273 ok / 0 FAIL）
+
+- **MUST-1 关闭**：终审重跑 `leak-audit-p07.cjs` → **1,012 文本 / 326 已知值 / known-secret 0 / high-risk 0 / P0-07 62 文本 / 路径 7 文件 = 6 truth（每文件 x4）+ leak-scan.cjs 自身 x3**；规则 totals `json-escaped-x2-nested 25 / json-escaped-backslash 1 / dash-encoded-dir 1`。**作者 post-fix leak-scan 与 red 独立复扫逐项一致**（`leak-audit-p07.json.authorScanConsistency`）。README §7.6 已如实披露 6 truth JSON 注入上下文（A/B `summary.injectedUserMessages[].text`）4 反斜杠嵌套完整用户路径 24 处（夹具 12 + 安装目录 12）；撤回旧“truth 已脱敏/仅 scanner 自命中”口径；leak-scan 已加规则并重跑；truth 未改（保留原始证据，LOW 非秘密）。
+- **MUST-2/低 docs 关闭（主项）**：README §4.6 已分文件：`devices-before-revoke.json`=3 台（目标 `1a702418` + Edge `128a1dd1`/`b1c38fb9`）；`device-revoke.json.listBefore`=4 台（多临时 Edge `cabcf0bb`）→ listAfter 3 台；4→3 不变。18 s 窗口（24→25 dump Generated 00:12:21→00:12:39）、时钟差约 1.0 s（995 ms/1.026 s）、`01-list` 20（创建前）/22（创建后）、`send begin 00:07:40.673` 改述为“21/22 无新发送 + 最近 accepted 00:07:40.717 + truth Δ0（原临时 hilog 行随 buffer 回绕）”、§4.4 B 无文本/仅 rev 计数行、§7.5 四个非发送按钮可点外观+guard+recovery 文案+旧快照低项——均已核并 0 docFindings。
+- **P0-06 并入项/决定核对**：README §7.7 已披露 RUN-06 旧页未覆盖 + lead 例外；consistency 的 4 条 carry-over 检查（23 readback 全 `hasMore=false`、0 处 true、无旧页 token、单页 `beforeSeq:null/maxMessages:200`）仍成立；`p06Carryover.evidence.readmeMentionsRun0602=true/readmeDisclosesException=true`。**OPEN-38 保持“已决定（例外；非覆盖/非全部关闭）”；P0-06 仍通过（有保留），不升级前置。**
+- **终审残留 LOW（不阻断；请 lead 最终 commit 一并修）**：① README §7.6 与 `leak-scan.cjs` 注释/输出把每会话路径数写成“2 夹具 + 2 安装”，实测 **每个 target（A 或 B）1 夹具 + 1 安装 = 2 处；每文件 A/B 各 2 处 = 4 处；6 文件 24 处 = 夹具 12 + 安装 12**（README §7.6 首句与 leak-scan note 需改；数字 24/12+12 仍正确）；② README §3 REC-04 行仍写“（仅全局状态已清空）”，与 §4.4 “全局日志仅 rev 计数行、无 B 文本”不一致，建议同步；③ README 首行/§9.3/§11、capabilities §6.4/§7、workspace P0-07 注记仍为“首轮部分通过/待终审”，待 lead 最终 commit 更新为“红队终审：通过（有保留）+ 4 项例外、永久披露、workspace `[ ]`”。上述为最终文档同步/措辞，不影响核心结论与 MUST-1/2 关闭。
+- **复扫产物**：`leak-audit-p07.txt/.json`、`consistency-checks.txt`、`independent-truth.json` 已更新为终审版（首轮版在 `657aaff` 中保留）；`review.md` 本 §10 为终审注记。
+
+### 10.3 终审结论
+
+- **P0-07 最终：通过（有保留）**（lead 00:31 接受 4 项例外 + 永久披露；MUST-1/MUST-2 已修并经 red 终审复扫关闭；核心恢复/退避/gate/无重放/无重复/无丢失/无串会话/无凭据泄漏独立证实；无红线违反）。
+- **必须逐条保留（不得写成无保留/已实测）**：REC-01 非物理“回执前断网”（仅 20 ms 回执窗口注入+本轮后 55.005 s 真实断网）；草稿文本输入/按会话保留、滚动/20 次快切/旋转/深色未实测；REC-07 合成再投递（非网络迟到帧）；T3 仅 A/B、T4 部分；`NativeMuxClient.generation` 原字段未单独取证；**P0-06 RUN-06 旧页未覆盖（重开→lead 例外；不写“P0-06 并入项已全部关闭”）**；auth-expired 低 UI 项；调试 10 会话/3 台 Edge、单 HAP/模拟器、ifconfig 无效、hilog 仅 00:07:42 后等；6 truth JSON 的原样完整路径（LOW 非秘密，已披露）。
+- **P0-06 仍通过（有保留）**（不升级/不改其 4D 收口记录；新增 RUN-06 旧页重开→例外注记）；**P0-07 workspace 保持 `[ ]`**（§0.3 前置 P0-03/P0-04 仍部分通过、P0 未完成）；**P0 未完成、不得把原生设为默认**；T1–T4 仅 P0 子集部分覆盖，不声称完整。
+- 终审回填（本 `review.md` §10 + `docs/native-acceptance.md` §4E/§0/§5/§6/§7/§8/顶部 + 复扫产物）由 lead 紧随 `657aaff` 提交（`docs(native): finalize P0-07 ...`）；提交后工作树应 clean；若 acceptance 需补最终 SHA，可按 lead 约定由 lead 在最终 README/日志记录，或由 red 再开极短回填轮。

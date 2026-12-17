@@ -1,5 +1,6 @@
 == red-verifier independent P0-07 leak / evidence-hygiene scan ==
-generatedAt: 2026-12-17T16:29:58.059Z
+generatedAt: 2026-12-17T16:37:21.615Z
+phase: POST-MUST-fix terminal rescan (after lead commit 657aaff; author leak-scan now has json-escaped-x2-nested)
 repo text files scanned: 1012 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes P0-06/P0-07 evidence and red-audit)
 runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
 p07-cookie.txt loaded as secret source: true (value never printed)
@@ -15,8 +16,9 @@ path pattern totals: {"json-escaped-x2-nested":25,"json-escaped-backslash":1,"da
   TESTPATH artifacts\native\P0-07\host\truth-before-rec01.json x4
   TESTPATH artifacts\native\P0-07\host\truth-before-rec02.json x4
   TESTPATH artifacts\native\P0-07\leak-scan.cjs x3
-host truth/compare files with FULL user-path patterns (4-backslash nested JSON; missed by author rules): 24; files containing redaction placeholders: 7/13
+host truth/compare files with FULL user-path patterns (4-backslash nested JSON; now also covered by author rule; disclosed LOW): 24; files containing redaction placeholders: 7/13
 device-revoke: revoke.value.deviceId == <TARGET_DEVICE_ID>: true; before/after count: 4 -> 3; lists expose prefixes only: true/true
 screenshots (binary, not text-scanned): 2; reviewed visually by red (shot-outage-writefreeze.jpeg, shot-auth-expired.jpeg): no cookie/token/pairing code; isolated cwd displayed as %TEMP%\...
-FINDING (LOW evidence hygiene, non-secret): 6 host truth JSONs (all truth snapshots with injected context) embed the FULL user path in summary.injectedUserMessages[].text, nested-JSON-escaped as FOUR backslashes (4 occurrences each = 24): 2x isolated fixture path + 2x full DSH checkout path under the user profile. Author 1x/2x path rules miss the 4-backslash form; README §7/§8 ("truth 已脱敏", "仅 leak-scan.cjs 自命中") is inaccurate. Device dumps use %TEMP% form and do not contain C:\Users. leak-scan.cjs self-matches are scanner regex literals.
+author scan (post-fix) vs red rescan: {"scanned":1012,"knownSecrets":326,"knownSecretHits":0,"highRisk":0,"p07Files":62,"envFiles":7,"x2Nested":25,"x1":1,"dash":1,"redScanned":1012,"redSecrets":326,"redKnownSecretHits":0,"redHighRisk":0,"redP07Files":62,"redEnvFiles":7,"redX2Nested":25,"redX1":1,"redDash":1}
+MUST-1 STATUS (CLOSED after 657aaff): author leak-scan now includes json-escaped-x2-nested; author and red totals match (1012 text / 326 values / 0 secret / 0 high-risk / 62 P0-07 texts / 7 path files = 6 truth x4 + scanner x3; rule totals x2-nested 25 / x1 1 / dash 1). README §7.6/§8 disclose the 6 truth JSONs; truth JSON unmodified by lead decision (original evidence, accepted LOW non-secret). Residual LOW wording: README §7.6 + leak-scan.cjs note say "2 fixture + 2 install per session"; actual = 1 fixture + 1 install per session target (A or B), i.e. 2 per target, A/B = 4 per file, 24 total = 12+12; ask lead to correct wording in final commit. Device dumps use %TEMP% form and do not contain C:\Users; leak-scan.cjs self-matches are scanner regex literals.
 pass: true

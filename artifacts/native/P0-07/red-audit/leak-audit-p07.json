@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T16:29:58.599Z",
+  "generatedAt": "2026-12-17T16:37:22.155Z",
   "scannedRepoTextFiles": 1012,
   "p07TextFiles": 62,
   "knownSecrets": 326,
@@ -39,6 +39,28 @@
     "artifacts\\native\\P0-07\\host\\truth-before-rec02.json",
     "artifacts\\native\\P0-07\\leak-scan.cjs"
   ],
-  "pathFinding": "LOW: 6 host truth JSONs embed full user path via 4-backslash nested JSON in summary.injectedUserMessages; author 1x/2x rules miss it",
+  "pathFinding": "LOW disclosed & accepted: 6 host truth JSONs retain original injected-context full user paths via 4-backslash nested JSON (24 = 12 fixture + 12 install); author leak-scan now includes json-escaped-x2-nested and matches red totals; truth files intentionally unchanged; residual LOW README wording: per-session count should be 1 fixture + 1 install (=2 per target; 4 per file)",
+  "must1Status": "CLOSED after 657aaff (rescan matches; disclosure in README §7.6/§8)",
+  "authorScanConsistency": {
+    "scanned": 1012,
+    "knownSecrets": 326,
+    "knownSecretHits": 0,
+    "highRisk": 0,
+    "p07Files": 62,
+    "envFiles": 7,
+    "x2Nested": 25,
+    "x1": 1,
+    "dash": 1,
+    "redScanned": 1012,
+    "redSecrets": 326,
+    "redKnownSecretHits": 0,
+    "redHighRisk": 0,
+    "redP07Files": 62,
+    "redEnvFiles": 7,
+    "redX2Nested": 25,
+    "redX1": 1,
+    "redDash": 1
+  },
+  "residualWordingNote": "README §7.6 and leak-scan.cjs note say 2 fixture + 2 install per session; actual 1 fixture + 1 install per session target (2 per target), A/B = 4 per file, 24 total = 12+12; lead to correct in final commit",
   "pass": true
 }

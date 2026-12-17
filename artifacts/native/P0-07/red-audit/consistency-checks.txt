@@ -1,5 +1,5 @@
 == red-verifier P0-07 independent consistency checks ==
-generatedAt: 2026-12-17T16:28:27.259Z (read-only; runtime JSONL + artifacts)
+generatedAt: 2026-12-17T16:37:21.443Z (read-only; runtime JSONL + artifacts)
 ok   HAP sha256 == 85304A11...4B46
 ok   HAP size == 2,603,472 B
 ok   HAP mtime == 2026-12-18 00:04:04.947 +08
@@ -264,9 +264,14 @@ ok   screenshots present with stated sizes (248,189 / 264,774 B)
 ok   P0-06 carry-over check: every P0-07 readback shows hasMore=false (no multi-page session in P0-07; hasMore true count=0)
 ok   P0-06 carry-over check: P0-07 device dumps contain no old-page ("加载更早"/older page) UI or evidence
 ok   P0-06 carry-over check: RecoveryProbeView readback is a single page (beforeSeq:null, maxMessages:200); no older-page loader
-ok   P0-06 carry-over check: P0-07 README makes no RUN-06/RUN-02 old-page coverage claim
+ok   P0-06 carry-over (post-lead-decision): README now discloses RUN-06 old page NOT covered + lead 00:31 exception/permanent disclosure; does not claim coverage
 ok   host/devices-before-revoke.json independently parsed: 3 devices = target 1a702418 + 2 Edge (128a1dd1,b1c38fb9)
 ok   host/device-revoke.json independently parsed: list 4->3, completed/revoked, target placeholder
+ok   README first-round doc findings are resolved in post-fix README (devices-before-revoke 3, ~18 s, clock ~1.0 s)
+ok   README §7.6/§8 now discloses MUST-1: 6 truth JSONs, 24 full-path occurrences, 4-backslash nested rule
+ok   README §4.6 now separates 3-device list-only snapshot from revoke listBefore=4 (4->3 unchanged)
+ok   README now states ~18 s window and ~1.0 s clock delta
+ok   lead commits 6944970 + 657aaff changed only docs/README/leak-scan/red-audit since d99af62; app/device/host/tools/truth/compare/HAP untouched
 ok   clock note: Host JSONL seq24 time minus device received time = 995 ms (README says <1s / ~0.6s)
 ---
 FAILED: 0

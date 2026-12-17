@@ -6,6 +6,7 @@ const path = require('path');
 const os = require('os');
 const zlib = require('zlib');
 const crypto = require('crypto');
+const cp = require('child_process');
 const R = 'artifacts/native/P0-07/';
 const H = R + 'host/';
 const D = R + 'device/';
@@ -294,11 +295,11 @@ const hasMoreFalse = (allUiDumps.match(/hasMore false/g) || []).length;
 ok(hasMoreTrue === 0 && hasMoreFalse >= 20, 'P0-06 carry-over check: every P0-07 readback shows hasMore=false (no multi-page session in P0-07; hasMore true count=0)');
 ok(!/加载更早|还有更早|旧页|olderPage|loadOlder/.test(allUiDumps), 'P0-06 carry-over check: P0-07 device dumps contain no old-page ("加载更早"/older page) UI or evidence');
 ok(/beforeSeq: null, throughSeq: null, maxMessages: 200/.test(probeSrc) && !/loadOlder|加载更早|olderPage/i.test(probeSrc), 'P0-06 carry-over check: RecoveryProbeView readback is a single page (beforeSeq:null, maxMessages:200); no older-page loader');
-ok(!/RUN-06|RUN-02|加载更早|旧页/.test(readmeP07), 'P0-06 carry-over check: P0-07 README makes no RUN-06/RUN-02 old-page coverage claim');
+ok(/RUN-06/.test(readmeP07) && /RUN-02/.test(readmeP07) && /旧页/.test(readmeP07) && /重开/.test(readmeP07) && /接受例外/.test(readmeP07), 'P0-06 carry-over (post-lead-decision): README now discloses RUN-06 old page NOT covered + lead 00:31 exception/permanent disclosure; does not claim coverage');
 const p06Carryover = {
-  run02: 'COVERED (as scoped): P0-07 uses epoch/generation gate per connection; old epoch frames rejected; epoch logged on every connect/snapshot; recovery readback reconcile present',
-  run06OldPage: 'NOT COVERED: all P0-07 sessions fit one page (hasMore false; no 加载更早 button/log); RecoveryProbeView readback beforeSeq:null/maxMessages:200; P0-06 historical screen old page (25/41 hasMore=true) not reopened in P0-07; P0-06 4D.3 says reopen carry-over at P0-07 acceptance if uncovered',
-  evidence: { hasMoreFalse, hasMoreTrue, oldPageTokensInDumps: (allUiDumps.match(/加载更早|还有更早|旧页|olderPage|loadOlder/g) || []).length, probeSinglePage: /beforeSeq: null, throughSeq: null, maxMessages: 200/.test(probeSrc), readmeMentionsRun0602: /RUN-06|RUN-02|加载更早|旧页/.test(readmeP07) },
+  run02: 'COVERED (as scoped): P0-07 uses epoch/generation gate per connection; old epoch frames rejected; epoch logged on every connect/snapshot; recovery readback reconcile present; original NativeMuxClient.generation field not separately evidenced (disclosed)',
+  run06OldPage: 'NOT COVERED in P0-07: all P0-07 sessions fit one page (hasMore false; no 加载更早); RecoveryProbeView single page beforeSeq:null/maxMessages:200; P0-06 historical screen old page (25/41 hasMore=true) not reopened. P0-06 4D.3 says reopen carry-over at P0-07 acceptance if uncovered; lead 00:31 accepted exception + permanent disclosure, no retest; do NOT write "P0-06 carry-over fully closed" (OPEN-38 is 已决定（例外）, not covered/closed as pass)',
+  evidence: { hasMoreFalse, hasMoreTrue, oldPageTokensInDumps: (allUiDumps.match(/加载更早|还有更早|旧页|olderPage|loadOlder/g) || []).length, probeSinglePage: /beforeSeq: null, throughSeq: null, maxMessages: 200/.test(probeSrc), readmeMentionsRun0602: /RUN-06|RUN-02|加载更早|旧页/.test(readmeP07), readmeDisclosesException: /接受例外/.test(readmeP07) },
 };
 
 // ---------- README / disclosure discrepancies (non-blocking notes, recorded) ----------
@@ -326,7 +327,7 @@ const notes = {
   retryTicksRec02: r2S,
   dump08LogRetainsPrevSessionRevLines: (d08.match(/assistant-stream rev/g) || []).length,
   readmeSaysBeforeRevoke4: /devices-before-revoke\.json`：4 台设备/.test(readme),
-  readmeSaysAfter11s: /11 s 后/.test(readme),
+  readmeSaysAfter11s: /11 s 后/.test(readme.split('### 7.9')[0]),
   readmeSaysClock06: /相差 <1 s.*约 0\.6 s/.test(readme),
 };
 // Independent documentation checks (these are must-fix candidates, not redline failures)
@@ -334,9 +335,18 @@ ok(beforeRevoke.listBefore.devices.length === 3 && beforeRevoke.listBefore.devic
 ok(revoke.steps.find((s) => s.name === 'deviceHub/list before').count === 4 && revoke.listBefore.devices.length === 4 && revoke.listAfter.devices.length === 3 && revoke.revoke.ok === true && revoke.revoke.value.status === 'completed' && revoke.revoke.value.deviceId === '<TARGET_DEVICE_ID>' && revoke.revoke.value.issuers[0].issuer === 'client-remote-connection' && revoke.revoke.value.issuers[0].state === 'revoked', 'host/device-revoke.json independently parsed: list 4->3, completed/revoked, target placeholder');
 const docFindings = [];
 if (readme.includes('devices-before-revoke.json`：4 台设备')) docFindings.push('README §4.6 says devices-before-revoke.json has 4 devices; JSON has 3 (target + 2 Edge).');
-if (/11 s 后/.test(readme)) docFindings.push('README §4.6 says 11 s later; dump Generated times are 00:12:21 -> 00:12:39 (18 s), hilog file mtime 00:12:56. No state change either way.');
+if (/11 s 后/.test(readme.split('### 7.9')[0])) docFindings.push('README §4.6 says 11 s later; dump Generated times are 00:12:21 -> 00:12:39 (18 s), hilog file mtime 00:12:56. No state change either way.');
 if (/相差 <1 s.*约 0\.6 s/.test(readme)) docFindings.push('README §7.1 says clock delta <1 s / about 0.6 s; measured Host seq24 time minus device receipt is ~0.995 s (see notes).');
 notes.docFindings = docFindings;
+ok(docFindings.length === 0, 'README first-round doc findings are resolved in post-fix README (devices-before-revoke 3, ~18 s, clock ~1.0 s)');
+// ---------- terminal recheck of lead commit 657aaff (docs/tools/README only; evidence untouched) ----------
+ok(/### 7\.6/.test(readme) && /24 处/.test(readme) && /json-escaped-x2-nested/.test(readme), 'README §7.6/§8 now discloses MUST-1: 6 truth JSONs, 24 full-path occurrences, 4-backslash nested rule');
+ok(!/devices-before-revoke\.json`：4 台设备/.test(readme) && /devices-before-revoke\.json`[^。\n]*3 台/.test(readme) && /listBefore` 为 4 台/.test(readme), 'README §4.6 now separates 3-device list-only snapshot from revoke listBefore=4 (4->3 unchanged)');
+ok(/约 18 s 后复查/.test(readme) && /约 \*\*1\.0 s\*\*/.test(readme), 'README now states ~18 s window and ~1.0 s clock delta');
+const changedSince = cp.execSync('git diff --name-only d99af62..HEAD', { encoding: 'utf8' }).trim().split(/\r?\n/).filter(Boolean);
+const nonDocChanged = changedSince.filter((p) => !/^(docs\/|artifacts\/native\/P0-07\/README\.md$|artifacts\/native\/P0-07\/leak-scan\.|artifacts\/native\/P0-07\/red-audit\/)/.test(p));
+ok(nonDocChanged.length === 0, 'lead commits 6944970 + 657aaff changed only docs/README/leak-scan/red-audit since d99af62; app/device/host/tools/truth/compare/HAP untouched');
+const finalRound = { leadFixCommit: '657aafffa77c80eb537209e57ad078c6428f647e', changedSinceD99af62: changedSince.length, nonDocChanged, must1Status: 'closed after rescan (see leak-audit-p07.txt)', residualLowWording: 'README §7.6/leak-scan note say 2 fixture + 2 install per session; actual 1+1 per target, 4 per file (24=12+12) — lead to correct wording', docFindings };
 // clock delta measured (Host JSONL event time vs device log)
 const hostSeq24 = new Date(decA.events.find((e) => e.seq === 24).time).getTime();
 const devSeq24 = new Date('2026-12-18T00:05:41.739+08:00').getTime();
@@ -354,6 +364,7 @@ const out = {
   retryMath: { hostStop: math, rec02: r2S, hostStopTotalMs: tR - tS },
   notes,
   p06Carryover,
+  finalRound,
   assertions: { total: undefined, failed: fails },
 };
 out.assertions.total = 'see consistency-checks.txt ok/FAIL lines';

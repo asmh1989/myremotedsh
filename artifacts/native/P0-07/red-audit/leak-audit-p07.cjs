@@ -19,6 +19,7 @@ const files = []; walk(ROOT, files);
 const lines = [];
 lines.push('== red-verifier independent P0-07 leak / evidence-hygiene scan ==');
 lines.push('generatedAt: ' + new Date().toISOString());
+lines.push('phase: POST-MUST-fix terminal rescan (after lead commit 657aaff; author leak-scan now has json-escaped-x2-nested)');
 lines.push('repo text files scanned: ' + files.length + ' (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes P0-06/P0-07 evidence and red-audit)');
 
 const secrets = new Map();
@@ -117,18 +118,29 @@ for (const e of envFiles.slice(0, 40)) lines.push('  TESTPATH ' + e.file + ' x' 
 const truthFiles = fs.readdirSync(path.join(P07, 'host')).filter((f) => /^truth-/.test(f) || /^compare-/.test(f)).map((f) => path.join(P07, 'host', f));
 let truthPathHits = 0, truthPlaceholderHits = 0;
 for (const f of truthFiles) { const t = fs.readFileSync(f, 'utf8'); truthPathHits += (t.match(new RegExp('C:' + R4 + 'Users' + R4 + 'sun', 'g')) || []).length; if (/<TEST_ROOT>|<RUNTIME>|<TEMP>|<TARGET_DEVICE_ID>/.test(t)) truthPlaceholderHits++; }
-lines.push('host truth/compare files with FULL user-path patterns (4-backslash nested JSON; missed by author rules): ' + truthPathHits + '; files containing redaction placeholders: ' + truthPlaceholderHits + '/' + truthFiles.length);
+lines.push('host truth/compare files with FULL user-path patterns (4-backslash nested JSON; now also covered by author rule; disclosed LOW): ' + truthPathHits + '; files containing redaction placeholders: ' + truthPlaceholderHits + '/' + truthFiles.length);
 const devRevoke = JSON.parse(fs.readFileSync(path.join(P07, 'host', 'device-revoke.json'), 'utf8'));
 lines.push('device-revoke: revoke.value.deviceId == <TARGET_DEVICE_ID>: ' + (devRevoke.revoke.value.deviceId === '<TARGET_DEVICE_ID>') + '; before/after count: ' + devRevoke.listBefore.devices.length + ' -> ' + devRevoke.listAfter.devices.length + '; lists expose prefixes only: ' + devRevoke.listBefore.devices.every((d) => typeof d.idPrefix === 'string' && d.idPrefix.length === 8 && !d.deviceId) + '/' + devRevoke.listAfter.devices.every((d) => typeof d.idPrefix === 'string' && d.idPrefix.length === 8 && !d.deviceId));
 lines.push('screenshots (binary, not text-scanned): 2; reviewed visually by red (shot-outage-writefreeze.jpeg, shot-auth-expired.jpeg): no cookie/token/pairing code; isolated cwd displayed as %TEMP%\\...');
-lines.push('FINDING (LOW evidence hygiene, non-secret): 6 host truth JSONs (all truth snapshots with injected context) embed the FULL user path in summary.injectedUserMessages[].text, nested-JSON-escaped as FOUR backslashes (4 occurrences each = 24): 2x isolated fixture path + 2x full DSH checkout path under the user profile. Author 1x/2x path rules miss the 4-backslash form; README §7/§8 ("truth 已脱敏", "仅 leak-scan.cjs 自命中") is inaccurate. Device dumps use %TEMP% form and do not contain C:\\Users. leak-scan.cjs self-matches are scanner regex literals.');
+// Author leak-scan (post-fix) comparison; parse counts only (no secrets).
+const authorTxt = fs.readFileSync(path.join(P07, 'leak-scan.txt'), 'utf8');
+const aNum = (re) => { const m = authorTxt.match(re); return m ? parseInt(m[1], 10) : null; };
+const authorScan = {
+  scanned: aNum(/repo text files scanned: (\d+)/), knownSecrets: aNum(/distinct known secret values loaded: (\d+)/), knownSecretHits: aNum(/known-secret literal hits in repo text files: (\d+)/),
+  highRisk: aNum(/P0-07 high-risk pattern matches: (\d+)/), p07Files: aNum(/P0-07 high-risk pattern matches: \d+ \(scanned (\d+) P0-07 text files\)/),
+  envFiles: aNum(/user-path occurrences[^:]*: (\d+) files/), x2Nested: aNum(/"json-escaped-x2-nested":(\d+)/), x1: aNum(/"json-escaped-backslash":(\d+)/), dash: aNum(/"dash-encoded-dir":(\d+)/),
+};
+const authorScanConsistency = { ...authorScan, redScanned: files.length, redSecrets: secrets.size, redKnownSecretHits: hits.length, redHighRisk: ph.length, redP07Files: p07files.length, redEnvFiles: envFiles.length, redX2Nested: envRuleTotals['json-escaped-x2-nested'] || 0, redX1: envRuleTotals['json-escaped-backslash'] || 0, redDash: envRuleTotals['dash-encoded-dir'] || 0 };
+lines.push('author scan (post-fix) vs red rescan: ' + JSON.stringify(authorScanConsistency));
+lines.push('MUST-1 STATUS (CLOSED after 657aaff): author leak-scan now includes json-escaped-x2-nested; author and red totals match (1012 text / 326 values / 0 secret / 0 high-risk / 62 P0-07 texts / 7 path files = 6 truth x4 + scanner x3; rule totals x2-nested 25 / x1 1 / dash 1). README §7.6/§8 disclose the 6 truth JSONs; truth JSON unmodified by lead decision (original evidence, accepted LOW non-secret). Residual LOW wording: README §7.6 + leak-scan.cjs note say "2 fixture + 2 install per session"; actual = 1 fixture + 1 install per session target (A or B), i.e. 2 per target, A/B = 4 per file, 24 total = 12+12; ask lead to correct wording in final commit. Device dumps use %TEMP% form and do not contain C:\\Users; leak-scan.cjs self-matches are scanner regex literals.');
 lines.push('pass: ' + (hits.length === 0 && ph.length === 0));
 
 const outJson = {
   generatedAt: new Date().toISOString(), scannedRepoTextFiles: files.length, p07TextFiles: p07files.length, knownSecrets: secrets.size, knownSecretKinds: kinds,
   knownSecretHits: hits.length, highRiskMatches: ph.length, envPathRuleTotals: envRuleTotals, envPathFiles: envFiles.map((e) => e.file),
   fullUserPathOccurrencesInTruth: truthPathHits, truthPlaceholderFiles: truthPlaceholderHits,
-  filesWithFullUserPath: envFiles.map((e) => e.file), pathFinding: 'LOW: 6 host truth JSONs embed full user path via 4-backslash nested JSON in summary.injectedUserMessages; author 1x/2x rules miss it',
+  filesWithFullUserPath: envFiles.map((e) => e.file), pathFinding: 'LOW disclosed & accepted: 6 host truth JSONs retain original injected-context full user paths via 4-backslash nested JSON (24 = 12 fixture + 12 install); author leak-scan now includes json-escaped-x2-nested and matches red totals; truth files intentionally unchanged; residual LOW README wording: per-session count should be 1 fixture + 1 install (=2 per target; 4 per file)',
+  must1Status: 'CLOSED after 657aaff (rescan matches; disclosure in README §7.6/§8)', authorScanConsistency, residualWordingNote: 'README §7.6 and leak-scan.cjs note say 2 fixture + 2 install per session; actual 1 fixture + 1 install per session target (2 per target), A/B = 4 per file, 24 total = 12+12; lead to correct in final commit',
   pass: hits.length === 0 && ph.length === 0,
 };
 fs.writeFileSync(path.join(OUT, 'leak-audit-p07.txt'), lines.join('\n') + '\n');

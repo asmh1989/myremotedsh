@@ -1,6 +1,6 @@
 # P0-07 — 恢复与故障注入（REC-01..09 / Host 重启 / 身份撤销）
 
-> 状态：**红队首轮复核：部分通过（有保留）**（2026-12-18 00:31 +08；见 §9.1）；**lead 已接受 3 项 §5 保留 + P0-06 并入项 RUN-06 旧页未覆盖为例外并永久披露（不补测，§7.8）**；MUST-1 / MUST-2 及低项已在本版修复；待红队终审回填最终结论（以 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4E 为准）。
+> 状态：**红队终审：通过（有保留）**（2026-12-18 00:37 +08；首轮严格按 §5 字面为部分通过（有保留），保留为审计轨迹；见 §9）。**lead 00:31 接受 4 项例外并永久披露、不补测（§7.8）**：REC-01 非物理回执前断网、草稿文本输入/保留未实测、REC-07 合成再投递、P0-06 RUN-06 旧页未覆盖→重开；**MUST-1 / MUST-2 已修并关闭**；T3 仅 A/B、T4 部分、**P0-07 workspace 保持 `[ ]`，P0 未完成、不得把原生设为默认**。验收以 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4E 为准。
 > 本 README 记录作者侧证据、自检与披露；独立复核与验收结论以红队写入的 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4E 与 [docs/native-workspace.md](../../../docs/native-workspace.md) 为准。当前 P0 未完成，**不得把原生设为默认**。
 >
 > 交付提交：`28472101e6b1ecb31acbdc539a5f835eee7f1ea9`（`feat(native): P0-07 recovery and fault injection probe`，2026-12-18 00:16:26 +08；见 §11）。本轮所有设备实测均来自同一最终 HAP：`entry-default-unsigned.hap` SHA-256 `85304A11CD0CF683E42491DF61C1B1A4D5330917D512BEA35792825735734B46`，2,603,472 B，mtime 2026-12-18 00:04:04.947（见 [`hap-facts.txt`](hap-facts.txt) 与 [`build-log.txt`](build-log.txt)）。
@@ -20,6 +20,7 @@
 - **保留/限制（必须先读 §7）**：REC-01 的回执未知来自客户端 20 ms 超时注入，不是物理回执前断网；草稿文本输入未能用模拟器注入触发 `onChange`，**按会话草稿保留仅代码审查/UI 字段呈现，未形成实测证据**；REC-07 为合成再投递（非网络迟到帧）；**P0-06 并入的 RUN-06 旧页在 P0-07 未覆盖（§7.7）**；auth-expired 后多个非发送按钮视觉上仍为可点、恢复文案仍为「断线中」；设备实测中途作者调试留下了额外的测试会话与 Edge 设备（§7.4）。
 - **红队首轮（2026-12-18 00:17–00:31）**：**部分通过（有保留）**（严格按 verification-plan §5 字面）。独立复核：66/66 单测、独立增量构建 HAP 不变、独立解码 JSONL、268 条断言 0 FAIL、6 个 compare 独立重算全等；无重复执行/丢数据/串会话/凭据泄漏、无红线违反。列 3 项 §5 保留（REC-01 非物理回执前断网、草稿未实测、REC-07 合成）+ RUN-06 旧页重开 + MUST-1/MUST-2（LOW，已在本版修复）；详见 §9.1 与 [red-audit/review.md](red-audit/review.md)。
 - **lead 决定（2026-12-18 00:31）**：接受上述 3 项 §5 保留与 RUN-06 旧页未覆盖为例外（永久披露、不补测；设备当前 auth-expired 且目标设备已撤销，补测需重新配对/恢复，且会改变已审计的设备末态）；理由与范围见 §7.8。最终状态仍以红队终审回填为准。
+- **红队终审（2026-12-18 00:33–00:37）**：**通过（有保留）**（lead 00:31 决定 + `657aaff` MUST 修复 + red 终审复扫；首轮严格部分通过（有保留）保留为审计轨迹）。终审 `consistency-checks` **273 ok / 0 FAIL**、`docFindings=0`；MUST-1/MUST-2 关闭；4 项例外永久披露（不标已实测/已通过）；T3 仅 A/B、T4 部分；P0-07 workspace 仍 `[ ]`。详见 §9.3 与 acceptance §4E / [review.md](red-audit/review.md) §10。
 
 ## 1. 交付范围
 
@@ -53,7 +54,7 @@
 | 场景 | 设备证据（`device/`） | Host truth（`host/`） | 结果 |
 |---|---|---|---|
 | 基线 / 准备 | `01-list.txt` `02-page-idle.txt` `03-created.txt` `04-live-A-base.txt` | `truth-before-rec04.json` | `01-list.txt` 为 **A/B 创建前 20 条**；`03-created.txt` 后 22 条（+2）；各 1 次 `session/create`；A epoch1 快照 cursor2/3 |
-| **REC-04** 切会话 | `06-switch-B.txt` `07-B-short.txt` `08-back-A.txt`（前置 `05-pre-rec04.txt`） | `compare-rec04-A.json` `compare-rec04-B.json` | A 长回复进行中切 B：B 快照 cursor2/3、0 事件、无 A 内容；B 短回复 11 字；回 A：epoch3 快照 cursor19/20、assistant 17 = 1133 字、turn/end19 completed；B 的「B-OK」与「B 短提示」在回 A dump 中命中 0（仅全局状态已清空） |
+| **REC-04** 切会话 | `06-switch-B.txt` `07-B-short.txt` `08-back-A.txt`（前置 `05-pre-rec04.txt`） | `compare-rec04-A.json` `compare-rec04-B.json` | A 长回复进行中切 B：B 快照 cursor2/3、0 事件、无 A 内容；B 短回复 11 字；回 A：epoch3 快照 cursor19/20、assistant 17 = 1133 字、turn/end19 completed；B 的「B-OK」与「B 短提示」在回 A dump 中命中 0（全局事件日志仅有 rev 计数行、无 B 文本；见 §4.4） |
 | **REC-01** 回执未知 + 发送后断网 | `09-rec01-airplane-on.txt` `10-rec01-recovered.txt` | `truth-before-rec01.json` `truth-before-rec02.json`（= REC-01 后、REC-02 前） `compare-rec01-A.json` | 20 ms 发送 → `send 未确认`（rpcId `90b7b9f0…`）；立即回读 0 条；21 ms 后 follow 收到 user seq24；Host 最终该 rpcId **恰 1 条**；飞行模式断网 55.005 s、6 次重试（6/6）；恢复后 `已对账：Host 收到该 rpcId 的 user/message 恰 1 条 → 只执行一次；客户端未自动重发` |
 | **REC-02** 流中断网 | `13-rec02-cut-streaming.txt` `14-rec02-outage.txt` `15-rec02-recovered.txt` | `truth-before-rec02.json` `truth-after-rec02.json` `compare-rec02-A.json` | 长流过程中飞行模式断网：已收 rev1047 / +2574 字（最终 1077 字）；断线 13.366 s、4 次重试（984/1886/3522/6893 ms，4/4）；恢复快照 cursor35/36；assistant seq33 1077 字、尾与 Host 一致；对账 readback35/36 = follow35/36，`lost 0 dup 0` |
 | **REC-03** 退后台 | `16-rec03-foreground.txt` | —（truth 同 `truth-after-rec02` 及 `truth-before-host-restart`） | Home 35.4 s：`Ability onBackground tick=2` → app 退后台 00:08:13.217；回前台 00:08:48.578 → 强制 epoch15、35 ms 快照 cursor35/36、回读 ok；outage/recover 计数保持 3/3 不增加；`回前台基线` 正确显示 |
@@ -180,7 +181,7 @@
 
 ### 7.6 MUST-1 修订：host truth 的嵌套完整路径披露（非秘密，LOW）
 
-- **发现（red 首轮审计，00:24；MUST-1）**：6 个含注入上下文的 host truth JSON（`truth-before-rec01/02`、`truth-after-rec02`、`truth-before/after-host-restart`、`truth-after-revoke`；baseline `truth-before-rec04` 无注入上下文）在 `targets.{A,B}.summary.injectedUserMessages[].text` 保存了原始 `runtime-context` 注入文本；该文本本身是 JSON 字符串，再写入 truth 后为 **4 反斜杠嵌套编码**，含完整用户目录路径：每个会话 2 处夹具 cwd `C:\Users\<user>\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name` + 2 处 DSH 安装目录 `C:\Users\<user>\AppData\Local\Programs\DeepSeek Harness\resources\app.asar\dsh\`；每文件 A/B 各 2+2 = **4 处**，6 文件共 **24 处**（夹具 12 + 安装目录 12）。
+- **发现（red 首轮审计，00:24；MUST-1）**：6 个含注入上下文的 host truth JSON（`truth-before-rec01/02`、`truth-after-rec02`、`truth-before/after-host-restart`、`truth-after-revoke`；baseline `truth-before-rec04` 无注入上下文）在 `targets.{A,B}.summary.injectedUserMessages[].text` 保存了原始 `runtime-context` 注入文本；该文本本身是 JSON 字符串，再写入 truth 后为 **4 反斜杠嵌套编码**，含完整用户目录路径：每个 target（A 或 B）各 **1 处**夹具 cwd `C:\Users\<user>\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name` + **1 处** DSH 安装目录 `C:\Users\<user>\AppData\Local\Programs\DeepSeek Harness\resources\app.asar\dsh\` = 2 处；每文件 A+B = **4 处**，6 文件共 **24 处**（夹具 12 + 安装目录 12）。
 - **作者原扫描为何漏检**：第一版 `leak-scan.cjs` 只有 1x/2x 反斜杠规则（`literal-backslash` / `json-escaped-backslash`）和 dash 编码规则，未覆盖 4 反斜杠嵌套形式；且 README 曾写「truth 文件经 truth.mjs 脱敏」「仅 leak-scan.cjs 自命中」——**对注入文本而言不准确**：`truth.mjs` 只对顶层 `runtime` 等使用 `<RUNTIME>`/`<TEST_ROOT>` 占位，`injectedUserMessages[].text` 原样保留。
 - **修订**：`leak-scan.cjs` 新增 `json-escaped-x2-nested` 规则并重跑；现在路径命中 **7 文件** = 6 truth（每文件 x4）+ `leak-scan.cjs` 自身正则字面量 x3；`known-secret` 仍 **0**、高风险仍 **0**（红队独立复扫同口径）。**truth JSON 文件未改动**（保留原始证据；与 P0-04/P0-06 的隔离/本机路径同类，red 旧口径 LOW，非秘密；red 明示「MUST-1 LOW，不阻断核心」）。compare JSON 无完整路径；设备 dump 只有 `%TEMP%` 形式；截图仅 `%TEMP%` cwd。
 
@@ -212,7 +213,7 @@
 ## 8. 泄漏与证据卫生
 
 - `artifacts/native/P0-07/leak-scan.cjs`（P0-06 规则集 + P0-07 `p07-cookie.txt` 等已知值 + **MUST-1 新增 4 反斜杠嵌套规则**）→ 最新 `leak-scan.txt` / `leak-scan.json`（**2026-12-18 00:32 +08**）：**1012 个仓库文本文件 / 326 个已知隔离秘密值 / known-secret literal hits 0 / P0-07 高风险模式 0（62 个 P0-07 文本文件）**；P0-07 完整/嵌套用户路径 **7 文件** = 6 truth JSON（每文件 x4）+ `leak-scan.cjs` 自身规则字面量 x3；规则 totals `json-escaped-x2-nested: 25`、`json-escaped-backslash: 1`、`dash-encoded-dir: 1`。已知秘密值含 owner-token、credential-secret、cookie fingerprint keys、deviceId、anonymous-user-id、NP_API_KEY、p07-cookie 等。
-- `red-audit/leak-audit-p07.cjs` 独立复扫（`leak-audit-p07.txt/.json`）：**1,011/1,012 文本（含 red-audit）/ 326 已知值 / 0 secret hits / 0 high-risk**；独立发现 MUST-1（6 truth 24 处 4 反斜杠嵌套完整路径；作者旧规则漏检）——本版已改规则/披露（§7.6），**待 red 终审复扫关闭**。`p07-cookie.txt` 仅作秘密源、从未打印；`device-revoke.json` 无完整 deviceId（仅 `<TARGET_DEVICE_ID>`/8 位前缀）；截图已检查无凭据；设备 dump 仅 `%TEMP%` cwd；truth 注入文本保留完整用户路径（§7.6）。
+- `red-audit/leak-audit-p07.cjs` 独立复扫（`leak-audit-p07.txt/.json`）：**1,012 文本（含 red-audit）/ 326 已知值 / 0 secret hits / 0 high-risk / P0-07 62 文本 / 路径 7 文件 = 6 truth x4 + scanner x3**；red 首轮独立发现 MUST-1（6 truth 24 处 4 反斜杠嵌套完整路径；作者旧规则漏检）→ 本版改规则/披露（§7.6）后 **red 终审复扫与作者逐项一致，MUST-1 已关闭**（`red-audit/leak-audit-p07.json.authorScanConsistency`）。`p07-cookie.txt` 仅作秘密源、从未打印；`device-revoke.json` 无完整 deviceId（仅 `<TARGET_DEVICE_ID>`/8 位前缀）；截图已检查无凭据；设备 dump 仅 `%TEMP%` cwd；truth 注入文本保留完整用户路径（§7.6）。
 - 临时目录（`%TEMP%\p07-final`、`%TEMP%\p07-cookie.txt`、Edge profile 等）不入库；`p07-cookie.txt` 仅作扫描器秘密源，从未打印/复制。
 
 ## 9. 红队复核与 lead 处置
@@ -228,9 +229,12 @@
 - 本版修复：§7.6（truth 嵌套路径披露 + leak-scan 4 反斜杠规则 + 重扫）、§7.9（低项）；lead 接受 3 项 §5 保留与 RUN-06 旧页例外（§7.8）。**truth JSON 未改动**（保留原始证据）；**未改 app/未重建 HAP**（设备侧证据绑定仍为 `85304A11…`）。
 - 修复/回填提交见 §11；red 复扫/终审回填后另有 final docs commit。
 
-### 9.3 红队终审（待回填）
+### 9.3 红队终审（2026-12-18 00:33–00:37；通过（有保留））
 
-（待 red 复扫 MUST-1、更新 `docs/native-acceptance.md` §4E/§8 与 OPEN-33..38；如接受例外并完成披露，red 可把结论更新为「通过（有保留）」；本 README 不预写红队终审结论。）
+- **结论**：**通过（有保留）**（lead 00:31 决定 + `657aaff` 修复/MUST 关闭 + red 复扫；首轮严格部分通过（有保留）保留为审计轨迹）。详见 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4E / [red-audit/review.md](red-audit/review.md) §10。
+- **终审核对**：`657aaff`（16 files +1,943/−61，父 `6944970`）已核；`d99af62..657aaff` 仅 docs/README/leak-scan/red-audit，app/device/host/truth/compare/tools/HAP 未变（HAP 仍 `85304A11…`/2,603,472 B/00:04:04.947）。终审 `consistency-checks` **273 ok / 0 FAIL**、`docFindings=0`、4 条 P0-06 carry-over 检查仍成立；MUST-1 关闭（作者/red leak **1,012 文本 / 326 值 / 0 secret / 0 high-risk / 62 P0-07 文本 / 路径 7 文件 = 6 truth x4 + scanner x3；totals 25/1/1**）；MUST-2 关闭；低 docs/§7.5 UI 低项核实。终审新增残留 LOW OPEN-39（§7.6 每 target 1+1 措辞、§3 REC-04 措辞、终审状态同步）已在本版修订，随最终 docs commit 处理。
+- **边界**：4 项例外永久披露、不补测（不标已实测/已通过）；P0-06 仍通过（有保留）+ RUN-06 旧页重开例外（OPEN-38，不写并入项全部关闭）；T3 仅 A/B、T4 部分；**P0-07 workspace 保持 `[ ]`、P0 未完成、不得原生默认**。
+- **收口**：本终审回填（acceptance + red-audit 终审版）由 lead 紧随 `657aaff` 提交为 `docs(native): finalize P0-07 acceptance and close review`；随后 red 一行回填最终 SHA（见 §11）。
 
 ## 10. 复现命令（摘要）
 
@@ -259,5 +263,6 @@ node artifacts\native\P0-07\leak-scan.cjs
 ## 11. 交付提交
 
 - **feat 提交**：`28472101e6b1ecb31acbdc539a5f835eee7f1ea9` — `feat(native): P0-07 recovery and fault injection probe`（2026-12-18 00:16:26 +08；63 files changed, 9669 insertions(+), 3 deletions(-)；父提交 `0f8215f1bce632a1f2bdec3ac8d429ecf73da550`）。P0-06 收口链：`4208d6f → 1ca94f9 → 33f2079 → ecf2fa0 → 0f8215f`。
+- **P0-07 回填/收口链**：`2847210`（feat）→ `d99af62`（README 回填 feat SHA）→ `6944970`（P0-06 回填 + P0-07 交付/pending 记录）→ `657aaff`（MUST fix + lead 决定 + red 首轮回填）→ **`docs(native): finalize P0-07 acceptance and close review`**（终审回填 + OPEN-39 修订；作为本 README 所属 commit，紧随 `657aaff`；SHA 见 git log）→ red 终审核对后一行回填最终 SHA（见 git log）。
 - 本 feat 含：`app/…/core/protocol/recovery.ts`、`app/…/views/RecoveryProbeView.ets`、`EntryAbility.ets`、`NativeWorkspacePage.ets`、`tests/unit/recovery.test.ts`、`tools/native-p07/*`、`artifacts/native/P0-07/*`（含本 README）。
-- 红队复核通过后，`docs/native-acceptance.md` §4E、`docs/native-capabilities.md` §6.4/§7、`docs/native-workspace.md` P0-07 注记另行回填（仅注记、不勾选）。
+- 终审后 `docs/native-acceptance.md` §4E、`docs/native-capabilities.md` §6.4/§7、`docs/native-workspace.md` P0-07 注记已同步为终审口径；**仅注记、不勾选**。

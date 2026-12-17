@@ -1,6 +1,6 @@
 {
   "schema": "dsh-native-p07/red-independent@1",
-  "generatedAt": "2026-12-17T16:28:27.286Z",
+  "generatedAt": "2026-12-17T16:37:21.516Z",
   "hap": {
     "sha256": "85304A11CD0CF683E42491DF61C1B1A4D5330917D512BEA35792825735734B46",
     "bytes": 2603472,
@@ -548,26 +548,31 @@
       }
     ],
     "dump08LogRetainsPrevSessionRevLines": 10,
-    "readmeSaysBeforeRevoke4": true,
-    "readmeSaysAfter11s": true,
-    "readmeSaysClock06": true,
-    "docFindings": [
-      "README §4.6 says devices-before-revoke.json has 4 devices; JSON has 3 (target + 2 Edge).",
-      "README §4.6 says 11 s later; dump Generated times are 00:12:21 -> 00:12:39 (18 s), hilog file mtime 00:12:56. No state change either way.",
-      "README §7.1 says clock delta <1 s / about 0.6 s; measured Host seq24 time minus device receipt is ~0.995 s (see notes)."
-    ],
+    "readmeSaysBeforeRevoke4": false,
+    "readmeSaysAfter11s": false,
+    "readmeSaysClock06": false,
+    "docFindings": [],
     "hostMinusDeviceSeq24Ms": 995
   },
   "p06Carryover": {
-    "run02": "COVERED (as scoped): P0-07 uses epoch/generation gate per connection; old epoch frames rejected; epoch logged on every connect/snapshot; recovery readback reconcile present",
-    "run06OldPage": "NOT COVERED: all P0-07 sessions fit one page (hasMore false; no 加载更早 button/log); RecoveryProbeView readback beforeSeq:null/maxMessages:200; P0-06 historical screen old page (25/41 hasMore=true) not reopened in P0-07; P0-06 4D.3 says reopen carry-over at P0-07 acceptance if uncovered",
+    "run02": "COVERED (as scoped): P0-07 uses epoch/generation gate per connection; old epoch frames rejected; epoch logged on every connect/snapshot; recovery readback reconcile present; original NativeMuxClient.generation field not separately evidenced (disclosed)",
+    "run06OldPage": "NOT COVERED in P0-07: all P0-07 sessions fit one page (hasMore false; no 加载更早); RecoveryProbeView single page beforeSeq:null/maxMessages:200; P0-06 historical screen old page (25/41 hasMore=true) not reopened. P0-06 4D.3 says reopen carry-over at P0-07 acceptance if uncovered; lead 00:31 accepted exception + permanent disclosure, no retest; do NOT write \"P0-06 carry-over fully closed\" (OPEN-38 is 已决定（例外）, not covered/closed as pass)",
     "evidence": {
       "hasMoreFalse": 23,
       "hasMoreTrue": 0,
       "oldPageTokensInDumps": 0,
       "probeSinglePage": true,
-      "readmeMentionsRun0602": false
+      "readmeMentionsRun0602": true,
+      "readmeDisclosesException": true
     }
+  },
+  "finalRound": {
+    "leadFixCommit": "657aafffa77c80eb537209e57ad078c6428f647e",
+    "changedSinceD99af62": 16,
+    "nonDocChanged": [],
+    "must1Status": "closed after rescan (see leak-audit-p07.txt)",
+    "residualLowWording": "README §7.6/leak-scan note say 2 fixture + 2 install per session; actual 1+1 per target, 4 per file (24=12+12) — lead to correct wording",
+    "docFindings": []
   },
   "assertions": {
     "total": "see consistency-checks.txt ok/FAIL lines",

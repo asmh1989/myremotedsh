@@ -1,0 +1,98 @@
+== red-verifier P0-05 independent consistency checks ==
+generatedAt: 2026-12-17T15:23:50.603Z (read-only parse)
+ok   device/final: 24 final-HAP dumps
+ok   device/final: 7 screenshots
+ok   device/final: hilog-excerpt.txt present
+ok   device root early iteration dumps present (e.g. ui-17-real-error-missing.txt)
+ok   ui-17 (early build 2 failed disabled-button attempt) is NOT in device/final (not final evidence)
+ok   01: WS open HTTP 101 at 23:12:44.039
+ok   01: first decodable business frame 2 ms / 2231 B
+ok   01: 3 response headers
+ok   01: follow A snapshot cursor 66 / records 67
+ok   03: text frames 49
+ok   03: both A and B at cursor 77 / records 78 / +11 / 0 dup / 0 gap
+ok   03: both streams assistant-stream 7 (1/5/1) rev 7 / 4 chars / committed@75
+ok   03: both streamed text tails 实时流八
+ok   04: follow B cancelled
+ok   04: sent 4 (cancel frame included)
+ok   05: text frames 72
+ok   05: A cursor 85 / records 86 / +19
+ok   05: A assistant-stream 14 (2/10/2) rev14 / 8 chars / committed@83
+ok   05: A streamed text 实时流八实时流九
+ok   05: B frozen at cursor 77 / records 78 / +11
+ok   05: B frozen assistant-stream 7 / rev7 / 4 chars
+ok   06: missing session -> session/not-found
+ok   07: unknown endpoint -> gateway/invocation-unavailable
+ok   08: no-cookie -> error 200/401
+ok   08: main WS text frames still 74
+ok   08: main WS sent still 6
+ok   09: wrong origin -> error 200/403
+ok   09: main WS text frames still 74
+ok   09: main WS sent still 6
+ok   10: duplicate streamId -> WS 1008 invalid Remote stream request
+ok   11: reconnect WS open 23:14:29.204
+ok   11: reconnect snapshot cursor 85 / records 86
+ok   11: reconnect counters reset, revision 14, gaps 0
+ok   12: client close 1000 p05-leave
+ok   13: mock connect snapshot cursor 4 / records 5
+ok   13: mock first frame 23 ms / 102 B
+ok   14: follow B opened with cursor 5 / records 6 / +1
+ok   15: both streams advancing (A 18/19/+14)
+ok   16: follow A cancelled
+ok   16: late-after-cancel count 1
+ok   16: A frozen at cursor 18 / records 19 / +14
+ok   16: follow B still live
+ok   16: B continued to cursor 14 / records 15 / +10
+ok   16: B assistant-stream 20 (5/10/5) rev 20 / 85 chars / committed@14
+ok   16: control stream kept receiving projections (13 frames)
+ok   17: 202 text frames, max 1,048,672 B, binary 1, unknown/malformed 0
+ok   17: mock/end -> end frame
+ok   17: mock/error -> mock/error error
+ok   17: binary frame 177 B marked protocol anomaly, not parsed
+ok   17: large 64 KB -> 65,630 B text frame
+ok   17: large 256 KB -> 262,239 B text frame
+ok   17: large 1024 KB -> 1,048,672 B text frame
+ok   18: mock close 1008 mock policy
+ok   19: mock close 1001 mock peer left
+ok   20: duplicate open -> 1008
+ok   21: connected at least 6 s before pong timeout
+ok   22: nopong -> WS closed code 0 The link is down
+ok   22: UI title becomes 连接失败 (error overwrites close)
+ok   22: text frames frozen at 18
+ok   23: after DSH restart list shows 7 sessions
+ok   24: reconnect snapshot cursor 85 / records 86
+ok   24: after end-seed cursor 86 / records 87 / +1
+ok   mock hs-1: 101 accepted
+ok   mock hs-1: exactly one dsh-remote-* cookie, no other cookie
+ok   mock hs-1: origin=http://2.0.1.3:3092, host=2.0.1.3:3092, port + authority==host
+ok   mock hs-1: Upgrade/Connection/Sec-WebSocket-Key/version 13
+ok   mock hs-1: no extensions / no subprotocol offered
+ok   mock hs-1: 3 response headers connection/sec-websocket-accept/upgrade
+ok   mock hs-1: response no extensions / no protocol
+ok   mock hs-1: request header names include cookie/origin/host
+ok   mock state-01: all client frames masked=true (2)
+ok   mock state-01: no raw cookie value / Cookie header value stored
+ok   mock state-02: 1 client cancel, 1 late-after-cancel sent
+ok   mock state-03: ends=1 errors=2 binary=1 late=1 items=200
+ok   mock state-03: client sent 0 uplink items/ends/binary (read-only stream control only)
+ok   mock state-04: close 1008 mock policy
+ok   mock state-05: close 1001 mock peer left
+ok   mock state-06: duplicate open -> protocol error + close 1008
+ok   mock nopong: 1 client Ping received, 0 Pong sent/received
+ok   mock nopong: Ping at t=5009 ms, no reply
+ok   mock nopong: transport closed at t=9039 ms, activeConnections 0
+ok   reducer-replay: 38/38 pass
+ok   reducer-replay: 37 follow + 23 control frames all applied
+ok   mock/node-selftest: 27/27
+ok   s-ref-frames reconciliation: 76/76 allPassed
+ok   s-ref-frames: 60 inbound = 37 follow + 23 control; 0 other; 2 outbound text + 1 close
+ok   round 8: prompt accepted + turn completed (请只回复：实时流八)
+ok   round 8: user71 assistant75 text 实时流八 range[67,77] cursor77
+ok   round 9: prompt accepted + turn completed (请只回复：实时流九)
+ok   round 9: user82 assistant83 text 实时流九 range[78,85] cursor85
+ok   current snapshot: S_STREAM cursor 86 / 87 events
+ok   current snapshot: seq 86 is session/end-seed (confirms README end-seed claim)
+ok   current snapshot: session/end-seed x2 (seq 66 + 86)
+
+RESULT: ALL ASSERTIONS PASSED (read-only recomputation)
+

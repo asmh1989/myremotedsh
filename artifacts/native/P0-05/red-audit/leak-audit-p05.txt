@@ -1,0 +1,13 @@
+== red-verifier P0-05 independent leak audit ==
+generatedAt: 2026-12-17T15:24:08.149Z
+repo text files scanned: 645 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes red-audit)
+runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
+distinct known secret values loaded: 227 {"owner-token":3,"credential-secret":9,"cookie-fingerprint-key":106,"deviceId":104,"generic-credential-scalar":2,"anonymous-user-id":3}
+known-secret literal hits in repo text files: 0
+P0-05 high-risk pattern matches: 0 (scanned 128 P0-05 text files incl red-audit)
+mock states containing raw cookie/auth values: 0
+P0-05 files containing C:\Users\sun or AppData\Local\Temp: 0
+hilog excerpt sensitive-pattern hits: 0 (lines=61)
+
+RESULT: NO KNOWN-SECRET OR HIGH-RISK PATTERN HIT
+

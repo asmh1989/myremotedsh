@@ -54,6 +54,7 @@
 | 安装 | `hdc -t 127.0.0.1:5555 install -r <hap>` → `AppMod finish`；`bm dump -n com.asmh1989.dshremote`：`versionName 0.1.0`、`versionCode 1000000`、`updateTime 1797520345539`（= `2026-12-17T15:12:25.539Z` = 23:12:25.539 +08）、`installTime 1797515339464` |
 | 设备 | 模拟器 `dsh_remote_api26`，HarmonyOS 7.0.0(26.0.0)，1320×2232，hdc `127.0.0.1:5555` |
 | 源码 | 交付提交 `e5e2629`（`feat(native): P0-05 native mux websocket stream probe`）即构建此 HAP 的工作树；`node --test tests/unit/*.test.ts` 55 pass；`replay-reference.mjs` 38/38 |
+| 红队低观察（不阻断） | 设备 `updateTime 23:12:25.539` 比 HAP 文件 mtime `23:12:25.776` 早 **0.237 s**（设备安装/时钟时点差异；HAP 大小/版本/签名/debug 与 `bm dump` 一致，最终 HAP 证据自 23:12:48 起）。见 `docs/native-acceptance.md` §4C.3；本 README 不改写该事实 |
 
 **4 次 HAP 迭代（诚实记录）**：
 

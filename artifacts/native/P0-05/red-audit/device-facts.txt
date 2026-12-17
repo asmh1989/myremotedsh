@@ -1,0 +1,14 @@
+== red-verifier P0-05 device facts ==
+collectedAt: 2026-12-17 23:21:27 +08:00 (via hdc bm dump -n com.asmh1989.dshremote; read-only)
+hdc list targets: 127.0.0.1:5555
+bundleName: com.asmh1989.dshremote
+versionName: 0.1.0
+versionCode: 1000000
+appSignType: none
+debug: true
+installTime: 1797515339464 = 2026-12-17T21:48:59.464+08:00 (13:48:59.464Z)
+updateTime: 1797520345539 = 2026-12-17T23:12:25.539+08:00 (15:12:25.539Z)
+ports: 3092=listen(pid 24392); 3093=none
+HAP: entry-default-unsigned.hap | 2126368 B | mtime 2026-12-17T23:12:25.7762490+08:00 | SHA256 F73017A2E1E4D6A9E0E13C80C2231AD8C7DAA9EAE3F6DA5EAD2FA1975C5140EE
+max app/entry/src/main/ets source mtime: app\entry\src\main\ets\views\StreamProbeView.ets | 2026-12-17T23:12:14.2803195+08:00
+note: updateTime(23:12:25.539) is 0.237s earlier than HAP mtime(23:12:25.776) (host/emulator clock skew or install-start timestamp); evidence starts 23:12:48, all final/ evidence consistent with this HAP; app source max mtime 23:12:14 < HAP.

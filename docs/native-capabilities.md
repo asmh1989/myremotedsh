@@ -189,7 +189,7 @@
 
 > 完整记录、时间线、命令见 [artifacts/native/P0-05/README.md](../artifacts/native/P0-05/README.md)；真实 Host 参考/prompt 助手 [REFERENCE.md](../tools/native-p05/REFERENCE.md)；同源 mock [MOCK.md](../tools/native-p05/MOCK.md)；纯 reducer 回放 `reference/reducer-replay.json`（38/38）。
 > 隔离实例 `http://2.0.1.3:3092`（真实模型，`%TEMP%\dsh-native-p04`）；**最终 HAP `F73017A2E1E4D6A9E0E13C80C2231AD8C7DAA9EAE3F6DA5EAD2FA1975C5140EE`**（2,126,368 B，23:12:25；设备 `updateTime 1797520345539` = 23:12:25.539 +08）；模拟器 API 26。最终 HAP 的 MUX-01..07 证据在 `artifacts/native/P0-05/device/final/`；早期 3 次构建为长对话/迭代补充（README §2）。
-> 交付提交 `e5e2629`（`feat(native): P0-05 native mux websocket stream probe`，23:20）。**红队复核：待定**（见 task-11；验收记录以 [native-acceptance.md](native-acceptance.md) 为准）。
+> 交付提交 `e5e2629`（`feat(native): P0-05 native mux websocket stream probe`，23:20）。**红队复核：通过（有保留）**（23:27，§4C；`artifacts/native/P0-05/red-audit/review.md`；**MUX-06 记 `受限`**；无 must-fix；按 §0.3 前置 P0-03/P0-04 仍部分通过、**不升级前置**，故 workspace 暂不勾选；验收记录以 [native-acceptance.md](native-acceptance.md) 为准）。
 
 | 项 | 结果 | 证据 |
 |---|---|---|
@@ -212,7 +212,7 @@
 
 **P0-03 已证明**：凭据受保护存储与冷启动恢复、HEAD 200/401/403 分流、只读 `session/list`、退出/离开/重新配对/模式切换、403 不清凭据不循环。
 **P0-04 已证明**：原生只读会话列表 + 历史（真实夹具、空列表/空对话/同名目录/删除/分页 39/39/Web 73/73/只读）；详见 §6.1。
-**P0-05 已证明**：Network Kit 同源 WS 101 + Cookie/Origin 存在性（`dsh-remote-*`、含端口 Origin=Host）、101 后 2–30 ms 业务数据、`session/control`+`session/follow` 快照/事件/`assistant-stream`（与 Host 参考/真实 prompt 逐项一致）、并发两流与取消隔离、error/end/cancel、1000/1001/1008、1 MiB 文本帧、binary 标记、心跳存活与 `--no-pong` 传输断开、401/403 栅栏（不建业务流）、同视图重连与 Host 重启恢复；详见 §6.2。
+**P0-05 已证明**：Network Kit 同源 WS 101 + Cookie/Origin 存在性（`dsh-remote-*`、含端口 Origin=Host）、101 后 2–30 ms 业务数据、`session/control`+`session/follow` 快照/事件/`assistant-stream`（与 Host 参考/真实 prompt 逐项一致）、并发两流与取消隔离、error/end/cancel、1000/1001/1008、1 MiB 文本帧、binary 标记、心跳存活与 `--no-pong` 传输断开、401/403 栅栏（不建业务流）、同视图重连与 Host 重启恢复；详见 §6.2。**红队 23:27 复核：通过（有保留）**；MUX-06 `受限`；按 §0.3 前置 P0-03/P0-04 仍未收口（不升级前置）。
 
 **P0-03 未证/受限（须保留在验收）**：
 1. 同主机不同端口**设备端**隔离：仅单测 + wire（设备无多 origin 入口可切 lastOrigin；如需强证需加“设备端多 origin 切换”入口或调试夹具——未做）。

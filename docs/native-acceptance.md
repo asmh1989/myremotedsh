@@ -2,14 +2,14 @@
 
 > 维护：red-verifier（红队验收官，独立复核；不参与实现、不操作模拟器）
 > 依据：[`docs/native-workspace.md`](native-workspace.md) §2、§3、§4、§9（工程基线 `1207010`，API 26，DSH 0.3.0-rc.3）
-> 最后更新：2026-12-17 22:50（Asia/Shanghai；**P0-04 收尾完成**：交付 `f153d1c` + docs 回填 `60af004`）
+> 最后更新：2026-12-17 23:27（Asia/Shanghai；**P0-05 红队复核 → 通过（有保留）**：交付 `e5e2629` + docs 回填 `c76cc30`）
 > 状态词沿用：`未查 / 已核源码 / 已实测 / 不支持 / 受限`；只有「已实测」可写入“实际”。
 
 本台账是 P0 阶段的**唯一验收记录**。每条由 lead 提交、red-verifier 独立复核；证据不齐不写“通过”，不能实测写 `未查/受限`，禁止用假数据、编译通过或 101 握手冒充完成。详细红线与 P0-03–P0-07 检查表见 [`artifacts/native/P0-01/red-audit/verification-plan.md`](../artifacts/native/P0-01/red-audit/verification-plan.md)；泄漏审计见 [`leaks.md`](../artifacts/native/P0-01/red-audit/leaks.md)。
 
 ---
 
-## 0. 验收状态总览（截至 22:50）
+## 0. 验收状态总览（截至 23:27）
 
 | 编号 | 交付 | 状态 | 红队复核结论 | 关键证据 |
 |---|---|---|---|---|
@@ -17,12 +17,12 @@
 | P0-02 | 锁定业务合同 | **通过（有保留）** | 合同 §0–§12（1453 行/223,093 B）已审；wire 两批（终批 82 checks/76 pass/6 info/0 fail）；未实测项明示；保留：未实测清单（workspace/follow 等） | [`P0-02` 记录](#p0-02-记录) |
 | P0-03 | 认证与 HTTP | **部分通过（有保留）** | AUTH-01/02/03/04/07 已实测（B4+hilog）；AUTH-05（设备端）/06/08 部分；缺口见 §4A.2 | [`P0-03` 记录](#4a-p0-03-记录认证与-http) |
 | P0-04 | 会话只读 | **部分通过（有保留）** | 原生只读列表 + events 多页/空态/同名目录/删除 not-found/Web 73/73/分页 39/39/只读通过；47 测、HAP `7C96…` 与设备 22:27:40.223 独立核对；**交付 `f153d1c`**（141 files, +54,767/−34；clean）；**docs 回填 `60af004`（收尾完成）**；**保留**：DATA-05 官方 Web 删除不可构造（Host 删除替代）、DATA-06 无最近消息字段、Web end-seed、设备错误路径未测、S_B 未开 Web 正文、单模型/模拟器 | [`P0-04` 记录](#4b-p0-04-记录会话只读) |
-| P0-05 | 实时流 | 未验收（代码进行中） | 未查；清单见 verification-plan §3 | — |
+| P0-05 | 实时流 | **通过（有保留）** | MUX-01–04、07 已实测（101+3 头 / 设备 Cookie·Origin 存在性、首帧 2–30 ms、快照/增量/prompt 第 8/9 轮对照、A/B 并发与取消隔离、401/403）；MUX-05 合同部分（1 MiB 大帧/binary/心跳/1000·1001·1008/`--no-pong` 9.039 s）；**MUX-06 `受限`**（设备不 offer deflate，仅无压缩可用）；55 测、回放 38/38、s-ref 76/76、mock 27/27；HAP `F730…`/2,126,368 B 与 updateTime 23:12:25.539 独立核对；**交付 `e5e2629`**（151 files, +100,336/−84）、**docs 回填 `c76cc30`**（3 files, +31/−7）；保留：MUX-06 受限、>1 MiB 未压测、畸形帧仅单测、真实 Host `end` 未观察、control 投影值未对账、模拟器；**§0.3 前置 P0-03/P0-04 仍部分通过** | [`P0-05` 记录](#4c-p0-05-记录实时流) |
 | P0-06 | 原生最小会话 | 未验收（代码进行中） | 未查；清单见 verification-plan §4 | — |
 | P0-07 | 恢复与故障注入 | 未验收（代码进行中） | 未查；清单见 verification-plan §5 | — |
 | T1–T4 | 回归用例 | 未开始 | P0 仅可声称子集，映射见 verification-plan §6 | — |
 
-> **当前验收结论：P0 未完成，不得把原生设为默认。** 已通过：工程基线（1207010 时点 + 当前树 clean-room）、功能盘点（有保留）、业务合同（有保留）；P0-03、P0-04 均为部分通过（有保留）；实时流、最小会话、恢复未验收，T1–T4 未开始。
+> **当前验收结论：P0 未完成，不得把原生设为默认。** 已通过：工程基线（1207010 时点 + 当前树 clean-room）、功能盘点（有保留）、业务合同（有保留）；P0-03、P0-04 均为部分通过（有保留）；**P0-05 通过（有保留；MUX-06 `受限`；按 §0.3，前置 P0-03/P0-04 仍未收口，不因本条升级）**；最小会话、恢复未验收，T1–T4 未开始。
 
 ---
 
@@ -317,6 +317,56 @@
 
 ---
 
+## 4C. P0-05 记录（实时流）
+
+> 复核 2026-12-17 23:21–23:27（red-verifier，只读）；交付 [`artifacts/native/P0-05/README.md`](../artifacts/native/P0-05/README.md)；红队独立报告 [`red-audit/review.md`](../artifacts/native/P0-05/red-audit/review.md)。**状态：通过（有保留）**——verification-plan §3 通过条件逐项达到（MUX-01–04 已实测；MUX-05/06 至少按合同验证到的部分；MUX-07 做 401 与错误 Origin）；**MUX-06 为 `受限`**；保留项见 4C.3。**不升级 P0-03/P0-04（仍部分通过）；§0.3 顺序声明见 4C.3。**
+
+| 字段 | 内容 |
+|---|---|
+| **编号** | P0-05 实时流（MUX-01..07；T2 后半/T4 依赖） |
+| **提交** | 交付 **`e5e2629`**（完整 `e5e2629fc91db73147483d3047c3b01040dca968`，`feat(native): P0-05 native mux websocket stream probe`，2026-12-17 23:20:24 +0800，父 `c037b67`；`git show --stat`：**151 files changed, 100,336 insertions(+), 84 deletions(-)**）；docs 回填 **`c76cc30`**（完整 `c76cc30f3677b0f567c0edc776ce86ae1d1ca7bb`，`docs(native): record P0-05 delivery and capabilities`，23:20:49 +0800，父 `e5e2629`；**3 files changed, 31 insertions(+), 7 deletions(-)**：README、capabilities、workspace；P0-05 仍 `[ ]` + 待红队复核注记）。red **23:21:18** 复核 `HEAD=c76cc30`、`git status --short` 0 行 / `-uall` 0 项（clean）；此后 lead 开工 P0-06（`?? run.ts`、`?? run.test.ts`）与 red 写 `red-audit/`，不属 P0-05 交付状态。 |
+| **DSH/SDK 版本** | DSH **0.3.0-rc.3**；隔离 runtime `%TEMP%\dsh-native-p04`，origin `http://2.0.1.3:3092`（真实模型 np/vigo-dsv41-flash）；HarmonyOS 7.0.0 / API 26；hdc `127.0.0.1:5555`；Node v24.15.0；模拟器 `dsh_remote_api26`（1320×2232）；**单实例/单模型/模拟器** |
+| **设备/窗口** | `com.asmh1989.dshremote`；`versionName 0.1.0` / `versionCode 1000000` / `appSignType none` / `debug true`；`installTime 1797515339464` = 21:48:59.464；**`updateTime 1797520345539` = 23:12:25.539 +08**；`3092=listen(PID 24392)`、`3093=none`。最终 HAP **`F73017A2E1E4D6A9E0E13C80C2231AD8C7DAA9EAE3F6DA5EAD2FA1975C5140EE`**、**2,126,368 B**、mtime **23:12:25.7762490**；App 源码最新 mtime 23:12:14.280 < HAP。观察（低）：updateTime 比 HAP mtime **早 0.237 s**（时钟/安装时点；证据自 23:12:48 起，见 4C.3） |
+| **前提** | P0-03 凭据与 Origin 行为（部分通过）、P0-04 只读会话（部分通过）；合同 §3 / §4.4 / §4.6–4.9 / §5.1；平台 spike §2；隔离 runtime 已配对；`S_STREAM=session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469`（9 轮 prompt 后 cursor 85→86 end-seed）；`S_REF=session-299fd9cf…` 仅参考且**未再发 prompt**；设备只读流，prompt 由 Host 侧助手在第 8/9 轮发（1 次/轮） |
+| **步骤** | 最终 HAP（23:12:25 安装）：23:12:44–23:14:36 真实 Host（`device/final/01..12`：连接/快照→B→第 8 轮并发→取消 B→第 9 轮→not-found/未知 endpoint→401/403→1008→重连→close 1000）；23:14:50–23:16:50 同源 mock（`13..20`：握手/Cookie-Origin 取证→A/B→取消 A→error/end/binary/大帧→1008/1001/dup）；23:17:11–23:17:19 `--no-pong`（`21/22`）；23:17:50 停 mock 重启真实 DSH→23:17:58 重连（`23/24`）；23:18:22 采 hilog。复跑见 README §5；red 23:21–23:27 只读复核 |
+| **预期/实际** | MUX-01..07 见 4C.2；核心实际：101+3 响应头、首业务帧 2–30 ms；首快照 66/67；第 8 轮 A/B 均 77/78/11 events/assistant 7(1/5/1)/rev7/文本 4「实时流八」/committed@75；取消 B 后第 9 轮 A 85/86/19/14(2/10/2)/rev14/文本 8「实时流八实时流九」/committed@83，B 冻结 77/78/11/7/4/@75；`session/not-found`、`gateway/invocation-unavailable`；401 `data=401`、403 `data=403`（主 WS `文本帧 74`/`已发 6` 不变）；1008/1001/1000；mock 大帧 65,630 / 262,239 / 1,048,672 B 与 binary 177 B；`--no-pong` t=5009 ms Ping 无 Pong → t=9039 ms transport 断；重启后列表 7 条、重连 85/86→86/87（end-seed seq 86，red 只读快照确认类型） |
+| **测试结果** | **通过（有保留）**；MUX-01–04、07 已实测；MUX-05 合同部分；**MUX-06 `受限`**；保留项见 4C.3；无 must-fix |
+| **脱敏证据路径** | [`P0-05 README`](../artifacts/native/P0-05/README.md)、[`device/final/`](../artifacts/native/P0-05/device/final/)（24 文本 + 7 截图 + [`hilog-excerpt.txt`](../artifacts/native/P0-05/device/final/hilog-excerpt.txt)）、[`mock/final-state-01..07`](../artifacts/native/P0-05/mock/)、[`reference/`](../artifacts/native/P0-05/reference/)（`reducer-replay.json` 38/38、`s-ref-frames.json` 76/76、round 8/9）、[`red-audit/review.md`](../artifacts/native/P0-05/red-audit/review.md) 与 `consistency-checks.txt` / `leak-audit-p05.txt`。Cookie 只记存在性/名称掩码 `dsh-remote-*`；hilog 只 code/count/布尔；泄漏扫描 645 文本/227 值 **0 命中** |
+| **剩余问题** | 见 4C.3（MUX-06 受限；MUX-05 边界未压测；真实 Host `end` 未观察；control 投影值未对账；401/403 未抓握手状态行；模拟器；end-seed；4 次构建/11 轮 prompt；updateTime 早 0.237 s） |
+| **回退方式** | P0 阶段默认仍 `web`（`workspaceMode` 默认 `web`）；P0-05 仅开发自检页 `StreamProbeView`，未改默认、未上线；流只发 open/cancel/close（不写会话）；可 revert `e5e2629` 或回官方 Web；`%TEMP%\dsh-native-p04` 为隔离 runtime（含 owner-url/凭据，仓库外）可整目录清理；回退不撤销已发生的 Host 侧 `session/end-seed`（`activate:true` 既有行为）与已发 prompt（可能计费） |
+
+### 4C.1 独立复核（red，23:21–23:27；只读，未操作模拟器/发 prompt/停 Host/改作者证据）
+
+- **绑定/构建**：HAP SHA-256/大小/mtime 与 README 一致（`F730…` / 2,126,368 B / 23:12:25.776）；`hdc bm dump` 只读：0.1.0/1000000、sign none/debug、updateTime 23:12:25.539、installTime 21:48:59.464；3092 listen PID 24392、3093 none。App 源码 max mtime 23:12:14.280 < HAP（`tools/native-p05/replay-reference.mjs` 23:18:28 晚于 HAP，系证据/回放工具、不在 App 路径）。red 独立增量 build：**exit 0、`BUILD SUCCESSFUL in 1 s 750 ms`、33 tasks（15 executed / 18 up-to-date）、build 前后 HAP 字节不变**（`build-check.txt`；非 clean-room）。
+- **单测/复算**：`node --test tests/unit/*.test.ts`（v24.15.0）→ **tests 55 / pass 55 / fail 0 / skipped 0，exit 0，wall 0.24s**（47 + `stream.test.ts` 8；`unit-tests.txt`）。`consistency-checks.cjs`：**93 条断言 0 失败（exit 0）**——24 份 final dump 关键字段、mock state 01–07、round 8/9、`reducer-replay` 38/38（follow 37 + control 23 全 applied）、`s-ref-frames` 76/76（inbound 60 = 37+23、other 0；outbound 2 text+1 close）、`node-selftest` 27/27。`reference/s-stream.json` before = cursor 3 / 4 records（构建 2 快照 3/4 与之一致）。red 用只读 `reference.mjs --snapshot` 复核当前 S_STREAM：cursor 86 / eventCount 87、**最后事件 `session/end-seed` seq 86**、`eventTypes["session/end-seed"]=2`、running=false（产物在 `red-audit/s-stream-snapshot-readonly.json`；非设备证据；未 follow/未 prompt）。
+- **设备/截图/hilog 抽查**：`01` 101+3 头（无 extensions/protocol/set-cookie）+首帧 2 ms/2231 B+快照 66/67；`03` 两流均 77/78/11/7(1/5/1)/rev7/文本 4/`committed@75`；`05` A 85/86/19/14(2/10/2)/rev14/文本 8/`committed@83`、B 冻结 77/78/11/7/4/@75；`08/09` 401/403 后主 WS `文本帧 74`/`已发 6` 不变；`10` 1008；`11` 重连 85/86、rev14、计数归零；`12` 1000 `p05-leave`；`16` `取消后迟到 1`、A 冻结 18/19、B live 14/15/+10、assistant 20(5/10/5)/rev20/85 字/@14、projection 13 帧；`17` 202 文本（max 1,048,672 B）/二进制 1、end ✓、mock/error ✓、binary 177 B 不解析、大帧 65,630/262,239/1,048,672 B；`21/22` 已连接 6 s、`WS closed code=0 reason=The link is down`、UI「连接失败」、文本帧 18；`23/24` 7 条、85/86→86/87（+1）。实看 `p05-F03-concurrent-round8.jpeg`（A/B 与 dump 一致）、`p05-F09-auth-boundary.jpeg`（403、错误分类提示）。`hilog-excerpt.txt` 66 行 = 5 注释 + **61 行日志**（final PID 24254；23:12:27–23:17:58；`mux headers: count=3 accept=true extensions=false protocol=false`、`ws open: http=101`、`ws error: code=200 data=401/403/0`、close 1008/1000/1001/0；无 open 日志对应 401/403 时点）与时间线一致。
+- **代码/只读审计**：`NativeMuxClient.ets`：URL 仅由 paired origin + `/api/remote.mux` 派生；Cookie 仅从 exact-origin 凭据取 `pair` 且 `options.cookie` 为真才发；`proxy:'no-proxy'`、`supportOriginPort: options.originPort`、`pingInterval/pongTimeout`；`headerReceive` 只上报 `count/accept/extensions/protocol` 布尔，hilog 仅 code/count/时长，不打印 header 值/Cookie/帧文本。`StreamProbeView.ets` 只发 mux `open/cancel/close` 与 `mock/*` 只读场景；提交 `e5e2629` 的 App `ets` 无 `session/prompt|session/cancel|session/create|session/delete|workspace/archive` 调用（`stream.ts:6` 仅注释）；UI 明示“场景只发送 open/cancel 等只读控制帧，不发 prompt”。`stream.ts` 严格校验（畸形→malformed 不猜；event dup/gap 显式；assistant revision 缺口显式；终止态 sticky）。观察（低）：`markFollowCancelled` 可覆盖已 error/ended（仅 UI 本地取消路径）；`applyFollowValue` 在 phase=cancelled 时仍会接受后续 event（取消后的忽略在视图/路由层完成，mock 实测 `取消后迟到 1` 且 A 冻结）。
+- **泄漏/证据卫生**：`leak-audit-p05.cjs` → `leak-audit-p05.txt`：仓库文本 **645** 文件、**227** 个去重已知秘密值（owner-token 3、credential-secret 9、cookie-fingerprint 106、deviceId 104、anonymous-user-id 3、generic 2；含 `%TEMP%\dsh-native-p04`、`dsh-remote-e2e*`、用户 `.dsh/.credentials.yaml` 的 `refs.NP_API_KEY`）→ **0 命中**；P0-05 **128** 个文本（含 red-audit）高风险模式 **0**；mock state raw cookie/auth **0**；P0-05 无 `C:\Users\sun`/`AppData\Local\Temp` **0**；hilog 61 行敏感模式 **0**。值数比 P0-04（139）增长系 P0-05 新增隔离凭据/设备指纹，非仓库泄漏；`dsh-native-p04` runtime 仍在 `%TEMP%` 外置，待最终清理。
+
+### 4C.2 MUX-01..07 逐项（red）
+
+| ID | 判定 | 依据（red 复核，详见 [`review.md`](../artifacts/native/P0-05/red-audit/review.md) §5） |
+|---|---|---|
+| MUX-01 握手 | **已实测** | 设备→真实 Host：101、响应头恰 3（`connection,sec-websocket-accept,upgrade`，accept=true，无 extensions/protocol/set-cookie）；mock 同源录得实际请求头存在性：恰 1 个 `dsh-remote-*` Cookie、无其他 Cookie；Origin `http://2.0.1.3:3092` 含端口且 authority==Host；无 ext/protocol offer；客户端 masked=true |
+| MUX-02 101 后业务数据 | **已实测** | 101 后 2–30 ms 收到可解码业务帧（01：2 ms/2231 B；11：27 ms/2403 B；13：23 ms/102 B）；快照 66/67 与参考一致；第 8/9 轮 prompt 输出 range/seq/cursor/文本逐项一致；真实 S_REF 帧回放 38/38（**仅纯 reducer 逻辑验证，不冒充设备流**） |
+| MUX-03 生命周期 | **已实测**（真实 Host `end` 除外） | 打开→首帧→快照→增量（重复 0/缺口 0）→`session/not-found`、`gateway/invocation-unavailable`→客户端取消→（mock）`end`→关闭码 1000/1001/1008；streamId 唯一且与首帧对应；重复 streamId → 整条 WS 1008 `invalid Remote stream request`；取消后 A 无帧、mock 迟到 item 忽略=1；无未处理异常 |
+| MUX-04 并发两流 | **已实测** | 真实 Host A/B 同开均走完第 8 轮（77/78/11/7/rev7/4 字），取消 B 后第 9 轮 A 85/86/19/14/rev14/8 字、B 冻结 77/78/11/7/4；mock 取消 A 后 `取消后迟到 1`、A 冻结、B 继续 14/15/+10、control projection 13 帧；无串流 |
+| MUX-05 帧形态/限制/心跳 | **已实测（边界按合同部分）** | 文本 JSON 全解码；binary 175 B payload/177 B 帧 → `二进制 1` 标协议异常不解析、后续可用；64/256/1024 KB → 65,630/262,239/1,048,672 B 全 `JSON.parse` 成功、unknown/malformed=0；mock 正常 Pong 长活；`--no-pong` t=5009 ms Ping 无 Pong → t=9039 ms transport 断；close 1000/1001/1008。**保留**：>1 MiB/100 MiB 未压测；服务端畸形帧/未知 streamId 仅单测；1003/1009/1011 未触发；`--no-pong` close(0,'The link is down')+error(200,0) 且 UI 标题被 error 覆盖 |
+| MUX-06 压缩协商 | **受限（合同允许的“部分”）** | 设备不 offer `permessage-deflate`（mock 握手 `hasSecWebSocketExtensions=false`；响应无 `Sec-WebSocket-Extensions`）；**无压缩文本 JSON 全程可工作（含 1 MiB 帧）**；mock 自测 offer→无扩展；P0-02 Node deflate 仅参考；未关 Host 安全策略。**未触发**压缩帧/协商失败降级 → 写 `受限`，不得写“压缩已验证”；最小下一步：若 Network Kit 暴露或另一客户端 offer deflate，再设备复测，否则保持受限记录 |
+| MUX-07 鉴权边界 | **已实测（按合同/设备错误形状）** | 无 Cookie → `error code=200 data=401`；`supportOriginPort=false` → `error code=200 data=403`；主 WS 仍连接、`文本帧 74`/`已发 6` 不变，之后可继续/重连；hilog 23:13:53.174/23:14:05.377 仅 `mux ws error`、无 `mux ws open`/`mux headers`；探测连接自动 dispose；无跨源凭据（URL/Cookie exact-origin）。**保留**：未直接抓失败握手 HTTP 状态行/Host 拒绝日志，“未 101、未建业务流”由无 open 日志+主 WS 计数不变+错误 code/data 支撑 |
+
+**红线核对**：非 101 单独判过；非 Node 参考冒充设备（设备实测为主，Node 仅 Host 真相/纯 reducer 校验）；回放录制帧仅用于 `stream.ts` 纯 reducer；未改 Host 信任/Origin 策略（401/403 为每连接 `cookie:false`/`originPort:false` 探测，主 WS 不变）；压缩不静默通过（写 `受限`+最小下一步）。
+
+### 4C.3 保留项、发现与状态建议（red）
+
+- **Must-fix：无**。交付/回填 commit 已核对（`e5e2629`/`c76cc30`）；无缺失证据；无阻断缺陷。
+- **必须保留的保留项（不得写成无保留“通过”）**：① **MUX-06 `受限`**（设备不 offer deflate；压缩帧/协商失败未在设备触发；仅无压缩可用 + mock/Node 参考）；② **MUX-05 边界**：>1 MiB/100 MiB 未压测、服务端畸形帧/未知 streamId 仅单测、1003/1009/1011 未触发；`--no-pong` 先 close(0,'The link is down') 再 error(200,0)，UI 标题被 error 覆盖为「连接失败」（日志保留 close，语义为传输断开）；③ **真实 Host `end` 未观察**（仅 mock）；真实 Host 取消后服务端资源释放未直接观测（仅“取消后无帧”+mock activeStreams/连接计数）；④ control projections 值未逐项对账、基线数量随 Host 缓存变（新进程 0/1；旧构建首连 6），`workspace/follow`/`observeState`/`$events` 未设备测；⑤ 401/403 失败握手未抓 HTTP 状态行/Host 拒绝日志（按错误 code/data+无 open+主 WS 不变）；⑥ 模拟器非真机、单 origin/单实例/单 provider、无弱网/TLS/跨域；⑦ Host `activate:true` 对冷会话追加 `session/end-seed`（S_STREAM 85/86→86/87；S_B 构建 1 21→22 已披露；P0-04 快照证据不回改）；⑧ 4 次 HAP 迭代（最终 `F730…` 的 `device/final/` 才作主证据，早期 `device/ui-*` 仅参考；`ui-17` 为构建 2 失败尝试、不在 final）；11 轮真实模型（设备 9 + S_REF 2，可能计费）；⑨ **updateTime 23:12:25.539 比 HAP mtime 23:12:25.776 早 0.237 s**（时钟/安装时点；证据自 23:12:48 起，HAP 包名/版本/签名一致；低）。
+- **依赖/顺序声明（重要）**：verification-plan §0.3 写“前一项未通过不做后一项的‘通过’声明”。当前 **P0-03、P0-04 均为部分通过（有保留）**（§4A/§4B）；本条只对 **P0-05 自身 MUX-01..07 的 §3 条件** 给“通过（有保留）”，**不升级 P0-03/P0-04，也不代表前置保留项已收口**。lead 在 workspace/总表二选一并写明：**(a)** 把 §0.3 当建议性顺序 → 可 `[x]` P0-05 并注「通过（有保留）；前置 P0-03/P0-04 仍部分通过」；**(b)** 严格按 §0.3 门禁 → 暂保持 `[ ]`，注「P0-05 自身条件通过（有保留），待前置 P0-03/P0-04 收口」。**无论 (a)/(b) 都必须带注，不能写成无保留 `[x]`；red 不单方面改 workspace。**
+- **可选 low 文档补充（不阻断）**：README §2 加一句 updateTime 0.237 s 早于 HAP mtime 的说明；`final/24` 的 `event seq 86` 类型 `session/end-seed` 已由 red 只读快照佐证；401/403 的“未 101”依据写明是 hilog 无 open + 主 WS 计数不变量（非抓包状态行）。
+- **后续需补（非阻断）**：保留 P0-03/P0-04 状态；若要把 MUX-06 从 `受限` 升为“已验证”，按上述最小下一步补设备端 deflate 协商/压缩帧；P0-06/07 继续保留本条的保留项；等 lead 的 docs 回填 commit 后再回填 §8/提交字段。
+
+---
+
 ## 5. 泄漏与证据卫生审计（摘要）
 
 完整报告：[`artifacts/native/P0-01/red-audit/leaks.md`](../artifacts/native/P0-01/red-audit/leaks.md)；扫描器/原始输出：[`leak-scan.ps1`](../artifacts/native/P0-01/red-audit/leak-scan.ps1)、[`leak-scan.txt`](../artifacts/native/P0-01/red-audit/leak-scan.txt)。
@@ -330,6 +380,8 @@
 
 - **P0-04 专项（22:46 初扫 / 22:49 终扫，red 独立扫描 `leak-audit-p04.cjs` → `leak-audit-p04.txt`）**：仓库 **505 文本（初扫 502）/ 139 个已知值（含 P0-04 runtime owner token、隔离凭据、deviceId、cookie fingerprint 与用户 `refs.NP_API_KEY`）/ 0 命中**；P0-04 100→103 个文本高风险模式 0；`hilog` 53 行无凭据；作者 `fixtures/leak-scan.json` 32 文件/50 字面量/0、`web/leak-scan.json` 54 文本/0 与 red 一致。**`ui-07/08` + 截图 `p04-07` 的 `C:\Users\sun\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name\notes.txt` 属隔离测试夹具环境路径（非秘密、无真实项目/凭据）→ red 裁定可接受（低）**；`dsh-native-p04` runtime（owner-url、隔离 `.credentials.yaml` 等）只在 `%TEMP%`、未入库，留待最终清理。详见 `artifacts/native/P0-04/red-audit/review.md §6`。
 
+- **P0-05 专项（23:24 终扫，red 独立扫描 `leak-audit-p05.cjs` → `leak-audit-p05.txt`）**：仓库 **645 文本 / 227 个已知值（P0-05 新增隔离凭据/设备指纹；owner-token 3、credential-secret 9、cookie-fingerprint 106、deviceId 104、anonymous-user-id 3、generic 2）/ 0 命中**；P0-05 **128** 个文本（含 red-audit）高风险模式 **0**；mock state raw cookie/auth **0**；P0-05 `C:\Users\sun`/`AppData\Local\Temp` **0**；`hilog` 61 行日志（+5 注释）敏感模式 **0**；`dsh-native-p04` runtime 只在 `%TEMP%`、未入库，留待最终清理。详见 `artifacts/native/P0-05/red-audit/review.md §6`。
+
 ---
 
 ## 6. 后续验证清单（P0-03–P0-07 与 T1–T4）
@@ -340,7 +392,7 @@
 |---|---|---|---|
 | **P0-03 认证与 HTTP** | 同左清单；**已实测**：HEAD 200/401、只读 session/list、冷启动、401→清凭据→重配对、403→恢复/不循环、leave/logout/re-pair、模式切换、hilog 无凭据；**缺口**：设备端端口隔离、跨源 3xx、Asset 边界、Host 撤销、Preferences 独立核 | **部分通过（有保留）** | lead 设备 + red 复核（AUTH-01–08）；见 §4A |
 | **P0-04 会话只读** | **已实测**：只读列表（5 条/空列表/同名目录/空对话）、events 多页（22→46、19→27/2 页到底）、删除 not-found、Web 73/73、分页 39/39、只读（13 读+设备 5 文件 0 变化）；**缺口**：DATA-05 官方 Web 删除不可构造（Host 删除替代）、DATA-06 无最近消息字段、Web end-seed Host 写入、设备错误 UI、S_B 未开 Web 正文 | **部分通过（有保留）**；交付 `f153d1c` | lead 设备 + p04-fixtures/web + red 复算（§4B） |
-| **P0-05 实时流** | 同源 `/api/remote.mux` 单 WS；101 后收到可解码业务数据；逻辑流 open/id/首快照/数据/错误/结束/取消；文本/二进制、帧限制、心跳、关闭语义；并发两流互不影响；设备端 Cookie/Origin/压缩协商只记存在性 | 未开始 | wire-prober + lead 设备 + red 审帧（MUX-01–07） |
+| **P0-05 实时流** | **已实测**：101+3 响应头、设备 Cookie/Origin 存在性、首帧 2–30 ms、快照/增量、第 8/9 轮 prompt 对照、A/B 并发与取消隔离、错误/结束/1000·1001·1008、64–1024 KB 大帧、binary、`--no-pong` 9.039 s、401/403；55 测、回放 38/38、s-ref 76/76、mock 27/27；**缺口**：MUX-06 `受限`（设备不 offer deflate）、>1 MiB 未压测、畸形帧仅单测、真实 Host `end` 未观察、control 投影值未对账、模拟器/单模型 | **通过（有保留）**；交付 `e5e2629` / docs `c76cc30`；MUX-06 `受限`；§0.3 前置 P0-03/P0-04 未收口 | lead 设备 + p05-mock + p05-wire + red 复算（§4C） |
 | **P0-06 原生最小会话** | 开发入口新建测试会话→订阅首快照→发唯一 `P0-06-<nonce>`→增量/完成/最终历史→第二条+停止→只读工具；电脑端核对同会话/无重复/停止一致；**核心不挂 Web** | 未开始 | lead 设备 + agent Node Host 真相/Web 对照 + red（RUN-01–07） |
 | **P0-07 恢复与故障注入** | 发送回执前断网、流中断网、退后台、切会话、Host 重启、身份撤销、晚到旧帧；最终快照/耗时/重复数/遗失数；不自动重发；不确定显示“结果未知”；退避 1/2/4/8/15/30s+抖动；旧事件不污染新连接 | 未开始 | lead 设备（断网/后台）+ agent Node（Host 停启/撤销/真相）+ red 复算（REC-01–09） |
 
@@ -377,6 +429,10 @@
 | OPEN-21 | 中（提交前）→ 已关闭 | **已关闭（22:49:54 复核）**：P0-04 交付提交 **`f153d1c8d986bf8165f5903ad660040591e58763`**（short `f153d1c`，`feat(native): P0-04 read-only session list and history`，22:49:44 +0800，父 `9dd143f`；`git show --stat`：141 files changed, 54,767 insertions(+), 34 deletions(-)）已创建；`git status --short` **0 行** / `-uall` 0 项（clean）。README §2/台账 §4B“提交”已回填；`docs/native-workspace.md` P0-04 注记与 README/capabilities 由 lead 同步 | lead | **已关闭** |
 | OPEN-22 | 低 | P0-04 环境路径：`ui-07/08`+`p04-07` 含 `C:\Users\sun\AppData\Local\Temp\dsh-p0-test\...\notes.txt`（red 裁定**可接受**，非秘密，测试夹具）；`%TEMP%\dsh-native-p04`（含 owner-url/隔离凭据）与 `dsh-p0-test\native-p04` 留待最终清理（仓库外）；`dsh-native-p04` 3092 在线 PID 26956、3093 已停/删 | lead | 可接受 / 待最终清理 |
 | OPEN-23 | 低 | P0-04 未测保留：设备 `gateway/*`、401/403/网络错误/超时、`agent-busy`、`throughSeq` 越界 UI；subagent/side/rewind、附件 image/file、`workspace/follow`、归档/置顶、`replace` 重排、todo/subagent 事件；`turnWindow` 仅 Node、App 每页 6；模拟器/unsigned/单模型（8 轮 prompt 可能计费） | lead | 保留缺口 |
+| OPEN-24 | 中（保留/受限） | **P0-05 MUX-06 压缩协商 `受限`**：设备不 offer `permessage-deflate` → 无压缩文本 JSON 可工作（含 1 MiB 帧）；压缩帧/协商失败降级未在设备触发（mock offer→无扩展、P0-02 Node deflate 仅参考）；不得写“压缩已验证”。最小下一步：若 Network Kit 暴露或另一客户端可 offer deflate，设备复测；否则保持受限 | lead | 保留（受限） |
+| OPEN-25 | 低 | **P0-05 MUX-05/03/04 未证边界**：>1 MiB / 100 MiB 未压测；服务端畸形帧/未知 streamId 仅单测；1003/1009/1011 未触发；真实 Host `end` 未观察（仅 mock）；真实 Host 取消后服务端资源释放未直接观测；control projections 值与基线未逐项对账（新进程 0/1、旧构建 6）；`workspace/follow`/`observeState`/`$events` 未设备测；`--no-pong` close(0,'The link is down')+error(200,0) 且 UI 标题被 error 覆盖；模拟器单模型/单实例、无弱网/TLS/跨域 | lead | 保留缺口 |
+| OPEN-26 | 中（验收口径/依赖） | **P0-05 自身 §3 条件达“通过（有保留）”，但 §0.3“前一项未通过不做后一项的通过声明”**：P0-03/P0-04 仍部分通过 → 不升级前置；workspace P0-05 `[ ]`+“待红队复核”由 lead 改，建议 (a) `[x]`+注「通过（有保留）；前置 P0-03/P0-04 仍部分通过」或 (b) 保持 `[ ]`+注「自身条件通过（有保留），待前置收口」；另 updateTime 23:12:25.539 比 HAP mtime 23:12:25.776 早 0.237 s（低，时钟/安装时点，证据自 23:12:48 起） | lead | 待 lead 决定/回填 |
+| OPEN-27 | 低 | P0-05 交付/回填 commit 已核对：`e5e2629`（151 files, +100,336/−84）、`c76cc30`（3 files, +31/−7）；lead 的 P0-05 docs 回填 commit 待建；P0-06 已开工（未跟踪 `run.ts`/`run.test.ts`，不属 P0-05）；`dsh-native-p04` runtime 凭据在仓库外，待最终清理；S_STREAM 当前 cursor 86（end-seed seq 86，red 只读快照确认） | lead | 待回填/收尾 |
 
 > 提交与收尾记录（lead，22:12）：① 三段“提交”字段已回填 `eddeab7` / `5998b7c` / `e232887`；② 已清 `%TEMP%\dsh-native-{inventory*,probe,p03,p03b}` 与 `dsh-red-clean-build*`；`dsh-native-p03b` 已停（3090 释放）、3081/3083/3084 已停；**3080 PID 35676 并非 web-inventory**——启动于 18:00:33（早于本轮），父进程为 `node tools/probe/serve.mjs run --host 2.0.1.3 --port 3080 --runtime %TEMP%\dsh-pairing-serve-3080`，属既有 E2E 实例，本轮未动（3082 同为既有）；③ `docs/native-capabilities.md` §1 已改“3090（3091 未用）”；④ 遗留低项：`P0-03/spike/docs-sources.md:82` 环境路径、`LEAK-04` 未覆盖 `*+revoked`/har/cookie jar（当前无实体）。**P0-01/02 通过（有保留）；P0-03/P0-04 部分通过（有保留，见 §4A/§4B）；P0-05–P0-07 未开始。**
 
@@ -438,4 +494,7 @@
 | 2026-12-17 22:49 | red 复核产物：`artifacts/native/P0-04/red-audit/{review.md,consistency-checks.cjs/.txt,leak-audit-p04.cjs/.txt,build-check.txt,device-facts.txt,unit-tests.txt}`；**待办：lead commit P0-04 并回填 SHA；P0-04 勾选建议暂不勾（注记 部分通过·有保留）** | red-verifier |
 | 2026-12-17 22:50 | lead P0-04 交付提交 **`f153d1c`**（`feat(native): P0-04 read-only session list and history`，22:49:44 +0800，父 `9dd143f`；141 files changed, 54,767 insertions(+), 34 deletions(-)；commit 后 `git status --short` 0 行）；red 22:49:54 复核 `git show --stat` 与 clean，回填 §4B“提交”/Must-fix/OPEN-21/§0/§6/§8（结论保持 **部分通过（有保留）**；workspace P0-04 保持 `[ ]`+注记，由 lead 改） | lead / red-verifier |
 | 2026-12-17 22:50 | lead docs 回填提交 **`60af004`**（完整 `60af004ba27aabc1ca884ab93888f801e76d5b84`，`docs(native): record P0-04 delivery commit and review`，22:50:36 +0800；5 files changed, 17 insertions(+), 14 deletions(-)：`artifacts/native/P0-04/README.md`、`red-audit/review.md`、`docs/native-acceptance.md`、`docs/native-capabilities.md`、`docs/native-workspace.md`（P0-04 仍 `[ ]` + 部分通过·有保留注记）；提交后 `git status --short` 0 行）；red 回填 §8/顶部/§4B“提交” `60af004` → **P0-04 收尾完成**（部分通过·有保留；不升级 P0-03） | lead / red-verifier |
-| *(待补)* | P0-05–P0-07 记录与 T1–T4 证据（**P0-04 已收尾**：交付 `f153d1c` + docs 回填 `60af004`） | lead / red-verifier |
+| 2026-12-17 23:20 | lead P0-05 交付提交 **`e5e2629`**（`feat(native): P0-05 native mux websocket stream probe`，23:20:24 +0800，父 `c037b67`；151 files changed, 100,336 insertions(+), 84 deletions(-)）；docs 回填 **`c76cc30`**（`docs(native): record P0-05 delivery and capabilities`，23:20:49 +0800，父 `e5e2629`；3 files changed, 31 insertions(+), 7 deletions(-)：README/capabilities/workspace）；red 23:21:18 复核 `HEAD=c76cc30`、status 0 行 / `-uall` 0 项 clean | lead / red-verifier |
+| 2026-12-17 23:27 | **P0-05 红队独立复核（§4C）→ 通过（有保留）**：55/55 测（exit 0，0.24 s）；HAP `F730…`/2,126,368 B/23:12:25.776 与设备 updateTime 23:12:25.539/installTime/版本独立核对；增量 build exit 0、1 s 750 ms、33 tasks（15 executed/18 up-to-date）、HAP 未变；93 条断言 0 失败（24 dump 关键字段、mock state 01–07、round 8/9、replay 38/38、s-ref 76/76、selftest 27/27）；只读快照确认 seq 86 `session/end-seed`；独立泄漏扫 645 文件/227 值 0 命中；记 OPEN-24..27；**P0-03/P0-04 不升级** | red-verifier |
+| 2026-12-17 23:27 | red 复核产物：`artifacts/native/P0-05/red-audit/{review.md,consistency-checks.cjs/.txt,leak-audit-p05.cjs/.txt,unit-tests.txt,build-check.txt,device-facts.txt,s-stream-snapshot-readonly.json}`；**MUX-06 `受限`、保留项 OPEN-24..26；P0-05 勾选建议见 §4C.3（lead 决定）；待 lead docs 回填 commit** | red-verifier |
+| *(待补)* | P0-06–P0-07 记录与 T1–T4 证据；lead 的 P0-05 docs 回填 commit SHA（`docs(native): record P0-05 delivery and review`；交付 `e5e2629` / docs `c76cc30` 已核对回填） | lead / red-verifier |

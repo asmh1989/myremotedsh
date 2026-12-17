@@ -1,0 +1,121 @@
+{
+  "schema": "dsh-native-p05/prompt@1",
+  "generatedAt": "2026-12-17T15:02:56.406Z",
+  "origin": "http://2.0.1.3:3092",
+  "sessionId": "session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469",
+  "mode": "queue",
+  "requestId": "ceda571e-1dd7-429a-a488-c1b19619b3e3",
+  "text": "请只回复：实时流三",
+  "textLength": 9,
+  "textSha256": "15a46d750b8613809fefee8bd34f0c52a0468671017045e0e85e7f4768eec034",
+  "baselineCursor": 25,
+  "baselineEventCount": 26,
+  "stateBefore": {
+    "cursor": 25,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "prompt": {
+    "rpcId": "319e5c7e-8e77-4d24-b71f-1a34f9ef95c1",
+    "httpStatus": 200,
+    "ok": true,
+    "accepted": true,
+    "value": {
+      "accepted": true
+    },
+    "ms": 14,
+    "error": null,
+    "request": {
+      "requestId": "ceda571e-1dd7-429a-a488-c1b19619b3e3",
+      "sessionId": "session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469",
+      "mode": "queue",
+      "content": [
+        {
+          "type": "text",
+          "text": "请只回复：实时流三"
+        }
+      ],
+      "clientTimeZone": "Asia/Shanghai"
+    },
+    "sentAt": "2026-12-17T15:02:55.849Z"
+  },
+  "promptRpcId": "319e5c7e-8e77-4d24-b71f-1a34f9ef95c1",
+  "accepted": true,
+  "waitComplete": true,
+  "completed": true,
+  "timedOut": false,
+  "attribution": "user/message.data.source.rpcId === requestId; turn/end after it",
+  "userMessageSeq": 30,
+  "userMessage": {
+    "seq": 30,
+    "time": 1797519775903,
+    "messageId": "b50ee8bf-b031-407a-b7d5-ed0aa2cd63bb",
+    "sourceKind": "user",
+    "sourceRpcId": "ceda571e-1dd7-429a-a488-c1b19619b3e3",
+    "text": "请只回复：实时流三",
+    "textChars": 9,
+    "textSha256": "15a46d750b8613809fefee8bd34f0c52a0468671017045e0e85e7f4768eec034"
+  },
+  "assistantMessageSeq": 31,
+  "assistantMessageSeqs": [
+    31
+  ],
+  "assistantMessages": [
+    {
+      "seq": 31,
+      "time": 1797519776125,
+      "messageId": "5f9411a8-dfb8-4cb5-98aa-feeec1eeaed5",
+      "turn": 3,
+      "step": 1,
+      "surfaceOp": "append",
+      "interrupted": false,
+      "text": "实时流三",
+      "textChars": 4,
+      "textSha256": "7f41d2b3023eef6a648aaa39b29bde8236c9a5db66b11b796f855da35f4d987e"
+    }
+  ],
+  "assistantTextSha256": "7f41d2b3023eef6a648aaa39b29bde8236c9a5db66b11b796f855da35f4d987e",
+  "assistantTextJoinedSha256": "7f41d2b3023eef6a648aaa39b29bde8236c9a5db66b11b796f855da35f4d987e",
+  "turnEndKind": "completed",
+  "turnEnd": {
+    "seq": 33,
+    "time": 1797519776126,
+    "timeIso": "2026-12-17T15:02:56.126Z",
+    "turn": 3,
+    "kind": "completed"
+  },
+  "elapsedMs": 560,
+  "observedAfterMs": 553,
+  "polls": 2,
+  "newEventCount": 8,
+  "newEventTypes": {
+    "agent/inbox/spliced": 2,
+    "assistant/message": 1,
+    "step/end": 1,
+    "step/start": 1,
+    "turn/end": 1,
+    "turn/start": 1,
+    "user/message": 1
+  },
+  "newEventSeqRange": [
+    26,
+    33
+  ],
+  "stateAfter": {
+    "cursor": 33,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "idle": true,
+  "eventReadback": {
+    "cursor": 33,
+    "recordCount": 34,
+    "hasMore": false
+  },
+  "error": null,
+  "notes": []
+}

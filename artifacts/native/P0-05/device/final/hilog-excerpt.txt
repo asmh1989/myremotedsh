@@ -1,0 +1,66 @@
+# P0-05 device hilog excerpt (DshRemoteMux / DshRemoteNative, case-sensitive tags)
+# window 2026-12-17 22:56:06 -> 23:17:58 (+08); source: /data/log/hilog/hilog.063..069*.gz (hdc zcat, filtered)
+# Fields: device time, pid, tid, level, tag, message. Messages contain only codes/counts/booleans/durations; no cookie, token, key or frame text.
+# Builds in window: 22:56:00 F633... (P0-05 first smoke), 23:00:43 05982... (rounds 1-4), 23:04:45 B4242... (rc round 5-7), 23:12:25 F730... (final HAP; pid 24254 from 23:14:50 onward).
+
+12-17 22:56:06.425 12149 12149 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=5
+12-17 22:56:06.434 12149 12149 I A0d5a0/DshRemoteNative: native list loaded: count=5 elapsedMs=9
+12-17 22:56:19.449 12149 12149 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 22:56:19.450 12149 12149 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 22:56:53.419 12149 12149 I A0d5a0/DshRemoteMux: mux ws closed: code=1000
+12-17 23:00:45.418 15427 15427 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=7
+12-17 23:00:45.448 15427 15427 I A0d5a0/DshRemoteNative: native list loaded: count=7 elapsedMs=30
+12-17 23:01:08.806 15427 15427 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:01:08.806 15427 15427 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:03:25.966 15427 15427 I A0d5a0/DshRemoteMux: mux ws closed: code=1000
+12-17 23:03:37.124 15427 15427 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:03:37.124 15427 15427 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:04:47.671 18481 18481 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=7
+12-17 23:04:47.694 18481 18481 I A0d5a0/DshRemoteNative: native list loaded: count=7 elapsedMs=23
+12-17 23:05:02.472 18481 18481 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:05:02.473 18481 18481 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:06:56.528 18481 18481 W A0d5a0/DshRemoteMux: mux ws error: code=200 data=401
+12-17 23:07:09.490 18481 18481 W A0d5a0/DshRemoteMux: mux ws error: code=200 data=403
+12-17 23:07:18.648 18481 18481 I A0d5a0/DshRemoteMux: mux ws closed: code=1008
+12-17 23:07:44.716 18481 18481 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:07:44.717 18481 18481 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:09:12.025 18481 18481 I A0d5a0/DshRemoteMux: mux ws closed: code=1008
+12-17 23:09:26.753 18481 18481 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:09:26.753 18481 18481 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:09:49.306 18481 18481 I A0d5a0/DshRemoteMux: mux ws closed: code=1001
+12-17 23:10:04.908 18481 18481 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:10:04.908 18481 18481 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:10:11.110 18481 18481 I A0d5a0/DshRemoteMux: mux ws closed: code=1008
+12-17 23:10:32.599 18481 18481 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:10:32.600 18481 18481 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:10:40.621 18481 18481 W A0d5a0/DshRemoteMux: mux ws error: code=200 data=0
+12-17 23:10:40.621 18481 18481 I A0d5a0/DshRemoteMux: mux ws closed: code=0
+12-17 23:11:37.816 18481 18481 I A0d5a0/DshRemoteNative: native list loaded: count=7 elapsedMs=28
+12-17 23:11:49.102 18481 18481 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:11:49.103 18481 18481 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:12:27.544 24254 24254 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=7
+12-17 23:12:27.573 24254 24254 I A0d5a0/DshRemoteNative: native list loaded: count=7 elapsedMs=28
+12-17 23:12:44.038 24254 24254 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:12:44.039 24254 24254 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:13:53.174 24254 24254 W A0d5a0/DshRemoteMux: mux ws error: code=200 data=401
+12-17 23:14:05.377 24254 24254 W A0d5a0/DshRemoteMux: mux ws error: code=200 data=403
+12-17 23:14:13.474 24254 24254 I A0d5a0/DshRemoteMux: mux ws closed: code=1008
+12-17 23:14:29.204 24254 24254 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:14:29.205 24254 24254 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:14:36.040 24254 24254 I A0d5a0/DshRemoteMux: mux ws closed: code=1000
+12-17 23:14:50.499 24254 24254 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:14:50.500 24254 24254 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:16:05.314 24254 24254 I A0d5a0/DshRemoteMux: mux ws closed: code=1008
+12-17 23:16:20.614 24254 24254 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:16:20.614 24254 24254 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:16:28.754 24254 24254 I A0d5a0/DshRemoteMux: mux ws closed: code=1001
+12-17 23:16:43.931 24254 24254 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:16:43.932 24254 24254 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:16:50.469 24254 24254 I A0d5a0/DshRemoteMux: mux ws closed: code=1008
+12-17 23:17:11.635 24254 24254 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:17:11.636 24254 24254 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:17:19.655 24254 24254 I A0d5a0/DshRemoteMux: mux ws closed: code=0
+12-17 23:17:19.656 24254 24254 W A0d5a0/DshRemoteMux: mux ws error: code=200 data=0
+12-17 23:17:50.677 24254 24254 I A0d5a0/DshRemoteNative: native list loaded: count=7 elapsedMs=50
+12-17 23:17:58.296 24254 24254 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:17:58.297 24254 24254 I A0d5a0/DshRemoteMux: mux ws open: http=101

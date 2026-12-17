@@ -1,0 +1,81 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 23:03:29
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text ‹ 返回 [id:9] [top: 138, left: 0, width: 181, height: 133]
+- Text 实时流自检（P0-05） [id:11] [top: 157, left: 454, width: 443, height: 53]
+- Text 2.0.1.3:3092 · /api/remote.mux [id:12] [top: 213, left: 445, width: 461, height: 39]
+- Text 重置 [id:13] [top: 139, left: 1169, width: 151, height: 130]
+- Scroll [id:15] [top: 294, left: 0, width: 1320, height: 1938]
+  - Text WebSocket 已关闭 [id:18] [top: -1928, left: 99, width: 467, height: 63]
+  - Text WS 已关闭：code 1000 · reason「p05-leave」· 23:03:25.966 [id:20] [top: -1847, left: 99, width: 1122, height: 57]
+  - Text 跟随会话：session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 [id:21] [top: -1772, left: 99, width: 1122, height: 39]
+  - Text 101 后 6 ms 收到首个可解码业务文本帧（9714 B） [id:22] [top: -1715, left: 99, width: 1122, height: 42]
+  - Text 握手响应头 3 个：Sec-WebSocket-Accept 存在 · Sec-WebSocket-Extensions 不存在（无压缩协商） · Sec-WebSocket-Protocol 不存在 · Set-Cookie 不存在
+头名：connection, sec-websocket-accept, upgrade [id:23] [top: -1655, left: 99, width: 1122, height: 204]
+  - Text 文本帧 122（最大 81675 B）· 二进制 0 · 未知流 0 · 畸形 0 · 取消后迟到 0 · 已发 4 [id:24] [top: -1433, left: 99, width: 1122, height: 102]
+  - Button 连接 WS 并开启 control + follow（只读） [id:25] [top: -1313, left: 99, width: 1122, height: 138]
+  - Text 逻辑流（同一 WS 上并发；独立 streamId / cancel） [id:26] [top: -1037, left: 99, width: 1122, height: 42]
+  - Text 控制流 session/control · socket-lost
+baseline 1 帧（投影 6 个）· projection 38 帧（变更 77 项）
+最近 projection：session session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 · seq 41 · keys [turnOutline,subagentTiming]
+unknown 0 · malformed 0
+结束方式：socket [id:27] [top: -965, left: 99, width: 1122, height: 342]
+  - Button 取消 control 流 [id:29] [top: -593, left: 99, width: 1122, height: 114]
+  - Text 跟随流 A（session/follow） · socket-lost
+snapshot 1 次：cursor 3 · records 4 · hasMore false · header session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 · title「P0-05 实时流会话」
+当前窗口 cursor 41 · records 42（追加 38）· event 帧 38（重复 0，缺口 0）
+assistant-stream 28 帧（start 4 / chunk 20 / end 4）· revision 28（缺口 0）· 文本增量 16 字 · outcome committed@39
+流式文本（尾部）：实时流一实时流二实时流三实时流四
+unknown 0 · malformed 0 · last event seq 41
+结束方式：socket [id:30] [top: -449, left: 99, width: 1122, height: 627]
+  - Button 取消 follow A [id:32] [top: 208, left: 99, width: 552, height: 114]
+  - Button 再开 follow B（并发） [id:33] [top: 208, left: 669, width: 552, height: 114]
+  - Text 跟随流 B（session/follow） · cancelled
+snapshot 1 次：cursor 25 · records 26 · hasMore false · header session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 · title「P0-05 实时流会话」
+当前窗口 cursor 33 · records 34（追加 8）· event 帧 8（重复 0，缺口 0）
+assistant-stream 7 帧（start 1 / chunk 5 / end 1）· revision 21（缺口 0）· 文本增量 4 字 · outcome committed@31
+流式文本（尾部）：实时流三
+unknown 0 · malformed 0 · last event seq 33
+结束方式：cancelled [id:34] [top: 352, left: 99, width: 1122, height: 627]
+  - Button 取消 follow B [id:36] [top: 1009, left: 99, width: 1122, height: 114]
+  - Text 鉴权边界（真实 Host：应在 101 前拒绝；不建立业务流） [id:38] [top: 1261, left: 99, width: 1122, height: 42]
+  - Button 无 Cookie 连接（预期 401） [id:40] [top: 1327, left: 99, width: 552, height: 114]
+  - Button Origin 无端口（预期 403） [id:41] [top: 1327, left: 669, width: 552, height: 114]
+  - Text 只记错误分类/存在性，不记录 Cookie 值；失败后自动 dispose 该条探测连接，不影响主 WS。 [id:42] [top: 1465, left: 99, width: 1122, height: 96]
+  - Text 边界 / 故障场景（真实 Host 得 error；同源 mock 得 end/binary/大帧/close） [id:44] [top: 1699, left: 99, width: 1122, height: 84]
+  - Button error：不存在会话 [id:46] [top: 1807, left: 99, width: 552, height: 114]
+  - Button error：未知 endpoint [id:47] [top: 1807, left: 669, width: 552, height: 114]
+  - Button end：mock/end [id:49] [top: 1945, left: 99, width: 552, height: 114]
+  - Button binary：mock/binary [id:50] [top: 1945, left: 669, width: 552, height: 114]
+  - Button 大帧 64 KB [id:52] [top: 2083, left: 99, width: 552, height: 114]
+  - Button 大帧 256 KB [id:53] [top: 2083, left: 669, width: 552, height: 114]
+  - Button 大帧 1024 KB [id:55] [top: 2221, left: 99, width: 552, height: 114]
+  - Button close 1008 [id:56] [top: 2221, left: 669, width: 552, height: 114]
+  - Button close 1001 [id:58] [top: 2359, left: 99, width: 552, height: 114]
+  - Button 重复 streamId（预期 1008） [id:59] [top: 2359, left: 669, width: 552, height: 114]
+  - Text 场景只发送 open/cancel 等只读控制帧，不发 prompt；大帧/二进制/close 只在同源 mock 上出现。 [id:60] [top: 2497, left: 99, width: 1122, height: 96]
+  - Text 事件日志（最近 14 条；只含 kind/streamId/seq/长度，不含帧值与凭据） [id:62] [top: 2731, left: 99, width: 1122, height: 84]
+  - Text 23:03:11.345  follow A event seq 37
+23:03:11.346  follow A event seq 38
+23:03:11.346  follow A assistant-stream rev 22 chunk 15 · 文本 12 字
+23:03:11.564  follow A assistant-stream rev 23 chunk 16 · 文本 12 字
+23:03:11.566  follow A assistant-stream rev 24 chunk 17 · 文本 16 字
+23:03:11.567  follow A assistant-stream rev 25 chunk 18 · 文本 16 字
+23:03:11.567  follow A assistant-stream rev 26 chunk 19 · 文本 16 字
+23:03:11.567  follow A assistant-stream rev 27 chunk 20 · 文本 16 字
+23:03:11.567  follow A event seq 39
+23:03:11.568  follow A assistant-stream rev 28 chunk 20 · 文本 16 字
+23:03:11.568  follow A event seq 40
+23:03:11.568  follow A event seq 41
+23:03:25.965  客户端请求 close（1000 · p05-leave）
+23:03:25.966  WS closed code=1000 reason=p05-leave
+ [id:63] [top: 2833, left: 99, width: 1122, height: 1056]
+

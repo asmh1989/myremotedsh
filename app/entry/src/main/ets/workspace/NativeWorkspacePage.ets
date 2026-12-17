@@ -1,5 +1,6 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { AmbientBackground } from '../components/AmbientBackground';
+import { StreamProbeView } from '../views/StreamProbeView';
 import { ConnectionPhase, canRetryPhase, describeConnectionPhase } from '../core/connection/session-context';
 import {
   NativeProbeReport,
@@ -65,6 +66,8 @@ export struct NativeWorkspacePage {
   @State faultMode: string = 'none';
   @State showDevTools: boolean = false;
   @State screen: string = 'check';
+  @State showStream: boolean = false;
+  @State streamTargetId: string = '';
 
   // P0-04 read-only session list
   @State sessions: SessionSummary[] = [];
@@ -249,6 +252,26 @@ export struct NativeWorkspacePage {
     } else {
       this.retry();
     }
+  }
+
+  /** Prefer the dedicated P0-05 device session, else the first non-blank session. */
+  private chooseStreamSession(): string {
+    for (let index = 0; index < this.sessions.length; index++) {
+      if (this.sessions[index].title.indexOf('实时流会话') >= 0) {
+        return this.sessions[index].sessionId;
+      }
+    }
+    for (let index = 0; index < this.sessions.length; index++) {
+      if (!this.sessions[index].blank) {
+        return this.sessions[index].sessionId;
+      }
+    }
+    return this.sessions.length > 0 ? this.sessions[0].sessionId : '';
+  }
+
+  private openStreamProbe(): void {
+    this.streamTargetId = this.chooseStreamSession();
+    this.showStream = true;
   }
 
   private handleAuthOutcome(outcome: RpcCallOutcome): void {
@@ -896,6 +919,9 @@ export struct NativeWorkspacePage {
           this.screen = 'list';
           this.loadSessions();
         })
+        this.SecondaryButton('实时流自检（P0-05）', () => {
+          this.openStreamProbe();
+        })
       }
 
       if (this.phase === 'protocol-error') {
@@ -1028,6 +1054,14 @@ export struct NativeWorkspacePage {
         }
         .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
+
+        Text('实时流自检')
+          .fontSize(12)
+          .fontColor($r('app.color.brand_text'))
+          .padding(8)
+          .onClick(() => {
+            this.openStreamProbe();
+          })
 
         Text('链路自检')
           .fontSize(12)
@@ -1372,43 +1406,56 @@ export struct NativeWorkspacePage {
 
   build() {
     Stack() {
-      AmbientBackground()
-      Column() {
-        this.TopBar()
-        Scroll() {
-          Column() {
-            if (this.screen === 'history') {
-              this.HistoryScreen()
-            } else if (this.screen === 'list') {
-              this.SessionsScreen()
-            } else {
-              this.CheckCard()
-              this.ActionsCard()
-              this.ContextCard()
-              this.DevToolsCard()
+      if (this.showStream) {
+        StreamProbeView({
+          authority: this.authority,
+          origin: this.origin,
+          sessionId: this.streamTargetId,
+          safeTop: this.safeTop,
+          safeBottom: this.safeBottom,
+          onBack: () => {
+            this.showStream = false;
+          },
+        })
+      } else {
+        AmbientBackground()
+        Column() {
+          this.TopBar()
+          Scroll() {
+            Column() {
+              if (this.screen === 'history') {
+                this.HistoryScreen()
+              } else if (this.screen === 'list') {
+                this.SessionsScreen()
+              } else {
+                this.CheckCard()
+                this.ActionsCard()
+                this.ContextCard()
+                this.DevToolsCard()
+              }
+              Row().height(24)
             }
-            Row().height(24)
+            .width('100%')
+            .padding({ left: 16, right: 16, top: 16 })
           }
           .width('100%')
-          .padding({ left: 16, right: 16, top: 16 })
+          .layoutWeight(1)
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.Spring)
+          .align(Alignment.TopStart)
         }
         .width('100%')
-        .layoutWeight(1)
-        .scrollBar(BarState.Off)
-        .edgeEffect(EdgeEffect.Spring)
-        .align(Alignment.TopStart)
-      }
-      .width('100%')
-      .height('100%')
-      .padding({ top: this.safeTop })
-      .backgroundColor(Color.Transparent)
+        .height('100%')
+        .padding({ top: this.safeTop })
+        .backgroundColor(Color.Transparent)
 
-      Column()
-        .width('100%')
-        .height(this.safeBottom)
-        .backgroundColor($r('app.color.bg_base'))
-        .position({ x: 0, y: '100%' })
-        .markAnchor({ x: 0, y: this.safeBottom })
+        Column()
+          .width('100%')
+          .height(this.safeBottom)
+          .backgroundColor($r('app.color.bg_base'))
+          .position({ x: 0, y: '100%' })
+          .markAnchor({ x: 0, y: this.safeBottom })
+      }
     }
     .width('100%')
     .height('100%')

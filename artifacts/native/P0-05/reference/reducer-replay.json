@@ -1,0 +1,277 @@
+{
+  "schema": "dsh-native-p05-reducer-replay/v1",
+  "generatedAt": "2026-12-17T15:18:29.592Z",
+  "source": "artifacts/native/P0-05/reference/s-ref-frames.json",
+  "note": "Replays the real-Host S_REF follow/control item values through app/entry/src/main/ets/core/protocol/stream.ts. No network/device; captured frames were read-only re-used.",
+  "counts": {
+    "followFrames": 37,
+    "controlFrames": 23,
+    "followApplied": 37,
+    "controlApplied": 23
+  },
+  "follow": {
+    "phase": "live",
+    "cursor": 25,
+    "records": 26,
+    "snapshotCursor": 3,
+    "snapshotRecords": 4,
+    "appendedEvents": 22,
+    "eventFrames": 22,
+    "duplicateEvents": 0,
+    "gapEvents": 0,
+    "assistantFrames": 14,
+    "assistantStartFrames": 2,
+    "assistantChunkFrames": 10,
+    "assistantEndFrames": 2,
+    "assistantRevision": 14,
+    "assistantRevisionGaps": 0,
+    "textDeltaChars": 8,
+    "streamedText": "流参考一流参考二",
+    "assistantOutcome": "committed@23",
+    "headerId": "session-299fd9cf-f13b-4149-b7c3-d76772bcce68",
+    "title": "P0-05 参考流会话"
+  },
+  "control": {
+    "phase": "live",
+    "baselineFrames": 1,
+    "baselineProjects": 6,
+    "projectionFrames": 22,
+    "projectionChanges": 45,
+    "lastSeq": 25,
+    "lastSessionId": "session-299fd9cf-f13b-4149-b7c3-d76772bcce68",
+    "lastKeys": "turnOutline,subagentTiming"
+  },
+  "pass": true,
+  "passed": 38,
+  "total": 38,
+  "checks": [
+    {
+      "name": "follow frames all item",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "control frames all item",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "follow invalid values",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "control invalid values",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "follow phase",
+      "ok": true,
+      "actual": "live",
+      "expected": "live"
+    },
+    {
+      "name": "follow snapshot cursor",
+      "ok": true,
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "name": "follow snapshot records",
+      "ok": true,
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "name": "follow snapshot hasMore",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "follow snapshot count",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "follow cursor",
+      "ok": true,
+      "actual": 25,
+      "expected": 25
+    },
+    {
+      "name": "follow records length",
+      "ok": true,
+      "actual": 26,
+      "expected": 26
+    },
+    {
+      "name": "follow appended events",
+      "ok": true,
+      "actual": 22,
+      "expected": 22
+    },
+    {
+      "name": "follow event frames",
+      "ok": true,
+      "actual": 22,
+      "expected": 22
+    },
+    {
+      "name": "follow duplicate events",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "follow gap events",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "follow unknown values",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "follow malformed values",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "follow assistant frames",
+      "ok": true,
+      "actual": 14,
+      "expected": 14
+    },
+    {
+      "name": "follow assistant start frames",
+      "ok": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "follow assistant chunk frames",
+      "ok": true,
+      "actual": 10,
+      "expected": 10
+    },
+    {
+      "name": "follow assistant end frames",
+      "ok": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "follow assistant revision",
+      "ok": true,
+      "actual": 14,
+      "expected": 14
+    },
+    {
+      "name": "follow assistant revision gaps",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "follow text delta chars",
+      "ok": true,
+      "actual": 8,
+      "expected": 8
+    },
+    {
+      "name": "follow streamed text",
+      "ok": true,
+      "actual": "流参考一流参考二",
+      "expected": "流参考一流参考二"
+    },
+    {
+      "name": "follow assistant outcome",
+      "ok": true,
+      "actual": "committed@23",
+      "expected": "committed@23"
+    },
+    {
+      "name": "follow header id",
+      "ok": true,
+      "actual": "session-299fd9cf-f13b-4149-b7c3-d76772bcce68",
+      "expected": "session-299fd9cf-f13b-4149-b7c3-d76772bcce68"
+    },
+    {
+      "name": "follow title",
+      "ok": true,
+      "actual": "P0-05 参考流会话",
+      "expected": "P0-05 参考流会话"
+    },
+    {
+      "name": "control phase",
+      "ok": true,
+      "actual": "live",
+      "expected": "live"
+    },
+    {
+      "name": "control baseline frames",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "control baseline projects",
+      "ok": true,
+      "actual": 6,
+      "expected": 6
+    },
+    {
+      "name": "control projection frames",
+      "ok": true,
+      "actual": 22,
+      "expected": 22
+    },
+    {
+      "name": "control projection changes",
+      "ok": true,
+      "actual": 45,
+      "expected": 45
+    },
+    {
+      "name": "control last seq",
+      "ok": true,
+      "actual": 25,
+      "expected": 25
+    },
+    {
+      "name": "control last sessionId",
+      "ok": true,
+      "actual": "session-299fd9cf-f13b-4149-b7c3-d76772bcce68",
+      "expected": "session-299fd9cf-f13b-4149-b7c3-d76772bcce68"
+    },
+    {
+      "name": "control last keys",
+      "ok": true,
+      "actual": "turnOutline,subagentTiming",
+      "expected": "turnOutline,subagentTiming"
+    },
+    {
+      "name": "control unknown values",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "control malformed values",
+      "ok": true,
+      "actual": 0,
+      "expected": 0
+    }
+  ]
+}

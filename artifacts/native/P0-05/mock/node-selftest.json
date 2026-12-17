@@ -1,0 +1,1201 @@
+{
+  "suite": "P0-05 mock mux server Node self-test",
+  "status": "passed",
+  "startedAt": "2026-12-17T15:02:09.079Z",
+  "finishedAt": "2026-12-17T15:02:25.197Z",
+  "durationMs": 16118,
+  "node": "v24.15.0",
+  "platform": "win32",
+  "host": "127.0.0.1",
+  "ports": {
+    "main": 51326,
+    "noPong": 51441,
+    "pingInterval": 51454,
+    "edge": 51467,
+    "port3092Bound": false
+  },
+  "summary": {
+    "total": 27,
+    "passed": 27,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "id": "server-start-ephemeral-port",
+      "ok": true,
+      "ms": 136,
+      "detail": {
+        "base": "http://127.0.0.1:51326",
+        "hostname": "127.0.0.1",
+        "port": 51326,
+        "bound3092": false,
+        "stateFileExists": true,
+        "stateMirrorMatchesPort": true,
+        "stderrBytes": 0
+      }
+    },
+    {
+      "id": "http-state-initial",
+      "ok": true,
+      "ms": 17,
+      "detail": {
+        "status": 200,
+        "arraysEmpty": true,
+        "countsZero": true,
+        "closed": null
+      }
+    },
+    {
+      "id": "handshake-cookie-origin-accepted-and-masked",
+      "ok": true,
+      "ms": 11,
+      "detail": {
+        "status": 101,
+        "acceptValid": true,
+        "responseHeaders": [
+          "connection",
+          "sec-websocket-accept",
+          "upgrade"
+        ],
+        "accepted": true,
+        "hasCookie": true,
+        "cookiePrefixDshRemote": true,
+        "cookieName": "dsh-remote-*",
+        "origin": "http://127.0.0.1:51326",
+        "host": "127.0.0.1:51326",
+        "originAuthorityEqualsHost": true,
+        "originHasPort": true,
+        "hasUpgrade": true,
+        "hasConnection": true,
+        "hasSecKey": true,
+        "secVersion": "13",
+        "hasSecWebSocketProtocol": false,
+        "secWebSocketExtensions": null,
+        "headerNames": [
+          "connection",
+          "cookie",
+          "host",
+          "origin",
+          "sec-websocket-key",
+          "sec-websocket-version",
+          "upgrade"
+        ],
+        "cookieValueAppearsInState": false,
+        "cookieValueAppearsInResponseHeaders": false
+      }
+    },
+    {
+      "id": "handshake-no-cookie-no-origin-still-accepted",
+      "ok": true,
+      "ms": 159,
+      "detail": {
+        "accepted": true,
+        "hasCookie": false,
+        "origin": null,
+        "originAuthorityEqualsHost": false,
+        "clientCloseCode": 1000
+      }
+    },
+    {
+      "id": "handshake-other-cookie-foreign-origin-extensions-accepted-and-recorded",
+      "ok": true,
+      "ms": 141,
+      "detail": {
+        "accepted": true,
+        "cookiePrefixDshRemote": false,
+        "cookieName": "other-*",
+        "origin": "http://evil.example:9999",
+        "originAuthorityEqualsHost": false,
+        "originHasPort": true,
+        "hasSecWebSocketExtensions": true,
+        "secWebSocketExtensions": "permessage-deflate; client_max_window_bits",
+        "responseHasSecWebSocketExtensions": false,
+        "clientCloseCode": 1000
+      }
+    },
+    {
+      "id": "control-baseline-immediate",
+      "ok": true,
+      "ms": 32,
+      "detail": {
+        "tMs": 304,
+        "bytes": 93,
+        "value": {
+          "type": "baseline",
+          "value": {
+            "projections": {}
+          }
+        },
+        "nativeMuxParseOk": true,
+        "reducer": {
+          "ok": true,
+          "baselineFrames": 1,
+          "baselineProjects": 0,
+          "phase": "live",
+          "malformedValues": 0
+        }
+      }
+    },
+    {
+      "id": "control-projections-every-2s",
+      "ok": true,
+      "ms": 4011,
+      "detail": {
+        "firstProjectionTMs": 2319,
+        "secondProjectionTMs": 4328,
+        "gapMs": 2009,
+        "seqs": [
+          1,
+          2
+        ],
+        "keys": [
+          "title"
+        ],
+        "reducer": {
+          "baselineFrames": 1,
+          "projectionFrames": 2,
+          "projectionChanges": 2,
+          "lastKeys": "title",
+          "lastSeq": 2,
+          "lastSessionId": "mock-session",
+          "malformedValues": 0,
+          "unknownValues": 0,
+          "phase": "live"
+        }
+      }
+    },
+    {
+      "id": "follow-snapshot-shape-and-native-history-parse",
+      "ok": true,
+      "ms": 31,
+      "detail": {
+        "tMs": 4347,
+        "bytes": 1345,
+        "header": {
+          "version": 4,
+          "id": "mock-stream",
+          "createdAt": 1766000000000,
+          "cwd": "<TEST_ROOT>\\a\\same-name",
+          "isSeeded": false,
+          "agentPreset": "standard"
+        },
+        "cursor": 4,
+        "hasMore": false,
+        "recordCount": 5,
+        "recordTypes": [
+          "permission/preset",
+          "sandbox/mode",
+          "approval/policy",
+          "user/message",
+          "assistant/message"
+        ],
+        "recordSeqs": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "userText": "P0-05 mock 快照问题",
+        "assistantText": "P0-05 mock 快照回答",
+        "userSourceKind": "user",
+        "projections": {
+          "asOfSeq": 4,
+          "values": {
+            "title": "P0-05 Mock 流"
+          }
+        },
+        "assistantStream": {
+          "revision": 0
+        },
+        "native": {
+          "historyParse": true,
+          "historyEntries": [
+            {
+              "kind": "user",
+              "seq": 3,
+              "text": "P0-05 mock 快照问题"
+            },
+            {
+              "kind": "assistant",
+              "seq": 4,
+              "text": "P0-05 mock 快照回答"
+            }
+          ],
+          "historyCounts": {
+            "events": 5,
+            "user": 1,
+            "assistant": 1,
+            "reasoning": 0,
+            "toolCalls": 0,
+            "toolResults": 0,
+            "errors": 0,
+            "notices": 0,
+            "unknownBlocks": 0,
+            "hiddenEvents": 3
+          },
+          "muxParse": true,
+          "streamReducer": {
+            "ok": true,
+            "phase": "live",
+            "cursor": 4,
+            "records": 5,
+            "title": "P0-05 Mock 流"
+          }
+        },
+        "nativeParsersAvailable": {
+          "history": true,
+          "mux": true,
+          "stream": true
+        },
+        "nativeParserErrors": []
+      }
+    },
+    {
+      "id": "follow-events-seq-5-6-alternating",
+      "ok": true,
+      "ms": 3002,
+      "detail": {
+        "seqs": [
+          5,
+          6
+        ],
+        "types": [
+          "user/message",
+          "assistant/message"
+        ],
+        "seq5Text": "P0-05 mock 实时问题 1",
+        "seq6Text": "P0-05 mock 实时回答 1",
+        "gapSnapshotToSeq5Ms": 1515,
+        "gapSeq5ToSeq6Ms": 1501,
+        "native": {
+          "historyUserParsed": true,
+          "historyAssistantParsed": true,
+          "userCount": 1,
+          "assistantCount": 1
+        }
+      }
+    },
+    {
+      "id": "follow-assistant-stream-start-chunk-end-revisions",
+      "ok": true,
+      "ms": 2,
+      "detail": {
+        "frameTypes": [
+          "start",
+          "chunk",
+          "chunk",
+          "end"
+        ],
+        "revisions": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "chunks": [
+          {
+            "type": "text-delta",
+            "index": 0,
+            "text": "P0-05 mock 实时回答 "
+          },
+          {
+            "type": "text-delta",
+            "index": 1,
+            "text": "1"
+          }
+        ],
+        "endOutcome": {
+          "kind": "committed",
+          "eventType": "assistant/message",
+          "seq": 6
+        },
+        "streamedText": "P0-05 mock 实时回答 1",
+        "frameTMs": [
+          7363,
+          7363,
+          7363,
+          7363
+        ],
+        "nativeReducer": {
+          "phase": "live",
+          "cursor": 6,
+          "records": 7,
+          "snapshotCount": 1,
+          "eventFrames": 2,
+          "appendedEvents": 2,
+          "duplicateEvents": 0,
+          "gapEvents": 0,
+          "malformedValues": 0,
+          "unknownValues": 0,
+          "assistantFrames": 4,
+          "assistantRevision": 4,
+          "assistantRevisionGaps": 0,
+          "assistantStartFrames": 1,
+          "assistantChunkFrames": 2,
+          "assistantEndFrames": 1,
+          "assistantOutcome": "committed@6",
+          "textDeltaChars": 17,
+          "streamedText": "P0-05 mock 实时回答 1"
+        }
+      }
+    },
+    {
+      "id": "follow-missing-session-not-found",
+      "ok": true,
+      "ms": 438,
+      "detail": {
+        "frame": {
+          "type": "error",
+          "streamId": "follow-missing",
+          "error": {
+            "code": "session/not-found",
+            "message": "mock session not found",
+            "details": {
+              "sessionId": "mock-missing"
+            }
+          }
+        },
+        "noSnapshot": true,
+        "noEnd": true,
+        "streamState": "errored",
+        "active": false,
+        "tMs": 7380
+      }
+    },
+    {
+      "id": "follow-missing-request-arguments-invalid",
+      "ok": true,
+      "ms": 234,
+      "detail": {
+        "error": {
+          "code": "gateway/arguments-invalid",
+          "message": "typert gateway: session/follow: args fields do not match the descriptor: missing \"request\"",
+          "details": {
+            "endpoint": "session/follow"
+          }
+        },
+        "streamState": "errored",
+        "active": false,
+        "noSnapshot": true
+      }
+    },
+    {
+      "id": "unknown-endpoint-invocation-unavailable",
+      "ok": true,
+      "ms": 31,
+      "detail": {
+        "error": {
+          "code": "gateway/invocation-unavailable",
+          "message": "mock unknown endpoint",
+          "details": {
+            "endpoint": "session/doesNotExist"
+          }
+        },
+        "streamState": "errored"
+      }
+    },
+    {
+      "id": "mock-end-hello-then-end",
+      "ok": true,
+      "ms": 236,
+      "detail": {
+        "hello": {
+          "type": "mock/hello",
+          "message": "P0-05 mock hello",
+          "streamId": "end-1",
+          "time": 1766000000000
+        },
+        "end": {
+          "type": "end",
+          "streamId": "end-1"
+        },
+        "order": "item-then-end",
+        "streamState": "ended",
+        "active": false
+      }
+    },
+    {
+      "id": "mock-error-frame",
+      "ok": true,
+      "ms": 235,
+      "detail": {
+        "error": {
+          "code": "mock/error",
+          "message": "mock error frame",
+          "details": {}
+        },
+        "streamState": "errored",
+        "noEnd": true
+      }
+    },
+    {
+      "id": "mock-binary-opcode2-valid-json-and-connection-stays-alive",
+      "ok": true,
+      "ms": 47,
+      "detail": {
+        "binaryBytes": 151,
+        "jsonValid": true,
+        "parsedType": "mock/binary",
+        "streamStillActive": true,
+        "connectionUsableAfterBinary": true,
+        "sentEvidence": {
+          "type": "binary",
+          "kind": "binary:json",
+          "streamId": "bin-1",
+          "bytes": 155,
+          "payloadBytes": 151,
+          "jsonValid": true
+        }
+      }
+    },
+    {
+      "id": "mock-large-16-64-256-1024-and-same-stream-kbs",
+      "ok": true,
+      "ms": 94,
+      "detail": {
+        "streams": [
+          {
+            "kb": 16,
+            "textLength": 16384,
+            "payloadBytes": 16469,
+            "frameBytes": 16473,
+            "exceedsKbBytes": true,
+            "tMs": 8602
+          },
+          {
+            "kb": 64,
+            "textLength": 65536,
+            "payloadBytes": 65621,
+            "frameBytes": 65631,
+            "exceedsKbBytes": true,
+            "tMs": 8603
+          },
+          {
+            "kb": 256,
+            "textLength": 262144,
+            "payloadBytes": 262231,
+            "frameBytes": 262241,
+            "exceedsKbBytes": true,
+            "tMs": 8607
+          },
+          {
+            "kb": 1024,
+            "textLength": 1048576,
+            "payloadBytes": 1048665,
+            "frameBytes": 1048675,
+            "exceedsKbBytes": true,
+            "tMs": 8647
+          }
+        ],
+        "sameStreamKbs": [
+          16,
+          64
+        ],
+        "allStillActive": true
+      }
+    },
+    {
+      "id": "cancel-follow-1-late-item-control-and-follow-2-continue",
+      "ok": true,
+      "ms": 3186,
+      "detail": {
+        "cancelledStream": "follow-1",
+        "lateItemTMs": 8900,
+        "lateItemBytes": 190,
+        "lateItemType": "mock/late-after-cancel",
+        "follow1FramesAfterCancel": 1,
+        "follow1EventsAfterCancel": 0,
+        "controlProjectionBefore": 4,
+        "controlProjectionAfter": 5,
+        "follow2SnapshotCursor": 4,
+        "follow2EventSeq": 5,
+        "follow2AssistantStreamFrames": 0,
+        "streamStates": {
+          "follow-1": "cancelled",
+          "control-1": "active",
+          "follow-2": "active"
+        },
+        "activeStreams": [
+          "control-1",
+          "bin-1",
+          "large-16",
+          "large-64",
+          "large-256",
+          "large-1024",
+          "large-seq",
+          "follow-2"
+        ],
+        "lateAfterCancelEvidence": [
+          {
+            "streamId": "follow-1",
+            "connectionId": "conn-1",
+            "sent": true,
+            "ts": 1797519738174,
+            "bytes": 194,
+            "delayMs": 200,
+            "valueType": "mock/late-after-cancel"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mock-close-1008-after-100ms",
+      "ok": true,
+      "ms": 284,
+      "detail": {
+        "closeCode": 1008,
+        "closeReason": "mock policy",
+        "closeEventTMs": 106,
+        "clientClosed": true,
+        "streamState": "closed-by-server",
+        "sentCloseBytes": 15,
+        "closes": [
+          {
+            "code": 1008,
+            "reason": "mock policy",
+            "by": "server",
+            "echo": false
+          },
+          {
+            "code": 1008,
+            "reason": "mock policy",
+            "by": "client-echo",
+            "echo": true
+          }
+        ],
+        "topLevelClosed": {
+          "code": 1008,
+          "reason": "mock policy",
+          "by": "server"
+        }
+      }
+    },
+    {
+      "id": "heartbeat-ping-pong-same-payload",
+      "ok": true,
+      "ms": 109,
+      "detail": {
+        "pingsSentByClient": 2,
+        "pongsReceivedByClient": 2,
+        "pongsPayloadBytes": [
+          19,
+          19
+        ],
+        "pingsReceivedCount": 2,
+        "pongsSentCount": 2,
+        "pingRecords": [
+          {
+            "payloadText": "p05-selftest-ping-1",
+            "replied": true,
+            "replyBytes": 21
+          },
+          {
+            "payloadText": "p05-selftest-ping-2",
+            "replied": true,
+            "replyBytes": 21
+          }
+        ],
+        "pongSentEvidence": [
+          {
+            "type": "pong",
+            "kind": "pong",
+            "bytes": 21,
+            "payloadBytes": 19,
+            "streamId": null
+          },
+          {
+            "type": "pong",
+            "kind": "pong",
+            "bytes": 21,
+            "payloadBytes": 19,
+            "streamId": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "client-close-1000-recorded-and-streams-socket-closed",
+      "ok": true,
+      "ms": 32,
+      "detail": {
+        "closeCode": 1000,
+        "closeReason": "selftest done",
+        "closedBy": "client",
+        "activeStreams": [],
+        "activeConnections": 0,
+        "socketClosedStreams": [
+          {
+            "id": "control-1",
+            "state": "socket-closed",
+            "active": false
+          },
+          {
+            "id": "follow-2",
+            "state": "socket-closed",
+            "active": false
+          }
+        ],
+        "totalSent": 37,
+        "totalClientFrames": 17,
+        "totalCloses": 5
+      }
+    },
+    {
+      "id": "no-pong-mode-does-not-answer-client-ping",
+      "ok": true,
+      "ms": 1192,
+      "detail": {
+        "base": "http://127.0.0.1:51441",
+        "serverNoPong": true,
+        "pingsReceived": 2,
+        "pongsSent": 0,
+        "clientSawPongs": 0,
+        "socketStayedOpenAfterPings": true,
+        "pings": [
+          {
+            "payloadText": "no-pong-ping-1",
+            "replied": false,
+            "noPong": true
+          },
+          {
+            "payloadText": "no-pong-ping-2",
+            "replied": false,
+            "noPong": true
+          }
+        ],
+        "clientCloseRecorded": {
+          "code": 1000,
+          "by": "client"
+        }
+      }
+    },
+    {
+      "id": "server-pings-with-ping-interval-get-client-auto-pong",
+      "ok": true,
+      "ms": 869,
+      "detail": {
+        "serverPingsSent": 2,
+        "pongsReceived": 2,
+        "clientPingsObserved": 2,
+        "pingPayloads": [
+          "p05-mock-ping-1",
+          "p05-mock-ping-2"
+        ]
+      }
+    },
+    {
+      "id": "edge-duplicate-open-1008-and-close-1001",
+      "ok": true,
+      "ms": 552,
+      "detail": {
+        "duplicateOpen": {
+          "closeCode": 1008,
+          "closeReason": "invalid Remote stream request",
+          "protocolErrorDetail": "duplicate-open",
+          "closedBy": "server"
+        },
+        "close1001": {
+          "code": 1001,
+          "reason": "mock peer left",
+          "streamState": "closed-by-server"
+        }
+      }
+    },
+    {
+      "id": "state-mirror-and-no-cookie-value-anywhere",
+      "ok": true,
+      "ms": 268,
+      "detail": {
+        "handshakeCount": 4,
+        "acceptedHandshakeCount": 4,
+        "clientFrameCount": 17,
+        "sentCount": 37,
+        "streamCount": 16,
+        "streams": {
+          "control-1": {
+            "state": "socket-closed",
+            "active": false,
+            "itemsSent": 6,
+            "errorsSent": 0,
+            "eventsSent": 0,
+            "projectionsSent": 5
+          },
+          "follow-1": {
+            "state": "cancelled",
+            "active": false,
+            "itemsSent": 7,
+            "errorsSent": 0,
+            "eventsSent": 2,
+            "projectionsSent": 0
+          },
+          "follow-missing": {
+            "state": "errored",
+            "active": false,
+            "itemsSent": 0,
+            "errorsSent": 1,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          },
+          "follow-badargs": {
+            "state": "errored",
+            "active": false,
+            "itemsSent": 0,
+            "errorsSent": 1,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          },
+          "unknown-1": {
+            "state": "errored",
+            "active": false,
+            "itemsSent": 0,
+            "errorsSent": 1,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          },
+          "end-1": {
+            "state": "ended",
+            "active": false,
+            "itemsSent": 1,
+            "errorsSent": 0,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          },
+          "err-1": {
+            "state": "errored",
+            "active": false,
+            "itemsSent": 0,
+            "errorsSent": 1,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          },
+          "bin-1": {
+            "state": "socket-closed",
+            "active": false,
+            "itemsSent": 0,
+            "errorsSent": 0,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          },
+          "after-binary": {
+            "state": "ended",
+            "active": false,
+            "itemsSent": 1,
+            "errorsSent": 0,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          },
+          "large-16": {
+            "state": "socket-closed",
+            "active": false,
+            "itemsSent": 1,
+            "errorsSent": 0,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          },
+          "large-64": {
+            "state": "socket-closed",
+            "active": false,
+            "itemsSent": 1,
+            "errorsSent": 0,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          },
+          "large-256": {
+            "state": "socket-closed",
+            "active": false,
+            "itemsSent": 1,
+            "errorsSent": 0,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          },
+          "large-1024": {
+            "state": "socket-closed",
+            "active": false,
+            "itemsSent": 1,
+            "errorsSent": 0,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          },
+          "large-seq": {
+            "state": "socket-closed",
+            "active": false,
+            "itemsSent": 2,
+            "errorsSent": 0,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          },
+          "follow-2": {
+            "state": "socket-closed",
+            "active": false,
+            "itemsSent": 2,
+            "errorsSent": 0,
+            "eventsSent": 1,
+            "projectionsSent": 0
+          },
+          "close-1": {
+            "state": "closed-by-server",
+            "active": false,
+            "itemsSent": 0,
+            "errorsSent": 0,
+            "eventsSent": 0,
+            "projectionsSent": 0
+          }
+        },
+        "pingsReceived": 2,
+        "pongsSent": 2,
+        "lateAfterCancel": [
+          {
+            "streamId": "follow-1",
+            "connectionId": "conn-1",
+            "sent": true,
+            "ts": 1797519738174,
+            "bytes": 194,
+            "delayMs": 200,
+            "valueType": "mock/late-after-cancel"
+          }
+        ],
+        "closed": {
+          "code": 1000,
+          "reason": "selftest done",
+          "by": "client"
+        },
+        "closeEntries": [
+          {
+            "code": 1000,
+            "reason": "no-cookie done",
+            "by": "client",
+            "streamId": null,
+            "echo": false
+          },
+          {
+            "code": 1000,
+            "reason": "foreign-origin done",
+            "by": "client",
+            "streamId": null,
+            "echo": false
+          },
+          {
+            "code": 1008,
+            "reason": "mock policy",
+            "by": "server",
+            "streamId": "close-1",
+            "echo": false
+          },
+          {
+            "code": 1008,
+            "reason": "mock policy",
+            "by": "client-echo",
+            "streamId": null,
+            "echo": true
+          },
+          {
+            "code": 1000,
+            "reason": "selftest done",
+            "by": "client",
+            "streamId": null,
+            "echo": false
+          }
+        ],
+        "sentKinds": {
+          "close": 4,
+          "item:baseline": 1,
+          "item:projection": 5,
+          "item:snapshot": 2,
+          "item:event": 3,
+          "item:assistant-stream": 4,
+          "error:session/not-found": 1,
+          "error:gateway/arguments-invalid": 1,
+          "error:gateway/invocation-unavailable": 1,
+          "item:mock/hello": 2,
+          "end": 2,
+          "error:mock/error": 1,
+          "binary:json": 1,
+          "item:mock/large": 6,
+          "item:mock/late-after-cancel": 1,
+          "pong": 2
+        },
+        "syntheticSecretMarkersScanned": 8,
+        "syntheticSecretMarkersFound": [],
+        "stateMirrorMatchesHttpGet": true
+      }
+    },
+    {
+      "id": "post-reset-clears-state-mirror-and-keeps-server-config",
+      "ok": true,
+      "ms": 185,
+      "detail": {
+        "status": 200,
+        "resetAt": 1797519744465,
+        "resetCount": 1,
+        "arraysEmpty": true,
+        "configPreserved": true,
+        "stateMirrorReset": true
+      }
+    },
+    {
+      "id": "server-still-works-after-reset",
+      "ok": true,
+      "ms": 426,
+      "detail": {
+        "handshakesAfterResetFlow": 1,
+        "streamsEnded": [
+          "end-after-reset"
+        ],
+        "closed": {
+          "code": 1000,
+          "reason": "after-reset done",
+          "by": "client"
+        },
+        "finalSecretScanPassed": true
+      }
+    }
+  ],
+  "evidence": {
+    "mainBase": "http://127.0.0.1:51326",
+    "mainPort": 51326,
+    "responseHeaderNames": [
+      "connection",
+      "sec-websocket-accept",
+      "upgrade"
+    ],
+    "beforeReset": {
+      "handshakeCount": 4,
+      "acceptedHandshakeCount": 4,
+      "clientFrameCount": 17,
+      "sentCount": 37,
+      "streamCount": 16,
+      "streams": {
+        "control-1": {
+          "state": "socket-closed",
+          "active": false,
+          "itemsSent": 6,
+          "errorsSent": 0,
+          "eventsSent": 0,
+          "projectionsSent": 5
+        },
+        "follow-1": {
+          "state": "cancelled",
+          "active": false,
+          "itemsSent": 7,
+          "errorsSent": 0,
+          "eventsSent": 2,
+          "projectionsSent": 0
+        },
+        "follow-missing": {
+          "state": "errored",
+          "active": false,
+          "itemsSent": 0,
+          "errorsSent": 1,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        },
+        "follow-badargs": {
+          "state": "errored",
+          "active": false,
+          "itemsSent": 0,
+          "errorsSent": 1,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        },
+        "unknown-1": {
+          "state": "errored",
+          "active": false,
+          "itemsSent": 0,
+          "errorsSent": 1,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        },
+        "end-1": {
+          "state": "ended",
+          "active": false,
+          "itemsSent": 1,
+          "errorsSent": 0,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        },
+        "err-1": {
+          "state": "errored",
+          "active": false,
+          "itemsSent": 0,
+          "errorsSent": 1,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        },
+        "bin-1": {
+          "state": "socket-closed",
+          "active": false,
+          "itemsSent": 0,
+          "errorsSent": 0,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        },
+        "after-binary": {
+          "state": "ended",
+          "active": false,
+          "itemsSent": 1,
+          "errorsSent": 0,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        },
+        "large-16": {
+          "state": "socket-closed",
+          "active": false,
+          "itemsSent": 1,
+          "errorsSent": 0,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        },
+        "large-64": {
+          "state": "socket-closed",
+          "active": false,
+          "itemsSent": 1,
+          "errorsSent": 0,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        },
+        "large-256": {
+          "state": "socket-closed",
+          "active": false,
+          "itemsSent": 1,
+          "errorsSent": 0,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        },
+        "large-1024": {
+          "state": "socket-closed",
+          "active": false,
+          "itemsSent": 1,
+          "errorsSent": 0,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        },
+        "large-seq": {
+          "state": "socket-closed",
+          "active": false,
+          "itemsSent": 2,
+          "errorsSent": 0,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        },
+        "follow-2": {
+          "state": "socket-closed",
+          "active": false,
+          "itemsSent": 2,
+          "errorsSent": 0,
+          "eventsSent": 1,
+          "projectionsSent": 0
+        },
+        "close-1": {
+          "state": "closed-by-server",
+          "active": false,
+          "itemsSent": 0,
+          "errorsSent": 0,
+          "eventsSent": 0,
+          "projectionsSent": 0
+        }
+      },
+      "pingsReceived": 2,
+      "pongsSent": 2,
+      "lateAfterCancel": [
+        {
+          "streamId": "follow-1",
+          "connectionId": "conn-1",
+          "sent": true,
+          "ts": 1797519738174,
+          "bytes": 194,
+          "delayMs": 200,
+          "valueType": "mock/late-after-cancel"
+        }
+      ],
+      "closed": {
+        "code": 1000,
+        "reason": "selftest done",
+        "by": "client"
+      },
+      "closeEntries": [
+        {
+          "code": 1000,
+          "reason": "no-cookie done",
+          "by": "client",
+          "streamId": null,
+          "echo": false
+        },
+        {
+          "code": 1000,
+          "reason": "foreign-origin done",
+          "by": "client",
+          "streamId": null,
+          "echo": false
+        },
+        {
+          "code": 1008,
+          "reason": "mock policy",
+          "by": "server",
+          "streamId": "close-1",
+          "echo": false
+        },
+        {
+          "code": 1008,
+          "reason": "mock policy",
+          "by": "client-echo",
+          "streamId": null,
+          "echo": true
+        },
+        {
+          "code": 1000,
+          "reason": "selftest done",
+          "by": "client",
+          "streamId": null,
+          "echo": false
+        }
+      ],
+      "sentKinds": {
+        "close": 4,
+        "item:baseline": 1,
+        "item:projection": 5,
+        "item:snapshot": 2,
+        "item:event": 3,
+        "item:assistant-stream": 4,
+        "error:session/not-found": 1,
+        "error:gateway/arguments-invalid": 1,
+        "error:gateway/invocation-unavailable": 1,
+        "item:mock/hello": 2,
+        "end": 2,
+        "error:mock/error": 1,
+        "binary:json": 1,
+        "item:mock/large": 6,
+        "item:mock/late-after-cancel": 1,
+        "pong": 2
+      },
+      "syntheticSecretMarkersScanned": 8,
+      "syntheticSecretMarkersFound": [],
+      "stateMirrorMatchesHttpGet": true
+    }
+  },
+  "nativeParsers": {
+    "history": true,
+    "mux": true,
+    "stream": true,
+    "errors": []
+  },
+  "safety": {
+    "selfTestPort3092Touched": false,
+    "bindsLoopbackEphemeralOnly": true,
+    "cookieValuesRecorded": false,
+    "cookieValuesPrintedInLogs": false,
+    "cookieMarkersScanned": 8,
+    "cookieMarkersFound": 0
+  },
+  "artifacts": {
+    "summary": "artifacts/native/P0-05/mock/node-selftest.json",
+    "stateBeforeReset": "artifacts/native/P0-05/mock/selftest-state-before-reset.json",
+    "stateAfterFinal": "artifacts/native/P0-05/mock/selftest-state-after-final.json",
+    "serverLog": "artifacts/native/P0-05/mock/selftest-server.log",
+    "mainStateMirror": "artifacts/native/P0-05/mock/selftest-main-state.json",
+    "noPongStateMirror": "artifacts/native/P0-05/mock/selftest-nopong-state.json",
+    "pingIntervalStateMirror": "artifacts/native/P0-05/mock/selftest-ping-state.json",
+    "edgeStateMirror": "artifacts/native/P0-05/mock/selftest-edge-state.json"
+  },
+  "runError": null
+}

@@ -1,0 +1,23 @@
+[mock-mux] listening http://2.0.1.3:3092
+[mock-mux] P0-05 mock mux ready | ws: GET /api/remote.mux | state: GET /__mock/state | reset: POST /__mock/reset
+[mock-mux] state file: D:\git\myremotedsh\artifacts\native\P0-05\mock\device-nopong-state.json
+[mock-mux] heartbeat: replyPong=NO (--no-pong) pingIntervalMs=0 lateAfterCancelMs=200 host=2.0.1.3 port=3092
+[mock-mux] never logs Cookie values or Sec-WebSocket-Key; accepts any Cookie/Origin by design.
+[mock-mux] handshake accepted conn=conn-1 hasCookie=true cookiePrefixDshRemote=true cookieName=dsh-remote-* origin=http://2.0.1.3:3092 sameAuthority=true originHasPort=true extensions=null headers=cache-control,connection,cookie,host,origin,pragma,sec-websocket-key,sec-websocket-version,upgrade
+[mock-mux] client open conn=conn-1 stream=control-1-mxrp4w48 endpoint=session/control bytes=98
+[mock-mux] control baseline stream=control-1-mxrp4w48 bytes=104; next projection in 2000 ms
+[mock-mux] client open conn=conn-1 stream=follow-2-mxrp4w48 endpoint=session/follow bytes=234
+[mock-mux] follow stream=follow-2-mxrp4w48 session=session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 snapshot records=5 cursor=4; assistantStream frames=true; next event in 1500 ms
+[mock-mux] follow event stream=follow-2-mxrp4w48 seq=5 type=user/message bytes=341
+[mock-mux] control projection stream=control-1-mxrp4w48 seq=1 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp4w48 seq=6 type=assistant/message turn=2 assistantStream=true bytes=443
+[mock-mux] control projection stream=control-1-mxrp4w48 seq=2 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp4w48 seq=7 type=user/message bytes=341
+[mock-mux] ping conn=conn-1 bytes=0 -> NO PONG (--no-pong)
+[mock-mux] control projection stream=control-1-mxrp4w48 seq=3 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp4w48 seq=8 type=assistant/message turn=3 assistantStream=true bytes=443
+[mock-mux] follow event stream=follow-2-mxrp4w48 seq=9 type=user/message bytes=341
+[mock-mux] control projection stream=control-1-mxrp4w48 seq=4 bytes=166
+[mock-mux] socket error conn=conn-1 code=ECONNRESET
+[mock-mux] closed conn=conn-1 code=null reason="" by=transport
+[mock-mux] socket closed conn=conn-1; active streams cleaned

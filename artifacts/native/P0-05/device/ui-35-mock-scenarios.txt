@@ -1,0 +1,88 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 23:09:05
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text ‹ 返回 [id:9] [top: 138, left: 0, width: 181, height: 133]
+- Text 实时流自检（P0-05） [id:11] [top: 157, left: 454, width: 443, height: 53]
+- Text 2.0.1.3:3092 · /api/remote.mux [id:12] [top: 213, left: 445, width: 461, height: 39]
+- Text 重置 [id:13] [top: 139, left: 1169, width: 151, height: 130]
+- Scroll [id:15] [top: 294, left: 0, width: 1320, height: 1938]
+  - Text WebSocket 已连接（HTTP 101） [id:18] [top: -2429, left: 99, width: 829, height: 63]
+  - Text 已连接 [id:20] [top: -2429, left: 1074, width: 147, height: 63]
+  - Text WS open（HTTP 101）· 23:07:44.717；已发第一条 open 前等待 101 后的业务帧。 [id:21] [top: -2348, left: 99, width: 1122, height: 114]
+  - Text 已连接 78 s（客户端心跳 ping 5 s / pongTimeout 3 s；Host 每 2 s Ping） [id:22] [top: -2216, left: 99, width: 1122, height: 84]
+  - Text 跟随会话：session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 [id:23] [top: -2114, left: 99, width: 1122, height: 39]
+  - Text 101 后 24 ms 收到首个可解码业务文本帧（102 B） [id:24] [top: -2057, left: 99, width: 1122, height: 42]
+  - Text 握手响应头 3 个：Sec-WebSocket-Accept 存在 · Sec-WebSocket-Extensions 不存在（无压缩协商） · Sec-WebSocket-Protocol 不存在 · Set-Cookie 不存在
+头名：connection, sec-websocket-accept, upgrade [id:25] [top: -1997, left: 99, width: 1122, height: 204]
+  - Text 文本帧 231（最大 1048672 B）· 二进制 1 · 未知流 0 · 畸形 0 · 取消后迟到 1 · 已发 11 [id:26] [top: -1775, left: 99, width: 1122, height: 102]
+  - Button 关闭 WS（客户端 close 1000） [id:27] [top: -1655, left: 99, width: 1122, height: 138]
+  - Text 逻辑流（同一 WS 上并发；独立 streamId / cancel） [id:28] [top: -1379, left: 99, width: 1122, height: 42]
+  - Text 控制流 session/control · live
+baseline 1 帧（投影 0 个）· projection 39 帧（变更 39 项）
+最近 projection：session mock-session · seq 39 · keys [title]
+unknown 0 · malformed 0 [id:29] [top: -1307, left: 99, width: 1122, height: 228]
+  - Button 取消 control 流 [id:31] [top: -1049, left: 99, width: 1122, height: 114]
+  - Text 跟随流 A（session/follow） · cancelled
+snapshot 1 次：cursor 4 · records 5 · hasMore false · header mock-stream · title「P0-05 Mock 流」
+当前窗口 cursor 27 · records 28（追加 23）· event 帧 23（重复 0，缺口 0）
+assistant-stream 44 帧（start 11 / chunk 22 / end 11）· revision 44（缺口 0）· 文本增量 189 字 · outcome committed@26
+流式文本（尾部）：0-05 mock 实时回答 5P0-05 mock 实时回答 6P0-05 mock 实时回答 7P0-05 mock 实时回答 8P0-05 mock 实时回答 9P0-05 mock 实时回答 10P0-05 mock 实时回答 11
+unknown 0 · malformed 0 · last event seq 27
+结束方式：cancelled [id:32] [top: -905, left: 99, width: 1122, height: 684]
+  - Button 再开 follow B（并发） [id:34] [top: -191, left: 99, width: 1122, height: 114]
+  - Text 跟随流 B（session/follow） · live
+snapshot 1 次：cursor 4 · records 5 · hasMore false · header mock-stream · title「P0-05 Mock 流」
+当前窗口 cursor 42 · records 43（追加 38）· event 帧 38（重复 0，缺口 0）
+assistant-stream 76 帧（start 19 / chunk 38 / end 19）· revision 76（缺口 0）· 文本增量 333 字 · outcome committed@42
+流式文本（尾部）：mock 实时回答 13P0-05 mock 实时回答 14P0-05 mock 实时回答 15P0-05 mock 实时回答 16P0-05 mock 实时回答 17P0-05 mock 实时回答 18P0-05 mock 实时回答 19
+unknown 0 · malformed 0 · last event seq 42 [id:35] [top: -47, left: 99, width: 1122, height: 627]
+  - Button 取消 follow B [id:37] [top: 610, left: 99, width: 1122, height: 114]
+  - Text 鉴权边界（真实 Host：应在 101 前拒绝；不建立业务流） [id:39] [top: 862, left: 99, width: 1122, height: 42]
+  - Button 无 Cookie 连接（预期 401） [id:41] [top: 928, left: 99, width: 552, height: 114]
+  - Button Origin 无端口（预期 403） [id:42] [top: 928, left: 669, width: 552, height: 114]
+  - Text 只记错误分类/存在性，不记录 Cookie 值；失败后自动 dispose 该条探测连接，不影响主 WS。 [id:43] [top: 1066, left: 99, width: 1122, height: 96]
+  - Text 边界 / 故障场景（真实 Host 得 error；同源 mock 得 end/binary/大帧/close） [id:45] [top: 1300, left: 99, width: 1122, height: 84]
+  - Button error：不存在会话 [id:47] [top: 1408, left: 99, width: 552, height: 114]
+  - Button error：未知 endpoint [id:48] [top: 1408, left: 669, width: 552, height: 114]
+  - Button end：mock/end [id:50] [top: 1546, left: 99, width: 552, height: 114]
+  - Button binary：mock/binary [id:51] [top: 1546, left: 669, width: 552, height: 114]
+  - Button 大帧 64 KB [id:53] [top: 1684, left: 99, width: 552, height: 114]
+  - Button 大帧 256 KB [id:54] [top: 1684, left: 669, width: 552, height: 114]
+  - Button 大帧 1024 KB [id:56] [top: 1822, left: 99, width: 552, height: 114]
+  - Button close 1008 [id:57] [top: 1822, left: 669, width: 552, height: 114]
+  - Button close 1001 [id:59] [top: 1960, left: 99, width: 552, height: 114]
+  - Button 重复 streamId（预期 1008） [id:60] [top: 1960, left: 669, width: 552, height: 114]
+  - Text error：不存在的会话 follow · error session/not-found ✓
+error：未知 endpoint mock/error · error mock/error ✓
+end：mock/end · end 帧 ✓（服务端正常结束）
+binary：mock/binary（二进制帧） · 收到二进制帧 175 B（原生标记协议异常，不解析）
+大帧：mock/large 64 KB · item×1 · 文本帧 65629 B
+大帧：mock/large 256 KB · item×1 · 文本帧 262238 B
+大帧：mock/large 1024 KB · item×1 · 文本帧 1048672 B
+ [id:61] [top: 2098, left: 99, width: 1122, height: 516]
+  - Text 场景只发送 open/cancel 等只读控制帧，不发 prompt；大帧/二进制/close 只在同源 mock 上出现。 [id:62] [top: 2638, left: 99, width: 1122, height: 96]
+  - Text 事件日志（最近 14 条；只含 kind/streamId/seq/长度，不含帧值与凭据） [id:64] [top: 2872, left: 99, width: 1122, height: 84]
+  - Text 23:08:58.800  follow B event seq 39
+23:08:59.968  open mock/large · large-10-mxrp2wn4
+23:09:00.088  大帧 大帧：mock/large 1024 KB 收到 1048672 B
+23:09:00.313  follow B assistant-stream rev 69 chunk 34 · 文本 297 字
+23:09:00.314  follow B assistant-stream rev 70 chunk 35 · 文本 314 字
+23:09:00.314  follow B assistant-stream rev 71 chunk 36 · 文本 315 字
+23:09:00.314  follow B assistant-stream rev 72 chunk 36 · 文本 315 字
+23:09:00.314  follow B event seq 40
+23:09:01.817  follow B event seq 41
+23:09:03.323  follow B assistant-stream rev 73 chunk 36 · 文本 315 字
+23:09:03.324  follow B assistant-stream rev 74 chunk 37 · 文本 332 字
+23:09:03.324  follow B assistant-stream rev 75 chunk 38 · 文本 333 字
+23:09:03.324  follow B assistant-stream rev 76 chunk 38 · 文本 333 字
+23:09:03.324  follow B event seq 42
+ [id:65] [top: 2974, left: 99, width: 1122, height: 1104]
+

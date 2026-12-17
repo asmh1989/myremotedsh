@@ -1,0 +1,72 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 23:07:49
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text ‹ 返回 [id:9] [top: 138, left: 0, width: 181, height: 133]
+- Text 实时流自检（P0-05） [id:11] [top: 157, left: 454, width: 443, height: 53]
+- Text 2.0.1.3:3092 · /api/remote.mux [id:12] [top: 213, left: 445, width: 461, height: 39]
+- Text 重置 [id:13] [top: 139, left: 1169, width: 151, height: 130]
+- Scroll [id:15] [top: 294, left: 0, width: 1320, height: 1938]
+  - Text WebSocket 已连接（HTTP 101） [id:18] [top: 387, left: 99, width: 829, height: 63]
+  - Text 已连接 [id:20] [top: 387, left: 1074, width: 147, height: 63]
+  - Text WS open（HTTP 101）· 23:07:44.717；已发第一条 open 前等待 101 后的业务帧。 [id:21] [top: 468, left: 99, width: 1122, height: 114]
+  - Text 已连接 3 s（客户端心跳 ping 5 s / pongTimeout 3 s；Host 每 2 s Ping） [id:22] [top: 600, left: 99, width: 1122, height: 84]
+  - Text 跟随会话：session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 [id:23] [top: 702, left: 99, width: 1122, height: 39]
+  - Text 101 后 24 ms 收到首个可解码业务文本帧（102 B） [id:24] [top: 759, left: 99, width: 1122, height: 42]
+  - Text 握手响应头 3 个：Sec-WebSocket-Accept 存在 · Sec-WebSocket-Extensions 不存在（无压缩协商） · Sec-WebSocket-Protocol 不存在 · Set-Cookie 不存在
+头名：connection, sec-websocket-accept, upgrade [id:25] [top: 819, left: 99, width: 1122, height: 204]
+  - Text 文本帧 9（最大 1354 B）· 二进制 0 · 未知流 0 · 畸形 0 · 取消后迟到 0 · 已发 2 [id:26] [top: 1041, left: 99, width: 1122, height: 102]
+  - Button 关闭 WS（客户端 close 1000） [id:27] [top: 1161, left: 99, width: 1122, height: 138]
+  - Text 逻辑流（同一 WS 上并发；独立 streamId / cancel） [id:29] [top: 1437, left: 99, width: 1122, height: 42]
+  - Text 控制流 session/control · live
+baseline 1 帧（投影 0 个）· projection 1 帧（变更 1 项）
+最近 projection：session mock-session · seq 1 · keys [title]
+unknown 0 · malformed 0 [id:30] [top: 1509, left: 99, width: 1122, height: 228]
+  - Button 取消 control 流 [id:32] [top: 1767, left: 99, width: 1122, height: 114]
+  - Text 跟随流 A（session/follow） · live
+snapshot 1 次：cursor 4 · records 5 · hasMore false · header mock-stream · title「P0-05 Mock 流」
+当前窗口 cursor 6 · records 7（追加 2）· event 帧 2（重复 0，缺口 0）
+assistant-stream 4 帧（start 1 / chunk 2 / end 1）· revision 4（缺口 0）· 文本增量 17 字 · outcome committed@6
+流式文本（尾部）：P0-05 mock 实时回答 1
+unknown 0 · malformed 0 · last event seq 6 [id:33] [top: 1911, left: 99, width: 1122, height: 513]
+  - Button 取消 follow A [id:35] [top: 2454, left: 99, width: 1122, height: 114]
+  - Button 再开 follow B（并发） [id:37] [top: 2598, left: 99, width: 1122, height: 114]
+  - Text 鉴权边界（真实 Host：应在 101 前拒绝；不建立业务流） [id:39] [top: 2850, left: 99, width: 1122, height: 42]
+  - Button 无 Cookie 连接（预期 401） [id:41] [top: 2916, left: 99, width: 552, height: 114]
+  - Button Origin 无端口（预期 403） [id:42] [top: 2916, left: 669, width: 552, height: 114]
+  - Text 只记错误分类/存在性，不记录 Cookie 值；失败后自动 dispose 该条探测连接，不影响主 WS。 [id:43] [top: 3054, left: 99, width: 1122, height: 96]
+  - Text 边界 / 故障场景（真实 Host 得 error；同源 mock 得 end/binary/大帧/close） [id:45] [top: 3288, left: 99, width: 1122, height: 84]
+  - Button error：不存在会话 [id:47] [top: 3396, left: 99, width: 552, height: 114]
+  - Button error：未知 endpoint [id:48] [top: 3396, left: 669, width: 552, height: 114]
+  - Button end：mock/end [id:50] [top: 3534, left: 99, width: 552, height: 114]
+  - Button binary：mock/binary [id:51] [top: 3534, left: 669, width: 552, height: 114]
+  - Button 大帧 64 KB [id:53] [top: 3672, left: 99, width: 552, height: 114]
+  - Button 大帧 256 KB [id:54] [top: 3672, left: 669, width: 552, height: 114]
+  - Button 大帧 1024 KB [id:56] [top: 3810, left: 99, width: 552, height: 114]
+  - Button close 1008 [id:57] [top: 3810, left: 669, width: 552, height: 114]
+  - Button close 1001 [id:59] [top: 3948, left: 99, width: 552, height: 114]
+  - Button 重复 streamId（预期 1008） [id:60] [top: 3948, left: 669, width: 552, height: 114]
+  - Text 场景只发送 open/cancel 等只读控制帧，不发 prompt；大帧/二进制/close 只在同源 mock 上出现。 [id:61] [top: 4086, left: 99, width: 1122, height: 96]
+  - Text 事件日志（最近 14 条；只含 kind/streamId/seq/长度，不含帧值与凭据） [id:63] [top: 4320, left: 99, width: 1122, height: 84]
+  - Text 23:07:44.706  connect WS（cookie=yes · supportOriginPort=true · ping 5s/3s）
+23:07:44.717  headers：3 个 · accept=true extensions=false protocol=false
+23:07:44.717  WS open（101）
+23:07:44.717  open session/control · control-1-mxrp1akt
+23:07:44.717  open session/follow · follow-2-mxrp1akt
+23:07:44.741  首个业务文本帧 102 B（101 后 24 ms）
+23:07:44.742  follow A snapshot cursor 4 records 5
+23:07:46.222  follow A event seq 5
+23:07:47.729  follow A assistant-stream rev 1 chunk 0 · 文本 0 字
+23:07:47.730  follow A assistant-stream rev 2 chunk 1 · 文本 16 字
+23:07:47.730  follow A assistant-stream rev 3 chunk 2 · 文本 17 字
+23:07:47.730  follow A assistant-stream rev 4 chunk 2 · 文本 17 字
+23:07:47.730  follow A event seq 6
+ [id:64] [top: 4422, left: 99, width: 1122, height: 960]
+

@@ -1,0 +1,281 @@
+{
+  "schema": "dsh-native-p05/s-ref@1",
+  "generatedAt": "2026-12-17T14:56:47.658Z",
+  "origin": "http://2.0.1.3:3092",
+  "sessionId": "session-299fd9cf-f13b-4149-b7c3-d76772bcce68",
+  "title": "P0-05 参考流会话",
+  "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+  "created": {
+    "createRpcId": "6b7249af-2395-4235-90c2-d1ff7740d07e",
+    "renameRpcId": "5587abab-868a-4a2c-815c-2eddcc3fbaa2",
+    "createValue": {
+      "sessionId": "session-299fd9cf-f13b-4149-b7c3-d76772bcce68",
+      "agentPreset": "standard"
+    },
+    "renameValue": {
+      "title": "P0-05 参考流会话",
+      "seq": 3
+    },
+    "pairedAt": "2026-12-17T14:56:40.367Z",
+    "ownerUrlMtimeIso": "2026-12-17T14:28:47.867Z"
+  },
+  "prompts": [
+    "请只回复：流参考一",
+    "请只回复：流参考二"
+  ],
+  "snapshot": {
+    "cursor": 3,
+    "recordCount": 4,
+    "hasMore": false,
+    "receivedAt": "2026-12-17T14:56:40.406Z"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "text": "请只回复：流参考一",
+      "textLength": 9,
+      "requestId": "1985ad56-ae5a-473f-a4e0-67582c97bbbe",
+      "promptRpcId": "cc2385c3-01db-495e-83d6-fb06ccfb6be5",
+      "prompt": {
+        "rpcId": "cc2385c3-01db-495e-83d6-fb06ccfb6be5",
+        "httpStatus": 200,
+        "ok": true,
+        "accepted": true,
+        "ms": 14,
+        "sentAt": "2026-12-17T14:56:42.807Z",
+        "error": null,
+        "transportError": null
+      },
+      "baselineCursor": 3,
+      "newEventSeqRange": [
+        4,
+        17
+      ],
+      "newEventCount": 14,
+      "newEventTypes": {
+        "agent/inbox/spliced": 2,
+        "assistant/message": 1,
+        "request/context": 1,
+        "request/header": 1,
+        "step/end": 1,
+        "step/start": 1,
+        "system/message": 1,
+        "turn/end": 1,
+        "turn/start": 1,
+        "user/message": 4
+      },
+      "userMessageSeq": 9,
+      "assistantMessageSeq": 15,
+      "assistantMessageSeqs": [
+        15
+      ],
+      "assistantMessages": [
+        {
+          "seq": 15,
+          "messageId": "e761c9e9-4847-484b-a5e1-8a4eed042ee6",
+          "text": "流参考一",
+          "textChars": 4,
+          "textSha256": "64226b3dc7cee47dd36ee2b7ab050aea9a991c5aa3493f5c175b422e17fa8b8e"
+        }
+      ],
+      "turnEndSeq": 17,
+      "turnEndKind": "completed",
+      "turnEnd": {
+        "seq": 17,
+        "time": 1797519403220,
+        "timeIso": "2026-12-17T14:56:43.220Z",
+        "turn": 1,
+        "kind": "completed"
+      },
+      "completedAfterMs": 548,
+      "elapsedMs": 555,
+      "idle": true,
+      "stateAfter": {
+        "cursor": 17,
+        "active": true,
+        "running": false,
+        "queue": [],
+        "pendingInput": []
+      },
+      "followFrameRange": {
+        "count": 21,
+        "event": 14,
+        "assistantStream": 7,
+        "projection": 0,
+        "firstTMs": 2417,
+        "lastTMs": 2819
+      },
+      "promptChild": {
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 2932,
+        "startedAt": "2026-12-17T14:56:40.433Z",
+        "endedAt": "2026-12-17T14:56:43.372Z",
+        "stderrLines": [
+          "[prompt] prompt POST: accepted=true http=200 rpcId=cc2385c3-01db-495e-83d6-fb06ccfb6be5 after 20ms",
+          "[prompt] prompt wait: completed=true turn/end=completed userSeq=9 assistantSeq=15 after 548ms polls=2"
+        ]
+      },
+      "promptOutFile": "<REPO>\\artifacts\\native\\P0-05\\reference\\s-ref-prompt-round-1.json"
+    },
+    {
+      "round": 2,
+      "text": "请只回复：流参考二",
+      "textLength": 9,
+      "requestId": "5cea478c-23d3-470e-a751-baf620da544f",
+      "promptRpcId": "6ef3027a-6468-452f-9a32-2839838f7801",
+      "prompt": {
+        "rpcId": "6ef3027a-6468-452f-9a32-2839838f7801",
+        "httpStatus": 200,
+        "ok": true,
+        "accepted": true,
+        "ms": 12,
+        "sentAt": "2026-12-17T14:56:46.402Z",
+        "error": null,
+        "transportError": null
+      },
+      "baselineCursor": 17,
+      "newEventSeqRange": [
+        18,
+        25
+      ],
+      "newEventCount": 8,
+      "newEventTypes": {
+        "agent/inbox/spliced": 2,
+        "assistant/message": 1,
+        "step/end": 1,
+        "step/start": 1,
+        "turn/end": 1,
+        "turn/start": 1,
+        "user/message": 1
+      },
+      "userMessageSeq": 22,
+      "assistantMessageSeq": 23,
+      "assistantMessageSeqs": [
+        23
+      ],
+      "assistantMessages": [
+        {
+          "seq": 23,
+          "messageId": "9b2acc55-c1d7-4bcd-bb36-82d877026b59",
+          "text": "流参考二",
+          "textChars": 4,
+          "textSha256": "f15d15919681ce90db61fb659a5ad31d30f1494b83691f400e9f625e2497d23e"
+        }
+      ],
+      "turnEndSeq": 25,
+      "turnEndKind": "completed",
+      "turnEnd": {
+        "seq": 25,
+        "time": 1797519406769,
+        "timeIso": "2026-12-17T14:56:46.769Z",
+        "turn": 2,
+        "kind": "completed"
+      },
+      "completedAfterMs": 552,
+      "elapsedMs": 561,
+      "idle": true,
+      "stateAfter": {
+        "cursor": 25,
+        "active": true,
+        "running": false,
+        "queue": [],
+        "pendingInput": []
+      },
+      "followFrameRange": {
+        "count": 15,
+        "event": 8,
+        "assistantStream": 7,
+        "projection": 0,
+        "firstTMs": 6010,
+        "lastTMs": 6368
+      },
+      "promptChild": {
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 2956,
+        "startedAt": "2026-12-17T14:56:44.008Z",
+        "endedAt": "2026-12-17T14:56:46.970Z",
+        "stderrLines": [
+          "[prompt] prompt POST: accepted=true http=200 rpcId=6ef3027a-6468-452f-9a32-2839838f7801 after 23ms",
+          "[prompt] prompt wait: completed=true turn/end=completed userSeq=22 assistantSeq=23 after 552ms polls=2"
+        ]
+      },
+      "promptOutFile": "<REPO>\\artifacts\\native\\P0-05\\reference\\s-ref-prompt-round-2.json"
+    }
+  ],
+  "final": {
+    "cursor": 25,
+    "eventCount": 26,
+    "eventTypes": {
+      "agent/inbox/spliced": 4,
+      "approval/policy": 1,
+      "assistant/message": 2,
+      "permission/preset": 1,
+      "request/context": 1,
+      "request/header": 1,
+      "sandbox/mode": 1,
+      "session/title": 1,
+      "step/end": 2,
+      "step/start": 2,
+      "system/message": 1,
+      "turn/end": 2,
+      "turn/start": 2,
+      "user/message": 5
+    },
+    "state": {
+      "cursor": 25,
+      "active": true,
+      "running": false,
+      "queue": [],
+      "pendingInput": []
+    },
+    "listItem": {
+      "sessionId": "session-299fd9cf-f13b-4149-b7c3-d76772bcce68",
+      "title": "P0-05 参考流会话",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "blank": false,
+      "running": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 25,
+      "updatedAt": 1797519406456,
+      "updatedAtIso": "2026-12-17T14:56:46.456Z"
+    },
+    "snapshotCursor": 3,
+    "followEventFrames": 22,
+    "followAssistantStreamFrames": 14,
+    "controlProjectionFrames": 22,
+    "totalWsDurationMs": 7204
+  },
+  "reconciliation": {
+    "summary": {
+      "total": 76,
+      "passed": 76,
+      "failed": 0,
+      "allPassed": true
+    },
+    "failedChecks": [],
+    "notes": [
+      "校验器修订记录：初次运行把 assistant-stream revision 误判为“每个 attempt 从 1 起”；实测帧显示同一 Agent 的 revision 跨 attempt 连续（1..14），attempt 边界为 start 帧（attemptId :1 / :2）。已按实测语义（+ 源码 dsh-agent-loop/src/agent.ts:465 全局计数器）修正断言，并用同一份捕获帧只读重算（未重发 prompt、未重采集、未改帧）；其余断言未变。"
+    ]
+  },
+  "files": {
+    "frames": "s-ref-frames.json",
+    "events": "s-ref-events.json",
+    "snapshot": "s-ref-snapshot.json",
+    "promptOuts": [
+      "s-ref-prompt-round-1.json",
+      "s-ref-prompt-round-2.json"
+    ]
+  },
+  "roundFailure": null,
+  "limits": [
+    "assistant-stream 帧是进程内实时呈现帧（cursorless）。实测：同一 Agent 生命周期内 revision 跨 attempt/turn 连续递增（第 1 轮 start..end 为 revision 1..7；第 2 轮 start 为 revision 8，直到 14，不从 1 重新开始）；attempt 边界由 frame.type===\"start\" 与 attemptId（<sessionId>:1 / :2）区分，而不是 revision 归 1。源码 dsh-agent-loop/src/agent.ts:465 用全局计数器 () => ++this.assistantStreamRevision；dsh-api-session-controller/src/assistant-stream.ts 的 SessionAssistantStreamAccumulator 仅在收到 revision===1 的 start 时重置。设备端应按 revision 严格 +1 检测缺帧，不要假设每轮从 1 开始。 本参考两轮均为单次成功 attempt（各 7 帧：start + 5 chunk + end），未见重试/重连/activeAttempt 基线恢复。",
+    "session/control 仅记录 baseline + projection；projection 只在该事件发布至少一个客户端可见 change 时出现（所以 seq 可能跳号，非丢帧）。",
+    "两轮均为真实模型 turn（隔离 home 的 provider np/vigo-dsv41-flash，可能计费；仅测试会话/文本）；S_REF 仅此 2 轮，未重发。",
+    "S_STREAM 未发 prompt；设备测试请用 S_STREAM（见 s-stream.json / REFERENCE.md）。",
+    "事件与快照中的本机路径已按 <TEST_ROOT>/<RUNTIME>/<TEMP>/<HOME>/<REPO> 占位；其余字段原样。"
+  ]
+}

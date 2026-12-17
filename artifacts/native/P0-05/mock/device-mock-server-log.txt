@@ -1,0 +1,214 @@
+[mock-mux] listening http://2.0.1.3:3092
+[mock-mux] P0-05 mock mux ready | ws: GET /api/remote.mux | state: GET /__mock/state | reset: POST /__mock/reset
+[mock-mux] state file: D:\git\myremotedsh\artifacts\native\P0-05\mock\device-mock-state.json
+[mock-mux] heartbeat: replyPong=yes pingIntervalMs=0 lateAfterCancelMs=200 host=2.0.1.3 port=3092
+[mock-mux] never logs Cookie values or Sec-WebSocket-Key; accepts any Cookie/Origin by design.
+[mock-mux] handshake accepted conn=conn-1 hasCookie=true cookiePrefixDshRemote=true cookieName=dsh-remote-* origin=http://2.0.1.3:3092 sameAuthority=true originHasPort=true extensions=null headers=cache-control,connection,cookie,host,origin,pragma,sec-websocket-key,sec-websocket-version,upgrade
+[mock-mux] client open conn=conn-1 stream=control-1-mxrp1akt endpoint=session/control bytes=98
+[mock-mux] control baseline stream=control-1-mxrp1akt bytes=104; next projection in 2000 ms
+[mock-mux] client open conn=conn-1 stream=follow-2-mxrp1akt endpoint=session/follow bytes=234
+[mock-mux] follow stream=follow-2-mxrp1akt session=session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 snapshot records=5 cursor=4; assistantStream frames=true; next event in 1500 ms
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=5 type=user/message bytes=341
+[mock-mux] control projection stream=control-1-mxrp1akt seq=1 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=6 type=assistant/message turn=2 assistantStream=true bytes=443
+[mock-mux] control projection stream=control-1-mxrp1akt seq=2 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=7 type=user/message bytes=341
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp1akt seq=3 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=8 type=assistant/message turn=3 assistantStream=true bytes=443
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=9 type=user/message bytes=341
+[mock-mux] control projection stream=control-1-mxrp1akt seq=4 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=10 type=assistant/message turn=4 assistantStream=true bytes=445
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp1akt seq=5 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=11 type=user/message bytes=344
+[mock-mux] control projection stream=control-1-mxrp1akt seq=6 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=12 type=assistant/message turn=5 assistantStream=true bytes=445
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=13 type=user/message bytes=344
+[mock-mux] control projection stream=control-1-mxrp1akt seq=7 bytes=166
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=14 type=assistant/message turn=6 assistantStream=true bytes=445
+[mock-mux] control projection stream=control-1-mxrp1akt seq=8 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=15 type=user/message bytes=344
+[mock-mux] control projection stream=control-1-mxrp1akt seq=9 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=16 type=assistant/message turn=7 assistantStream=true bytes=445
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=17 type=user/message bytes=344
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp1akt seq=10 bytes=168
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=18 type=assistant/message turn=8 assistantStream=true bytes=445
+[mock-mux] client open conn=conn-1 stream=followB-3-mxrp1r10 endpoint=session/follow bytes=235
+[mock-mux] follow stream=followB-3-mxrp1r10 session=session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 snapshot records=5 cursor=4; assistantStream frames=true; next event in 1500 ms
+[mock-mux] control projection stream=control-1-mxrp1akt seq=11 bytes=168
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=19 type=user/message bytes=344
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=5 type=user/message bytes=342
+[mock-mux] control projection stream=control-1-mxrp1akt seq=12 bytes=168
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=20 type=assistant/message turn=9 assistantStream=true bytes=445
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=6 type=assistant/message turn=2 assistantStream=true bytes=444
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=21 type=user/message bytes=344
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=7 type=user/message bytes=342
+[mock-mux] control projection stream=control-1-mxrp1akt seq=13 bytes=168
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=22 type=assistant/message turn=10 assistantStream=true bytes=446
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=8 type=assistant/message turn=3 assistantStream=true bytes=444
+[mock-mux] control projection stream=control-1-mxrp1akt seq=14 bytes=168
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=23 type=user/message bytes=345
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=9 type=user/message bytes=342
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp1akt seq=15 bytes=168
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=24 type=assistant/message turn=11 assistantStream=true bytes=447
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=10 type=assistant/message turn=4 assistantStream=true bytes=446
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=25 type=user/message bytes=345
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=11 type=user/message bytes=345
+[mock-mux] control projection stream=control-1-mxrp1akt seq=16 bytes=168
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=26 type=assistant/message turn=12 assistantStream=true bytes=447
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=12 type=assistant/message turn=5 assistantStream=true bytes=446
+[mock-mux] control projection stream=control-1-mxrp1akt seq=17 bytes=168
+[mock-mux] follow event stream=follow-2-mxrp1akt seq=27 type=user/message bytes=345
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=13 type=user/message bytes=345
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] client cancel conn=conn-1 stream=follow-2-mxrp1akt bytes=48
+[mock-mux] cancel stream=follow-2-mxrp1akt (session/follow); active=false; late item scheduled in 200 ms
+[mock-mux] late-after-cancel stream=follow-2-mxrp1akt sent=true bytes=212
+[mock-mux] control projection stream=control-1-mxrp1akt seq=18 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=14 type=assistant/message turn=6 assistantStream=true bytes=446
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=15 type=user/message bytes=345
+[mock-mux] control projection stream=control-1-mxrp1akt seq=19 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=16 type=assistant/message turn=7 assistantStream=true bytes=446
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp1akt seq=20 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=17 type=user/message bytes=345
+[mock-mux] control projection stream=control-1-mxrp1akt seq=21 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=18 type=assistant/message turn=8 assistantStream=true bytes=446
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=19 type=user/message bytes=345
+[mock-mux] control projection stream=control-1-mxrp1akt seq=22 bytes=168
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=20 type=assistant/message turn=9 assistantStream=true bytes=446
+[mock-mux] control projection stream=control-1-mxrp1akt seq=23 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=21 type=user/message bytes=345
+[mock-mux] control projection stream=control-1-mxrp1akt seq=24 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=22 type=assistant/message turn=10 assistantStream=true bytes=447
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=23 type=user/message bytes=346
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp1akt seq=25 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=24 type=assistant/message turn=11 assistantStream=true bytes=448
+[mock-mux] control projection stream=control-1-mxrp1akt seq=26 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=25 type=user/message bytes=346
+[mock-mux] control projection stream=control-1-mxrp1akt seq=27 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=26 type=assistant/message turn=12 assistantStream=true bytes=448
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] client open conn=conn-1 stream=missing-4-mxrp2hb0 endpoint=session/follow bytes=203
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=27 type=user/message bytes=346
+[mock-mux] control projection stream=control-1-mxrp1akt seq=28 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=28 type=assistant/message turn=13 assistantStream=true bytes=448
+[mock-mux] control projection stream=control-1-mxrp1akt seq=29 bytes=168
+[mock-mux] client open conn=conn-1 stream=error-5-mxrp2jne endpoint=mock/error bytes=91
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=29 type=user/message bytes=346
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp1akt seq=30 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=30 type=assistant/message turn=14 assistantStream=true bytes=448
+[mock-mux] client open conn=conn-1 stream=end-6-mxrp2m0x endpoint=mock/end bytes=87
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=31 type=user/message bytes=346
+[mock-mux] control projection stream=control-1-mxrp1akt seq=31 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=32 type=assistant/message turn=15 assistantStream=true bytes=448
+[mock-mux] control projection stream=control-1-mxrp1akt seq=32 bytes=168
+[mock-mux] client open conn=conn-1 stream=binary-7-mxrp2oe2 endpoint=mock/binary bytes=93
+[mock-mux] binary frame stream=binary-7-mxrp2oe2 opcode=2 jsonValid=true payloadBytes=175 frameBytes=179; stream stays active
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=33 type=user/message bytes=346
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp1akt seq=33 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=34 type=assistant/message turn=16 assistantStream=true bytes=448
+[mock-mux] client open conn=conn-1 stream=large-8-mxrp2qz2 endpoint=mock/large bytes=98
+[mock-mux] large item stream=large-8-mxrp2qz2 kb=64 textLength=65536 payloadBytes=65629 frameBytes=65639 (>65536 B: true)
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=35 type=user/message bytes=346
+[mock-mux] control projection stream=control-1-mxrp1akt seq=34 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=36 type=assistant/message turn=17 assistantStream=true bytes=448
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp1akt seq=35 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=37 type=user/message bytes=346
+[mock-mux] client open conn=conn-1 stream=large-9-mxrp2tnx endpoint=mock/large bytes=99
+[mock-mux] large item stream=large-9-mxrp2tnx kb=256 textLength=262144 payloadBytes=262238 frameBytes=262248 (>262144 B: true)
+[mock-mux] control projection stream=control-1-mxrp1akt seq=36 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=38 type=assistant/message turn=18 assistantStream=true bytes=448
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=39 type=user/message bytes=346
+[mock-mux] control projection stream=control-1-mxrp1akt seq=37 bytes=168
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] client open conn=conn-1 stream=large-10-mxrp2wn4 endpoint=mock/large bytes=101
+[mock-mux] large item stream=large-10-mxrp2wn4 kb=1024 textLength=1048576 payloadBytes=1048672 frameBytes=1048682 (>1048576 B: true)
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=40 type=assistant/message turn=19 assistantStream=true bytes=448
+[mock-mux] control projection stream=control-1-mxrp1akt seq=38 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=41 type=user/message bytes=346
+[mock-mux] control projection stream=control-1-mxrp1akt seq=39 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=42 type=assistant/message turn=20 assistantStream=true bytes=448
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=43 type=user/message bytes=346
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp1akt seq=40 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=44 type=assistant/message turn=21 assistantStream=true bytes=448
+[mock-mux] control projection stream=control-1-mxrp1akt seq=41 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=45 type=user/message bytes=346
+[mock-mux] control projection stream=control-1-mxrp1akt seq=42 bytes=168
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=46 type=assistant/message turn=22 assistantStream=true bytes=448
+[mock-mux] ping conn=conn-1 bytes=0 -> pong bytes=2
+[mock-mux] follow event stream=followB-3-mxrp1r10 seq=47 type=user/message bytes=346
+[mock-mux] control projection stream=control-1-mxrp1akt seq=43 bytes=168
+[mock-mux] client open conn=conn-1 stream=close-11-mxrp35v0 endpoint=mock/close bytes=126
+[mock-mux] closed conn=conn-1 code=1008 reason="mock policy" by=server
+[mock-mux] mock/close stream=close-11-mxrp35v0 sent WS Close code=1008 reason="mock policy" after 100 ms
+[mock-mux] closed conn=conn-1 code=1008 reason="mock policy" by=client-echo (echo)
+[mock-mux] socket closed conn=conn-1; active streams cleaned
+[mock-mux] handshake accepted conn=conn-2 hasCookie=true cookiePrefixDshRemote=true cookieName=dsh-remote-* origin=http://2.0.1.3:3092 sameAuthority=true originHasPort=true extensions=null headers=cache-control,connection,cookie,host,origin,pragma,sec-websocket-key,sec-websocket-version,upgrade
+[mock-mux] client open conn=conn-2 stream=control-1-mxrp3hb5 endpoint=session/control bytes=98
+[mock-mux] control baseline stream=control-1-mxrp3hb5 bytes=104; next projection in 2000 ms
+[mock-mux] client open conn=conn-2 stream=follow-2-mxrp3hb5 endpoint=session/follow bytes=234
+[mock-mux] follow stream=follow-2-mxrp3hb5 session=session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 snapshot records=5 cursor=4; assistantStream frames=true; next event in 1500 ms
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=5 type=user/message bytes=341
+[mock-mux] control projection stream=control-1-mxrp3hb5 seq=1 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=6 type=assistant/message turn=2 assistantStream=true bytes=443
+[mock-mux] control projection stream=control-1-mxrp3hb5 seq=2 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=7 type=user/message bytes=341
+[mock-mux] ping conn=conn-2 bytes=0 -> pong bytes=2
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=8 type=assistant/message turn=3 assistantStream=true bytes=443
+[mock-mux] control projection stream=control-1-mxrp3hb5 seq=3 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=9 type=user/message bytes=341
+[mock-mux] control projection stream=control-1-mxrp3hb5 seq=4 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=10 type=assistant/message turn=4 assistantStream=true bytes=445
+[mock-mux] ping conn=conn-2 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp3hb5 seq=5 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=11 type=user/message bytes=344
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=12 type=assistant/message turn=5 assistantStream=true bytes=445
+[mock-mux] control projection stream=control-1-mxrp3hb5 seq=6 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=13 type=user/message bytes=344
+[mock-mux] control projection stream=control-1-mxrp3hb5 seq=7 bytes=166
+[mock-mux] ping conn=conn-2 bytes=0 -> pong bytes=2
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=14 type=assistant/message turn=6 assistantStream=true bytes=445
+[mock-mux] control projection stream=control-1-mxrp3hb5 seq=8 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=15 type=user/message bytes=344
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=16 type=assistant/message turn=7 assistantStream=true bytes=445
+[mock-mux] control projection stream=control-1-mxrp3hb5 seq=9 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=17 type=user/message bytes=344
+[mock-mux] ping conn=conn-2 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp3hb5 seq=10 bytes=168
+[mock-mux] follow event stream=follow-2-mxrp3hb5 seq=18 type=assistant/message turn=8 assistantStream=true bytes=445
+[mock-mux] control projection stream=control-1-mxrp3hb5 seq=11 bytes=168
+[mock-mux] client open conn=conn-2 stream=close-3-mxrp3ymh endpoint=mock/close bytes=128
+[mock-mux] closed conn=conn-2 code=1001 reason="mock peer left" by=server
+[mock-mux] mock/close stream=close-3-mxrp3ymh sent WS Close code=1001 reason="mock peer left" after 100 ms
+[mock-mux] closed conn=conn-2 code=1001 reason="mock peer left" by=client-echo (echo)
+[mock-mux] socket closed conn=conn-2; active streams cleaned
+[mock-mux] handshake accepted conn=conn-3 hasCookie=true cookiePrefixDshRemote=true cookieName=dsh-remote-* origin=http://2.0.1.3:3092 sameAuthority=true originHasPort=true extensions=null headers=cache-control,connection,cookie,host,origin,pragma,sec-websocket-key,sec-websocket-version,upgrade
+[mock-mux] client open conn=conn-3 stream=control-1-mxrp4ar0 endpoint=session/control bytes=98
+[mock-mux] control baseline stream=control-1-mxrp4ar0 bytes=104; next projection in 2000 ms
+[mock-mux] client open conn=conn-3 stream=follow-2-mxrp4ar0 endpoint=session/follow bytes=234
+[mock-mux] follow stream=follow-2-mxrp4ar0 session=session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 snapshot records=5 cursor=4; assistantStream frames=true; next event in 1500 ms
+[mock-mux] follow event stream=follow-2-mxrp4ar0 seq=5 type=user/message bytes=341
+[mock-mux] control projection stream=control-1-mxrp4ar0 seq=1 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp4ar0 seq=6 type=assistant/message turn=2 assistantStream=true bytes=443
+[mock-mux] control projection stream=control-1-mxrp4ar0 seq=2 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp4ar0 seq=7 type=user/message bytes=341
+[mock-mux] ping conn=conn-3 bytes=0 -> pong bytes=2
+[mock-mux] control projection stream=control-1-mxrp4ar0 seq=3 bytes=166
+[mock-mux] follow event stream=follow-2-mxrp4ar0 seq=8 type=assistant/message turn=3 assistantStream=true bytes=443
+[mock-mux] client open conn=conn-3 stream=control-1-mxrp4ar0 endpoint=session/control bytes=98
+[mock-mux] protocol error conn=conn-3 code=1008 reason="invalid Remote stream request" detail=duplicate-open
+[mock-mux] closed conn=conn-3 code=1008 reason="invalid Remote stream request" by=server
+[mock-mux] closed conn=conn-3 code=1008 reason="invalid Remote stream request" by=client-echo (echo)
+[mock-mux] socket closed conn=conn-3; active streams cleaned

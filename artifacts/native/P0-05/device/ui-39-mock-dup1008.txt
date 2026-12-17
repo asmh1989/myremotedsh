@@ -1,0 +1,61 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 23:10:15
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text ‹ 返回 [id:9] [top: 138, left: 0, width: 181, height: 133]
+- Text 实时流自检（P0-05） [id:11] [top: 157, left: 454, width: 443, height: 53]
+- Text 2.0.1.3:3092 · /api/remote.mux [id:12] [top: 213, left: 445, width: 461, height: 39]
+- Text 重置 [id:13] [top: 139, left: 1169, width: 151, height: 130]
+- Scroll [id:15] [top: 294, left: 0, width: 1320, height: 1938]
+  - Text WebSocket 已关闭 [id:18] [top: -2011, left: 99, width: 467, height: 63]
+  - Text WS 已关闭：code 1008 · reason「invalid Remote stream request」· 23:10:11.111 [id:20] [top: -1930, left: 99, width: 1122, height: 114]
+  - Text 跟随会话：session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 [id:21] [top: -1798, left: 99, width: 1122, height: 39]
+  - Text 101 后 16 ms 收到首个可解码业务文本帧（102 B） [id:22] [top: -1741, left: 99, width: 1122, height: 42]
+  - Text 握手响应头 3 个：Sec-WebSocket-Accept 存在 · Sec-WebSocket-Extensions 不存在（无压缩协商） · Sec-WebSocket-Protocol 不存在 · Set-Cookie 不存在
+头名：connection, sec-websocket-accept, upgrade [id:23] [top: -1681, left: 99, width: 1122, height: 204]
+  - Text 文本帧 17（最大 1354 B）· 二进制 0 · 未知流 0 · 畸形 0 · 取消后迟到 0 · 已发 3 [id:24] [top: -1459, left: 99, width: 1122, height: 102]
+  - Button 连接 WS 并开启 control + follow（只读） [id:25] [top: -1339, left: 99, width: 1122, height: 138]
+  - Text 逻辑流（同一 WS 上并发；独立 streamId / cancel） [id:27] [top: -1063, left: 99, width: 1122, height: 42]
+  - Text 控制流 session/control · socket-lost
+baseline 1 帧（投影 0 个）· projection 3 帧（变更 3 项）
+最近 projection：session mock-session · seq 3 · keys [title]
+unknown 0 · malformed 0
+结束方式：socket [id:28] [top: -991, left: 99, width: 1122, height: 285]
+  - Text 跟随流 A（session/follow） · socket-lost
+snapshot 1 次：cursor 4 · records 5 · hasMore false · header mock-stream · title「P0-05 Mock 流」
+当前窗口 cursor 8 · records 9（追加 4）· event 帧 4（重复 0，缺口 0）
+assistant-stream 8 帧（start 2 / chunk 4 / end 2）· revision 8（缺口 0）· 文本增量 34 字 · outcome committed@8
+流式文本（尾部）：P0-05 mock 实时回答 1P0-05 mock 实时回答 2
+unknown 0 · malformed 0 · last event seq 8
+结束方式：socket [id:29] [top: -676, left: 99, width: 1122, height: 570]
+  - Text 鉴权边界（真实 Host：应在 101 前拒绝；不建立业务流） [id:31] [top: 32, left: 99, width: 1122, height: 42]
+  - Button 无 Cookie 连接（预期 401） [id:33] [top: 98, left: 99, width: 552, height: 114]
+  - Button Origin 无端口（预期 403） [id:34] [top: 98, left: 669, width: 552, height: 114]
+  - Text 只记错误分类/存在性，不记录 Cookie 值；失败后自动 dispose 该条探测连接，不影响主 WS。 [id:35] [top: 236, left: 99, width: 1122, height: 96]
+  - Text 边界 / 故障场景（真实 Host 得 error；同源 mock 得 end/binary/大帧/close） [id:37] [top: 470, left: 99, width: 1122, height: 84]
+  - Text 连接 WS 后可用（当前未连接或已断开）。 [id:38] [top: 578, left: 99, width: 1122, height: 39]
+  - Text 场景只发送 open/cancel 等只读控制帧，不发 prompt；大帧/二进制/close 只在同源 mock 上出现。 [id:39] [top: 641, left: 99, width: 1122, height: 96]
+  - Text 事件日志（最近 14 条；只含 kind/streamId/seq/长度，不含帧值与凭据） [id:41] [top: 875, left: 99, width: 1122, height: 84]
+  - Text 23:10:06.416  follow A event seq 5
+23:10:07.925  follow A assistant-stream rev 1 chunk 0 · 文本 0 字
+23:10:07.925  follow A assistant-stream rev 2 chunk 1 · 文本 16 字
+23:10:07.926  follow A assistant-stream rev 3 chunk 2 · 文本 17 字
+23:10:07.926  follow A assistant-stream rev 4 chunk 2 · 文本 17 字
+23:10:07.926  follow A event seq 6
+23:10:09.430  follow A event seq 7
+23:10:10.934  follow A assistant-stream rev 5 chunk 2 · 文本 17 字
+23:10:10.934  follow A assistant-stream rev 6 chunk 3 · 文本 33 字
+23:10:10.934  follow A assistant-stream rev 7 chunk 4 · 文本 34 字
+23:10:10.934  follow A assistant-stream rev 8 chunk 4 · 文本 34 字
+23:10:10.935  follow A event seq 8
+23:10:11.107  故障注入：重复 open streamId control-1-mxrp4ar0（预期服务端 1008 关闭整条 WS）
+23:10:11.111  WS closed code=1008 reason=invalid Remote stream request
+ [id:42] [top: 977, left: 99, width: 1122, height: 1200]
+

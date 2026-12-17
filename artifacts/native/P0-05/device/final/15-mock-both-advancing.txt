@@ -1,0 +1,80 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 23:15:13
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text ‹ 返回 [id:9] [top: 138, left: 0, width: 181, height: 133]
+- Text 实时流自检（P0-05） [id:11] [top: 157, left: 454, width: 443, height: 53]
+- Text 2.0.1.3:3092 · /api/remote.mux [id:12] [top: 213, left: 445, width: 461, height: 39]
+- Text 重置 [id:13] [top: 139, left: 1169, width: 151, height: 130]
+- Scroll [id:15] [top: 294, left: 0, width: 1320, height: 1938]
+  - Text WebSocket 已连接（HTTP 101） [id:18] [top: -607, left: 99, width: 829, height: 63]
+  - Text 已连接 [id:20] [top: -607, left: 1074, width: 147, height: 63]
+  - Text WS open（HTTP 101）· 23:14:50.499；已发第一条 open 前等待 101 后的业务帧。 [id:21] [top: -526, left: 99, width: 1122, height: 114]
+  - Text 已连接 21 s（客户端心跳 ping 5 s / pongTimeout 3 s；Host 每 2 s Ping） [id:22] [top: -394, left: 99, width: 1122, height: 84]
+  - Text 跟随会话：session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 [id:23] [top: -292, left: 99, width: 1122, height: 39]
+  - Text 101 后 23 ms 收到首个可解码业务文本帧（102 B） [id:24] [top: -235, left: 99, width: 1122, height: 42]
+  - Text 握手响应头 3 个：Sec-WebSocket-Accept 存在 · Sec-WebSocket-Extensions 不存在（无压缩协商） · Sec-WebSocket-Protocol 不存在 · Set-Cookie 不存在
+头名：connection, sec-websocket-accept, upgrade [id:25] [top: -175, left: 99, width: 1122, height: 204]
+  - Text 文本帧 74（最大 1356 B）· 二进制 0 · 未知流 0 · 畸形 0 · 取消后迟到 0 · 已发 3 [id:26] [top: 47, left: 99, width: 1122, height: 102]
+  - Button 关闭 WS（客户端 close 1000） [id:27] [top: 167, left: 99, width: 1122, height: 138]
+  - Text 逻辑流（同一 WS 上并发；独立 streamId / cancel） [id:29] [top: 443, left: 99, width: 1122, height: 42]
+  - Text 控制流 session/control · live
+baseline 1 帧（投影 0 个）· projection 10 帧（变更 10 项）
+最近 projection：session mock-session · seq 10 · keys [title]
+unknown 0 · malformed 0 [id:30] [top: 515, left: 99, width: 1122, height: 228]
+  - Button 取消 control 流 [id:32] [top: 773, left: 99, width: 1122, height: 114]
+  - Text 跟随流 A（session/follow） · live
+snapshot 1 次：cursor 4 · records 5 · hasMore false · header mock-stream · title「P0-05 Mock 流」
+当前窗口 cursor 18 · records 19（追加 14）· event 帧 14（重复 0，缺口 0）
+assistant-stream 28 帧（start 7 / chunk 14 / end 7）· revision 28（缺口 0）· 文本增量 119 字 · outcome committed@18
+流式文本（尾部）：P0-05 mock 实时回答 1P0-05 mock 实时回答 2P0-05 mock 实时回答 3P0-05 mock 实时回答 4P0-05 mock 实时回答 5P0-05 mock 实时回答 6P0-05 mock 实时回答 7
+unknown 0 · malformed 0 · last event seq 18 [id:33] [top: 917, left: 99, width: 1122, height: 627]
+  - Button 取消 follow A [id:35] [top: 1574, left: 99, width: 1122, height: 114]
+  - Text 跟随流 B（session/follow） · live
+snapshot 1 次：cursor 4 · records 5 · hasMore false · header mock-stream · title「P0-05 Mock 流」
+当前窗口 cursor 11 · records 12（追加 7）· event 帧 7（重复 0，缺口 0）
+assistant-stream 12 帧（start 3 / chunk 6 / end 3）· revision 12（缺口 0）· 文本增量 51 字 · outcome committed@10
+流式文本（尾部）：P0-05 mock 实时回答 1P0-05 mock 实时回答 2P0-05 mock 实时回答 3
+unknown 0 · malformed 0 · last event seq 11 [id:36] [top: 1718, left: 99, width: 1122, height: 570]
+  - Button 取消 follow B [id:38] [top: 2318, left: 99, width: 1122, height: 114]
+  - Text 鉴权边界（真实 Host：应在 101 前拒绝；不建立业务流） [id:40] [top: 2570, left: 99, width: 1122, height: 42]
+  - Button 无 Cookie 连接（预期 401） [id:42] [top: 2636, left: 99, width: 552, height: 114]
+  - Button Origin 无端口（预期 403） [id:43] [top: 2636, left: 669, width: 552, height: 114]
+  - Text Origin 无端口连接（supportOriginPort=false） → error code=200 · data=403 · ws error [id:44] [top: 2774, left: 99, width: 1122, height: 114]
+  - Text 只记错误分类/存在性，不记录 Cookie 值；失败后自动 dispose 该条探测连接，不影响主 WS。 [id:45] [top: 2912, left: 99, width: 1122, height: 96]
+  - Text 边界 / 故障场景（真实 Host 得 error；同源 mock 得 end/binary/大帧/close） [id:47] [top: 3146, left: 99, width: 1122, height: 84]
+  - Button error：不存在会话 [id:49] [top: 3254, left: 99, width: 552, height: 114]
+  - Button error：未知 endpoint [id:50] [top: 3254, left: 669, width: 552, height: 114]
+  - Button end：mock/end [id:52] [top: 3392, left: 99, width: 552, height: 114]
+  - Button binary：mock/binary [id:53] [top: 3392, left: 669, width: 552, height: 114]
+  - Button 大帧 64 KB [id:55] [top: 3530, left: 99, width: 552, height: 114]
+  - Button 大帧 256 KB [id:56] [top: 3530, left: 669, width: 552, height: 114]
+  - Button 大帧 1024 KB [id:58] [top: 3668, left: 99, width: 552, height: 114]
+  - Button close 1008 [id:59] [top: 3668, left: 669, width: 552, height: 114]
+  - Button close 1001 [id:61] [top: 3806, left: 99, width: 552, height: 114]
+  - Button 重复 streamId（预期 1008） [id:62] [top: 3806, left: 669, width: 552, height: 114]
+  - Text 场景只发送 open/cancel 等只读控制帧，不发 prompt；大帧/二进制/close 只在同源 mock 上出现。 [id:63] [top: 3944, left: 99, width: 1122, height: 96]
+  - Text 事件日志（最近 14 条；只含 kind/streamId/seq/长度，不含帧值与凭据） [id:65] [top: 4178, left: 99, width: 1122, height: 84]
+  - Text 23:15:08.601  follow A event seq 16
+23:15:08.660  follow B event seq 9
+23:15:10.101  follow A event seq 17
+23:15:10.163  follow B assistant-stream rev 9 chunk 4 · 文本 34 字
+23:15:10.164  follow B assistant-stream rev 10 chunk 5 · 文本 50 字
+23:15:10.164  follow B assistant-stream rev 11 chunk 6 · 文本 51 字
+23:15:10.164  follow B assistant-stream rev 12 chunk 6 · 文本 51 字
+23:15:10.164  follow B event seq 10
+23:15:11.615  follow A assistant-stream rev 25 chunk 12 · 文本 102 字
+23:15:11.615  follow A assistant-stream rev 26 chunk 13 · 文本 118 字
+23:15:11.616  follow A assistant-stream rev 27 chunk 14 · 文本 119 字
+23:15:11.616  follow A assistant-stream rev 28 chunk 14 · 文本 119 字
+23:15:11.616  follow A event seq 18
+23:15:11.663  follow B event seq 11
+ [id:66] [top: 4280, left: 99, width: 1122, height: 1104]
+

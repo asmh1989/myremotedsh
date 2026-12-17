@@ -215,71 +215,86 @@ export function parseSessionEventsPage(raw: Object | null): SessionEventsPage | 
   const records: SessionEventRecord[] = [];
   let previousSeq: number = -1;
   for (let index = 0; index < rows.length; index++) {
-    const row: SessionEventRecordDto = rows[index];
-    if (!isObject(row) || row.type !== 'event') {
+    const record: SessionEventRecord | null = validateSessionEventRecord(rows[index] as Object | null);
+    if (record === null) {
       return null;
     }
-    const event: SessionWireEventDto | undefined = row.event;
-    if (!isObject(event)) {
+    if (record.seq <= previousSeq) {
       return null;
     }
-    const ev: SessionWireEventDto = event as SessionWireEventDto;
-    if (typeof ev.type !== 'string' || ev.type.length === 0) {
-      return null;
-    }
-    if (!isSafeInt(ev.seq) || (ev.seq as number) < 0) {
-      return null;
-    }
-    if (!isSafeInt(ev.time)) {
-      return null;
-    }
-    if (ev.data === undefined) {
-      return null;
-    }
-    if (ev.ignorable !== undefined && ev.ignorable !== true) {
-      return null;
-    }
-    let isAppend: boolean = false;
-    let isReplace: boolean = false;
-    if (ev.surfaceOp !== undefined) {
-      if (ev.surfaceOp === 'append') {
-        isAppend = true;
-      } else if (isObject(ev.surfaceOp as Object)) {
-        const replace: SurfaceReplaceDto = ev.surfaceOp as SurfaceReplaceDto;
-        if (replace.op !== 'replace' || !isSafeInt(replace.startSeq) || !isSafeInt(replace.endSeq)) {
-          return null;
-        }
-        isReplace = true;
-      } else {
-        return null;
-      }
-    }
-    if (ev.sourceEventSeqs !== undefined) {
-      if (!Array.isArray(ev.sourceEventSeqs)) {
-        return null;
-      }
-      for (let s = 0; s < ev.sourceEventSeqs.length; s++) {
-        if (!isSafeInt(ev.sourceEventSeqs[s])) {
-          return null;
-        }
-      }
-    }
-    const seq: number = ev.seq as number;
-    if (seq <= previousSeq) {
-      return null;
-    }
-    previousSeq = seq;
-    records.push({
-      type: ev.type,
-      seq: seq,
-      time: ev.time as number,
-      ignorable: ev.ignorable === true,
-      isAppendSurface: isAppend,
-      isReplacementSurface: isReplace,
-      data: ev.data === undefined ? null : (ev.data as Object | null),
-    });
+    previousSeq = record.seq;
+    records.push(record);
   }
   return { cursor: dto.cursor as number, records: records, hasMore: dto.hasMore };
+}
+
+/**
+ * Validate one `{type:'event', event:{...}}` record envelope (the same strict
+ * rules as a `session/events` page). Cross-record ascending-seq ordering is
+ * enforced by the caller (page / follow snapshot / follow event reducer).
+ */
+export function validateSessionEventRecord(raw: Object | null): SessionEventRecord | null {
+  if (!isObject(raw)) {
+    return null;
+  }
+  const row: SessionEventRecordDto = raw as SessionEventRecordDto;
+  if (row.type !== 'event') {
+    return null;
+  }
+  const event: SessionWireEventDto | undefined = row.event;
+  if (!isObject(event)) {
+    return null;
+  }
+  const ev: SessionWireEventDto = event as SessionWireEventDto;
+  if (typeof ev.type !== 'string' || ev.type.length === 0) {
+    return null;
+  }
+  if (!isSafeInt(ev.seq) || (ev.seq as number) < 0) {
+    return null;
+  }
+  if (!isSafeInt(ev.time)) {
+    return null;
+  }
+  if (ev.data === undefined) {
+    return null;
+  }
+  if (ev.ignorable !== undefined && ev.ignorable !== true) {
+    return null;
+  }
+  let isAppend: boolean = false;
+  let isReplace: boolean = false;
+  if (ev.surfaceOp !== undefined) {
+    if (ev.surfaceOp === 'append') {
+      isAppend = true;
+    } else if (isObject(ev.surfaceOp as Object)) {
+      const replace: SurfaceReplaceDto = ev.surfaceOp as SurfaceReplaceDto;
+      if (replace.op !== 'replace' || !isSafeInt(replace.startSeq) || !isSafeInt(replace.endSeq)) {
+        return null;
+      }
+      isReplace = true;
+    } else {
+      return null;
+    }
+  }
+  if (ev.sourceEventSeqs !== undefined) {
+    if (!Array.isArray(ev.sourceEventSeqs)) {
+      return null;
+    }
+    for (let s = 0; s < ev.sourceEventSeqs.length; s++) {
+      if (!isSafeInt(ev.sourceEventSeqs[s])) {
+        return null;
+      }
+    }
+  }
+  return {
+    type: ev.type,
+    seq: ev.seq as number,
+    time: ev.time as number,
+    ignorable: ev.ignorable === true,
+    isAppendSurface: isAppend,
+    isReplacementSurface: isReplace,
+    data: ev.data === undefined ? null : (ev.data as Object | null),
+  };
 }
 
 /** Build the next older-page request, or null when paging must stop. */

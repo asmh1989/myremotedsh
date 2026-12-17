@@ -1,0 +1,175 @@
+{
+  "schema": "dsh-native-p05/s-stream@1",
+  "generatedAt": "2026-12-17T14:56:34.114Z",
+  "origin": "http://2.0.1.3:3092",
+  "purpose": "S_STREAM — 空会话；留给 lead 设备先订阅 session/follow，再由主机侧 prompt.mjs 发 prompt。本脚本未发任何 prompt。",
+  "sessionId": "session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469",
+  "title": "P0-05 实时流会话",
+  "cwdLabel": "<TEST_ROOT>\\a\\same-name",
+  "created": {
+    "createRpcId": "87f3cc6a-afcf-466e-91de-b3d036021579",
+    "renameRpcId": "7aa986e0-aa29-47c4-89dd-dedd205d9a60",
+    "createValue": {
+      "sessionId": "session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469",
+      "agentPreset": "standard"
+    },
+    "renameValue": {
+      "title": "P0-05 实时流会话",
+      "seq": 3
+    },
+    "pairedAt": "2026-12-17T14:56:34.061Z",
+    "ownerUrlMtimeIso": "2026-12-17T14:28:47.867Z"
+  },
+  "initial": {
+    "capturedAt": "2026-12-17T14:56:34.114Z",
+    "cursor": 3,
+    "eventCount": 4,
+    "hasMore": false,
+    "eventTypes": {
+      "approval/policy": 1,
+      "permission/preset": 1,
+      "sandbox/mode": 1,
+      "session/title": 1
+    },
+    "seqInfo": {
+      "count": 4,
+      "min": 0,
+      "max": 3,
+      "unique": true,
+      "ascending": true,
+      "contiguous": true,
+      "gaps": []
+    },
+    "titleFromEvents": "P0-05 实时流会话",
+    "titleEventSeq": 3,
+    "state": {
+      "cursor": 3,
+      "active": true,
+      "running": false,
+      "queue": [],
+      "pendingInput": []
+    },
+    "listItem": {
+      "sessionId": "session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469",
+      "title": "P0-05 实时流会话",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "blank": true,
+      "running": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 3,
+      "updatedAt": 1797519394067,
+      "updatedAtIso": "2026-12-17T14:56:34.067Z"
+    }
+  },
+  "before": {
+    "capturedAt": "2026-12-17T14:56:34.114Z",
+    "source": "POST /api/session/events {request:{address:{kind:\"session\",sessionId},maxMessages:1000}} readback immediately after session/create + session/rename; no prompt has ever been sent to S_STREAM",
+    "cursor": 3,
+    "hasMore": false,
+    "records": [
+      {
+        "type": "event",
+        "event": {
+          "type": "permission/preset",
+          "seq": 0,
+          "time": 1797519394076,
+          "data": {
+            "preset": "read-only"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "sandbox/mode",
+          "seq": 1,
+          "time": 1797519394077,
+          "data": {
+            "mode": "read-only"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "approval/policy",
+          "seq": 2,
+          "time": 1797519394077,
+          "data": {
+            "policy": "ask"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "event": {
+          "type": "session/title",
+          "seq": 3,
+          "time": 1797519394084,
+          "data": {
+            "title": "P0-05 实时流会话",
+            "messageSeqs": [],
+            "source": {
+              "kind": "user"
+            }
+          }
+        }
+      }
+    ],
+    "note": "Device first-follow snapshot for S_STREAM should carry these same records (seq 0..cursor) and cursor, plus header/projections/assistantStream fields; compare snapshot.records[*].event with before.records[*].event."
+  },
+  "checks": [
+    {
+      "id": "stream-created",
+      "ok": true,
+      "detail": "sessionId=session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469"
+    },
+    {
+      "id": "stream-renamed-title-event",
+      "ok": true,
+      "detail": "title=\"P0-05 实时流会话\" seq=3"
+    },
+    {
+      "id": "stream-title-in-list",
+      "ok": true,
+      "detail": "listItem.title=\"P0-05 实时流会话\""
+    },
+    {
+      "id": "stream-blank-true",
+      "ok": true,
+      "detail": "listItem.blank=true"
+    },
+    {
+      "id": "stream-running-false",
+      "ok": true,
+      "detail": "running=false"
+    },
+    {
+      "id": "stream-events-seq-contiguous",
+      "ok": true,
+      "detail": "{\"count\":4,\"min\":0,\"max\":3,\"unique\":true,\"ascending\":true,\"contiguous\":true,\"gaps\":[]}"
+    },
+    {
+      "id": "stream-no-prompt-events",
+      "ok": true,
+      "detail": "promptEventTypes=[]"
+    },
+    {
+      "id": "stream-sent-no-prompt",
+      "ok": true,
+      "detail": "reference.mjs --create-stream performed session/create + session/rename + read-only RPCs only; no session/prompt was sent for S_STREAM"
+    }
+  ],
+  "checksSummary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "allPassed": true
+  },
+  "limits": [
+    "S_STREAM 保持空会话（只含 bootstrap 事件 + session/title）；未打开设备/Web，未用 Edge；未调用 session/follow 于 S_STREAM（避免任何激活）。",
+    "before 中的文件系统路径已按 <TEST_ROOT>/<RUNTIME>/<TEMP>/<HOME>/<REPO> 占位；事件其余字段原样。"
+  ]
+}

@@ -1,0 +1,72 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 23:07:22
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text ‹ 返回 [id:9] [top: 138, left: 0, width: 181, height: 133]
+- Text 实时流自检（P0-05） [id:11] [top: 157, left: 454, width: 443, height: 53]
+- Text 2.0.1.3:3092 · /api/remote.mux [id:12] [top: 213, left: 445, width: 461, height: 39]
+- Text 重置 [id:13] [top: 139, left: 1169, width: 151, height: 130]
+- Scroll [id:15] [top: 294, left: 0, width: 1320, height: 1938]
+  - Text WebSocket 已关闭 [id:18] [top: -2909, left: 99, width: 467, height: 63]
+  - Text WS 已关闭：code 1008 · reason「invalid Remote stream request」· 23:07:18.648 [id:20] [top: -2828, left: 99, width: 1122, height: 114]
+  - Text 跟随会话：session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 [id:21] [top: -2696, left: 99, width: 1122, height: 39]
+  - Text 101 后 25 ms 收到首个可解码业务文本帧（10286 B） [id:22] [top: -2639, left: 99, width: 1122, height: 42]
+  - Text 握手响应头 3 个：Sec-WebSocket-Accept 存在 · Sec-WebSocket-Extensions 不存在（无压缩协商） · Sec-WebSocket-Protocol 不存在 · Set-Cookie 不存在
+头名：connection, sec-websocket-accept, upgrade [id:23] [top: -2579, left: 99, width: 1122, height: 204]
+  - Text 文本帧 89（最大 90251 B）· 二进制 0 · 未知流 0 · 畸形 0 · 取消后迟到 0 · 已发 7 [id:24] [top: -2357, left: 99, width: 1122, height: 102]
+  - Button 连接 WS 并开启 control + follow（只读） [id:25] [top: -2237, left: 99, width: 1122, height: 138]
+  - Text 逻辑流（同一 WS 上并发；独立 streamId / cancel） [id:27] [top: -1961, left: 99, width: 1122, height: 42]
+  - Text 控制流 session/control · socket-lost
+baseline 1 帧（投影 6 个）· projection 24 帧（变更 48 项）
+最近 projection：session session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 · seq 65 · keys [turnOutline,subagentTiming]
+unknown 0 · malformed 0
+结束方式：socket [id:28] [top: -1889, left: 99, width: 1122, height: 342]
+  - Text 跟随流 A（session/follow） · socket-lost
+snapshot 1 次：cursor 41 · records 42 · hasMore false · header session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 · title「P0-05 实时流会话」
+当前窗口 cursor 65 · records 66（追加 24）· event 帧 24（重复 0，缺口 0）
+assistant-stream 21 帧（start 3 / chunk 15 / end 3）· revision 49（缺口 0）· 文本增量 12 字 · outcome committed@63
+流式文本（尾部）：实时流五实时流六实时流七
+unknown 0 · malformed 0 · last event seq 65
+结束方式：socket [id:29] [top: -1517, left: 99, width: 1122, height: 627]
+  - Text 跟随流 B（session/follow） · cancelled
+snapshot 1 次：cursor 49 · records 50 · hasMore false · header session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469 · title「P0-05 实时流会话」
+当前窗口 cursor 57 · records 58（追加 8）· event 帧 8（重复 0，缺口 0）
+assistant-stream 7 帧（start 1 / chunk 5 / end 1）· revision 42（缺口 0）· 文本增量 4 字 · outcome committed@55
+流式文本（尾部）：实时流六
+unknown 0 · malformed 0 · last event seq 57
+结束方式：cancelled [id:30] [top: -860, left: 99, width: 1122, height: 627]
+  - Text 鉴权边界（真实 Host：应在 101 前拒绝；不建立业务流） [id:32] [top: -95, left: 99, width: 1122, height: 42]
+  - Button 无 Cookie 连接（预期 401） [id:34] [top: -29, left: 99, width: 552, height: 114]
+  - Button Origin 无端口（预期 403） [id:35] [top: -29, left: 669, width: 552, height: 114]
+  - Text Origin 无端口连接（supportOriginPort=false） → error code=200 · data=403 · ws error [id:36] [top: 109, left: 99, width: 1122, height: 114]
+  - Text 只记错误分类/存在性，不记录 Cookie 值；失败后自动 dispose 该条探测连接，不影响主 WS。 [id:37] [top: 247, left: 99, width: 1122, height: 96]
+  - Text 边界 / 故障场景（真实 Host 得 error；同源 mock 得 end/binary/大帧/close） [id:39] [top: 481, left: 99, width: 1122, height: 84]
+  - Text 连接 WS 后可用（当前未连接或已断开）。 [id:40] [top: 589, left: 99, width: 1122, height: 39]
+  - Text error：不存在的会话 follow · error session/not-found ✓
+error：未知 endpoint mock/error · error gateway/invocation-unavailable ✓
+ [id:41] [top: 652, left: 99, width: 1122, height: 231]
+  - Text 场景只发送 open/cancel 等只读控制帧，不发 prompt；大帧/二进制/close 只在同源 mock 上出现。 [id:42] [top: 907, left: 99, width: 1122, height: 96]
+  - Text 事件日志（最近 14 条；只含 kind/streamId/seq/长度，不含帧值与凭据） [id:44] [top: 1141, left: 99, width: 1122, height: 84]
+  - Text 23:06:19.641  follow A event seq 63
+23:06:19.641  follow A assistant-stream rev 49 chunk 15 · 文本 12 字
+23:06:19.641  follow A event seq 64
+23:06:19.641  follow A event seq 65
+23:06:32.627  open session/follow · missing-4-mxrozqyb
+23:06:32.636  error：不存在的会话 follow 收到 error session/not-found
+23:06:40.315  open mock/error · error-5-mxrozwvv
+23:06:40.318  error：未知 endpoint mock/error 收到 error gateway/invocation-unavailable
+23:06:56.513  故障连接：无 Cookie 连接
+23:06:56.528  无 Cookie 连接 error code=200 data=401
+23:07:09.479  故障连接：Origin 无端口连接（supportOriginPort=false）
+23:07:09.490  Origin 无端口连接（supportOriginPort=false） error code=200 data=403
+23:07:18.644  故障注入：重复 open streamId control-1-mxroxte1（预期服务端 1008 关闭整条 WS）
+23:07:18.648  WS closed code=1008 reason=invalid Remote stream request
+ [id:45] [top: 1243, left: 99, width: 1122, height: 1056]
+

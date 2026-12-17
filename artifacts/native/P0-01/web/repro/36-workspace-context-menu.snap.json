@@ -1,0 +1,649 @@
+{
+  "name": "36-workspace-context-menu",
+  "info": {
+    "href": "http://2.0.1.3:3081/",
+    "search": "",
+    "title": "DeepSeek Harness",
+    "lang": "zh-CN",
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "scroll": {
+      "w": 1440,
+      "h": 900
+    },
+    "text": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\n更多\n工作区\ndemo-workspace\n新会话\n默认工作区\n更多\n探索未至之境\n预览版\ndemo-workspace\n标准模式\n描述你想要构建的内容, / 调用指令, @ 文件或对话\n工作区内修改\n请选择模型\n重命名\n在文件夹显示\n归档所有会话\n删除工作区"
+  },
+  "overlays": [
+    {
+      "role": "menu",
+      "aria": null,
+      "text": "重命名\n在文件夹显示\n归档所有会话\n删除工作区",
+      "rect": [
+        212,
+        300,
+        144,
+        151
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "新建会话",
+      "title": null,
+      "text": "",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-sidebar",
+      "slot": "sidebar",
+      "rect": [
+        15,
+        24,
+        220,
+        24
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "收起侧边栏",
+      "title": null,
+      "text": "",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-sidebar",
+      "slot": "sidebar",
+      "rect": [
+        243,
+        22,
+        28,
+        28
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "新建会话",
+      "title": null,
+      "text": "新会话 Ctrl + Alt + N",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-sidebar",
+      "slot": "sidebar.session.action",
+      "rect": [
+        11,
+        66,
+        256,
+        38
+      ],
+      "visible": true
+    },
+    {
+      "tag": "NAV",
+      "role": null,
+      "type": null,
+      "aria": "全局面板",
+      "title": null,
+      "text": "插件 自动化任务 更多",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-sidebar",
+      "slot": "sidebar",
+      "rect": [
+        7,
+        122,
+        264,
+        100
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "插件",
+      "title": null,
+      "text": "插件",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-sidebar",
+      "slot": "sidebar",
+      "rect": [
+        10,
+        122,
+        258,
+        32
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "自动化任务",
+      "title": null,
+      "text": "自动化任务",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-sidebar",
+      "slot": "sidebar",
+      "rect": [
+        10,
+        156,
+        258,
+        32
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "从侧边栏取消固定自动化任务",
+      "title": null,
+      "text": "",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-sidebar",
+      "slot": "sidebar",
+      "rect": [
+        240,
+        158,
+        28,
+        28
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "更多",
+      "title": null,
+      "text": "更多",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": "false",
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-sidebar",
+      "slot": "sidebar",
+      "rect": [
+        7,
+        190,
+        264,
+        32
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "搜索会话",
+      "title": null,
+      "text": "",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": "false",
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-workspace",
+      "slot": "sidebar.workspaces",
+      "rect": [
+        178,
+        236,
+        28,
+        28
+      ],
+      "visible": true
+    },
+    {
+      "tag": "INPUT",
+      "role": null,
+      "type": "text",
+      "aria": null,
+      "title": null,
+      "text": "",
+      "placeholder": "搜索会话名称",
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-workspace",
+      "slot": "sidebar.workspaces",
+      "rect": [
+        206,
+        240,
+        4,
+        20
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "视图选项",
+      "title": null,
+      "text": "",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-workspace",
+      "slot": "sidebar.workspaces",
+      "rect": [
+        210,
+        236,
+        28,
+        28
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "添加工作区",
+      "title": null,
+      "text": "",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-workspace",
+      "slot": "sidebar.workspaces",
+      "rect": [
+        242,
+        236,
+        28,
+        28
+      ],
+      "visible": true
+    },
+    {
+      "tag": "DIV",
+      "role": "tree",
+      "type": null,
+      "aria": "会话",
+      "title": null,
+      "text": "demo-workspace 新会话 默认工作区",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-workspace",
+      "slot": "sidebar.workspaces",
+      "rect": [
+        7,
+        268,
+        264,
+        118
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "工作区“demo-workspace”的操作",
+      "title": null,
+      "text": "",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": "true",
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-context-menu",
+      "slot": "sidebar.workspaces",
+      "rect": [
+        212,
+        272,
+        24,
+        24
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "在“demo-workspace”中新建会话",
+      "title": null,
+      "text": "",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-workspace",
+      "slot": "sidebar.workspaces",
+      "rect": [
+        240,
+        272,
+        24,
+        24
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "账号菜单",
+      "title": null,
+      "text": "更多",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": "false",
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-settings-account",
+      "slot": "settings.launcher",
+      "rect": [
+        7,
+        858,
+        264,
+        32
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "打开右侧边栏",
+      "title": null,
+      "text": "",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-sidebar-right",
+      "slot": "conversation.session.header.corner",
+      "rect": [
+        1400,
+        11,
+        28,
+        28
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "选择工作区",
+      "title": null,
+      "text": "demo-workspace",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": "false",
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-conversation",
+      "slot": "conversation.composer",
+      "rect": [
+        473,
+        406,
+        154,
+        28
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": null,
+      "title": "选择新任务使用的 Agent 预设",
+      "text": "标准模式",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": "false",
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-agent-preset",
+      "slot": "conversation.hero.agentPreset",
+      "rect": [
+        631,
+        406,
+        106,
+        28
+      ],
+      "visible": true
+    },
+    {
+      "tag": "DIV",
+      "role": "textbox",
+      "type": null,
+      "aria": "描述你想要构建的内容, / 调用指令, @ 文件或对话",
+      "title": null,
+      "text": "",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-conversation",
+      "slot": "conversation.composer.bar",
+      "rect": [
+        469,
+        450,
+        770,
+        52
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "添加文件或调用指令",
+      "title": null,
+      "text": "",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": "false",
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-conversation",
+      "slot": "conversation.composer.bar",
+      "rect": [
+        477,
+        518,
+        32,
+        32
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "访问模式，当前：工作区内修改",
+      "title": null,
+      "text": "工作区内修改",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-permission-presets",
+      "slot": "conversation.input.permission",
+      "rect": [
+        521,
+        520,
+        132,
+        28
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "请选择模型",
+      "title": "请选择模型",
+      "text": "请选择模型",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": "false",
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-model-selection",
+      "slot": "conversation.input.model",
+      "rect": [
+        1085,
+        520,
+        95,
+        28
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": "发送消息",
+      "title": null,
+      "text": "",
+      "placeholder": null,
+      "disabled": true,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": "@deepseek-ai/dsh-client-ui-conversation",
+      "slot": "conversation.composer.bar",
+      "rect": [
+        1204,
+        518,
+        32,
+        32
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": "menuitem",
+      "type": "button",
+      "aria": null,
+      "title": null,
+      "text": "重命名",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": null,
+      "slot": null,
+      "rect": [
+        216,
+        304,
+        136,
+        34
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": "menuitem",
+      "type": "button",
+      "aria": null,
+      "title": null,
+      "text": "在文件夹显示",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": null,
+      "slot": null,
+      "rect": [
+        216,
+        338,
+        136,
+        34
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": "menuitem",
+      "type": "button",
+      "aria": null,
+      "title": null,
+      "text": "归档所有会话",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": null,
+      "slot": null,
+      "rect": [
+        216,
+        372,
+        136,
+        34
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": "menuitem",
+      "type": "button",
+      "aria": null,
+      "title": null,
+      "text": "删除工作区",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": null,
+      "slot": null,
+      "rect": [
+        216,
+        413,
+        136,
+        34
+      ],
+      "visible": true
+    }
+  ]
+}

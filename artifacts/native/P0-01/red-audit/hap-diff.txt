@@ -1,0 +1,7 @@
+== HAP inventory comparison: workspace HAP vs clean-room rebuild ==
+workspace sha256=9A3AACE8AEB3753E204255DF6D5933ABCF9C27AC28558BFDE59432DEAF86E6F1 clean sha256=B744D31BB975241600986CDEE719E1277D94DADD7411D7B57EAAD15E168AE668
+entries: workspace=141 clean=141
+only-workspace: 
+only-clean: 
+differing-entries(1):
+  ets/sourceMaps.map  ws=104322F541D62B58... clean=10232FD2DF5AB6AF...

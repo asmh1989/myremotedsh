@@ -1,0 +1,120 @@
+新会话
+Ctrl
++
+Alt
++
+N
+插件
+自动化任务
+更多
+工作区
+默认工作区
+新会话
+更多
+插件
+子智能体
+
+设置子智能体的递归层级、数量和模型。
+
+运行限制
+最大递归深度
+子智能体并行数量上限
+模型选择
+子智能体默认模型
+
+父智能体未指定模型时使用此项。
+
+与父 Agent 相同
+允许 Agent 为子智能体选择模型
+
+关闭后，子智能体使用配置的默认模型或继承父 Agent 的模型。
+
+保存
+设置
+通用设置
+模型
+Agent 预设
+远程连接
+关闭
+模型
+
+填入各提供商的 API 密钥即可使用其模型。
+
+DeepSeek API
+deepseek-official
+API 密钥
+?
+
+未检测到环境变量。请填写 API 密钥，或设置环境变量 DEEPSEEK_API_KEY。
+
+模型
+deepseek-flash
+DeepSeek-V4.1-Flash
+deepseek-v4-pro
+DeepSeek-V4-Pro
+添加模型
+高级设置
+取消
+保存
+第三方模型提供商
+自定义模型 API
+
+从内置目录中选择 OpenAI、Anthropic、Kimi 等提供商，填入其 API 密钥即可使用。
+
+提供商
+amazon-bedrock
+ant-ling
+anthropic
+azure
+baseten
+cerebras
+cloudflare-ai-gateway
+cloudflare-workers-ai
+deepseek
+fireworks
+github-copilot
+google
+google-vertex
+groq
+huggingface
+kimi-coding
+meta
+minimax
+minimax-cn
+mistral
+moonshotai
+moonshotai-cn
+nvidia
+openai
+openai-codex
+opencode
+opencode-go
+openrouter
+qwen-token-plan
+qwen-token-plan-cn
+qwen-token-plan-individual
+qwen-token-plan-individual-cn
+radius
+together
+vercel-ai-gateway
+xai
+xiaomi
+xiaomi-token-plan-ams
+xiaomi-token-plan-cn
+xiaomi-token-plan-sgp
+zai
+zai-coding-cn
+API 密钥
+?
+
+未检测到环境变量。请填写 API 密钥，或设置环境变量 AWS_BEARER_TOKEN_BEDROCK。
+
+模型
+获取可用模型
+
+正在使用内置目录的全部模型；挑选或添加模型后，只提供列表中的模型
+
+添加模型
+高级设置
+取消
+保存

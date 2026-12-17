@@ -1,0 +1,23 @@
+新会话
+Ctrl
++
+Alt
++
+N
+插件
+自动化任务
+更多
+工作区
+默认工作区
+新会话
+更多
+探索未至之境
+预览版
+默认工作区
+标准模式
+描述你想要构建的内容, / 调用指令, @ 文件或对话
+请选择模型
+cmd.exe
+Microsoft Windows [版本 10.0.26300.10251]
+(c) Microsoft Corporation。保留所有权利。
+<default-workspace>> 

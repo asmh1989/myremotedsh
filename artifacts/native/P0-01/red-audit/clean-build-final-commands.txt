@@ -1,0 +1,117 @@
+== current-tree section-2 rerun  2026-12-17T22:07:24.4409897+08:00 ==
+== git rev-parse HEAD ==
+1207010252804ca2d85f6920f18da18642d26b0a
+== git rev-parse --short HEAD ==
+1207010
+== git status --short: 22 lines; git diff --stat HEAD ==
+warning: in the working copy of '.gitignore', CRLF will be replaced by LF the next time Git touches it
+ .gitignore                                         |   6 +
+ app/entry/src/main/ets/pages/Index.ets             | 207 ++++++++++++++++++---
+ app/entry/src/main/ets/services/AppPreferences.ets |  13 +-
+ app/entry/src/main/ets/views/SettingsSheet.ets     |  29 ++-
+ app/entry/src/main/ets/views/WorkspaceView.ets     |  56 ++++--
+ 5 files changed, 265 insertions(+), 46 deletions(-)
+== node -v (pre-activate) ==
+v24.15.0
+== node --test tests/unit/*.test.ts ==
+✔ workspace mode defaults to web and recognizes only the native opt-in (0.8973ms)
+✔ ConnectionEpoch only accepts the latest non-zero generation (0.1933ms)
+✔ session identity carries origin, authority, login tag and generation only (0.7495ms)
+✔ connection phase copy distinguishes 401 re-pair from 403 no-loop (0.2307ms)
+✔ only transient read phases are retryable (0.1814ms)
+✔ credential alias is fixed-length and isolates host+port origins (0.3288ms)
+✔ http origin validation rejects paths, queries and non-http schemes (0.1751ms)
+✔ remote cookie name and value shapes accept official formats and bound length (1.1519ms)
+✔ accepts the IP:port form shown in the product copy (1.886ms)
+✔ accepts http://, a trailing slash, hostnames and uppercase hosts (0.2883ms)
+✔ canonicalizes default HTTP port 80 the same way WHATWG URL.origin does (0.2726ms)
+✔ rejects an empty value (0.1829ms)
+✔ rejects non-HTTP schemes instead of silently downgrading (0.1639ms)
+✔ requires an explicit, valid port (0.1976ms)
+✔ rejects loopback and wildcard addresses that a phone cannot use (0.2322ms)
+✔ rejects malformed IPv4, IPv6 and hostnames in v1 (0.2035ms)
+✔ rejects paths, query strings, fragments, userinfo and internal whitespace (0.1563ms)
+✔ formats recent connection timestamps in concise Chinese (0.5559ms)
+✔ generates an official-format UUIDv4 and 43-character base64url secret (1.2577ms)
+✔ validates and accepts a genuine-shape pairing ticket (0.3081ms)
+✔ rejects a ticket with mismatched credentials, authority, code or numbers (0.3184ms)
+✔ parses only known wire statuses and identifies terminal ones (0.1404ms)
+✔ matches official retry policy: 429/5xx recoverable, exponential delay capped (0.7591ms)
+✔ formats pairing code and countdown for humans (0.1621ms)
+✔ extracts the official Remote cookie and its persistence attributes (0.3791ms)
+✔ handles cookie header values without attributes and ignores unrelated cookies (0.2046ms)
+✔ builds the official client-request envelope with exact field names (1.3449ms)
+✔ validates canonical RPC endpoints and rejects traversal or empty segments (0.3583ms)
+✔ parses a server-response success envelope (0.3296ms)
+✔ accepts a success envelope with no value and a null value (0.2648ms)
+✔ passes through a business failure inside HTTP 200 (0.2068ms)
+✔ tolerates absent error details by normalizing to an empty object (0.1119ms)
+✔ rejects malformed RPC envelopes with a short, value-free problem (0.9381ms)
+✔ classifies HTTP status outcomes without treating redirects as success (0.1958ms)
+✔ only safe reads may be retried, and never after 401/403 or redirects (0.16ms)
+✔ builds all four official mux client frames (0.4176ms)
+✔ validates mux endpoints including the internal $events stream (0.1784ms)
+✔ parses Host item/end/error frames (0.3221ms)
+✔ rejects malformed mux server frames (0.2206ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 158.8199
+== tests exit=0 wall=0.21s ==
+== activate ==
+v24.14.1
+== build (incremental, workspace) ==
+[build] ohpm install --all  (cwd=D:\git\myremotedsh\app)
+[32minstall completed in 0s 42ms[39m
+[build] hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+> hvigor [32mUP-TO-DATE :entry:default@PreBuild...  [39m
+> hvigor [32mFinished :entry:default@CreateModuleInfo... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@GenerateMetadata...  [39m
+> hvigor [32mFinished :entry:default@ConfigureCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@MergeProfile...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CreateBuildProfile...  [39m
+> hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@GeneratePkgContextInfo...  [39m
+> hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 2 ms [39m
+> hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@MakePackInfo...  [39m
+> hvigor [32mFinished :entry:default@SyscapTransform... after 9 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessProfile...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessRouterMap...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessShareConfig...  [39m
+> hvigor [32mFinished :entry:default@ProcessStartupConfig... after 2 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessResource...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@GenerateLoaderJson...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CompileResource...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@DoNativeStrip...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CompileArkTS...  [39m
+> hvigor [32mFinished :entry:default@BuildJS... after 2 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@CacheNativeLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@GeneratePkgModuleJson...  [39m
+> hvigor [32mFinished :entry:default@ProcessCompiledResources... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@PackageHap...  [39m
+> hvigor [32mFinished :entry:default@PackingCheck... after 8 ms [39m
+> hvigor WARN: No signingConfig found for product default
+> hvigor [32mFinished :entry:default@SignHap... after 1 ms [39m
+> hvigor [32mFinished :entry:default@CollectDebugSymbol... after 1 ms [39m
+> hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 1 s 623 ms [39m
+
+33 tasks in total: 15 executed, 18 up-to-date
+
+[build] BUILD SUCCESSFUL
+  HAP: D:\git\myremotedsh\app\entry\build\default\outputs\default\entry-default-unsigned.hap  (1,678,942 bytes, 2026/12/17 21:55:01)
+D:\git\myremotedsh\app\entry\build\default\outputs\default\entry-default-unsigned.hap
+== build exit=0 wall=3.47s ==
+== HAP post-build ==
+entry-default-unsigned.hap | 1678942 B | mtime 2026-12-17T21:55:01.9905473+08:00 | SHA256 D250EE0D374893E7404DABF00D7A788B464A71B70289A5249A46CBD682D498F7
+== git status after (same tree?) ==
+status lines: 22; diff --stat HEAD lines: 6
+== finished 2026-12-17T22:07:28.5940022+08:00 (elapsed 4.16s) ==

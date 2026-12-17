@@ -1,0 +1,33 @@
+新会话
+Ctrl
++
+Alt
++
+N
+插件
+自动化任务
+更多
+工作区
+demo-workspace
+@hello
+默认工作区
+更多
+@hello
+标准模式
+会话面板
+对话
+轨迹
+环境
+demo-workspace
+%TEMP%\dsh-native-inventory\fixtures
+@hello
+21:55
+处理失败
+处理失败
+已注入上下文
+本轮运行失败llm-deepseek: no API key for provider route "deepseek-official"; store DEEPSEEK_API_KEY through the credentials service (the web Models page writes it), or export DEEPSEEK_API_KEY in the launching environment
+MISSING_CREDENTIAL
+发消息或创建任务, / 调用指令, @ 文件或对话
+工作区内修改
+请选择模型
+1 轮 1 步

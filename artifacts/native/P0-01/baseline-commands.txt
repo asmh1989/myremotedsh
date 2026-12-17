@@ -1,0 +1,81 @@
+== baseline run 2026-12-17T21:38:51.3264413+08:00 ==
+== git status --short ==
+?? docs/native-workspace.md
+
+== git rev-parse --short HEAD ==
+1207010
+
+== node -v ==
+v24.15.0
+
+== node --test tests/unit/*.test.ts ==
+✔ accepts the IP:port form shown in the product copy (1.7687ms)
+✔ accepts http://, a trailing slash, hostnames and uppercase hosts (0.2869ms)
+✔ canonicalizes default HTTP port 80 the same way WHATWG URL.origin does (0.2468ms)
+✔ rejects an empty value (0.1401ms)
+✔ rejects non-HTTP schemes instead of silently downgrading (0.1413ms)
+✔ requires an explicit, valid port (0.1337ms)
+✔ rejects loopback and wildcard addresses that a phone cannot use (0.1782ms)
+✔ rejects malformed IPv4, IPv6 and hostnames in v1 (0.1835ms)
+✔ rejects paths, query strings, fragments, userinfo and internal whitespace (0.1702ms)
+✔ formats recent connection timestamps in concise Chinese (0.5102ms)
+✔ generates an official-format UUIDv4 and 43-character base64url secret (1.2757ms)
+✔ validates and accepts a genuine-shape pairing ticket (0.2444ms)
+✔ rejects a ticket with mismatched credentials, authority, code or numbers (0.274ms)
+✔ parses only known wire statuses and identifies terminal ones (0.1405ms)
+✔ matches official retry policy: 429/5xx recoverable, exponential delay capped (0.7195ms)
+✔ formats pairing code and countdown for humans (0.1167ms)
+✔ extracts the official Remote cookie and its persistence attributes (0.2838ms)
+✔ handles cookie header values without attributes and ignores unrelated cookies (1.0985ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.4628
+
+unit-tests-exit=0
+== activate + build ==
+[32minstall completed in 0s 31ms[39m
+> hvigor [32mUP-TO-DATE :entry:default@PreBuild...  [39m
+> hvigor [32mFinished :entry:default@CreateModuleInfo... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@GenerateMetadata...  [39m
+> hvigor [32mFinished :entry:default@ConfigureCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@MergeProfile...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CreateBuildProfile...  [39m
+> hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@GeneratePkgContextInfo...  [39m
+> hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 2 ms [39m
+> hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@MakePackInfo...  [39m
+> hvigor [32mFinished :entry:default@SyscapTransform... after 8 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessProfile...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessRouterMap...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessShareConfig...  [39m
+> hvigor [32mFinished :entry:default@ProcessStartupConfig... after 1 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessResource...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@GenerateLoaderJson...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CompileResource...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@DoNativeStrip...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CompileArkTS...  [39m
+> hvigor [32mFinished :entry:default@BuildJS... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@CacheNativeLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@GeneratePkgModuleJson...  [39m
+> hvigor [32mFinished :entry:default@ProcessCompiledResources... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@PackageHap...  [39m
+> hvigor [32mFinished :entry:default@PackingCheck... after 6 ms [39m
+> hvigor WARN: No signingConfig found for product default
+> hvigor [32mFinished :entry:default@SignHap... after 1 ms [39m
+> hvigor [32mFinished :entry:default@CollectDebugSymbol... after 1 ms [39m
+> hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 1 s 410 ms [39m
+
+33 tasks in total: 15 executed, 18 up-to-date
+D:\git\myremotedsh\app\entry\build\default\outputs\default\entry-default-unsigned.hap
+
+build-exit=0

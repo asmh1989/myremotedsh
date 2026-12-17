@@ -1,0 +1,324 @@
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>连接到此 Host</title><style>
+:root{color-scheme:light dark;font-family:var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Helvetica Neue',Helvetica,Arial,sans-serif);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:light-dark(#fafafa,#171717);color:light-dark(#222,#eee)}
+body{margin:0;min-height:100dvh}
+.page{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:100dvh;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.card{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;min-width:0;width:100%;max-width:360px}
+.methods{display:grid;gap:24px}
+.card:not(:has(.methods)),.methods>*{box-sizing:border-box;min-width:0;padding:24px;border:.5px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:var(--dsw-radius-lg,12px);background:light-dark(#fff,#232324)}
+.card[hidden],.pending[hidden]{display:none}
+body[data-qr-pending]{background:light-dark(#fff,#171717)}
+.pending{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.wordmark{font-size:16px;line-height:24px;font-weight:500;letter-spacing:.08em;color:light-dark(#0f1115,#f9fafb)}
+.pending-status{font-size:12px;line-height:18px;color:light-dark(#81858c,#adb2b8)}
+.spinner{box-sizing:border-box;width:24px;height:24px;border:2px solid light-dark(rgb(0 0 0 / 10%),rgb(255 255 255 / 12%));border-top-color:light-dark(#0f1115,#f9fafb);border-radius:50%;corner-shape:round;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+h1{margin:0;font-size:20px;line-height:1.3;font-weight:500}
+p{margin:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.description,.hint{color:color-mix(in srgb,currentColor 72%,transparent)}
+form{display:flex;flex-direction:column;gap:12px;min-width:0}
+form h2{margin:0;font-size:14px;line-height:1.5;font-weight:500}
+form label{font:inherit;color:inherit}
+input,button{box-sizing:border-box;min-width:0;min-height:44px;padding:8px 12px;font:inherit;font-size:14px;line-height:1.5;border-radius:8px}
+input{width:100%;line-height:22px;color:inherit;background:light-dark(#fafafa,#1b1b1c);border:.5px solid color-mix(in srgb,currentColor 16%,transparent);outline:none}
+input::placeholder{color:var(--dsw-alias-label-caption,light-dark(#adb2b8,#81858c));opacity:1}
+input:focus{border-color:var(--dsw-alias-state-business-primary,light-dark(#4176e6,#7aaaff))}
+input[aria-invalid='true']{border:1px solid light-dark(#ec1313,#f25a5a)}
+.error{font-size:13px;line-height:1.5;color:light-dark(#ec1313,#f25a5a)}
+.error:empty{display:none}
+.notice{display:flex;flex-direction:column;gap:8px;padding:12px;border:.5px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:8px;background:light-dark(#f5f5f5,#2a2a2b)}
+.notice[hidden]{display:none}
+.notice[data-state="error"]{color:light-dark(#a10c0c,#ffb3b3);border-color:light-dark(#f5b5b5,#8c3030);background:light-dark(#fff3f3,#381e1e)}
+.notice a{padding:0;font-size:13px}
+button{cursor:pointer;font-weight:500;color:light-dark(#fff,#222);background:light-dark(#222,#eee);border:0}
+button:disabled{cursor:wait;opacity:.6}
+a{color:inherit;text-underline-offset:3px;padding:8px 0;font-size:14px;line-height:1.5}
+button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(hover:hover){button:not(:disabled):hover{background:light-dark(#3c3c3d,#d4d4d4)}}
+@media(pointer:coarse){input{font-size:16px;line-height:24px}}
+</style></head><body><main class="page"><section id="auth-card" class="card" aria-labelledby="title"><h1 id="title">连接到此 Host</h1><p id="description" class="description">请用以下任意方式验证登录</p><div id="qr-notice" class="notice" hidden=""><p id="status" role="status"></p><a id="open" href="./" hidden="">Open the app</a></div><div class="methods"><form id="token-form" action="./" method="get" aria-labelledby="token-title"><h2 id="token-title"><label id="token-label" for="token">输入登录令牌或链接</label></h2><p id="token-hint" class="hint">在已登录设备的「设置 → 远程连接」中复制链接，粘贴到此处</p><input id="token" type="password" name="token" placeholder="http://2.0.1.3:3081/?token=xxx" required="" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="token-hint token-error"><p id="token-error" class="error" role="alert"></p><button id="token-submit" type="submit">继续</button></form><dsh-device-pairing><style>
+dsh-device-pairing {
+  display: block;
+  min-width: 0;
+}
+
+.dsh-device-pairing-pairing {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dsh-device-pairing-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dsh-device-pairing-panel[hidden] {
+  display: none;
+}
+
+.dsh-device-pairing-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.dsh-device-pairing-hint,
+.dsh-device-pairing-message,
+.dsh-device-pairing-countdown {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary, color-mix(in srgb, currentColor 72%, transparent));
+}
+
+.dsh-device-pairing-countdown {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dsh-device-pairing-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dsh-device-pairing-message[role='alert'],
+.dsh-device-pairing-panel[data-state='denied'] .dsh-device-pairing-message,
+.dsh-device-pairing-panel[data-state='expired'] .dsh-device-pairing-message {
+  grid-column: 1 / -1;
+  padding: 12px;
+  border: 0.5px solid color-mix(in srgb, var(--dsh-pairing-banner-color) 40%, transparent);
+  border-radius: var(--dsw-radius-lg, 12px);
+  color: var(--dsw-alias-label-primary, light-dark(#222, #eee));
+  line-height: 20px;
+}
+
+.dsh-device-pairing-message[role='alert'] {
+  --dsh-pairing-banner-color: var(--dsw-alias-state-error-primary, light-dark(#ec1313, #f25a5a));
+  background: color-mix(in srgb, var(--dsh-pairing-banner-color) 10%, transparent);
+}
+
+.dsh-device-pairing-panel[data-state='denied'] .dsh-device-pairing-message,
+.dsh-device-pairing-panel[data-state='expired'] .dsh-device-pairing-message {
+  --dsh-pairing-banner-color: var(--dsw-alias-state-warn-primary, light-dark(#bd720b, #e7a53c));
+  background: var(--dsw-alias-state-warn-tertiary, color-mix(in srgb, var(--dsh-pairing-banner-color) 10%, transparent));
+}
+
+.dsh-device-pairing-code {
+  padding: 8px 0;
+  text-align: center;
+  font-family: var(--ds-font-family-code, ui-monospace, SFMono-Regular, monospace);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  overflow-wrap: anywhere;
+  color: var(--dsw-alias-label-primary, light-dark(#222, #eee));
+}
+
+.dsh-device-pairing-feedback {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.dsh-device-pairing-countdown {
+  grid-column: 2;
+}
+
+.dsh-device-pairing-button {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 500;
+  border: 0.5px solid var(--dsw-alias-border-l2, color-mix(in srgb, currentColor 16%, transparent));
+  border-radius: var(--dsw-radius-sm, 8px);
+  color: var(--dsw-alias-label-primary, light-dark(#222, #eee));
+  background: var(--dsw-alias-bg-layer-1, light-dark(#fff, #232324));
+  cursor: pointer;
+}
+
+.dsh-device-pairing-button:disabled {
+  cursor: default;
+}
+
+.dsh-device-pairing-button:disabled:not(.dsh-device-pairing-primary) {
+  color: var(--dsw-alias-label-tertiary, color-mix(in srgb, currentColor 48%, transparent));
+}
+
+.dsh-device-pairing-button:focus-visible {
+  outline-style: solid;
+  outline-offset: 2px;
+}
+
+.dsh-device-pairing-primary {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dsw-alias-label-primary-foreground, light-dark(#fff, #222));
+  background: var(--dsw-alias-button-primary-fill, light-dark(#222, #eee));
+  border: 0;
+}
+
+@media (hover: hover) {
+  .dsh-device-pairing-button:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover, light-dark(#f5f5f5, #303031));
+  }
+
+  .dsh-device-pairing-primary:hover:not(:disabled) {
+    background: var(--dsw-alias-button-primary-hover, light-dark(#3c3c3d, #d4d4d4));
+  }
+}
+</style><section class="dsh-device-pairing-pairing" aria-labelledby="auth-pair-title"><h2 id="auth-pair-title" class="dsh-device-pairing-title">配对此设备</h2><p class="dsh-device-pairing-hint">申请后，在另一台已登录设备的“设置 → 远程连接”核对配对码并批准，此设备将自动登录。</p><code id="auth-pair-code" class="dsh-device-pairing-code" aria-label="配对码" hidden=""></code><button id="auth-pair-request" type="button" class="dsh-device-pairing-button dsh-device-pairing-primary">申请配对</button><button id="auth-pair-cancel" type="button" class="dsh-device-pairing-button" hidden="">取消申请</button><div id="auth-pair-panel" class="dsh-device-pairing-panel" hidden=""><div class="dsh-device-pairing-feedback"><p class="dsh-device-pairing-message" role="status"></p><p id="auth-pair-countdown" class="dsh-device-pairing-countdown" role="timer" aria-live="off" hidden=""></p></div></div></section></dsh-device-pairing></div></section><div id="qr-pending" class="pending" hidden=""><div class="wordmark">HARNESS</div><div class="spinner" aria-hidden="true"></div><p id="pending-status" class="pending-status" role="status"></p></div></main><script>(function enterAuthenticationPage(locales, exchangeQr = enterBrowser) {
+	const language = navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
+	const t = locales[language];
+	document.documentElement.lang = language;
+	document.title = t.authenticationTitle;
+	const title = document.getElementById("title");
+	title.textContent = t.authenticationTitle;
+	const form = document.getElementById("token-form");
+	const description = document.getElementById("description");
+	description.textContent = form === null && document.querySelector("dsh-device-pairing") === null ? t.authenticationUnavailable : t.authenticationDescription;
+	const clean = new URL(location.href);
+	clean.searchParams.delete("token");
+	history.replaceState(null, "", clean);
+	if (form !== null) {
+		const input = document.getElementById("token");
+		const error = document.getElementById("token-error");
+		const submit = document.getElementById("token-submit");
+		const label = document.getElementById("token-label");
+		const hint = document.getElementById("token-hint");
+		label.textContent = t.tokenLabel;
+		input.placeholder = t.tokenPlaceholder.replace("{url}", () => `${clean.origin}${clean.pathname}`);
+		hint.textContent = t.tokenHint;
+		submit.textContent = t.tokenSubmit;
+		input.addEventListener("input", () => {
+			input.removeAttribute("aria-invalid");
+			error.textContent = "";
+		});
+		let pending;
+		form.addEventListener("submit", (event) => {
+			event.preventDefault();
+			if (pending !== void 0) return;
+			let token = input.value.trim();
+			if (!/^[A-Za-z0-9_-]{43}$/.test(token)) try {
+				const values = new URL(token).searchParams.getAll("token");
+				token = values.length === 1 ? values.join("") : "";
+			} catch (_invalidUrl) {
+				token = "";
+			}
+			if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
+				error.textContent = t.tokenInvalid;
+				input.setAttribute("aria-invalid", "true");
+				return;
+			}
+			const target = new URL(form.action);
+			target.searchParams.set("token", token);
+			const lifetime = new AbortController();
+			const abort = lifetime.abort.bind(lifetime, void 0);
+			window.addEventListener("pagehide", abort, { once: true });
+			pending = lifetime;
+			submit.disabled = true;
+			submit.textContent = t.tokenPending;
+			form.setAttribute("aria-busy", "true");
+			error.textContent = "";
+			input.removeAttribute("aria-invalid");
+			fetch(target.href, {
+				method: "GET",
+				credentials: "same-origin",
+				cache: "no-store",
+				redirect: "follow",
+				signal: lifetime.signal
+			}).then((response) => {
+				if (lifetime.signal.aborted) return;
+				if (response.status === 200) location.replace("./");
+				else {
+					error.textContent = response.status === 401 ? t.tokenInvalid : t.tokenFailed;
+					if (response.status === 401) input.setAttribute("aria-invalid", "true");
+				}
+			}).catch(() => {
+				if (!lifetime.signal.aborted) error.textContent = t.tokenFailed;
+			}).finally(() => {
+				window.removeEventListener("pagehide", abort);
+				pending = void 0;
+				submit.disabled = false;
+				submit.textContent = t.tokenSubmit;
+				form.removeAttribute("aria-busy");
+			});
+		});
+	}
+	exchangeQr(locales);
+})({"en":{"productName":"HARNESS","pending":"Signing in…","invalid":"This QR code is invalid, expired, or already used. Generate a new code on a signed-in device, or use another sign-in method.","forbidden":"QR sign-in is blocked for this address. Use another sign-in method, or ask the Host operator to check access settings.","unavailable":"QR sign-in is unavailable. Use another sign-in method, or contact the Host operator.","failed":"QR sign-in failed. Use another sign-in method, or generate a new QR code on a signed-in device.","networkFailed":"Could not confirm QR sign-in. Check your connection and open the app to check, or use another sign-in method.","open":"Open the app","authenticationTitle":"Connect to this Host","authenticationDescription":"Use one of the methods below to sign in.","authenticationUnavailable":"No sign-in method is available. Contact the Host operator.","pairingScriptRequired":"JavaScript is required to request device pairing.","tokenLabel":"Enter a login token or link","tokenPlaceholder":"{url}?token=xxx","tokenPlaceholderFallbackUrl":"http://\u003cip>:\u003cport>/","tokenHint":"On a signed-in device, copy the link from Settings → Remote connection and paste it here.","tokenInvalid":"This login token is invalid or expired. Paste a current token and try again.","tokenFailed":"Sign-in could not be confirmed. Try again or contact the Host operator.","tokenSubmit":"Continue","tokenPending":"Signing in…"},"zh":{"productName":"HARNESS","pending":"正在登录…","invalid":"此二维码无效、已过期或已使用，请在已登录的设备上生成新的二维码，或使用其他登录方式","forbidden":"此地址不允许扫码登录，请使用其他登录方式，或联系 Host 管理者检查访问设置","unavailable":"扫码登录暂不可用，请使用其他登录方式，或联系 Host 管理者","failed":"扫码登录失败，请使用其他登录方式，或在已登录的设备上生成新的二维码","networkFailed":"无法确认扫码登录结果，请检查网络并打开应用确认，或使用其他登录方式","open":"打开应用","authenticationTitle":"连接到此 Host","authenticationDescription":"请用以下任意方式验证登录","authenticationUnavailable":"没有可用的登录方式，请联系 Host 管理者","pairingScriptRequired":"申请设备配对需要启用 JavaScript","tokenLabel":"输入登录令牌或链接","tokenPlaceholder":"{url}?token=xxx","tokenPlaceholderFallbackUrl":"http://\u003cip>:\u003cport>/","tokenHint":"在已登录设备的「设置 → 远程连接」中复制链接，粘贴到此处","tokenInvalid":"此登录令牌无效或已过期，请粘贴新的令牌后重试","tokenFailed":"无法确认登录结果，请重试或联系 Host 管理者","tokenSubmit":"继续","tokenPending":"正在登录…"}},(function enterBrowser(locales) {
+	const current = new URL(location.href);
+	const token = current.hash.slice(1);
+	if (current.searchParams.get("login") !== "qr" && token.length === 0) return;
+	const clean = new URL(current.pathname, current);
+	history.replaceState(null, "", clean);
+	const target = new URL(clean);
+	target.searchParams.set("login", "qr");
+	const t = locales[document.documentElement.lang === "zh" ? "zh" : "en"];
+	const card = document.getElementById("auth-card");
+	const pending = document.getElementById("qr-pending");
+	const pendingStatus = document.getElementById("pending-status");
+	const notice = document.getElementById("qr-notice");
+	const status = document.getElementById("status");
+	const open = document.getElementById("open");
+	open.textContent = t.open;
+	const { showError } = { showError(message, checkApp = false) {
+		delete document.body.dataset.qrPending;
+		pending.hidden = true;
+		card.hidden = false;
+		notice.hidden = false;
+		status.textContent = message;
+		status.setAttribute("role", "alert");
+		notice.dataset.state = "error";
+		open.hidden = !checkApp;
+	} };
+	if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
+		showError(t.invalid);
+		return;
+	}
+	pendingStatus.textContent = t.pending;
+	card.hidden = true;
+	pending.hidden = false;
+	document.body.dataset.qrPending = "";
+	const lifetime = new AbortController();
+	const { abort } = { abort() {
+		lifetime.abort();
+		showError(t.networkFailed, true);
+	} };
+	window.addEventListener("pagehide", abort, { once: true });
+	fetch(`${target.pathname}${target.search}`, {
+		method: "POST",
+		credentials: "same-origin",
+		cache: "no-store",
+		redirect: "error",
+		headers: { "content-type": "text/plain" },
+		body: token,
+		signal: lifetime.signal
+	}).then((response) => {
+		if (lifetime.signal.aborted) return;
+		switch (response.status) {
+			case 204:
+				location.replace("./");
+				break;
+			case 410:
+				showError(t.invalid);
+				break;
+			case 403:
+				showError(t.forbidden);
+				break;
+			case 503:
+				showError(t.unavailable);
+				break;
+			default: showError(t.failed);
+		}
+	}).catch(() => {
+		if (!lifetime.signal.aborted) showError(t.networkFailed, true);
+	}).finally(() => {
+		window.removeEventListener("pagehide", abort);
+	});
+}))</script><script defer="" src="./pairing/client.js"></script></body></html>

@@ -1,0 +1,13 @@
+== HAP zip-entry diff: workspace vs clean-room (current tree) ==
+time: 2026-12-17T22:08:36.4531814+08:00
+workspace: D:\git\myremotedsh\app\entry\build\default\outputs\default\entry-default-unsigned.hap
+  1678942 B | mtime 2026-12-17T21:55:01.9905473+08:00 | SHA256 D250EE0D374893E7404DABF00D7A788B464A71B70289A5249A46CBD682D498F7
+clean:     C:\Users\sun\AppData\Local\Temp\dsh-red-clean-build-final-220819\app\entry\build\default\outputs\default\entry-default-unsigned.hap
+  1678942 B | mtime 2026-12-17T22:08:31.2520226+08:00 | SHA256 3CE84156E49E89E0FC7EE26F00A4E8F204333DC125231BB7B2C395964C055F68
+entries: workspace=141 clean=141
+only-workspace (0): 
+only-clean (0): 
+hash-different entries (1): ets/sourceMaps.map
+identical entries: 140 / 141
+verdict: same size; all entries identical EXCEPT ets/sourceMaps.map (contains build-copy absolute path; expected).
+note: workspace HAP SHA D250... is from lead B4 build (21:55:01); clean HAP SHA differs because zip timestamps / sourceMaps.map differ. Entry content comparison is authoritative for equivalence.

@@ -1,0 +1,1498 @@
+== red-verifier leak scan 2026-12-17T22:10:32.2825069+08:00 ==
+root=D:\git\myremotedsh
+text files scanned: 651
+
+== pattern findings (redacted) ==
+.gitignore:43 | credentials-filename | .credentials.yaml
+README.md:196 | temp-runtime-path | dsh-remote-e2e
+README.md:205 | credentials-filename | owner-url.txt
+artifacts\native\P0-01\environment-facts.md:8 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\clean-build-final-hap-diff.txt:5 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\clean-build-final-hap-diff.txt:5 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\clean-build-final.txt:4 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\clean-build-final.txt:10 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\clean-build-final.txt:42 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\clean-build-final.txt:45 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\clean-build-final.txt:48 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\clean-build-final.txt:66 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\clean-build-final.txt:67 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\clean-build-final.txt:42 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\clean-build-final.txt:45 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\clean-build-final.txt:48 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\clean-build-final.txt:4 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\clean-build-final.txt:10 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\clean-build-final.txt:42 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\clean-build-final.txt:45 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\clean-build-final.txt:48 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\clean-build-final.txt:66 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\clean-build-final.txt:67 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\clean-build.txt:3 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\clean-build.txt:36 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\clean-build.txt:39 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\clean-build.txt:42 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\clean-build.txt:58 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\clean-build.txt:63 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\clean-build.txt:64 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\clean-build.txt:36 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\clean-build.txt:39 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\clean-build.txt:42 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\clean-build.txt:3 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\clean-build.txt:36 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\clean-build.txt:39 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\clean-build.txt:42 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\clean-build.txt:58 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\clean-build.txt:63 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\clean-build.txt:64 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\independent-baseline.txt:16 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.ps1:58 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leak-scan.ps1:58 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\red-audit\leak-scan.ps1:58 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leak-scan.ps1:98 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leak-scan.ps1:98 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\red-audit\leak-scan.ps1:109 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.ps1:110 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.ps1:114 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:55 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:56 | json-secret-key | "cookie": "<absent>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:57 | json-secret-key | "cookie": "<absent>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:58 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:59 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:60 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:61 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:62 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:63 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:64 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:65 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:66 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:67 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:68 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:69 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:70 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:71 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:72 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:73 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:74 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:75 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:76 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:77 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:78 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:79 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-01\red-audit\leak-scan.txt:0 | json-secret-key | (+50 more)
+artifacts\native\P0-01\red-audit\leak-scan.txt:81 | token-assignment | token = all.cookies.find
+artifacts\native\P0-01\red-audit\leak-scan.txt:82 | token-assignment | token = all.cookies.find
+artifacts\native\P0-01\red-audit\leak-scan.txt:83 | token-assignment | token = all.cookies.find
+artifacts\native\P0-01\red-audit\leak-scan.txt:84 | token-assignment | token = input.value.trim
+artifacts\native\P0-01\red-audit\leak-scan.txt:85 | token-assignment | token = all.cookies.find
+artifacts\native\P0-01\red-audit\leak-scan.txt:86 | token-assignment | token = input.value.trim
+artifacts\native\P0-01\red-audit\leak-scan.txt:87 | token-assignment | token = all.cookies.find
+artifacts\native\P0-01\red-audit\leak-scan.txt:88 | token-assignment | token = input.value.trim
+artifacts\native\P0-01\red-audit\leak-scan.txt:89 | token-assignment | token = all.cookies.find
+artifacts\native\P0-01\red-audit\leak-scan.txt:390 | token-assignment | token = input.value.trim
+artifacts\native\P0-01\red-audit\leak-scan.txt:510 | token-assignment | token = input.value.trim
+artifacts\native\P0-01\red-audit\leak-scan.txt:1010 | token-assignment | token = all.cookies.find
+artifacts\native\P0-01\red-audit\leak-scan.txt:90 | secret-assignment | secret: expected.secret
+artifacts\native\P0-01\red-audit\leak-scan.txt:91 | secret-assignment | secret: newCredential
+artifacts\native\P0-01\red-audit\leak-scan.txt:92 | secret-assignment | secret: newCredential
+artifacts\native\P0-01\red-audit\leak-scan.txt:93 | secret-assignment | secret: newCredential
+artifacts\native\P0-01\red-audit\leak-scan.txt:94 | secret-assignment | secret: newCredential
+artifacts\native\P0-01\red-audit\leak-scan.txt:95 | secret-assignment | secret: credA.secret
+artifacts\native\P0-01\red-audit\leak-scan.txt:96 | secret-assignment | secret: credB.secret
+artifacts\native\P0-01\red-audit\leak-scan.txt:97 | secret-assignment | secret: expected.secret
+artifacts\native\P0-01\red-audit\leak-scan.txt:98 | secret-assignment | secret: newCredential
+artifacts\native\P0-01\red-audit\leak-scan.txt:99 | secret-assignment | secret: newCredential
+artifacts\native\P0-01\red-audit\leak-scan.txt:100 | secret-assignment | secret: newCredential
+artifacts\native\P0-01\red-audit\leak-scan.txt:101 | secret-assignment | secret: newCredential
+artifacts\native\P0-01\red-audit\leak-scan.txt:102 | secret-assignment | secret: credA.secret
+artifacts\native\P0-01\red-audit\leak-scan.txt:103 | secret-assignment | secret: credB.secret
+artifacts\native\P0-01\red-audit\leak-scan.txt:104 | secret-assignment | SECRET = TagType.BYTES
+artifacts\native\P0-01\red-audit\leak-scan.txt:105 | secret-assignment | SECRET = TagType.BYTES
+artifacts\native\P0-01\red-audit\leak-scan.txt:106 | secret-assignment | SECRET = TagType.BYTES
+artifacts\native\P0-01\red-audit\leak-scan.txt:107 | secret-assignment | secret: expected.secret
+artifacts\native\P0-01\red-audit\leak-scan.txt:108 | secret-assignment | secret: newCredential
+artifacts\native\P0-01\red-audit\leak-scan.txt:109 | secret-assignment | secret: newCredential
+artifacts\native\P0-01\red-audit\leak-scan.txt:110 | secret-assignment | secret: newCredential
+artifacts\native\P0-01\red-audit\leak-scan.txt:111 | secret-assignment | secret: newCredential
+artifacts\native\P0-01\red-audit\leak-scan.txt:112 | secret-assignment | secret: credA.secret
+artifacts\native\P0-01\red-audit\leak-scan.txt:113 | secret-assignment | secret: credB.secret
+artifacts\native\P0-01\red-audit\leak-scan.txt:114 | secret-assignment | SECRET = TagType.BYTES
+artifacts\native\P0-01\red-audit\leak-scan.txt:0 | secret-assignment | (+10 more)
+artifacts\native\P0-01\red-audit\leak-scan.txt:9 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:10 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:12 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:13 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:14 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:15 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:16 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:17 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:18 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:29 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:30 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:31 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:32 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:33 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:34 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:35 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:46 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:116 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:117 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:118 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:119 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:120 | user-path-c-users | C:/Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:121 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:122 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:123 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:0 | user-path-c-users | (+62 more)
+artifacts\native\P0-01\red-audit\leak-scan.txt:14 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:15 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:16 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:19 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:20 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:21 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:30 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:31 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:32 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:36 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:37 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:38 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:118 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:119 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:120 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:127 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:128 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:129 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:136 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:137 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:138 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:142 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:143 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:144 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:145 | user-path-home | /Users/sun
+artifacts\native\P0-01\red-audit\leak-scan.txt:0 | user-path-home | (+25 more)
+artifacts\native\P0-01\red-audit\leak-scan.txt:7 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leak-scan.txt:11 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:22 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:23 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:24 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:25 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:26 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:27 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:28 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:39 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:40 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:41 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:42 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:43 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:44 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:45 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:47 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leak-scan.txt:48 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\red-audit\leak-scan.txt:49 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leak-scan.txt:50 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leak-scan.txt:51 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\red-audit\leak-scan.txt:168 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leak-scan.txt:169 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:170 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:171 | temp-runtime-path | AppData/Local/Temp
+artifacts\native\P0-01\red-audit\leak-scan.txt:0 | temp-runtime-path | (+209 more)
+artifacts\native\P0-01\red-audit\leak-scan.txt:6 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:8 | credentials-filename | owner-url.txt
+artifacts\native\P0-01\red-audit\leak-scan.txt:52 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:53 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:54 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:194 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:195 | credentials-filename | owner-url.txt
+artifacts\native\P0-01\red-audit\leak-scan.txt:196 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:197 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:198 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:199 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:200 | credentials-filename | owner-url.txt
+artifacts\native\P0-01\red-audit\leak-scan.txt:201 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:202 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:203 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:204 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:205 | credentials-filename | owner-url.txt
+artifacts\native\P0-01\red-audit\leak-scan.txt:206 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:207 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:208 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:209 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:210 | credentials-filename | owner-url.txt
+artifacts\native\P0-01\red-audit\leak-scan.txt:211 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:212 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:213 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leak-scan.txt:0 | credentials-filename | (+64 more)
+artifacts\native\P0-01\red-audit\leak-scan.txt:220 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\leak-scan.txt:221 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\leak-scan.txt:222 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\leak-scan.txt:223 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\leak-scan.txt:224 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\leak-scan.txt:225 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\leak-scan.txt:226 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\leak-scan.txt:227 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\leak-scan.txt:228 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\leak-scan.txt:229 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\leak-scan.txt:230 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\leak-scan.txt:231 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\leak-scan.txt:232 | lan-or-local-origin | http://2.0.1.3:3082
+artifacts\native\P0-01\red-audit\leak-scan.txt:233 | lan-or-local-origin | http://2.0.1.3:3080
+artifacts\native\P0-01\red-audit\leak-scan.txt:234 | lan-or-local-origin | http://127.0.0.1:55064
+artifacts\native\P0-01\red-audit\leak-scan.txt:235 | lan-or-local-origin | http://2.0.1.3:3080
+artifacts\native\P0-01\red-audit\leak-scan.txt:236 | lan-or-local-origin | http://2.0.1.3:3080
+artifacts\native\P0-01\red-audit\leak-scan.txt:237 | lan-or-local-origin | https://2.0.1.3:3080
+artifacts\native\P0-01\red-audit\leak-scan.txt:238 | lan-or-local-origin | http://2.0.1.3:3080
+artifacts\native\P0-01\red-audit\leak-scan.txt:239 | lan-or-local-origin | http://2.0.1.3:3080
+artifacts\native\P0-01\red-audit\leak-scan.txt:240 | lan-or-local-origin | http://2.0.1.3:3080
+artifacts\native\P0-01\red-audit\leak-scan.txt:241 | lan-or-local-origin | http://2.0.1.3:3080
+artifacts\native\P0-01\red-audit\leak-scan.txt:242 | lan-or-local-origin | http://2.0.1.3:3080
+artifacts\native\P0-01\red-audit\leak-scan.txt:243 | lan-or-local-origin | http://2.0.1.3:3080
+artifacts\native\P0-01\red-audit\leak-scan.txt:244 | lan-or-local-origin | http://2.0.1.3:3080
+artifacts\native\P0-01\red-audit\leak-scan.txt:0 | lan-or-local-origin | (+291 more)
+artifacts\native\P0-01\red-audit\leaks.md:16 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leaks.md:20 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leaks.md:20 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leaks.md:46 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leaks.md:85 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leaks.md:87 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leaks.md:106 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-01\red-audit\leaks.md:16 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leaks.md:20 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leaks.md:30 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leaks.md:30 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leaks.md:30 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\red-audit\leaks.md:77 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leaks.md:77 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leaks.md:77 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\red-audit\leaks.md:77 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\red-audit\leaks.md:77 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\red-audit\leaks.md:88 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-01\red-audit\leaks.md:88 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\red-audit\leaks.md:18 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leaks.md:18 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leaks.md:30 | credentials-filename | owner-url.txt
+artifacts\native\P0-01\red-audit\leaks.md:30 | credentials-filename | owner-url.txt
+artifacts\native\P0-01\red-audit\leaks.md:30 | credentials-filename | owner-url.txt
+artifacts\native\P0-01\red-audit\leaks.md:31 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leaks.md:53 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leaks.md:54 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leaks.md:77 | credentials-filename | owner-url.txt
+artifacts\native\P0-01\red-audit\leaks.md:77 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leaks.md:77 | credentials-filename | owner-url.txt
+artifacts\native\P0-01\red-audit\leaks.md:79 | credentials-filename | owner-url.txt
+artifacts\native\P0-01\red-audit\leaks.md:109 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leaks.md:114 | credentials-filename | .credentials.yaml
+artifacts\native\P0-01\red-audit\leaks.md:47 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\red-audit\verification-plan.md:44 | temp-runtime-path | dsh-remote-e2e
+artifacts\native\P0-01\web\01-welcome-unconfigured.meta.json:2 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\02-add-api-key.meta.json:2 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\03-after-later.meta.json:2 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\04-model-picker.meta.json:2 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\05-plus-menu.meta.json:2 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\06-workspace-picker.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\07-agent-preset.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\08-permission-preset.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\09-account-menu.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\10-sidebar-more.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\11-plugins-page.meta.json:2 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\12-plugins-page-bottom.meta.json:2 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\13-plugin-detail-subagent.meta.json:2 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\14-settings.meta.json:2 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\15-settings-general-bottom.meta.json:2 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\16-settings-models.meta.json:2 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\16-settings-models.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\17-settings-add-provider.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\18-settings-agent-presets.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\19-settings-remote-connection.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\19-settings-remote-connection.snap.json:15 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\19-settings-remote-connection.snap.json:21 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\19-settings-remote-connection.snap.json:631 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\19-settings-remote-connection.snap.json:653 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\19-settings-remote-connection.text.txt:44 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\20-shortcuts-overlay.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\21-shortcuts-overlay-bottom.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\22-shortcut-recording.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\23-welcome-after-newsession.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\24-rightsidebar-open.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\25-rightsidebar-more-tools.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\27-rightsidebar-files.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\29-rightsidebar-terminal.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\31-add-workspace-dialog.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\31-add-workspace-dialog.snap.json:21 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\31-add-workspace-dialog.snap.json:653 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\31-add-workspace-dialog.snap.json:763 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\31-add-workspace-dialog.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\31-add-workspace-dialog.text.txt:29 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\32-workspace-added.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\33-workspace-row-hover.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\33-workspace-row-hover.snap.json:551 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\33-workspace-row-hover.snap.json:553 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\33-workspace-row-hover.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\33-workspace-row-hover.text.txt:23 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\34-workspace-context-menu.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\35-files-tree-fixture.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\35-files-tree-fixture.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\35-files-tree-fixture.snap.json:618 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\35-files-tree-fixture.snap.json:619 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\35-files-tree-fixture.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\35-files-tree-fixture.text.txt:22 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\35-files-tree-fixture.text.txt:29 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\36-document-preview.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\36-document-preview.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\36-document-preview.snap.json:662 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\36-document-preview.snap.json:663 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\36-document-preview.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\36-document-preview.text.txt:23 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\36-document-preview.text.txt:30 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\37-schedule-page.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\37-schedule-page.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\37-schedule-page.text.txt:49 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\38-schedule-new-task.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\38-schedule-new-task.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\38-schedule-new-task.text.txt:67 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\40-slash-command-menu.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\41-at-reference-menu.snap.json:15 | uuid | d3550ba8-20f…[len=36]
+artifacts\native\P0-01\web\41-at-reference-menu.snap.json:21 | uuid | d3550ba8-20f…[len=36]
+artifacts\native\P0-01\web\41-at-reference-menu.snap.json:411 | uuid | d3550ba8-20f…[len=36]
+artifacts\native\P0-01\web\41-at-reference-menu.snap.json:587 | uuid | d3550ba8-20f…[len=36]
+artifacts\native\P0-01\web\41-at-reference-menu.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\41-at-reference-menu.text.txt:27 | uuid | d3550ba8-20f…[len=36]
+artifacts\native\P0-01\web\42-send-without-model.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\42-send-without-model.snap.json:575 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\42-send-without-model.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\42-send-without-model.text.txt:22 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\43-session-row-menu.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\43-session-row-menu.snap.json:587 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\43-session-row-menu.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\43-session-row-menu.text.txt:22 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\44-trajectory-tab.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\44-trajectory-tab.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\44-trajectory-tab.snap.json:871 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\44-trajectory-tab.snap.json:871 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\44-trajectory-tab.snap.json:873 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\44-trajectory-tab.snap.json:894 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\44-trajectory-tab.snap.json:894 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\44-trajectory-tab.snap.json:895 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\44-trajectory-tab.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\44-trajectory-tab.text.txt:44 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\44-trajectory-tab.text.txt:44 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\45-settings-theme-dark.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\45-settings-theme-dark.snap.json:521 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\45-settings-theme-dark.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\45-settings-theme-dark.text.txt:23 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\46-font-settings-dialog.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\46-font-settings-dialog.snap.json:521 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\46-font-settings-dialog.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\46-font-settings-dialog.text.txt:23 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\47-plugin-info-popover.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\47-plugin-info-popover.snap.json:851 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\47-plugin-info-popover.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\47-plugin-info-popover.text.txt:51 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\48-plugin-add-menu.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\48-plugin-add-menu.snap.json:851 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\48-plugin-add-menu.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\48-plugin-add-menu.text.txt:51 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\49-plugin-install-dialog.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\50-login-401.sanitized.html:206 | token-assignment | token = input.value.trim
+artifacts\native\P0-01\web\50-login-401.sanitized.html:256 | token-assignment | token = curr…[len=26]
+artifacts\native\P0-01\web\50-login-401.sanitized.html:39 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\51-view-options-menu.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\51-view-options-menu.snap.json:521 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\51-view-options-menu.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\51-view-options-menu.text.txt:23 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\52-session-search.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\52-session-search.snap.json:487 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\52-session-search.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\52-session-search.text.txt:20 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\53-session-search-empty.snap.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\53-session-search-empty.snap.json:465 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\53-session-search-empty.snap.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\53-session-search-empty.text.txt:19 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\inventory.json:8 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\inventory.json:15 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\inventory.json:18 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\inventory.json:7 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\inventory.json:64 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\01-preview-notice.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\02-start-using-dialog.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\03-add-api-key-dialog.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\04-welcome-empty.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\05-model-picker-empty.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\06-composer-trigger-menu.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\07-workspace-picker.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\08-agent-preset-menu.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\09-permission-preset-menu.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\10-account-menu.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\11-sidebar-more-menu.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\12-plugins-page.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\13-plugins-page-bottom.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\14-plugin-detail-subagent.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\15-plugin-add-menu.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\16-plugin-install-dialog.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\17-plugin-info-tooltip.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\18-settings-general.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\19-settings-general-bottom.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\20-settings-models.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\21-settings-add-provider.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\22-settings-agent-presets.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\23-settings-remote-connection.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\23-settings-remote-connection.snap.json:16 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\23-settings-remote-connection.snap.json:22 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\23-settings-remote-connection.snap.json:984 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\23-settings-remote-connection.snap.json:1006 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\23-settings-remote-connection.text.txt:60 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\24-settings-theme-dark.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\25-shortcuts-overlay.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\26-shortcuts-overlay-bottom.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\27-shortcut-recording.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\28-rightsidebar-guide.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\29-rightsidebar-more-tools.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\30-files-empty-directory.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\31-guide-new-tab.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\32-terminal.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\33-directory-picker-fixture.snap.json:16 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\33-directory-picker-fixture.snap.json:22 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\33-directory-picker-fixture.snap.json:522 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\33-directory-picker-fixture.snap.json:632 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\33-directory-picker-fixture.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\33-directory-picker-fixture.text.txt:26 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\34-workspace-added.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\35-workspace-row-hover.snap.json:16 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\35-workspace-row-hover.snap.json:552 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\35-workspace-row-hover.snap.json:554 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\35-workspace-row-hover.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\35-workspace-row-hover.text.txt:23 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\36-workspace-context-menu.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\37-files-tree-fixture.snap.json:16 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\37-files-tree-fixture.snap.json:663 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\37-files-tree-fixture.snap.json:664 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\37-files-tree-fixture.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\37-files-tree-fixture.text.txt:22 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\38-document-preview.snap.json:16 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\38-document-preview.snap.json:707 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\38-document-preview.snap.json:708 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\38-document-preview.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\38-document-preview.text.txt:23 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\39-preview-renderer-menu.snap.json:16 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\39-preview-renderer-menu.snap.json:719 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\39-preview-renderer-menu.snap.json:720 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\39-preview-renderer-menu.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\39-preview-renderer-menu.text.txt:23 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\40-schedule-page.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\41-schedule-new-task.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\42-send-without-model-failure.snap.json:16 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\42-send-without-model-failure.snap.json:554 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\42-send-without-model-failure.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\42-send-without-model-failure.text.txt:23 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\43-session-row-menu.snap.json:16 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\43-session-row-menu.snap.json:632 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\43-session-row-menu.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\43-session-row-menu.text.txt:22 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\44-trajectory-tab.snap.json:16 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\44-trajectory-tab.snap.json:16 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\44-trajectory-tab.snap.json:838 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\44-trajectory-tab.snap.json:838 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\44-trajectory-tab.snap.json:840 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\44-trajectory-tab.snap.json:861 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\44-trajectory-tab.snap.json:861 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\44-trajectory-tab.snap.json:862 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\44-trajectory-tab.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\44-trajectory-tab.text.txt:45 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\44-trajectory-tab.text.txt:45 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\45-session-search.snap.json:16 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\45-session-search.snap.json:488 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\45-session-search.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\45-session-search.text.txt:20 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\46-session-search-empty.snap.json:16 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\46-session-search-empty.snap.json:466 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\46-session-search-empty.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\46-session-search-empty.text.txt:19 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\47-view-options-menu.snap.json:16 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\47-view-options-menu.snap.json:522 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\47-view-options-menu.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\47-view-options-menu.text.txt:23 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\48-login-401.snap.json:4 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\48-login-401.snap.json:27 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\49-login-401.sanitized.html:206 | token-assignment | token = input.value.trim
+artifacts\native\P0-01\web\repro\49-login-401.sanitized.html:256 | token-assignment | token = curr…[len=26]
+artifacts\native\P0-01\web\repro\49-login-401.sanitized.html:39 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-01\web\repro\repro-manifest.json:4 | temp-runtime-path | dsh-native-inventory
+artifacts\native\P0-01\web\repro\repro-manifest.json:3 | lan-or-local-origin | http://2.0.1.3:3081
+artifacts\native\P0-02\wire\01-pairing.json:3 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\01-pairing.json:15 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\01-pairing.json:78 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\01-pairing.json:148 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:11 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:36 | json-secret-key | "cookie": "<absent>"
+artifacts\native\P0-02\wire\02-http-boundary.json:67 | json-secret-key | "cookie": "<absent>"
+artifacts\native\P0-02\wire\02-http-boundary.json:101 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:144 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:191 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:238 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:308 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:336 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:364 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:419 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:448 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:477 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:520 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:549 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:578 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:607 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:636 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:683 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:741 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:797 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:842 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:890 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\02-http-boundary.json:103 | uuid | 5c34def8-597…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:119 | uuid | 5c34def8-597…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:129 | uuid | 5c34def8-597…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:130 | uuid | 5c34def8-597…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:146 | uuid | a4481ded-585…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:162 | uuid | a4481ded-585…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:176 | uuid | a4481ded-585…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:177 | uuid | a4481ded-585…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:193 | uuid | 94fd25f9-42b…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:209 | uuid | 94fd25f9-42b…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:223 | uuid | 94fd25f9-42b…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:224 | uuid | 94fd25f9-42b…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:240 | uuid | 609a5fca-0e5…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:256 | uuid | 609a5fca-0e5…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:266 | uuid | 609a5fca-0e5…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:267 | uuid | 609a5fca-0e5…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:282 | uuid | 755f8122-f9c…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:310 | uuid | 390482f7-959…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:338 | uuid | 400942f1-902…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:366 | uuid | c74ca0a1-6bb…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:393 | uuid | 0fd037ad-d00…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:421 | uuid | 71ee595f-271…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:479 | uuid | b0e77ab7-3de…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:495 | uuid | b0e77ab7-3de…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:505 | uuid | b0e77ab7-3de…[len=36]
+artifacts\native\P0-02\wire\02-http-boundary.json:0 | uuid | (+19 more)
+artifacts\native\P0-02\wire\02-http-boundary.json:12 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:37 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:68 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:95 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:99 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:138 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:142 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:185 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:189 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:232 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:236 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:275 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:279 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:302 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:306 | lan-or-local-origin | http://2.0.1.3:9999
+artifacts\native\P0-02\wire\02-http-boundary.json:330 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:358 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:362 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:386 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:390 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:413 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:417 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:442 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:446 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:471 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\02-http-boundary.json:0 | lan-or-local-origin | (+21 more)
+artifacts\native\P0-02\wire\03-session-http.json:14 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:57 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:101 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:204 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:307 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:386 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:465 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:512 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:555 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:596 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:643 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:752 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:793 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:847 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:890 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:937 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:1171 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:3097 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:3167 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\03-session-http.json:16 | uuid | fe49e9a8-535…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:32 | uuid | fe49e9a8-535…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:42 | uuid | fe49e9a8-535…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:43 | uuid | fe49e9a8-535…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:59 | uuid | 7a5ebbc7-8b9…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:75 | uuid | 7a5ebbc7-8b9…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:79 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:86 | uuid | 7a5ebbc7-8b9…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:87 | uuid | 7a5ebbc7-8b9…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:103 | uuid | 77b22592-2bf…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:119 | uuid | 77b22592-2bf…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:125 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:189 | uuid | 77b22592-2bf…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:190 | uuid | 77b22592-2bf…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:206 | uuid | 36187875-2b2…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:222 | uuid | 36187875-2b2…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:228 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:292 | uuid | 36187875-2b2…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:293 | uuid | 36187875-2b2…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:309 | uuid | c293c604-5b2…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:309 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:325 | uuid | c293c604-5b2…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:371 | uuid | c293c604-5b2…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:372 | uuid | c293c604-5b2…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:388 | uuid | 4db02869-246…[len=36]
+artifacts\native\P0-02\wire\03-session-http.json:0 | uuid | (+92 more)
+artifacts\native\P0-02\wire\03-session-http.json:8 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:12 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:51 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:55 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:95 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:99 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:198 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:202 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:301 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:305 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:380 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:384 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:459 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:463 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:506 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:510 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:549 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:553 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:590 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:594 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:637 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:641 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:746 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:750 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:787 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\03-session-http.json:0 | lan-or-local-origin | (+15 more)
+artifacts\native\P0-02\wire\04-mux.json:1568 | json-secret-key | "cookie": "<absent>"
+artifacts\native\P0-02\wire\04-mux.json:1593 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\04-mux.json:1618 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\04-mux.json:1643 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\04-mux.json:1668 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\04-mux.json:1695 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\04-mux.json:2264 | json-secret-key | "cookie": "<present>"
+artifacts\native\P0-02\wire\04-mux.json:20 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:116 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:129 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:269 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1110 | uuid | 22db1a5a-465…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1114 | uuid | 325c7fbc-ebd…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1136 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1152 | uuid | 22db1a5a-465…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1156 | uuid | 325c7fbc-ebd…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1170 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1209 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1227 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1251 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1274 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1315 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1338 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1361 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1384 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1416 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1433 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1448 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1472 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1771 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1941 | uuid | 9b4f8055-9b0…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:1992 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\04-mux.json:0 | uuid | (+1 more)
+artifacts\native\P0-02\wire\04-mux.json:1561 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\04-mux.json:1586 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\04-mux.json:1636 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\04-mux.json:1661 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\04-mux.json:2257 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\05-isolation.json:12 | json-secret-key | "cookie": "<…[len=32]
+artifacts\native\P0-02\wire\05-isolation.json:111 | json-secret-key | "cookie": "<…[len=32]
+artifacts\native\P0-02\wire\05-isolation.json:138 | json-secret-key | "cookie": "<…[len=32]
+artifacts\native\P0-02\wire\05-isolation.json:160 | json-secret-key | "cookie": "<…[len=60]
+artifacts\native\P0-02\wire\05-isolation.json:187 | json-secret-key | "cookie": "<…[len=48]
+artifacts\native\P0-02\wire\05-isolation.json:209 | json-secret-key | "cookie": "<…[len=32]
+artifacts\native\P0-02\wire\05-isolation.json:231 | json-secret-key | "cookie": "<…[len=32]
+artifacts\native\P0-02\wire\05-isolation.json:253 | json-secret-key | "cookie": "<…[len=32]
+artifacts\native\P0-02\wire\05-isolation.json:275 | json-secret-key | "cookie": "<…[len=32]
+artifacts\native\P0-02\wire\05-isolation.json:297 | json-secret-key | "cookie": "<absent>"
+artifacts\native\P0-02\wire\05-isolation.json:268 | base64url-43 | host-and-ori…[len=43]
+artifacts\native\P0-02\wire\05-isolation.json:24 | uuid | b4d9a339-4c6…[len=36]
+artifacts\native\P0-02\wire\05-isolation.json:24 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\05-isolation.json:27 | uuid | b4d9a339-4c6…[len=36]
+artifacts\native\P0-02\wire\05-isolation.json:33 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\05-isolation.json:6 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\05-isolation.json:11 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\05-isolation.json:105 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\05-isolation.json:110 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\05-isolation.json:132 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\05-isolation.json:137 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\05-isolation.json:154 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\05-isolation.json:159 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\05-isolation.json:181 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\05-isolation.json:186 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\05-isolation.json:203 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\05-isolation.json:208 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\05-isolation.json:225 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\05-isolation.json:247 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\05-isolation.json:252 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\05-isolation.json:269 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\05-isolation.json:274 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\05-isolation.json:291 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\05-isolation.json:296 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\05-isolation.json:318 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\05-isolation.json:319 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\FINDINGS.md:5 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\FINDINGS.md:16 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\FINDINGS.md:20 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\FINDINGS.md:20 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\FINDINGS.md:32 | lan-or-local-origin | http://2.0.1.3:9999
+artifacts\native\P0-02\wire\FINDINGS.md:87 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\FINDINGS.md:141 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\FINDINGS.md:143 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\frame-session-control-baseline-deflate-negotiated.json:8 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\frame-session-control-baseline.json:8 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\frame-session-control-projection.json:6 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\frame-session-control-projection.json:22 | uuid | 22db1a5a-465…[len=36]
+artifacts\native\P0-02\wire\frame-session-control-projection.json:26 | uuid | 325c7fbc-ebd…[len=36]
+artifacts\native\P0-02\wire\frame-session-follow-assistant-stream.json:8 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\frame-session-follow-event.json:23 | uuid | 22db1a5a-465…[len=36]
+artifacts\native\P0-02\wire\frame-session-follow-event.json:27 | uuid | 325c7fbc-ebd…[len=36]
+artifacts\native\P0-02\wire\frame-session-follow-snapshot.json:8 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\frame-session-follow-user-message.json:19 | uuid | 22db1a5a-465…[len=36]
+artifacts\native\P0-02\wire\frame-session-follow-user-message.json:23 | uuid | 325c7fbc-ebd…[len=36]
+artifacts\native\P0-02\wire\README.md:18 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\README.md:104 | credentials-filename | .credentials.yaml
+artifacts\native\P0-02\wire\README.md:14 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\README.md:15 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-02\wire\run-summary.json:160 | uuid | 22db1a5a-465…[len=36]
+artifacts\native\P0-02\wire\run-summary.json:398 | uuid | cde63e03-a6f…[len=36]
+artifacts\native\P0-02\wire\run-summary.json:218 | lan-or-local-origin | http://2.0.1.3:3083
+artifacts\native\P0-02\wire\run-summary.json:224 | lan-or-local-origin | http://2.0.1.3:3084
+artifacts\native\P0-03\hilog-excerpt.txt:10 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\hilog-excerpt.txt:16 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\hilog-excerpt.txt:21 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\hilog-excerpt.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\hilog-excerpt.txt:30 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\hilog-excerpt.txt:32 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\hilog-excerpt.txt:43 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\hilog-excerpt.txt:48 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\README.md:79 | credentials-filename | owner-url.txt
+artifacts\native\P0-03\README.md:80 | credentials-filename | owner-url.txt
+artifacts\native\P0-03\README.md:120 | credentials-filename | owner-url.txt
+artifacts\native\P0-03\README.md:4 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\README.md:50 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\README.md:58 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\README.md:119 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-13-native-ready.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-14-devtools.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-15-fault403.txt:30 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-17-before-401.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-19-ready-again.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-26-back-to-native.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-28-fault403-again.txt:29 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-30-recovered-final.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-31-leave-dialog.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-33-reentered.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-34-settings-for-logout.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-35-settings-scrolled.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-36-logout-confirm.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\ui-40-final-ready.txt:27 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\spike\device-verification-matrix.md:7 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\spike\device-verification-matrix.md:19 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\spike\device-verification-matrix.md:32 | lan-or-local-origin | http://2.0.1.3:3090
+artifacts\native\P0-03\spike\docs-sources.md:82 | user-path-c-users | C:\Users\sun
+artifacts\native\P0-03\spike\docs-sources.md:82 | temp-runtime-path | AppData\Local\Temp
+artifacts\native\P0-03\spike\extract-sdk-facts.cjs:149 | secret-assignment | SECRET = TagType.BYTES
+artifacts\native\P0-03\spike\sdk-excerpts.md:1903 | secret-assignment | SECRET = TagType.BYTES
+artifacts\native\P0-03\spike\sdk-facts.json:786 | secret-assignment | SECRET = TagType.BYTES
+docs\e2e-verification.md:111 | user-path-c-users | C:\Users\sun
+docs\e2e-verification.md:97 | temp-runtime-path | dsh-remote-e2e
+docs\e2e-verification.md:146 | temp-runtime-path | dsh-remote-e2e
+docs\e2e-verification.md:147 | temp-runtime-path | dsh-remote-e2e
+docs\e2e-verification.md:147 | credentials-filename | owner-url.txt
+docs\e2e-verification.md:185 | credentials-filename | owner-url.txt
+docs\e2e-verification.md:62 | lan-or-local-origin | http://2.0.1.3:3082
+docs\environment.md:65 | user-path-c-users | C:\Users\sun
+docs\environment.md:67 | user-path-c-users | C:\Users\sun
+docs\environment.md:120 | user-path-c-users | C:\Users\sun
+docs\environment.md:121 | user-path-c-users | C:\Users\sun
+docs\environment.md:122 | user-path-c-users | C:\Users\sun
+docs\environment.md:123 | user-path-c-users | C:\Users\sun
+docs\environment.md:124 | user-path-c-users | C:\Users\sun
+docs\environment.md:156 | user-path-c-users | C:\Users\sun
+docs\environment.md:163 | user-path-c-users | C:\Users\sun
+docs\environment.md:287 | user-path-c-users | C:\Users\sun
+docs\environment.md:341 | user-path-c-users | C:\Users\sun
+docs\environment.md:354 | user-path-c-users | C:\Users\sun
+docs\environment.md:365 | user-path-c-users | C:\Users\sun
+docs\environment.md:479 | user-path-c-users | C:\Users\sun
+docs\environment.md:498 | user-path-c-users | C:\Users\sun
+docs\environment.md:564 | user-path-c-users | C:\Users\sun
+docs\environment.md:594 | user-path-c-users | C:\Users\sun
+docs\environment.md:65 | temp-runtime-path | AppData\Local\Temp
+docs\environment.md:67 | temp-runtime-path | AppData\Local\Temp
+docs\environment.md:163 | temp-runtime-path | AppData\Local\Temp
+docs\environment.md:287 | temp-runtime-path | AppData\Local\Temp
+docs\environment.md:341 | temp-runtime-path | AppData\Local\Temp
+docs\environment.md:354 | temp-runtime-path | AppData\Local\Temp
+docs\environment.md:479 | temp-runtime-path | AppData\Local\Temp
+docs\environment.md:498 | temp-runtime-path | AppData\Local\Temp
+docs\environment.md:594 | temp-runtime-path | AppData\Local\Temp
+docs\native-acceptance.md:77 | user-path-c-users | C:\Users\sun
+docs\native-acceptance.md:78 | user-path-c-users | C:\Users\sun
+docs\native-acceptance.md:226 | user-path-c-users | C:\Users\sun
+docs\native-acceptance.md:340 | user-path-c-users | C:\Users\sun
+docs\native-acceptance.md:357 | user-path-c-users | C:\Users\sun
+docs\native-acceptance.md:58 | temp-runtime-path | dsh-remote-e2e
+docs\native-acceptance.md:80 | temp-runtime-path | dsh-remote-e2e
+docs\native-acceptance.md:85 | temp-runtime-path | dsh-remote-e2e
+docs\native-acceptance.md:110 | temp-runtime-path | dsh-remote-e2e
+docs\native-acceptance.md:130 | temp-runtime-path | dsh-remote-e2e
+docs\native-acceptance.md:182 | temp-runtime-path | dsh-native-inventory
+docs\native-acceptance.md:276 | temp-runtime-path | dsh-remote-e2e
+docs\native-acceptance.md:311 | temp-runtime-path | dsh-remote-e2e
+docs\native-acceptance.md:311 | temp-runtime-path | dsh-native-inventory
+docs\native-acceptance.md:324 | temp-runtime-path | dsh-native-inventory
+docs\native-acceptance.md:80 | credentials-filename | .credentials.yaml
+docs\native-acceptance.md:85 | credentials-filename | owner-url.txt
+docs\native-acceptance.md:85 | credentials-filename | .credentials.yaml
+docs\native-acceptance.md:116 | credentials-filename | owner-url.txt
+docs\native-acceptance.md:116 | credentials-filename | .credentials.yaml
+docs\native-acceptance.md:178 | credentials-filename | .credentials.yaml
+docs\native-acceptance.md:279 | credentials-filename | .credentials.yaml
+docs\native-acceptance.md:310 | credentials-filename | .credentials.yaml
+docs\native-acceptance.md:182 | lan-or-local-origin | http://2.0.1.3:3081
+docs\native-acceptance.md:219 | lan-or-local-origin | http://2.0.1.3:3090
+docs\native-acceptance.md:234 | lan-or-local-origin | http://2.0.1.3:3090
+docs\native-capabilities.md:147 | lan-or-local-origin | http://2.0.1.3:3090
+docs\native-capabilities.md:151 | lan-or-local-origin | http://2.0.1.3:3090
+docs\native-contracts.md:100 | uuid | 6f0c1a2e-8f3…[len=36]
+docs\native-contracts.md:267 | uuid | 258EAFA5-E91…[len=36]
+docs\native-contracts.md:937 | uuid | 325c7fbc-ebd…[len=36]
+docs\native-contracts.md:939 | uuid | 22db1a5a-465…[len=36]
+docs\native-contracts.md:1322 | uuid | 22db1a5a-465…[len=36]
+docs\native-contracts.md:1322 | uuid | 325c7fbc-ebd…[len=36]
+docs\native-contracts.md:1328 | uuid | cde63e03-a6f…[len=36]
+docs\native-contracts.md:1332 | uuid | cde63e03-a6f…[len=36]
+docs\native-contracts.md:5 | lan-or-local-origin | http://2.0.1.3:3083
+docs\native-contracts.md:220 | lan-or-local-origin | http://127.0.0.1:55064
+docs\native-contracts.md:220 | lan-or-local-origin | http://127.0.0.1:55064
+docs\native-contracts.md:761 | lan-or-local-origin | http://2.0.1.3:3083
+docs\native-contracts.md:1221 | lan-or-local-origin | http://2.0.1.3:3083
+docs\native-contracts.md:1255 | lan-or-local-origin | http://2.0.1.3:3083
+docs\native-contracts.md:1255 | lan-or-local-origin | http://2.0.1.3:3084
+docs\native-platform-spike.md:1048 | lan-or-local-origin | http://2.0.1.3:3090
+docs\native-platform-spike.md:1057 | lan-or-local-origin | http://2.0.1.3:3090
+docs\native-web-inventory.md:5 | temp-runtime-path | dsh-native-inventory
+docs\native-web-inventory.md:6 | temp-runtime-path | dsh-native-inventory
+docs\native-web-inventory.md:6 | temp-runtime-path | dsh-native-inventory
+docs\native-web-inventory.md:24 | temp-runtime-path | dsh-native-inventory
+docs\native-web-inventory.md:28 | temp-runtime-path | dsh-native-inventory
+docs\native-web-inventory.md:216 | temp-runtime-path | dsh-native-inventory
+docs\native-web-inventory.md:340 | temp-runtime-path | dsh-native-inventory
+docs\native-web-inventory.md:349 | temp-runtime-path | dsh-native-inventory
+docs\native-web-inventory.md:351 | temp-runtime-path | dsh-native-inventory
+docs\native-web-inventory.md:357 | temp-runtime-path | dsh-native-inventory
+docs\native-web-inventory.md:347 | credentials-filename | owner-url.txt
+docs\native-web-inventory.md:357 | credentials-filename | owner-url.txt
+docs\native-web-inventory.md:5 | lan-or-local-origin | http://2.0.1.3:3081
+docs\native-web-inventory.md:201 | lan-or-local-origin | http://2.0.1.3:3081
+docs\protocol.md:231 | json-secret-key | "secret": "<…[len=35]
+docs\protocol.md:48 | user-path-c-users | C:\Users\sun
+docs\protocol.md:50 | user-path-c-users | C:\Users\sun
+docs\protocol.md:68 | user-path-c-users | C:\Users\sun
+docs\protocol.md:135 | user-path-c-users | C:\Users\sun
+docs\protocol.md:728 | user-path-c-users | C:\Users\sun
+docs\protocol.md:444 | credentials-filename | owner-url.txt
+docs\protocol.md:812 | credentials-filename | owner-url.txt
+docs\protocol.md:67 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:68 | lan-or-local-origin | http://127.0.0.1:55064
+docs\protocol.md:118 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:177 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:181 | lan-or-local-origin | https://2.0.1.3:3080
+docs\protocol.md:196 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:203 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:233 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:244 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:398 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:414 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:507 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:658 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:666 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:675 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:713 | lan-or-local-origin | http://127.0.0.1:3081
+docs\protocol.md:719 | lan-or-local-origin | http://127.0.0.1:3081
+docs\protocol.md:720 | lan-or-local-origin | http://127.0.0.1:3081
+docs\protocol.md:770 | lan-or-local-origin | http://2.0.1.3:3080
+docs\protocol.md:791 | lan-or-local-origin | http://2.0.1.3:3080
+docs\transport-plan.md:53 | json-secret-key | "secret": "<…[len=28]
+docs\transport-plan.md:854 | json-secret-key | "secret":"<4…[len=27]
+scripts\env\Get-HarmonyScreenshot.ps1:19 | user-path-c-users | C:\Users\sun
+scripts\env\Get-HarmonyScreenshot.ps1:19 | temp-runtime-path | AppData\Local\Temp
+scripts\env\Invoke-HarmonyBuild.ps1:29 | user-path-c-users | C:\Users\sun
+scripts\env\Invoke-HarmonyBuild.ps1:29 | temp-runtime-path | AppData\Local\Temp
+scripts\env\evidence\build-and-run-hello.txt:2 | user-path-c-users | C:\Users\sun
+scripts\env\evidence\build-and-run-hello.txt:15 | user-path-c-users | C:\Users\sun
+scripts\env\evidence\build-and-run-hello.txt:2 | temp-runtime-path | AppData\Local\Temp
+scripts\env\evidence\build-and-run-hello.txt:15 | temp-runtime-path | AppData\Local\Temp
+scripts\env\evidence\emulator-list-details.json:37 | uuid | 211cded8-44c…[len=36]
+scripts\env\evidence\emulator-list-details.json:3 | user-path-c-users | C:/Users/sun
+scripts\env\evidence\emulator-list-details.json:28 | user-path-c-users | C:/Users/sun
+scripts\env\evidence\emulator-list-details.json:3 | user-path-home | /Users/sun
+scripts\env\evidence\emulator-list-details.json:28 | user-path-home | /Users/sun
+tests\unit\connection.test.ts:45 | lan-or-local-origin | http://2.0.1.3:3082
+tests\unit\connection.test.ts:47 | lan-or-local-origin | http://2.0.1.3:3082
+tests\unit\connection.test.ts:76 | lan-or-local-origin | http://2.0.1.3:3090
+tests\unit\connection.test.ts:77 | lan-or-local-origin | http://2.0.1.3:3091
+tests\unit\connection.test.ts:78 | lan-or-local-origin | http://2.0.1.3:3090
+tests\unit\connection.test.ts:84 | lan-or-local-origin | http://[::1]:3080
+tests\unit\connection.test.ts:90 | lan-or-local-origin | http://2.0.1.3:3090
+tests\unit\connection.test.ts:92 | lan-or-local-origin | https://2.0.1.3:3090
+tests\unit\connection.test.ts:93 | lan-or-local-origin | http://2.0.1.3:3090
+tests\unit\connection.test.ts:94 | lan-or-local-origin | http://2.0.1.3:3090
+tests\unit\connection.test.ts:95 | lan-or-local-origin | http://2.0.1.3:3090
+tests\unit\pairing.test.ts:124 | cookie-remote-pair | dsh-remote-5…[len=88]
+tests\unit\pairing.test.ts:132 | cookie-remote-pair | dsh-remote-5…[len=88]
+tests\unit\pairing.test.ts:36 | secret-assignment | secret: expected.secret
+tests\unit\pairing.test.ts:29 | base64url-43 | EBESExQVFhcY…[len=43]
+tests\unit\pairing.test.ts:28 | uuid | 00010203-040…[len=36]
+tests\unit\pairing.test.ts:59 | uuid | 00000000-000…[len=36]
+tools\e2e\owner-rpc.mjs:49 | set-cookie-or-cookie-header | cookie: ownerCookie,
+tools\e2e\owner-rpc.mjs:28 | token-assignment | token = owne…[len=33]
+tools\e2e\owner-rpc.mjs:26 | temp-runtime-path | dsh-remote-e2e
+tools\e2e\owner-rpc.mjs:26 | credentials-filename | owner-url.txt
+tools\e2e\owner-rpc.mjs:29 | credentials-filename | owner-url.txt
+tools\e2e\README.md:46 | user-path-c-users | C:\Users\sun
+tools\e2e\README.md:11 | temp-runtime-path | dsh-remote-e2e
+tools\e2e\README.md:37 | temp-runtime-path | dsh-remote-e2e
+tools\e2e\README.md:38 | temp-runtime-path | dsh-remote-e2e
+tools\e2e\README.md:39 | temp-runtime-path | dsh-remote-e2e
+tools\e2e\README.md:42 | temp-runtime-path | dsh-remote-e2e
+tools\e2e\README.md:11 | credentials-filename | owner-url.txt
+tools\e2e\README.md:21 | credentials-filename | owner-url.txt
+tools\e2e\README.md:38 | credentials-filename | owner-url.txt
+tools\e2e\README.md:42 | credentials-filename | owner-url.txt
+tools\e2e\README.md:49 | credentials-filename | owner-url.txt
+tools\e2e\start-dsh-web.mjs:26 | temp-runtime-path | dsh-remote-e2e
+tools\e2e\start-dsh-web.mjs:6 | credentials-filename | owner-url.txt
+tools\e2e\start-dsh-web.mjs:31 | credentials-filename | owner-url.txt
+tools\e2e\start-dsh-web.mjs:41 | credentials-filename | owner-url.txt
+tools\e2e\start-dsh-web.mjs:51 | credentials-filename | owner-url.txt
+tools\e2e\start-dsh-web.mjs:52 | credentials-filename | owner-url.txt
+tools\e2e\stop-dsh-web.mjs:22 | temp-runtime-path | dsh-remote-e2e
+tools\inventory\README.md:19 | temp-runtime-path | dsh-native-inventory
+tools\inventory\README.md:20 | temp-runtime-path | dsh-native-inventory
+tools\inventory\README.md:24 | temp-runtime-path | dsh-native-inventory
+tools\inventory\README.md:33 | temp-runtime-path | dsh-native-inventory
+tools\inventory\README.md:36 | temp-runtime-path | dsh-native-inventory
+tools\inventory\README.md:38 | temp-runtime-path | dsh-native-inventory
+tools\inventory\README.md:48 | temp-runtime-path | dsh-native-inventory
+tools\inventory\README.md:20 | credentials-filename | owner-url.txt
+tools\inventory\README.md:22 | credentials-filename | owner-url.txt
+tools\inventory\run.mjs:10 | temp-runtime-path | dsh-native-inventory
+tools\inventory\run.mjs:34 | temp-runtime-path | dsh-native-inventory
+tools\inventory\run.mjs:62 | temp-runtime-path | dsh-native-inventory
+tools\inventory\run.mjs:62 | temp-runtime-path | dsh-native-inventory
+tools\inventory\run.mjs:91 | temp-runtime-path | dsh-native-inventory
+tools\inventory\run.mjs:263 | temp-runtime-path | dsh-native-inventory
+tools\inventory\run.mjs:40 | credentials-filename | owner-url.txt
+tools\inventory\run.mjs:87 | credentials-filename | owner-url.txt
+tools\inventory\lib\cdp.mjs:96 | temp-runtime-path | dsh-native-inventory
+tools\inventory\lib\redact.mjs:13 | temp-runtime-path | dsh-native-inventory
+tools\inventory\lib\redact.mjs:13 | temp-runtime-path | dsh-native-inventory
+tools\inventory\lib\redact.mjs:14 | temp-runtime-path | dsh-remote-e2e
+tools\inventory\lib\redact.mjs:14 | temp-runtime-path | dsh-remote-e2e
+tools\native-probe\probe.mjs:1300 | base64url-43 | host-and-ori…[len=43]
+tools\native-probe\README.md:39 | user-path-c-users | C:\Users\sun
+tools\native-probe\README.md:88 | temp-runtime-path | dsh-remote-e2e
+tools\native-probe\README.md:83 | lan-or-local-origin | http://2.0.1.3:3084
+tools\native-probe\lib\pairing.mjs:42 | set-cookie-or-cookie-header | cookie: pairs.length
+tools\native-probe\lib\pairing.mjs:57 | set-cookie-or-cookie-header | cookie: ownerCookie,
+tools\native-probe\lib\pairing.mjs:26 | secret-assignment | secret: cred…[len=25]
+tools\native-probe\lib\server.mjs:143 | token-assignment | token = entr…[len=30]
+tools\native-probe\lib\ws.mjs:392 | set-cookie-or-cookie-header | cookie: options.cookie
+tools\native-probe\lib\ws.mjs:19 | uuid | 258EAFA5-E91…[len=36]
+tools\probe\browser-smoke.mjs:315 | token-assignment | token = all.cookies.find
+tools\probe\owner-cli.mjs:95 | token-assignment | token = entr…[len=30]
+tools\probe\probe.mjs:421 | secret-assignment | secret: newCredential
+tools\probe\probe.mjs:423 | secret-assignment | secret: newCredential
+tools\probe\probe.mjs:494 | secret-assignment | secret: newCredential
+tools\probe\probe.mjs:516 | secret-assignment | secret: newCredential
+tools\probe\probe.mjs:530 | secret-assignment | secret: credA.secret
+tools\probe\probe.mjs:693 | secret-assignment | secret: credB.secret
+tools\probe\probe.mjs:743 | base64url-43 | ------------…[len=43]
+tools\probe\probe.mjs:90 | credentials-filename | owner-url.txt
+tools\probe\probe.mjs:90 | lan-or-local-origin | http://2.0.1.3:3080
+tools\probe\probe.mjs:251 | lan-or-local-origin | http://2.0.1.3:3080
+tools\probe\README.md:93 | credentials-filename | owner-url.txt
+tools\probe\README.md:94 | credentials-filename | owner-url.txt
+tools\probe\README.md:108 | credentials-filename | owner-url.txt
+tools\probe\README.md:113 | credentials-filename | owner-url.txt
+tools\probe\README.md:114 | credentials-filename | owner-url.txt
+tools\probe\README.md:116 | credentials-filename | owner-url.txt
+tools\probe\README.md:94 | lan-or-local-origin | http://2.0.1.3:3080
+tools\probe\serve.mjs:14 | credentials-filename | owner-url.txt
+tools\probe\serve.mjs:20 | credentials-filename | owner-url.txt
+tools\probe\serve.mjs:62 | credentials-filename | owner-url.txt
+tools\probe\serve.mjs:91 | credentials-filename | owner-url.txt
+tools\probe\evidence\browser-ui-smoke.json:13 | lan-or-local-origin | http://127.0.0.1:3081
+tools\probe\evidence\browser-ui-smoke.json:72 | lan-or-local-origin | http://127.0.0.1:3081
+tools\probe\evidence\last-run.json:9 | lan-or-local-origin | http://2.0.1.3:3080
+tools\probe\evidence\last-run.json:35 | lan-or-local-origin | http://2.0.1.3:3080
+tools\probe\evidence\last-run.json:185 | lan-or-local-origin | http://2.0.1.3:3080
+tools\probe\lib\pairing.mjs:131 | set-cookie-or-cookie-header | cookie: ownerCookie,
+tools\probe\lib\pairing.mjs:173 | set-cookie-or-cookie-header | cookie: cook…[len=42]
+tools\probe\lib\pairing.mjs:27 | secret-assignment | secret: cred…[len=25]
+tools\probe\lib\server.mjs:245 | token-assignment | token = entr…[len=30]
+
+== known-secret literal probe (values never printed) ==
+distinct known secret values loaded: 94 (kinds: anonymous-user-idx8, cookie-fingerprint-keyx34, credential-secretx16, deviceIdx30, owner-tokenx6)
+known-secret literal hits in repo text files: 0
+
+== git inventory ==
+--- git status --short --untracked-files=all ---
+ M .gitignore
+ M app/entry/src/main/ets/pages/Index.ets
+ M app/entry/src/main/ets/services/AppPreferences.ets
+ M app/entry/src/main/ets/views/SettingsSheet.ets
+ M app/entry/src/main/ets/views/WorkspaceView.ets
+?? app/entry/src/main/ets/core/connection/credential.ts
+?? app/entry/src/main/ets/core/connection/session-context.ts
+?? app/entry/src/main/ets/core/protocol/mux.ts
+?? app/entry/src/main/ets/core/protocol/rpc.ts
+?? app/entry/src/main/ets/core/protocol/session.ts
+?? app/entry/src/main/ets/services/CredentialStore.ets
+?? app/entry/src/main/ets/services/NativeHttp.ets
+?? app/entry/src/main/ets/services/NativeSessionSdk.ets
+?? app/entry/src/main/ets/workspace/NativeWorkspacePage.ets
+?? artifacts/native/P0-01/baseline-commands.txt
+?? artifacts/native/P0-01/device/Screenshot_2026-12-17T214003.png
+?? artifacts/native/P0-01/environment-facts.md
+?? artifacts/native/P0-01/red-audit/clean-build-final-commands.txt
+?? artifacts/native/P0-01/red-audit/clean-build-final-hap-diff.txt
+?? artifacts/native/P0-01/red-audit/clean-build-final.txt
+?? artifacts/native/P0-01/red-audit/clean-build.txt
+?? artifacts/native/P0-01/red-audit/device-bm-dump.txt
+?? artifacts/native/P0-01/red-audit/hap-diff.txt
+?? artifacts/native/P0-01/red-audit/independent-baseline.txt
+?? artifacts/native/P0-01/red-audit/leak-scan.ps1
+?? artifacts/native/P0-01/red-audit/leak-scan.txt
+?? artifacts/native/P0-01/red-audit/leaks.md
+?? artifacts/native/P0-01/red-audit/verification-plan.md
+?? artifacts/native/P0-01/web/01-welcome-unconfigured.controls.json
+?? artifacts/native/P0-01/web/01-welcome-unconfigured.meta.json
+?? artifacts/native/P0-01/web/01-welcome-unconfigured.png
+?? artifacts/native/P0-01/web/01-welcome-unconfigured.text.txt
+?? artifacts/native/P0-01/web/02-add-api-key.controls.json
+?? artifacts/native/P0-01/web/02-add-api-key.meta.json
+?? artifacts/native/P0-01/web/02-add-api-key.png
+?? artifacts/native/P0-01/web/02-add-api-key.text.txt
+?? artifacts/native/P0-01/web/03-after-later.controls.json
+?? artifacts/native/P0-01/web/03-after-later.meta.json
+?? artifacts/native/P0-01/web/03-after-later.png
+?? artifacts/native/P0-01/web/03-after-later.text.txt
+?? artifacts/native/P0-01/web/04-model-picker.controls.json
+?? artifacts/native/P0-01/web/04-model-picker.meta.json
+?? artifacts/native/P0-01/web/04-model-picker.png
+?? artifacts/native/P0-01/web/04-model-picker.text.txt
+?? artifacts/native/P0-01/web/05-plus-menu.controls.json
+?? artifacts/native/P0-01/web/05-plus-menu.meta.json
+?? artifacts/native/P0-01/web/05-plus-menu.png
+?? artifacts/native/P0-01/web/05-plus-menu.text.txt
+?? artifacts/native/P0-01/web/06-workspace-picker.png
+?? artifacts/native/P0-01/web/06-workspace-picker.snap.json
+?? artifacts/native/P0-01/web/07-agent-preset.png
+?? artifacts/native/P0-01/web/07-agent-preset.snap.json
+?? artifacts/native/P0-01/web/08-permission-preset.png
+?? artifacts/native/P0-01/web/08-permission-preset.snap.json
+?? artifacts/native/P0-01/web/09-account-menu.png
+?? artifacts/native/P0-01/web/09-account-menu.snap.json
+?? artifacts/native/P0-01/web/10-sidebar-more.png
+?? artifacts/native/P0-01/web/10-sidebar-more.snap.json
+?? artifacts/native/P0-01/web/11-plugins-page.controls.json
+?? artifacts/native/P0-01/web/11-plugins-page.meta.json
+?? artifacts/native/P0-01/web/11-plugins-page.png
+?? artifacts/native/P0-01/web/11-plugins-page.text.txt
+?? artifacts/native/P0-01/web/12-plugins-page-bottom.controls.json
+?? artifacts/native/P0-01/web/12-plugins-page-bottom.meta.json
+?? artifacts/native/P0-01/web/12-plugins-page-bottom.png
+?? artifacts/native/P0-01/web/12-plugins-page-bottom.text.txt
+?? artifacts/native/P0-01/web/13-plugin-detail-subagent.controls.json
+?? artifacts/native/P0-01/web/13-plugin-detail-subagent.meta.json
+?? artifacts/native/P0-01/web/13-plugin-detail-subagent.png
+?? artifacts/native/P0-01/web/13-plugin-detail-subagent.text.txt
+?? artifacts/native/P0-01/web/14-settings.controls.json
+?? artifacts/native/P0-01/web/14-settings.meta.json
+?? artifacts/native/P0-01/web/14-settings.png
+?? artifacts/native/P0-01/web/14-settings.text.txt
+?? artifacts/native/P0-01/web/15-settings-general-bottom.controls.json
+?? artifacts/native/P0-01/web/15-settings-general-bottom.meta.json
+?? artifacts/native/P0-01/web/15-settings-general-bottom.png
+?? artifacts/native/P0-01/web/15-settings-general-bottom.text.txt
+?? artifacts/native/P0-01/web/16-settings-models.controls.json
+?? artifacts/native/P0-01/web/16-settings-models.meta.json
+?? artifacts/native/P0-01/web/16-settings-models.png
+?? artifacts/native/P0-01/web/16-settings-models.snap.json
+?? artifacts/native/P0-01/web/16-settings-models.text.txt
+?? artifacts/native/P0-01/web/17-settings-add-provider.png
+?? artifacts/native/P0-01/web/17-settings-add-provider.snap.json
+?? artifacts/native/P0-01/web/17-settings-add-provider.text.txt
+?? artifacts/native/P0-01/web/18-settings-agent-presets.png
+?? artifacts/native/P0-01/web/18-settings-agent-presets.snap.json
+?? artifacts/native/P0-01/web/18-settings-agent-presets.text.txt
+?? artifacts/native/P0-01/web/19-settings-remote-connection.png
+?? artifacts/native/P0-01/web/19-settings-remote-connection.snap.json
+?? artifacts/native/P0-01/web/19-settings-remote-connection.text.txt
+?? artifacts/native/P0-01/web/20-shortcuts-overlay.png
+?? artifacts/native/P0-01/web/20-shortcuts-overlay.snap.json
+?? artifacts/native/P0-01/web/20-shortcuts-overlay.text.txt
+?? artifacts/native/P0-01/web/21-shortcuts-overlay-bottom.png
+?? artifacts/native/P0-01/web/21-shortcuts-overlay-bottom.snap.json
+?? artifacts/native/P0-01/web/21-shortcuts-overlay-bottom.text.txt
+?? artifacts/native/P0-01/web/22-shortcut-recording.png
+?? artifacts/native/P0-01/web/22-shortcut-recording.snap.json
+?? artifacts/native/P0-01/web/22-shortcut-recording.text.txt
+?? artifacts/native/P0-01/web/23-welcome-after-newsession.png
+?? artifacts/native/P0-01/web/23-welcome-after-newsession.snap.json
+?? artifacts/native/P0-01/web/23-welcome-after-newsession.text.txt
+?? artifacts/native/P0-01/web/24-rightsidebar-open.png
+?? artifacts/native/P0-01/web/24-rightsidebar-open.snap.json
+?? artifacts/native/P0-01/web/24-rightsidebar-open.text.txt
+?? artifacts/native/P0-01/web/25-rightsidebar-more-tools.png
+?? artifacts/native/P0-01/web/25-rightsidebar-more-tools.snap.json
+?? artifacts/native/P0-01/web/25-rightsidebar-more-tools.text.txt
+?? artifacts/native/P0-01/web/27-rightsidebar-files.png
+?? artifacts/native/P0-01/web/27-rightsidebar-files.snap.json
+?? artifacts/native/P0-01/web/27-rightsidebar-files.text.txt
+?? artifacts/native/P0-01/web/29-rightsidebar-terminal.png
+?? artifacts/native/P0-01/web/29-rightsidebar-terminal.snap.json
+?? artifacts/native/P0-01/web/29-rightsidebar-terminal.text.txt
+?? artifacts/native/P0-01/web/31-add-workspace-dialog.png
+?? artifacts/native/P0-01/web/31-add-workspace-dialog.snap.json
+?? artifacts/native/P0-01/web/31-add-workspace-dialog.text.txt
+?? artifacts/native/P0-01/web/32-workspace-added.png
+?? artifacts/native/P0-01/web/32-workspace-added.snap.json
+?? artifacts/native/P0-01/web/32-workspace-added.text.txt
+?? artifacts/native/P0-01/web/33-workspace-row-hover.png
+?? artifacts/native/P0-01/web/33-workspace-row-hover.snap.json
+?? artifacts/native/P0-01/web/33-workspace-row-hover.text.txt
+?? artifacts/native/P0-01/web/34-workspace-context-menu.png
+?? artifacts/native/P0-01/web/34-workspace-context-menu.snap.json
+?? artifacts/native/P0-01/web/34-workspace-context-menu.text.txt
+?? artifacts/native/P0-01/web/35-files-tree-fixture.png
+?? artifacts/native/P0-01/web/35-files-tree-fixture.snap.json
+?? artifacts/native/P0-01/web/35-files-tree-fixture.text.txt
+?? artifacts/native/P0-01/web/36-document-preview.png
+?? artifacts/native/P0-01/web/36-document-preview.snap.json
+?? artifacts/native/P0-01/web/36-document-preview.text.txt
+?? artifacts/native/P0-01/web/37-schedule-page.png
+?? artifacts/native/P0-01/web/37-schedule-page.snap.json
+?? artifacts/native/P0-01/web/37-schedule-page.text.txt
+?? artifacts/native/P0-01/web/38-schedule-new-task.png
+?? artifacts/native/P0-01/web/38-schedule-new-task.snap.json
+?? artifacts/native/P0-01/web/38-schedule-new-task.text.txt
+?? artifacts/native/P0-01/web/40-slash-command-menu.png
+?? artifacts/native/P0-01/web/40-slash-command-menu.snap.json
+?? artifacts/native/P0-01/web/40-slash-command-menu.text.txt
+?? artifacts/native/P0-01/web/41-at-reference-menu.png
+?? artifacts/native/P0-01/web/41-at-reference-menu.snap.json
+?? artifacts/native/P0-01/web/41-at-reference-menu.text.txt
+?? artifacts/native/P0-01/web/42-send-without-model.png
+?? artifacts/native/P0-01/web/42-send-without-model.snap.json
+?? artifacts/native/P0-01/web/42-send-without-model.text.txt
+?? artifacts/native/P0-01/web/43-session-row-menu.png
+?? artifacts/native/P0-01/web/43-session-row-menu.snap.json
+?? artifacts/native/P0-01/web/43-session-row-menu.text.txt
+?? artifacts/native/P0-01/web/44-trajectory-tab.png
+?? artifacts/native/P0-01/web/44-trajectory-tab.snap.json
+?? artifacts/native/P0-01/web/44-trajectory-tab.text.txt
+?? artifacts/native/P0-01/web/45-settings-theme-dark.png
+?? artifacts/native/P0-01/web/45-settings-theme-dark.snap.json
+?? artifacts/native/P0-01/web/45-settings-theme-dark.text.txt
+?? artifacts/native/P0-01/web/46-font-settings-dialog.png
+?? artifacts/native/P0-01/web/46-font-settings-dialog.snap.json
+?? artifacts/native/P0-01/web/46-font-settings-dialog.text.txt
+?? artifacts/native/P0-01/web/47-plugin-info-popover.png
+?? artifacts/native/P0-01/web/47-plugin-info-popover.snap.json
+?? artifacts/native/P0-01/web/47-plugin-info-popover.text.txt
+?? artifacts/native/P0-01/web/48-plugin-add-menu.png
+?? artifacts/native/P0-01/web/48-plugin-add-menu.snap.json
+?? artifacts/native/P0-01/web/48-plugin-add-menu.text.txt
+?? artifacts/native/P0-01/web/49-plugin-install-dialog.png
+?? artifacts/native/P0-01/web/49-plugin-install-dialog.snap.json
+?? artifacts/native/P0-01/web/49-plugin-install-dialog.text.txt
+?? artifacts/native/P0-01/web/50-login-401.png
+?? artifacts/native/P0-01/web/50-login-401.sanitized.html
+?? artifacts/native/P0-01/web/51-view-options-menu.png
+?? artifacts/native/P0-01/web/51-view-options-menu.snap.json
+?? artifacts/native/P0-01/web/51-view-options-menu.text.txt
+?? artifacts/native/P0-01/web/52-session-search.png
+?? artifacts/native/P0-01/web/52-session-search.snap.json
+?? artifacts/native/P0-01/web/52-session-search.text.txt
+?? artifacts/native/P0-01/web/53-session-search-empty.png
+?? artifacts/native/P0-01/web/53-session-search-empty.snap.json
+?? artifacts/native/P0-01/web/53-session-search-empty.text.txt
+?? artifacts/native/P0-01/web/inventory.json
+?? artifacts/native/P0-01/web/repro/01-preview-notice.png
+?? artifacts/native/P0-01/web/repro/01-preview-notice.snap.json
+?? artifacts/native/P0-01/web/repro/01-preview-notice.text.txt
+?? artifacts/native/P0-01/web/repro/02-start-using-dialog.png
+?? artifacts/native/P0-01/web/repro/02-start-using-dialog.snap.json
+?? artifacts/native/P0-01/web/repro/02-start-using-dialog.text.txt
+?? artifacts/native/P0-01/web/repro/03-add-api-key-dialog.png
+?? artifacts/native/P0-01/web/repro/03-add-api-key-dialog.snap.json
+?? artifacts/native/P0-01/web/repro/03-add-api-key-dialog.text.txt
+?? artifacts/native/P0-01/web/repro/04-welcome-empty.png
+?? artifacts/native/P0-01/web/repro/04-welcome-empty.snap.json
+?? artifacts/native/P0-01/web/repro/04-welcome-empty.text.txt
+?? artifacts/native/P0-01/web/repro/05-model-picker-empty.png
+?? artifacts/native/P0-01/web/repro/05-model-picker-empty.snap.json
+?? artifacts/native/P0-01/web/repro/05-model-picker-empty.text.txt
+?? artifacts/native/P0-01/web/repro/06-composer-trigger-menu.png
+?? artifacts/native/P0-01/web/repro/06-composer-trigger-menu.snap.json
+?? artifacts/native/P0-01/web/repro/06-composer-trigger-menu.text.txt
+?? artifacts/native/P0-01/web/repro/07-workspace-picker.png
+?? artifacts/native/P0-01/web/repro/07-workspace-picker.snap.json
+?? artifacts/native/P0-01/web/repro/07-workspace-picker.text.txt
+?? artifacts/native/P0-01/web/repro/08-agent-preset-menu.png
+?? artifacts/native/P0-01/web/repro/08-agent-preset-menu.snap.json
+?? artifacts/native/P0-01/web/repro/08-agent-preset-menu.text.txt
+?? artifacts/native/P0-01/web/repro/09-permission-preset-menu.png
+?? artifacts/native/P0-01/web/repro/09-permission-preset-menu.snap.json
+?? artifacts/native/P0-01/web/repro/09-permission-preset-menu.text.txt
+?? artifacts/native/P0-01/web/repro/10-account-menu.png
+?? artifacts/native/P0-01/web/repro/10-account-menu.snap.json
+?? artifacts/native/P0-01/web/repro/10-account-menu.text.txt
+?? artifacts/native/P0-01/web/repro/11-sidebar-more-menu.png
+?? artifacts/native/P0-01/web/repro/11-sidebar-more-menu.snap.json
+?? artifacts/native/P0-01/web/repro/11-sidebar-more-menu.text.txt
+?? artifacts/native/P0-01/web/repro/12-plugins-page.png
+?? artifacts/native/P0-01/web/repro/12-plugins-page.snap.json
+?? artifacts/native/P0-01/web/repro/12-plugins-page.text.txt
+?? artifacts/native/P0-01/web/repro/13-plugins-page-bottom.png
+?? artifacts/native/P0-01/web/repro/13-plugins-page-bottom.snap.json
+?? artifacts/native/P0-01/web/repro/13-plugins-page-bottom.text.txt
+?? artifacts/native/P0-01/web/repro/14-plugin-detail-subagent.png
+?? artifacts/native/P0-01/web/repro/14-plugin-detail-subagent.snap.json
+?? artifacts/native/P0-01/web/repro/14-plugin-detail-subagent.text.txt
+?? artifacts/native/P0-01/web/repro/15-plugin-add-menu.png
+?? artifacts/native/P0-01/web/repro/15-plugin-add-menu.snap.json
+?? artifacts/native/P0-01/web/repro/15-plugin-add-menu.text.txt
+?? artifacts/native/P0-01/web/repro/16-plugin-install-dialog.png
+?? artifacts/native/P0-01/web/repro/16-plugin-install-dialog.snap.json
+?? artifacts/native/P0-01/web/repro/16-plugin-install-dialog.text.txt
+?? artifacts/native/P0-01/web/repro/17-plugin-info-tooltip.png
+?? artifacts/native/P0-01/web/repro/17-plugin-info-tooltip.snap.json
+?? artifacts/native/P0-01/web/repro/17-plugin-info-tooltip.text.txt
+?? artifacts/native/P0-01/web/repro/18-settings-general.png
+?? artifacts/native/P0-01/web/repro/18-settings-general.snap.json
+?? artifacts/native/P0-01/web/repro/18-settings-general.text.txt
+?? artifacts/native/P0-01/web/repro/19-settings-general-bottom.png
+?? artifacts/native/P0-01/web/repro/19-settings-general-bottom.snap.json
+?? artifacts/native/P0-01/web/repro/19-settings-general-bottom.text.txt
+?? artifacts/native/P0-01/web/repro/20-settings-models.png
+?? artifacts/native/P0-01/web/repro/20-settings-models.snap.json
+?? artifacts/native/P0-01/web/repro/20-settings-models.text.txt
+?? artifacts/native/P0-01/web/repro/21-settings-add-provider.png
+?? artifacts/native/P0-01/web/repro/21-settings-add-provider.snap.json
+?? artifacts/native/P0-01/web/repro/21-settings-add-provider.text.txt
+?? artifacts/native/P0-01/web/repro/22-settings-agent-presets.png
+?? artifacts/native/P0-01/web/repro/22-settings-agent-presets.snap.json
+?? artifacts/native/P0-01/web/repro/22-settings-agent-presets.text.txt
+?? artifacts/native/P0-01/web/repro/23-settings-remote-connection.png
+?? artifacts/native/P0-01/web/repro/23-settings-remote-connection.snap.json
+?? artifacts/native/P0-01/web/repro/23-settings-remote-connection.text.txt
+?? artifacts/native/P0-01/web/repro/24-settings-theme-dark.png
+?? artifacts/native/P0-01/web/repro/24-settings-theme-dark.snap.json
+?? artifacts/native/P0-01/web/repro/24-settings-theme-dark.text.txt
+?? artifacts/native/P0-01/web/repro/25-shortcuts-overlay.png
+?? artifacts/native/P0-01/web/repro/25-shortcuts-overlay.snap.json
+?? artifacts/native/P0-01/web/repro/25-shortcuts-overlay.text.txt
+?? artifacts/native/P0-01/web/repro/26-shortcuts-overlay-bottom.png
+?? artifacts/native/P0-01/web/repro/26-shortcuts-overlay-bottom.snap.json
+?? artifacts/native/P0-01/web/repro/26-shortcuts-overlay-bottom.text.txt
+?? artifacts/native/P0-01/web/repro/27-shortcut-recording.png
+?? artifacts/native/P0-01/web/repro/27-shortcut-recording.snap.json
+?? artifacts/native/P0-01/web/repro/27-shortcut-recording.text.txt
+?? artifacts/native/P0-01/web/repro/28-rightsidebar-guide.png
+?? artifacts/native/P0-01/web/repro/28-rightsidebar-guide.snap.json
+?? artifacts/native/P0-01/web/repro/28-rightsidebar-guide.text.txt
+?? artifacts/native/P0-01/web/repro/29-rightsidebar-more-tools.png
+?? artifacts/native/P0-01/web/repro/29-rightsidebar-more-tools.snap.json
+?? artifacts/native/P0-01/web/repro/29-rightsidebar-more-tools.text.txt
+?? artifacts/native/P0-01/web/repro/30-files-empty-directory.png
+?? artifacts/native/P0-01/web/repro/30-files-empty-directory.snap.json
+?? artifacts/native/P0-01/web/repro/30-files-empty-directory.text.txt
+?? artifacts/native/P0-01/web/repro/31-guide-new-tab.png
+?? artifacts/native/P0-01/web/repro/31-guide-new-tab.snap.json
+?? artifacts/native/P0-01/web/repro/31-guide-new-tab.text.txt
+?? artifacts/native/P0-01/web/repro/32-terminal.png
+?? artifacts/native/P0-01/web/repro/32-terminal.snap.json
+?? artifacts/native/P0-01/web/repro/32-terminal.text.txt
+?? artifacts/native/P0-01/web/repro/33-directory-picker-fixture.png
+?? artifacts/native/P0-01/web/repro/33-directory-picker-fixture.snap.json
+?? artifacts/native/P0-01/web/repro/33-directory-picker-fixture.text.txt
+?? artifacts/native/P0-01/web/repro/34-workspace-added.png
+?? artifacts/native/P0-01/web/repro/34-workspace-added.snap.json
+?? artifacts/native/P0-01/web/repro/34-workspace-added.text.txt
+?? artifacts/native/P0-01/web/repro/35-workspace-row-hover.png
+?? artifacts/native/P0-01/web/repro/35-workspace-row-hover.snap.json
+?? artifacts/native/P0-01/web/repro/35-workspace-row-hover.text.txt
+?? artifacts/native/P0-01/web/repro/36-workspace-context-menu.png
+?? artifacts/native/P0-01/web/repro/36-workspace-context-menu.snap.json
+?? artifacts/native/P0-01/web/repro/36-workspace-context-menu.text.txt
+?? artifacts/native/P0-01/web/repro/37-files-tree-fixture.png
+?? artifacts/native/P0-01/web/repro/37-files-tree-fixture.snap.json
+?? artifacts/native/P0-01/web/repro/37-files-tree-fixture.text.txt
+?? artifacts/native/P0-01/web/repro/38-document-preview.png
+?? artifacts/native/P0-01/web/repro/38-document-preview.snap.json
+?? artifacts/native/P0-01/web/repro/38-document-preview.text.txt
+?? artifacts/native/P0-01/web/repro/39-preview-renderer-menu.png
+?? artifacts/native/P0-01/web/repro/39-preview-renderer-menu.snap.json
+?? artifacts/native/P0-01/web/repro/39-preview-renderer-menu.text.txt
+?? artifacts/native/P0-01/web/repro/40-schedule-page.png
+?? artifacts/native/P0-01/web/repro/40-schedule-page.snap.json
+?? artifacts/native/P0-01/web/repro/40-schedule-page.text.txt
+?? artifacts/native/P0-01/web/repro/41-schedule-new-task.png
+?? artifacts/native/P0-01/web/repro/41-schedule-new-task.snap.json
+?? artifacts/native/P0-01/web/repro/41-schedule-new-task.text.txt
+?? artifacts/native/P0-01/web/repro/42-send-without-model-failure.png
+?? artifacts/native/P0-01/web/repro/42-send-without-model-failure.snap.json
+?? artifacts/native/P0-01/web/repro/42-send-without-model-failure.text.txt
+?? artifacts/native/P0-01/web/repro/43-session-row-menu.png
+?? artifacts/native/P0-01/web/repro/43-session-row-menu.snap.json
+?? artifacts/native/P0-01/web/repro/43-session-row-menu.text.txt
+?? artifacts/native/P0-01/web/repro/44-trajectory-tab.png
+?? artifacts/native/P0-01/web/repro/44-trajectory-tab.snap.json
+?? artifacts/native/P0-01/web/repro/44-trajectory-tab.text.txt
+?? artifacts/native/P0-01/web/repro/45-session-search.png
+?? artifacts/native/P0-01/web/repro/45-session-search.snap.json
+?? artifacts/native/P0-01/web/repro/45-session-search.text.txt
+?? artifacts/native/P0-01/web/repro/46-session-search-empty.png
+?? artifacts/native/P0-01/web/repro/46-session-search-empty.snap.json
+?? artifacts/native/P0-01/web/repro/46-session-search-empty.text.txt
+?? artifacts/native/P0-01/web/repro/47-view-options-menu.png
+?? artifacts/native/P0-01/web/repro/47-view-options-menu.snap.json
+?? artifacts/native/P0-01/web/repro/47-view-options-menu.text.txt
+?? artifacts/native/P0-01/web/repro/48-login-401.png
+?? artifacts/native/P0-01/web/repro/48-login-401.snap.json
+?? artifacts/native/P0-01/web/repro/48-login-401.text.txt
+?? artifacts/native/P0-01/web/repro/49-login-401.sanitized.html
+?? artifacts/native/P0-01/web/repro/dom-markers.json
+?? artifacts/native/P0-01/web/repro/repro-manifest.json
+?? artifacts/native/P0-02/static/endpoints-summary.json
+?? artifacts/native/P0-02/static/error-codes-summary.json
+?? artifacts/native/P0-02/static/extract-endpoints.cjs
+?? artifacts/native/P0-02/static/extract-error-codes.cjs
+?? artifacts/native/P0-02/wire/01-pairing.json
+?? artifacts/native/P0-02/wire/02-http-boundary.json
+?? artifacts/native/P0-02/wire/03-session-http.json
+?? artifacts/native/P0-02/wire/04-mux.json
+?? artifacts/native/P0-02/wire/05-isolation.json
+?? artifacts/native/P0-02/wire/FINDINGS.md
+?? artifacts/native/P0-02/wire/README.md
+?? artifacts/native/P0-02/wire/frame-error-follow-missing-request.json
+?? artifacts/native/P0-02/wire/frame-error-item-after-end.json
+?? artifacts/native/P0-02/wire/frame-error-nonstream-via-mux.json
+?? artifacts/native/P0-02/wire/frame-error-open-payload-empty.json
+?? artifacts/native/P0-02/wire/frame-error-unknown-endpoint.json
+?? artifacts/native/P0-02/wire/frame-error-uplink-overflow.json
+?? artifacts/native/P0-02/wire/frame-session-control-baseline-deflate-negotiated.json
+?? artifacts/native/P0-02/wire/frame-session-control-baseline.json
+?? artifacts/native/P0-02/wire/frame-session-control-projection.json
+?? artifacts/native/P0-02/wire/frame-session-follow-assistant-stream.json
+?? artifacts/native/P0-02/wire/frame-session-follow-event.json
+?? artifacts/native/P0-02/wire/frame-session-follow-snapshot.json
+?? artifacts/native/P0-02/wire/frame-session-follow-user-message.json
+?? artifacts/native/P0-02/wire/frame-stream-end.json
+?? artifacts/native/P0-02/wire/run-summary.json
+?? artifacts/native/P0-03/README.md
+?? artifacts/native/P0-03/hilog-excerpt.txt
+?? artifacts/native/P0-03/p03-01-native-ready.jpeg
+?? artifacts/native/P0-03/p03-02-coldstart.jpeg
+?? artifacts/native/P0-03/p03-03-ready-fixed.jpeg
+?? artifacts/native/P0-03/p03-04-fault-403.jpeg
+?? artifacts/native/P0-03/p03-05-401-connect.jpeg
+?? artifacts/native/P0-03/p03-06-repaired-ready.jpeg
+?? artifacts/native/P0-03/p03-07-web-mode.jpeg
+?? artifacts/native/P0-03/p03-10-back-to-native.jpeg
+?? artifacts/native/P0-03/p03-11-recovered-from-403.jpeg
+?? artifacts/native/P0-03/p03-12-reenter-after-leave.jpeg
+?? artifacts/native/P0-03/p03-13-after-logout.jpeg
+?? artifacts/native/P0-03/p03-14-coldstart-after-logout.jpeg
+?? artifacts/native/P0-03/p03-15-final-repaired-ready.jpeg
+?? artifacts/native/P0-03/spike/README.md
+?? artifacts/native/P0-03/spike/device-verification-matrix.md
+?? artifacts/native/P0-03/spike/docs-sources.md
+?? artifacts/native/P0-03/spike/extract-sdk-facts.cjs
+?? artifacts/native/P0-03/spike/openharmony-source-findings.md
+?? artifacts/native/P0-03/spike/sdk-excerpts.md
+?? artifacts/native/P0-03/spike/sdk-facts.json
+?? artifacts/native/P0-03/spike/sdk-sha256.txt
+?? artifacts/native/P0-03/ui-02-connect.txt
+?? artifacts/native/P0-03/ui-03-settings.txt
+?? artifacts/native/P0-03/ui-04-settings-native.txt
+?? artifacts/native/P0-03/ui-05-filled.txt
+?? artifacts/native/P0-03/ui-12-pairing-wait.txt
+?? artifacts/native/P0-03/ui-13-native-ready.txt
+?? artifacts/native/P0-03/ui-14-devtools.txt
+?? artifacts/native/P0-03/ui-15-fault403.txt
+?? artifacts/native/P0-03/ui-17-before-401.txt
+?? artifacts/native/P0-03/ui-18-after-401.txt
+?? artifacts/native/P0-03/ui-19-ready-again.txt
+?? artifacts/native/P0-03/ui-22-web-now.txt
+?? artifacts/native/P0-03/ui-25-switch-confirm.txt
+?? artifacts/native/P0-03/ui-26-back-to-native.txt
+?? artifacts/native/P0-03/ui-28-fault403-again.txt
+?? artifacts/native/P0-03/ui-30-recovered-final.txt
+?? artifacts/native/P0-03/ui-31-leave-dialog.txt
+?? artifacts/native/P0-03/ui-32-left-connect.txt
+?? artifacts/native/P0-03/ui-33-reentered.txt
+?? artifacts/native/P0-03/ui-34-settings-for-logout.txt
+?? artifacts/native/P0-03/ui-35-settings-scrolled.txt
+?? artifacts/native/P0-03/ui-36-logout-confirm.txt
+?? artifacts/native/P0-03/ui-37-after-logout.txt
+?? artifacts/native/P0-03/ui-38-coldstart-after-logout.txt
+?? artifacts/native/P0-03/ui-39-filled-again.txt
+?? artifacts/native/P0-03/ui-40-final-ready.txt
+?? docs/native-acceptance.md
+?? docs/native-capabilities.md
+?? docs/native-contracts.md
+?? docs/native-platform-spike.md
+?? docs/native-web-inventory.md
+?? docs/native-workspace.md
+?? tests/unit/connection.test.ts
+?? tests/unit/protocol.test.ts
+?? tools/inventory/README.md
+?? tools/inventory/lib/cdp.mjs
+?? tools/inventory/lib/inspect.mjs
+?? tools/inventory/lib/redact.mjs
+?? tools/inventory/run.mjs
+?? tools/inventory/sanitize.mjs
+?? tools/native-probe/README.md
+?? tools/native-probe/lib/evidence.mjs
+?? tools/native-probe/lib/http.mjs
+?? tools/native-probe/lib/pairing.mjs
+?? tools/native-probe/lib/server.mjs
+?? tools/native-probe/lib/ws.mjs
+?? tools/native-probe/package.json
+?? tools/native-probe/probe.mjs
+?? tools/native-probe/stop.mjs
+--- git status --ignored --short (artifacts/docs/tools) ---
+?? artifacts/native/
+?? docs/native-acceptance.md
+?? docs/native-capabilities.md
+?? docs/native-contracts.md
+?? docs/native-platform-spike.md
+?? docs/native-web-inventory.md
+?? docs/native-workspace.md
+?? tools/inventory/
+?? tools/native-probe/
+--- single file that .gitignore hides under artifacts/native ---
+.gitignore:15:*.log	artifacts/native/P0-01/baseline-commands.log
+--- new-line delta vs HEAD for tracked files (should be empty except native-workspace) ---
+ .gitignore                                         |   6 +
+ app/entry/src/main/ets/pages/Index.ets             | 207 ++++++++++++++++++---
+ app/entry/src/main/ets/services/AppPreferences.ets |  13 +-
+ app/entry/src/main/ets/views/SettingsSheet.ets     |  29 ++-
+ app/entry/src/main/ets/views/WorkspaceView.ets     |  56 ++++--
+ 5 files changed, 265 insertions(+), 46 deletions(-)
+

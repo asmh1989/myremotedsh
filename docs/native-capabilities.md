@@ -1,0 +1,184 @@
+# DSH Remote 原生能力清单与合同登记表
+
+> 编号：P0-01（盘点）＋ P0-02（合同）整合；P0-03 设备结果见 §6。
+> 目标安装：DeepSeek Harness **0.3.0-rc.3**（Windows Desktop，`app.asar` 内 `@deepseek-ai/*` 均为 0.3.0-rc.3）。
+> 设备：HarmonyOS 7.0.0(26.0.0) 模拟器 `dsh_remote_api26`，1320×2232 @480dpi（约 440×744vp），API 26。
+> 编写：lead（整合 web-inventory / contract-scout / wire-prober / platform-spike / red-verifier 的证据）；日期：2026-12-17（UTC+8）。
+> **状态只按证据写**：`已实测`（落盘于 `artifacts/` 的真实请求/响应/设备日志）、`已核源码`、`未查`、`未实测`、`不支持`、`受限`。
+> **能力状态**（手册 §3 词表）：`supported` / `denied` / `unsupported` / `temporarilyUnavailable` / `unknown`。没有实测依据的一律 `unknown` 或标 `已核源码`，不写成 supported。
+
+证据来源（全部在仓库内，脱敏）：
+
+| 文档 | 内容 |
+|---|---|
+| [docs/native-web-inventory.md](native-web-inventory.md) | P0-01 原 Web 工作台逐入口盘点（按钮、菜单、快捷键、条件、错误、所属插件、证据索引） |
+| [docs/native-contracts.md](native-contracts.md) | P0-02 业务合同（HTTP RPC、`/api/remote.mux`、Session、历史事件、工作区、启动依赖、328 端点摘要、错误码、争议裁决） |
+| [docs/native-platform-spike.md](native-platform-spike.md) | P0-03 平台能力侦察（Network Kit http/WebSocket、Asset Store Kit、WebCookieManager 的 SDK 行号事实与设备验证矩阵） |
+| [docs/native-acceptance.md](native-acceptance.md) | 逐编号验收记录、问题台账、红队复核（含未通过/受限项） |
+| [artifacts/native/P0-01/](../artifacts/native/P0-01/) | 基线命令输出、环境事实、设备基线截图、Web 盘点 153 件证据 |
+| [artifacts/native/P0-02/](../artifacts/native/P0-02/) | `static/`（328 端点 / 129 错误码摘要）＋ `wire/`（82 checks：76 pass / 6 info / 0 fail；含真实帧样本） |
+| [artifacts/native/P0-03/](../artifacts/native/P0-03/) | 设备自检证据、`spike/` 平台矩阵与 SDK 摘录、README 时间线 |
+
+---
+
+## 1. 环境基线（P0-01）
+
+| 项 | 值 | 证据 |
+|---|---|---|
+| DSH | `0.3.0-rc.3`（`dsh-desktop`／`dsh-base`／`dsh-web-app` 等包一致） | [P0-01/environment-facts.md](../artifacts/native/P0-01/environment-facts.md)、web-inventory §1 |
+| 隔离 profile | 全新 `DSH_HOME`；bundles 只有 `@deepseek-ai/dsh-base`、`@deepseek-ai/dsh-web-app`；`cordis.patch.yml: []`；无第三方插件 | web-inventory §2.1 |
+| 客户端构建 | CLT 26.0.0.865；SDK 26.0.0.105 / API 26；hvigor 6.26.9；ohpm 26.0.0.630；hdc 3.2.0f；Emulator 26.0.0.402；JDK 21.0.13.1 | 同上 |
+| Node | 系统 `v24.15.0`（纯逻辑测试）；activate 后 CLT `v24.14.1` | [P0-01/baseline-commands.txt](../artifacts/native/P0-01/baseline-commands.txt) |
+| 设备 | 模拟器 `dsh_remote_api26`，PHEMU-FD00，HarmonyOS 7.0.0(26.0.0)，1320×2232@480dpi（≈440×744vp），4 核/4GB；hdc target `127.0.0.1:5555` | [P0-01/environment-facts.md](../artifacts/native/P0-01/environment-facts.md) |
+| LAN 测试地址 | `2.0.1.3`（Host 绑定地址）；仅可信局域网 HTTP，**传输未加密** | P0-03 证据 |
+| 隔离实例（本机本轮） | 3080/3081（web-inventory）、3082 被既有实例占用未动、3083/3084（wire-prober）、3090（P0-03 设备；3091 未用） | 各 README |
+| 版本边界 | 相同版本不保证插件相同：真实用户 profile 可能多装插件；本清单只代表“0.3.0-rc.3 + 默认 Web profile” | web-inventory §0/§2 |
+
+### 1.1 原 Web 已安装扩展（隔离 profile 观察）
+
+- 默认 bundle 内的客户端插件（DOM `data-plugin` 实测）覆盖：侧栏、工作区/会话列表、对话/Composer、输入触发菜单、模型选择、Agent 预设、权限预设、右栏（文件树/文档预览/终端）、插件管理、设置、主题、快捷键、远程连接、自动化任务、目录选择（Host）。
+- 随包但 **Web profile 禁用**：`@deepseek-ai/dsh-client-ui-sidebar-browser`（**仅 Desktop** 的浏览器 tab）；`dsh-tool-session-control` 等 20+ 项。
+- 隔离实例 `/` 菜单可见 5 个环境自带 skills（`computer-use`、`diagnose-windows-sandbox-acl`、`dsh-doc`、`dsh-upgrade-plugin`、`office`）——来自本机环境，不代表所有用户。
+
+> 结论：**原生二版不假设 Web 插件清单**。P0 仅依赖已锁定的业务合同（§3）；每个后续编号开始前重新核对当时安装版本的合同。
+
+---
+
+## 2. 原 Web 工作台能力盘点摘要（给原生排期）
+
+完整逐项表（入口/文案/控件/条件/快捷键/错误/插件/证据）见 [native-web-inventory.md](native-web-inventory.md) §3–§7。下表是给原生二版的结论摘要。
+
+| 领域 | 0.3.0-rc.3 Web 事实（实测/源码） | 原生二版定位 | 证据/备注 |
+|---|---|---|---|
+| 启动/引导 | 首次进入有“预览版说明”→ “开始使用”（登录 DeepSeek 或添加 API Key）→ 可“稍后配置”；未配置模型仍可看欢迎页/打开菜单，发送会创建会话并失败为 `处理失败 / MISSING_CREDENTIAL (llm-deepseek: no API key …)` | 原生 P0 不做 onboarding；P0-06 前只做数据链路；错误文案可沿用三层结构 | web-inventory §3.1、证据 01/02/03/42 |
+| 登录（Web） | 无 Cookie 打开根 → HTTP 401 登录页（`连接到此 Host`、`输入登录令牌或链接`、`申请配对`）；**owner token URL 含 `?token=` 明文显示在 设置→远程连接** | 原生客户端**绝不展示/回传 owner token**；只走官方配对 + Remote Cookie | web-inventory §3.1 A5、§7；contract §2.8 |
+| 工作区/项目 | 新 profile 自带默认工作区；“添加工作区”是 **Host 目录服务**对话框（`dsh-host-directory-picker-auto`，非手机文件选择器、非浏览器 `<input type=file>`）；侧栏/Composer 共享工作区选择器 | P1-03 原生项目树；P0 可按 cwd 分组降级；**不调用手机文件选择器** | web-inventory §3.2/§3.9；contract §6/§12.1(15) |
+| 会话列表 | 按工作区显示会话；行右键菜单（重命名/归档/删除等，源码）；搜索/视图选项；`session/list` 无分页全量返回（实测 cursor 被忽略） | P0-04 只读列表（`session/list`）；P1-04 再补搜索/分页/菜单 | contract §4.1、§12.1(1) |
+| 对话/Composer | 主区 hero `探索未至之境`；“选择工作区/标准模式”/模型/权限预设；`+`/`/` 触发菜单、`@` 引用；发送/停止；附件、审批、提问、Goal/Plan/SubAgent 等 | P0-05/06 仅文本 prompt + follow；其余 P1/P2 | web-inventory §3.3/§3.4；contract §4.4–4.8 |
+| 消息/工具 | 消息区、工具卡、错误卡、复制、上下文注入折叠等 | P2；P0 只做最小文本事件展示 | web-inventory §3.4 |
+| 右侧栏 | 工作区文件树（文档预览 Markdown/代码/文本）、终端（真实 cmd.exe/xterm）、更多工具；**浏览器 tab 仅 Desktop** | P3；P0 不做 | web-inventory §3.5、§2.3 |
+| 设置/模型/账号 | 模态 4 页签：通用/模型/Agent 预设/远程连接；主题、字号、发送行为、导入/上传日志等；远程连接页有 owner 地址/二维码/设备管理 | P1+/P5；P0 只读 `session/list` 所用合同；不读 owner token | web-inventory §3.7；contract §12.1(17) |
+| 自动化任务 | `main` 槽的 schedule 页面 | P4；未查 | web-inventory §3.6 |
+| 插件管理 | 内置插件配置（子智能体/网页搜索/Agent 循环/终端/自动电脑操作）、实验性插件（默认关）、添加插件对话框 | P6；未查 | web-inventory §2.4/§3 |
+| 快捷键 | Web 默认大量 `Ctrl+Alt+…`（与 Desktop 不同）；`Ctrl+/` 快捷键面板 | P1 之后参考；设备无键盘为主 | web-inventory §4 |
+| 目录选择 | **Host 原生目录浏览器**（页面内对话框，经 Host 目录 RPC）；手机端无法复用手机文件选择器 | 原生 P1-03 需 Host 目录接口；P0 不碰 | web-inventory §3.9；red-verifier 提醒 |
+
+**关键观察（对原生的约束）**
+
+1. 原 Web 是“单页壳 + 插件槽”；**原生不是复刻 0.3.0-rc.3 Web DOM**，而是直接走已锁定的 HTTP/WS 合同；启动**不需要加载 Web、不需要 DOM 注入**（contract §7）。
+2. 未配置模型时 Web 的发送失败路径（`turn/end{kind:'error'}`）是隔离环境里唯一真实模型结果；**真实 assistant 完成/Tool/审批需有模型的已授权测试环境**（P0-06 前置，见 §7）。
+3. 远程登录 = **owner 全权**（默认只有 owner principal）；没有只读角色，写能力边界靠原生 UI 约束与版本校验，不靠“假只读”。
+4. 原生 UI 必须区分：**设备配对（Remote Cookie）** / **Agent 审批** / **访问模式**；owner token 与 Cookie 不进页面状态、URL、日志或回放样本。
+
+---
+
+## 3. 合同登记表（复制自手册 §3，按读/写/流展开）
+
+> 约定：`R` 只读、`W` 写、`S` 流。方法名均为 `POST /api/<namespace>/<method>` 的 `<namespace>/<method>`。
+> 证据状态：**设备实测**＝真机/模拟器上的 App 调用；**wire 实测**＝`artifacts/native/P0-02/wire/run-summary.json` 的 pass check（82 checks）；**已核源码**＝rc3 快照行号（contract 文档）；未列者未查。
+> 所有 RPC 的权限均为 **owner**（唯一登录 principal）；所有请求均需同源 `Origin`/`Host` 栅栏与 Remote Cookie（`dsh-remote-*`）。
+
+| 功能 | 类 | 真实方法 / 路径 | 合同要点（参数、结果、可空） | 证据状态（2026-12-17） | 原生入口 / 降级 | 超时 / 取消 / 重试 |
+|---|---|---|---|---|---|---|
+| 登录探活 | R | `HEAD /`（也支持 `GET /`，但 Web 首页需加载） | 有 Cookie→200；无/坏 Cookie→401；Host/Origin 栅栏失败→403。带 `Cache-Control: no-store` 可避免缓存 | **设备实测**（P0-03：200 / 401 / 403 注入）；wire 实测（200/401/403 边界） | `NativeHttp.headRoot` → `NativeSessionSdk.probe`；401→失效回配对；403→提示信任问题不清凭据 | 6s 超时；只读可重试；403 不自动重试 |
+| 只读 RPC | R | `session/list` | args **`{_request:{}}`**（必填键 `_request`，多/少键→200+`gateway/arguments-invalid`）；返回 `{items:[…]}`，无分页/无 nextCursor，按 `updatedAt` 降序；items 字段 `sessionId,updatedAt,running,blank,agentAvailable,projections{kind,asOfSeq,values{…}}`，`title` 可空/缺省；`cwd` 可缺（冷会话）；`formatStatus?` | **设备实测**（P0-03：200, 0 会话）；wire 实测（`_request` 正误、cursor 忽略、排序）；已核源码 | `NativeSessionSdk.listSessions` → `parseSessionListValue`（纯 TS 单测） | 15s 超时；只读可重试；不建议对 100+ 会话高频全量轮询（未测规模） |
+| 只读 RPC | R | `session/events`（`session/page` deprecated 同实现） | args `{request:{address:{kind:"session",sessionId},throughSeq?,beforeSeq?,maxMessages?,turnWindow?}}`；默认 `maxMessages=50`；返回 `{cursor,records:[{type:"event",event}],hasMore}`；`hasMore` 多页边界**未实测** | 已核源码＋wire 实测（空会话 cursor:2/records:3；一轮后 cursor:18/19）；**设备未测** | P0-04 历史读取 | 只读可重试；分页算法 §4.3 |
+| 只读 RPC | R | `session/state`（另有 `session/wait`；流 `session/observeState` / `session/observeEvent` / `session/observeProjections`） | `state`：`request:{sessionId}`；返回 `{cursor, running, queue, pendingInput, …}`；待审批/待输入需 `session/wait` 或轮询（`pendingInput` 变化不推 observeState）；空闲时 queue=[]；`session/wait` idle 立即返回 | 已核源码＋wire 实测（state cursor 2→18）；**设备未测** | P0-04/06 状态回读 | 只读可重试；`session/wait` 可重复 |
+| 写 RPC | W | `session/create` | `request:{workspaceId? | cwd? | sessionId? | agentPreset?}` → `{sessionId}`；无 sessionId 时**不可自动重试**（会重复建会话） | 已核源码＋wire 实测（create 成功，workspaceId/cwd 路径）；**设备未测** | P0-06 新建测试会话 | 无超时重发；失败先 `session/list` 回读 |
+| 写 RPC | W | `session/prompt` | `request:{requestId,sessionId,mode:"queue"|"steer",content:[{type:"text",text}|…],clientTimeZone?}` → `{accepted:true}`；`requestId` 持久化在 `user/message.source.rpcId`；**同 requestId 重发不重复入队（wire 实测）**；空 content 仅特定续跑；admission 可能长时间挂起 | 已核源码＋wire 实测（accepted、幂等、事件序列 seq 3..18、4 条 user/message 中仅 1 条 `source.kind=user`）；**设备未测** | P0-06；禁止自动重发写操作，仅用户显式重试复用同 requestId | 只读超时；写回执丢失→回读 `session/events`/`state`，无法确认显示“结果未知” |
+| 写 RPC | W | `session/cancel` | `request:{sessionId}` → `{accepted:true}`；只对已附着 live agent 有效，否则 `session/not-found`；keepInbox；**idle 时也 accepted 且 state 不变（wire 实测）**（不能当停止成功）；**running 中取消未实测** | 已核源码＋wire 实测（idle 分支）；running 分支**未实测**（需模型运行） | P0-06 停止；回读 state | 写操作；不自动重发；取消后以 state 回读为准 |
+| 多路流 | S | `session/control`（WS `/api/remote.mux`） | 无参数 `{args:{}}`；首帧 `{type:"baseline",value:{projections:{sessionId:{asOfSeq,values}}}}`（空 home 为 `{projections:{}}`）；后 `{type:"projection",sessionId,seq,changes:[{key,val}]}`（val 为完整新值）；baseline 只含 live 会话 | 已核源码＋wire 实测（baseline asOfSeq 2；14 projection；空 home baseline）；**设备未测（P0-05）** | P0-05；需 WS | 连接级；cancel 一逻辑流不影响其它流；断线后新 snapshot |
+| 多路流 | S | `session/follow` | args `{request:{address,activate?,assistantStream?,maxMessages?,turnWindow?}}`；首帧 `{type:"snapshot",header,cursor,records,hasMore,projections,assistantStream?}`（header.version=4；实测 7 键）；后续 `{type:"event",event}`（seq 严格 +1）、`{type:"assistant-stream",frame}`（start/chunk/end）；Web 实际 `activate:true,assistantStream:true` | 已核源码＋wire 实测（snapshot/event/assistant-stream start；双 follow 并发；cancel 一静默、另一继续；heartbeat）；**设备未测（P0-05）** | P0-05/06 主订阅 | 无重放/续传；断线后新 snapshot；cancel 不发 error/end；`assistant-stream` 无 seq，仅临时增量 |
+| 多路流 | S | `$events`（WS mux） | 首帧 `{type:'ready',clientId,host:{home}}`；用于 P1 通知；需 owner；waterfall 回复未查 | **已核源码；未实测** | P1 通知/审批；P0 不用 | — |
+| 多路流 | S | `workspace/follow` | 无 HTTP 版本（contract §12.1(15)）；结构已核源码；**完全未 wire 实测** | **已核源码；未实测** | P1 项目树；P0 可按 cwd 分组降级 | — |
+| 项目/会话 | R/W | 项目清单只经 `workspace/follow` 流（无 HTTP list）；写：`workspace/create`、`workspace/rename`、`workspace/delete`、`workspace/insertBefore`、`workspace/initializeDefault`、`archiveSession`/`pinSession` 等 | `WorkspaceView` 字段是 `title`（不是 name）+ `path`（不是 cwd）+ `sessionIds`；baseline `{items,archivedSessionIds,pinnedSessionIds}`；新项目前插。`session/list` 无 workspaceId/归档/置顶字段 | **仅已核源码；wire 未覆盖（零样本）** | P1-03；P0 可按 cwd 分组降级，不显示项目树 | 未知写能力关闭 |
+| 对话 | R/W | 历史/发送/停止 | 见 `session/events`、`session/follow`、`session/prompt`、`session/cancel`；工具调用/审批/提问属 P1/P2，**未实测**（无模型 key，隔离环境无 assistant/message/tool） | 部分已核源码＋wire；工具/审批未实测 | P0-06 最小文本；工具只读 P2 | 写操作禁止自动重发 |
+| 右栏/设置/插件 | R/W/S | `settings/describe`、`models/catalog`、插件接口等 | 未查；`settings/describe` 可能含敏感配置（服务端会 redact，但原生不展示/不缓存凭据）；`credentials/*` 绝不调 | **未查**（P1 前另立编号） | P1+/P5/P6；P0 不读 | — |
+
+### 3.1 端点 / 错误码摘要（P0-02 静态证据）
+
+- **328 个远程端点**（52 包，57 namespace），完整紧凑清单：[artifacts/native/P0-02/static/endpoints-summary.json](../artifacts/native/P0-02/static/endpoints-summary.json)（149,541 B；无凭据、无完整 schema）；生成脚本 `extract-endpoints.cjs`（可 `--full` 复现 1.6 MB schema，不入库）。
+- **129 个错误码**：[error-codes-summary.json](../artifacts/native/P0-02/static/error-codes-summary.json)（18,436 B）。
+- **HTTP 业务失败 ≠ 非 2xx**：业务失败一律 HTTP 200 + `result.ok=false`；4xx 只有栅栏/认证/媒体类型/JSON 语法/路由层。
+- 关键错误码：`gateway/arguments-invalid`（args 键不符）、`gateway/input-invalid`、`gateway/bad-request`、`gateway/internal`、`gateway/invocation-unavailable`、`gateway/signature-invalid`（流/非流载体错）、`gateway/protocol`（item-after-end 等）、`gateway/uplink-overflow`（单流 inbox 262144 B）、`session/not-found`、`unauthorized`（401）、`forbidden`（403）、`not found`（404）、`content type must be application/json`（415）、`body is not JSON`（400）。
+- **wire 实测 82 checks：76 pass / 6 info / 0 fail**（第二批 21:56:29–21:57:07；第一批 `ws-deflate-negotiation` fail 是探针 inflate 缺陷，已修复并重跑；详见 [wire/README.md](../artifacts/native/P0-02/wire/README.md) 与 [FINDINGS.md](../artifacts/native/P0-02/wire/FINDINGS.md)）。
+
+### 3.2 关键合同事实（每条都有 wire 或源码依据）
+
+1. **HTTP envelope**：`POST <origin>/api/<ns>/<method>`，`Content-Type: application/json`；body `{"type":"client-request","rpcId":"<uuid>","method":"<ns>/<method>","payload":{"args":{…}}}`；200 响应 `{"type":"server-response","rpcId":"…","result":{"ok":true,"value":…}}` 或 `{"ok":false,"error":{"code","message","details"}}`。**`payload` 必须恰为 `{args}`**，否则 `gateway/internal`。
+2. **`args` 键名 = descriptor wire 名**（`assertExactArguments` 严格）：`session/list` → `_request`；其余 session 多为 `request`；`session/control` 无参数 `{}`。多/少键 → `gateway/arguments-invalid`（200 业务失败）。
+3. **WS `/api/remote.mux`**：单条物理 WS；只文本 JSON 帧；二进制→1003，非法 JSON/重复 open→1008；client→host `open`/`item`/`end`/`cancel`，host→client `item`/`error`/`end`；`cancel` 正常静默；未知 streamId 丢弃；无重放；ping 每 2s，连续 2 次无活动→terminate（TCP 断，无 close 帧）；单流 inbox 262144 B；连接 outbox 1048576 B（未实测）。
+4. **deflate**：客户端不 offer → 无扩展、全未压缩；offer → 服务端回 `permessage-deflate` 并压缩 ≥1024 字符 frame（wire 已成功 inflate）。**设备端必须抓实际握手**（P0-05）。
+5. **`session/list` 无分页**：`_request.cursor` 被忽略；返回全量按 `updatedAt` 降序。
+6. **`requestId` 幂等**：同 requestId 重发不会重复入队（wire 实测）；仅用于用户显式重试/回读确认后的再次提交，**不是自动重试许可**。
+7. **启动不依赖 Web/DOM**：`session/list` + `session/events`/`session/state` + `session/follow` + `session/control` 都有非 DOM 路径；`window.__DSH_BOOT__` 等只是 Web 启动数据（contract §7）。
+8. **401 vs 403**：401 停重连、走失效/重新配对；403 是信任/来源问题——提示、**不清凭据、不循环配对、不自动重发写**。
+9. **重定向**：原生 HTTP 必须 `maxRedirects:0`（不跟随）；3xx 未实测（platform-spike H-D）。
+10. **同主机不同端口**：Remote Cookie 名含 authority 的 hash；A 端口 Cookie → B 端口：HEAD 401 / RPC 401 / Origin 失配 403 / Host/Origin 同时改 3084 + A Cookie 仍 401（wire `05-isolation.json`）。原生凭据按完整 origin 存（Asset alias = hash(origin) + metadata 精确比对，单测）。
+11. **配对 HTTP 路线**（P0-03 延续既有 `PairingApi`）：`POST /pairing/request` → owner 批准 → `POST /pairing/status` → `Set-Cookie dsh-remote-*`（30 天；HttpOnly; SameSite=Strict; Path=/）；细节见 contract §2.8 与 wire `01-pairing.json`。
+12. **不支持的调用**：`OPTIONS` 预检（404）、`GET/HEAD /api/...`（404）、不存在的端点（404）、流走 HTTP 或一元走 mux（`gateway/signature-invalid`）。
+
+---
+
+## 4. 启动数据依赖（结论：无 DOM 依赖）
+
+- 原 Web 首屏（`window.__DSH_BOOT__` 等）只是 Web 插件图启动数据；**原生 P0 不读取任何页面注入**（contract §7）。
+- 原生最小启动路径建议（P0-04/05 起逐步落地）：
+  1. 凭据（Asset Store，按 origin）→ `HEAD /` 探活（200）；
+  2. `session/list {_request:{}}` 拿会话列表；
+  3. 打开 `/api/remote.mux` → `session/control`（首帧 baseline）+ `session/follow`（首帧 snapshot）；
+  4. 按 `sessionId` 读 `session/events` 分页 / `session/state` 回读；
+  5. 断线：关闭旧 WS、丢弃旧 generation 回调、重开 WS、重订阅、以新 snapshot 全量替换（不续传）。
+- **降级**：仅 HTTP 可用（WS 不通）时可显示 `session/list`/`session/events` 只读快照，但无实时；P0-05 失败分支按手册处理（核查设备头部/同源/协议，不改 Host 信任策略）。
+
+---
+
+## 5. 合同登记表使用说明（写能力门槛）
+
+- 只有同时满足：① 有已锁定的合同与样例（wire 或源码行号）；② 有匹配测试；③ 原生入口已实现并有设备证据；④ 写操作有回读/幂等/结果未知策略，才把对应能力标 `supported` 并提供写入口。
+- `unknown` / `已核源码` / `未实测` 的写能力（项目树写、重命名、归档、删除、设置、插件、终端、附件、审批、提问、Git 等）在原生中**隐藏或只读**；不得试写探测。
+- 所有 P0 查询为 **owner 全权**，无方法级最小权限；产品边界=“设备是否获批 + 本地注销/撤销”。
+- **安全红线**：Cookie/owner token/配对码/真实用户数据/未脱敏流量绝不入库；证据脱敏见各 README。
+
+---
+
+## 6. P0-03 设备实测回填（认证与 HTTP）
+
+> 完整记录、时间线与命令见 [docs/native-acceptance.md](native-acceptance.md) P0-03 与 [artifacts/native/P0-03/README.md](../artifacts/native/P0-03/README.md)。设备：模拟器 API 26；DSH 0.3.0-rc.3 隔离实例 `http://2.0.1.3:3090`。
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| 配对批准后先保存凭据（不依赖旧 Web 页） | ✅ `credential saved: origin=http://2.0.1.3:3090 persisted=true`（Asset Store，非内存降级） | hilog 摘录（P0-03/README）、`ui-13`/`p03-03` |
+| `HEAD /` 同源 + Cookie | ✅ HTTP 200；`session/list` 200 · 0 会话 · 104 ms | `ui-13-native-ready.txt`、`p03-03-ready-fixed.jpeg` |
+| 冷启动恢复 | ✅ force-stop 后新 PID：`credential loaded … persisted=true`（21:51:17.676 → ready 21:51:17.753）→ 最终 B4 上 21:55:03.169 同样 `loaded persisted=true` | `ui-17`、`p03-05-401-connect.jpeg` 前的时间线、`hilog-excerpt.txt` |
+| 401（轮换 DSH_HOME/签名密钥后旧 Cookie） | ✅ HEAD 401 → `phase=unauthorized` → 1.4s 后自动 `credential cleared` → 连接页“登录状态已失效，请重新申请配对以继续。”；重新配对后 ready（新 loginTag/代次） | `ui-17→18→19`、`p03-05-401-connect.jpeg`、`p03-06-repaired-ready.jpeg` |
+| 403 故障注入（跨站 + 不带 Cookie 的 HEAD） | ✅ HTTP 403 → `phase=forbidden`；提示来源/信任问题，**不清凭据、不循环配对、不自动重试**；点“恢复正常校验”→ ready，凭据/登录隔离标识/代次不变 | `ui-15`、`ui-28`、`ui-30`、`p03-04-fault-403.jpeg`、`p03-11-recovered-from-403.jpeg` |
+| 离开 → 继续上次会话（凭据保留） | ✅ 离开不改凭据/登录标识；继续 → 新代次 ready | `ui-31..33`、`p03-12-reenter-after-leave.jpeg` |
+| 本地退出登录 → 冷启动 → 重新配对 | ✅ `credential cleared`；连接页无“继续上次会话”；冷启动不自动进入；重新配对成功 ready | `ui-34..40`、`p03-13/14/15` |
+| 同主机不同端口隔离（**设备端未单独实测**，见 §7） | ⚠️ 单测 alias 不同 + origin 精确比对；wire 实测同 Cookie 换端口 401/403；设备端仅单 origin 全流程 | `tests/unit/connection.test.ts`；`wire/05-isolation.json` |
+| 跨源重定向 | ⚠️ 未实测（`maxRedirects:0` 已按 API 23+ 设置；3xx 行为见 platform-spike H-D） | platform-spike 矩阵 |
+| 两模式切换（native ⇄ Web） | ✅ 原生→Web：共享凭据 store 注入 ArkWeb cookie 成功（无旧 Web 页预先保存）；Web→原生：确认对话框、代次递增、ready | `p03-07-web-mode.jpeg`、`ui-19..26`、`p03-10-back-to-native.jpeg` |
+| 日志/Preferences 暴露面 | ✅ 设备 hilog 只打印 origin / persisted 布尔；无 Cookie 值；Preferences 仅非敏感偏好；证据扫描无凭据 | P0-03 README 扫描记录；red-verifier 复核 |
+
+---
+
+## 7. 缺口 / 风险 / 下一步（截至 P0-03）
+
+**P0-03 已证明**：凭据受保护存储与冷启动恢复、HEAD 200/401/403 分流、只读 `session/list`、退出/离开/重新配对/模式切换、403 不清凭据不循环。
+**P0-03 未证/受限（须保留在验收）**：
+1. 同主机不同端口**设备端**隔离：仅单测 + wire（设备无多 origin 入口可切 lastOrigin；如需强证需加“设备端多 origin 切换”入口或调试夹具——未做）。
+2. 跨源重定向（3xx）行为、`response.header` 形态、`maxRedirects:0` 遇 302 结果未实测。
+3. 卸载应用后 Asset 记录清除、锁屏/首次解锁前读取（ASSET `DEVICE_FIRST_UNLOCKED`）、24000002/OVERWRITE 边界未单独实测。
+4. `persisted=false`（内存降级）时用户可见提示未做（自检页有文案；Index 只 hilog）——后续补。
+5. `performLogout` 的 ArkWeb `clearAllCookiesSync(false)` 是**全局清**（会清同设备其他 Web 登录态），验收按“全局”记录；原生 Asset 按 origin 隔离。
+6. P0-05（WS）全部待设备实测：`supportOriginPort:true`、Cookie 头、自动 Pong/心跳存活、deflate 协商与解压、帧上限、close code、101 后首帧。
+7. P0-04：多会话排序/同名/分页边界/已删除会话/与 Web 对比（真实数据）；`session/events` 多页 `hasMore`。
+8. P0-06：running cancel、assistant 完成、tool 只读、电脑端对照——**隔离环境无模型 key**，需有模型的已授权测试环境（费用风险；不拿生产项目做测试）。
+9. `workspace/follow` 无 wire 实测；P1 项目树前需补测。
+10. Web 盘点中未测项（真实用户 profile 插件、真实会话数据、审批/工具交互等）见 web-inventory §7；其隔离环境无模型 key，消息/工具类多为源码级。
+
+**下一编号**：P0-04 会话只读（`session/list` + `session/events` 分页 + 真实会话夹具 + 与 Web 对比），然后 P0-05（Network Kit WS）。
+
+---
+
+*来源与签署：lead 整合；P0-01 盘点：web-inventory；P0-02 合同：contract-scout + wire-prober；P0-03 平台：platform-spike；红队：red-verifier。任何状态如需升级，必须补落盘证据并同步更新本表与 native-acceptance。*

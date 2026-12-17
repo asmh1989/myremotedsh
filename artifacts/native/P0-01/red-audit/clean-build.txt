@@ -1,0 +1,64 @@
+== red-verifier clean-room build in temp copy 2026-12-17T21:41:09.2961103+08:00 ==
+source: D:\git\myremotedsh\app (excluding entry\build and .hvigor caches)
+copy: C:\Users\sun\AppData\Local\Temp\dsh-red-clean-build-214109\app
+files copied: 164
+
+[32minstall completed in 0s 37ms[39m
+> hvigor [32mFinished :entry:clean... after 3 ms [39m
+> hvigor [33mWARN: The version number of the 'entry' module does not comply with the SemVer specification.
+               This will affect the installation and publication by ohpm.
+               Make sure the value of version in the oh-package.json5 file of the module complies with the SemVer specification.[39m
+> hvigor [32mFinished :entry:default@PreBuild... after 151 ms [39m
+> hvigor [32mFinished :entry:default@CreateModuleInfo... after 2 ms [39m
+> hvigor [32mFinished :entry:default@GenerateMetadata... after 4 ms [39m
+> hvigor [32mFinished :entry:default@ConfigureCmake... after 1 ms [39m
+> hvigor [32mFinished :entry:default@MergeProfile... after 30 ms [39m
+> hvigor [32mFinished :entry:default@CreateBuildProfile... after 3 ms [39m
+> hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgContextInfo... after 6 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 3 ms [39m
+> hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 1 ms [39m
+> hvigor [32mFinished :entry:default@MakePackInfo... after 4 ms [39m
+> hvigor [32mFinished :entry:default@SyscapTransform... after 2 ms [39m
+> hvigor [32mFinished :entry:default@ProcessProfile... after 105 ms [39m
+> hvigor [32mFinished :entry:default@ProcessRouterMap... after 3 ms [39m
+> hvigor [32mFinished :entry:default@ProcessShareConfig... after 3 ms [39m
+> hvigor [32mFinished :entry:default@ProcessStartupConfig... after 2 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 2 ms [39m
+> hvigor [32mFinished :entry:default@ProcessResource... after 4 ms [39m
+> hvigor [32mFinished :entry:default@GenerateLoaderJson... after 8 ms [39m
+> hvigor [32mFinished :entry:default@ProcessLibs... after 5 ms [39m
+> hvigor [32mFinished :entry:default@CompileResource... after 287 ms [39m
+> hvigor [32mFinished :entry:default@DoNativeStrip... after 3 ms [39m
+> hvigor [32mFinished :entry:default@BuildJS... after 3 ms [39m
+> hvigor [32mFinished :entry:default@CacheNativeLibs... after 11 ms [39m
+> hvigor [33mWARN: [33mWARN: [33m[33mArkTS:WARN File: C:/Users/sun/AppData/Local/Temp/dsh-red-clean-build-214109/app/entry/src/main/ets/services/PairingApi.ets:34:36
+ The system capacity of this api 'createRandom' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/sun/AppData/Local/Temp/dsh-red-clean-build-214109/app/entry/src/main/ets/services/PairingApi.ets:35:25
+ The system capacity of this api 'generateRandomSync' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/sun/AppData/Local/Temp/dsh-red-clean-build-214109/app/entry/src/main/ets/pages/Index.ets:64:23
+ 'getContext' has been deprecated.
+[39m[39m
+[39m
+> hvigor [32mFinished :entry:default@CompileArkTS... after 5 s 378 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgModuleJson... after 3 ms [39m
+> hvigor [32mFinished :entry:default@ProcessCompiledResources... after 1 ms [39m
+> hvigor [32mFinished :entry:default@PackageHap... after 387 ms [39m
+> hvigor [32mFinished :entry:default@PackingCheck... after 5 ms [39m
+> hvigor [33mWARN: No signingConfig found for product default[39m
+> hvigor [32mFinished :entry:default@SignHap... after 1 ms [39m
+> hvigor [32mFinished :entry:default@CollectDebugSymbol... after 1 ms [39m
+> hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 9 s 942 ms [39m
+
+34 tasks in total: 34 executed, 0 up-to-date
+C:\Users\sun\AppData\Local\Temp\dsh-red-clean-build-214109\app\entry\build\default\outputs\default\entry-default-unsigned.hap
+clean-build-exit=0
+clean-build-wall-sec=11.72
+
+== HAP facts ==
+C:\Users\sun\AppData\Local\Temp\dsh-red-clean-build-214109\app\entry\build\default\outputs\default\entry-default-unsigned.hap | 1474934 bytes | 2026-12-17T21:41:20.8238868+08:00 | sha256=B744D31BB975241600986CDEE719E1277D94DADD7411D7B57EAAD15E168AE668
+tempdir=C:\Users\sun\AppData\Local\Temp\dsh-red-clean-build-214109

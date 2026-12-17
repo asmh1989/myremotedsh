@@ -1,0 +1,59 @@
+新会话
+Ctrl
++
+Alt
++
+N
+插件
+自动化任务
+更多
+工作区
+demo-workspace
+新会话
+默认工作区
+更多
+探索未至之境
+预览版
+demo-workspace
+标准模式
+添加
+文件
+file
+目标
+goal
+设置或查看长期任务目标
+计划
+plan
+进入或退出计划模式
+反馈
+feedback
+发送关于当前会话的反馈
+指令
+压缩
+compact
+压缩以上对话内容
+权限
+permission
+切换权限预设（沙箱模式与审批策略）
+模型
+model
+选择本会话使用的模型
+下载日志
+export
+将当前会话内容导出为 ZIP
+技能
+computer-use
+MUST read and follow this entire skill before any cua tool call, including capability queries, accessibility reads, screenshots, app/window operations, and input actions. Defines rules for minimizing disruption, handling failures, obtaining user approval, and protecting privacy. If this skill cannot be read, stop before using cua.
+diagnose-windows-sandbox-acl
+Use on Windows for unexpected DSH sandbox access denials: workspace writes or listing fail, or an ordinarily readable path cannot be read. One bundled command inspects the path and every ancestor and repairs the ACL problems it proves in that same run. Expected confinement denials need no ACL repair.
+dsh-doc
+Use when a task needs facts about DeepSeek Harness (DSH) itself, such as how a feature, setting, plugin, agent preset, tool, or Cordis API of the running installation works; when the user asks to design, review, build, install, enable, or debug a DSH plugin, bundle, MCP connection, agent preset, plugin icon or detail page, or a DSH tool definition or skill; and when upgrading a plugin or profile to a newer DSH release. Loading it grants no permission to change files or the profile.
+dsh-upgrade-plugin
+Use when installed DSH plugins stopped loading after a DSH upgrade, or when asked to find, fix, re-enable, upgrade, or check compatibility of profile plugins against the running DSH version.
+office
+Create, read, edit, and validate Word, PowerPoint, and Excel files; render Office files and PDFs; convert or recalculate. Load first to enable document_render, document_convert, document_recalculate.
+
+/
+
+工作区内修改
+请选择模型

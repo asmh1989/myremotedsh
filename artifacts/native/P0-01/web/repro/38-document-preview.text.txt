@@ -1,0 +1,27 @@
+新会话
+Ctrl
++
+Alt
++
+N
+插件
+自动化任务
+更多
+工作区
+demo-workspace
+新会话
+默认工作区
+更多
+探索未至之境
+预览版
+demo-workspace
+标准模式
+描述你想要构建的内容, / 调用指令, @ 文件或对话
+请选择模型
+文件
+README.md
+%TEMP%\dsh-native-inventory-repro\fixtures\demo-workspace\README.md
+Markdown
+Demo Workspace
+
+P0-01 inventory fixture. Not real user data.

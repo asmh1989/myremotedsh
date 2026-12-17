@@ -1,0 +1,90 @@
+新会话
+Ctrl
++
+Alt
++
+N
+插件
+自动化任务
+更多
+工作区
+demo-workspace
+@hello
+刚刚
+默认工作区
+更多
+@hello
+标准模式
+会话面板
+对话
+轨迹
+环境
+demo-workspace
+%TEMP%/dsh-native-inventory\fixtures
+@hello
+21:55
+处理失败
+处理失败
+已注入上下文
+本轮运行失败llm-deepseek: no API key for provider route "deepseek-official"; store DEEPSEEK_API_KEY through the credentials service (the web Models page writes it), or export DEEPSEEK_API_KEY in the launching environment
+MISSING_CREDENTIAL
+发消息或创建任务, / 调用指令, @ 文件或对话
+工作区内修改
+请选择模型
+1 轮 1 步
+设置
+通用设置
+模型
+Agent 预设
+远程连接
+关闭
+通用设置
+常规
+语言
+中文
+外观
+浅色
+深色
+跟随系统
+字号大小
+仅影响会话内容的字号
+14
+px
+会话偏好
+会话默认权限
+选择新会话的默认权限模式
+工作区内修改
+工作步骤展示
+选择希望看到多少工具调用细节
+详细
+工作步骤收起时机
+选择何时自动收起工作步骤
+回答结束后
+收起后显示的回复
+工作步骤收起后，保留哪些助手回复
+全部回复
+个性化推荐
+针对你对 DSH 的个性化需求，在回答下方展示推荐卡片
+显示代码工作视图
+开启后，显示轨迹、本轮代码差异，可选择完整的 Agent 预设切换
+性能与用量
+选择性能与用量信息展示的详细程度
+详细
+启用新版文件预览
+交互与快捷键
+繁忙时的发送行为
+智能体运行时 Enter 键和发送按钮的行为；Cmd/Ctrl+Enter 使用另一行为
+排队发送
+快捷键
+
+查看和编辑当前可用的快捷键和输入操作
+
+编辑快捷键
+数据管理
+在使用官方模型 API 时上传 Session Log
+帮助改进 DeepSeek 模型与产品
+导入 DeepSeek 会话
+从 DeepSeek 账号或官网导出的 ZIP 文件导入聊天记录，在 DeepSeek Harness 中继续对话
+导入
+版本与更新
+当前版本：0.3.0-rc.3

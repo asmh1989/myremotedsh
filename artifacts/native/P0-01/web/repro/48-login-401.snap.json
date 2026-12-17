@@ -1,0 +1,87 @@
+{
+  "name": "48-login-401",
+  "info": {
+    "href": "http://2.0.1.3:3081/",
+    "search": "",
+    "title": "连接到此 Host",
+    "lang": "zh",
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "scroll": {
+      "w": 1440,
+      "h": 900
+    },
+    "text": "连接到此 Host\n\n请用以下任意方式验证登录\n\n输入登录令牌或链接\n\n在已登录设备的「设置 → 远程连接」中复制链接，粘贴到此处\n\n继续\n配对此设备\n\n申请后，在另一台已登录设备的“设置 → 远程连接”核对配对码并批准，此设备将自动登录。\n\n申请配对"
+  },
+  "overlays": [],
+  "controls": [
+    {
+      "tag": "INPUT",
+      "role": null,
+      "type": "password",
+      "aria": null,
+      "title": null,
+      "text": "",
+      "placeholder": "http://2.0.1.3:3081/?token=xxx",
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": null,
+      "slot": null,
+      "rect": [
+        565,
+        377,
+        310,
+        44
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "submit",
+      "aria": null,
+      "title": null,
+      "text": "继续",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": null,
+      "slot": null,
+      "rect": [
+        565,
+        433,
+        310,
+        44
+      ],
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "type": "button",
+      "aria": null,
+      "title": null,
+      "text": "申请配对",
+      "placeholder": null,
+      "disabled": false,
+      "expanded": null,
+      "checked": null,
+      "value": "",
+      "plugin": null,
+      "slot": null,
+      "rect": [
+        565,
+        638,
+        310,
+        44
+      ],
+      "visible": true
+    }
+  ]
+}

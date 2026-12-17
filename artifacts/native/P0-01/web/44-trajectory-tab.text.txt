@@ -1,0 +1,62 @@
+新会话
+Ctrl
++
+Alt
++
+N
+插件
+自动化任务
+更多
+工作区
+demo-workspace
+@hello
+默认工作区
+更多
+@hello
+标准模式
+会话面板
+对话
+轨迹
+时长
+⊟
+轮次
+⊟
+调用
+⊟
+子调用
+输入
+模型
+工具
+系统
+	
+初始系统提示词
+
+
+第 1 轮
+#1
+用户
+	
+@hello
+
+
+上下文
+	
+<system-reminder> The following information describes your current session: Current working directory: "%TEMP%\dsh-native-inventory\fixtures\demo-workspace". Current DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: "%TEMP%\dsh-native-inventory\fixtures\demo-workspace". Some platform temporary areas may also be writable. Approval prompts are enabled in this session: operat…
+
+
+上下文
+	
+<system-reminder> A skill is a reusable set of task-specific instructions. The following skills are available in this session: <available_skills> computer-use: MUST read and follow this entire skill before any cua tool call, including capability queries, accessibility reads, screenshots, app/window operations, and input actions. Defines rules for minimizing disruption, handling failures, obtaining user approval, and protecting privacy. If this skill cannot be read, stop before using cua. diagnose-windows-sa…
+
+
+上下文
+	
+<system-reminder> Time sampled while preparing turn 1, step 1: 2026-12-17T21:55:47+08:00[Asia/Shanghai] Browser time zone for this request: Asia/Shanghai. Interpret otherwise-unqualified dates and times in this zone. Elapsed since the preceding model-visible message: unavailable. </system-reminder>
+
+
+	
+发消息或创建任务, / 调用指令, @ 文件或对话
+工作区内修改
+请选择模型
+1 轮 1 步
+更多会话视图

@@ -1,0 +1,73 @@
+== red-verifier clean-room build (current tree, verified pre-build copy) ==
+started: 2026-12-17T22:08:19.7541228+08:00
+workspace: D:\git\myremotedsh; HEAD: 1207010252804ca2d85f6920f18da18642d26b0a; worktree entries: 421
+copy: C:\Users\sun\AppData\Local\Temp\dsh-red-clean-build-final-220819
+robocopy app (exclude <src>\entry\build + <src>\.hvigor) exit=1; robocopy scripts\env exit=1 (robocopy <8 = success)
+PRE-BUILD copy: files=173; entry\build exists=False; .hvigor exists=False
+source app files (excl entry\build, .hvigor)=173
+copy vs source (excl.) file-set+hash mismatches: 0 
+== clean-room build: Invoke-HarmonyBuild.ps1 -ProjectDir <copy>\app -Unsigned ==
+[build] ohpm install --all  (cwd=C:\Users\sun\AppData\Local\Temp\dsh-red-clean-build-final-220819\app)
+[32minstall completed in 0s 43ms[39m
+[build] hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+> hvigor [32mFinished :entry:clean... after 2 ms [39m
+> hvigor WARN: The version number of the 'entry' module does not comply with the SemVer specification.
+               This will affect the installation and publication by ohpm.
+               Make sure the value of version in the oh-package.json5 file of the module complies with the SemVer specification.
+> hvigor [32mFinished :entry:default@PreBuild... after 123 ms [39m
+> hvigor [32mFinished :entry:default@CreateModuleInfo... after 1 ms [39m
+> hvigor [32mFinished :entry:default@GenerateMetadata... after 3 ms [39m
+> hvigor [32mFinished :entry:default@ConfigureCmake... after 1 ms [39m
+> hvigor [32mFinished :entry:default@MergeProfile... after 24 ms [39m
+> hvigor [32mFinished :entry:default@CreateBuildProfile... after 3 ms [39m
+> hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgContextInfo... after 9 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 2 ms [39m
+> hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 1 ms [39m
+> hvigor [32mFinished :entry:default@MakePackInfo... after 3 ms [39m
+> hvigor [32mFinished :entry:default@SyscapTransform... after 1 ms [39m
+> hvigor [32mFinished :entry:default@ProcessProfile... after 91 ms [39m
+> hvigor [32mFinished :entry:default@ProcessRouterMap... after 4 ms [39m
+> hvigor [32mFinished :entry:default@ProcessShareConfig... after 2 ms [39m
+> hvigor [32mFinished :entry:default@ProcessStartupConfig... after 1 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 2 ms [39m
+> hvigor [32mFinished :entry:default@ProcessResource... after 4 ms [39m
+> hvigor [32mFinished :entry:default@GenerateLoaderJson... after 8 ms [39m
+> hvigor [32mFinished :entry:default@ProcessLibs... after 6 ms [39m
+> hvigor [32mFinished :entry:default@CompileResource... after 285 ms [39m
+> hvigor [32mFinished :entry:default@DoNativeStrip... after 2 ms [39m
+> hvigor [32mFinished :entry:default@BuildJS... after 3 ms [39m
+> hvigor [32mFinished :entry:default@CacheNativeLibs... after 10 ms [39m
+> hvigor WARN: WARN: ArkTS:WARN File: C:/Users/sun/AppData/Local/Temp/dsh-red-clean-build-final-220819/app/entry/src/main/ets/services/PairingApi.ets:34:36
+ The system capacity of this api 'createRandom' is not supported on all devices
+
+WARN: ArkTS:WARN File: C:/Users/sun/AppData/Local/Temp/dsh-red-clean-build-final-220819/app/entry/src/main/ets/services/PairingApi.ets:35:25
+ The system capacity of this api 'generateRandomSync' is not supported on all devices
+
+WARN: ArkTS:WARN File: C:/Users/sun/AppData/Local/Temp/dsh-red-clean-build-final-220819/app/entry/src/main/ets/pages/Index.ets:84:23
+ 'getContext' has been deprecated.
+
+
+> hvigor [32mFinished :entry:default@CompileArkTS... after 5 s 36 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgModuleJson... after 2 ms [39m
+> hvigor [32mFinished :entry:default@ProcessCompiledResources... after 1 ms [39m
+> hvigor [32mFinished :entry:default@PackageHap... after 427 ms [39m
+> hvigor [32mFinished :entry:default@PackingCheck... after 6 ms [39m
+> hvigor WARN: No signingConfig found for product default
+> hvigor [32mFinished :entry:default@SignHap... after 2 ms [39m
+> hvigor [32mFinished :entry:default@CollectDebugSymbol... after 2 ms [39m
+> hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 9 s 164 ms [39m
+
+34 tasks in total: 34 executed, 0 up-to-date
+
+[build] BUILD SUCCESSFUL
+  HAP: C:\Users\sun\AppData\Local\Temp\dsh-red-clean-build-final-220819\app\entry\build\default\outputs\default\entry-default-unsigned.hap  (1,678,942 bytes, 2026/12/17 22:08:31)
+C:\Users\sun\AppData\Local\Temp\dsh-red-clean-build-final-220819\app\entry\build\default\outputs\default\entry-default-unsigned.hap
+== clean build exit=0 wall=11.13s ==
+clean HAP: entry-default-unsigned.hap | 1678942 B | mtime 2026-12-17T22:08:31.2520226+08:00 | SHA256 3CE84156E49E89E0FC7EE26F00A4E8F204333DC125231BB7B2C395964C055F68
+== finished 2026-12-17T22:08:31.4550220+08:00 (elapsed 11.7s) ==
+== cleanup 2026-12-17T22:08:45.9866281+08:00 ==
+removed temp copies (under %TEMP%): dsh-red-clean-build-214109 (1207010 baseline clean-room), dsh-red-clean-build-final-220750 (first attempt, pre-build state unverified -> discarded), dsh-red-clean-build-final-220819 (final verified clean-room; evidence captured before removal).
+

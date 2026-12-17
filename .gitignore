@@ -37,3 +37,9 @@ test-results/
 
 # Scratch
 .scratch-*/
+
+# Runtime credentials and private DSH state — never commit these
+owner-url*.txt
+.credentials.yaml
+.credentials.yml
+*.revoked

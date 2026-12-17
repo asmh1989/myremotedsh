@@ -1,0 +1,379 @@
+# DSH Remote 2.x 原生验收台账（Native Acceptance Ledger）
+
+> 维护：red-verifier（红队验收官，独立复核；不参与实现、不操作模拟器）
+> 依据：[`docs/native-workspace.md`](native-workspace.md) §2、§3、§4、§9（工程基线 `1207010`，API 26，DSH 0.3.0-rc.3）
+> 最后更新：2026-12-17 22:10（Asia/Shanghai）
+> 状态词沿用：`未查 / 已核源码 / 已实测 / 不支持 / 受限`；只有「已实测」可写入“实际”。
+
+本台账是 P0 阶段的**唯一验收记录**。每条由 lead 提交、red-verifier 独立复核；证据不齐不写“通过”，不能实测写 `未查/受限`，禁止用假数据、编译通过或 101 握手冒充完成。详细红线与 P0-03–P0-07 检查表见 [`artifacts/native/P0-01/red-audit/verification-plan.md`](../artifacts/native/P0-01/red-audit/verification-plan.md)；泄漏审计见 [`leaks.md`](../artifacts/native/P0-01/red-audit/leaks.md)。
+
+---
+
+## 0. 验收状态总览（截至 22:10）
+
+| 编号 | 交付 | 状态 | 红队复核结论 | 关键证据 |
+|---|---|---|---|---|
+| P0-01 | 基线和功能盘点 | **通过（有保留）** | 基线 1207010 独立复核 + **当前树 §2 全量复跑 + clean-room（34/34 executed，HAP 等价）通过**；功能盘点+web 产物（inventory.json/repro 147 文件）已审；保留仅环境限制（模拟器/unsigned/无真实插件/未人工批准） | [`P0-01` 记录](#p0-01-记录) |
+| P0-02 | 锁定业务合同 | **通过（有保留）** | 合同 §0–§12（1453 行/223,093 B）已审；wire 两批（终批 82 checks/76 pass/6 info/0 fail）；未实测项明示；保留：未实测清单（workspace/follow 等） | [`P0-02` 记录](#p0-02-记录) |
+| P0-03 | 认证与 HTTP | **部分通过（有保留）** | AUTH-01/02/03/04/07 已实测（B4+hilog）；AUTH-05（设备端）/06/08 部分；缺口见 §4A.2 | [`P0-03` 记录](#4a-p0-03-记录认证与-http) |
+| P0-04 | 会话只读 | 未验收（代码进行中） | 未查；清单见 verification-plan §2 | — |
+| P0-05 | 实时流 | 未验收（代码进行中） | 未查；清单见 verification-plan §3 | — |
+| P0-06 | 原生最小会话 | 未验收（代码进行中） | 未查；清单见 verification-plan §4 | — |
+| P0-07 | 恢复与故障注入 | 未验收（代码进行中） | 未查；清单见 verification-plan §5 | — |
+| T1–T4 | 回归用例 | 未开始 | P0 仅可声称子集，映射见 verification-plan §6 | — |
+
+> **当前验收结论：P0 未完成，不得把原生设为默认。** 已通过：工程基线（1207010 时点 + 当前树 clean-room）、功能盘点（有保留）、业务合同（有保留）、P0-03 部分；只读、实时流、最小会话、恢复均未验收，T1–T4 未开始。
+
+---
+
+## 1. 记录模板（每条必须填写，不得省略字段）
+
+`编号｜提交｜DSH/SDK 版本｜设备/窗口｜前提｜步骤｜预期/实际｜测试结果｜脱敏证据路径｜剩余问题｜回退方式`
+
+| 字段 | 填写要求 |
+|---|---|
+| **编号** | 如 P0-03、AUTH-01、REC-04；子场景用同一编号下 ID |
+| **提交** | `git rev-parse --short HEAD`（必要时完整 SHA）+ 工作树状态（`git status --short --untracked-files=all` 摘要）+ 构建 HAP SHA-256/大小/时间；不得只写分支名 |
+| **DSH/SDK 版本** | 目标 DSH 版本（从已安装 app.asar 的 package.json 读）+ 隔离 profile 的 bundles；SDK/CLT/hvigor/ohpm 版本；Node 版本（注明 activate 前/后） |
+| **设备/窗口** | 设备型号/实例名、OS/API、分辨率×dpi（vp）、窗口尺寸；模拟器/真机；安装包 versionName/versionCode/签名、`updateTime` |
+| **前提** | 隔离 DSH_HOME、测试目录/会话、凭据来源（只写“已配对/已授权”，不写值）、依赖的合同行号、前置编号是否通过 |
+| **步骤** | 可复现的命令/点击路径，含时间戳与执行者（lead 设备 / agent Node）；不得写“同前” |
+| **预期/实际** | 预期可判定（状态码/字段/计数/文案）；实际逐条对应，来自本轮的“已实测”观察；不得只写“正常/通过” |
+| **测试结果** | 通过 / 未通过 / 进行中 / 受限 / 未查；未通过必须写原因与最小下一步；受限必须写限制来源 |
+| **脱敏证据路径** | 仓库内相对链接；说明脱敏方式（Cookie/token 只记存在性）；不得放原始凭据/真实用户数据 |
+| **剩余问题** | 未覆盖场景、已知差异、后续编号；没有写“无” |
+| **回退方式** | 默认回 `web` 模式的具体开关/步骤或回滚提交；说明回退不能撤销已发生的远端操作；P0 期间默认保持 Web |
+| *（附加，建议）* | **证据状态**（未查/已核源码/已实测/不支持/受限）、**执行/复核**、**测试时间** |
+
+模板骨架（复制用）：
+
+```markdown
+### P0-XX <标题>（<通过/进行中/未通过/受限>）
+| 字段 | 内容 |
+|---|---|
+| 编号 | P0-XX |
+| 提交 | `<short sha>`；工作树：`…`；HAP `<sha256>` / `<bytes>` / `<time>` |
+| DSH/SDK 版本 | DSH 0.3.0-rc.3；SDK 26.0.0.105 / API 26；CLT …；Node … |
+| 设备/窗口 | 模拟器 dsh_remote_api26 …；窗口 … |
+| 前提 | 隔离 DSH_HOME `%TEMP%\dsh-remote-e2e\home`；测试目录 …；合同 §…；前置 … |
+| 步骤 | 1) … 2) …（命令 + 时间 + 执行者） |
+| 预期/实际 | 预期：…；实际：…（逐条） |
+| 测试结果 | 通过（证据状态：已实测 ×N；已核源码 ×N；未查/受限 项：…） |
+| 脱敏证据路径 | `artifacts/native/P0-XX/…`（写实际路径，不得存 token/cookie/配对码/真实用户数据） |
+| 剩余问题 | … |
+| 回退方式 | 默认 `web` 模式；回滚 `<commit>`；不撤销远端操作 |
+```
+
+---
+
+## 2. 环境与版本矩阵（P0-01 采集，red-verifier 独立核实）
+
+采集时间：2026-12-17 21:40–21:48（Asia/Shanghai）。除注明“lead 采集/未独立核实”外，均由 red-verifier 用只读命令独立复核。
+
+| 项 | 实测值 | 证据/命令 | 状态 |
+|---|---|---|---|
+| 仓库 / 分支 | `D:\git\myremotedsh`，`main`；HEAD `1207010252804ca2d85f6920f18da18642d26b0a`（short `1207010`；2026-12-17T18:22:39+08:00） | `git rev-parse HEAD`、`git log -1` | 已实测 |
+| 初始工作树 | HEAD 之外无已跟踪改动（`git diff --stat HEAD` 空）；未跟踪：`docs/native-workspace.md`（以及随后产生的 `artifacts/native/`、`tools/inventory/`、`tools/native-probe/`） | `git status --short --untracked-files=all` | 已实测 |
+| Node（§2 顺序） | activate 前 `v24.15.0`（`C:\Users\sun\AppData\Roaming\fnm\aliases\default\node.exe`）；**activate 后** PATH 切到 CLT Node `v24.14.1`（`D:\HarmonyOS\command-line-tools\tool\node\node.exe`） | `node -v`；`(Get-Command node).Source` | 已实测 |
+| 目标 DSH | `@deepseek-ai/dsh-desktop 0.3.0-rc.3`（`C:\Users\sun\AppData\Local\Programs\DeepSeek Harness\resources\app.asar/package.json`，Electron as Node 读取；app.asar 244,850,868 B） | 读 package.json | 已实测 |
+| 运行中的 Host | 3082 监听进程 PID 37588 = `DeepSeek Harness.exe`（cmdline 含 `--expose-internals`、端口 3082）；监听 `2.0.1.3:3082` | `Get-NetTCPConnection -LocalPort 3082`、`Win32_Process` | 已实测（监听）；版本绑定属推理 |
+| 隔离 `DSH_HOME` | `%TEMP%\dsh-remote-e2e\home`；`profiles\web\package.json` → `dsh.profile.bundles = ["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app"]`；`cordis.patch.yml` 为空数组；`cordis.yml` 空根；仅 `.credentials.yaml`/`.anonymous-user-id`/`storages\workspace.json`；**无用户插件** | 读 profile 的 package.json/cordis*.yml；文件列举 | 已实测（该目录内容）；进程是否绑定该 home 未独立证明 |
+| 构建工具链 | CLT 26.0.0.865；HarmonyOS SDK 26.0.0.105 / API 26；hvigor 6.26.9；ohpm 26.0.0.630；hdc 3.2.0f；Emulator 26.0.0.402；JDK 21.0.13.1（Microsoft OpenJDK） | `command-line-tools/version.txt`、`sdk/default/sdk-pkg.json`、`hvigorw -v`、`ohpm -v`、`hdc -v`、`Emulator -version`、`java -version` | 已实测 |
+| 设备/窗口 | 模拟器实例 `dsh_remote_api26`；`hdc list targets` → `127.0.0.1:5555`；config.ini：`deviceModel=PHEMU-FD00`、`productModel=Pura X View`、`hw.cpu.arch=x86_64`、`hw.cpu.ncore=4`、`hw.lcd.density=480`、1320×2232；`hidumper -s RenderService -a screen` 1320×2232、60Hz；`hidumper DisplayManager` 虚拟 440×744 vp；`const.ohos.apiversion=26`、`const.product.software.version=emulator 7.0.0.107(SP8DEVC00E999R4P11)`；`hidumper` 列 4 核/内存未复核（lead environment-facts 称 4GB） | hdc 只读查询 + `D:\HarmonyOS\emulator\instances\dsh_remote_api26\config.ini` | 已实测（模拟器） |
+| 已安装应用 | `com.asmh1989.dshremote` versionName `0.1.0`、versionCode `1000000`、`debug: true`、`appSignType: none`、`appProvisionType: debug`、`hapPath=/data/app/el1/bundle/public/com.asmh1989.dshremote/entry.hap`；firstInstallTime 17:55:48.643，updateTime **21:39:57.839** | `hdc shell bm dump -n com.asmh1989.dshremote`（存 `red-audit/device-bm-dump.txt`） | 已实测 |
+| HAP 产物 | `app/entry/build/default/outputs/default/entry-default-unsigned.hap`：**1,474,934 B**、mtime **2026-12-17 18:15:41.378**、SHA-256 **`9A3AACE8AEB3753E204255DF6D5933ABCF9C27AC28558BFDE59432DEAF86E6F1`**；与 `docs/e2e-verification.md` §1 一致 | `Get-FileHash`、`Get-ChildItem` | 已实测 |
+| 隔离运行态 | `%TEMP%\dsh-remote-e2e\owner-url.txt`、`home\.credentials.yaml`、`server.{out,err}.log`、`server.pid` 存在（仅 `%TEMP%`，仓库 0 命中；内容含 owner 级凭据，未打印） | 目录列举 + 泄漏扫描 | 已实测（存在性） |
+
+### 2.1 已核源码 / 已实测 / 未查 / 受限 边界（P0-01 时点）
+
+| 事项 | 状态 | 说明 |
+|---|---|---|
+| §2 全部命令（git/node/单测/activate/build） | **已实测** | 21:40:53 red 独立复跑；见 §3 |
+| 干净副本全新编译（排除缓存） | **已实测** | 21:41:09 起；34/34 tasks executed；见 §3 |
+| DSH 版本 / profile bundles / 工具链 / 设备 / 安装包 / HAP | **已实测** | 只读命令或读文件 |
+| Web 原工作台功能盘点（按钮/菜单/快捷键/条件/错误/插件） | **待审**（盘点素材已产出） | `artifacts/native/P0-01/web/*` 已落盘（13+ 截图/文本/controls、snap）；`docs/native-web-inventory.md` 21:50 时尚未落盘 → 本记录状态“进行中” |
+| P0-02 业务合同 | **进行中** | 静态提取（328 端点/129 codes）已产出并复核去绝对路径；`docs/native-contracts.md` 与 wire 实测未落盘 |
+| 电脑端 Web 设置页**人工点击**批准 | **未查（本轮）** | 初版 E2E 用 owner RPC 批准（`tools/e2e/owner-rpc.mjs`）；`browser-smoke` 只验证申请侧 UI；本轮未重测，不得声称人工批准已实测 |
+| 设备端配对/登录会话（本轮） | **未查** | 初版 `docs/e2e-verification.md` 有 18 项记录，但属旧构建/旧时点；本轮只有 `device/Screenshot_2026-12-17T214003.png` 旧版首页 |
+| 真机（非模拟器） | **受限/未查** | 仅 PHEMU-FD00 模拟器；未测真机，不得写“达标” |
+| 签名/发布 HAP | **未查** | 仅 unsigned debug（`No signingConfig`，`appSignType none`） |
+| 真实用户插件 / 真实用户数据 | **受限** | 隔离 DSH_HOME 仅 dsh-base + dsh-web-app，无用户插件/会话；同版本不保证插件相同 |
+| TLS / 外网接入 / 跨网段 | **未查** | 局域网明文 HTTP（2.0.1.3:3081/3082） |
+| 模型调用 / 计费 / 长对话 | **未查** | 隔离 profile 未配置账号/模型；Web 初始文本显示“暂无可用模型/请选择模型” |
+| P0-03–P0-07 | **未查** | 本轮未开始；清单见 verification-plan |
+| 性能测量（p50/p95、掉帧、内存） | **未查** | 未测，不得写“达标”；未测真机 |
+
+### 2.2 本环境限制（写进每条 P0 记录的前置/剩余问题）
+
+1. **模拟器，非真机**：`dsh_remote_api26`（PHEMU-FD00 / Pura X View，x86_64，4 核，HarmonyOS 7.0.0(26.0.0) / API 26，1320×2232@480dpi ≈ 440×744 vp）。不得把模拟器结果写成真机/性能达标。
+2. **未签名 debug 构建**：`-Unsigned`，`No signingConfig`，`appSignType=none`；仅证明编译/模拟器可装，不等于发布签名/真机安装。
+3. **隔离 `DSH_HOME`**：`%TEMP%\dsh-remote-e2e\home`；全新 profile，默认 bundles = dsh-base + dsh-web-app；**无真实用户插件、真实会话、真实数据**；`cordis.patch` 空；未配置账号/模型（Web 初始态显示“暂无可用模型”）。模型相关验证若无法进行须写 `受限`，不得用假数据。
+4. **明文局域网 HTTP**：`2.0.1.3:3081/3082`，无 TLS；不覆盖外网/HTTPS/证书策略。
+5. **未做 Web 人工点击批准**：初版 E2E 用 owner RPC 批准；本轮未做电脑端 Web 设置页人工点击，也未在真机/真实账号上验证。T1 记录须注明批准方式。
+6. **Node 版本切换**：§2 顺序下 `node -v` 为 activate 前 v24.15.0（fnm），单测用该 Node；activate 后 PATH 为 CLT Node v24.14.1（build 使用）。两者均 ≥24；后续记录需写明。
+7. **基线的时点性**：P0-01 基线（21:38–21:41）之后，21:43:22–33 工作区新增未跟踪源码 `app/entry/src/main/ets/core/protocol/{rpc,mux}.ts`、`core/connection/session-context.ts` 与 `tests/unit/{protocol,connection}.test.ts`。**这使 18/18 与 clean build 不再是当前工作树的结果**——须在新代码稳定后重跑 §2 并把新计数写入验收（见 §3.4）。
+8. **red-verifier 不操作模拟器**：设备操作/安装/配对/截图由 lead 执行；red-verifier 只做只读 hdc 查询、Host/文件/证据复核与泄漏扫描。
+9. **凭据在 `%TEMP%`**：`owner-url.txt`、`.credentials.yaml`（含 browser-session secret、device-credentials）在仓库外；不得复制入库/入证据。
+
+---
+
+## 3. P0-01 基线与功能盘点
+
+### 3.1 P0-01 记录
+
+| 字段 | 内容 |
+|---|---|
+| **编号** | P0-01（基线和功能盘点） |
+| **提交** | 基线 `1207010`（`1207010252804ca2d85f6920f18da18642d26b0a`，`main`）；基线时 `git diff --stat HEAD` 空。**当前树 = 1207010 + 未提交工作树**（21:43 起新增 `core/protocol`、`core/connection`、`Native*`、`workspace/`、新单测、wire/probe 工具与证据，见 §3.4；待 lead commit）。基线 HAP `9A3AACE8…E86E6F1`/1,474,934 B/18:15:41；**当前 HAP `D250EE0D…98F7`/1,678,942 B/21:55:01.99**（lead 22:06 确认最终；22:07 复核未变）；**当前树 clean-room HAP `3CE84156…5F68`/1,678,942 B/22:08:31**（同大小、141 条目 140 同，仅 `ets/sourceMaps.map` 不同） |
+| **DSH/SDK 版本** | DSH `@deepseek-ai/dsh-desktop 0.3.0-rc.3`；隔离 profile bundles `dsh-base` + `dsh-web-app`；HarmonyOS SDK 26.0.0.105 / API 26；CLT 26.0.0.865；hvigor 6.26.9；ohpm 26.0.0.630；hdc 3.2.0f；Emulator 26.0.0.402；JDK 21.0.13.1；Node v24.15.0（pre-activate）/ v24.14.1（post-activate） |
+| **设备/窗口** | 模拟器 `dsh_remote_api26`（PHEMU-FD00 / Pura X View，HarmonyOS 7.0.0(26.0.0)，API 26，1320×2232@480dpi ≈ 440×744 vp，4 核 x86_64）；`hdc 127.0.0.1:5555`；已装 `com.asmh1989.dshremote` v0.1.0 (1000000)、debug、unsigned（`appSignType none`）、`installTime 21:48:59.464`、**updateTime 21:55:01.833**（21:55:46 hdc 查）；基线时 updateTime 21:39:57.839 |
+| **前提** | 仓库根 `D:\git\myremotedsh`；Node ≥24；`. .\scripts\env\activate.ps1` 可用；隔离 `DSH_HOME=%TEMP%\dsh-remote-e2e\home`（无用户插件/数据）；旧版 HAP 已安装在模拟器；无真实项目/生产数据；red 不操作模拟器 |
+| **步骤** | ① lead 21:38:51–56 跑 §2（`artifacts/native/P0-01/baseline-commands.txt`）；② red 21:40:53 在同一 HEAD/工作树上按 §2 顺序独立复跑全部 5 步并记录退出码（`independent-baseline.txt`）；③ red 将 `app`（排除 `entry\build`、`.hvigor`）复制到 `%TEMP%\dsh-red-clean-build-214109`，用同一 `Invoke-HarmonyBuild.ps1 -ProjectDir <copy>\app -Unsigned` 做全新编译（`clean-build.txt`）；④ 对比两份 HAP 的 141 个 zip 条目 SHA-256（`hap-diff.txt`）；⑤ hdc 只读查询设备/包/显示，读取 app.asar package.json、profile package.json/cordis*.yml、CLT version.txt/sdk-pkg.json；⑥ 泄漏扫描（`leak-scan.ps1` → `leak-scan.txt`、`leaks.md`）；⑦ 21:56–22:08 审 `docs/native-web-inventory.md` 与证据（§3.5）；⑧ **22:07–22:08 当前树全量 §2 复跑 + clean-room**（`clean-build-final-commands.txt`、`clean-build-final.txt`、`clean-build-final-hap-diff.txt`；§3.3 末、§3.4 末）。 |
+| **预期/实际** | **预期（基线 1207010 时点）**：HEAD `1207010`；node ≥24；18/18 单测 pass；`Invoke-HarmonyBuild.ps1 -Unsigned` `BUILD SUCCESSFUL` exit 0；HAP 未变；环境与 lead log 一致；干净副本也能编译；无凭据泄漏。**实际**：§3.2/§3.3 全部符合（增量 build 为 UP-TO-DATE，故补 clean-room：34/34 executed、同大小同 141 条目、仅 `ets/sourceMaps.map` 不同；无已知秘密命中 0/42→终扫 0/95）。**当前树（22:07–22:08 复核）**：全量 §2 复跑 **39/39 pass**、增量 build exit 0（33 tasks：15 executed / 18 up-to-date）；**clean-room 34/34 executed、0 up-to-date**，clean HAP **1,678,942 B**、141 条目，140 同、仅 `ets/sourceMaps.map` 不同 → 当前树可全新编译且与 B4 HAP 内容等价（§3.3 末）。HAP `D250…` 未变并已装（updateTime 21:55:01.833）。功能盘点：`docs/native-web-inventory.md`（22:08 版 372 行/69,784 B）+301 个证据文件（main 154 + repro 147），red 已审（§3.5）。 |
+| **测试结果** | **P0-01 整体：通过（有保留；保留仅为环境/边界限制）**。基线段（1207010 + 当前树）通过：18→39 单测、增量 build、clean-room、HAP 等价；功能盘点主体通过（60 链接 0 悬空，断言抽查有据，未测项明示；`inventory.json`/`repro/` 已落盘、临时脚本已清、脱敏 0 残留）。**剩余保留（环境限制）**：模拟器非真机、unsigned、隔离 profile 无真实插件/数据、未做 Web 人工点击批准（见 §2.2）。**原保留项“当前树未重跑 §2/clean-room”和“web 文档悬空引用”已关闭（22:08–22:09）**。 |
+| **脱敏证据路径** | lead：[`baseline-commands.txt`](../artifacts/native/P0-01/baseline-commands.txt)、[`environment-facts.md`](../artifacts/native/P0-01/environment-facts.md)、[`device/Screenshot_2026-12-17T214003.png`](../artifacts/native/P0-01/device/Screenshot_2026-12-17T214003.png)；red：[`independent-baseline.txt`](../artifacts/native/P0-01/red-audit/independent-baseline.txt)、[`clean-build.txt`](../artifacts/native/P0-01/red-audit/clean-build.txt)、[`hap-diff.txt`](../artifacts/native/P0-01/red-audit/hap-diff.txt)、[`clean-build-final-commands.txt`](../artifacts/native/P0-01/red-audit/clean-build-final-commands.txt)、[`clean-build-final.txt`](../artifacts/native/P0-01/red-audit/clean-build-final.txt)、[`clean-build-final-hap-diff.txt`](../artifacts/native/P0-01/red-audit/clean-build-final-hap-diff.txt)、[`device-bm-dump.txt`](../artifacts/native/P0-01/red-audit/device-bm-dump.txt)、[`leak-scan.txt`](../artifacts/native/P0-01/red-audit/leak-scan.txt)、[`leaks.md`](../artifacts/native/P0-01/red-audit/leaks.md)；[`docs/native-web-inventory.md`](native-web-inventory.md) + [`artifacts/native/P0-01/web/`](../artifacts/native/P0-01/web/)（[`inventory.json`](../artifacts/native/P0-01/web/inventory.json)、[`repro/`](../artifacts/native/P0-01/web/repro/)、[`tools/inventory/README.md`](../tools/inventory/README.md)） |
+| **剩余问题** | ① 环境限制（非缺陷）：模拟器非真机、unsigned、隔离 profile 无真实插件/数据、未做 Web 人工点击批准（见 §2.2）；② 低：`.gitignore` 未覆盖 `*+revoked`、`*.har`、cookie jar（LEAK-04 部分，当前无实体）；③ 低：`docs/native-web-inventory.md` 已改 `<本机>`/`%TEMP%`（`C:\Users` 0 处）；`P0-03/spike/docs-sources.md:82` 仍 1 处环境路径；④ 初版 E2E 18 项非本轮结果，仅作回归参照；⑤ 初版 clean-room `%TEMP%\dsh-red-clean-build-214109` 与当前树两份副本已删（`clean-build-final.txt` 记录）；⑥ web-inventory 的 3080 实例 22:09 仍监听（PID 35676），3081/3090 已停 → 待 she/lead 收尾；⑦ 已关闭：当前树 §2+clean-room、web `inventory.json`/`repro`、临时脚本、配对码脱敏（`<pairing code redacted>`） |
+| **回退方式** | P0-01 为只读基线 + 功能盘点，**无产品代码/配置改动**，无需回退；若有任何后续实现，保持 `workspaceMode` 默认 `web`，手动切回 Web 即回退；不要删除基线证据。若基线不通过：修复环境/工具链后再重跑，不得改验收标准。 |
+
+### 3.2 §2 独立复跑明细（red，2026-12-17 21:40:53–21:40:58）
+
+| # | 命令 | lead log（21:38:51） | red 复跑（21:40:53） | 判定 |
+|---|---|---|---|---|
+| 1 | `git status --short` | `?? docs/native-workspace.md` | `?? artifacts/native/`、`?? docs/native-workspace.md`（count=2） | 一致（多出新证据目录） |
+| 2 | `git rev-parse --short HEAD` | `1207010` | `1207010`；full `1207010252804ca2d85f6920f18da18642d26b0a` | 一致 |
+| 3 | `node -v`（activate 前） | `v24.15.0` | `v24.15.0`（fnm）；activate 后 `v24.14.1`（CLT） | 一致；注意切换 |
+| 4 | `node --test tests/unit/*.test.ts` | tests 18 / pass 18 / fail 0；exit 0；duration 111.4628ms | tests 18 / pass 18 / fail 0 / skipped 0；exit 0；duration 149.3314ms；wall 0.22s | 一致（通过） |
+| 5 | `. .\scripts\env\activate.ps1` + `.\scripts\env\Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned` | BUILD SUCCESSFUL in 1s 410ms；33 tasks: 15 executed, 18 up-to-date；exit 0 | BUILD SUCCESSFUL in 1s 966ms；33 tasks: 15 executed, 18 up-to-date；exit 0；wall 4.23s（含 ohpm 50ms） | 一致（通过）；**增量未重编译** |
+| 6 | HAP 事后核对 | 未记录 size/time | 1,474,934 B；mtime 18:15:41.378（**未变**）；SHA-256 `9A3AACE8…E86E6F1` | 与 e2e-verification §1 一致 |
+
+**关键限制（21:40 时点）**：第 5 步中 `CompileArkTS` 与 `PackageHap` 都是 `UP-TO-DATE`（18/33 up-to-date）→ 这次 `BUILD SUCCESSFUL` 只证明**增量无回归**，不证明源码可重新编译。HAP 仍是 18:15:41 的旧产物。lead log 亦如此。→ 因此补做 clean-room（§3.3）。
+
+### 3.3 Clean-room 全新编译（red，21:41:09–21:41:21）
+
+- 方法：`robocopy app %TEMP%\dsh-red-clean-build-214109\app /E /XD app\entry\build app\.hvigor`（164 files）＋复制 `scripts\env`；在该副本运行 `Invoke-HarmonyBuild.ps1 -ProjectDir <copy>\app -Unsigned`（不触碰原工作树/build 产物）。
+- 结果：exit 0；**34 tasks in total: 34 executed, 0 up-to-date**；`CompileArkTS` 5 s 378 ms；`PackageHap` 387 ms；`BUILD SUCCESSFUL in 9 s 942 ms`；wall 11.72s。仅出现既有告警：`createRandom`/`generateRandomSync` 系统能力提示、`getContext` 弃用、`No signingConfig`、entry version SemVer 警告。
+- 产物：`entry-default-unsigned.hap` **1,474,934 B**（21:41:20）。
+- 与工作区 HAP 对比：zip 条目 141 vs 141；only-workspace / only-clean 均空；**仅 `ets/sourceMaps.map` 的 SHA 不同**（内含构建副本绝对路径）；其余 140 个条目逐字节相同 → 当前跟踪源码（21:41:09 时）与 18:15:41 HAP 的编译内容等价，且可全新编译通过。
+- 证据：[`clean-build.txt`](../artifacts/native/P0-01/red-audit/clean-build.txt)、[`hap-diff.txt`](../artifacts/native/P0-01/red-audit/hap-diff.txt)。源码副本 `%TEMP%\dsh-red-clean-build-214109` 收尾删除。
+
+**当前树 clean-room（22:07–22:08，red；关闭“当前树未重跑 clean-room”保留）**
+
+- 方法：`robocopy app %TEMP%\dsh-red-clean-build-final-220819\app /E /XD <src>\entry\build <src>\.hvigor` + 复制 `scripts\env`。**构建前核验**：副本 173 文件，`entry\build` 与 `.hvigor` **均不存在**；副本与源码（排除两目录）逐文件 SHA-256 比对 **0 差异**；随后运行 `Invoke-HarmonyBuild.ps1 -ProjectDir <copy>\app -Unsigned`（不触碰原工作树）。中间一次试算副本因未在构建前记录排除状态而作废重做（清理记录见 `clean-build-final.txt` 末尾）。
+- 结果：exit 0；**34 tasks in total: 34 executed, 0 up-to-date**；`CompileArkTS` 5 s 36 ms；`PackageHap` 427 ms；`BUILD SUCCESSFUL in 9 s 164 ms`；wall 11.13s；仅既有告警。
+- 产物：clean HAP `entry-default-unsigned.hap` **1,678,942 B**，mtime 22:08:31.25，SHA-256 **`3CE84156E49E89E0FC7EE26F00A4E8F204333DC125231BB7B2C395964C055F68`**。
+- 与工作区 B4 HAP 对比（`D250…`，1,678,942 B，21:55:01.99）：**141 vs 141** entries；only-workspace / only-clean 均空；**hash 不同仅 `ets/sourceMaps.map`（1 条；内含构建副本绝对路径），其余 140/141 逐字节相同**；大小相同 → 当前树与 B4 HAP 的编译内容等价。
+- 证据：[`clean-build-final.txt`](../artifacts/native/P0-01/red-audit/clean-build-final.txt)、[`clean-build-final-hap-diff.txt`](../artifacts/native/P0-01/red-audit/clean-build-final-hap-diff.txt)、[`clean-build-final-commands.txt`](../artifacts/native/P0-01/red-audit/clean-build-final-commands.txt)。三份 `%TEMP%\dsh-red-clean-build*` 副本（含 1207010 旧副本）已删除。
+- 结论：**当前树可全新编译通过，与 B4 HAP 内容等价**；§3.4 的“必须重跑”保留关闭。
+
+### 3.4 基线时点后的工作树变化（必须重跑）
+
+- 21:43:22–21:43:33 新出现（未跟踪）：`app/entry/src/main/ets/core/protocol/rpc.ts`（8,184 B）、`mux.ts`（6,224 B）、`app/entry/src/main/ets/core/connection/session-context.ts`（3,656 B）、`tests/unit/protocol.test.ts`（9,374 B）、`tests/unit/connection.test.ts`（2,668 B）。这些**不在** 18/18 与 clean-build 的时点。
+- 21:44–21:48 工作树继续被修改（lead 的实现）：新增未跟踪 `app/.../core/protocol/session.ts`、`services/CredentialStore.ets`、`services/NativeHttp.ets`、`services/NativeSessionSdk.ets`、`workspace/NativeWorkspacePage.ets`；**已跟踪文件被改**：`app/.../pages/Index.ets`、`services/AppPreferences.ets`、`views/SettingsSheet.ets`、`views/WorkspaceView.ets`、`.gitignore`（21:49 时 `git diff --stat` = 5 files, +265/−46）。`git status` 同时新增 `tools/native-probe/` 骨架与更多 `tools/inventory/` 脚本。
+- 21:49:16 red 复跑 `node --test tests/unit/*.test.ts`：**36/36 pass**（18 旧 + 18 新，duration 152ms，exit 0）。此时 HAP 仍是 **18:15:41 / 9A3A…** 的旧产物，**比源码旧**；`main` 树不再等同于 §3.2 的 1207010 基线。lead 的新 build/HAP/install（新 `updateTime`）尚未产生。
+- 21:51:36 lead 首次新构建：HAP **1,676,053 B**、SHA-256 `EF7D917E…DB34`；随后 21:55:01 再次构建：HAP **1,678,942 B**、mtime **21:55:01.99**、SHA-256 **`D250EE0D374893E7404DABF00D7A788B464A71B70289A5249A46CBD682D498F7`**（21:55:46 实测）。`hdc bm dump` 的 `updateTime=21:55:01.833`、`installTime=21:48:59.464`；latest source mtime 21:54:52 < HAP 21:55:01.99（22:05/22:07 复核一致；**lead 22:06 确认 B4 为最终构建**；P0-03 README §2 已按 B1/B2/B3/B4 绑定并说明 p03-01/02 为过程、p03-03 为 B2 终态）。
+- 21:55 后 red 连跑 4 次 `node --test tests/unit/*.test.ts`：**39/39 pass**（18 旧 + 18 protocol/connection + 3 credential 相关，5 个测试文件），无失败；21:54:45 的一次失败断言恰逢并行写文件（transient，不作回归）。HAP `D250…` ≥ 最新源码 mtime。
+- 影响：`node --test tests/unit/*.test.ts` 现在将跑更多测试（18 → 39）；`app` 源码变化可能影响 build/HAP。**§2 已于 22:07–22:08 在新代码稳定后重跑（见下）**；§3.2 的“18/18、HAP 9A3A…”仅作 1207010 基线与 21:41 时点历史证据。
+- **22:07–22:08 当前树全量 §2 复跑（red，`clean-build-final-commands.txt`）**：HEAD `1207010`；`git status --short` 22 行（`-uall` 430 项）、`git diff --stat HEAD` 5 files；pre-activate `node v24.15.0`；`node --test tests/unit/*.test.ts` → **tests 39 / pass 39 / fail 0 / skipped 0，exit 0，wall 0.21s**；activate 后 `node v24.14.1`；`Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned` → **BUILD SUCCESSFUL in 1 s 623 ms**，33 tasks（15 executed / 18 up-to-date），exit 0；HAP 未变（`D250…`，1,678,942 B，21:55:01.99）。随后 clean-room（§3.3 末）**34/34 executed，0 up-to-date**，clean HAP `3CE8…` 1,678,942 B，140/141 条目相同（仅 `ets/sourceMaps.map`）。→ 当前树 §2 全量 + clean-room 通过；**“当前树未重跑 §2/clean-room”保留关闭**。22:08 复查源码 latest mtime 仍 21:54:52、HAP 未变。
+- 21:43:29 首轮泄漏扫描已覆盖这些新文件（无命中）；最新文件清单/复扫见 `leak-scan.txt`。
+- `.gitignore` 已被 lead 追加 `owner-url*.txt`、`.credentials.yaml`、`.credentials.yml`、`*.revoked`（回应 LEAK-04）；`baseline-commands.log` 已改名 `baseline-commands.txt`（LEAK-01 **已修**，`git check-ignore` 无命中）；`*.revoked` 不覆盖 `*+revoked` 命名（当前无该实体）。
+
+### 3.5 功能盘点（P0-01 后半）—— red 审查结论（22:01–22:05）
+
+- 产出：`docs/native-web-inventory.md`（22:08 终版，372 行 / 69,784 B）+ `artifacts/native/P0-01/web/` **301 个文件**：main 154（49 PNG、61 JSON[含 `inventory.json`]、43 TXT、1 sanitized HTML；01–53 编号 + 同名 `.text.txt`/`.snap.json`；01–13 另有 `.meta.json`/`.controls.json`）+ `repro/` 147（48 PNG + 48 text + 48 snap + `dom-markers.json` + `repro-manifest.json` + `49-login-401.sanitized.html`；独立隔离 runtime `%TEMP%\dsh-native-inventory-repro`，0 失败步骤）；来源均为隔离实例 `http://2.0.1.3:3081/`（独立 `DSH_HOME`，未登录、无 API Key/模型），非真实 127.0.0.1:55064。
+- **已核通过**：① 文档 60 个 markdown 链接 → 43 个唯一目标 **0 悬空**（22:08 终版复核仍 60/43/0）；② 断言抽查有据：`14/15` 文本「当前版本：0.3.0-rc.3」；`42` 文本「处理失败 / 本轮运行失败…no API key…/ MISSING_CREDENTIAL」；`19` 文本 owner URL `?token=<已脱敏>` + 复制链接/生成二维码/设备管理；`dsh-web-app/cordis.patch.yml:372-375` 确为 `ui-sidebar-browser disabled: profileContext?.name !== 'desktop'`；③ 覆盖手册要求的按钮/菜单/快捷键/条件/错误/所属插件（§3 主表 3.1–3.10、§4 快捷键、§5 条件/空态/错误、§2 插件归属），并诚实列出 §7 未测（工具/审批/提问/停止/403/写操作/账号等）；④ Host「选择工作区目录」明确标为 Host 目录浏览对话框（非浏览器原生 file picker、非手机本地 picker；需 Host 目录接口）；⑤ 脱敏：`30-*` 已删，27/29/31 PNG 打码，全部 `.txt/.json/.html` 二次 sanitize；red 22:03 复扫 strict 正则 **0 命中**（当时 153 文件）、22:09 再扫 **main+repro 301 文件 0 命中**；⑥ 未把“源码推断”写成实测（`已实测`/`已核源码`/`未测` 词表）。
+- **已修完并复核（22:08–22:09）**：`inventory.json`（24,856 B，valid JSON；entries 34 / shortcuts 27 / states 8 / gaps 14；46 个证据路径候选 0 缺失；无 token/cookie）已落盘；`repro/` 147 文件 + `repro-manifest.json` 已生成；`tools/inventory/` 仅剩 `README.md run.mjs sanitize.mjs lib/{cdp,inspect,redact}.mjs`（`_*.mjs` 全清）；`docs/native-web-inventory.md` 22:08 版已把 §8 改为真实存在的产物、`C:\Users` 0 处、`directory.browser` 改标“槽位名，RPC 名/合同待 P0-02/P1 核实”；red 复扫 web（main+repro）strict 正则 **0 命中**、`token=`/`dsh-remote-*` 长值 0 命中、60 链接 0 悬空。小提示：`repro/30` 脱敏占位重复（`<default-workspace>default-workspace`，非泄漏，README 已注）。
+- **判定**：**功能盘点通过（有保留：仅环境限制）**——原 §8 产物/临时脚本保留项已关闭；不影响 §3 主表可信度。**P0-01 总状态：通过（有保留）**；当前树 §2+clean-room 也于 22:08 通过（§3.3 末）。
+
+---
+
+## 4. P0-02 记录（业务合同）
+
+**状态：通过（有保留）**（终审 2026-12-17 22:05；`docs/native-contracts.md` 22:03:15 / 223,093 B / 1453 行；wire 终批 21:57:07；未实测项明示，不表示全部合同事实已实测）
+
+| 字段 | 内容 |
+|---|---|
+| **编号** | P0-02（锁定业务合同：HTTP、mux、session 各方法、启动依赖、授权、错误） |
+| **提交** | `1207010` + 未提交工作树（文档/证据；`tools/native-probe/` 与 wire 证据未跟踪，待 lead commit；无产品代码由本任务引入） |
+| **DSH/SDK 版本** | DSH 0.3.0-rc.3（官方 Windows Desktop 安装 + `%TEMP%\dsh-src-rc3` 源码快照）；Node v24.15.0；隔离实例 3083（请求 3082 被占，portFallback）与 3084（第二隔离 home）；SDK 26.0.0.105 / API 26（环境同 §2） |
+| **设备/窗口** | 不依赖模拟器（静态源码 + Node wire 实测）；设备端验证分别归 P0-03（HTTP）与 P0-05（WS） |
+| **前提** | 以已安装 0.3.0-rc.3 的生成产物为源（`*/lib/typert.remote-client.js`、`dsh-api-gateway/src/stream-protocol.ts`、session 包等）；隔离 DSH_HOME（`%TEMP%\dsh-native-probe\{home,home-isolation}`、workspace）；仅通过官方配对取得 owner Cookie（只在内存）；prompt 为固定测试串；不触碰 3080–3082 既有实例/真实 DSH_HOME；证据脱敏 |
+| **步骤** | ① contract-scout 静态追踪：Web 调用点→生成 descriptor→Gateway→Host 实现/授权/错误；② wire-prober 两批隔离真实请求/响应/帧（21:53:46–21:54:17 首批 79 checks；21:56:29–21:57:07 终批 82 checks）；③ red 四读复核（21:50 → 22:03）并核计数/链接/行号/危险建议/未实测标注；④ 独立泄漏反查（`leaks.md`） |
+| **预期/实际** | **预期**：覆盖 HTTP envelope/路径、`/api/remote.mux` 帧与流生命周期、12 个 P0 端点、启动依赖（非 DOM 路径）、授权（owner/Cookie/Origin/Host 栅栏）、错误码、真实脱敏样例、证据状态与源码行号；未实测明确标注；无绕过配对/试写探测。**实际**：`docs/native-contracts.md` §0–§12+附录（含 §4.13 合同登记表、§7 启动依赖、§11 两批 wire 对账、§12 风险/未实测）；wire 终批 **82 checks / 76 pass / 6 info / 0 fail**，`status:"passed"`、`exitCode:0`；`ws-deflate-negotiation` 由首批 fail（探针 inflate 缺陷）→ 修复后 pass；证据含 `run-summary.json`、`README.md`、`FINDINGS.md`、`01..05*.json`、`frame-*.json`、`run-summary.written`（sha256）；未实测清单保留（§11.1 29、31–36；§12.6 #3；FINDINGS §7）。 |
+| **测试结果** | **通过（有保留）**。合同主体 + wire 证据通过；**保留（不得写 supported/已实测）**：`workspace/follow` 全链、`observeState`/`observeEvent`、多页 `hasMore`、running cancel、真实 `assistant/message` 完成、tool/审批、`$events`、1001/outbox/maxPayload、deflate context takeover、多会话排序、删除/归档、HTTPS/Secure、配对 deny/expiry、非 owner remoteAccess；源码行号未逐一复读（采信“已核源码”并保留抽查权）。 |
+| **脱敏证据路径** | [`docs/native-contracts.md`](native-contracts.md)；[`endpoints-summary.json`](../artifacts/native/P0-02/static/endpoints-summary.json)（149,541 B）、[`error-codes-summary.json`](../artifacts/native/P0-02/static/error-codes-summary.json)（18,436 B）、[`extract-endpoints.cjs`](../artifacts/native/P0-02/static/extract-endpoints.cjs)、[`extract-error-codes.cjs`](../artifacts/native/P0-02/static/extract-error-codes.cjs)；[`artifacts/native/P0-02/wire/`](../artifacts/native/P0-02/wire/)（[`run-summary.json`](../artifacts/native/P0-02/wire/run-summary.json)、[`README.md`](../artifacts/native/P0-02/wire/README.md) 14,635 B、[`FINDINGS.md`](../artifacts/native/P0-02/wire/FINDINGS.md) 38,930 B、`01-pairing.json`、`02-http-boundary.json`、`03-session-http.json`、`04-mux.json`、`05-isolation.json`、`frame-*.json`）；[`tools/native-probe/`](../tools/native-probe/)；[`docs/native-capabilities.md`](native-capabilities.md) §3–§5 |
+| **剩余问题** | ① 未实测清单（见“测试结果”）；`workspace/follow` 是 12 个 P0 端点中唯一无 wire 样本者，P0-04 前需补测或按 cwd 分组降级；② 隔离环境无模型 key → 真实 assistant/tool/审批未测（P0-06 前置）；③ wire-prober 已停 3083/3084 并删 owner-url；最终 run 的 credential secret 已纳入 red 22:03 的 93 值反查（0 命中）；④ 无设备侧 WS（P0-05 必测）；⑤ 未做试写探测（隔离 runtime 的 prompt 属合同验证，不是对真实环境的试写） |
+| **回退方式** | 纯文档/只读提取 + 隔离探针，无产品代码变更；无需回退；若合同结论与实测矛盾 → 按 §11 裁决以实测为准，未知写能力关闭；wire 实例已停、owner-url 已删；不删除证据。 |
+
+**red 终审记录（22:03–22:05，依据 22:03:15 版）**：C-01（§6–§12 缺）→ **关闭**；C-02（wire 首批计数过时）→ **关闭**（§0/§3.1/§4.13/§11/§12 两批对齐，终批 82/76/6/0）；C-03（149,540→149,541）→ **关闭**（149,540 仅留在修正记录）；C-04/C-08/C-09 → 已关闭；C-10（“同 requestId 可重试/不自动重发（除同 requestId）”）→ **关闭**（grep 0 残留；§4.8/§4.13/§12.1/§12.5“P0 不得自动重发、仅用户显式重试/回读确认后”一致）；C-07 行 3 绝对路径 → 已移除（`C:\Users` 0 命中）。`§11.1#30` 同 requestId 幂等已实测并明记“幂等≠自动重发许可”。终审发现的最后 2 处残留（1394/1397）已由 contract-scout 22:03:15 修掉。**证据可复核性**：`run-summary.json` 与 `README.md` 的实例/时间/计数一致（3083/3084、21:56:29–21:57:07、82 checks）；`written` 含生成文件 sha256；red 24 次泄漏反查 0 命中。**保留：未实测清单；行号未逐一复读源码。**
+
+---
+
+## 4A. P0-03 记录（认证与 HTTP）
+
+> 首审 2026-12-17 21:56–21:59；**终审 22:04–22:07**（lead 已补 `artifacts/native/P0-03/README.md` 21,329 B、`hilog-excerpt.txt` 50 行、B4 复测/离开/退出/模式切换证据；`docs/native-capabilities.md` 22:03）。**状态：部分通过（有保留）——不得标 P0-03 整体通过**；终审结论见 §4A.2，未测缺口保留。复核方式：red 逐份读 UI dump/截图/README/hilog、hdc 只读核安装包、复跑单测、文本泄漏扫描；设备操作由 lead 执行。
+
+| 字段 | 内容 |
+|---|---|
+| **编号** | P0-03（认证与 HTTP；映射 T1 子集） |
+| **提交** | `1207010` + 未提交工作树（M：`.gitignore`、`pages/Index.ets`、`services/AppPreferences.ets`、`views/SettingsSheet.ets`、`views/WorkspaceView.ets`；新增 `core/protocol/`、`core/connection/`、`services/{CredentialStore,NativeHttp,NativeSessionSdk}.ets`、`workspace/`）；HAP 见 §3.4：当前 `D250EE0D…` / 1,678,942 B / 21:55:01.99（**待 lead 确认最终**），P0-03 早期证据跨 `EF7D917E…`（21:51:36）；设备 `updateTime=21:55:01.833` |
+| **DSH/SDK 版本** | DSH 0.3.0-rc.3；隔离实例 `http://2.0.1.3:3090`（监听 PID 34072）；SDK 26.0.0.105 / API 26；CLT 26.0.0.865；hvigor 6.26.9；Node 24.15.0（pre-activate）；其余同 §2 |
+| **设备/窗口** | 模拟器 `dsh_remote_api26`（PHEMU-FD00，HarmonyOS 7.0.0(26.0.0)/API 26，1320×2232@480dpi ≈ 440×744 vp）；窗口：原生工作台（标题「原生工作台」，2.0.1.3:3090）与连接页；截图状态栏设备时间 09:51/09:52（与宿主 +8 时区不同，记录用宿主时间） |
+| **前提** | 隔离 DSH_HOME 的 3090 实例（由 lead 启停；与旧 3082/3081 隔离）；设置中切到「实验性原生工作台」；官方配对成功（`ui-10/12`，配对码 NDY3 KE9F 已消耗——见剩余问题）；凭据存 ASSET（`persisted=true` 来自 lead 回执）；只做只读 `HEAD /`、`session/list`；无真实用户数据；未挂完整 Web 页 |
+| **步骤** | lead 21:48–21:57：连接页填 `2.0.1.3:3090` → 申请配对/等待批准（ui-05..12）→ 原生 ready（ui-13/14、p03-03）→ 杀进程冷启动（p03-02，UI 见 ui-*）→ 故障注入跨站 HEAD 403（ui-15、p03-04）→ 恢复校验（ui-17）→ 触发 401（ui-18、p03-05）→ 重新配对（ui-19、p03-06）→ 切回官方 Web 工作台（ui-20..22、p03-08/09）。red：审读 ui/截图、`hdc bm dump`、`hidumper`、单测、泄漏扫描 |
+| **预期/实际** | 逐项见 §4A.1。**预期**：HEAD 200、session/list 200、冷启动读回凭据、401 停止重试回失效/重新配对、403 提示信任问题且不循环/不清凭据。**实际**：上述主路径在 UI 观察成立；但 401 触发方式、冷启动 persisted 的独立证据、403 后“未清凭据”的直接证据、以及 AUTH-05–08 尚未齐 |
+| **测试结果** | **部分通过（有保留）**：终审后 AUTH-01/02/03/04/07 **已实测**（hilog+UI+B4）；AUTH-05 设备端未测（单测+wire 旁证）；AUTH-06 未测；AUTH-08 hilog 已核、Preferences 未独立核；Asset 边界/`persisted=false`/http 错误码未测。**不得写 P0-03 整体通过**；详见 §4A.2。 |
+| **脱敏证据路径** | `artifacts/native/P0-03/ui-13-native-ready.txt`、`ui-14-devtools.txt`、`ui-15-fault403.txt`、`ui-16-scrolled.txt`、`ui-17-before-401.txt`、`ui-18-after-401.txt`、`ui-19-ready-again.txt`、`p03-02-coldstart.jpeg`、`p03-03-ready-fixed.jpeg`、`p03-04-fault-403.jpeg`、`p03-05-401-connect.jpeg`、`p03-06-repaired-ready.jpeg`、`p03-08/09`（web 回退）、`ui-20..22`；`spike/device-verification-matrix.md`（作者：platform-spike，含 lead 回执回填）；`spike/sdk-facts.json` 等；`docs/native-platform-spike.md` |
+| **剩余问题** | **终审后仍保留**：① AUTH-05 同主机不同端口**设备端**未单独实测（仅单测 alias/origin 比对 + wire 05-isolation）；② AUTH-06 跨源 3xx 未测；③ Asset 边界（24000002/OVERWRITE/卸载清除/锁屏首次解锁）未测；④ `persisted=false` 内存降级路径未触发；⑤ http 超时/断网错误码未在设备触发（P0-07）；⑥ AUTH-08 的 Preferences 内容未独立核（shell 无法读 app prefs；hilog 50 行已核无 Cookie/token）；⑦ README `spike/docs-sources.md:82` 仍有一处环境路径 `C:\Users\sun\...`（低）；⑧ 22:05 查 3090 仍监听 PID 34072（待 lead 确认已停）；⑨ 已解决：冷启动 hilog 21:51:17.676 `loaded persisted=true`（p03-02 仅过渡帧，README 已注明）；401 触发方式已写清（新 DSH_HOME p03b 同端口 3090 重启）；403→恢复 `ui-28→ui-30` 同 loginTag；B1/B2/B4 构建已绑定；`ui-12` 配对码已脱敏；README 已补；HAP B4 已确认最终（源码 21:54:52 后未改，22:05 核对） |
+| **回退方式** | 设置 → 工作台模式 → 「官方 DSH Web 工作台（默认）」（`workspaceMode` 默认 `web`）；或 revert 本次提交；退出本机登录只清本机凭据、不撤销电脑端记录；不删除证据。P0 阶段默认保持 Web |
+
+### 4A.1 逐项核对（red，依据 21:56–21:59 落盘文件）
+
+| ID | 检查 | 实测观察（脱敏） | 判定 |
+|---|---|---|---|
+| AUTH-01 冷启动恢复 | `p03-02-coldstart.jpeg`（21:51:23）是**过渡帧**：「原生链路已连通 / 受保护凭据 校验中… / HEAD 等待中… / session/list 等待中… / 正在校验…」；`ui-13`（21:51:48）/`ui-14`/`ui-17` 显示「已从受保护存储读取」+ HEAD 200 + session/list 200；lead 回执：21:50:52 配对批准后 save `persisted=true`，21:51:17 杀进程冷启动 load `persisted=true` | **部分/间接** — 需 README 时间线/日志/最终态截图；`p03-02` 本身不能证明 persisted |
+| AUTH-02 `HEAD /` | 带凭据：`HEAD /` → HTTP 200；`session/list` → HTTP 200·0 个会话；104 ms；origin `http://2.0.1.3:3090`（ui-13/14/17、p03-03）；无凭据设备端 401：**未测**（wire Node `http-head-root-no-cookie` 401 pass，仅作合同旁证） | **部分** |
+| AUTH-03 401 失效 | `ui-17`（21:55:20）ready → `ui-18`（21:55:26）回连接页，提示「登录状态已失效，请重新申请配对以继续。」，地址 `2.0.1.3:3090` 与最近连接保留 → 重新配对 → `ui-19`（21:55:51）ready，登录隔离标识 `5f4638950e64 · 代次 3`（此前 `1e65e3400f3c · 代次 1`）；`p03-05/06` 对应截图 | **部分** — UI 行为已实测；401 触发方式、是否符合“停止重连/无循环”（无重试计数/服务端日志）待补 |
+| AUTH-04 403 分流 | `ui-15`（21:52:45）/`p03-04`：注入 cross-site（不带 Cookie）HEAD → HTTP 403 → 「访问被拒绝」「DSH 拒绝了这次访问（信任或来源校验失败）」/「未完成」/「已停止自动重试」；文案「不会自动循环配对，也不会清除凭据」；`ui-17` 同 login tag `1e65e3400f3c` 仍「已从受保护存储读取」→ 间接说明 403 后凭据仍在；`ui-15` 第一行「未找到该地址的凭据」是故障分支**故意不加载凭据**（matrix 已说明），不能单凭该行证明“未清凭据” | **部分** — 403 分类与不循环已实测；未清凭据=间接（需 lead 写明 ui-15→恢复正常→ui-17 的顺序） |
+| AUTH-05 同主机不同端口 | 设备端**未测**；wire Node：3083 主实例 Cookie 到 3084 端口 → 401（`isolation-same-cookie-other-port-*`）、错误 Origin 403 等，6 项 pass | **未查（设备）**；合同旁证已实测 |
+| AUTH-06 跨源重定向不带凭据 | **未测**（platform-spike 矩阵 H-D 待测；`maxRedirects:0` 为源码设计） | **未查** |
+| AUTH-07 退出/离开/退出登录/撤销 | 仅见设置页 UI（ui-03/04：「工作台模式」「仅清除地址记录，不会退出当前会话」等文案）；未做实际操作/重启验证 | **未查** |
+| AUTH-08 凭据暴露面 | artifacts 文本扫描：P0-03 未见 `dsh-remote-*=`/token 值、owner token（已知 70 个秘密值反查 0 命中，见 §5）；设备 hilog/Preferences/本地存储检查未做；ui-13 文案称 Cookie 不进页面状态/URL/日志（方向与源码一致） | **部分/未查**（设备侧） |
+
+**与 lead 确认点**：① 冷启动时间线与 persisted=true 的来源；② 401 如何触发；③ 403 后“恢复正常校验”的顺序证据；④ 最终 HAP 与证据按构建绑定；⑤ `ui-12` 配对码脱敏。已消息 lead（21:56）。**（以上已由 §4A.2 终审解决；最终状态：部分通过（有保留）。）**
+
+### 4A.2 终审补充（red，22:04–22:07；lead README + hilog 50 行 + B4 证据）
+
+**新证据核对**
+- `artifacts/native/P0-03/README.md`（22:04:46，21,329 B，188 行）：构建绑定 B1/B2/B3/B4、时间线、401 触发方式、清理记录、未证清单齐全。我核了 §8 索引列出的 31 个文件 **全部存在**；声称已删的 `p03-09-web-tap-field.jpeg`、`ui-23-picker-dialog.txt`、`now*.jpeg`、`Screenshot_*`、`p03-08` 等 **均不存在**；`ui-12-pairing-wait.txt` 已为 `<pairing code redacted>`；P0-03 目录 49 个文件（根 41 + spike），无真实目录列表残留（仅 `spike/docs-sources.md:82` 一行环境路径，低）。
+- `hilog-excerpt.txt` 50 行（21:48:49–22:01:07，设备持久化日志汇总）已核关键行：21:50:52.962 `credential saved … persisted=true` → 21:50:53 ready；**21:51:17.676 `credential loaded … persisted=true` → 21:51:17.753 ready**（新 PID 29928）；21:52:40 forbidden 403；21:55:19.903 `phase=unauthorized head=401` → 21:55:21.365 `credential cleared` → 21:55:38.997 saved persisted=true → 21:55:39.917 ready；21:55:56.744 `remote cookie injected before navigation`；21:59:01 forbidden → 21:59:25 ready；22:00:30.555 cleared on local logout → 22:00:40 Ability onCreate（新 PID 2830）→ 22:01:06.805 saved persisted=true → 22:01:07.718 ready。日志只含 origin/阶段/状态码/persisted 布尔（grep 无 Cookie/token/配对码）。
+- B4 绑定：HAP `D250EE0D…`/1,678,942 B/21:55:01.99，`updateTime=21:55:01.833`；源码 latest 21:54:52；22:05 复查 HAP/源码未变 → 当前无“HAP 旧于源码”。B1/B2 证据（p03-01/02、ui-13..15、p03-03/04）与新结论分开；B4 证据自 21:55:03 起。
+
+**逐项终审**
+| ID | 终审判定 | 依据 |
+|---|---|---|
+| AUTH-01 冷启动 | **已实测**（此前“间接”已解除） | hilog 21:51:17.676 `credential loaded … persisted=true`+新 PID+ready；`ui-17`（B4 冷启动 ready）；README 注明 `p03-02` 仅过渡帧 |
+| AUTH-02 `HEAD /` | **已实测**（200 与 401 均设备实测） | ui-13/17/19/40：HEAD 200、session/list 200·0；hilog 21:55:19.903 401；origin 3090 |
+| AUTH-03 401 | **已实测（UI+hilog）**；无重试计数 | 触发=停 p03 → 新 `DSH_HOME=p03b` 同端口 3090 重启（新签名密钥）；401→1.4s 清凭据→连接页「登录状态已失效…」→重配对（5f4638950e64 代次 3）；hilog+ui-17→18→19 |
+| AUTH-04 403 | **已实测**（含 403 后恢复） | B4 `ui-28`(21:59:01 forbidden) → “恢复正常校验” → `ui-30`(21:59:25 ready，同 loginTag `5f4638950e64`/代次 7，已读取)；hilog forbidden→ready；B2 ui-15 为首次注入；未清凭据=同 loginTag+后续 ready |
+| AUTH-05 同主机不同端口 | **部分/设备未测** | 单测 alias 按 origin hash + origin 精确比对；wire `05-isolation.json` 同 Cookie 换端口 401/403；设备无多 origin 入口、shell 无法写 prefs |
+| AUTH-06 跨源 3xx | **未测** | `maxRedirects:0` 为源码设计；3xx 未触发 |
+| AUTH-07 退出/离开/撤销 | **已实测（本地退出/离开）**；Host 撤销未测 | 离开→继续（ui-31..33，代次 9，loginTag 不变，hilog 无 cleared）；退出→`credential cleared`→冷启动停连接页（ui-37/38）→重配对 ready（5b5499bd0727 代次 1）；Host 撤销设备未测（401 是新 DSH_HOME） |
+| AUTH-08 暴露面 | **hilog 已核 / Preferences 未独立核** | 50 行 hilog 无 Cookie/token/配对码；README 称 Preferences 仅非敏感偏好（red 未独立读沙箱） |
+| 模式切换（附加观察） | **已实测** | 原生→Web：`remote cookie injected before navigation`、ui-22/p03-07；Web→原生：确认框、代次 7、ready（ui-25/26、p03-10）；ArkWeb `clearAllCookiesSync` 为全局清（README 已记） |
+
+**审 `docs/native-capabilities.md`（22:03，27,014 B，184 行）**：§6 回填与 README/hilog 一致、§7 缺口诚实（设备端端口隔离/3xx/Asset 边界/P0-05 全待测）；抽查 §0–§2 的 web 摘要与合同登记表来源链接存在。**小项**：§1 行 34 写“3090/3091（P0-03 设备）”，3091 未见证据（建议注明“计划/未用”，当前设备只走 3090）；§6 行 153 冷启动证据引“ui-17”可补 hilog 时间；其余无阻断。
+
+**终审结论：P0-03 部分通过（有保留）**——核心链路（保存/冷启动/HEAD/session-list/401/403/离开/退出/重配对/模式切换）已实测；**AUTH-05 设备端、AUTH-06、Asset 边界、persisted=false、http 错误码、Host 撤销未测**，不得写全通过。`docs/native-capabilities.md` §6–§7 与本结论一致。**可以提交 P0-03 记录（如实保留缺口）。**
+
+---
+
+## 5. 泄漏与证据卫生审计（摘要）
+
+完整报告：[`artifacts/native/P0-01/red-audit/leaks.md`](../artifacts/native/P0-01/red-audit/leaks.md)；扫描器/原始输出：[`leak-scan.ps1`](../artifacts/native/P0-01/red-audit/leak-scan.ps1)、[`leak-scan.txt`](../artifacts/native/P0-01/red-audit/leak-scan.txt)。
+
+- 扫描时点：21:43:29（387 文件）→ 21:45:37（425）→ 21:54:09（511）→ 22:00:02（558）→ 22:03:19（640）→ 22:06:18（646）→ **22:09:47 与 22:10:32 提交前两次终扫均 651 文件 / 94 值 / 0 命中**（`leak-scan.txt` 最新 22:10:32；覆盖当前树 §2/clean-room 证据、`web/inventory.json`、`web/repro/` 147 文件、acceptance 终稿）。
+- **已知秘密字面量反查**：首扫 42 值 → 22:03:19 93 值 → **22:09:47/22:10:32 终扫 94 个去重值**（owner-token×6、credential-secret×16、deviceId×30、cookie-fingerprint×34、anonymous-user-id×8；含 `dsh-native-probe\{home,home-isolation}` 最终 wire 凭据）→ 仓库文本命中 **0**；22:00:02 扫（81 值，当时 wire owner-url 尚在）也 0。
+- Cookie 值对 `dsh-remote-*=` 仅命中既有 `tests/unit/pairing.test.ts:124,132` 的合成假值；`dsh-auth-*` 值对、`Authorization: Bearer`、`sk-…`、JWT 值均 0。`dsh-remote-e2e` 等目录只存在于 `%TEMP%`。
+- 未发现真实用户 DSH_HOME 数据/真实会话/项目源码/账号/模型清单进入仓库；Web 证据全部来自 `2.0.1.3:3081` 隔离实例，页面为未配置初始态；无真实桌面 127.0.0.1:55064 数据。
+- **已修复并关闭**：LEAK-01（`baseline-commands.log` → `.txt`，`git check-ignore` 无命中）；LEAK-02（静态产物绝对路径已去）；**LEAK-06**（`30-*` 已删、27/29/31 PNG 打码、全部 `.txt/.json/.html` 二次 sanitize；red 22:03/22:09 两轮复扫 web **main+repro 301 文件** strict 正则 **0 命中**；文档已改为 Host 页面内目录对话框）；LEAK-03 隔离 UUID（低，可接受）。
+- **仍保留（低）**：LEAK-04 `.gitignore` 已加 `owner-url*.txt`、`.credentials.yaml`、`.credentials.yml`、`*.revoked`，仍未覆盖 `*+revoked`、`*.har`、cookie jar（当前无实体）；LEAK-05 `%TEMP%` runtime 存凭据（仓库外、不入库，待 lead 收尾清理；3083/3084 已停、owner-url 已删；**3090 已停**（22:07 起无监听）；**22:09 查 3080 仍监听 PID 35676**（web-inventory）→ 待她/lead 停）。`docs/native-web-inventory.md` 已改 `<本机>`/`%TEMP%`（`C:\Users` 0 处）；`P0-03/spike/docs-sources.md:82` 1 处环境路径（低）；P0-03 原始证据已清理（误触宿主目录截图/dump 已删）；`dsh-native-*` 等 `%TEMP%` 目录仍有隔离凭据（不入库）。
+
+---
+
+## 6. 后续验证清单（P0-03–P0-07 与 T1–T4）
+
+完整检查表（前提/步骤/必须观察/证据/执行者/红线/映射）见 [`artifacts/native/P0-01/red-audit/verification-plan.md`](../artifacts/native/P0-01/red-audit/verification-plan.md)。摘要：
+
+| 编号 | 必做核心 | 状态 | 执行 |
+|---|---|---|---|
+| **P0-03 认证与 HTTP** | 同左清单；**已实测**：HEAD 200/401、只读 session/list、冷启动、401→清凭据→重配对、403→恢复/不循环、leave/logout/re-pair、模式切换、hilog 无凭据；**缺口**：设备端端口隔离、跨源 3xx、Asset 边界、Host 撤销、Preferences 独立核 | **部分通过（有保留）** | lead 设备 + red 复核（AUTH-01–08）；见 §4A |
+| **P0-04 会话只读** | `sessions.list`、`conversation.history`（以合同实际名为准）；空列表、两工作目录同名会话、分页边界、空对话、已删除会话；与 Web 逐字段对比 ID/cwd/最近消息/顺序（非仅标题）；只读性 | 未开始 | agent Node 夹具/参考 + lead 设备 + red 对照（DATA-01–09） |
+| **P0-05 实时流** | 同源 `/api/remote.mux` 单 WS；101 后收到可解码业务数据；逻辑流 open/id/首快照/数据/错误/结束/取消；文本/二进制、帧限制、心跳、关闭语义；并发两流互不影响；设备端 Cookie/Origin/压缩协商只记存在性 | 未开始 | wire-prober + lead 设备 + red 审帧（MUX-01–07） |
+| **P0-06 原生最小会话** | 开发入口新建测试会话→订阅首快照→发唯一 `P0-06-<nonce>`→增量/完成/最终历史→第二条+停止→只读工具；电脑端核对同会话/无重复/停止一致；**核心不挂 Web** | 未开始 | lead 设备 + agent Node Host 真相/Web 对照 + red（RUN-01–07） |
+| **P0-07 恢复与故障注入** | 发送回执前断网、流中断网、退后台、切会话、Host 重启、身份撤销、晚到旧帧；最终快照/耗时/重复数/遗失数；不自动重发；不确定显示“结果未知”；退避 1/2/4/8/15/30s+抖动；旧事件不污染新连接 | 未开始 | lead 设备（断网/后台）+ agent Node（Host 停启/撤销/真相）+ red 复算（REC-01–09） |
+
+**T1–T4 映射摘要**：T1 → P0-03 + REC-06（注意“仅电脑批准”的批准方式须记录；本轮未做 Web 人工点击批准）；T2 → P0-04/05/06（P0 最小子集）；T3 → P0 仅可声称 MUX 并发 + 切会话不串 + 停止一致，**C 待答/审批/旧按钮/草稿属于 P2，不能声称完整 T3**；T4 → P0-07 各场景。T5–T10 不属 P0 验收（T10 仅本台账的卫生扫描部分）。完整表见 verification-plan §6。
+
+**红线**：不得用假数据/桩响应、编译通过、单测通过、HTTP 200、WS 101 单独冒充完成；不得用完整 Web/隐藏 WebView/注入/读 DOM 冒充原生；不得试写探测、绕过配对、改 Host 信任策略、用 `/connect` 当配对；不得自动重发/把不确定当成功；不得泄漏凭据；不得把未测项写绿。
+
+---
+
+## 7. 待办 / 问题台账（Open Items）
+
+| ID | 严重级 | 问题 | 责任 | 状态 |
+|---|---|---|---|---|
+| OPEN-01 | 高（验收阻塞） | **已关闭（22:08–22:09）**：B4 最终 HAP `D250…`/1,678,942 B（21:55:01，updateTime 21:55:01.833，源码 21:54:52 后未改）；**当前树全量 §2 复跑 39/39 pass + clean-room 34/34 executed（0 up-to-date）**，clean HAP `3CE84156…`/1,678,942 B，141 条目 140 同（仅 `ets/sourceMaps.map`）→ 当前树可全新编译且与 B4 内容等价；证据 `clean-build-final-*.txt`（§3.3 末/§3.4） | lead | **已关闭** |
+| OPEN-02 | 中（证据） | `baseline-commands.log` → 已改名 `baseline-commands.txt`（21:45）；`git check-ignore` 无命中 | lead | **已关闭** |
+| OPEN-03 | 中 | **已关闭（22:08–22:09）**：`docs/native-web-inventory.md` 22:08 终版 372 行/69,784 B；`inventory.json`（24,856 B，valid，34 entries/27 shortcuts/8 states/14 gaps）、`repro/` 147 文件 + `repro-manifest.json` 已落盘；`_*.mjs` 全清（仅 `README.md run.mjs sanitize.mjs lib/`）；`C:\Users` 0 处、strict 0 命中、60 链接 0 悬空 | web-inventory | **已关闭** |
+| OPEN-04 | 中 | `docs/native-contracts.md` 22:03:15 终版 223,093 B/1453 行，§0–§12+附录；C-01 关闭 | contract-scout | **已关闭** |
+| OPEN-05 | 中 | wire 终批 21:57:07 passed 82/76/6/0；README（14,635 B）/FINDINGS（38,930 B）已落盘；§11 对账完成；首批 deflate 失败史保留 | wire-prober / contract-scout | **已关闭** |
+| OPEN-06 | 低 | `.gitignore` 已加 `owner-url*.txt`、`.credentials.yaml`、`.credentials.yml`、`*.revoked`；仍未覆盖 `*+revoked`、`*.har`、cookie jar（当前无实体） | lead | 部分 |
+| OPEN-07 | 低 | `%TEMP%` 隔离 runtime 存有凭据（`dsh-remote-e2e`、`dsh-native-inventory*`、`dsh-native-probe`、`dsh-native-p03/p03b`、`*-repro` 等）；3083/3084 已停、owner-url 已删；**3090 已停**（22:07 起无监听）；**22:09 查 3080 仍监听 PID 35676**（web-inventory 收尾）→ 待停并清 runtime（LEAK-05）；`dsh-red-clean-build*` 三副本已删 | lead / web-inventory | 待收尾（仅 3080） |
+| OPEN-08 | 低 | 无模型/账号配置：隔离 profile 未配置模型 → P0-06 的流式/工具/停止可能受限；需 lead 决定是否配置测试账号（计费）或如实标受限 | lead | 待决策 |
+| OPEN-09 | 低 | T1“仅电脑批准”方式：用 owner RPC allow，未做 Web 设置页人工点击批准；建议写清限制 | lead | 待决策 |
+| OPEN-10 | 低 | 旧版 E2E 截图/记录（`docs/e2e-verification.md`）不是本轮证据；不得复用为“已实测” | 全员 | 已声明 |
+| OPEN-11 | 低 | P0-02 `endpoints-summary.json` 曾含绝对路径；已修并复核（LEAK-02） | contract-scout | 已关闭 |
+| OPEN-12 | 低 | `artifacts/native/P0-01/web/_explore-initial.html` 系旧名；现保留 1 个 `50-login-401.sanitized.html`（隔离 UUID 非凭据）；临时 HTML 已清 | web-inventory | 已关闭/可接受 |
+| OPEN-13 | 中（隐私） | LEAK-06：**已修复并复核**——`30-*` 删、27/29/31 PNG 打码、全目录 `.txt/.json/.html` 二次 sanitize，22:03 复扫 0 命中；文档改为 Host 页面内目录对话框 | web-inventory / lead | **已关闭** |
+| OPEN-14 | 中→低 | P0-03 README/hilog/B4 已补：AUTH-01/02/03/04/07 已实测；仍缺 AUTH-05 设备端、AUTH-06、Asset 边界、persisted=false、http 错误码、Host 撤销、Preferences 独立核（见 §4A.2） | lead | 大部分关闭；缺口保留 |
+| OPEN-15 | 中 | C-01/C-02/C-03/C-10/C-07 等均已修（22:03:15 终版复核：`C:\Users` 0，retry 残留 0，两批计数一致） | contract-scout | **已关闭** |
+| OPEN-16 | 低 | `ui-12-pairing-wait.txt` 已替换 `<pairing code redacted>`（22:04:12）；P0-03 全目录无 NDY3/KE9F 命中 | lead | **已关闭** |
+| OPEN-17 | 低 | README §2 已按 B1/B2/B3/B4 绑定证据、`p03-01/02` 过程说明、`p03-03` B2 终态；B4 起为最终结论 | lead | **已关闭** |
+| OPEN-18 | 低 | wire README/FINDINGS 已补（22:02）；两批差异/失败史已写；合同 §11 已对齐 | wire-prober / contract-scout | **已关闭** |
+
+> 剩余可提交前小项（均不阻断）：① **3080 仍监听 PID 35676**（web-inventory）→ 停实例并清 `%TEMP%\dsh-native-inventory*`（3081/3090 已停、3083/3084 已停）；② 可选：`docs/native-capabilities.md` §1 “3090/3091”→ 注明 3091 未用；`P0-03/spike/docs-sources.md:82` 环境路径（低）；③ commit 后请把三段“提交”字段的 `1207010 + 未提交工作树` 更新为 commit SHA。**P0-01/02/03 记录本身可提交；web-inventory 的原“文档-产物不一致”已关闭（22:08）。**
+
+> 文档审查发现（web-inventory / contracts）将在此表与 §3.5/§4 追加；作者修正后 red 复核并注明。
+
+### 7.1 文档审查记录 — `docs/native-contracts.md`（首读 21:50，文件版本 21:49:40 / 42,732 B / 377 行；**半成品**）
+
+> 已把下列问题发 contract-scout 并抄送 lead；待作者修订后复核。**当前结论：不能据此写 SDK，不能算 P0-02 通过。**
+
+| 编号 | 级别 | 问题 | 状态 |
+|---|---|---|---|
+| CONTRACT-C01 | 高 | 文档只到 §3.8；正文引用的 §4（session 各方法）、§7（启动依赖/非 DOM 路径）、§10（错误码）、§11（wire 对账）缺失；开头的“可直接据此写原生 SDK”暂不成立。P0 的 12 个端点（session/cancel, control, create, events, follow, list, observeState, page, prompt, state, wait, workspace/follow）尚未逐个展开 | 待补 |
+| CONTRACT-C02 | 高 | 多处写「已实测（wire-prober）」但 `artifacts/native/P0-02/wire/` 21:50 时不存在（只有 static/）；涉及 OPTIONS 404、HEAD 200/401、session/list 200+args 错误、101+Accept、无 extensions、session/control baseline 首帧、端口 3083。证据落盘并可在 §11 按文件行引用前，应降级为「wire-prober 回报，回执待落盘」，不得计入已实测 | 待修 |
+| CONTRACT-C03 | 中 | §0.1 写 `endpoints-summary.json` 149,540 B；实际 149,541 B（P0=12/P1=70/other=246 与 meta 一致） | 待修 |
+| CONTRACT-C04 | 中 | §3.4 上行（uplink）段保留了未决问号（“服务端在 openStream 里消费/释放？——…”）；合同不得留疑问句，应查源定句或标「未查，P0 不发上行 item/end」 | 待修 |
+| CONTRACT-C05 | 中 | §1 的「无页面注入依赖（§7）」缺 §7 逐项论证：P0 所需数据各走哪条非 DOM 路径、启动还缺哪些 Web boot 数据（clientId/peer/generation 等） | 待补 |
+| CONTRACT-C06 | 低 | 行 5 “独立 runtime 端口 3083、隔离 home”与行 74/152 “wire-prober 首轮”应统一实例/端口/时间/home 来源，勿混入 3081/3082 初版 e2e | 待修 |
+| CONTRACT-C07 | 低 | 行 3 含本机绝对路径 `C:\Users\sun\...`；建议改相对描述（非秘密） | 待修 |
+| CONTRACT-C08 | 低 | 手册 §3 要求的每行字段（版本/包+源码位置/真实方法/样例文件/字段可空性/权限/超时取消/重试规则/匹配测试/原生入口/降级方式/验证日期）尚未在 §4 覆盖 | 待补 |
+| CONTRACT-C09 | 低 | §2.7 示例已正确标“未实测”；P0-02 还要求**真实**脱敏请求/响应/状态样例（list 成功/失败、control baseline、follow snapshot 等），待在 §11 或 wire 目录补 | 待补 |
+
+**已核通过（首读）**：§0 证据状态词表与“源码/实测”约定；§2.4 状态码矩阵列了触发/HTTP/错误码/源码行；§2.7 明确标注未实测样例；§2.8 Cookie 名=base64url(sha256(origin))→端口不同名不同（与仓库既有 `core/pairing.ts` 实现方向一致）；§3.1 明确“无子协议、压缩需客户端请求、≥1024 才压”、§3.2–3.7 覆盖帧类型/生命周期/背压/心跳/关闭码/无重放，且对未实测项（1009、原生实际握手、header.version）做了标注。**行号引用抽查待完整版。**
+
+### 7.2 文档审查记录 — `docs/native-contracts.md` 二读（21:57，21:56:45 版：124,255 B / 941 行，§0–§5）
+
+**二读结论：§4–§5 质量高（可作实现依据的主体），但仍不能算 P0-02 通过**——§6–§11 仍缺 + 若干 must-fix。已把下列问题发 contract-scout（21:57）。
+
+| 编号 | 级别 | 问题 | 状态 |
+|---|---|---|---|
+| CONTRACT-C01（续） | 高 | 仍只有 §0–§5；正文引用的 §6（授权/§6.4）、§7（启动依赖/§7）、§10（错误码）、§11（wire 对账/§11.3）不存在。§7 必须逐项回答“启动所需数据是否依赖页面注入”，并给出非 DOM 路径与缺项（clientId/peer/generation 等） | 待补 |
+| CONTRACT-C02（续） | 高 | §4.13 行 744 仍写首轮 `79 checks：72 pass / 6 info / 1 fail`、时间 21:53–21:54；wire 21:57:07 已 `passed`：**82 checks / 76 pass / 6 info / 0 fail**，`ws-deflate-negotiation` 现 pass（`compressedFrames=1 inflatedFrames=1 decoded=true`）。须更新计数与 deflate 措辞，并在 §3.1/§11 保留“首轮 inflate Z_BUF_ERROR、修复后通过”的两次记录 | 待修 |
+| CONTRACT-C03（续） | 中 | §0.1 仍写 `endpoints-summary.json` 149,540 B；实际 149,541 B | 待修 |
+| CONTRACT-C04 | — | §4.7 已定句「P0 流一律不发送 item/end 上行帧」，无问号；已修 | **已关闭** |
+| CONTRACT-C05（续） | 中 | §1 仍引 §7 论证“无页面注入依赖”；等 §7 落盘 | 待补 |
+| CONTRACT-C07 | 低 | 行 3 仍含 `C:\Users\sun\...`（非秘密，建议相对描述） | 待修 |
+| CONTRACT-C08 | — | §4.13 合同登记表 14 列（功能/端点/源码/真实方法/样例/可空性/权限/超时取消/重试/测试/入口/降级/状态/日期）已覆盖手册要求；状态多标 `unknown` 诚实 | **已关闭** |
+| CONTRACT-C09（续） | — | §5.7 已补真实脱敏样本并引 `wire/frame-*.json`；`§4` 大量引用真实 wire 路径（抽查 `04-mux.json` main.follow/control、frame-* 与 run-summary 一致） | **已关闭** |
+| CONTRACT-C10 | **中（危险建议）** | §4.8（行 643）“网络超时/重试时用同一个 requestId 重发”与 §4.13（行 756）“回执丢失 → 用同 requestId 重试一次”与手册 §4/§9（行 41、87）“**不自动重发**、先查状态、无法确认显示结果未知”冲突。须改为：`requestId` 幂等仅作**用户显式重试/回读后**的安全网；P0 **不得自动重发**；回执不确定先读 events 的 `source.rpcId`/state | 待修 |
+
+**二读已核通过**：§4.0 的准确 `args` 键（`session/list` 唯一 `_request`，其余 `request`；`session/control`/`workspace/follow` 为 `{}`）与 12 个 P0 端点逐项；§4.1 list 排序/无分页/`updatedAt` 语义与实测键集；§4.3 `session/events` 分页算法与终止条件、`hasMore=cut>0`、`throughSeq` 固定；§4.4 follow 快照/`assistantStream`/取消静默/无重放；§4.5–4.10 state/observeState/control/prompt/cancel/wait；§4.12 错误码；§4.13 合同登记表；§5 事件模型/稳定键/真实样本；对未实测边界（多页翻页、冷会话、running 取消、幂等重发、steer、observeState 等）逐条标了未实测。**行号引用未逐一复读源码，按“已核源码”采信并保留抽查权。**
+
+---
+
+## 8. 更新记录
+
+| 时间 | 更新 | 人 |
+|---|---|---|
+| 2026-12-17 21:50 | 创建台账：记录模板、环境矩阵、P0-01 记录（进行中/基线通过有保留）、P0-02 占位、泄漏摘要、P0-03–07 清单索引、问题台账 | red-verifier |
+| 2026-12-17 21:52 | LEAK-06：web 证据真实主目录泄露 → 已报 web-inventory/lead；leaks.md 更新 | red-verifier |
+| 2026-12-17 21:56 | 二读 contracts（半成品 42,732 B）→ C-01..C-09 发 contract-scout | red-verifier |
+| 2026-12-17 21:57 | wire 二次跑通过（82/76/6/0，deflate pass）；合同 124,255 B 二读 → C-01/C-02/C-03/C-10 等发 contract-scout | red-verifier |
+| 2026-12-17 21:59 | 新增 §4A P0-03 部分记录；更新 §3.4 最终 HAP/39 测、§7 问题台账与 §7.2 审查记录 | red-verifier |
+| 2026-12-17 22:05 | P0-02 终审通过（有保留）：contracts 223,093 B/1453 行、wire 终批 82/76/6/0、README/FINDINGS；C-01..C-10 全部关闭；改写 §4 P0-02 记录 | red-verifier |
+| 2026-12-17 22:07 | P0-01 功能盘点审查（主体通过，§3.5）；LEAK-06 关闭、终扫 0/93；新增 §4A.2 P0-03 终审（README+hilog+B4→部分通过有保留）；审 `docs/native-capabilities.md`；更新 §0/§5/§7 | red-verifier |
+| 2026-12-17 22:08 | **当前树全量 §2 复跑**（39/39；增量 build 33 tasks/15 executed/18 up-to-date；exit 0）+ **clean-room**（34/34 executed；0 up-to-date；clean HAP `3CE84156…`/1,678,942 B；141 条目 140 同，仅 sourceMaps.map）；副本已删；证据 `clean-build-final-*.txt`；更新 §3.3/§3.4/§0/§7 | red-verifier |
+| 2026-12-17 22:10 | web-inventory 收尾复核（inventory.json/repro 147/临时脚本清/`C:\Users` 0）；`docs/native-web-inventory.md` 22:08 终版；LEAK-06 复核 0；22:09:47/22:10:32 终扫 651 文件/94 值 0 命中；OPEN-01/03 关闭；更新 §3.5/§5/§7 | red-verifier |
+| *(待补)* | P0-04–P0-07 记录与 T1–T4 证据；lead 停 3080 / 清 `%TEMP%` runtime；commit 后回填三段 SHA | lead / red-verifier |

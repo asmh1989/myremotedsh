@@ -1,0 +1,81 @@
+== red-verifier P0-07 independent unit tests ==
+ranAt: 2026-12-18T00:17:30.7303342+08:00
+command: node --test tests/unit/*.test.ts
+exit: 0
+wallSeconds: 0.25
+
+✔ workspace mode defaults to web and recognizes only the native opt-in (0.8777ms)
+✔ ConnectionEpoch only accepts the latest non-zero generation (0.183ms)
+✔ session identity carries origin, authority, login tag and generation only (0.7458ms)
+✔ connection phase copy distinguishes 401 re-pair from 403 no-loop (0.2492ms)
+✔ only transient read phases are retryable (0.1687ms)
+✔ credential alias is fixed-length and isolates host+port origins (0.3047ms)
+✔ http origin validation rejects paths, queries and non-http schemes (0.181ms)
+✔ remote cookie name and value shapes accept official formats and bound length (0.3236ms)
+✔ accepts the IP:port form shown in the product copy (2.1262ms)
+✔ accepts http://, a trailing slash, hostnames and uppercase hosts (0.4478ms)
+✔ canonicalizes default HTTP port 80 the same way WHATWG URL.origin does (0.3132ms)
+✔ rejects an empty value (0.1993ms)
+✔ rejects non-HTTP schemes instead of silently downgrading (0.1796ms)
+✔ requires an explicit, valid port (0.21ms)
+✔ rejects loopback and wildcard addresses that a phone cannot use (0.2242ms)
+✔ rejects malformed IPv4, IPv6 and hostnames in v1 (0.2579ms)
+✔ rejects paths, query strings, fragments, userinfo and internal whitespace (0.2003ms)
+✔ formats recent connection timestamps in concise Chinese (0.8037ms)
+✔ parseSessionEventsPage accepts the locked page shape and normalizes records (1.2072ms)
+✔ parseSessionEventsPage rejects malformed pages instead of guessing (0.5459ms)
+✔ extractHistoryView filters context user messages and renders user/assistant/tool/error entries (2.623ms)
+✔ extractHistoryView degrades unknown blocks safely and reports tool errors (0.4273ms)
+✔ extractHistoryView handles replacement events and null data without throwing (0.2171ms)
+✔ planOlderPage stops on no-more, empty window, seq 0 or invalid page size (0.2592ms)
+✔ mergeOlderRecords prepends a valid older page and rejects overlap/reorder (0.3865ms)
+✔ client paging loop covers all events exactly once for every page size (0.6913ms)
+✔ generates an official-format UUIDv4 and 43-character base64url secret (1.1831ms)
+✔ validates and accepts a genuine-shape pairing ticket (0.3638ms)
+✔ rejects a ticket with mismatched credentials, authority, code or numbers (0.3622ms)
+✔ parses only known wire statuses and identifies terminal ones (0.2573ms)
+✔ matches official retry policy: 429/5xx recoverable, exponential delay capped (0.9334ms)
+✔ formats pairing code and countdown for humans (0.2116ms)
+✔ extracts the official Remote cookie and its persistence attributes (0.4329ms)
+✔ handles cookie header values without attributes and ignores unrelated cookies (0.2363ms)
+✔ builds the official client-request envelope with exact field names (1.6438ms)
+✔ validates canonical RPC endpoints and rejects traversal or empty segments (0.3285ms)
+✔ parses a server-response success envelope (0.3119ms)
+✔ accepts a success envelope with no value and a null value (0.1498ms)
+✔ passes through a business failure inside HTTP 200 (0.1726ms)
+✔ tolerates absent error details by normalizing to an empty object (0.9712ms)
+✔ rejects malformed RPC envelopes with a short, value-free problem (0.3694ms)
+✔ classifies HTTP status outcomes without treating redirects as success (0.1838ms)
+✔ only safe reads may be retried, and never after 401/403 or redirects (0.1536ms)
+✔ builds all four official mux client frames (0.3496ms)
+✔ validates mux endpoints including the internal $events stream (0.162ms)
+✔ parses Host item/end/error frames (0.3786ms)
+✔ rejects malformed mux server frames (0.256ms)
+✔ recovery backoff caps: 1/2/4/8/15/30s then 30s; jitter only shortens within 80–100% (1.7081ms)
+✔ recovery retry tick checker accepts a full 1/2/4/8/15/30s sequence and flags violations (0.3137ms)
+✔ GenerationGate: new epoch rejects stale frames before any reducer and counts drops (0.1555ms)
+✔ REC-04 attribution: only frames for the active session and current epoch pass (0.1309ms)
+✔ diffSequences: reconnect snapshot adds all missing events, no duplicates/loss (0.3205ms)
+✔ diffSequences: detects missing seq, duplicate seq, cursor mismatch and loss (0.2021ms)
+✔ summarizeRun: S_REF two completed rounds (real Host events) (4.7532ms)
+✔ summarizeRun: P0-04 S_TOOL read-only tool call/result (real Host events) (1.2095ms)
+✔ summarizeRun: user/message rpcId correlation and duplicate count (1.6066ms)
+✔ summarizeRun: aborted/error turn/end labels and injected-only users (0.2162ms)
+✔ buildRoundViews: S_REF rounds split by next user seq (1.6044ms)
+✔ parseFollowValue: valid follow snapshot exposes cursor/records/header/projections (1.3976ms)
+✔ parseFollowValue: malformed snapshots are rejected, never guessed (0.294ms)
+✔ parseFollowValue: event / assistant-stream / unknown values (1.2137ms)
+✔ follow reducer: snapshot replaces window, events append in order, duplicates/gaps counted (0.6367ms)
+✔ follow reducer: assistant-stream revisions, text deltas and end outcome (0.3071ms)
+✔ follow reducer: terminal transitions are explicit and sticky (0.2244ms)
+✔ control reducer: baseline projection count, projection changes, malformed handling (0.39ms)
+✔ utf8ByteLength matches TextEncoder for ASCII, CJK and surrogate pairs (0.2606ms)
+ℹ tests 66
+ℹ suites 0
+ℹ pass 66
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 195.2961
+

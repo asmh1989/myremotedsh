@@ -1,0 +1,272 @@
+== red-verifier P0-07 independent consistency checks ==
+generatedAt: 2026-12-17T16:28:27.259Z (read-only; runtime JSONL + artifacts)
+ok   HAP sha256 == 85304A11...4B46
+ok   HAP size == 2,603,472 B
+ok   HAP mtime == 2026-12-18 00:04:04.947 +08
+ok   author hap-facts.txt == independently computed sha/size/mtime
+ok   device: 27 UI/text dumps
+ok   device: 2 jpegs
+ok   device: 3 hilog text files
+ok   host: 7 truth JSON
+ok   host: 6 compare JSON
+ok   sessions/unit-tests/build-log present
+ok   runtime A JSONL header: session/version4/id A
+ok   runtime B JSONL header: session/version4/id B
+ok   runtime A: 43,025 B / 14 frames / 38 lines / 37 events
+ok   runtime B: 26,137 B / 7 frames / 21 lines / 20 events
+ok   runtime A JSONL sha == 3374e71b...21b8
+ok   runtime B JSONL sha == 641a04ec...19ef
+ok   A event seqs are contiguous 0..36
+ok   B event seqs are contiguous 0..19
+ok   A: exactly one session/end-seed at seq 36
+ok   B has no session/end-seed
+ok   A user/message: 3 user rows (seq8/24/32), lengths 105/48/86, expected rpcIds
+ok   A injected user/message: 3
+ok   A assistant: seq17/25/33 = 1133/15/1077 chars, sha256 equals truth
+ok   A turn/end seq19/27/35 all completed
+ok   A has no tool call/result events (no tool run in P0-07)
+ok   A: every user rpcId occurs exactly once (3 distinct)
+ok   A: total user/message rows == 3, no auto-resend duplicate
+ok   B user/message: 1 user row seq8 len40 rpcId d925fe45...
+ok   B injected user/message: 3
+ok   B assistant: seq16 11 chars, sha256 equals truth
+ok   B turn/end seq18 completed
+ok   truth-before-rec04: schema/label
+ok   truth-before-rec04: session/list ok, count=22
+ok   truth-before-rec04: read-only RPC set declared
+ok   truth-before-rec04 A: sessionId
+ok   truth-before-rec04 A: events.count == cursor seqs == jsonl.eventCount
+ok   truth-before-rec04 A: seqs contiguous from 0
+ok   truth-before-rec04 A: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-before-rec04 B: sessionId
+ok   truth-before-rec04 B: events.count == cursor seqs == jsonl.eventCount
+ok   truth-before-rec04 B: seqs contiguous from 0
+ok   truth-before-rec04 B: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-before-rec01: schema/label
+ok   truth-before-rec01: session/list ok, count=22
+ok   truth-before-rec01: read-only RPC set declared
+ok   truth-before-rec01 A: sessionId
+ok   truth-before-rec01 A: events.count == cursor seqs == jsonl.eventCount
+ok   truth-before-rec01 A: seqs contiguous from 0
+ok   truth-before-rec01 A: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-before-rec01 B: sessionId
+ok   truth-before-rec01 B: events.count == cursor seqs == jsonl.eventCount
+ok   truth-before-rec01 B: seqs contiguous from 0
+ok   truth-before-rec01 B: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-before-rec02: schema/label
+ok   truth-before-rec02: session/list ok, count=22
+ok   truth-before-rec02: read-only RPC set declared
+ok   truth-before-rec02 A: sessionId
+ok   truth-before-rec02 A: events.count == cursor seqs == jsonl.eventCount
+ok   truth-before-rec02 A: seqs contiguous from 0
+ok   truth-before-rec02 A: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-before-rec02 B: sessionId
+ok   truth-before-rec02 B: events.count == cursor seqs == jsonl.eventCount
+ok   truth-before-rec02 B: seqs contiguous from 0
+ok   truth-before-rec02 B: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-after-rec02: schema/label
+ok   truth-after-rec02: session/list ok, count=22
+ok   truth-after-rec02: read-only RPC set declared
+ok   truth-after-rec02 A: sessionId
+ok   truth-after-rec02 A: events.count == cursor seqs == jsonl.eventCount
+ok   truth-after-rec02 A: seqs contiguous from 0
+ok   truth-after-rec02 A: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-after-rec02 B: sessionId
+ok   truth-after-rec02 B: events.count == cursor seqs == jsonl.eventCount
+ok   truth-after-rec02 B: seqs contiguous from 0
+ok   truth-after-rec02 B: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-before-host-restart: schema/label
+ok   truth-before-host-restart: session/list ok, count=22
+ok   truth-before-host-restart: read-only RPC set declared
+ok   truth-before-host-restart A: sessionId
+ok   truth-before-host-restart A: events.count == cursor seqs == jsonl.eventCount
+ok   truth-before-host-restart A: seqs contiguous from 0
+ok   truth-before-host-restart A: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-before-host-restart B: sessionId
+ok   truth-before-host-restart B: events.count == cursor seqs == jsonl.eventCount
+ok   truth-before-host-restart B: seqs contiguous from 0
+ok   truth-before-host-restart B: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-after-host-restart: schema/label
+ok   truth-after-host-restart: session/list ok, count=22
+ok   truth-after-host-restart: read-only RPC set declared
+ok   truth-after-host-restart A: sessionId
+ok   truth-after-host-restart A: events.count == cursor seqs == jsonl.eventCount
+ok   truth-after-host-restart A: seqs contiguous from 0
+ok   truth-after-host-restart A: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-after-host-restart B: sessionId
+ok   truth-after-host-restart B: events.count == cursor seqs == jsonl.eventCount
+ok   truth-after-host-restart B: seqs contiguous from 0
+ok   truth-after-host-restart B: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-after-revoke: schema/label
+ok   truth-after-revoke: session/list ok, count=22
+ok   truth-after-revoke: read-only RPC set declared
+ok   truth-after-revoke A: sessionId
+ok   truth-after-revoke A: events.count == cursor seqs == jsonl.eventCount
+ok   truth-after-revoke A: seqs contiguous from 0
+ok   truth-after-revoke A: summary lengths match summary.types (injectedUserMessages is an array)
+ok   truth-after-revoke B: sessionId
+ok   truth-after-revoke B: events.count == cursor seqs == jsonl.eventCount
+ok   truth-after-revoke B: seqs contiguous from 0
+ok   truth-after-revoke B: summary lengths match summary.types (injectedUserMessages is an array)
+ok   after-rec02 == before-host-restart (A/B targets + list); no drift between REC-02 and Host stop
+ok   after-host-restart == after-revoke (A/B targets + list); revocation changed no truth
+ok   B events/summary/jsonl identical across before-rec02 (state.active is volatile; excluded)
+ok   B events/summary/jsonl identical across after-rec02 (state.active is volatile; excluded)
+ok   B events/summary/jsonl identical across before-host-restart (state.active is volatile; excluded)
+ok   B events/summary/jsonl identical across after-host-restart (state.active is volatile; excluded)
+ok   B events/summary/jsonl identical across after-revoke (state.active is volatile; excluded)
+ok   final truth A events == runtime (37, cursor36)
+ok   final truth A jsonl sha/bytes/frames/lines/events == runtime decode
+ok   final truth B jsonl sha/bytes/frames/lines/events == runtime decode
+ok   final truth event type arrays == runtime
+ok   final truth summary.types == runtime type counts
+ok   final truth A userMessages == runtime (seq/rpc/len/sha)
+ok   final truth A assistantMessages == runtime (seq/turn/step/len/sha)
+ok   final truth B userMessages == runtime (seq/rpc/len/sha)
+ok   final truth B assistantMessages == runtime (seq/turn/step/len/sha)
+ok   final truth turnEnds == runtime
+ok   truth path fields are redacted (<TEST_ROOT>\a\same-name)
+ok   compare-rec04-A: counts.before recomputed from truth-before-rec04
+ok   compare-rec04-A: counts.after recomputed from truth-before-rec01
+ok   compare-rec04-A: counts.delta recomputed
+ok   compare-rec04-A: sequences.newSeqs/goneSeqs recomputed
+ok   compare-rec04-A: sequences.newEventTypes recomputed
+ok   compare-rec04-A: rpcMultiplicity recomputed; duplicateRpcsAfter=[]
+ok   compare-rec04-A: no duplicate rpcId after
+ok   compare-rec04-A: newUsers recomputed
+ok   compare-rec04-A: newAssistants recomputed
+ok   compare-rec04-A: newTurnEnds recomputed
+ok   compare-rec04-A: all 4 checks true
+ok   compare-rec04-A: truth rpcVsJsonl seq/type equal on both snapshots
+ok   compare-rec04-A: no seq vanished
+ok   compare-rec04-B: counts.before recomputed from truth-before-rec04
+ok   compare-rec04-B: counts.after recomputed from truth-before-rec01
+ok   compare-rec04-B: counts.delta recomputed
+ok   compare-rec04-B: sequences.newSeqs/goneSeqs recomputed
+ok   compare-rec04-B: sequences.newEventTypes recomputed
+ok   compare-rec04-B: rpcMultiplicity recomputed; duplicateRpcsAfter=[]
+ok   compare-rec04-B: no duplicate rpcId after
+ok   compare-rec04-B: newUsers recomputed
+ok   compare-rec04-B: newAssistants recomputed
+ok   compare-rec04-B: newTurnEnds recomputed
+ok   compare-rec04-B: all 4 checks true
+ok   compare-rec04-B: truth rpcVsJsonl seq/type equal on both snapshots
+ok   compare-rec04-B: no seq vanished
+ok   compare-rec01-A: counts.before recomputed from truth-before-rec01
+ok   compare-rec01-A: counts.after recomputed from truth-before-rec02
+ok   compare-rec01-A: counts.delta recomputed
+ok   compare-rec01-A: sequences.newSeqs/goneSeqs recomputed
+ok   compare-rec01-A: sequences.newEventTypes recomputed
+ok   compare-rec01-A: rpcMultiplicity recomputed; duplicateRpcsAfter=[]
+ok   compare-rec01-A: no duplicate rpcId after
+ok   compare-rec01-A: newUsers recomputed
+ok   compare-rec01-A: newAssistants recomputed
+ok   compare-rec01-A: newTurnEnds recomputed
+ok   compare-rec01-A: all 4 checks true
+ok   compare-rec01-A: truth rpcVsJsonl seq/type equal on both snapshots
+ok   compare-rec01-A: no seq vanished
+ok   compare-rec02-A: counts.before recomputed from truth-before-rec02
+ok   compare-rec02-A: counts.after recomputed from truth-after-rec02
+ok   compare-rec02-A: counts.delta recomputed
+ok   compare-rec02-A: sequences.newSeqs/goneSeqs recomputed
+ok   compare-rec02-A: sequences.newEventTypes recomputed
+ok   compare-rec02-A: rpcMultiplicity recomputed; duplicateRpcsAfter=[]
+ok   compare-rec02-A: no duplicate rpcId after
+ok   compare-rec02-A: newUsers recomputed
+ok   compare-rec02-A: newAssistants recomputed
+ok   compare-rec02-A: newTurnEnds recomputed
+ok   compare-rec02-A: all 4 checks true
+ok   compare-rec02-A: truth rpcVsJsonl seq/type equal on both snapshots
+ok   compare-rec02-A: no seq vanished
+ok   compare-host-restart-A: counts.before recomputed from truth-before-host-restart
+ok   compare-host-restart-A: counts.after recomputed from truth-after-host-restart
+ok   compare-host-restart-A: counts.delta recomputed
+ok   compare-host-restart-A: sequences.newSeqs/goneSeqs recomputed
+ok   compare-host-restart-A: sequences.newEventTypes recomputed
+ok   compare-host-restart-A: rpcMultiplicity recomputed; duplicateRpcsAfter=[]
+ok   compare-host-restart-A: no duplicate rpcId after
+ok   compare-host-restart-A: newUsers recomputed
+ok   compare-host-restart-A: newAssistants recomputed
+ok   compare-host-restart-A: newTurnEnds recomputed
+ok   compare-host-restart-A: all 4 checks true
+ok   compare-host-restart-A: truth rpcVsJsonl seq/type equal on both snapshots
+ok   compare-host-restart-A: no seq vanished
+ok   compare-revoke-A: counts.before recomputed from truth-after-host-restart
+ok   compare-revoke-A: counts.after recomputed from truth-after-revoke
+ok   compare-revoke-A: counts.delta recomputed
+ok   compare-revoke-A: sequences.newSeqs/goneSeqs recomputed
+ok   compare-revoke-A: sequences.newEventTypes recomputed
+ok   compare-revoke-A: rpcMultiplicity recomputed; duplicateRpcsAfter=[]
+ok   compare-revoke-A: no duplicate rpcId after
+ok   compare-revoke-A: newUsers recomputed
+ok   compare-revoke-A: newAssistants recomputed
+ok   compare-revoke-A: newTurnEnds recomputed
+ok   compare-revoke-A: all 4 checks true
+ok   compare-revoke-A: truth rpcVsJsonl seq/type equal on both snapshots
+ok   compare-revoke-A: no seq vanished
+ok   host restart: A cursor 35/36 -> 36/37
+ok   host restart: only new event is seq36 session/end-seed
+ok   host restart: users/assistants/turnEnds counts unchanged
+ok   host restart: B events/summary/jsonl unchanged
+ok   revoke: A unchanged (delta 0)
+ok   revoke: B unchanged
+ok   revoke: session list unchanged count=22
+ok   Host-stop hilog: 7 retry schedules + 7 retry fires
+ok   Host-stop delays == 804/1609/3516/6533/13589/24837/28835 ms
+ok   Host-stop caps == 1/2/4/8/15/30/30 s, attempts 0..6
+ok   Host-stop: every delay within cap and 80-100% band
+ok   Host-stop: every fire >= scheduled delay (timer waited)
+ok   Host-stop: strict s1,f1,s2,f2...s7,f7 single-task ordering (no overlapping schedules)
+ok   sanity
+ok   Host-stop duration 00:09:22.310 -> 00:11:24.878 == 122,568 ms (UI 122,569 ms rounding)
+ok   REC-02 hilog: 4 retries 984/1886/3522/6893 ms, caps 1/2/4/8 s
+ok   REC-02 retries within 80-100% band and waited >= delay
+ok   REC-03: hilog has onBackground tick=2, onForeground tick=3, connect start epoch=15 reason=foreground
+ok   REC-03: background duration 00:08:12.898 -> 00:08:48.445 == 35.547 s (UI 35.4s)
+ok   REC-06: hilog auth-expired at 00:12:15.790 (WS 401)
+ok   REC-06: no retry/connect hilog lines after auth-expired (hilog-full ends at 00:12:15.790)
+ok   REC-06: hilog-full has 50 WS-error/retry/connect lines total (50 -> 50 snapshot claim; no lines after 00:12:15.790)
+ok   REC-06: hilog has WS error epoch22 code200 data0 then epoch23 data401
+ok   dump01: session/list shows 20 before A/B creation (README baseline "列表 22" is post-create truth/list)
+ok   dump06: switched to B, epoch2 snapshot cursor2/records3, 0 events, wrongSession 0
+ok   dump06: switch at 00:05:06.606 while A stream had reached rev42 (ongoing)
+ok   dump06: no A/B answer text in B view
+ok   dump07: B short reply 11 chars; follow cursor19/20; wrongSession 0
+ok   dump08: back to A epoch3 snapshot cursor19/20, assistant seq17 1133 chars, wrongSession 0
+ok   dump08: B answer/prompt text 0 hits; A prompt 1 hit
+ok   dump08 observation: global log still shows previous B stream rev-count lines (rev9..18) but no B text
+ok   dump08 matches README REC-04 claims
+ok   dump09: send unconfirmed rpc90b7..., Host 0 rows at readback, then follow seq24 user/message
+ok   dump09: send 未确认 00:05:41.718 -> seq24 +21 ms -> seq27 00:05:42.036
+ok   dump09: in outage after real airplane mode; retry #1
+ok   dump10: REC-01 recovered 55,005 ms, 6 retries 6/6, rpc 1 row, readback 27/28
+ok   dump13: REC-02 accepted 44ms rpc727d..., stream cut at rev1047 +2574 chars
+ok   dump14: retrying/write-freeze; REC-02 retry delays 984/1886/3522 with caps
+ok   dump14: outage#3/recover#2, 3 retries 3/3 at this snapshot
+ok   dump15: recovered 13,366 ms, readback35/36, seq33 1077 chars, lost0/dup0, 4 retries 4/4
+ok   dump15: rpc727d... 1 row; 3 users/3 assistant
+ok   dump16: foreground forced recheck epoch15, 35ms snapshot, background 35.4s, outage/recover stays 3/3
+ok   dump18: old epoch14 snapshot candidate; synthetic injection button; counters 0
+ok   dump19: synthetic injection1/drop1/writes0; cursor35/records36 unchanged
+ok   hilog: REC-07 synthetic old frame gate drop epoch14 current15 at 00:09:09.051
+ok   dump20: Host-stop outage#4 starts 00:09:22.309/310; retry#1 804ms cap1s
+ok   dump21: retrying epoch17 write-freeze; 2 retries 2/2
+ok   dump21: last send remains earlier accepted 44ms; no new send begin/unconfirmed (click on disabled send produced no send)
+ok   dump22: retrying epoch21; 7 retries 7/7; caps 8/15/30/30 shown
+ok   dump23: Host recovered epoch22 122,569ms, end-seed seq36, readback36/37, 1077 chars, 7/7 ticks
+ok   dump24: auth-expired WS401, retries frozen at 1, auto reconnect stopped
+ok   dump24: old snapshot/events retained after auth-expired (epoch22); follow socket-lost
+ok   dump24 vs dump25: only clock/Generated timestamps differ; otherwise byte-identical state
+ok   dump24/25 Generated: 00:12:21 -> 00:12:39 (18 s apart; README says "11 s 后")
+ok   dump24/25: same embedded log line count (19) and last line 00:12:15.790
+ok   dump21/22: last accepted send time 00:07:40.717 remains visible (no later send)
+ok   screenshots present with stated sizes (248,189 / 264,774 B)
+ok   P0-06 carry-over check: every P0-07 readback shows hasMore=false (no multi-page session in P0-07; hasMore true count=0)
+ok   P0-06 carry-over check: P0-07 device dumps contain no old-page ("加载更早"/older page) UI or evidence
+ok   P0-06 carry-over check: RecoveryProbeView readback is a single page (beforeSeq:null, maxMessages:200); no older-page loader
+ok   P0-06 carry-over check: P0-07 README makes no RUN-06/RUN-02 old-page coverage claim
+ok   host/devices-before-revoke.json independently parsed: 3 devices = target 1a702418 + 2 Edge (128a1dd1,b1c38fb9)
+ok   host/device-revoke.json independently parsed: list 4->3, completed/revoked, target placeholder
+ok   clock note: Host JSONL seq24 time minus device received time = 995 ms (README says <1s / ~0.6s)
+---
+FAILED: 0

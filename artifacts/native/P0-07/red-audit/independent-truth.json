@@ -1,0 +1,576 @@
+{
+  "schema": "dsh-native-p07/red-independent@1",
+  "generatedAt": "2026-12-17T16:28:27.286Z",
+  "hap": {
+    "sha256": "85304A11CD0CF683E42491DF61C1B1A4D5330917D512BEA35792825735734B46",
+    "bytes": 2603472,
+    "mtime": "2026-12-17T16:04:04.947Z"
+  },
+  "runtimeDecode": {
+    "A": {
+      "session": "session-3357c086-fe03-492c-8405-0a4e006a4ee4",
+      "bytes": 43025,
+      "frames": 14,
+      "lines": 38,
+      "events": 37,
+      "sha256": "3374e71b934b106905e950877db1784f392c62dd10f8ee8c7984303cfd6d21b8",
+      "userSeqs": [
+        8,
+        24,
+        32
+      ],
+      "assistantSeqs": [
+        17,
+        25,
+        33
+      ],
+      "turnEndSeqs": [
+        19,
+        27,
+        35
+      ],
+      "endSeedSeq": 36
+    },
+    "B": {
+      "session": "session-bd3e1665-a45f-4645-b8da-e58b54a688d3",
+      "bytes": 26137,
+      "frames": 7,
+      "lines": 21,
+      "events": 20,
+      "sha256": "641a04ec9142961d06cdf2909365b836b56b965d1b00d910e31534aa3b8d19ef",
+      "userSeqs": [
+        8
+      ],
+      "assistantSeqs": [
+        16
+      ],
+      "turnEndSeqs": [
+        18
+      ]
+    }
+  },
+  "finalTruthMatchesRuntime": true,
+  "truthLabels": [
+    {
+      "label": "before-rec04",
+      "list": 22,
+      "A": {
+        "cursor": 2,
+        "records": 3,
+        "sha": "fb72fe157a01"
+      },
+      "B": {
+        "cursor": 2,
+        "records": 3
+      }
+    },
+    {
+      "label": "before-rec01",
+      "list": 22,
+      "A": {
+        "cursor": 19,
+        "records": 20,
+        "sha": "256146b4b601"
+      },
+      "B": {
+        "cursor": 19,
+        "records": 20
+      }
+    },
+    {
+      "label": "before-rec02",
+      "list": 22,
+      "A": {
+        "cursor": 27,
+        "records": 28,
+        "sha": "261d9431753f"
+      },
+      "B": {
+        "cursor": 19,
+        "records": 20
+      }
+    },
+    {
+      "label": "after-rec02",
+      "list": 22,
+      "A": {
+        "cursor": 35,
+        "records": 36,
+        "sha": "0898e9f2d0e5"
+      },
+      "B": {
+        "cursor": 19,
+        "records": 20
+      }
+    },
+    {
+      "label": "before-host-restart",
+      "list": 22,
+      "A": {
+        "cursor": 35,
+        "records": 36,
+        "sha": "0898e9f2d0e5"
+      },
+      "B": {
+        "cursor": 19,
+        "records": 20
+      }
+    },
+    {
+      "label": "after-host-restart",
+      "list": 22,
+      "A": {
+        "cursor": 36,
+        "records": 37,
+        "sha": "3374e71b934b"
+      },
+      "B": {
+        "cursor": 19,
+        "records": 20
+      }
+    },
+    {
+      "label": "after-revoke",
+      "list": 22,
+      "A": {
+        "cursor": 36,
+        "records": 37,
+        "sha": "3374e71b934b"
+      },
+      "B": {
+        "cursor": 19,
+        "records": 20
+      }
+    }
+  ],
+  "compareRecompute": [
+    {
+      "name": "compare-rec04-A",
+      "session": "A",
+      "before": "before-rec04",
+      "after": "before-rec01",
+      "newSeqs": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "delta": {
+        "userMessages": 1,
+        "assistantMessages": 1,
+        "turnEnds": 1
+      },
+      "newAssistants": [
+        {
+          "seq": 17,
+          "textLen": 1133,
+          "textSha256": "5d6104e9a81bffe779ba2dc71652ac60a7116191e917865b6377c80b9d1ebffd"
+        }
+      ]
+    },
+    {
+      "name": "compare-rec04-B",
+      "session": "B",
+      "before": "before-rec04",
+      "after": "before-rec01",
+      "newSeqs": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "delta": {
+        "userMessages": 1,
+        "assistantMessages": 1,
+        "turnEnds": 1
+      },
+      "newAssistants": [
+        {
+          "seq": 16,
+          "textLen": 11,
+          "textSha256": "f88fecdbe654b9279917ea7a190bf5712a5d798c095cce529442d78bc6388331"
+        }
+      ]
+    },
+    {
+      "name": "compare-rec01-A",
+      "session": "A",
+      "before": "before-rec01",
+      "after": "before-rec02",
+      "newSeqs": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "delta": {
+        "userMessages": 1,
+        "assistantMessages": 1,
+        "turnEnds": 1
+      },
+      "newAssistants": [
+        {
+          "seq": 25,
+          "textLen": 15,
+          "textSha256": "8922628bd18bac1fc662a6b6b25819a8675f9c44236e5dc9a5ff416763b4f2ad"
+        }
+      ]
+    },
+    {
+      "name": "compare-rec02-A",
+      "session": "A",
+      "before": "before-rec02",
+      "after": "after-rec02",
+      "newSeqs": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "delta": {
+        "userMessages": 1,
+        "assistantMessages": 1,
+        "turnEnds": 1
+      },
+      "newAssistants": [
+        {
+          "seq": 33,
+          "textLen": 1077,
+          "textSha256": "f2b9395d95a6452082430cc23929c798cdf3a84aa3a2a5bcd55d934edf52e857"
+        }
+      ]
+    },
+    {
+      "name": "compare-host-restart-A",
+      "session": "A",
+      "before": "before-host-restart",
+      "after": "after-host-restart",
+      "newSeqs": [
+        36
+      ],
+      "delta": {
+        "userMessages": 0,
+        "assistantMessages": 0,
+        "turnEnds": 0
+      },
+      "newAssistants": []
+    },
+    {
+      "name": "compare-revoke-A",
+      "session": "A",
+      "before": "after-host-restart",
+      "after": "after-revoke",
+      "newSeqs": [],
+      "delta": {
+        "userMessages": 0,
+        "assistantMessages": 0,
+        "turnEnds": 0
+      },
+      "newAssistants": []
+    }
+  ],
+  "retryMath": {
+    "hostStop": [
+      {
+        "attempt": 0,
+        "delayMs": 804,
+        "capMs": 1000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 811,
+        "firedAfterDelay": true
+      },
+      {
+        "attempt": 1,
+        "delayMs": 1609,
+        "capMs": 2000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 1616,
+        "firedAfterDelay": true
+      },
+      {
+        "attempt": 2,
+        "delayMs": 3516,
+        "capMs": 4000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 3519,
+        "firedAfterDelay": true
+      },
+      {
+        "attempt": 3,
+        "delayMs": 6533,
+        "capMs": 8000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 6532,
+        "firedAfterDelay": true
+      },
+      {
+        "attempt": 4,
+        "delayMs": 13589,
+        "capMs": 15000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 13591,
+        "firedAfterDelay": true
+      },
+      {
+        "attempt": 5,
+        "delayMs": 24837,
+        "capMs": 30000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 24845,
+        "firedAfterDelay": true
+      },
+      {
+        "attempt": 6,
+        "delayMs": 28835,
+        "capMs": 30000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 28838,
+        "firedAfterDelay": true
+      }
+    ],
+    "rec02": [
+      {
+        "kind": "schedule",
+        "n": 1,
+        "attempt": 0,
+        "delayMs": 984,
+        "capMs": 1000,
+        "ms": 467049
+      },
+      {
+        "kind": "schedule",
+        "n": 2,
+        "attempt": 1,
+        "delayMs": 1886,
+        "capMs": 2000,
+        "ms": 468044
+      },
+      {
+        "kind": "schedule",
+        "n": 3,
+        "attempt": 2,
+        "delayMs": 3522,
+        "capMs": 4000,
+        "ms": 469948
+      },
+      {
+        "kind": "schedule",
+        "n": 4,
+        "attempt": 3,
+        "delayMs": 6893,
+        "capMs": 8000,
+        "ms": 473485
+      }
+    ],
+    "hostStopTotalMs": 122568
+  },
+  "notes": {
+    "devicesBeforeRevokeActual": {
+      "count": 3,
+      "ids": [
+        "1a702418",
+        "128a1dd1",
+        "b1c38fb9"
+      ],
+      "edgeCount": 2
+    },
+    "revokeBeforeCount": 4,
+    "revokeAfterCount": 3,
+    "revokeBeforeIds": [
+      "1a702418",
+      "128a1dd1",
+      "b1c38fb9",
+      "cabcf0bb"
+    ],
+    "revokeAfterIds": [
+      "128a1dd1",
+      "b1c38fb9",
+      "cabcf0bb"
+    ],
+    "revokeValue": {
+      "deviceId": "<TARGET_DEVICE_ID>",
+      "issuers": [
+        {
+          "issuer": "client-remote-connection",
+          "state": "revoked"
+        }
+      ],
+      "status": "completed"
+    },
+    "authQuietDumpDeltaSeconds": 18,
+    "hilogFullLastLine": "12-18 00:12:15.790 29939 29939 I A0d5a0/DshRemoteRecovery: ms=1797523935790 auth-expired（WS 401）→ 停止重连，不循环配对（epoch=23）",
+    "hilogMatch50": 50,
+    "d01ListCount": 20,
+    "truthListCount": 22,
+    "rpc01": "90b7b9f0-921b-4bc4-8056-a645cd23557d",
+    "rpc02": "727d4bc9-747a-4396-8ceb-4f760dcbd3ca",
+    "rpc04": "28d52f8e-cb82-4a6e-ae1a-d4faa77d392f",
+    "nextRetryFrozen": true,
+    "connectionButtonsEnabledAfterAuth": true,
+    "retryTicksHostStop": [
+      {
+        "attempt": 0,
+        "delayMs": 804,
+        "capMs": 1000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 811,
+        "firedAfterDelay": true
+      },
+      {
+        "attempt": 1,
+        "delayMs": 1609,
+        "capMs": 2000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 1616,
+        "firedAfterDelay": true
+      },
+      {
+        "attempt": 2,
+        "delayMs": 3516,
+        "capMs": 4000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 3519,
+        "firedAfterDelay": true
+      },
+      {
+        "attempt": 3,
+        "delayMs": 6533,
+        "capMs": 8000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 6532,
+        "firedAfterDelay": true
+      },
+      {
+        "attempt": 4,
+        "delayMs": 13589,
+        "capMs": 15000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 13591,
+        "firedAfterDelay": true
+      },
+      {
+        "attempt": 5,
+        "delayMs": 24837,
+        "capMs": 30000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 24845,
+        "firedAfterDelay": true
+      },
+      {
+        "attempt": 6,
+        "delayMs": 28835,
+        "capMs": 30000,
+        "inCap": true,
+        "inBand": true,
+        "waitedMs": 28838,
+        "firedAfterDelay": true
+      }
+    ],
+    "retryTicksRec02": [
+      {
+        "kind": "schedule",
+        "n": 1,
+        "attempt": 0,
+        "delayMs": 984,
+        "capMs": 1000,
+        "ms": 467049
+      },
+      {
+        "kind": "schedule",
+        "n": 2,
+        "attempt": 1,
+        "delayMs": 1886,
+        "capMs": 2000,
+        "ms": 468044
+      },
+      {
+        "kind": "schedule",
+        "n": 3,
+        "attempt": 2,
+        "delayMs": 3522,
+        "capMs": 4000,
+        "ms": 469948
+      },
+      {
+        "kind": "schedule",
+        "n": 4,
+        "attempt": 3,
+        "delayMs": 6893,
+        "capMs": 8000,
+        "ms": 473485
+      }
+    ],
+    "dump08LogRetainsPrevSessionRevLines": 10,
+    "readmeSaysBeforeRevoke4": true,
+    "readmeSaysAfter11s": true,
+    "readmeSaysClock06": true,
+    "docFindings": [
+      "README §4.6 says devices-before-revoke.json has 4 devices; JSON has 3 (target + 2 Edge).",
+      "README §4.6 says 11 s later; dump Generated times are 00:12:21 -> 00:12:39 (18 s), hilog file mtime 00:12:56. No state change either way.",
+      "README §7.1 says clock delta <1 s / about 0.6 s; measured Host seq24 time minus device receipt is ~0.995 s (see notes)."
+    ],
+    "hostMinusDeviceSeq24Ms": 995
+  },
+  "p06Carryover": {
+    "run02": "COVERED (as scoped): P0-07 uses epoch/generation gate per connection; old epoch frames rejected; epoch logged on every connect/snapshot; recovery readback reconcile present",
+    "run06OldPage": "NOT COVERED: all P0-07 sessions fit one page (hasMore false; no 加载更早 button/log); RecoveryProbeView readback beforeSeq:null/maxMessages:200; P0-06 historical screen old page (25/41 hasMore=true) not reopened in P0-07; P0-06 4D.3 says reopen carry-over at P0-07 acceptance if uncovered",
+    "evidence": {
+      "hasMoreFalse": 23,
+      "hasMoreTrue": 0,
+      "oldPageTokensInDumps": 0,
+      "probeSinglePage": true,
+      "readmeMentionsRun0602": false
+    }
+  },
+  "assertions": {
+    "total": "see consistency-checks.txt ok/FAIL lines",
+    "failed": []
+  }
+}

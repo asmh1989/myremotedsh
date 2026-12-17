@@ -1,6 +1,6 @@
 # P0-07 — 恢复与故障注入（REC-01..09 / Host 重启 / 身份撤销）
 
-> 状态：**作者交付完成，待红队独立复核**（2026-12-18 00:20 +08）。
+> 状态：**红队首轮复核：部分通过（有保留）**（2026-12-18 00:31 +08；见 §9.1）；**lead 已接受 3 项 §5 保留 + P0-06 并入项 RUN-06 旧页未覆盖为例外并永久披露（不补测，§7.8）**；MUST-1 / MUST-2 及低项已在本版修复；待红队终审回填最终结论（以 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4E 为准）。
 > 本 README 记录作者侧证据、自检与披露；独立复核与验收结论以红队写入的 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4E 与 [docs/native-workspace.md](../../../docs/native-workspace.md) 为准。当前 P0 未完成，**不得把原生设为默认**。
 >
 > 交付提交：`28472101e6b1ecb31acbdc539a5f835eee7f1ea9`（`feat(native): P0-07 recovery and fault injection probe`，2026-12-18 00:16:26 +08；见 §11）。本轮所有设备实测均来自同一最终 HAP：`entry-default-unsigned.hap` SHA-256 `85304A11CD0CF683E42491DF61C1B1A4D5330917D512BEA35792825735734B46`，2,603,472 B，mtime 2026-12-18 00:04:04.947（见 [`hap-facts.txt`](hap-facts.txt) 与 [`build-log.txt`](build-log.txt)）。
@@ -14,10 +14,12 @@
   - REC-03 退后台 35.4 s → 回前台强制 epoch next、重订阅、回读；35 ms 收到新快照，对账通过；**不计入 outage/recover 计数**。
   - REC-04 A 长回复生成中切到 B（1.15 s 内）→ B 快照 0 事件、未出现 A 内容；B 短提示完成后切回 A → A 快照 cursor 19 / 20 records、assistant 1133 字，回 A 视图只出现 A 自己的内容（`wrongSession 0`）。
   - REC-05 / REC-08 Host 停止 122.6 s，完整 7 次回退：`804 / 1609 / 3516 / 6533 / 13589 / 24837 / 28835 ms`，上限 `1/2/4/8/15/30/30 s`（均 ≤ 上限且落在 80–100% 区间）；Host 重启后自动恢复；**仅 Host 追加 1 条 `session/end-seed`**，用户/助手/回合计数不变，无重放。
-  - REC-06 设备撤销：`deviceHub/requestLogout` → `{status:"completed", issuers:[{issuer:"client-remote-connection", state:"revoked"}]}`；设备列表 4→3；现有 WS 断开，重试 #1 收到 **WS 401** → `auth-expired`，停止重连（11 s 内日志计数 50→50、重试冻结在 1）；Host truth 计数不变。
+  - REC-06 设备撤销：`deviceHub/requestLogout` → `{status:"completed", issuers:[{issuer:"client-remote-connection", state:"revoked"}]}`；设备列表 4→3；现有 WS 断开，重试 #1 收到 **WS 401** → `auth-expired`，停止重连（约 18 s 窗口内日志计数 50→50、重试冻结在 1）；Host truth 计数不变。
   - REC-07 用上一连接真实首快照（epoch 14）对当前 epoch 15 做合成投递 → generation gate 丢弃：`注入 1 · gate 丢弃 1 · 状态写入 0`，cursor 35 / records 36 不变；hilog 有 `REC-07 generation gate 丢弃旧帧`。
   - REC-09 断线期间写冻结：状态 `retrying`、写冻结文案；点击发送按钮被 `.enabled(false)` 拦住（无新 `send begin`）；恢复后不自动重放写。
-- **保留/限制（必须先读 §7）**：REC-01 的回执未知来自客户端 20 ms 超时注入，不是物理回执前断网；草稿文本输入未能用模拟器注入触发 `onChange`，**按会话草稿保留仅代码审查/UI 字段呈现，未形成实测证据**；REC-07 为合成再投递（非网络迟到帧）；auth-expired 后顶部连接按钮视觉上仍为可点、handler 被 guard 阻止；设备实测中途作者调试留下了额外的测试会话与 Edge 设备（§7.4）。作者建议：以上披露不改变「无重复执行/串会话/丢数据/泄密」的结论，但复核时请按保留项判断是否需后续补测。
+- **保留/限制（必须先读 §7）**：REC-01 的回执未知来自客户端 20 ms 超时注入，不是物理回执前断网；草稿文本输入未能用模拟器注入触发 `onChange`，**按会话草稿保留仅代码审查/UI 字段呈现，未形成实测证据**；REC-07 为合成再投递（非网络迟到帧）；**P0-06 并入的 RUN-06 旧页在 P0-07 未覆盖（§7.7）**；auth-expired 后多个非发送按钮视觉上仍为可点、恢复文案仍为「断线中」；设备实测中途作者调试留下了额外的测试会话与 Edge 设备（§7.4）。
+- **红队首轮（2026-12-18 00:17–00:31）**：**部分通过（有保留）**（严格按 verification-plan §5 字面）。独立复核：66/66 单测、独立增量构建 HAP 不变、独立解码 JSONL、268 条断言 0 FAIL、6 个 compare 独立重算全等；无重复执行/丢数据/串会话/凭据泄漏、无红线违反。列 3 项 §5 保留（REC-01 非物理回执前断网、草稿未实测、REC-07 合成）+ RUN-06 旧页重开 + MUST-1/MUST-2（LOW，已在本版修复）；详见 §9.1 与 [red-audit/review.md](red-audit/review.md)。
+- **lead 决定（2026-12-18 00:31）**：接受上述 3 项 §5 保留与 RUN-06 旧页未覆盖为例外（永久披露、不补测；设备当前 auth-expired 且目标设备已撤销，补测需重新配对/恢复，且会改变已审计的设备末态）；理由与范围见 §7.8。最终状态仍以红队终审回填为准。
 
 ## 1. 交付范围
 
@@ -50,15 +52,15 @@
 
 | 场景 | 设备证据（`device/`） | Host truth（`host/`） | 结果 |
 |---|---|---|---|
-| 基线 / 准备 | `01-list.txt` `02-page-idle.txt` `03-created.txt` `04-live-A-base.txt` | `truth-before-rec04.json` | A/B 创建，各 1 次 `session/create`；A epoch1 快照 cursor2/3；列表 22 |
+| 基线 / 准备 | `01-list.txt` `02-page-idle.txt` `03-created.txt` `04-live-A-base.txt` | `truth-before-rec04.json` | `01-list.txt` 为 **A/B 创建前 20 条**；`03-created.txt` 后 22 条（+2）；各 1 次 `session/create`；A epoch1 快照 cursor2/3 |
 | **REC-04** 切会话 | `06-switch-B.txt` `07-B-short.txt` `08-back-A.txt`（前置 `05-pre-rec04.txt`） | `compare-rec04-A.json` `compare-rec04-B.json` | A 长回复进行中切 B：B 快照 cursor2/3、0 事件、无 A 内容；B 短回复 11 字；回 A：epoch3 快照 cursor19/20、assistant 17 = 1133 字、turn/end19 completed；B 的「B-OK」与「B 短提示」在回 A dump 中命中 0（仅全局状态已清空） |
 | **REC-01** 回执未知 + 发送后断网 | `09-rec01-airplane-on.txt` `10-rec01-recovered.txt` | `truth-before-rec01.json` `truth-before-rec02.json`（= REC-01 后、REC-02 前） `compare-rec01-A.json` | 20 ms 发送 → `send 未确认`（rpcId `90b7b9f0…`）；立即回读 0 条；21 ms 后 follow 收到 user seq24；Host 最终该 rpcId **恰 1 条**；飞行模式断网 55.005 s、6 次重试（6/6）；恢复后 `已对账：Host 收到该 rpcId 的 user/message 恰 1 条 → 只执行一次；客户端未自动重发` |
 | **REC-02** 流中断网 | `13-rec02-cut-streaming.txt` `14-rec02-outage.txt` `15-rec02-recovered.txt` | `truth-before-rec02.json` `truth-after-rec02.json` `compare-rec02-A.json` | 长流过程中飞行模式断网：已收 rev1047 / +2574 字（最终 1077 字）；断线 13.366 s、4 次重试（984/1886/3522/6893 ms，4/4）；恢复快照 cursor35/36；assistant seq33 1077 字、尾与 Host 一致；对账 readback35/36 = follow35/36，`lost 0 dup 0` |
 | **REC-03** 退后台 | `16-rec03-foreground.txt` | —（truth 同 `truth-after-rec02` 及 `truth-before-host-restart`） | Home 35.4 s：`Ability onBackground tick=2` → app 退后台 00:08:13.217；回前台 00:08:48.578 → 强制 epoch15、35 ms 快照 cursor35/36、回读 ok；outage/recover 计数保持 3/3 不增加；`回前台基线` 正确显示 |
 | **REC-07** 旧代次帧 | `17-pre-rec07.txt` `18-pre-rec07-ready.txt` `19-post-rec07.txt` | — | epoch14 真实旧快照 → 当前 epoch15：注入 1 · gate 丢弃 1 · 状态写入 0；cursor35/records36 不变；`REC-07 generation gate 丢弃旧帧` |
 | **REC-05 / REC-08** Host 重启 / 回退 | `20-host-outage-start.txt` `21-host-outage-writefreeze.txt` `22-host-outage-full.txt` `23-host-recovered.txt` `shot-outage-writefreeze.jpeg` | `truth-before-host-restart.json` `truth-after-host-restart.json` `compare-host-restart-A.json` | Host 停 122.569 s；7 次回退各 804/1609/3516/6533/13589/24837/28835 ms（上限 1/2/4/8/15/30/30，7/7 tick 通过）；重启后自动恢复 epoch22、快照 cursor35/36、follow 收到 `session/end-seed` seq36、回读 36/37 ok；用户/助手/回合 delta 0、rpc 无重复；B 完全未变 |
-| **REC-09** 写冻结 | `21-host-outage-writefreeze.txt`（+ `22…`；`shot-outage-writefreeze.jpeg`） | — | retrying 下写冻结文案；点击禁用发送按钮（id40）无 `send begin`（最近一条仍为 REC-02 的）；`sendReady=false`；恢复后未自动重放写 |
-| **REC-06** 身份撤销 | `24-auth-expired-1.txt` `25-auth-expired-after11s.txt` `shot-auth-expired.jpeg` `hilog-full.txt` | `devices-before-revoke.json` `device-revoke.json` `truth-after-revoke.json` `compare-revoke-A.json` | Edge owner 会话：设备 4→3；`requestLogout` status completed、issuer revoked；现有 WS 断开→重试#1 → `WS error data=401` → `auth-expired`；11 s 后日志计数 50→50，重试冻结 1；truth 前后 delta 0 |
+| **REC-09** 写冻结 | `21-host-outage-writefreeze.txt`（+ `22…`；`shot-outage-writefreeze.jpeg`） | — | retrying 下写冻结文案；点击禁用发送按钮（id40）未产生新发送（`21/22` 中最近发送仍为 REC-02 的 accepted 44 ms @ 00:07:40.717；truth Δ0）；`sendReady=false`；恢复后未自动重放写 |
+| **REC-06** 身份撤销 | `24-auth-expired-1.txt` `25-auth-expired-after11s.txt` `shot-auth-expired.jpeg` `hilog-full.txt` | `devices-before-revoke.json` `device-revoke.json` `truth-after-revoke.json` `compare-revoke-A.json` | Edge owner 会话：撤销前 listBefore 4 台 → listAfter 3 台；`requestLogout` status completed、issuer revoked；现有 WS 断开→重试#1 → `WS error data=401` → `auth-expired`；约 18 s 后（24→25 dump）日志计数 50→50，重试冻结 1；truth 前后 delta 0 |
 | **REC-01 之间**（额外短断网，非计划） | `12-pre-rec02.txt` | — | 为校准飞行模式开关，短断网 1.4 s 触发 `outage#2/recover#2`、896 ms 恢复（epoch9→10，cursor27/28）；这是真实断网恢复的补充样本，体现在计数里 |
 
 补充文件：`device/hilog-full.txt`（设备 hilog 中 Recovery/Ability 行；buffer 只保留到 00:07:42 之后，更早场景以 UI dump 内嵌日志 + truth 为准）、`device/hilog-before-host-restart.txt`、`device/hilog-before-revoke.txt`、根目录的 `sessions.txt`、`hap-facts.txt` 等。
@@ -93,13 +95,13 @@
 
 - 基线 A cursor2/3。`00:05:05.460` A 长回复 accepted（26 ms，`rpcId 28d52f8e…`；`A-LONG-91c4e2` 提示），生成中 `00:05:06.606` 点击 `切到/连接 B`（约 1.15 s 后）→ `epoch 2`，B `快照 @ 00:05:06.615 · epoch 2 · cursor 2 · records 3`，`user/message 0 · assistant 0 · turn/end 0`，`follow live`（`06-switch-B.txt`）；B 视图中无 A 事件。
 - `00:05:16.739` B 短回复 accepted（20 ms，`d925fe45…`）→ `assistant seq16 · 11 字 · 尾 B-OK-4a7d90`，`turn/end18 completed`（`07-B-short.txt`）。
-- `00:05:27.038` 切回 A → `epoch 3`，`快照 @ 00:05:27.038 · epoch 3 · cursor 19 · records 20 · 会话 A`；`user/message 1（注入 3）· assistant 1 · turn/end 1`；`user seq8 · rpc 28d52f8e…`；`assistant seq17 · 1133 字`、`turn/end19 completed`；回 A dump 中 `B-OK-4a7d90` / `B 短提示` 命中 **0**；`sendText` 已被清空为 `尚未发送（本会话）。`（`08-back-A.txt`）。
+- `00:05:27.038` 切回 A → `epoch 3`，`快照 @ 00:05:27.038 · epoch 3 · cursor 19 · records 20 · 会话 A`；`user/message 1（注入 3）· assistant 1 · turn/end 1`；`user seq8 · rpc 28d52f8e…`；`assistant seq17 · 1133 字`、`turn/end19 completed`；回 A dump 中 `B-OK-4a7d90` / `B 短提示` 命中 **0**（仅全局事件日志仍有 rev 计数行，不含 B 文本）；`sendText` 已被清空为 `尚未发送（本会话）。`（`08-back-A.txt`）。
 - Host truth：A 的 `28d52f8e…` 与 B 的 `d925fe45…` 各 1 条；`compare-rec04-A.json`（+1 user/assistant/turn）、`compare-rec04-B.json` 对应；`wrongSession 0`。**草稿输入实测缺口见 §7.3。**
 
 ### 4.5 REC-05 / REC-08 Host 停止 → 完整退避 → 重启恢复
 
 - `truth-before-host-restart.json`：A cursor35/36，users 3 / assistants 3 / turns 3；B cursor19/20。
-- `stop-dsh-web` 停 Host（PID 31920）；设备 `WS error` 于 `00:09:22.309`（`断线前基线 error-200 @ 00:09:22.309：epoch15 · cursor35 · records36`），进入 retry。`20-host-outage-start.txt` 显示 `connecting`/写冻结；`21-host-outage-writefreeze.txt` 显示 `retrying`、点击禁用发送 id40 后无新 `send begin`（最后一条仍是 00:07:40.673 REC-02）。
+- `stop-dsh-web` 停 Host（PID 31920）；设备 `WS error` 于 `00:09:22.309`（`断线前基线 error-200 @ 00:09:22.309：epoch15 · cursor35 · records36`），进入 retry。`20-host-outage-start.txt` 显示 `connecting`/写冻结；`21-host-outage-writefreeze.txt` 显示 `retrying`、点击禁用发送 id40 后无新发送（`21/22` 中最近发送/最近 accepted 仍为 REC-02 的 `00:07:40.717`、44 ms；无新 send/unconfirmed；truth Δ0）。
 - 完整序列（`22-host-outage-full.txt`：`#1..#7`，7/7 tick）：
   `#1 804 ms (cap 1000) fired 00:09:23.120` → `#2 1609 (2000) 00:09:31.877` → `#3 3516 (4000) 00:09:42.484` → `#4 6533 (8000) 00:09:56.127` → `#5 13589 (15000) 00:10:16.813` → `#6 24837 (30000) 00:10:48.808` → `#7 28835 (30000) fired 00:11:24.809`。每次失败等待约 7.1 s（WS open 超时 `MUX_OPEN_TIMEOUT_MS=8000`），所以总时长为 122.569 s。抖动均落在 `[0.8×cap, cap]`。
 - `start-dsh-web --host 2.0.1.3 --port 3092 --runtime %TEMP%\dsh-native-p04` → `ready`（2524 ms）；`#7` 重试成功：`00:11:24.809 connect start epoch=22` → `00:11:24.826 WS 101 open` → `00:11:24.878 live epoch=22 snapshot cursor=35 records=36` → `00:11:24.880 follow event seq36 · session/end-seed` → `00:11:24.907 reconcile 恢复后：readback 36/37 · follow 36/37 · ok=true`。
@@ -108,9 +110,9 @@
 
 ### 4.6 REC-06 身份撤销 → WS 401 → auth-expired 停止
 
-- 工具：`revoke-device.mjs`（headless Edge 一次性 profile 打开 owner URL；同源 fetch `deviceHub/list`、`deviceHub/requestLogout`）。`devices-before-revoke.json`：4 台设备（目标 `1a702418…`、3 台 Edge 浏览器设备）；`device-revoke.json`：`revoke.ok=true`，`value={deviceId:"<TARGET_DEVICE_ID>", issuers:[{issuer:"client-remote-connection", state:"revoked"}], status:"completed"}`，`listAfter` 4→3；完整 deviceId 仅以 `<TARGET_DEVICE_ID>` 占位，输出只留 8 位前缀；owner URL/token 不入证据。
+- 工具：`revoke-device.mjs`（headless Edge 一次性 profile 打开 owner URL；同源 fetch `deviceHub/list`、`deviceHub/requestLogout`）。**先前的 `--list-only` 快照 `devices-before-revoke.json` 为 3 台**（目标 `1a702418…` + 2 台既有 Edge `128a1dd1…`/`b1c38fb9…`）；**`device-revoke.json` 的 `listBefore` 为 4 台**（脚本再登录一台临时 Edge `cabcf0bb…`：目标 + 3 Edge）→ `requestLogout` → `listAfter` 为 3 台 Edge（4→3）；`revoke.ok=true`，`value={deviceId:"<TARGET_DEVICE_ID>", issuers:[{issuer:"client-remote-connection", state:"revoked"}], status:"completed"}`；完整 deviceId 仅以 `<TARGET_DEVICE_ID>` 占位，输出只留 8 位前缀；owner URL/token 不入证据。
 - 设备侧：`00:12:14.833 WS error epoch=22 code=200 data=0` → retry #1；`00:12:15.778 retry fire #1`；`00:12:15.789 WS error epoch=23 code=200 data=401`；`00:12:15.790 auth-expired（WS 401）→ 停止重连，不循环配对（epoch=23）`。`24-auth-expired-1.txt`：`auth-expired · 登录已失效`、写冻结（登录失效）、`已停止自动重连…重试计数冻结在 1`、`断线次数 5 · 恢复次数 4 · 本轮重试 1 次 · tick 校验 1/1`。
-- 11 s 后：`25-auth-expired-after11s.txt` 与 `24` 同状态；hilog 计数（`WS error|retry schedule|retry fire|connect start`）**50 → 50**（无新重试）；`nextRetryText`：`已停止自动重连（auth-expired）；不会循环配对。`
+- 约 18 s 后复查（脚本在 `24` 后等待 11 s 再生成 `25`；两 dump 的 `Generated` 为 `00:12:21` → `00:12:39`，含两次 uiLayout 耗时）：`25-auth-expired-after11s.txt` 与 `24` 同状态；hilog 计数（`WS error|retry schedule|retry fire|connect start`）**50 → 50**（无新重试）；`nextRetryText`：`已停止自动重连（auth-expired）；不会循环配对。`
 - `truth-after-revoke.json`：A/B 与 `truth-after-host-restart.json` 完全一致（cursor 36/37 与 19/20；users 3/1；assistants 3/1；turns 3/1）；`compare-revoke-A.json` delta 全 0。撤销后设备 creds 失效，未再发起任何写或读取请求（Node truth 使用独立 Node 配对，不在撤销范围）。
 
 ### 4.7 REC-07 旧代次帧（合成投递）
@@ -121,7 +123,7 @@
 ### 4.8 REC-09 断线写冻结
 
 - `21-host-outage-writefreeze.txt`：`retrying`、`写冻结：当前未就绪（retrying）。发送按钮禁用；草稿保留；恢复后不自动重放写，需显式重读与再次发送。`、`就绪：可显式发送…` 已变为冻结文案；`sendReady=false` 由 `canSend()`（live && snapshotAt>0 && !sending && !authExpired && active）计算。
-- 实际点击禁用发送按钮 id40：`21` 拍于点击前后；点击后 hilog 最新 `send begin` 仍是 `00:07:40.673 REC-02`（没有新 send）；`22` 仍显示冻结状态。`shot-outage-writefreeze.jpeg`（设备截图）显示 `retrying · 回退重连中`、epoch17、红色写冻结条与禁用的发送区域上方状态。
+- 实际点击禁用发送按钮 id40：点击后未产生新发送（`21/22` 中最近发送/最近 accepted 仍是 REC-02 的 `00:07:40.717`、44 ms；无新 send/unconfirmed；truth Δ0）；`22` 仍显示冻结状态。`shot-outage-writefreeze.jpeg`（设备截图）显示 `retrying · 回退重连中`、epoch17、红色写冻结条与禁用的发送区域上方状态。早期临时 hilog 中曾见 `send begin 00:07:40.673`，但该行已随设备 buffer 回绕不在留存 hilog（首行 00:07:42.855）中；故最终证据以 dump/truth 为准。
 - 恢复后（`23-host-recovered.txt`）没有自动重放任何写：Host truth 对账 delta=0、无新 rpcId。**草稿文本未成功输入（§7.3）**。
 
 ## 5. Host truth 对账（只读）
@@ -152,7 +154,7 @@
 
 ### 7.1 断网方法与自动化（如实披露）
 - `ifconfig eth0 down` 在模拟器 uid 2000 下失败（`ioctl 8914: Permission denied`，界面 `$?` 曾误读为成功；事后检查 `ifconfig` 确认未生效）；`svc wifi disable` 后 eth0 路由仍在。最终使用**系统控制中心的飞行模式**（真实关闭 eth0 的 inet 与默认路由），并以 `ifconfig eth0` / `/proc/net/route` 验证；恢复后 `inet addr:10.0.2.15` 恢复。
-- `uitest uiInput swipe/click` 一次组合耗时约 18–20 s；因此 REC-01 首次断网生效比预定晚（该轮已在断网前完成并收到 follow 事件）。REC-02/REC-05 改用 `Emulator -slide/-click`（~0.5–0.8 s）在流中途/A段末切断。设备与 Host 时钟可能相差 <1 s（同一事件两时钟会差约 0.6 s）。
+- `uitest uiInput swipe/click` 一次组合耗时约 18–20 s；因此 REC-01 首次断网生效比预定晚（该轮已在断网前完成并收到 follow 事件）。REC-02/REC-05 改用 `Emulator -slide/-click`（~0.5–0.8 s）在流中途/A段末切断。设备与 Host 时钟实测差约 **1.0 s**（red 复算：Host seq24 时间 − 设备接收时间 = 995 ms；seq8 = 1.026 s；此前写约 0.6 s 为不准确）。
 
 ### 7.2 REC-01 不是物理「回执前断网」
 - 回执未知由 `NativeSessionSdk.call('session/prompt', timeoutMs=20)` 的超时窗口注入产生：Host 在 ~20–30 ms 内已收到并执行（rpcId 1 条），客户端在 20 ms 已报 `network-error · status 0 · 连接 DSH 超时`（文案是 SDK 的通用 transport 超时提示，不够针对性）。
@@ -168,23 +170,67 @@
 - `revoke-device.mjs` 的 headless Edge 一次性 profile 会新建浏览器设备（列表最终剩 3 台 Edge 设备）；`truth.mjs` 的每次只读快照用正式配对生成新 Node 设备（`deviceHub/list` 可见）。目标模拟器设备 `1a702418…` 已撤销并从目录移除（4→3）。这些不是凭据泄漏；完整 deviceId 只在内存/TEMP；证据只显示前 8 位。设备与 Host 的隔离 runtime 留在 `%TEMP%`（非仓库）。
 
 ### 7.5 其他
-- **auth-expired 后**：顶部 `连接/重连 A`、`切到/连接 B` 按钮仍为绿色可点外观（`sessionAReady=true`），但 `openFresh` 首行 `authExpired` guard 使点击不会重连（实测未再发任何连接/日志；重试冻结在 1）；`写冻结` 与状态卡显示已停止。属于可改进的 UI 一致性小项。
+- **auth-expired 后**：`连接/重连 A`、`切到/连接 B`、`创建 A/B`、`回读对账` 按钮仍为可点外观（`sendReady` 含 `!authExpired`，发送按钮已禁用）；`openFresh` 首行有 `authExpired` guard，但 `prepareSessions()`/`runReconcile()` 没有首页 guard；`refreshDerived` 在 `reconnectSeriesActive` 时 `recoveryText` 仍显示「尚未恢复到新快照：断线中 · epoch 23 · outage#5/recover#4」。撤销后未实际点击这些按钮，仅 `openFresh` guard 路径有代码保证；实际未发生任何新连接/请求/重试（日志计数 50→50、重试冻结 1、truth Δ0），`写冻结` 与状态卡显示已停止。属于可改进的 UI 一致性小项，最终 HAP 未再修改/重建。
 - auth-expired 后页面**保留此前已显示的当前快照/事件文本**（不再刷新、不能重新读取）；没有清理本地内存缓存（P0-03 范围）。`旧数据不可再取` 在本文中只指不再能通过 RPC 读取；如需「登出即从屏幕/内存清空」请按 P0-03 的标准另行判断。
 - REC-07 为**合成投递**（把上一连接真实首快照 raw 文本再次喂给同一 `handleRawFrame`）；未声称网络迟到帧实测。`generation gate` 的 epoch 校验在 P0-07 页每次连接递增并在帧归属/处理处检查。
 - `session/end-seed` 是 Host 重启/加载时追加的事件，不计入 App 写入；Host 重启后没有重复 user/assistant/turn。
 - `hilog` 设备 buffer 只保留到 00:07:42 之后；更早的会话（REC-04/REC-01 早期）以设备 UI dump 内嵌日志 + Host truth 为准；`hilog-before-host-restart.txt` / `hilog-before-revoke.txt` / `hilog-full.txt` 为追加捕获。
 - 本轮只有一个最终 HAP 的证据；构建的 HAP 未签名（开发验证），未在真机/分布式网络下测试；未做 Web 官方对照（P0-07 无 Web 产物）。
-- 无凭据/owner-url/配对码/真实用户数据入库；仅隔离测试目录路径出现在设备 dump/README（扫描见 §8）。
+- 无凭据/owner-url/配对码/真实用户数据入库；隔离测试路径与完整用户目录路径的出现范围见 §7.6 与 §8（非秘密，已披露）。
+
+### 7.6 MUST-1 修订：host truth 的嵌套完整路径披露（非秘密，LOW）
+
+- **发现（red 首轮审计，00:24；MUST-1）**：6 个含注入上下文的 host truth JSON（`truth-before-rec01/02`、`truth-after-rec02`、`truth-before/after-host-restart`、`truth-after-revoke`；baseline `truth-before-rec04` 无注入上下文）在 `targets.{A,B}.summary.injectedUserMessages[].text` 保存了原始 `runtime-context` 注入文本；该文本本身是 JSON 字符串，再写入 truth 后为 **4 反斜杠嵌套编码**，含完整用户目录路径：每个会话 2 处夹具 cwd `C:\Users\<user>\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name` + 2 处 DSH 安装目录 `C:\Users\<user>\AppData\Local\Programs\DeepSeek Harness\resources\app.asar\dsh\`；每文件 A/B 各 2+2 = **4 处**，6 文件共 **24 处**（夹具 12 + 安装目录 12）。
+- **作者原扫描为何漏检**：第一版 `leak-scan.cjs` 只有 1x/2x 反斜杠规则（`literal-backslash` / `json-escaped-backslash`）和 dash 编码规则，未覆盖 4 反斜杠嵌套形式；且 README 曾写「truth 文件经 truth.mjs 脱敏」「仅 leak-scan.cjs 自命中」——**对注入文本而言不准确**：`truth.mjs` 只对顶层 `runtime` 等使用 `<RUNTIME>`/`<TEST_ROOT>` 占位，`injectedUserMessages[].text` 原样保留。
+- **修订**：`leak-scan.cjs` 新增 `json-escaped-x2-nested` 规则并重跑；现在路径命中 **7 文件** = 6 truth（每文件 x4）+ `leak-scan.cjs` 自身正则字面量 x3；`known-secret` 仍 **0**、高风险仍 **0**（红队独立复扫同口径）。**truth JSON 文件未改动**（保留原始证据；与 P0-04/P0-06 的隔离/本机路径同类，red 旧口径 LOW，非秘密；red 明示「MUST-1 LOW，不阻断核心」）。compare JSON 无完整路径；设备 dump 只有 `%TEMP%` 形式；截图仅 `%TEMP%` cwd。
+
+### 7.7 P0-06 并入项：RUN-06 旧页未覆盖 → 重开并 lead 接受例外
+
+- P0-06 收口时 `RUN-06`：历史屏首屏 25/41、`hasMore=true`，旧 16 条未点「加载更早」，按 4D.3 将「旧页」并入 P0-07。red 首轮核对：P0-07 的 23 处 readback **全部 `hasMore=false`**，`RecoveryProbeView` 固定单页（`beforeSeq:null, throughSeq:null, maxMessages:200`），最终会话最多 37 events 一页全量；dump/README 无「加载更早/旧页/RUN-06」→ **「恢复对账」覆盖，但「旧页」未覆盖**。`RUN-02 generation` 按并入定义（epoch/generation gate、旧帧拒收、恢复对账）已覆盖（未单独取证 `NativeMuxClient.generation` 原字段；P0-07 以页面 epoch 作 generation）。
+- **lead 决定（00:31）**：接受 **RUN-06 旧页未覆盖** 为例外并永久披露，不补测（设备 auth-expired/目标设备已撤销；重配会改变已审计末态）；**不写「P0-06 并入项已全部关闭」**；P0-06 原记录不改（仍为「通过（有保留）」+ 该 carry-over 重开）；acceptance 由 red 在 §4E/OPEN-38 回填。P0 未完成、workspace 保持 `[ ]`。
+
+### 7.8 lead 对 3 项 §5 保留的决定（接受例外、永久披露、不补测）
+
+- 决策时间 2026-12-18 00:31；依据：核心恢复/退避/gate/无重放机制与无重复、无丢失、无串会话、无凭据泄漏已独立证实；设备当前 auth-expired 且目标设备已撤销，补测需重新配对/恢复设备，会改变已审计的设备末态；与 P0-06 lead 接受 RUN-03 pending 瞬态例外同一路径。
+- 接受并永久披露（**不标为已实测/已通过**）：
+  1. **REC-01 物理「回执前断网」**：最终证据只有 20 ms 回执窗口注入（Host 已收到）+ 本轮完成后的真实飞行模式断网（55.005 s）；未覆盖「发送与 ack 之间物理断网 / Host 未收到」分支；不声称物理回执前断网通过。
+  2. **草稿文本输入/按会话保留**：`onChange` 未能由模拟器注入触发，`draftSummary` 保持空字段；REC-04 草稿保留与 T3 草稿正确项只有代码/空 UI 字段，未实测；滚动/20 次快切/旋转/深色亦未测。
+  3. **REC-07 网络迟到旧帧**：为合成再投递（上一连接真实旧快照 raw 再喂同一 handler）；gate 丢弃/计数/日志已实测；不声称网络晚到旧帧/新旧交错时间线已实测。
+  4. **P0-06 RUN-06 旧页**：见 §7.7；不声称旧页已覆盖。
+- 结果：上述保留不改变「无重复执行/无丢数据/无串会话/无凭据泄漏/核心恢复机制成立」；**最终验收结论由 red 终审回填；即便升级为「通过（有保留）」，仍非无保留通过，T3/T4 不写成完整通过；P0-07 workspace 保持 `[ ]`**（§0.3 前置 P0-03/P0-04 仍部分通过、P0 未完成）。
+
+### 7.9 其他低项修订（red 首轮指出）
+
+- MUST-2：§4.6 已改为 `devices-before-revoke.json` 3 台（list-only）/ `device-revoke.json.listBefore` 4 台（含当前 Edge）/`listAfter` 3 台；4→3 撤销结论不变。
+- `11 s 后` → 约 18 s（README §0/§3/§4.6 已改；dump Generated 00:12:21→00:12:39）。
+- `send begin 00:07:40.673` 不在留存 hilog/dump → 改以「21/22 无新发送/最近 accepted 00:07:40.717 + truth Δ0」为证（§4.5/§4.8 已改）。
+- 时钟差 `~0.6 s` → `~1.0 s`（995 ms / 1.026 s；§7.1 已改）。
+- `01-list` 为创建前 20 条；创建后 22（§3 已注明）。
+- auth-expired 低 UI：已扩写为 4 个非发送按钮可点外观 + `prepareSessions`/`runReconcile` 无 guard + `recoveryText` 仍「断线中」+ 旧快照保留（§7.5）；实际无新连接/重试/请求。
+- §4.4 回 A dump 仅全局事件日志保留 rev 计数行（无 B 文本）已注明。
 
 ## 8. 泄漏与证据卫生
 
-- `artifacts/native/P0-07/leak-scan.cjs`（P0-06 规则集 + P0-07 的 `p07-cookie.txt` 等已知值）→ `leak-scan.txt` / `leak-scan.json`：本次为 **1003 个仓库文本文件、326 个已知隔离秘密值；known-secret literal hits 0；P0-07 高风险模式 0（53 个 P0-07 文本文件）**。规则：仓库文本对已知隔离秘密值（owner-token、credential-secret、cookie fingerprint keys、deviceId、anonymous-user-id、NP_API_KEY 等）逐字命中；P0-07 文本高风险模式（sk-/Bearer/Cookie 值/query token/pairing code/api key/owner-url 字面量）；隔离测试路径模式（literal-backslash / json-escaped-backslash / dash-encoded-dir / posix-users-sun）。
-- 隔离路径扫描只命中 **`leak-scan.cjs` 自身的正则字面量（x2，JSON 转义与 dash 编码）**；设备 dump 内含的是 `%TEMP%\dsh-p0-test\native-p04\a\same-name`（未出现 `C:\Users\sun\...` 全路径）；Host truth 文件经 `truth.mjs` 脱敏（`<TEST_ROOT>`/`<RUNTIME>`/`<TEMP>`），完整 deviceId 用 `<TARGET_DEVICE_ID>`；截图已人工检查（仅见会话 id/隔离 cwd，无 cookie/token）。
+- `artifacts/native/P0-07/leak-scan.cjs`（P0-06 规则集 + P0-07 `p07-cookie.txt` 等已知值 + **MUST-1 新增 4 反斜杠嵌套规则**）→ 最新 `leak-scan.txt` / `leak-scan.json`（**2026-12-18 00:32 +08**）：**1012 个仓库文本文件 / 326 个已知隔离秘密值 / known-secret literal hits 0 / P0-07 高风险模式 0（62 个 P0-07 文本文件）**；P0-07 完整/嵌套用户路径 **7 文件** = 6 truth JSON（每文件 x4）+ `leak-scan.cjs` 自身规则字面量 x3；规则 totals `json-escaped-x2-nested: 25`、`json-escaped-backslash: 1`、`dash-encoded-dir: 1`。已知秘密值含 owner-token、credential-secret、cookie fingerprint keys、deviceId、anonymous-user-id、NP_API_KEY、p07-cookie 等。
+- `red-audit/leak-audit-p07.cjs` 独立复扫（`leak-audit-p07.txt/.json`）：**1,011/1,012 文本（含 red-audit）/ 326 已知值 / 0 secret hits / 0 high-risk**；独立发现 MUST-1（6 truth 24 处 4 反斜杠嵌套完整路径；作者旧规则漏检）——本版已改规则/披露（§7.6），**待 red 终审复扫关闭**。`p07-cookie.txt` 仅作秘密源、从未打印；`device-revoke.json` 无完整 deviceId（仅 `<TARGET_DEVICE_ID>`/8 位前缀）；截图已检查无凭据；设备 dump 仅 `%TEMP%` cwd；truth 注入文本保留完整用户路径（§7.6）。
 - 临时目录（`%TEMP%\p07-final`、`%TEMP%\p07-cookie.txt`、Edge profile 等）不入库；`p07-cookie.txt` 仅作扫描器秘密源，从未打印/复制。
 
 ## 9. 红队复核与 lead 处置
 
-（待红队写入 `docs/native-acceptance.md` §4E 与 `artifacts/native/P0-07/red-audit/` 后回填；本 README 不预写红队结论。）
+### 9.1 红队首轮（2026-12-18 00:17–00:31；只读）
+
+- 结论：**部分通过（有保留）**（严格按 verification-plan §5 字面；red 不替 lead 接受例外）；详见 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4E 与 [red-audit/review.md](red-audit/review.md)。
+- 独立复核：66/66 单测；独立增量 build exit0 1.385 s / 33 tasks / HAP 未变；独立解码 runtime JSONL A 43,025 B/14 帧/38 行/37 events sha `3374e71b…`、B 26,137 B/7/21/20 sha `641a04ec…`；6 compare 独立重算全等；**268 ok / 0 FAIL**；退避序列/时长/只增 `session/end-seed`/truth Δ0 均独立复算；独立泄漏扫描 1,011 文本/326 值/0 命中/0 高风险。
+- 发现：3 项 §5 保留（§7.8）；P0-06 RUN-06 旧页未覆盖 → 重开（§7.7）；MUST-1（§7.6）与 MUST-2（§7.9）；低 docs（18 s、`send begin` 时间戳、时钟差、`01-list` 20、B 日志计数行）；低 UI（auth-expired 非发送按钮/恢复文案/旧快照）。无核心阻断缺陷；无凭据泄漏/红线违反/重复执行/丢失/串会话。
+
+### 9.2 MUST-1 / MUST-2 修复与 lead 决定（2026-12-18 00:31）
+
+- 本版修复：§7.6（truth 嵌套路径披露 + leak-scan 4 反斜杠规则 + 重扫）、§7.9（低项）；lead 接受 3 项 §5 保留与 RUN-06 旧页例外（§7.8）。**truth JSON 未改动**（保留原始证据）；**未改 app/未重建 HAP**（设备侧证据绑定仍为 `85304A11…`）。
+- 修复/回填提交见 §11；red 复扫/终审回填后另有 final docs commit。
+
+### 9.3 红队终审（待回填）
+
+（待 red 复扫 MUST-1、更新 `docs/native-acceptance.md` §4E/§8 与 OPEN-33..38；如接受例外并完成披露，red 可把结论更新为「通过（有保留）」；本 README 不预写红队终审结论。）
 
 ## 10. 复现命令（摘要）
 

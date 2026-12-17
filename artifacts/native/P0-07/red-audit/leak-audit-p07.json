@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-12-17T16:29:58.599Z",
+  "scannedRepoTextFiles": 1012,
+  "p07TextFiles": 62,
+  "knownSecrets": 326,
+  "knownSecretKinds": {
+    "owner-token": 3,
+    "credential-secret": 9,
+    "cookie-fingerprint-key": 155,
+    "deviceId": 153,
+    "generic-credential-scalar": 2,
+    "anonymous-user-id": 3,
+    "p07-node-owner-cookie": 1
+  },
+  "knownSecretHits": 0,
+  "highRiskMatches": 0,
+  "envPathRuleTotals": {
+    "json-escaped-x2-nested": 25,
+    "json-escaped-backslash": 1,
+    "dash-encoded-dir": 1
+  },
+  "envPathFiles": [
+    "artifacts\\native\\P0-07\\host\\truth-after-host-restart.json",
+    "artifacts\\native\\P0-07\\host\\truth-after-rec02.json",
+    "artifacts\\native\\P0-07\\host\\truth-after-revoke.json",
+    "artifacts\\native\\P0-07\\host\\truth-before-host-restart.json",
+    "artifacts\\native\\P0-07\\host\\truth-before-rec01.json",
+    "artifacts\\native\\P0-07\\host\\truth-before-rec02.json",
+    "artifacts\\native\\P0-07\\leak-scan.cjs"
+  ],
+  "fullUserPathOccurrencesInTruth": 24,
+  "truthPlaceholderFiles": 7,
+  "filesWithFullUserPath": [
+    "artifacts\\native\\P0-07\\host\\truth-after-host-restart.json",
+    "artifacts\\native\\P0-07\\host\\truth-after-rec02.json",
+    "artifacts\\native\\P0-07\\host\\truth-after-revoke.json",
+    "artifacts\\native\\P0-07\\host\\truth-before-host-restart.json",
+    "artifacts\\native\\P0-07\\host\\truth-before-rec01.json",
+    "artifacts\\native\\P0-07\\host\\truth-before-rec02.json",
+    "artifacts\\native\\P0-07\\leak-scan.cjs"
+  ],
+  "pathFinding": "LOW: 6 host truth JSONs embed full user path via 4-backslash nested JSON in summary.injectedUserMessages; author 1x/2x rules miss it",
+  "pass": true
+}

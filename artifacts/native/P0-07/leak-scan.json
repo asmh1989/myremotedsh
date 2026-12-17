@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17T16:16:23.572Z",
-  "scannedRepoTextFiles": 1003,
+  "generatedAt": "2026-12-17T16:32:36.337Z",
+  "scannedRepoTextFiles": 1012,
   "knownSecrets": 326,
   "knownSecretKinds": {
     "owner-token": 3,
@@ -12,23 +12,86 @@
     "p07-node-owner-cookie": 1
   },
   "knownSecretHits": 0,
-  "p07TextFiles": 53,
+  "p07TextFiles": 62,
   "highRiskMatches": 0,
   "envPathRuleTotals": {
+    "json-escaped-x2-nested": 25,
     "json-escaped-backslash": 1,
     "dash-encoded-dir": 1
   },
   "envPathFiles": [
     {
+      "file": "artifacts\\native\\P0-07\\host\\truth-after-host-restart.json",
+      "matches": 4,
+      "rules": [
+        "json-escaped-x2-nested"
+      ],
+      "ruleCounts": {
+        "json-escaped-x2-nested": 4
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-07\\host\\truth-after-rec02.json",
+      "matches": 4,
+      "rules": [
+        "json-escaped-x2-nested"
+      ],
+      "ruleCounts": {
+        "json-escaped-x2-nested": 4
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-07\\host\\truth-after-revoke.json",
+      "matches": 4,
+      "rules": [
+        "json-escaped-x2-nested"
+      ],
+      "ruleCounts": {
+        "json-escaped-x2-nested": 4
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-07\\host\\truth-before-host-restart.json",
+      "matches": 4,
+      "rules": [
+        "json-escaped-x2-nested"
+      ],
+      "ruleCounts": {
+        "json-escaped-x2-nested": 4
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-07\\host\\truth-before-rec01.json",
+      "matches": 4,
+      "rules": [
+        "json-escaped-x2-nested"
+      ],
+      "ruleCounts": {
+        "json-escaped-x2-nested": 4
+      }
+    },
+    {
+      "file": "artifacts\\native\\P0-07\\host\\truth-before-rec02.json",
+      "matches": 4,
+      "rules": [
+        "json-escaped-x2-nested"
+      ],
+      "ruleCounts": {
+        "json-escaped-x2-nested": 4
+      }
+    },
+    {
       "file": "artifacts\\native\\P0-07\\leak-scan.cjs",
-      "matches": 2,
+      "matches": 3,
       "rules": [
         "json-escaped-backslash",
-        "dash-encoded-dir"
+        "dash-encoded-dir",
+        "json-escaped-x2-nested"
       ],
       "ruleCounts": {
         "json-escaped-backslash": 1,
-        "dash-encoded-dir": 1
+        "dash-encoded-dir": 1,
+        "json-escaped-x2-nested": 1
       }
     }
   ],

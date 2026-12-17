@@ -91,14 +91,18 @@ for (const f of p07files) {
 lines.push('P0-07 high-risk pattern matches: ' + ph.length + ' (scanned ' + p07files.length + ' P0-07 text files)');
 for (const h of ph.slice(0, 30)) lines.push('  HIGH ' + h.file + ':' + h.line + ' [' + h.rule + '] ' + h.sample);
 
-// Lead docs fix after red review: the first scan only matched single-backslash
-// literals, missing JSON-escaped (double-backslash) paths and the dash-encoded
-// directory name that appears in Host session paths (hostTruth.path).
+// Lead docs fix after red P0-07 review (MUST-1): the first scan only matched 1x/2x
+// backslash paths. Six host truth JSONs additionally embed the raw runtime-context
+// text in summary.injectedUserMessages[].text, where the full user path is nested
+// JSON-encoded with FOUR backslashes (2 fixture cwd + 2 DSH install dir per
+// session, 4 per file, 24 occurrences). Add the 4-backslash rule below.
+const NESTED_4_BS = '\\\\'.repeat(4);
 const envPathRules = [
   ['literal-backslash', /C:\\Users\\sun\\AppData\\Local\\Temp/g],
   ['json-escaped-backslash', /C:\\\\Users\\\\sun\\\\AppData\\\\Local\\\\Temp/g],
   ['dash-encoded-dir', /C-Users-sun-AppData-Local-Temp/g],
   ['posix-users-sun', /\/Users\/sun\//g],
+  ['json-escaped-x2-nested', new RegExp('C:' + NESTED_4_BS + 'Users' + NESTED_4_BS + 'sun', 'g')],
 ];
 const envFiles = [];
 const envRuleTotals = {};
@@ -113,11 +117,11 @@ for (const f of p07files) {
   }
   if (n > 0) envFiles.push({ file: path.relative(ROOT, f), matches: n, rules: Object.keys(ruleCounts), ruleCounts });
 }
-lines.push('P0-07 isolated test-path occurrences (C:\\Users\\...\\Temp\\dsh-p0-test — test fixture path, same class red accepted LOW in P0-04): ' + envFiles.length + ' files');
-lines.push('path pattern totals (literal-backslash / json-escaped-backslash / dash-encoded-dir / posix-users-sun): ' + JSON.stringify(envRuleTotals));
+lines.push('P0-07 full/nested user-path occurrences (test fixture cwd + DSH install dir under the user profile; same class red accepted LOW in P0-04/P0-06): ' + envFiles.length + ' files');
+lines.push('path pattern totals (literal-backslash / json-escaped-backslash / dash-encoded-dir / posix-users-sun / json-escaped-x2-nested): ' + JSON.stringify(envRuleTotals));
 for (const e of envFiles.slice(0, 40)) lines.push('  TESTPATH ' + e.file + ' x' + e.matches);
-lines.push('Note: isolated test paths are NOT secrets and are disclosed. P0-07 device UI dumps and README mention the fixture cwd (isolated test path); P0-07 host truth JSONs use <TEST_ROOT>/<RUNTIME>/<TEMP> redaction placeholders where present. Screenshots are binary and not text-scanned; reviewed to show no credentials/tokens.');
-lines.push('Revision note (lead): this P0-07 scan includes JSON-escaped (double-backslash) and dash-encoded directory-name patterns, same ruleset as the revised P0-06 scan. Counts are a snapshot at P0-07 close (including red-audit/in-progress working files), not a claim about later states.');
+lines.push('Note: user/temp paths are NOT secrets and are disclosed. P0-07 device UI dumps show the fixture cwd as %TEMP%\\dsh-p0-test\\native-p04\\a\\same-name (no C:\\Users path). Host truth JSONs: top-level runtime is redacted (<RUNTIME>), but 6 of 7 truth snapshots (all except baseline before-rec04) embed raw runtime-context text in summary.injectedUserMessages[].text with the FULL user path (4-backslash nested JSON): 2 fixture cwd + 2 DSH install dir per session, 4 per file, 24 occurrences total. Files are kept unmodified as original evidence; same LOW class as P0-04/P0-06. Screenshots are binary, reviewed to show no credentials/tokens.');
+lines.push('Revision note (lead, after red first-round review MUST-1): added json-escaped-x2-nested (4-backslash) rule; rerun now reports the 6 host truth JSONs + leak-scan.cjs own regex literals. Red audit independently counted 1,012 text / 326 values / 0 secret hits / 0 high-risk / path 7 files (6 truth + scanner). Counts are a snapshot at P0-07 close (including red-audit/in-progress working files), not a claim about later states.');
 lines.push('pass: ' + (hits.length === 0 && ph.length === 0));
 
 const outTxt = path.join(P07, 'leak-scan.txt');

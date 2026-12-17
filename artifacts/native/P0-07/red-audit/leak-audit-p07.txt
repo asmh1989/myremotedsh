@@ -1,0 +1,22 @@
+== red-verifier independent P0-07 leak / evidence-hygiene scan ==
+generatedAt: 2026-12-17T16:29:58.059Z
+repo text files scanned: 1012 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes P0-06/P0-07 evidence and red-audit)
+runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
+p07-cookie.txt loaded as secret source: true (value never printed)
+distinct known secret values loaded: 326 {"owner-token":3,"credential-secret":9,"cookie-fingerprint-key":155,"deviceId":153,"generic-credential-scalar":2,"anonymous-user-id":3,"p07-node-owner-cookie":1}
+known-secret literal hits in repo text files: 0
+P0-07 high-risk pattern matches: 0 (scanned 62 P0-07 text files incl. red-audit)
+P0-07 user/fixture path occurrences (FULL paths are path disclosure, NOT secrets; LOW evidence hygiene): 7 files
+path pattern totals: {"json-escaped-x2-nested":25,"json-escaped-backslash":1,"dash-encoded-dir":1}
+  TESTPATH artifacts\native\P0-07\host\truth-after-host-restart.json x4
+  TESTPATH artifacts\native\P0-07\host\truth-after-rec02.json x4
+  TESTPATH artifacts\native\P0-07\host\truth-after-revoke.json x4
+  TESTPATH artifacts\native\P0-07\host\truth-before-host-restart.json x4
+  TESTPATH artifacts\native\P0-07\host\truth-before-rec01.json x4
+  TESTPATH artifacts\native\P0-07\host\truth-before-rec02.json x4
+  TESTPATH artifacts\native\P0-07\leak-scan.cjs x3
+host truth/compare files with FULL user-path patterns (4-backslash nested JSON; missed by author rules): 24; files containing redaction placeholders: 7/13
+device-revoke: revoke.value.deviceId == <TARGET_DEVICE_ID>: true; before/after count: 4 -> 3; lists expose prefixes only: true/true
+screenshots (binary, not text-scanned): 2; reviewed visually by red (shot-outage-writefreeze.jpeg, shot-auth-expired.jpeg): no cookie/token/pairing code; isolated cwd displayed as %TEMP%\...
+FINDING (LOW evidence hygiene, non-secret): 6 host truth JSONs (all truth snapshots with injected context) embed the FULL user path in summary.injectedUserMessages[].text, nested-JSON-escaped as FOUR backslashes (4 occurrences each = 24): 2x isolated fixture path + 2x full DSH checkout path under the user profile. Author 1x/2x path rules miss the 4-backslash form; README §7/§8 ("truth 已脱敏", "仅 leak-scan.cjs 自命中") is inaccurate. Device dumps use %TEMP% form and do not contain C:\Users. leak-scan.cjs self-matches are scanner regex literals.
+pass: true

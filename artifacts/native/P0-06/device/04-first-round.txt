@@ -1,0 +1,81 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 23:30:03
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text ‹ 返回 [id:9] [top: 138, left: 0, width: 181, height: 133]
+- Text 原生最小会话自检（P0-06） [id:11] [top: 157, left: 420, width: 578, height: 53]
+- Text 2.0.1.3:3092 · 纯 ArkUI · 无 WebView [id:12] [top: 213, left: 430, width: 558, height: 39]
+- Text   [id:13] [top: 139, left: 1237, width: 83, height: 130]
+- Scroll [id:15] [top: 294, left: 0, width: 1320, height: 1938]
+  - Text ① 新建测试会话（session/create；不自动重试） [id:17] [top: -951, left: 99, width: 1122, height: 42]
+  - Text 测试目录 cwd：%TEMP%\dsh-p0-test\native-p04\a\same-name（来自会话列表的真实 cwd） [id:18] [top: -885, left: 99, width: 1122, height: 102]
+  - Text sessionId：session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625 [id:19] [top: -759, left: 99, width: 1122, height: 51]
+  - Text 已创建测试会话：session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625
+耗时 28 ms · agentPreset=standard · 请求 cwd=%TEMP%\dsh-p0-test\native-p04\a\same-name · 未自动重试 [id:20] [top: -684, left: 99, width: 1122, height: 228]
+  - Button 新建测试会话（session/create） [id:21] [top: -432, left: 99, width: 1122, height: 138]
+  - Text 真实 Host 返回 sessionId；cwd 来自会话列表（测试 workspace）；本页为纯 ArkUI，无 WebView 挂载。 [id:22] [top: -270, left: 99, width: 1122, height: 96]
+  - Text ② 订阅并等初始快照（session/follow · 先于发送） [id:24] [top: -36, left: 99, width: 1122, height: 42]
+  - Text WebSocket 已连接（HTTP 101） [id:26] [top: 32, left: 99, width: 783, height: 60]
+  - Text 已连接 [id:28] [top: 30, left: 1074, width: 147, height: 63]
+  - Text WS open（HTTP 101）· 23:29:46.314 · 已发送 follow open（等待首快照） [id:29] [top: 117, left: 99, width: 1122, height: 114]
+  - Text 握手响应头 3 个：Sec-WebSocket-Accept 存在 · Sec-WebSocket-Extensions 不存在（无压缩协商） · Sec-WebSocket-Protocol 不存在 · Set-Cookie 不存在 [id:30] [top: 255, left: 99, width: 1122, height: 153]
+  - Text 首快照 23:29:46.318：cursor 2 · records 3 · hasMore false · header cwd 回读=是 · title「（空）」
+初始窗口（快照时）：user/message 0（注入另计 0）· assistant/message 0 · turn/end 0 · tool/call 0（新会话初始应无对话消息）
+当前窗口：user/message 1 · assistant/message 1 · turn/end 1 · tool/call 0
+时间顺序：WS open 23:29:46.314 → 首快照 23:29:46.318 → 首次发送 23:29:56.696（晚于快照 10378 ms；订阅先于发送=是） [id:31] [top: 432, left: 99, width: 1122, height: 456]
+  - Text follow · live · cursor 19 · records 20（快照 3）· 追加 17 · event 帧 17 · 重复 0 · 缺口 0 · unknown 0 · malformed 0 [id:32] [top: 912, left: 99, width: 1122, height: 102]
+  - Text WS 文本帧 55 · 二进制 0 · 畸形 0 · 未知 stream 0 · 已发帧 1 [id:33] [top: 1038, left: 99, width: 1122, height: 51]
+  - Text ③ 发送唯一文本并观察增量（session/prompt · queue → assistant-stream → turn/end） [id:35] [top: 1227, left: 99, width: 1122, height: 84]
+  - TextInput P0-06-a7c31f [id:36] [top: 1335, left: 99, width: 1122, height: 132]
+  - Button 已发送首条（不可重复自动发送） [id:37] [top: 1491, left: 99, width: 1122, height: 138]
+  - Text 发送前先订阅（见②）；requestId 由本机生成，用 user/message.source.rpcId 对账；不自动重发。 [id:38] [top: 1659, left: 99, width: 1122, height: 96]
+  - Text ④ 第二条（长文本）+ 停止（session/cancel → Host turn/end） [id:40] [top: 1893, left: 99, width: 1122, height: 42]
+  - Button 发送第二条（长文本，可停止） [id:41] [top: 1959, left: 99, width: 1122, height: 138]
+  - Button 停止本轮（session/cancel） [id:42] [top: 2121, left: 99, width: 1122, height: 138]
+  - Text 第二条文本固定为约 500 字请求（便于及时停止）。停止成功只认 Host 的 turn/end reason.kind=aborted；停止后等 1.5 s 核对 cursor/records/assistant 冻结；随后可继续发只读工具提示（即“可再次发送”）。 [id:43] [top: 2283, left: 99, width: 1122, height: 144]
+  - Text ⑤ 只读工具（read 测试文件；验证无写副作用） [id:45] [top: 2565, left: 99, width: 1122, height: 42]
+  - Text 固定提示：请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。 [id:46] [top: 2631, left: 99, width: 1122, height: 108]
+  - Button 发送只读工具提示（触发 read） [id:47] [top: 2763, left: 99, width: 1122, height: 138]
+  - Text 轮次对账（user/message · assistant/message · assistant-stream · tool · turn/end） [id:49] [top: 3039, left: 99, width: 1122, height: 84]
+  - Text 【首次唯一文本】
+requestId=571d454b-a32c-4d7b-8ca6-12020ca21a33
+session/prompt 回执 accepted:true @ 23:29:56.719（23 ms）· 仅表示已进入 Agent inbox，不是完成
+user/message seq 8 · rpcId 匹配=是 · 同 rpcId 条数=1（重复 0）· 文本「P0-06-a7c31f」
+assistant/message seq 16 · 文本 89 字「I don't have a task or question attached to `P0-06-a7c31f`. What would you like me to do?」
+turn/end seq 18 · completed（turn 1）
+ [id:50] [top: 3147, left: 99, width: 1122, height: 540]
+  - Text assistant-stream：帧 37（start 1 / chunk 35 / end 1）· revision 37 · 缺口 0 · 文本增量 389 字
+流式文本（尾部）：….I don't have a task or question attached to `P0-06-a7c31f`. What would you like me to do?
+outcome：committed@16 [id:51] [top: 3711, left: 99, width: 1122, height: 270]
+  - Text turn/end 记录：seq 18 completed（turn 1） [id:52] [top: 4005, left: 99, width: 1122, height: 54]
+  - Text ⑥ 回读最终历史（session/events）与 follow 窗口对账 [id:54] [top: 4197, left: 99, width: 1122, height: 42]
+  - Button 回读最终历史（session/events · 只读） [id:55] [top: 4263, left: 99, width: 1122, height: 138]
+  - Text 回读走 P0-04 已验证的只读 session/events；对账 page.cursor 与 follow.cursor、records 的 seq 序列；历史条目由 extractHistoryView 生成（只读）。 [id:56] [top: 4425, left: 99, width: 1122, height: 96]
+  - Text 事件日志（最近 18 条；只含 kind/streamId/seq/长度，不含帧值与凭据） [id:58] [top: 4659, left: 99, width: 1122, height: 84]
+  - Text 23:29:57.450  assistant-stream rev 24 · 文本 300 字
+23:29:57.450  assistant-stream rev 25 · 文本 300 字
+23:29:57.451  assistant-stream rev 26 · 文本 301 字
+23:29:57.451  assistant-stream rev 27 · 文本 314 字
+23:29:57.451  assistant-stream rev 28 · 文本 331 字
+23:29:57.451  assistant-stream rev 29 · 文本 346 字
+23:29:57.451  assistant-stream rev 30 · 文本 354 字
+23:29:57.451  assistant-stream rev 31 · 文本 374 字
+23:29:57.451  assistant-stream rev 32 · 文本 389 字
+23:29:57.677  assistant-stream rev 33 · 文本 389 字
+23:29:57.680  assistant-stream rev 34 · 文本 389 字
+23:29:57.680  assistant-stream rev 35 · 文本 389 字
+23:29:57.680  assistant-stream rev 36 · 文本 389 字
+23:29:57.680  follow event seq 16 · assistant/message
+23:29:57.680  assistant-stream rev 37 · 文本 389 字
+23:29:57.680  follow event seq 17 · step/end
+23:29:57.680  follow event seq 18 · turn/end
+23:29:57.986  follow event seq 19 · session/title
+ [id:59] [top: 4761, left: 99, width: 1122, height: 912]
+

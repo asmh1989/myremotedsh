@@ -1,0 +1,15 @@
+== P0-06 author leak / evidence-hygiene scan ==
+generatedAt: 2026-12-17T15:36:52.802Z
+repo text files scanned: 931 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes artifacts and P0-06 evidence)
+runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
+distinct known secret values loaded: 259 {"owner-token":3,"credential-secret":9,"cookie-fingerprint-key":122,"deviceId":120,"generic-credential-scalar":2,"anonymous-user-id":3}
+known-secret literal hits in repo text files: 0
+P0-06 high-risk pattern matches: 0 (scanned 31 P0-06 text files)
+P0-06 isolated test-path occurrences (C:\Users\...\Temp\dsh-p0-test — test fixture path, same class red accepted LOW in P0-04): 5 files
+  TESTPATH artifacts\native\P0-06\device\06-tool-round.txt x1
+  TESTPATH artifacts\native\P0-06\device\07-history-readback.txt x2
+  TESTPATH artifacts\native\P0-06\device\09-reopen-history.txt x1
+  TESTPATH artifacts\native\P0-06\device\dryrun-build1\04b-first-round.txt x4
+  TESTPATH artifacts\native\P0-06\README.md x1
+Note: raw device UI dumps show the test workspace path from read/tool output and the Web "环境" panel shows the same test path; readback JSON is redacted to <TEST_ROOT>/<TEMP>/<RUNTIME>.
+pass: true

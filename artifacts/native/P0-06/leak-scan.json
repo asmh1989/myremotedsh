@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-12-17T15:36:53.308Z",
+  "scannedRepoTextFiles": 931,
+  "knownSecrets": 259,
+  "knownSecretKinds": {
+    "owner-token": 3,
+    "credential-secret": 9,
+    "cookie-fingerprint-key": 122,
+    "deviceId": 120,
+    "generic-credential-scalar": 2,
+    "anonymous-user-id": 3
+  },
+  "knownSecretHits": 0,
+  "p06TextFiles": 31,
+  "highRiskMatches": 0,
+  "envPathFiles": [
+    {
+      "file": "artifacts\\native\\P0-06\\device\\06-tool-round.txt",
+      "matches": 1
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\device\\07-history-readback.txt",
+      "matches": 2
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\device\\09-reopen-history.txt",
+      "matches": 1
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\device\\dryrun-build1\\04b-first-round.txt",
+      "matches": 4
+    },
+    {
+      "file": "artifacts\\native\\P0-06\\README.md",
+      "matches": 1
+    }
+  ],
+  "pass": true
+}

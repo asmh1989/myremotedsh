@@ -1,0 +1,113 @@
+# P0-06 RUN-07 official Web UI (read-only) — same session as native run
+# capturedAt: 2026-12-17T15:34:50.786Z
+# sessionId: session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625
+# title: Identifier-only session request — DeepSeek Harness
+# conversation session attr: session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625
+# sidebar title: Identifier-only session request
+# user bubbles: 3
+# message roles: {"user":3,"assistant":2}
+
+--- user bubbles ---
+[1] P0-06-a7c31f
+[2] P0-06 长文本（RUN-04）：请用大约 500 字，分点说明分布式系统中的线性一致性（linearizability）：定义、直观解释、一个满足的例子、一个不满足的例子，并比较它与顺序一致性的区别。请直接输出正文，不要调用工具，不要只写一句话。
+[3] 请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。
+
+--- visible assistant excerpts ---
+[1] I don't have a task or question attached to P0-06-a7c31f. What would you like me to do?
+[2] nonce：P0-06-ONLY-READ-NONCE-4b9e
+
+以下是正文：
+
+线性一致性（linearizability）是分布式系统中最强的常见一致性模型之一，由 Herlihy 和 Wing 提出。它把并发操作看作一个对象上的原子操作序列，要求每个操作在其调用与返回之间的某一点“瞬间生效”，且这个顺序须与真实时间一致：若操作 A 在操作 B 开始前已完成，则 A 必须排在 B 之前。对任何一次执行，都存在这样的全序，使所有读操作都能看到该顺序下最近一次写入的值。
+
+直观地说，系统表现得就像只有一个副本，所有读写都按到达这个“虚拟单点”的顺序原子地发生。一旦写操作返回，任何后续发起的读都必须看到这个新值或更新的值。
+
+满足的例子：单副本数据库，所有读写串行执行；或实时精确的主从复制：写请求等所有副本确认后才返回。此时读总能拿到最新值，可按实际完成顺序排成全序。
+
+不满足的例子：主从异步复制中，客户端 A 写入 x=1 并收到确认，随后客户端 B 读取同一数据的从库，却读到旧值 0。因为 B 的读在 A 的写返回之后才开始，线性一致性要求它至少看到 1，故违反。
+
+与顺序一致性的
+
+--- body text (redacted) ---
+新会话
+Ctrl
++
+Alt
++
+N
+插件
+自动化任务
+更多
+工作区
+same-name
+P0-04 同名目录 B
+1小时
+same-name
+P0-04 只读工具会话
+1小时
+P0-04 多轮会话（4 轮）
+1小时
+未分组
+未读
+Identifier-only session request
+3分钟
+未读
+Cryptic Identifier String
+6分钟
+P0-05 实时流会话
+21分钟
+P0-05 参考流会话
+38分钟
+请求回复链路已通
+1小时
+更多
+Identifier-only session request
+标准模式
+会话面板
+对话
+轨迹
+环境
+same-name
+<TEST_ROOT>\a
+P0-06-a7c31f
+23:29
+已完成
+已完成，用时 1秒
+
+I don't have a task or question attached to P0-06-a7c31f. What would you like me to do?
+
+用量 15.1K tok
+23:29
+P0-06 长文本（RUN-04）：请用大约 500 字，分点说明分布式系统中的线性一致性（linearizability）：定义、直观解释、一个满足的例子、一个不满足的例子，并比较它与顺序一致性的区别。请直接输出正文，不要调用工具，不要只写一句话。
+23:31
+已停止
+已停止
+已完成分析
+请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。
+23:31
+已完成
+已完成，用时 2秒
+
+nonce：P0-06-ONLY-READ-NONCE-4b9e
+
+以下是正文：
+
+线性一致性（linearizability）是分布式系统中最强的常见一致性模型之一，由 Herlihy 和 Wing 提出。它把并发操作看作一个对象上的原子操作序列，要求每个操作在其调用与返回之间的某一点“瞬间生效”，且这个顺序须与真实时间一致：若操作 A 在操作 B 开始前已完成，则 A 必须排在 B 之前。对任何一次执行，都存在这样的全序，使所有读操作都能看到该顺序下最近一次写入的值。
+
+直观地说，系统表现得就像只有一个副本，所有读写都按到达这个“虚拟单点”的顺序原子地发生。一旦写操作返回，任何后续发起的读都必须看到这个新值或更新的值。
+
+满足的例子：单副本数据库，所有读写串行执行；或实时精确的主从复制：写请求等所有副本确认后才返回。此时读总能拿到最新值，可按实际完成顺序排成全序。
+
+不满足的例子：主从异步复制中，客户端 A 写入 x=1 并收到确认，随后客户端 B 读取同一数据的从库，却读到旧值 0。因为 B 的读在 A 的写返回之后才开始，线性一致性要求它至少看到 1，故违反。
+
+与顺序一致性的区别：顺序一致性只要求所有进程看到相同的操作全序，且每个进程内部的操作顺序被保持，但这个全序不必尊重实时先后——一个很早完成的写可以排在很晚发起的读之后。线性一致性额外加入了实时约束。因此线性一致性蕴含顺序一致性，反之不成立。
+
+用量 31.2K tok
+23:31
+发消息或创建任务, / 调用指令, @ 文件或对话
+仅可查看
+vigo-dsv41-flash
+Low
+3 轮 4 步·402 tok/s
+46.3K tok·缓存命中 97%
+3%

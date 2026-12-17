@@ -1,0 +1,61 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 23:27:17
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text ‹ 返回 [id:9] [top: 138, left: 0, width: 181, height: 133]
+- Text 原生最小会话自检（P0-06） [id:11] [top: 157, left: 420, width: 578, height: 53]
+- Text 2.0.1.3:3092 · 纯 ArkUI · 无 WebView [id:12] [top: 213, left: 430, width: 558, height: 39]
+- Text   [id:13] [top: 139, left: 1237, width: 83, height: 130]
+- Scroll [id:15] [top: 294, left: 0, width: 1320, height: 1938]
+  - Text ① 新建测试会话（session/create；不自动重试） [id:17] [top: 387, left: 99, width: 1122, height: 42]
+  - Text 测试目录 cwd：%TEMP%\dsh-p0-test\native-p04\a\same-name（来自会话列表的真实 cwd） [id:18] [top: 453, left: 99, width: 1122, height: 102]
+  - Text sessionId：session-3e1967b5-52bd-4faa-8157-6cad5a8243e1 [id:19] [top: 579, left: 99, width: 1122, height: 51]
+  - Text 已创建测试会话：session-3e1967b5-52bd-4faa-8157-6cad5a8243e1
+耗时 47 ms · agentPreset=standard · 请求 cwd=%TEMP%\dsh-p0-test\native-p04\a\same-name · 未自动重试 [id:20] [top: 654, left: 99, width: 1122, height: 228]
+  - Button 新建测试会话（session/create） [id:21] [top: 906, left: 99, width: 1122, height: 138]
+  - Text 真实 Host 返回 sessionId；cwd 来自会话列表（测试 workspace）；本页为纯 ArkUI，无 WebView 挂载。 [id:22] [top: 1068, left: 99, width: 1122, height: 96]
+  - Text ② 订阅并等初始快照（session/follow · 先于发送） [id:24] [top: 1302, left: 99, width: 1122, height: 42]
+  - Text WebSocket 已连接（HTTP 101） [id:26] [top: 1370, left: 99, width: 783, height: 60]
+  - Text 已连接 [id:28] [top: 1368, left: 1074, width: 147, height: 63]
+  - Text WS open（HTTP 101）· 23:27:13.859 · 已发送 follow open（等待首快照） [id:29] [top: 1455, left: 99, width: 1122, height: 114]
+  - Text 握手响应头 3 个：Sec-WebSocket-Accept 存在 · Sec-WebSocket-Extensions 不存在（无压缩协商） · Sec-WebSocket-Protocol 不存在 · Set-Cookie 不存在 [id:30] [top: 1593, left: 99, width: 1122, height: 153]
+  - Text 首快照 23:27:13.864：cursor 2 · records 3 · hasMore false · header cwd 回读=是 · title「（空）」
+初始窗口：user/message 0（注入另计 0）· assistant/message 0 · turn/end 0 · tool/call 0（新会话初始应无对话消息）
+时间顺序：WS open 23:27:13.859 → 首快照 23:27:13.864 → 首次发送：尚未发送（待验证订阅先于发送） [id:31] [top: 1770, left: 99, width: 1122, height: 342]
+  - Text follow · live · cursor 2 · records 3（快照 3）· 追加 0 · event 帧 0 · 重复 0 · 缺口 0 · unknown 0 · malformed 0 [id:32] [top: 2136, left: 99, width: 1122, height: 102]
+  - Text WS 文本帧 1 · 二进制 0 · 畸形 0 · 未知 stream 0 · 已发帧 1 [id:33] [top: 2262, left: 99, width: 1122, height: 51]
+  - Text ③ 发送唯一文本并观察增量（session/prompt · queue → assistant-stream → turn/end） [id:35] [top: 2451, left: 99, width: 1122, height: 84]
+  - TextInput P0-06-a7c31f [id:36] [top: 2559, left: 99, width: 1122, height: 132]
+  - Button 发送首条唯一文本（session/prompt · queue） [id:37] [top: 2715, left: 99, width: 1122, height: 138]
+  - Text 发送前先订阅（见②）；requestId 由本机生成，用 user/message.source.rpcId 对账；不自动重发。 [id:38] [top: 2883, left: 99, width: 1122, height: 96]
+  - Text ④ 第二条（长文本）+ 停止（session/cancel → Host turn/end） [id:40] [top: 3117, left: 99, width: 1122, height: 42]
+  - Button 发送第二条（长文本，可停止） [id:41] [top: 3183, left: 99, width: 1122, height: 138]
+  - Button 停止本轮（session/cancel） [id:42] [top: 3345, left: 99, width: 1122, height: 138]
+  - Text 第二条文本固定为约 500 字请求（便于及时停止）。停止成功只认 Host 的 turn/end reason.kind=aborted；停止后等 1.5 s 核对 cursor/records/assistant 冻结；随后可继续发只读工具提示（即“可再次发送”）。 [id:43] [top: 3507, left: 99, width: 1122, height: 144]
+  - Text ⑤ 只读工具（read 测试文件；验证无写副作用） [id:45] [top: 3789, left: 99, width: 1122, height: 42]
+  - Text 固定提示：请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。 [id:46] [top: 3855, left: 99, width: 1122, height: 108]
+  - Button 发送只读工具提示（触发 read） [id:47] [top: 3987, left: 99, width: 1122, height: 138]
+  - Text 轮次对账（user/message · assistant/message · assistant-stream · tool · turn/end） [id:49] [top: 4263, left: 99, width: 1122, height: 84]
+  - Text （尚未发送 prompt） [id:50] [top: 4371, left: 99, width: 1122, height: 54]
+  - Text assistant-stream：帧 0（start 0 / chunk 0 / end 0）· revision 0 · 缺口 0 · 文本增量 0 字 [id:51] [top: 4449, left: 99, width: 1122, height: 108]
+  - Text turn/end 记录：尚无 [id:52] [top: 4581, left: 99, width: 1122, height: 54]
+  - Text ⑥ 回读最终历史（session/events）与 follow 窗口对账 [id:54] [top: 4773, left: 99, width: 1122, height: 42]
+  - Button 回读最终历史（session/events · 只读） [id:55] [top: 4839, left: 99, width: 1122, height: 138]
+  - Text 回读走 P0-04 已验证的只读 session/events；对账 page.cursor 与 follow.cursor、records 的 seq 序列；历史条目由 extractHistoryView 生成（只读）。 [id:56] [top: 5001, left: 99, width: 1122, height: 96]
+  - Text 事件日志（最近 18 条；只含 kind/streamId/seq/长度，不含帧值与凭据） [id:58] [top: 5235, left: 99, width: 1122, height: 84]
+  - Text 23:27:07.315  POST session/create · cwd=%TEMP%\dsh-p0-test\native-p04\a\same-name
+23:27:07.362  created session-3e1967b5-52bd-4faa-8157-6cad5a8243e1 · 47 ms
+23:27:13.844  connect WS（cookie=yes · supportOriginPort=true · ping 5s/pong 3s）
+23:27:13.858  headers：3 个 · accept=true extensions=false
+23:27:13.859  WS open（101）· follow open follow-1-mxrpqcoz
+23:27:13.859  open session/follow · follow-1-mxrpqcoz
+23:27:13.864  follow snapshot cursor 2 records 3
+ [id:59] [top: 5337, left: 99, width: 1122, height: 528]
+

@@ -1,0 +1,43 @@
+{
+  "schema": "dsh-native-p06/workspace-guard@1",
+  "generatedAt": "2026-12-17T15:26:52.335Z",
+  "mode": "before",
+  "nonce": "P0-06-ONLY-READ-NONCE-4b9e",
+  "noteName": "p06-note.txt",
+  "noteContent": "P0-06 read-only tool fixture note: P0-06-ONLY-READ-NONCE-4b9e\n",
+  "noteCreatedBeforeRun": true,
+  "snapshot": {
+    "workspace": "C:\\Users\\sun\\AppData\\Local\\Temp\\dsh-p0-test\\native-p04\\a\\same-name",
+    "exists": true,
+    "files": [
+      {
+        "name": "notes.txt",
+        "size": 47,
+        "mtimeMs": 1797517006163.6382,
+        "sha256": "76cae67f0f797ec36df8684bf7cce2d3acb3b7a11e1f770d9eeddda500308e3b",
+        "text": "P0-04 read-only fixture note: alpha-nonce-7f3a\n"
+      },
+      {
+        "name": "p06-note.txt",
+        "size": 62,
+        "mtimeMs": 1797521212334.0361,
+        "sha256": "e20f4dd865a37094a051e82da946bbfb0391b4b42e8f4a5c095148b7a2f64911",
+        "text": "P0-06 read-only tool fixture note: P0-06-ONLY-READ-NONCE-4b9e\n"
+      }
+    ],
+    "fileCount": 2,
+    "treeSha256": "6e94eadc4232e337c4083d0ecc30c2af68c751d9538afab4390431611b30ea04",
+    "notes": [
+      {
+        "name": "notes.txt",
+        "size": 47,
+        "sha256": "76cae67f0f797ec36df8684bf7cce2d3acb3b7a11e1f770d9eeddda500308e3b"
+      },
+      {
+        "name": "p06-note.txt",
+        "size": 62,
+        "sha256": "e20f4dd865a37094a051e82da946bbfb0391b4b42e8f4a5c095148b7a2f64911"
+      }
+    ]
+  }
+}

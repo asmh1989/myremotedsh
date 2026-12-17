@@ -1,0 +1,104 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 23:28:43
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text ‹ 返回 [id:9] [top: 138, left: 0, width: 181, height: 133]
+- Text 原生最小会话自检（P0-06） [id:11] [top: 157, left: 420, width: 578, height: 53]
+- Text 2.0.1.3:3092 · 纯 ArkUI · 无 WebView [id:12] [top: 213, left: 430, width: 558, height: 39]
+- Text   [id:13] [top: 139, left: 1237, width: 83, height: 130]
+- Scroll [id:15] [top: 294, left: 0, width: 1320, height: 1938]
+  - Text ① 新建测试会话（session/create；不自动重试） [id:17] [top: -1075, left: 99, width: 1122, height: 42]
+  - Text 测试目录 cwd：%TEMP%\dsh-p0-test\native-p04\a\same-name（来自会话列表的真实 cwd） [id:18] [top: -1009, left: 99, width: 1122, height: 102]
+  - Text sessionId：session-3e1967b5-52bd-4faa-8157-6cad5a8243e1 [id:19] [top: -883, left: 99, width: 1122, height: 51]
+  - Text 已创建测试会话：session-3e1967b5-52bd-4faa-8157-6cad5a8243e1
+耗时 47 ms · agentPreset=standard · 请求 cwd=%TEMP%\dsh-p0-test\native-p04\a\same-name · 未自动重试 [id:20] [top: -808, left: 99, width: 1122, height: 228]
+  - Button 新建测试会话（session/create） [id:21] [top: -556, left: 99, width: 1122, height: 138]
+  - Text 真实 Host 返回 sessionId；cwd 来自会话列表（测试 workspace）；本页为纯 ArkUI，无 WebView 挂载。 [id:22] [top: -394, left: 99, width: 1122, height: 96]
+  - Text ② 订阅并等初始快照（session/follow · 先于发送） [id:24] [top: -160, left: 99, width: 1122, height: 42]
+  - Text WebSocket 已连接（HTTP 101） [id:26] [top: -92, left: 99, width: 783, height: 60]
+  - Text 已连接 [id:28] [top: -94, left: 1074, width: 147, height: 63]
+  - Text WS open（HTTP 101）· 23:27:13.859 · 已发送 follow open（等待首快照） [id:29] [top: -7, left: 99, width: 1122, height: 114]
+  - Text 握手响应头 3 个：Sec-WebSocket-Accept 存在 · Sec-WebSocket-Extensions 不存在（无压缩协商） · Sec-WebSocket-Protocol 不存在 · Set-Cookie 不存在 [id:30] [top: 131, left: 99, width: 1122, height: 153]
+  - Text 首快照 23:27:13.864：cursor 2 · records 3 · hasMore false · header cwd 回读=是 · title「（空）」
+初始窗口：user/message 1（注入另计 3）· assistant/message 3 · turn/end 1 · tool/call 3（新会话初始应无对话消息）
+时间顺序：WS open 23:27:13.859 → 首快照 23:27:13.864 → 首次发送 23:28:38.078（晚于快照 84214 ms；订阅先于发送=是） [id:31] [top: 308, left: 99, width: 1122, height: 342]
+  - Text follow · live · cursor 33 · records 34（快照 3）· 追加 31 · event 帧 31 · 重复 0 · 缺口 0 · unknown 0 · malformed 0 [id:32] [top: 674, left: 99, width: 1122, height: 102]
+  - Text WS 文本帧 126 · 二进制 0 · 畸形 0 · 未知 stream 0 · 已发帧 1 [id:33] [top: 800, left: 99, width: 1122, height: 51]
+  - Text ③ 发送唯一文本并观察增量（session/prompt · queue → assistant-stream → turn/end） [id:35] [top: 989, left: 99, width: 1122, height: 84]
+  - TextInput P0-06-a7c31fP0-06-f3a9c [id:36] [top: 1097, left: 99, width: 1122, height: 132]
+  - Button 已发送首条（不可重复自动发送） [id:37] [top: 1253, left: 99, width: 1122, height: 138]
+  - Text 发送前先订阅（见②）；requestId 由本机生成，用 user/message.source.rpcId 对账；不自动重发。 [id:38] [top: 1421, left: 99, width: 1122, height: 96]
+  - Text ④ 第二条（长文本）+ 停止（session/cancel → Host turn/end） [id:40] [top: 1655, left: 99, width: 1122, height: 42]
+  - Button 发送第二条（长文本，可停止） [id:41] [top: 1721, left: 99, width: 1122, height: 138]
+  - Button 停止本轮（session/cancel） [id:42] [top: 1883, left: 99, width: 1122, height: 138]
+  - Text 第二条文本固定为约 500 字请求（便于及时停止）。停止成功只认 Host 的 turn/end reason.kind=aborted；停止后等 1.5 s 核对 cursor/records/assistant 冻结；随后可继续发只读工具提示（即“可再次发送”）。 [id:43] [top: 2045, left: 99, width: 1122, height: 144]
+  - Text ⑤ 只读工具（read 测试文件；验证无写副作用） [id:45] [top: 2327, left: 99, width: 1122, height: 42]
+  - Text 固定提示：请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。 [id:46] [top: 2393, left: 99, width: 1122, height: 108]
+  - Button 发送只读工具提示（触发 read） [id:47] [top: 2525, left: 99, width: 1122, height: 138]
+  - Text 轮次对账（user/message · assistant/message · assistant-stream · tool · turn/end） [id:48] [top: 2801, left: 99, width: 1122, height: 84]
+  - Text 【首次唯一文本】
+requestId=a67baca0-c3bf-45a4-9509-1d32933a67cf
+session/prompt 回执 accepted:true @ 23:28:38.113（34 ms）· 仅表示已进入 Agent inbox，不是完成
+user/message seq 8 · rpcId 匹配=是 · 重复=1 · 文本「P0-06-a7c31fP0-06-f3a9c」
+assistant/message seq 16 · 文本 0 字「」 · tool-call 块 1
+assistant/message seq 24 · 文本 0 字「」 · tool-call 块 2
+assistant/message seq 31 · 文本 264 字「I found two identifiers in the read-only note [p06-note.txt](<C:\Users\sun\AppData\Local\T…」
+tool/call seq 17 · name=pwsh · callId=call_15609c130e4e4cba876f71b0 · arguments={"command":"Get-Location; Get-ChildItem -Force | Select-Object Mode,Length,Name","description":"Inspect workspace conten…
+tool/call seq 25 · name=read · callId=call_2a583601ef6f4bdc83090efb · arguments={"file_path":"notes.txt"}
+tool/call seq 26 · name=read · callId=call_6a20880f1e744a6b83e8576c · arguments={"file_path":"p06-note.txt"}
+tool/result seq 21 · callId=call_15609c130e4e4cba876f71b0 · isError=false · 文本 308 字「
+
+Path
+
+----
+
+C:\Users\sun\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name
+
+
+
+Mode   : -a---
+
+…」
+tool/result seq 27 · callId=call_2a583601ef6f4bdc83090efb · isError=false · 文本 209 字「<path>C:\Users\sun\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name\notes.txt</path>
+<type>file…」
+tool/result seq 28 · callId=call_6a20880f1e744a6b83e8576c · isError=false · 文本 227 字「<path>C:\Users\sun\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name\p06-note.txt</path>
+<type>f…」
+turn/end seq 33 · completed（turn 1）
+ [id:49] [top: 2909, left: 99, width: 1122, height: 1890]
+  - Text assistant-stream：帧 94（start 3 / chunk 88 / end 3）· revision 94 · 缺口 0 · 文本增量 734 字
+流式文本（尾部）：…a9c`
+
+I haven't changed anything. What would you like me to do with these IDs or the note?
+outcome：committed@31 [id:50] [top: 4823, left: 99, width: 1122, height: 378]
+  - Text turn/end 记录：seq 33 completed（turn 1） [id:51] [top: 5225, left: 99, width: 1122, height: 54]
+  - Text ⑥ 回读最终历史（session/events）与 follow 窗口对账 [id:53] [top: 5417, left: 99, width: 1122, height: 42]
+  - Button 回读最终历史（session/events · 只读） [id:54] [top: 5483, left: 99, width: 1122, height: 138]
+  - Text 回读走 P0-04 已验证的只读 session/events；对账 page.cursor 与 follow.cursor、records 的 seq 序列；历史条目由 extractHistoryView 生成（只读）。 [id:55] [top: 5645, left: 99, width: 1122, height: 96]
+  - Text 事件日志（最近 18 条；只含 kind/streamId/seq/长度，不含帧值与凭据） [id:57] [top: 5879, left: 99, width: 1122, height: 84]
+  - Text 23:28:41.046  assistant-stream rev 80 · 文本 619 字
+23:28:41.046  assistant-stream rev 81 · 文本 626 字
+23:28:41.046  assistant-stream rev 82 · 文本 632 字
+23:28:41.046  assistant-stream rev 83 · 文本 641 字
+23:28:41.046  assistant-stream rev 84 · 文本 648 字
+23:28:41.046  assistant-stream rev 85 · 文本 657 字
+23:28:41.047  assistant-stream rev 86 · 文本 667 字
+23:28:41.047  assistant-stream rev 87 · 文本 688 字
+23:28:41.047  assistant-stream rev 88 · 文本 711 字
+23:28:41.047  assistant-stream rev 89 · 文本 721 字
+23:28:41.047  assistant-stream rev 90 · 文本 734 字
+23:28:41.047  assistant-stream rev 91 · 文本 734 字
+23:28:41.047  assistant-stream rev 92 · 文本 734 字
+23:28:41.047  assistant-stream rev 93 · 文本 734 字
+23:28:41.047  follow event seq 31 · assistant/message
+23:28:41.047  assistant-stream rev 94 · 文本 734 字
+23:28:41.047  follow event seq 32 · step/end
+23:28:41.047  follow event seq 33 · turn/end
+ [id:58] [top: 5981, left: 99, width: 1122, height: 912]
+

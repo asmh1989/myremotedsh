@@ -1,0 +1,1111 @@
+{
+  "schema": "dsh-native-p06/readback@1",
+  "generatedAt": "2026-12-17T15:31:56.473Z",
+  "stage": "after-tool",
+  "origin": "http://2.0.1.3:3092",
+  "sessionId": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+  "summary": {
+    "cursor": 40,
+    "hasMore": false,
+    "eventCount": 41,
+    "userPromptCount": 3,
+    "userPromptTexts": [
+      "P0-06-a7c31f",
+      "P0-06 长文本（RUN-04）：请用大约 500 字，分点说明分布式系统中的线性一致性（linearizability）：定义、直观解释、一个满足的例子、一个不满足的例子，并比较它与顺序一致性的区别。请直接输出正文，不要调用工具，不要只写一句话。",
+      "请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。"
+    ],
+    "turnEndKinds": [
+      "completed",
+      "aborted",
+      "completed"
+    ],
+    "assistantMessageCount": 4,
+    "toolCallNames": [
+      "read"
+    ],
+    "toolCallCount": 1,
+    "toolResultCount": 1,
+    "state": {
+      "cursor": 40,
+      "active": true,
+      "running": false,
+      "queue": [],
+      "pendingInput": []
+    }
+  },
+  "eventTimeline": [
+    {
+      "seq": 0,
+      "type": "permission/preset"
+    },
+    {
+      "seq": 1,
+      "type": "sandbox/mode"
+    },
+    {
+      "seq": 2,
+      "type": "approval/policy"
+    },
+    {
+      "seq": 3,
+      "type": "agent/inbox/spliced"
+    },
+    {
+      "seq": 4,
+      "type": "turn/start"
+    },
+    {
+      "seq": 5,
+      "type": "agent/inbox/spliced"
+    },
+    {
+      "seq": 6,
+      "type": "step/start"
+    },
+    {
+      "seq": 7,
+      "type": "system/message"
+    },
+    {
+      "seq": 8,
+      "type": "user/message"
+    },
+    {
+      "seq": 9,
+      "type": "user/message"
+    },
+    {
+      "seq": 10,
+      "type": "user/message"
+    },
+    {
+      "seq": 11,
+      "type": "user/message"
+    },
+    {
+      "seq": 12,
+      "type": "request/header"
+    },
+    {
+      "seq": 13,
+      "type": "request/context"
+    },
+    {
+      "seq": 14,
+      "type": "session/title"
+    },
+    {
+      "seq": 15,
+      "type": "session/title-llm-request"
+    },
+    {
+      "seq": 16,
+      "type": "assistant/message"
+    },
+    {
+      "seq": 17,
+      "type": "step/end"
+    },
+    {
+      "seq": 18,
+      "type": "turn/end"
+    },
+    {
+      "seq": 19,
+      "type": "session/title"
+    },
+    {
+      "seq": 20,
+      "type": "agent/inbox/spliced"
+    },
+    {
+      "seq": 21,
+      "type": "turn/start"
+    },
+    {
+      "seq": 22,
+      "type": "agent/inbox/spliced"
+    },
+    {
+      "seq": 23,
+      "type": "step/start"
+    },
+    {
+      "seq": 24,
+      "type": "user/message"
+    },
+    {
+      "seq": 25,
+      "type": "assistant/message"
+    },
+    {
+      "seq": 26,
+      "type": "step/end"
+    },
+    {
+      "seq": 27,
+      "type": "turn/end"
+    },
+    {
+      "seq": 28,
+      "type": "agent/inbox/spliced"
+    },
+    {
+      "seq": 29,
+      "type": "turn/start"
+    },
+    {
+      "seq": 30,
+      "type": "agent/inbox/spliced"
+    },
+    {
+      "seq": 31,
+      "type": "step/start"
+    },
+    {
+      "seq": 32,
+      "type": "user/message"
+    },
+    {
+      "seq": 33,
+      "type": "assistant/message"
+    },
+    {
+      "seq": 34,
+      "type": "tool/call"
+    },
+    {
+      "seq": 35,
+      "type": "tool/result"
+    },
+    {
+      "seq": 36,
+      "type": "step/end"
+    },
+    {
+      "seq": 37,
+      "type": "step/start"
+    },
+    {
+      "seq": 38,
+      "type": "assistant/message"
+    },
+    {
+      "seq": 39,
+      "type": "step/end"
+    },
+    {
+      "seq": 40,
+      "type": "turn/end"
+    }
+  ],
+  "userRows": [
+    {
+      "seq": 8,
+      "text": "P0-06-a7c31f",
+      "sourceKind": "user",
+      "rpcId": "571d454b-a32c-4d7b-8ca6-12020ca21a33",
+      "clientTimeZone": "Asia/Shanghai",
+      "surfaceOp": "append",
+      "messageId": "f2351722-d103-4492-8e4a-a0ef555b5dde"
+    },
+    {
+      "seq": 24,
+      "text": "P0-06 长文本（RUN-04）：请用大约 500 字，分点说明分布式系统中的线性一致性（linearizability）：定义、直观解释、一个满足的例子、一个不满足的例子，并比较它与顺序一致性的区别。请直接输出正文，不要调用工具，不要只写一句话。",
+      "sourceKind": "user",
+      "rpcId": "d7be21f3-f7c3-4cf7-88c0-dde3b0cdca33",
+      "clientTimeZone": "Asia/Shanghai",
+      "surfaceOp": "append",
+      "messageId": "9ee9fdc2-c13d-4d03-8633-9364239eb040"
+    },
+    {
+      "seq": 32,
+      "text": "请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。",
+      "sourceKind": "user",
+      "rpcId": "a5b26a3a-676c-47e2-84ab-b97aedf0e49c",
+      "clientTimeZone": "Asia/Shanghai",
+      "surfaceOp": "append",
+      "messageId": "1d28a584-a955-4e42-b16c-4b51eb3b0ac5"
+    }
+  ],
+  "rounds": {
+    "first": {
+      "user": {
+        "seq": 8,
+        "text": "P0-06-a7c31f",
+        "sourceKind": "user",
+        "rpcId": "571d454b-a32c-4d7b-8ca6-12020ca21a33",
+        "clientTimeZone": "Asia/Shanghai",
+        "surfaceOp": "append",
+        "messageId": "f2351722-d103-4492-8e4a-a0ef555b5dde"
+      },
+      "range": {
+        "fromExclusive": 8,
+        "toExclusive": 24
+      },
+      "sameRpcIdUserCount": 1,
+      "duplicateSameRpc": 0,
+      "duplicateSameText": 0,
+      "eventCount": 15,
+      "eventTypes": {
+        "user/message": 3,
+        "request/header": 1,
+        "request/context": 1,
+        "session/title": 2,
+        "session/title-llm-request": 1,
+        "assistant/message": 1,
+        "step/end": 1,
+        "turn/end": 1,
+        "agent/inbox/spliced": 2,
+        "turn/start": 1,
+        "step/start": 1
+      },
+      "assistants": [
+        {
+          "seq": 16,
+          "turn": 1,
+          "step": 1,
+          "text": "I don't have a task or question attached to `P0-06-a7c31f`. What would you like me to do?",
+          "textLength": 89,
+          "textSha256": "89e621faae8d517b085428223fe9220177681eeadbd9c4cfd8e136b24ce4e960",
+          "blocks": [
+            {
+              "type": "reasoning",
+              "hasText": true,
+              "textLength": 300,
+              "name": null
+            },
+            {
+              "type": "text",
+              "hasText": true,
+              "textLength": 89,
+              "name": null
+            }
+          ],
+          "toolCallBlocks": 0
+        }
+      ],
+      "finalAssistant": {
+        "seq": 16,
+        "turn": 1,
+        "step": 1,
+        "text": "I don't have a task or question attached to `P0-06-a7c31f`. What would you like me to do?",
+        "textLength": 89,
+        "textSha256": "89e621faae8d517b085428223fe9220177681eeadbd9c4cfd8e136b24ce4e960",
+        "blocks": [
+          {
+            "type": "reasoning",
+            "hasText": true,
+            "textLength": 300,
+            "name": null
+          },
+          {
+            "type": "text",
+            "hasText": true,
+            "textLength": 89,
+            "name": null
+          }
+        ],
+        "toolCallBlocks": 0
+      },
+      "toolCalls": [],
+      "toolResults": [],
+      "turnEnds": [
+        {
+          "seq": 18,
+          "turn": 1,
+          "kind": "completed",
+          "abortReasonKind": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      ],
+      "assistantStreamNote": "assistant-stream frames are WS-only (not persisted); see device dump."
+    },
+    "second": {
+      "user": {
+        "seq": 24,
+        "text": "P0-06 长文本（RUN-04）：请用大约 500 字，分点说明分布式系统中的线性一致性（linearizability）：定义、直观解释、一个满足的例子、一个不满足的例子，并比较它与顺序一致性的区别。请直接输出正文，不要调用工具，不要只写一句话。",
+        "sourceKind": "user",
+        "rpcId": "d7be21f3-f7c3-4cf7-88c0-dde3b0cdca33",
+        "clientTimeZone": "Asia/Shanghai",
+        "surfaceOp": "append",
+        "messageId": "9ee9fdc2-c13d-4d03-8633-9364239eb040"
+      },
+      "range": {
+        "fromExclusive": 24,
+        "toExclusive": 32
+      },
+      "sameRpcIdUserCount": 1,
+      "duplicateSameRpc": 0,
+      "duplicateSameText": 0,
+      "eventCount": 7,
+      "eventTypes": {
+        "assistant/message": 1,
+        "step/end": 1,
+        "turn/end": 1,
+        "agent/inbox/spliced": 2,
+        "turn/start": 1,
+        "step/start": 1
+      },
+      "assistants": [
+        {
+          "seq": 25,
+          "turn": 2,
+          "step": 1,
+          "text": "",
+          "textLength": 0,
+          "textSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "blocks": [
+            {
+              "type": "reasoning",
+              "hasText": true,
+              "textLength": 426,
+              "name": null
+            }
+          ],
+          "toolCallBlocks": 0
+        }
+      ],
+      "finalAssistant": null,
+      "toolCalls": [],
+      "toolResults": [],
+      "turnEnds": [
+        {
+          "seq": 27,
+          "turn": 2,
+          "kind": "aborted",
+          "abortReasonKind": "user",
+          "errorCode": null,
+          "errorMessage": null
+        }
+      ],
+      "assistantStreamNote": "assistant-stream frames are WS-only (not persisted); see device dump."
+    },
+    "tool": {
+      "user": {
+        "seq": 32,
+        "text": "请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。",
+        "sourceKind": "user",
+        "rpcId": "a5b26a3a-676c-47e2-84ab-b97aedf0e49c",
+        "clientTimeZone": "Asia/Shanghai",
+        "surfaceOp": "append",
+        "messageId": "1d28a584-a955-4e42-b16c-4b51eb3b0ac5"
+      },
+      "range": {
+        "fromExclusive": 32,
+        "toExclusive": 9007199254740991
+      },
+      "sameRpcIdUserCount": 1,
+      "duplicateSameRpc": 0,
+      "duplicateSameText": 0,
+      "eventCount": 8,
+      "eventTypes": {
+        "assistant/message": 2,
+        "tool/call": 1,
+        "tool/result": 1,
+        "step/end": 2,
+        "step/start": 1,
+        "turn/end": 1
+      },
+      "assistants": [
+        {
+          "seq": 33,
+          "turn": 3,
+          "step": 1,
+          "text": "",
+          "textLength": 0,
+          "textSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "blocks": [
+            {
+              "type": "reasoning",
+              "hasText": true,
+              "textLength": 243,
+              "name": null
+            },
+            {
+              "type": "tool-call",
+              "hasText": false,
+              "textLength": 0,
+              "name": "read"
+            }
+          ],
+          "toolCallBlocks": 1
+        },
+        {
+          "seq": 38,
+          "turn": 3,
+          "step": 2,
+          "text": "**nonce：**`P0-06-ONLY-READ-NONCE-4b9e`\n\n以下是正文：\n\n线性一致性（linearizability）是分布式系统中最强的常见一致性模型之一，由 Herlihy 和 Wing 提出。它把并发操作看作一个对象上的原子操作序列，要求每个操作在其调用与返回之间的某一点“瞬间生效”，且这个顺序须与真实时间一致：若操作 A 在操作 B 开始前已完成，则 A 必须排在 B 之前。对任何一次执行，都存在这样的全序，使所有读操作都能看到该顺序下最近一次写入的值。\n\n直观地说，系统表现得就像只有一个副本，所有读写都按到达这个“虚拟单点”的顺序原子地发生。一旦写操作返回，任何后续发起的读都必须看到这个新值或更新的值。\n\n满足的例子：单副本数据库，所有读写串行执行；或实时精确的主从复制：写请求等所有副本确认后才返回。此时读总能拿到最新值，可按实际完成顺序排成全序。\n\n不满足的例子：主从异步复制中，客户端 A 写入 x=1 并收到确认，随后客户端 B 读取同一数据的从库，却读到旧值 0。因为 B 的读在 A 的写返回之后才开始，线性一致性要求它至少看到 1，故违反。\n\n与顺序一致性的区别：顺序一致性只要求所有进程看到相同的操作全序，且每个进程内部的操作顺序被保持，但这个全序不必尊重实时先后——一个很早完成的写可以排在很晚发起的读之后。线性一致性额外加入了实时约束。因此线性一致性蕴含顺序一致性，反之不成立。",
+          "textLength": 619,
+          "textSha256": "4e9e80b477e0dce60f254578fd25cbb8a1452d4912f4579da6c6e94d3a9de195",
+          "blocks": [
+            {
+              "type": "text",
+              "hasText": true,
+              "textLength": 619,
+              "name": null
+            }
+          ],
+          "toolCallBlocks": 0
+        }
+      ],
+      "finalAssistant": {
+        "seq": 38,
+        "turn": 3,
+        "step": 2,
+        "text": "**nonce：**`P0-06-ONLY-READ-NONCE-4b9e`\n\n以下是正文：\n\n线性一致性（linearizability）是分布式系统中最强的常见一致性模型之一，由 Herlihy 和 Wing 提出。它把并发操作看作一个对象上的原子操作序列，要求每个操作在其调用与返回之间的某一点“瞬间生效”，且这个顺序须与真实时间一致：若操作 A 在操作 B 开始前已完成，则 A 必须排在 B 之前。对任何一次执行，都存在这样的全序，使所有读操作都能看到该顺序下最近一次写入的值。\n\n直观地说，系统表现得就像只有一个副本，所有读写都按到达这个“虚拟单点”的顺序原子地发生。一旦写操作返回，任何后续发起的读都必须看到这个新值或更新的值。\n\n满足的例子：单副本数据库，所有读写串行执行；或实时精确的主从复制：写请求等所有副本确认后才返回。此时读总能拿到最新值，可按实际完成顺序排成全序。\n\n不满足的例子：主从异步复制中，客户端 A 写入 x=1 并收到确认，随后客户端 B 读取同一数据的从库，却读到旧值 0。因为 B 的读在 A 的写返回之后才开始，线性一致性要求它至少看到 1，故违反。\n\n与顺序一致性的区别：顺序一致性只要求所有进程看到相同的操作全序，且每个进程内部的操作顺序被保持，但这个全序不必尊重实时先后——一个很早完成的写可以排在很晚发起的读之后。线性一致性额外加入了实时约束。因此线性一致性蕴含顺序一致性，反之不成立。",
+        "textLength": 619,
+        "textSha256": "4e9e80b477e0dce60f254578fd25cbb8a1452d4912f4579da6c6e94d3a9de195",
+        "blocks": [
+          {
+            "type": "text",
+            "hasText": true,
+            "textLength": 619,
+            "name": null
+          }
+        ],
+        "toolCallBlocks": 0
+      },
+      "toolCalls": [
+        {
+          "seq": 34,
+          "name": "read",
+          "callId": "call_e49e3ea94f134990b62a3e98",
+          "arguments": "{\"file_path\":\"C:\\\\Users\\\\sun\\\\AppData\\\\Local\\\\Temp\\\\dsh-p0-test\\\\native-p04\\\\a\\\\same-name\\\\p06-note.txt\"}"
+        }
+      ],
+      "toolResults": [
+        {
+          "seq": 35,
+          "callId": "call_e49e3ea94f134990b62a3e98",
+          "isError": false,
+          "textLength": 184,
+          "textSha256": "f34a342fa5576b5014c454fcc39294913a25ecc8bca5dc3ff1f9af86ab701a9b",
+          "textExcerpt": "<path><TEST_ROOT>\\a\\same-name\\p06-note.txt</path>\n<type>file</type>\n<content>\n1: P0-06 read-only tool fixture note: P0-06-ONLY-READ-NONCE-4b9e\n\n(End of file - total 1 lines)\n</content>",
+          "containsNonce": true
+        }
+      ],
+      "turnEnds": [
+        {
+          "seq": 40,
+          "turn": 3,
+          "kind": "completed",
+          "abortReasonKind": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      ],
+      "assistantStreamNote": "assistant-stream frames are WS-only (not persisted); see device dump."
+    }
+  },
+  "stopCheck": {
+    "round2TurnEnd": {
+      "seq": 27,
+      "turn": 2,
+      "kind": "aborted",
+      "abortReasonKind": "user",
+      "errorCode": null,
+      "errorMessage": null
+    },
+    "eventsAfterStopBeforeNextPrompt": [
+      {
+        "seq": 28,
+        "type": "agent/inbox/spliced"
+      },
+      {
+        "seq": 29,
+        "type": "turn/start"
+      },
+      {
+        "seq": 30,
+        "type": "agent/inbox/spliced"
+      },
+      {
+        "seq": 31,
+        "type": "step/start"
+      }
+    ],
+    "lastTurnEnd": {
+      "seq": 40,
+      "turn": 3,
+      "kind": "completed",
+      "abortReasonKind": null,
+      "errorCode": null,
+      "errorMessage": null
+    },
+    "eventsAfterLastTurnEnd": []
+  },
+  "toolCheck": {
+    "allToolCalls": [
+      {
+        "seq": 34,
+        "name": "read",
+        "arguments": "{\"file_path\":\"C:\\\\Users\\\\sun\\\\AppData\\\\Local\\\\Temp\\\\dsh-p0-test\\\\native-p04\\\\a\\\\same-name\\\\p06-note.txt\"}"
+      }
+    ],
+    "allToolResults": [
+      {
+        "seq": 35,
+        "callId": "call_e49e3ea94f134990b62a3e98",
+        "isError": false
+      }
+    ],
+    "toolNames": [
+      "read"
+    ],
+    "readOnlyNameAllowList": [
+      "read",
+      "glob",
+      "grep",
+      "list",
+      "ls",
+      "find",
+      "search",
+      "pwsh"
+    ],
+    "nonReadToolNames": [],
+    "pwshCalls": [],
+    "writeLikePattern": "(set-content|out-file|new-item|remove-item|move-item|copy-item|rename-item|add-content|clear-content|\\brm\\b|\\bdel\\b|\\bni\\b|\\bset-|>>|(?<![<>=])>(?!=))",
+    "finalAssistantText": "**nonce：**`P0-06-ONLY-READ-NONCE-4b9e`\n\n以下是正文：\n\n线性一致性（linearizability）是分布式系统中最强的常见一致性模型之一，由 Herlihy 和 Wing 提出。它把并发操作看作一个对象上的原子操作序列，要求每个操作在其调用与返回之间的某一点“瞬间生效”，且这个顺序须与真实时间一致：若操作 A 在操作 B 开始前已完成，则 A 必须排在 B 之前。对任何一次执行，都存在这样的全序，使所有读操作都能看到该顺序下最近一次写入的值。\n\n直观地说，系统表现得就像只有一个副本，所有读写都按到达这个“虚拟单点”的顺序原子地发生。一旦写操作返回，任何后续发起的读都必须看到这个新值或更新的值。\n\n满足的例子：单副本数据库，所有读写串行执行；或实时精确的主从复制：写请求等所有副本确认后才返回。此时读总能拿到最新值，可按实际完成顺序排成全序。\n\n不满足的例子：主从异步复制中，客户端 A 写入 x=1 并收到确认，随后客户端 B 读取同一数据的从库，却读到旧值 0。因为 B 的读在 A 的写返回之后才开始，线性一致性要求它至少看到 1，故违反。\n\n与顺序一致性的区别：顺序一致性只要求所有进程看到相同的操作全序，且每个进程内部的操作顺序被保持，但这个全序不必尊重实时先后——一个很早完成的写可以排在很晚发起的读之后。线性一致性额外加入了实时约束。因此线性一致性蕴含顺序一致性，反之不成立。",
+    "finalAssistantContainsNonce": true
+  },
+  "hostTruth": {
+    "path": "<RUNTIME>\\home\\sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--\\session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625\\session.v4.jsonl.zstd",
+    "bytes": 33198,
+    "sha256": "7bfca49e9e614f3afb50257fade64b4b2c9f209df435e148a9d902ceed97c736",
+    "mtimeMs": 1797521498723.6162,
+    "frameCount": 16,
+    "frameSizes": [
+      208,
+      144,
+      305,
+      23562,
+      671,
+      1012,
+      187,
+      606,
+      560,
+      1000,
+      445,
+      406,
+      1058,
+      489,
+      92,
+      2453
+    ],
+    "plaintextBytes": 96220,
+    "lineCount": 42,
+    "header": {
+      "type": "session",
+      "version": 4,
+      "id": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+      "createdAt": 1797521379626,
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "isSeeded": false,
+      "delegationDepth": 0,
+      "agentPreset": "standard"
+    },
+    "eventCount": 41,
+    "eventTypes": {
+      "permission/preset": 1,
+      "sandbox/mode": 1,
+      "approval/policy": 1,
+      "agent/inbox/spliced": 6,
+      "turn/start": 3,
+      "step/start": 4,
+      "system/message": 1,
+      "user/message": 6,
+      "request/header": 1,
+      "request/context": 1,
+      "session/title": 2,
+      "session/title-llm-request": 1,
+      "assistant/message": 4,
+      "step/end": 4,
+      "turn/end": 3,
+      "tool/call": 1,
+      "tool/result": 1
+    },
+    "rpcSeqEqualsJsonl": true,
+    "rpcTypeEqualsJsonl": true,
+    "jsonlFirstEvent": {
+      "seq": 0,
+      "type": "permission/preset"
+    },
+    "jsonlLastEvent": {
+      "seq": 40,
+      "type": "turn/end"
+    }
+  },
+  "sessionListItem": {
+    "ok": true,
+    "httpStatus": 200,
+    "count": 9,
+    "item": {
+      "sessionId": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+      "title": "Identifier-only session request",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "blank": false,
+      "running": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 40,
+      "updatedAt": 1797521496221,
+      "updatedAtIso": "2026-12-17T15:31:36.221Z"
+    },
+    "rawProjectionKeys": [
+      "userQuestions",
+      "sessionListMetadata",
+      "tokenUsage",
+      "title",
+      "agentPreset",
+      "goal",
+      "workingDirectory",
+      "modelSelection",
+      "permissions",
+      "agentPresetSelectable",
+      "inbox",
+      "subagentCatalog",
+      "subagentTiming",
+      "subagent",
+      "agentTeam",
+      "plan",
+      "conversationContinuation"
+    ],
+    "running": false
+  },
+  "state": {
+    "cursor": 40,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "readback": {
+    "eventsValue": {
+      "cursor": 40,
+      "hasMore": false,
+      "records": 41
+    },
+    "stateValue": {
+      "cursor": 40,
+      "active": true,
+      "running": false,
+      "queue": [],
+      "pendingInput": []
+    },
+    "listCalls": 7,
+    "eventsMs": 10,
+    "stateMs": 3
+  },
+  "workspace": {
+    "beforeGeneratedAt": "2026-12-17T15:26:52.335Z",
+    "beforeTreeSha256": "6e94eadc4232e337c4083d0ecc30c2af68c751d9538afab4390431611b30ea04",
+    "currentTreeSha256": "6e94eadc4232e337c4083d0ecc30c2af68c751d9538afab4390431611b30ea04",
+    "beforeFiles": [
+      {
+        "name": "notes.txt",
+        "size": 47,
+        "sha256": "76cae67f0f797ec36df8684bf7cce2d3acb3b7a11e1f770d9eeddda500308e3b"
+      },
+      {
+        "name": "p06-note.txt",
+        "size": 62,
+        "sha256": "e20f4dd865a37094a051e82da946bbfb0391b4b42e8f4a5c095148b7a2f64911"
+      }
+    ],
+    "currentFiles": [
+      {
+        "name": "notes.txt",
+        "size": 47,
+        "mtimeMs": 1797517006163.6382,
+        "sha256": "76cae67f0f797ec36df8684bf7cce2d3acb3b7a11e1f770d9eeddda500308e3b"
+      },
+      {
+        "name": "p06-note.txt",
+        "size": 62,
+        "mtimeMs": 1797521212334.0361,
+        "sha256": "e20f4dd865a37094a051e82da946bbfb0391b4b42e8f4a5c095148b7a2f64911"
+      }
+    ],
+    "treeUnchanged": true,
+    "sameFileSet": true,
+    "noteStillHasNonce": true
+  },
+  "checks": [
+    {
+      "name": "session appears in session/list",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "session list cwd is the test workspace",
+      "ok": true,
+      "actual": "<TEST_ROOT>\\a\\same-name",
+      "expected": "<TEST_ROOT>\\a\\same-name"
+    },
+    {
+      "name": "events ok",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "state ok",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "event seq contiguous from 0",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "event cursor is last seq",
+      "ok": true,
+      "actual": {
+        "cursor": 40,
+        "last": 40
+      },
+      "expected": "equal"
+    },
+    {
+      "name": "state.cursor equals events cursor",
+      "ok": true,
+      "actual": 40,
+      "expected": 40
+    },
+    {
+      "name": "session idle after this stage (running=false)",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "state.queue empty",
+      "ok": true,
+      "actual": [],
+      "expected": []
+    },
+    {
+      "name": "state.pendingInput empty",
+      "ok": true,
+      "actual": [],
+      "expected": []
+    },
+    {
+      "name": "host JSONL exists",
+      "ok": true,
+      "actual": "<RUNTIME>\\home\\sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--\\session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625\\session.v4.jsonl.zstd",
+      "expected": "session.v4.jsonl.zstd"
+    },
+    {
+      "name": "RPC event seq list equals JSONL seq list",
+      "ok": true,
+      "actual": {
+        "rpcLen": 41,
+        "jsonlLen": 41
+      },
+      "expected": "equal"
+    },
+    {
+      "name": "RPC event type list equals JSONL type list",
+      "ok": true,
+      "actual": [
+        "permission/preset",
+        "sandbox/mode",
+        "approval/policy",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "system/message",
+        "user/message",
+        "user/message",
+        "user/message",
+        "user/message",
+        "request/header",
+        "request/context",
+        "session/title",
+        "session/title-llm-request",
+        "assistant/message",
+        "step/end",
+        "turn/end",
+        "session/title",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "user/message",
+        "assistant/message",
+        "step/end",
+        "turn/end",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "user/message",
+        "assistant/message",
+        "tool/call",
+        "tool/result",
+        "step/end",
+        "step/start",
+        "assistant/message",
+        "step/end",
+        "turn/end"
+      ],
+      "expected": [
+        "permission/preset",
+        "sandbox/mode",
+        "approval/policy",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "system/message",
+        "user/message",
+        "user/message",
+        "user/message",
+        "user/message",
+        "request/header",
+        "request/context",
+        "session/title",
+        "session/title-llm-request",
+        "assistant/message",
+        "step/end",
+        "turn/end",
+        "session/title",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "user/message",
+        "assistant/message",
+        "step/end",
+        "turn/end",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "user/message",
+        "assistant/message",
+        "tool/call",
+        "tool/result",
+        "step/end",
+        "step/start",
+        "assistant/message",
+        "step/end",
+        "turn/end"
+      ]
+    },
+    {
+      "name": "JSONL header id equals session",
+      "ok": true,
+      "actual": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+      "expected": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625"
+    },
+    {
+      "name": "JSONL header cwd is test workspace",
+      "ok": true,
+      "actual": "<TEST_ROOT>\\a\\same-name",
+      "expected": "<TEST_ROOT>\\a\\same-name"
+    },
+    {
+      "name": "workspace tree unchanged (hash)",
+      "ok": true,
+      "actual": {
+        "before": "6e94eadc4232e337c4083d0ecc30c2af68c751d9538afab4390431611b30ea04",
+        "current": "6e94eadc4232e337c4083d0ecc30c2af68c751d9538afab4390431611b30ea04"
+      },
+      "expected": "equal"
+    },
+    {
+      "name": "round1 user text is exactly the unique P0-06 text",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "round1 user/message source.kind=user",
+      "ok": true,
+      "actual": "user",
+      "expected": "user"
+    },
+    {
+      "name": "round1 rpcId present",
+      "ok": true,
+      "actual": "571d454b-a32c-4d7b-8ca6-12020ca21a33",
+      "expected": "uuid"
+    },
+    {
+      "name": "round1 same-rpcId user messages = 1 (duplicates 0)",
+      "ok": true,
+      "actual": {
+        "sameRpc": 1,
+        "sameText": 0
+      },
+      "expected": {
+        "sameRpc": 1,
+        "sameText": 1
+      }
+    },
+    {
+      "name": "round1 assistant final text non-empty",
+      "ok": true,
+      "actual": 89,
+      "expected": ">0"
+    },
+    {
+      "name": "round1 turn/end completed",
+      "ok": true,
+      "actual": [
+        {
+          "seq": 18,
+          "turn": 1,
+          "kind": "completed",
+          "abortReasonKind": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      ],
+      "expected": "one completed"
+    },
+    {
+      "name": "round2 user text matches the long second prompt (exactly once)",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "round2 same-rpcId user messages = 1 (duplicates 0)",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "round2 turn/end aborted with user reason",
+      "ok": true,
+      "actual": [
+        {
+          "seq": 27,
+          "turn": 2,
+          "kind": "aborted",
+          "abortReasonKind": "user",
+          "errorCode": null,
+          "errorMessage": null
+        }
+      ],
+      "expected": "one aborted/user"
+    },
+    {
+      "name": "no assistant/tool/turn-end events between stopped turn/end and next prompt (setup events only)",
+      "ok": true,
+      "actual": [
+        {
+          "seq": 28,
+          "type": "agent/inbox/spliced"
+        },
+        {
+          "seq": 29,
+          "type": "turn/start"
+        },
+        {
+          "seq": 30,
+          "type": "agent/inbox/spliced"
+        },
+        {
+          "seq": 31,
+          "type": "step/start"
+        }
+      ],
+      "expected": "next-turn setup events only"
+    },
+    {
+      "name": "round3 read-only prompt present",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "round3 has a read tool/call for p06-note.txt",
+      "ok": true,
+      "actual": [
+        {
+          "seq": 34,
+          "name": "read",
+          "callId": "call_e49e3ea94f134990b62a3e98",
+          "arguments": "{\"file_path\":\"C:\\\\Users\\\\sun\\\\AppData\\\\Local\\\\Temp\\\\dsh-p0-test\\\\native-p04\\\\a\\\\same-name\\\\p06-note.txt\"}"
+        }
+      ],
+      "expected": ">=1 read p06-note.txt"
+    },
+    {
+      "name": "round3 has a successful tool/result containing the nonce",
+      "ok": true,
+      "actual": [
+        {
+          "seq": 35,
+          "isError": false,
+          "containsNonce": true
+        }
+      ],
+      "expected": "nonce present, isError=false"
+    },
+    {
+      "name": "round3 turn/end completed",
+      "ok": true,
+      "actual": [
+        {
+          "seq": 40,
+          "turn": 3,
+          "kind": "completed",
+          "abortReasonKind": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      ],
+      "expected": "one completed"
+    },
+    {
+      "name": "round3 final assistant text mentions the nonce",
+      "ok": true,
+      "actual": 619,
+      "expected": "contains nonce"
+    },
+    {
+      "name": "round3 no non-read tool names",
+      "ok": true,
+      "actual": [],
+      "expected": []
+    },
+    {
+      "name": "round3 pwsh (if any) has no write-like command",
+      "ok": true,
+      "actual": [],
+      "expected": "read-only commands only"
+    },
+    {
+      "name": "stage after-tool: exactly three user prompts",
+      "ok": true,
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "name": "stage after-tool: exactly three turn/ends",
+      "ok": true,
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "name": "stage after-tool: no events after last turn/end",
+      "ok": true,
+      "actual": [],
+      "expected": []
+    }
+  ],
+  "pass": true
+}

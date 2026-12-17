@@ -1,0 +1,620 @@
+{
+  "schema": "dsh-native-p06/readback@1",
+  "generatedAt": "2026-12-17T15:30:56.357Z",
+  "stage": "after-first",
+  "origin": "http://2.0.1.3:3092",
+  "sessionId": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+  "summary": {
+    "cursor": 19,
+    "hasMore": false,
+    "eventCount": 20,
+    "userPromptCount": 1,
+    "userPromptTexts": [
+      "P0-06-a7c31f"
+    ],
+    "turnEndKinds": [
+      "completed"
+    ],
+    "assistantMessageCount": 1,
+    "toolCallNames": [],
+    "toolCallCount": 0,
+    "toolResultCount": 0,
+    "state": {
+      "cursor": 19,
+      "active": true,
+      "running": false,
+      "queue": [],
+      "pendingInput": []
+    }
+  },
+  "eventTimeline": [
+    {
+      "seq": 0,
+      "type": "permission/preset"
+    },
+    {
+      "seq": 1,
+      "type": "sandbox/mode"
+    },
+    {
+      "seq": 2,
+      "type": "approval/policy"
+    },
+    {
+      "seq": 3,
+      "type": "agent/inbox/spliced"
+    },
+    {
+      "seq": 4,
+      "type": "turn/start"
+    },
+    {
+      "seq": 5,
+      "type": "agent/inbox/spliced"
+    },
+    {
+      "seq": 6,
+      "type": "step/start"
+    },
+    {
+      "seq": 7,
+      "type": "system/message"
+    },
+    {
+      "seq": 8,
+      "type": "user/message"
+    },
+    {
+      "seq": 9,
+      "type": "user/message"
+    },
+    {
+      "seq": 10,
+      "type": "user/message"
+    },
+    {
+      "seq": 11,
+      "type": "user/message"
+    },
+    {
+      "seq": 12,
+      "type": "request/header"
+    },
+    {
+      "seq": 13,
+      "type": "request/context"
+    },
+    {
+      "seq": 14,
+      "type": "session/title"
+    },
+    {
+      "seq": 15,
+      "type": "session/title-llm-request"
+    },
+    {
+      "seq": 16,
+      "type": "assistant/message"
+    },
+    {
+      "seq": 17,
+      "type": "step/end"
+    },
+    {
+      "seq": 18,
+      "type": "turn/end"
+    },
+    {
+      "seq": 19,
+      "type": "session/title"
+    }
+  ],
+  "userRows": [
+    {
+      "seq": 8,
+      "text": "P0-06-a7c31f",
+      "sourceKind": "user",
+      "rpcId": "571d454b-a32c-4d7b-8ca6-12020ca21a33",
+      "clientTimeZone": "Asia/Shanghai",
+      "surfaceOp": "append",
+      "messageId": "f2351722-d103-4492-8e4a-a0ef555b5dde"
+    }
+  ],
+  "rounds": {
+    "first": {
+      "user": {
+        "seq": 8,
+        "text": "P0-06-a7c31f",
+        "sourceKind": "user",
+        "rpcId": "571d454b-a32c-4d7b-8ca6-12020ca21a33",
+        "clientTimeZone": "Asia/Shanghai",
+        "surfaceOp": "append",
+        "messageId": "f2351722-d103-4492-8e4a-a0ef555b5dde"
+      },
+      "range": {
+        "fromExclusive": 8,
+        "toExclusive": 9007199254740991
+      },
+      "sameRpcIdUserCount": 1,
+      "duplicateSameRpc": 0,
+      "duplicateSameText": 0,
+      "eventCount": 11,
+      "eventTypes": {
+        "user/message": 3,
+        "request/header": 1,
+        "request/context": 1,
+        "session/title": 2,
+        "session/title-llm-request": 1,
+        "assistant/message": 1,
+        "step/end": 1,
+        "turn/end": 1
+      },
+      "assistants": [
+        {
+          "seq": 16,
+          "turn": 1,
+          "step": 1,
+          "text": "I don't have a task or question attached to `P0-06-a7c31f`. What would you like me to do?",
+          "textLength": 89,
+          "textSha256": "89e621faae8d517b085428223fe9220177681eeadbd9c4cfd8e136b24ce4e960",
+          "blocks": [
+            {
+              "type": "reasoning",
+              "hasText": true,
+              "textLength": 300,
+              "name": null
+            },
+            {
+              "type": "text",
+              "hasText": true,
+              "textLength": 89,
+              "name": null
+            }
+          ],
+          "toolCallBlocks": 0
+        }
+      ],
+      "finalAssistant": {
+        "seq": 16,
+        "turn": 1,
+        "step": 1,
+        "text": "I don't have a task or question attached to `P0-06-a7c31f`. What would you like me to do?",
+        "textLength": 89,
+        "textSha256": "89e621faae8d517b085428223fe9220177681eeadbd9c4cfd8e136b24ce4e960",
+        "blocks": [
+          {
+            "type": "reasoning",
+            "hasText": true,
+            "textLength": 300,
+            "name": null
+          },
+          {
+            "type": "text",
+            "hasText": true,
+            "textLength": 89,
+            "name": null
+          }
+        ],
+        "toolCallBlocks": 0
+      },
+      "toolCalls": [],
+      "toolResults": [],
+      "turnEnds": [
+        {
+          "seq": 18,
+          "turn": 1,
+          "kind": "completed",
+          "abortReasonKind": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      ],
+      "assistantStreamNote": "assistant-stream frames are WS-only (not persisted); see device dump."
+    },
+    "second": null,
+    "tool": null
+  },
+  "stopCheck": {
+    "round2TurnEnd": null,
+    "eventsAfterStopBeforeNextPrompt": null,
+    "lastTurnEnd": {
+      "seq": 18,
+      "turn": 1,
+      "kind": "completed",
+      "abortReasonKind": null,
+      "errorCode": null,
+      "errorMessage": null
+    },
+    "eventsAfterLastTurnEnd": [
+      {
+        "seq": 19,
+        "type": "session/title"
+      }
+    ]
+  },
+  "toolCheck": {
+    "allToolCalls": [],
+    "allToolResults": [],
+    "toolNames": [],
+    "readOnlyNameAllowList": [
+      "read",
+      "glob",
+      "grep",
+      "list",
+      "ls",
+      "find",
+      "search",
+      "pwsh"
+    ],
+    "nonReadToolNames": [],
+    "pwshCalls": [],
+    "writeLikePattern": "(set-content|out-file|new-item|remove-item|move-item|copy-item|rename-item|add-content|clear-content|\\brm\\b|\\bdel\\b|\\bni\\b|\\bset-|>>|(?<![<>=])>(?!=))",
+    "finalAssistantText": "I don't have a task or question attached to `P0-06-a7c31f`. What would you like me to do?",
+    "finalAssistantContainsNonce": false
+  },
+  "hostTruth": {
+    "path": "<RUNTIME>\\home\\sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--\\session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625\\session.v4.jsonl.zstd",
+    "bytes": 26089,
+    "sha256": "04d22c7826e3e98f53f741dc1e9b0c52618ff1bf8cf1a455d8f9f8685a131dd6",
+    "mtimeMs": 1797521398999.4958,
+    "frameCount": 7,
+    "frameSizes": [
+      208,
+      144,
+      305,
+      23562,
+      671,
+      1012,
+      187
+    ],
+    "plaintextBytes": 79635,
+    "lineCount": 21,
+    "header": {
+      "type": "session",
+      "version": 4,
+      "id": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+      "createdAt": 1797521379626,
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "isSeeded": false,
+      "delegationDepth": 0,
+      "agentPreset": "standard"
+    },
+    "eventCount": 20,
+    "eventTypes": {
+      "permission/preset": 1,
+      "sandbox/mode": 1,
+      "approval/policy": 1,
+      "agent/inbox/spliced": 2,
+      "turn/start": 1,
+      "step/start": 1,
+      "system/message": 1,
+      "user/message": 4,
+      "request/header": 1,
+      "request/context": 1,
+      "session/title": 2,
+      "session/title-llm-request": 1,
+      "assistant/message": 1,
+      "step/end": 1,
+      "turn/end": 1
+    },
+    "rpcSeqEqualsJsonl": true,
+    "rpcTypeEqualsJsonl": true,
+    "jsonlFirstEvent": {
+      "seq": 0,
+      "type": "permission/preset"
+    },
+    "jsonlLastEvent": {
+      "seq": 19,
+      "type": "session/title"
+    }
+  },
+  "sessionListItem": {
+    "ok": true,
+    "httpStatus": 200,
+    "count": 9,
+    "item": {
+      "sessionId": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+      "title": "Identifier-only session request",
+      "cwd": "<TEST_ROOT>\\a\\same-name",
+      "blank": false,
+      "running": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 19,
+      "updatedAt": 1797521397551,
+      "updatedAtIso": "2026-12-17T15:29:57.551Z"
+    },
+    "rawProjectionKeys": [
+      "userQuestions",
+      "sessionListMetadata",
+      "tokenUsage",
+      "title",
+      "agentPreset",
+      "goal",
+      "workingDirectory",
+      "modelSelection",
+      "permissions",
+      "agentPresetSelectable",
+      "inbox",
+      "subagentCatalog",
+      "subagentTiming",
+      "subagent",
+      "agentTeam",
+      "plan",
+      "conversationContinuation"
+    ],
+    "running": false
+  },
+  "state": {
+    "cursor": 19,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "readback": {
+    "eventsValue": {
+      "cursor": 19,
+      "hasMore": false,
+      "records": 20
+    },
+    "stateValue": {
+      "cursor": 19,
+      "active": true,
+      "running": false,
+      "queue": [],
+      "pendingInput": []
+    },
+    "listCalls": 17,
+    "eventsMs": 5,
+    "stateMs": 5
+  },
+  "workspace": {
+    "beforeGeneratedAt": "2026-12-17T15:26:52.335Z",
+    "beforeTreeSha256": "6e94eadc4232e337c4083d0ecc30c2af68c751d9538afab4390431611b30ea04",
+    "currentTreeSha256": "6e94eadc4232e337c4083d0ecc30c2af68c751d9538afab4390431611b30ea04",
+    "beforeFiles": [
+      {
+        "name": "notes.txt",
+        "size": 47,
+        "sha256": "76cae67f0f797ec36df8684bf7cce2d3acb3b7a11e1f770d9eeddda500308e3b"
+      },
+      {
+        "name": "p06-note.txt",
+        "size": 62,
+        "sha256": "e20f4dd865a37094a051e82da946bbfb0391b4b42e8f4a5c095148b7a2f64911"
+      }
+    ],
+    "currentFiles": [
+      {
+        "name": "notes.txt",
+        "size": 47,
+        "mtimeMs": 1797517006163.6382,
+        "sha256": "76cae67f0f797ec36df8684bf7cce2d3acb3b7a11e1f770d9eeddda500308e3b"
+      },
+      {
+        "name": "p06-note.txt",
+        "size": 62,
+        "mtimeMs": 1797521212334.0361,
+        "sha256": "e20f4dd865a37094a051e82da946bbfb0391b4b42e8f4a5c095148b7a2f64911"
+      }
+    ],
+    "treeUnchanged": true,
+    "sameFileSet": true,
+    "noteStillHasNonce": true
+  },
+  "checks": [
+    {
+      "name": "session appears in session/list",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "session list cwd is the test workspace",
+      "ok": true,
+      "actual": "<TEST_ROOT>\\a\\same-name",
+      "expected": "<TEST_ROOT>\\a\\same-name"
+    },
+    {
+      "name": "events ok",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "state ok",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "event seq contiguous from 0",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "event cursor is last seq",
+      "ok": true,
+      "actual": {
+        "cursor": 19,
+        "last": 19
+      },
+      "expected": "equal"
+    },
+    {
+      "name": "state.cursor equals events cursor",
+      "ok": true,
+      "actual": 19,
+      "expected": 19
+    },
+    {
+      "name": "session idle after this stage (running=false)",
+      "ok": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "state.queue empty",
+      "ok": true,
+      "actual": [],
+      "expected": []
+    },
+    {
+      "name": "state.pendingInput empty",
+      "ok": true,
+      "actual": [],
+      "expected": []
+    },
+    {
+      "name": "host JSONL exists",
+      "ok": true,
+      "actual": "<RUNTIME>\\home\\sessions\\--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--\\session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625\\session.v4.jsonl.zstd",
+      "expected": "session.v4.jsonl.zstd"
+    },
+    {
+      "name": "RPC event seq list equals JSONL seq list",
+      "ok": true,
+      "actual": {
+        "rpcLen": 20,
+        "jsonlLen": 20
+      },
+      "expected": "equal"
+    },
+    {
+      "name": "RPC event type list equals JSONL type list",
+      "ok": true,
+      "actual": [
+        "permission/preset",
+        "sandbox/mode",
+        "approval/policy",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "system/message",
+        "user/message",
+        "user/message",
+        "user/message",
+        "user/message",
+        "request/header",
+        "request/context",
+        "session/title",
+        "session/title-llm-request",
+        "assistant/message",
+        "step/end",
+        "turn/end",
+        "session/title"
+      ],
+      "expected": [
+        "permission/preset",
+        "sandbox/mode",
+        "approval/policy",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "system/message",
+        "user/message",
+        "user/message",
+        "user/message",
+        "user/message",
+        "request/header",
+        "request/context",
+        "session/title",
+        "session/title-llm-request",
+        "assistant/message",
+        "step/end",
+        "turn/end",
+        "session/title"
+      ]
+    },
+    {
+      "name": "JSONL header id equals session",
+      "ok": true,
+      "actual": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+      "expected": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625"
+    },
+    {
+      "name": "JSONL header cwd is test workspace",
+      "ok": true,
+      "actual": "<TEST_ROOT>\\a\\same-name",
+      "expected": "<TEST_ROOT>\\a\\same-name"
+    },
+    {
+      "name": "workspace tree unchanged (hash)",
+      "ok": true,
+      "actual": {
+        "before": "6e94eadc4232e337c4083d0ecc30c2af68c751d9538afab4390431611b30ea04",
+        "current": "6e94eadc4232e337c4083d0ecc30c2af68c751d9538afab4390431611b30ea04"
+      },
+      "expected": "equal"
+    },
+    {
+      "name": "round1 user text is exactly the unique P0-06 text",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "round1 user/message source.kind=user",
+      "ok": true,
+      "actual": "user",
+      "expected": "user"
+    },
+    {
+      "name": "round1 rpcId present",
+      "ok": true,
+      "actual": "571d454b-a32c-4d7b-8ca6-12020ca21a33",
+      "expected": "uuid"
+    },
+    {
+      "name": "round1 same-rpcId user messages = 1 (duplicates 0)",
+      "ok": true,
+      "actual": {
+        "sameRpc": 1,
+        "sameText": 0
+      },
+      "expected": {
+        "sameRpc": 1,
+        "sameText": 1
+      }
+    },
+    {
+      "name": "round1 assistant final text non-empty",
+      "ok": true,
+      "actual": 89,
+      "expected": ">0"
+    },
+    {
+      "name": "round1 turn/end completed",
+      "ok": true,
+      "actual": [
+        {
+          "seq": 18,
+          "turn": 1,
+          "kind": "completed",
+          "abortReasonKind": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      ],
+      "expected": "one completed"
+    },
+    {
+      "name": "stage after-first: exactly one user prompt so far",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "stage after-first: exactly one turn/end",
+      "ok": true,
+      "actual": 1,
+      "expected": 1
+    }
+  ],
+  "pass": true
+}

@@ -1,0 +1,250 @@
+{
+  "schema": "dsh-native-p06/web-compare@1",
+  "generatedAt": "2026-12-17T15:34:50.781Z",
+  "startedAt": "2026-12-17T15:34:42.426Z",
+  "sessionId": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+  "mode": "official Web UI, throwaway Edge profile, headless CDP; read-only observation (script did not type/send/rename/archive/delete)",
+  "ownerUrlRedacted": "<OWNER_URL>",
+  "hostCompare": {
+    "title": "Identifier-only session request",
+    "cursorAtFinalReadback": 40,
+    "userPromptTexts": [
+      "P0-06-a7c31f",
+      "P0-06 长文本（RUN-04）：请用大约 500 字，分点说明分布式系统中的线性一致性（linearizability）：定义、直观解释、一个满足的例子、一个不满足的例子，并比较它与顺序一致性的区别。请直接输出正文，不要调用工具，不要只写一句话。",
+      "请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。"
+    ],
+    "turnEndKinds": [
+      "completed",
+      "aborted",
+      "completed"
+    ],
+    "jsonlSha256": "7bfca49e9e614f3afb50257fade64b4b2c9f209df435e148a9d902ceed97c736"
+  },
+  "web": {
+    "documentTitle": "Identifier-only session request — DeepSeek Harness",
+    "pathname": "/",
+    "viewport": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1
+    },
+    "headerText": "",
+    "sessionAttr": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+    "contentPhase": "active",
+    "row": {
+      "rowKey": "session:session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+      "titleText": "Identifier-only session request",
+      "rowText": "未读\nIdentifier-only session request\n3分钟",
+      "ariaSelected": "true"
+    },
+    "userNodeCount": 3,
+    "userBubbleTexts": [
+      "P0-06-a7c31f",
+      "P0-06 长文本（RUN-04）：请用大约 500 字，分点说明分布式系统中的线性一致性（linearizability）：定义、直观解释、一个满足的例子、一个不满足的例子，并比较它与顺序一致性的区别。请直接输出正文，不要调用工具，不要只写一句话。",
+      "请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。"
+    ],
+    "messageRoleCounts": {
+      "user": 3,
+      "assistant": 2
+    },
+    "assistantVisibleExcerpts": [
+      "I don't have a task or question attached to P0-06-a7c31f. What would you like me to do?",
+      "nonce：P0-06-ONLY-READ-NONCE-4b9e\n\n以下是正文：\n\n线性一致性（linearizability）是分布式系统中最强的常见一致性模型之一，由 Herlihy 和 Wing 提出。它把并发操作看作一个对象上的原子操作序列，要求每个操作在其调用与返回之间的某一点“瞬间生效”，且这个顺序须与真实时间一致：若操作 A 在操作 B 开始前已完成，则 A 必须排在 B 之前。对任"
+    ],
+    "errorNodes": [],
+    "turnProcess": [
+      {
+        "turn": "1",
+        "text": "已完成\n已完成，用时 1秒",
+        "visible": true
+      },
+      {
+        "turn": "2",
+        "text": "已停止\n已停止",
+        "visible": true
+      },
+      {
+        "turn": "3",
+        "text": "已完成\n已完成，用时 2秒",
+        "visible": true
+      }
+    ],
+    "toolRows": [
+      {
+        "tool": "read",
+        "state": "ok",
+        "visible": false,
+        "text": ""
+      }
+    ],
+    "nodeKindCounts": {
+      "user": 3,
+      "turn-process": 3,
+      "context": 3,
+      "assistant-step": 5,
+      "turn-tail": 3,
+      "tool-call": 1
+    },
+    "bodyTextLength": 1440
+  },
+  "checks": [
+    {
+      "name": "Web conversation belongs to the same sessionId",
+      "ok": true,
+      "actual": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+      "expected": "session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625"
+    },
+    {
+      "name": "Web sidebar row exists for session",
+      "ok": true,
+      "actual": "session:session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625",
+      "expected": "session:session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625"
+    },
+    {
+      "name": "Web sidebar row title equals host list title",
+      "ok": true,
+      "actual": "Identifier-only session request",
+      "expected": "Identifier-only session request"
+    },
+    {
+      "name": "Web shows exactly 3 user bubbles (no duplicates)",
+      "ok": true,
+      "actual": {
+        "count": 3,
+        "unique": 3
+      },
+      "expected": {
+        "count": 3,
+        "unique": 3
+      }
+    },
+    {
+      "name": "Web user bubbles match the 3 host prompt texts",
+      "ok": true,
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "expected": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Web shows the first completed assistant answer (markdown-stripped compare)",
+      "ok": true,
+      "actual": [
+        "I don't have a task or question attached to P0-06-a7c31f. What would y",
+        "nonce：P0-06-ONLY-READ-NONCE-4b9e\n\n以下是正文：\n\n线性一致性（linearizability）是分布式系统"
+      ],
+      "expected": "I don't have a task or question attached to P0-06-a7c31f. What would y"
+    },
+    {
+      "name": "Web shows stopped-round marker (已停止 in body or turn process)",
+      "ok": true,
+      "actual": {
+        "turn2Process": "已停止\n已停止",
+        "bodyHasMarker": true
+      },
+      "expected": true
+    },
+    {
+      "name": "Web turn 2 process is 已停止 and turns 1/3 are 已完成",
+      "ok": true,
+      "actual": [
+        {
+          "turn": "1",
+          "text": "已完成\n已完成，用时 1秒"
+        },
+        {
+          "turn": "2",
+          "text": "已停止\n已停止"
+        },
+        {
+          "turn": "3",
+          "text": "已完成\n已完成，用时 2秒"
+        }
+      ],
+      "expected": "turn2=已停止; turn1,3=已完成"
+    },
+    {
+      "name": "Web shows the read-only nonce result",
+      "ok": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Web shows a read tool row for p06-note.txt",
+      "ok": true,
+      "actual": [
+        {
+          "tool": "read",
+          "state": "ok",
+          "visible": false,
+          "text": ""
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "Web message sequence has 3 user entries",
+      "ok": true,
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "name": "Web shows only known chat node kinds",
+      "ok": true,
+      "actual": [
+        "user",
+        "turn-process",
+        "context",
+        "assistant-step",
+        "turn-tail",
+        "tool-call"
+      ],
+      "expected": "known kinds"
+    },
+    {
+      "name": "Web shows the final read-only answer text (nonce + linearizability)",
+      "ok": true,
+      "actual": [
+        87,
+        613
+      ],
+      "expected": "nonce + 线性一致性"
+    }
+  ],
+  "warnings": [],
+  "steps": [
+    {
+      "name": "boot+login via owner URL",
+      "ok": true,
+      "at": "2026-12-17T15:34:46.707Z",
+      "detail": "sidebar present"
+    },
+    {
+      "name": "expand sidebar workspace groups and find session row",
+      "ok": true,
+      "at": "2026-12-17T15:34:47.177Z"
+    },
+    {
+      "name": "open session row + conversation DOM",
+      "ok": true,
+      "at": "2026-12-17T15:34:49.658Z"
+    },
+    {
+      "name": "screenshot web-p06-conversation.png",
+      "ok": true,
+      "at": "2026-12-17T15:34:49.771Z"
+    },
+    {
+      "name": "screenshots top/bottom",
+      "ok": true,
+      "at": "2026-12-17T15:34:50.781Z"
+    }
+  ],
+  "pass": true
+}

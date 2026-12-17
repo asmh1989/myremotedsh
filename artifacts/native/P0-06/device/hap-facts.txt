@@ -1,0 +1,27 @@
+P0-06 final HAP facts (author)
+HAP: entry-default-unsigned.hap
+size: 2356058 bytes
+mtime: 2026-12-17 23:29:21.691 +08
+sha256: 1D1B121689055E52833AE665E8518C6D234131FCA6174F7C3EDD57CC7FD2F6C8
+build log: BUILD SUCCESSFUL 2026-12-17 23:29:21 (8 s 112 ms; 33 tasks, 17 executed, 16 up-to-date)
+
+device: dsh_remote_api26 (HarmonyOS 7.0.0(26.0.0), 1320x2232), hdc 127.0.0.1:5555
+bundleName: com.asmh1989.dshremote
+versionName: 0.1.0
+versionCode: 1000000
+appSignType: none
+debug: true
+installTime: 1797515339464 = 2026-12-17 21:48:59.464 +08:00
+updateTime: 1797521364861 = 2026-12-17 23:29:24.861 +08:00
+note: updateTime (23:29:24.861) is ~3.17 s after HAP mtime (23:29:21.691) — install/start on device; final evidence starts 23:29:38 (session create).
+source revision at build: working tree for P0-06 delivery (uncommitted at build time; see README/commit).
+bm dump read at: 2026-12-17 23:35:17 +08
+
+hilog excerpt: DshRemoteNative / DshRemoteMux lines currently present (hdc shell hilog -x | grep -E 'DshRemote(Native|Mux)' | tail -80); 6 lines
+
+12-17 23:29:26.353  4660  4660 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=8
+12-17 23:29:26.402  4660  4660 I A0d5a0/DshRemoteNative: native list loaded: count=8 elapsedMs=49
+12-17 23:29:46.313  4660  4660 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-17 23:29:46.314  4660  4660 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-17 23:33:14.339  4660  4660 I A0d5a0/DshRemoteNative: native list loaded: count=9 elapsedMs=26
+12-17 23:33:23.497  4660  4660 I A0d5a0/DshRemoteNative: native history loaded: events=25 pages=1 hasMore=true elapsedMs=35

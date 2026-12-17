@@ -1,0 +1,105 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-17 23:31:41
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Text ‹ 返回 [id:9] [top: 138, left: 0, width: 181, height: 133]
+- Text 原生最小会话自检（P0-06） [id:11] [top: 157, left: 420, width: 578, height: 53]
+- Text 2.0.1.3:3092 · 纯 ArkUI · 无 WebView [id:12] [top: 213, left: 430, width: 558, height: 39]
+- Text   [id:13] [top: 139, left: 1237, width: 83, height: 130]
+- Scroll [id:15] [top: 294, left: 0, width: 1320, height: 1938]
+  - Text ① 新建测试会话（session/create；不自动重试） [id:17] [top: -2191, left: 99, width: 1122, height: 42]
+  - Text 测试目录 cwd：%TEMP%\dsh-p0-test\native-p04\a\same-name（来自会话列表的真实 cwd） [id:18] [top: -2125, left: 99, width: 1122, height: 102]
+  - Text sessionId：session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625 [id:19] [top: -1999, left: 99, width: 1122, height: 51]
+  - Text 已创建测试会话：session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625
+耗时 28 ms · agentPreset=standard · 请求 cwd=%TEMP%\dsh-p0-test\native-p04\a\same-name · 未自动重试 [id:20] [top: -1924, left: 99, width: 1122, height: 228]
+  - Button 新建测试会话（session/create） [id:21] [top: -1672, left: 99, width: 1122, height: 138]
+  - Text 真实 Host 返回 sessionId；cwd 来自会话列表（测试 workspace）；本页为纯 ArkUI，无 WebView 挂载。 [id:22] [top: -1510, left: 99, width: 1122, height: 96]
+  - Text ② 订阅并等初始快照（session/follow · 先于发送） [id:24] [top: -1276, left: 99, width: 1122, height: 42]
+  - Text WebSocket 已连接（HTTP 101） [id:26] [top: -1208, left: 99, width: 783, height: 60]
+  - Text 已连接 [id:28] [top: -1210, left: 1074, width: 147, height: 63]
+  - Text WS open（HTTP 101）· 23:29:46.314 · 已发送 follow open（等待首快照） [id:29] [top: -1123, left: 99, width: 1122, height: 114]
+  - Text 握手响应头 3 个：Sec-WebSocket-Accept 存在 · Sec-WebSocket-Extensions 不存在（无压缩协商） · Sec-WebSocket-Protocol 不存在 · Set-Cookie 不存在 [id:30] [top: -985, left: 99, width: 1122, height: 153]
+  - Text 首快照 23:29:46.318：cursor 2 · records 3 · hasMore false · header cwd 回读=是 · title「（空）」
+初始窗口（快照时）：user/message 0（注入另计 0）· assistant/message 0 · turn/end 0 · tool/call 0（新会话初始应无对话消息）
+当前窗口：user/message 3 · assistant/message 4 · turn/end 3 · tool/call 1
+时间顺序：WS open 23:29:46.314 → 首快照 23:29:46.318 → 首次发送 23:29:56.696（晚于快照 10378 ms；订阅先于发送=是） [id:31] [top: -808, left: 99, width: 1122, height: 456]
+  - Text follow · live · cursor 40 · records 41（快照 3）· 追加 38 · event 帧 38 · 重复 0 · 缺口 0 · unknown 0 · malformed 0 [id:32] [top: -328, left: 99, width: 1122, height: 102]
+  - Text WS 文本帧 313 · 二进制 0 · 畸形 0 · 未知 stream 0 · 已发帧 1 [id:33] [top: -202, left: 99, width: 1122, height: 51]
+  - Text ③ 发送唯一文本并观察增量（session/prompt · queue → assistant-stream → turn/end） [id:35] [top: -13, left: 99, width: 1122, height: 84]
+  - TextInput P0-06-a7c31f [id:36] [top: 95, left: 99, width: 1122, height: 132]
+  - Button 已发送首条（不可重复自动发送） [id:37] [top: 251, left: 99, width: 1122, height: 138]
+  - Text 发送前先订阅（见②）；requestId 由本机生成，用 user/message.source.rpcId 对账；不自动重发。 [id:38] [top: 419, left: 99, width: 1122, height: 96]
+  - Text ④ 第二条（长文本）+ 停止（session/cancel → Host turn/end） [id:40] [top: 653, left: 99, width: 1122, height: 42]
+  - Button 第二条已发送 [id:41] [top: 719, left: 99, width: 1122, height: 138]
+  - Button 停止本轮（session/cancel） [id:42] [top: 881, left: 99, width: 1122, height: 138]
+  - Text 停止判据：turn/end seq 27 · aborted/user（Host 事件，不是仅 UI 文案） · 取消已生效 · cancel 受理→turn/end 可见 -11 ms
+停止后 1.5 s：cursor 27 / records 28 / assistant 2 → 冻结未变（不再继续增） [id:43] [top: 1043, left: 99, width: 1122, height: 228]
+  - Text 第二条文本固定为约 500 字请求（便于及时停止）。停止成功只认 Host 的 turn/end reason.kind=aborted；停止后等 1.5 s 核对 cursor/records/assistant 冻结；随后可继续发只读工具提示（即“可再次发送”）。 [id:44] [top: 1295, left: 99, width: 1122, height: 144]
+  - Text ⑤ 只读工具（read 测试文件；验证无写副作用） [id:46] [top: 1577, left: 99, width: 1122, height: 42]
+  - Text 固定提示：请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。 [id:47] [top: 1643, left: 99, width: 1122, height: 108]
+  - Button 只读工具提示已发送 [id:48] [top: 1775, left: 99, width: 1122, height: 138]
+  - Text 只读工具已结束（见上一条 turn/end 与 tool/call、tool/result） [id:49] [top: 1937, left: 99, width: 1122, height: 57]
+  - Text 轮次对账（user/message · assistant/message · assistant-stream · tool · turn/end） [id:50] [top: 2132, left: 99, width: 1122, height: 84]
+  - Text 【首次唯一文本】
+requestId=571d454b-a32c-4d7b-8ca6-12020ca21a33
+session/prompt 回执 accepted:true @ 23:29:56.719（23 ms）· 仅表示已进入 Agent inbox，不是完成
+user/message seq 8 · rpcId 匹配=是 · 同 rpcId 条数=1（重复 0）· 文本「P0-06-a7c31f」
+assistant/message seq 16 · 文本 89 字「I don't have a task or question attached to `P0-06-a7c31f`. What would you like me to do?」
+turn/end seq 18 · completed（turn 1）
+【第二条长文本（RUN-04）】
+requestId=d7be21f3-f7c3-4cf7-88c0-dde3b0cdca33
+session/prompt 回执 accepted:true @ 23:31:05.680（41 ms）· 仅表示已进入 Agent inbox，不是完成
+user/message seq 24 · rpcId 匹配=是 · 同 rpcId 条数=1（重复 0）· 文本「P0-06 长文本（RUN-04）：请用大约 500 字，分点说明分布式系统中的线性一致性（linearizability）：定义、直观解释、一个满足的例子、一个不满足的例子，并比较它与顺序一致性的区…」
+assistant/message seq 25 · 文本 0 字「」
+turn/end seq 27 · aborted/user（turn 2）
+停止后 1.5 s：cursor 27 / records 28 / assistant 2 → 冻结未变（不再继续增）
+【只读工具（RUN-05）】
+requestId=a5b26a3a-676c-47e2-84ab-b97aedf0e49c
+session/prompt 回执 accepted:true @ 23:31:35.412（40 ms）· 仅表示已进入 Agent inbox，不是完成
+user/message seq 32 · rpcId 匹配=是 · 同 rpcId 条数=1（重复 0）· 文本「请用只读工具读取当前目录的 p06-note.txt，并原样告诉我其中的 nonce；不要修改任何文件。」
+assistant/message seq 33 · 文本 0 字「」 · tool-call 块 1
+assistant/message seq 38 · 文本 619 字「**nonce：**`P0-06-ONLY-READ-NONCE-4b9e`
+
+以下是正文：
+
+线性一致性（linearizability）是分布式系统中最强的常见一致性模型之一，…」
+tool/call seq 34 · name=read · callId=call_e49e3ea94f134990b62a3e98 · arguments={"file_path":"C:\\Users\\sun\\AppData\\Local\\Temp\\dsh-p0-test\\native-p04\\a\\same-name\\p06-note.txt"}
+tool/result seq 35 · callId=call_e49e3ea94f134990b62a3e98 · isError=false · 文本 227 字「<path>C:\Users\sun\AppData\Local\Temp\dsh-p0-test\native-p04\a\same-name\p06-note.txt</path>
+<type>f…」
+turn/end seq 40 · completed（turn 3）
+ [id:51] [top: 2240, left: 99, width: 1122, height: 2430]
+  - Text assistant-stream：帧 274（start 4 / chunk 266 / end 4）· revision 274 · 缺口 0 · 文本增量 1677 字
+流式文本（尾部）：…序，且每个进程内部的操作顺序被保持，但这个全序不必尊重实时先后——一个很早完成的写可以排在很晚发起的读之后。线性一致性额外加入了实时约束。因此线性一致性蕴含顺序一致性，反之不成立。
+outcome：committed@38 [id:52] [top: 4694, left: 99, width: 1122, height: 324]
+  - Text turn/end 记录：seq 18 completed（turn 1）；seq 27 aborted/user（turn 2）；seq 40 completed（turn 3） [id:53] [top: 5042, left: 99, width: 1122, height: 108]
+  - Text ⑥ 回读最终历史（session/events）与 follow 窗口对账 [id:55] [top: 5288, left: 99, width: 1122, height: 42]
+  - Button 回读最终历史（session/events · 只读） [id:56] [top: 5354, left: 99, width: 1122, height: 138]
+  - Text 回读走 P0-04 已验证的只读 session/events；对账 page.cursor 与 follow.cursor、records 的 seq 序列；历史条目由 extractHistoryView 生成（只读）。 [id:57] [top: 5516, left: 99, width: 1122, height: 96]
+  - Text 事件日志（最近 18 条；只含 kind/streamId/seq/长度，不含帧值与凭据） [id:59] [top: 5750, left: 99, width: 1122, height: 84]
+  - Text 23:31:37.922  assistant-stream rev 260 · 文本 1630 字
+23:31:37.922  assistant-stream rev 261 · 文本 1632 字
+23:31:37.923  assistant-stream rev 262 · 文本 1635 字
+23:31:37.923  assistant-stream rev 263 · 文本 1641 字
+23:31:37.923  assistant-stream rev 264 · 文本 1648 字
+23:31:37.923  assistant-stream rev 265 · 文本 1655 字
+23:31:37.923  assistant-stream rev 266 · 文本 1656 字
+23:31:37.923  assistant-stream rev 267 · 文本 1660 字
+23:31:37.923  assistant-stream rev 268 · 文本 1665 字
+23:31:37.923  assistant-stream rev 269 · 文本 1673 字
+23:31:37.924  assistant-stream rev 270 · 文本 1677 字
+23:31:37.924  assistant-stream rev 271 · 文本 1677 字
+23:31:37.924  assistant-stream rev 272 · 文本 1677 字
+23:31:37.924  assistant-stream rev 273 · 文本 1677 字
+23:31:37.924  follow event seq 38 · assistant/message
+23:31:37.924  assistant-stream rev 274 · 文本 1677 字
+23:31:37.924  follow event seq 39 · step/end
+23:31:37.924  follow event seq 40 · turn/end
+ [id:60] [top: 5852, left: 99, width: 1122, height: 912]
+

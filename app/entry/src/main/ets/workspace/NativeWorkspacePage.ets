@@ -1,6 +1,7 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { AmbientBackground } from '../components/AmbientBackground';
 import { StreamProbeView } from '../views/StreamProbeView';
+import { SessionRunView } from '../views/SessionRunView';
 import { ConnectionPhase, canRetryPhase, describeConnectionPhase } from '../core/connection/session-context';
 import {
   NativeProbeReport,
@@ -68,6 +69,8 @@ export struct NativeWorkspacePage {
   @State screen: string = 'check';
   @State showStream: boolean = false;
   @State streamTargetId: string = '';
+  @State showRun: boolean = false;
+  @State runCwd: string = '';
 
   // P0-04 read-only session list
   @State sessions: SessionSummary[] = [];
@@ -272,6 +275,26 @@ export struct NativeWorkspacePage {
   private openStreamProbe(): void {
     this.streamTargetId = this.chooseStreamSession();
     this.showStream = true;
+  }
+
+  /** Prefer the P0-05 session's test workspace cwd (a\same-name); else first real cwd. */
+  private chooseRunCwd(): string {
+    for (let index = 0; index < this.sessions.length; index++) {
+      if (this.sessions[index].title.indexOf('实时流会话') >= 0 && this.sessions[index].cwd.length > 0) {
+        return this.sessions[index].cwd;
+      }
+    }
+    for (let index = 0; index < this.sessions.length; index++) {
+      if (this.sessions[index].cwd.length > 0) {
+        return this.sessions[index].cwd;
+      }
+    }
+    return '';
+  }
+
+  private openSessionRun(): void {
+    this.runCwd = this.chooseRunCwd();
+    this.showRun = true;
   }
 
   private handleAuthOutcome(outcome: RpcCallOutcome): void {
@@ -922,6 +945,9 @@ export struct NativeWorkspacePage {
         this.SecondaryButton('实时流自检（P0-05）', () => {
           this.openStreamProbe();
         })
+        this.SecondaryButton('原生最小会话自检（P0-06）', () => {
+          this.openSessionRun();
+        })
       }
 
       if (this.phase === 'protocol-error') {
@@ -1061,6 +1087,14 @@ export struct NativeWorkspacePage {
           .padding(8)
           .onClick(() => {
             this.openStreamProbe();
+          })
+
+        Text('P0-06 会话')
+          .fontSize(12)
+          .fontColor($r('app.color.brand_text'))
+          .padding(8)
+          .onClick(() => {
+            this.openSessionRun();
           })
 
         Text('链路自检')
@@ -1406,7 +1440,18 @@ export struct NativeWorkspacePage {
 
   build() {
     Stack() {
-      if (this.showStream) {
+      if (this.showRun) {
+        SessionRunView({
+          authority: this.authority,
+          origin: this.origin,
+          cwd: this.runCwd,
+          safeTop: this.safeTop,
+          safeBottom: this.safeBottom,
+          onBack: () => {
+            this.showRun = false;
+          },
+        })
+      } else if (this.showStream) {
         StreamProbeView({
           authority: this.authority,
           origin: this.origin,

@@ -1,5 +1,5 @@
 == P2-04b/P1-05e composer per-session drafts: explicit opt-in + Asset Store protected storage + clearable (cross-process) evidence manifest ==
-generatedAt: 2026-12-18T16:40:05.226Z (author delivery state; red independent review task pending; not yet closed)
+generatedAt: 2026-12-18T16:40:49.070Z (author delivery state; red independent review task pending; not yet closed)
 status: author self-test complete 2026-12-19 00:26-00:31 +08; pending red independent review; slice only; not P2-04 complete; not P1-05 complete; P2/P1-05 boxes unchecked; native experimental preview, not default native; Web unchanged.
 scope: only the cross-process per-session composer draft sub-problem under docs/native-workspace.md "安全和存储": drafts stay in memory by default; a composer-footer 本机保存 Toggle (default OFF; choice persisted only as AppPreferences boolean saveDraftsLocal) opts in to saving draft TEXT as an Asset Store Kit secret (hardware-backed, app-private, DEVICE_FIRST_UNLOCKED; login-scoped alias composer_drafts_v1_<safe loginTag>); footer 清除 clears the asset + all in-memory drafts + current text; toggling OFF also removes the asset. No draft text in Preferences/URL/logs; no credentials; bounded 800 UTF-8 bytes / 20 drafts, newest win, blank/duplicate/oversized/over-budget dropped from persistence (in-memory only), malformed/old-version fails closed. No send/stop/create/rename/archive/workspace write; no Host/dsh-Go/Web change; no new endpoint/RPC/timer/auto-send.
 feat: baseline HEAD 313ae485cde02a7623aed18c60ce57f2c4d10758 (P1-03h final record, 2026-12-19 00:17:00 +08) + feat 20e1030cbb0a3de99984dfe0573c3d8ab8c6a823 (2026-12-19 00:30:09 +08; 6 files +584/-10: new core/composer/composer-drafts.ts, new services/ComposerDraftStore.ets, modified AppPreferences.ets, Index.ets, NativeWorkspacePage.ets, new tests/unit/composer-drafts.test.ts). Evidence/docs commit pending at author time.
@@ -37,8 +37,8 @@ e73bf2b690b30275272f3a455ba88ca8a43534fb224070c1f3b5604f2c093c46    108979  fina
 d7a9334de9876c531b323b7afd3d496285363e5ff5552cc537d27f867098c01b      3553  host-diff.txt
 3bb6d5bae5cc803abfc94e1a6698791b630e1900e85e945e13dc1bf47ac7e70a     11742  host-original-after.json
 e7b1a6bc2c3af38a21e7597e4d84b3382fed1f369dd3c6e1b8a9141e87d6c8e1     11738  host-original-before.json
-988d232823c80515724e89ca91afa4879cf004ba3efbd69bb7343b9509544cd9      8712  leak-scan.cjs
-a5275d11078590f42ecb90afd82bd1ca6148fa40029d94dec409f6e3829debae      3898  leak-scan.txt
+fc8911d6415adf917417aa650066e5cf4cfa301df21eebf193520eb9ee2f55c3      9530  leak-scan.cjs
+668c858541c7a36369d2fcd1a1b11010cdf5408d120468a7360be078808a9c25      4716  leak-scan.txt
 3bfcc4e1cdb81e8195d26dbb96cb87f7c4d8c8ed0c2ae89ccbe52e5563bbfe4a     17518  README.md
 8422e6a5f74c490595618012456bcf2ba519be65650b3984a71167c14d1ba84a      5418  ui-evidence-summary.txt
 97a05ec2c01b599150c19fe244e86485f0acc35d2f2f96a46978a831f1fd5f60     85056  ui-final-01-coldstart-tree.xml

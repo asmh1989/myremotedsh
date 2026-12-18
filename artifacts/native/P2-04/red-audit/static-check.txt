@@ -1,0 +1,25 @@
+== P2-04a red independent static/semantic checks ==
+capturedAt: 2026-12-18T11:31:54.837Z
+ok single session/prompt call site in page :: 1
+ok single session/cancel call site in page :: 1
+ok sendComposer contains 1 session/prompt and no retry loop
+ok stopComposerTurn contains 1 sdk.call(session/cancel) and no retry loop
+ok SDK.call performs one NativeHttp.postRpc
+ok NativeHttp.send creates one request and no retry/redirect loop
+ok send guards canSend + turnRunning
+ok accepted uses strict isAcceptedValue
+ok callbacks check sameSession/historySessionId guard
+ok rpcId helper requires human source + data.source.rpcId
+ok composerHeightVp(draftA)=68vp / 204px :: 68vp
+ok composerHeightVp(draftB)=48vp / 144px :: 48vp
+ok composerHeightVp(short)=48vp / 144px :: 48vp
+ok composerHeightVp(offline)=48vp / 144px :: 48vp
+ok composerHeightVp(long)=108vp / 324px :: 108vp
+ok accepted strict: true only
+ok accepted outcome clears; uncertain never clears
+ok canSend guards posting/accepted/uncertain-same
+ok userMessageHasRpcId human only
+ok isTurnRunningFromRecords open/complete/injected
+ok turn/end is only stop confirm source
+ok KeyboardAvoidMode.RESIZE in EntryAbility
+ok no new deps in oh-package

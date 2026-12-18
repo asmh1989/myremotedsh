@@ -1,0 +1,24 @@
+== red-verifier P2-04a independent P2-04a leak / evidence-hygiene scan ==
+generatedAt: 2026-12-18T11:31:51.148Z
+scope: all repo text files for known-secret literals; P2 scope text (P2-04 evidence+red-audit and files changed since e405b71) for high-risk patterns and user-path disclosure; P2 screenshots for known-secret/path byte literals and visual review; baseline for NEW classification = pre-round2 HEAD e405b71)
+repo text files scanned: 1179 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes P0/P1 evidence and red-audit)
+P2-04 text files scanned: 37 (incl. red-audit; excludes this scanner's own two outputs)
+P2 scope text files: 58 (P2-04 + 48 changed paths since baseline, deduped)
+P2 screenshots: 10 (final-01-composer.jpeg, final-02-keyboard.jpeg, final-03-draftA-grow.jpeg, final-04-draftB.jpeg, final-05-draftA-restored.jpeg, final-06-send-complete.jpeg, final-07-stop-streaming.jpeg, final-08-stop-confirmed.jpeg, final-09-offline-error.jpeg, final-10-offline-after-restore.jpeg)
+runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
+p07-cookie.txt loaded as secret source: true (value never printed)
+P1/P2-temp query-token/cookie candidate literals harvested (values never printed): 1
+distinct known secret values loaded: 387 {"owner-token":3,"credential-secret":9,"cookie-fingerprint-key":185,"deviceId":183,"generic-credential-scalar":2,"anonymous-user-id":3,"p07-node-owner-cookie":1,"temp-cookie-literal":1}
+known-secret literal hits in repo text files: 0
+known-secret byte literal hits in P2 screenshots: 0
+full-user-path byte literal hits in P2 screenshots: 0
+P2-scope high-risk pattern matches: 0 (baseline pre-existing=0, NEW=0; scanned 58 text files)
+P2-scope full user-path occurrences (path disclosure, NOT secrets): 2 files; rule totals {"windows-user-root-generic":12,"literal-user-path":9,"dash-encoded-user-path":1}
+  new (not present in baseline e405b71) path occurrences: 0
+  TESTPATH docs/native-acceptance.md x21 baseline x21 new x0 lines=[94,95,243,302,330,361,412,824,826,914,966,983] {"windows-user-root-generic":11,"literal-user-path":9,"dash-encoded-user-path":1}
+  TESTPATH docs/native-capabilities.md x1 baseline x1 new x0 lines=[230] {"windows-user-root-generic":1}
+P2-scope 40+ hex literals: 208 in 10 files (expected: HAP/file SHA-256 in facts/ledger; no known secret matched separately)
+byte-identical P2 screenshot groups (incl. cross-check against P1 screenshots): 0
+previously-removed unsafe/old screenshots present in P2-04: 0 (none)
+pass (0 known-secret hits, 0 NEW high-risk matches, 0 NEW user-path occurrences, 0 screenshot secret/path byte hits): true
+note: baseline pre-existing matches are those whose exact line also exists in the pre-round2 HEAD e405b71; they are reported for transparency and are not attributed to round2.

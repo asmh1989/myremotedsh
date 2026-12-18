@@ -1,10 +1,11 @@
-== P2-04a Composer slice evidence manifest (lead self-test; red audit pending) ==
-generatedAt: 2026-12-18T19:27:00+08:00 (lead evidence/README/docs finalized; text files LF-normalized to match committed blobs; before red independent review)
-final HAP: sha256 2421d8b5064b3a4a99668622f1b93bdb929f55cdb9ea29878036fc172949c666 (3,081,200 B, mtime 2026-12-18 19:16:20.850 +08); device updateTime 1797592587402 = 19:16:27.402 +08; 10 screenshots (final-01..final-10) + ui-final-*.txt + runtime-session-facts from this HAP.
-exceptions/timeline: two superseded intermediate builds (4ed93fa8..., 19:05:14; 730a1f0d..., 19:10:32) had their screenshots/UI dumps removed before retention; their 5 prompts remain in the Host test session (seq108/117/125/133/141) and runtime facts reflect 162 events. No red-audit files exist yet; red review will be added separately and manifest regenerated after review/closure.
-scope: manifest.txt is not listed in itself; it includes every retained file under artifacts/native/P2-04 at this generation (leak-scan.cjs/leak-scan.txt excluded from the author leak scan; manifest excluded from itself).
+== P2-04a Composer slice evidence manifest (lead evidence + red independent review; closed) ==
+generatedAt: 2026-12-18T19:35:38+08:00 (actual lead closure generation time: red-audit included, status synchronized; no code/HAP/device/author-evidence changes since red review)
+final HAP: sha256 2421d8b5064b3a4a99668622f1b93bdb929f55cdb9ea29878036fc172949c666 (3,081,200 B, mtime 2026-12-18 19:16:20.850 +08); device updateTime 1797592587402 = 19:16:27.402 +08; 10 screenshots (final-01..final-10) + 17 ui-final-*.txt + runtime-session-facts from this HAP.
+red review: red-verifier 2026-12-18 19:31 +08 => pass with reservations (slice only); no must-fix; red-audit/ added by red and included below (12 files; red's own hash-check.txt recorded the 36 author files at review time). L1-L4 closure handled in README / docs; no author evidence changed after red review (only README/docs/leak-scan/manifest).
+exceptions/timeline: two superseded intermediate builds (4ed93fa8..., 19:05:14; 730a1f0d..., 19:10:32) had their screenshots/UI dumps removed before retention; their 5 prompts remain in the Host test session (seq108/117/125/133/141) and runtime facts reflect 162 events.
+scope: manifest.txt is not listed in itself; it includes every retained file under artifacts/native/P2-04 at closure (author files + 12 red-audit files). leak-scan.cjs/leak-scan.txt are the author scanner; manifest excluded from itself; red files are not modified by lead. author text files are LF; red-audit files are untouched red output (5 contain CRLF), so their listed sha/size are the current worktree bytes; committed blobs follow .gitattributes eol=lf.
 
-files: 36
+files: 48
 03694bc1fb3203df5e4d9409c3e9bb85c6e3d2f17660bfc0485d1e1d37b0e300       4312  build.txt
 581e0c0c890079cbcbffba1ba7d1e550f910558c7fbdac419dfc4dd1557ff8b0       2177  device-facts.txt
 79364c1093a93d5a297ffd419fb6ef636a4772e5e7229f5adce82e95d600a3b1     185299  final-01-composer.jpeg
@@ -19,8 +20,20 @@ cf810cffeeaa1687e7f043dbb8e4aceb5acb3e6816a3fe037329124aa9e00453     191874  fin
 670c083f5d0a4f41024661a8376e5c9e9df292984e2f02fe9acc989897921df0     221103  final-10-offline-after-restore.jpeg
 e361e146462eb788f6ff1af7d442660074b324f803418913e1c0201d98ffea59       1044  hap-facts.txt
 745aa94850a4a7a3b155346562bcbcd814691eda1eca26d3a93a2b14d5d1311a       5523  leak-scan.cjs
-9ab20b370b4626ddca24f031af1dbc433ae842ee63395d966f243fb482a000c7       1882  leak-scan.txt
-6d87a0afb2e354f2c0d00d1fbb3a87f2644ad86b910b7de8d108f2cf1615615d      23387  README.md
+8346a7cb5e1d42c5703d3b45fa96d2251c0eac831c330bbfed77b74b2c4f782e       1882  leak-scan.txt
+d0ef1eef6ff32cc15f0cb2b39a8fda1f4ae96134c39c7263b7515eb378420cf7      27269  README.md
+b6f6567d2b2616acbd7d249ef552aa875ce322aa1867e56e88f32a2864ae9ead       1289  red-audit/device-check.txt
+1a317421b671c003600398f24f3317fa55789263bdaea9c6a7118d9eb12ee304       4766  red-audit/hash-check.mjs
+edaf3df2fe38b6565d4cd3c8be32b2c72568e97a83eb6588989b6da5cfa6d457       1507  red-audit/hash-check.txt
+8368df448cefb3d2a597fbb4198a7f056e898301c7f5b884152316209da6e53d      18964  red-audit/leak-audit.cjs
+3cef4ff9b96daf8a7c382edba1bea272766ae7cce0c8cd06e2ee7fcec1abdbec       2630  red-audit/leak-audit.json
+13309ef69519607e04cc4044f55e85daa0a6d2db21b91da2d50af0ff2affcf54       2822  red-audit/leak-audit.txt
+3cf20d0ea61b3da12566bc5706849ee6763c2db6931756e123a628f94dc02ec5      17985  red-audit/review.md
+aac0f50015094fdfb6200c53be92b8859e16c86a6fa730f38c3735c7f1f822ce       5999  red-audit/runtime-check.mjs
+058ba9f15591868427f264642dd39b0524d71627b201a08bd840ce93aefadfac       2354  red-audit/runtime-check.txt
+73954e44b4ae3db351d47254a8eab81cce911a02200c45b5702b0f516bf70bd0       6377  red-audit/static-check.mjs
+24e78bec8f127e621b2308859dd540595c66d9ff85438ecce359d75a338f49a9       1192  red-audit/static-check.txt
+2876efea01b00ff1220115b6007ba7f04dd073153c5ac591426e071c6f1f2632       8571  red-audit/unit-tests-red.txt
 21ae110f334d552967f461672c155f410748b51322767306c8d40a7b0b324cb3       6524  runtime-session-facts.mjs
 b58437eb1c71e22226b5f743e69871bfb6471ea627d8ee772de7667e2b71e20d       6443  runtime-session-facts.txt
 2892b9529f99e10344c8888178a72122198db0b69116d30a8b65db22b0955b97      38974  ui-final-airplane-on.txt

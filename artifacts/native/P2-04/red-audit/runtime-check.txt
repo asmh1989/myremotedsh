@@ -1,0 +1,32 @@
+== P2-04a red independent runtime audit (read-only snapshot) ==
+capturedAt: 2026-12-18T11:29:59.602Z
+access: read-only decode of isolated Host JSONL under %TEMP%; no Host RPC, no credentials printed, no cwd printed
+location: %TEMP%\dsh-native-p04\home\sessions\<cwd-key>\<sessionId>\session.v4.jsonl.zstd
+header: type=session version=4 idMatches=true
+zstd frames: 59; decoded lines: 163 (1 header + 162 events)
+seq: 0..161; contiguous=true
+event types: {"permission/preset":1,"sandbox/mode":1,"approval/policy":1,"session/end-seed":1,"agent/inbox/spliced":36,"turn/start":18,"step/start":18,"system/message":1,"user/message":26,"request/header":1,"request/context":1,"session/title":2,"session/title-llm-request":1,"assistant/message":18,"step/end":18,"turn/end":18}
+extractHistoryView counts: {"events":162,"user":18,"assistant":15,"reasoning":13,"toolCalls":0,"toolResults":0,"errors":0,"notices":3,"unknownBlocks":0,"hiddenEvents":123}
+entries=49; reasoning=13; notices=3
+user/message total=26; human=18; injected/non-human=8
+human rpcIds: distinct=18; all count==1=true
+human rpcId field location check: all have data.source.rpcId=true
+turn/end total=18
+turn/end seq=144 data={"turn":16,"reason":{"kind":"aborted","reason":{"kind":"user"}}}
+turn/end seq=152 data={"turn":17,"reason":{"kind":"completed"}}
+turn/end seq=161 data={"turn":18,"reason":{"kind":"aborted","reason":{"kind":"user"}}}
+last human messages:
+  seq=141 rpcId=b5b049b0-88eb-4104-9dd1-11fc4bae79b2 count=1 chars=89 singleLine=true tz=Asia/Shanghai nextTurnEnd=144:aborted
+  seq=149 rpcId=01d1d9b8-8262-4f95-84af-549dde5b3dcb count=1 chars=19 singleLine=true tz=Asia/Shanghai nextTurnEnd=152:completed
+  seq=157 rpcId=7d56723d-f084-445d-80df-714a6d6e3a4b count=1 chars=89 singleLine=true tz=Asia/Shanghai nextTurnEnd=161:aborted
+offline draft exact 21-char text: humanHits=0; anywhereInDecodedJsonl=no
+events after last seq=161: 0
+last event seq=161 type=turn/end
+final two human text lengths=19,89
+human seqs: 9,26,34,42,50,58,66,75,83,92,100,108,117,125,133,141,149,157
+intermediate prompts seqs 108/117/125/133/141 are human: true
+checkpoint events=104: 104/11/11/0/82
+checkpoint events=145: 145/16/14/0/111
+checkpoint events=153: 153/17/15/0/117
+checkpoint events=162: 162/18/15/0/123
+author txt contains 162/18/15/0/123: true; contains 163 lines: true; contains 59 frames: true

@@ -1,0 +1,21 @@
+== P2-04a red independent manifest/hash/commit audit ==
+capturedAt: 2026-12-18T11:31:53.610Z
+HEAD: 93dcae51c35efeb72bd865a6d77a7a604dc5c6a6
+manifest entries: 36; files(excl manifest, red-audit): 36; uncovered: []; listed-nonexistent: []; bad sha/size: 0
+HEAD blob content equals manifest for all entries: true (bad=0)
+manifest generatedAt line: generatedAt: 2026-12-18T19:27:00+08:00 (lead evidence/README/docs finalized; text files LF-normalized to match committed blobs; before red independent review)
+HEAD committer date: 2026-12-18T19:24:03+08:00; manifest mtime: 2026-12-18T11:23:59.319Z
+local HAP: sha256=2421d8b5064b3a4a99668622f1b93bdb929f55cdb9ea29878036fc172949c666 size=3081200 mtime=2026-12-18T11:16:20.850Z
+hap-facts matches local sha: true ; size: true
+P2-01 manifest entries: 66; files(excl manifest): 66; bad=0; uncovered=[]
+feat 16b69ab numstat:
+2	2	app/entry/src/main/ets/components/ConversationView.ets
+302	0	app/entry/src/main/ets/core/composer/composer.ts
+9	1	app/entry/src/main/ets/entryability/EntryAbility.ets
+428	27	app/entry/src/main/ets/workspace/NativeWorkspacePage.ets
+210	0	tests/unit/composer.test.ts
+docs claimed source line stats check: composer lines actual=302
+P2-01 changed names e405b71..HEAD: artifacts/native/P2-01/README.md, artifacts/native/P2-01/leak-scan.txt, artifacts/native/P2-01/manifest.txt
+P2-01 image/prompt changes e405b71..HEAD: ""
+P2-04 evidence modified outside red-audit since HEAD: ?? artifacts/native/P2-04/red-audit/
+workspace P2 boxes unchecked: 6

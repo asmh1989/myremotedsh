@@ -338,7 +338,7 @@
 
 > 上条「P2-04 仍只读占位 / 设备仍为受审 HAP」是 **P2-01 切片收口时（18:33–19:00）** 的事实；后续 P2-04a 已于 19:16 在设备上安装新 HAP，见 §10。P2-01 受审结论、12 图与历史事实不改。
 
-## 10. P2-04a Composer 切片：原生文本发送 / 停止 / 每会话草稿（2026-12-18 19:16–19:19；lead 自测，待 red 独立复核）
+## 10. P2-04a Composer 切片：原生文本发送 / 停止 / 每会话草稿（2026-12-18 19:16–19:31；lead 自测 → red 独立复核：通过（有保留，仅切片）；无 must-fix）
 
 > 范围：P2-04 的**可交付子切片**——原生 Composer 文本发送、停止、进程内每会话草稿、失败保留原文、rpcId 对账守卫、多行增高、键盘 RESIZE 避让。**不是 P2-04 完整交付，不勾 P2，不改 P0/P1/P2-01 历史结论**；证据与限制见 [`artifacts/native/P2-04/README.md`](../artifacts/native/P2-04/README.md)（`manifest.txt`/`leak-scan.txt`/`runtime-session-facts.txt` 同目录）。
 
@@ -351,13 +351,14 @@
 - **每会话草稿（进程内）**：A 输入两行 `Draft-A final HAP` / `Second line`（29 字）→ 切换到「线性一致性定义与示例」（37 事件）输入 `Draft-B final second`（20 字）→ 回 A 原文/换行恢复、B 起始为空；不持久化，force-stop 重启后清空（UI 注明「本次运行内」）。
 - **多行增高 + 键盘避让**：两行草稿 Composer 增高（`final-03`）；点输入框弹系统键盘时页面 RESIZE 到键盘上方，Composer/占位提示/顶栏完整可见（`final-02`、`final-03`、`final-09`）；`EntryAbility` 设置 `KeyboardAvoidMode.RESIZE`。
 - **失败保留原文（真实飞行模式）**：断网（eth0 无 inet/无默认路由）点发送 → 红字「发送结果未知：无法连接到 DSH，请检查网络与电脑端状态。原文已保留，不会自动重发；可查看实时流确认，确认前请勿重复发送同一内容。」；原文 21 字保留、发送禁用、`实时连接已断开`；恢复网络点「重连」后实时流恢复、原文与错误仍在、事件计数保持 162/18/15/123；Host JSONL 无该离线草稿文本（未执行）。
-- **源码/安全口径**：新增纯 TS `core/composer/composer.ts`（草稿/高度/请求形状/outcome 保守分类/发送守卫/运行态/turn-end/rpcId 对账），页面新增发送/停止/对账/会话归属守卫；`ConversationView.ets` 仅注释；未改 Host/dsh-Go 源码、未加依赖、未引入 WebView；运行时不打印凭据；`leak-scan` 32 文本/0 新高风险/既有 baseline 1，10 张最终 HAP 截图逐张审阅。
+- **源码/安全口径**：新增纯 TS `core/composer/composer.ts`（302 行；草稿/高度/请求形状/outcome 保守分类/发送守卫/运行态/turn-end/rpcId 对账），页面新增发送/停止/对账/会话归属守卫；`ConversationView.ets` 仅注释；未改 Host/dsh-Go 源码、未加依赖、未引入 WebView；运行时不打印凭据；收口 `leak-scan` 44 文本（含 red-audit）/0 新高风险/既有 baseline 1，10 张最终 HAP 截图逐张审阅；全仓 red 终扫 1,179 文本/387 已知值/0 命中、10 图字节 0。
 
 **未实现 / 未验证（P2-04 完整仍未通过；workspace 六个框仍 `[ ]`）**：
 
 - 完整 P2-04：模型/Preset/推理参数、排队 UI、附件上传/图片/语音、`@` 引用（P3）、`/` 命令（P6）、编辑重发/再生成/分叉/引用等未做；草稿仅进程内、不持久化。
 - 外接键盘、真实 IME composition（中文/换行由 `uitest` 字面注入与 Enter 键码验证，无候选组合事件）、TalkBack、旋转/浅色、其它页面键盘回归未测；多行**发送**未测（多行草稿+增高已测；实际发送两条均单行）；高度封顶/超长多行仅单测。
 - 失败仅真实注入传输失败（uncertain）；确定业务失败/401/403/404/5xx、取消失败/拒绝、非 aborted 的 turn/end 竞争、`发送中`/`停止中…` 瞬态未设备注入或未截图；`rpcId` 自动对账的正向链路（ack 丢失但 Host 已执行→回读清草稿）未设备故障注入，仅单测与代码路径；发送在途切会话的守卫未设备造例（迟到失败横幅不回显原会话、草稿保留，此边界未验证重复发送安全闭环）。
+- **red L3 低项（未修代码、已披露）**：停止受理后、`turn/end` 前刷新/重连/离开会重置 `composerCancelAccepted`/`composerStopping`，后续 `turn/end` 不再写停止确认、旧等待提示可能滞留；发送在途/刚 accepted 时返回列表或重开原会话会重置在途 phase/requestId、accepted 守卫可能被清（草稿已清，但存在竞态窗口）。两条时间窗均未设备造例，保留为后续 P2-04 完整项。
 - 旧 P2-01 README/capabilities 中「P2-04 仍只读占位」等描述均为 P2-01 切片当时事实；本切片后 UI 已改为文本可发送（列表/侧栏/历史旧「只读」措辞已改，P0 自检页保留），但 **P2-04 完整未通过**；P2 框保持 `[ ]`，P0/P1 结论不变。
 
-**红队复核**：待 red-verifier 独立复核（只读；不改 HAP/设备/证据）；评审产物将写入 `artifacts/native/P2-04/red-audit/` 与 `docs/native-acceptance.md` §4I。
+**红队独立复核（red-verifier，2026-12-18 19:31 +08，只读）**：**通过（有保留，仅切片）；无 must-fix。** 独立复算：单测 102/102（composer 9）、P2-04 manifest 36/36（red 复核时；收口 48/48 = 作者 36 + red-audit 12）、P2-01 66/66、runtime 162/18/15/0/123（18 human rpcId 全 distinct/count=1；seq152 completed / seq161 aborted）、10 图+17 份 UI dump 一致、全仓泄漏 1,179 文本/387 已知值/0 命中（高风险 0、新增用户路径 0、10 图字节命中 0）；详见 `artifacts/native/P2-04/red-audit/review.md` 与 `docs/native-acceptance.md` §4I.6。**低项收口**：L1 行数（composer.ts 302 行、NativeWorkspacePage +428/−27 等）已更正；L2 manifest generatedAt 已按实际收口时刻重生成并纳入 red-audit；L3 时间窗已补披露、未修代码；L4 收口状态/标题/anchor 已同步。**P2-04 完整仍未通过；workspace 六个 P2 框保持 `[ ]`；P0/P1/P2-01 历史结论未改；原生仍实验预览。**

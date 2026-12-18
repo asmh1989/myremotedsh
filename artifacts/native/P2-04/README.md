@@ -1,7 +1,7 @@
 # P2-04a Composer 切片：原生文本发送 / 停止 / 每会话草稿 / 离线保留 / rpcId 对账
 
 > 日期：2026-12-18（UTC+8）；lead 自测证据窗口 **19:16–19:19**；最终 HAP **`2421d8b5…`**（19:16:20.850 构建、19:16:27.402 安装）。
-> **状态：lead 自测完成，待 red 独立复核；P2-04 完整仍未通过、workspace 六个 P2 框仍 `[ ]`。** 本切片只把原生 Composer 从只读占位推进到**文本发送 / 停止 / 进程内每会话草稿**，不改变 P0/P1/P2-01 历史结论，也不把 P2 标为完成。红队结论与回填见 `docs/native-acceptance.md` §4I 与 `red-audit/`（待生成）。
+> **状态：lead 自测完成 → red 独立复核：通过（有保留，仅切片）；无 must-fix（2026-12-18 19:31）。P2-04 完整仍未通过、workspace 六个 P2 框仍 `[ ]`。** 本切片只把原生 Composer 从只读占位推进到**文本发送 / 停止 / 进程内每会话草稿**，不改变 P0/P1/P2-01 历史结论，也不把 P2 标为完成。红队结论与回填见 `docs/native-acceptance.md` §4I.6 与 [`red-audit/review.md`](red-audit/review.md)；低项 L1–L4 已在收口处理/披露（见 §6 低项处置）。
 
 ## 1. 结论（lead 口径，非红队结论）
 
@@ -33,13 +33,13 @@
 
 | 文件 | 改动 |
 |---|---|
-| `app/entry/src/main/ets/core/composer/composer.ts`（新增，300 行） | 纯 TS：`SessionDraft`/`getSessionDraft`/`setSessionDraft`（不可变、空文本移除）、`isBlankDraft`、`composerHeightVp`（48–132vp）、`buildPromptArgs`/`buildCancelArgs`、`isAcceptedValue`、`classifyPromptOutcome`（accepted / failed / uncertain 保守分类）、`canSendDraft`（空白、posting、accepted 待回读、未改动 uncertain 均禁发）、`isTurnRunningFromRecords`、`latestTurnEndKind`、`userMessageHasRpcId`。无网络/UI/凭据依赖。 |
+| `app/entry/src/main/ets/core/composer/composer.ts`（新增，302 行） | 纯 TS：`SessionDraft`/`getSessionDraft`/`setSessionDraft`（不可变、空文本移除）、`isBlankDraft`、`composerHeightVp`（48–132vp）、`buildPromptArgs`/`buildCancelArgs`、`isAcceptedValue`、`classifyPromptOutcome`（accepted / failed / uncertain 保守分类）、`canSendDraft`（空白、posting、accepted 待回读、未改动 uncertain 均禁发）、`isTurnRunningFromRecords`、`latestTurnEndKind`、`userMessageHasRpcId`。无网络/UI/凭据依赖。 |
 | `tests/unit/composer.test.ts`（新增，9 测） | 草稿隔离/清空/不 mutation；高度增长/换行/宽字符/封顶；prompt/cancel 请求形状；accepted 严格性；所有 outcome 分类；发送守卫；运行态检测（含 injected user 跳过）；rpcId 仅 human 对账；最新 turn/end kind |
 | `app/entry/src/main/ets/workspace/NativeWorkspacePage.ets` | Composer 状态/方法区（约 1011–1280 行）：draft map、发送/停止、错误/提示、`refreshComposerAfterRecords`/`settleComposerStopIfTurnEnded`/`reconcileComposerFromRecords`；`applyHistoryView`/`flushConversationNow` 末尾刷新；`openHistory`/`backToList` 草稿保存/恢复；回调按 `historySessionId === sessionId` 守卫、accepted 分支只清原会话草稿；`ComposerBar` 整体替换（约 2262 行起）：TextArea（`.height(composerInputHeight())`、`.constraintSize({minHeight:48,maxHeight:132})`、posting 时 `enabled(false)`）+ 发送/停止按钮 + 状态行/字数行；列表/侧栏/历史文案「只读」→ 可发送语义（P0 自检页不变） |
 | `app/entry/src/main/ets/entryability/EntryAbility.ets` | `import { KeyboardAvoidMode, window }`；`onWindowStageCreate` 的 loadContent 回调里 try/catch 调 `mainWindow.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE)` 并记 hilog（失败仅告警）；**全局窗口设置**，仅对话页键盘弹起实测 |
 | `app/entry/src/main/ets/components/ConversationView.ets` | 仅顶部注释更新（说明 P2-04a Composer 在页面内，本组件仍只渲染对话窗口）；无行为改动 |
 
-`git diff --stat`（源码）：`ConversationView.ets` 4 行、`EntryAbility.ets` 10 行、`NativeWorkspacePage.ets` +455/−30 左右；另新增 `composer.ts` 300 行与 `composer.test.ts`。未修改 Host/dsh-Go 源码；未新增依赖；未复制 dsh-Go Flutter/Dart 代码。
+`git show --numstat 16b69ab`（源码）：`composer.ts` **+302**（302 行）、`composer.test.ts` **+210**、`NativeWorkspacePage.ets` **+428/−27**、`EntryAbility.ets` **+9/−1**、`ConversationView.ets` **+2/−2**；合计 **+951/−30**。未修改 Host/dsh-Go 源码；未新增依赖；未复制 dsh-Go Flutter/Dart 代码。
 
 ### 3.1 关键行为与守卫（供复核定位）
 
@@ -89,8 +89,21 @@
 10. **停止边界**：只在「已开始流式生成后」点停止；未测「刚发出、`turn/start` 尚未到」「cancel RPC 超时/拒绝」「turn/end 非 aborted（error/completed 竞争）」；停止后部分思考内容保留由 Host UI 负责（已有 P2-01 渲染），本切片未改阅读器解析。
 11. **其它**：未做发送失败重试退避（明确不自动重试、只允许用户编辑后手动再试）；未做未保存离开确认（草稿随页面实例销毁丢失——只是进程内草稿）；未做长提示/超大响应下 Composer 性能；未做 `TextArea` 复制粘贴菜单/字数上限；未验证多用户/多标签同时写同一会话（Host `mode:'queue'` 语义仅按现有合同）。
 12. **旧 P2-01 文档中的「P2-04 仍为只读占位」描述**是 P2-01 切片当时（18:33–19:00）的事实；本 P2-04a 之后 UI 已可发送文本，但 **P2-04 完整仍未通过**，P2-01 的 12 张图/受审 HAP 事实保持历史不变。
+13. **停止受理后的时间窗（red L3，低/未测边界；已披露、未修）**：`stopConversationFollow()` 会重置 `composerCancelAccepted`/`composerStopping`（由刷新→`loadHistory`、重连→`startConversationFollow`、`backToList` 调用）。若在「停止已受理」之后、Host `turn/end` 之前刷新/重连/离开，后续到达的 `turn/end` 不再写停止确认，旧「停止已受理，等待本轮结束…」提示可能滞留（离开重开会清瞬态）；已实测的 `final-07→08` 路径不受影响。**发送在途/刚 accepted 时返回列表或重开原会话**：`openHistory` 重置在途 `composerPhase/requestId`；若 accepted 回执先到再返回/重开，accepted 守卫会被清（草稿已清，但存在可立即再次发送的竞态窗口）。两者均未设备造例、未宣称安全闭环，列入后续 P2-04 完整项。
 
-## 6. 待 red 独立复核（建议清单）
+## 6. red 独立复核结果与收口
+
+**结论（red-verifier，2026-12-18 19:31 +08；只读）**：**通过（有保留，仅切片）；must-fix：无。** 复核对象 HEAD `93dcae51c35efeb72bd865a6d77a7a604dc5c6a6` / feat `16b69ab3638bf85917f955d877283aad90e3ca35` / HAP `2421d8b5…`/3,081,200 B/19:16:20.850。完整报告 [`red-audit/review.md`](red-audit/review.md)；独立产物 `unit-tests-red.txt`、`runtime-check.*`、`hash-check.*`、`static-check.*`、`device-check.txt`、`leak-audit.*`。**red 未重跑 build、未操作 UI/发 prompt/停启 Host/安装 HAP；设备安装包字节未直接回读（只读 updateTime/前台 + 本地 HAP + 证据窗口一致），不冒充实测设备安装包 hash。**
+
+**独立关键数字**：单测 **102/102**（composer 9）；P2-04 manifest **36/36**（red 复核时）与 HEAD blob 一致；P2-01 **66/66**；runtime JSONL 59 frames / 163 行 / seq0..161 连续、**162/18/15/0/123**（entries 49、reasoning 13、notices 3、human 18、injected 8）；18 个 human rpcId 全 distinct/count=1，全部 `data.source.rpcId`；seq149 `01d1d9b8…`→seq152 completed、seq157 `7d56723d…`→seq161 aborted/user；离线 21 字草稿 human 0/全文 no；中间 5 条 human seq108/117/125/133/141 核实；10 图 + 17 份 `ui-final-*.txt` 一致；A 两行 204px=68vp、89 字长草稿 324px=108vp 与 `composerHeightVp` 一致；全仓泄漏终扫 **1,179 文本 / 387 已知值 / 0 命中**、高风险 0、新增用户路径 0、10 图字节命中 0（`pass=true`）；作者 leak-scan 32/0/1 相容。
+
+**低项处置（收口）**：
+- **L1 文档数字 → 已修**：`composer.ts` 302 行、`composer.test.ts` +210、`NativeWorkspacePage.ets` +428/−27、`EntryAbility.ets` +9/−1、`ConversationView.ets` +2/−2（合计 +951/−30）；README §3/§3.1 与 §4I.1 已改。
+- **L2 manifest 时间 → 已修**：收口重生成 `manifest.txt`（真实 generatedAt 取实际收口时刻，见 manifest 前言；**48 entries/48 文件/48 哈希匹配 = 作者 36 + red-audit 12**，red 复核时作者 36/36）；见 `manifest.txt` 前言与 `unit-tests.txt`/`leak-scan.txt` 重跑。
+- **L3 未测边界 → 已披露**：见 §5.13 与 §4I.6；保留为后续 P2-04 完整项，未修代码、不宣称安全闭环。
+- **L4 收口状态 → 已处理**：README/§6、capabilities §10、workspace 插入进展与 `docs/native-acceptance.md` §4I 标题/§4I.5 已同步为 red 已复核；`red-audit/` 已生成并纳入收口 manifest；P2-01 历史封存未重算（仅其 README 设备状态说明/leak-scan/manifest 已在 lead 提交中同步）。
+
+**red 复核时的建议清单（保留为复核轨迹）**：
 
 - 复跑 `node --test tests/unit/*.test.ts`（期望 102/102）；审 `core/composer/composer.ts` 与 `NativeWorkspacePage.ets` 的发送/停止/对账/守卫；检查是否确实单次 POST、失败不自动重试、accepted 严格、停止以 turn/end 为准、rpcId 只对账 human user/message、无新凭据/owner 值泄漏。
 - 复核 `final-01..10` 截图与 `ui-final-*.txt` 的数值/哈希/时间一致性；核对 `runtime-session-facts.txt` 只读 JSONL 的 162/18/15/0/123 与最早 human rpcIds、最后两个 turn/end。
@@ -100,5 +113,5 @@
 ## 7. 复现与文件索引
 
 - 构建/单测：`node --test tests/unit/*.test.ts`；`. .\scripts\env\activate.ps1; .\scripts\env\Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned`。
-- 证据文件（本目录）：`final-01-composer.jpeg`、`final-02-keyboard.jpeg`、`final-03-draftA-grow.jpeg`、`final-04-draftB.jpeg`、`final-05-draftA-restored.jpeg`、`final-06-send-complete.jpeg`、`final-07-stop-streaming.jpeg`、`final-08-stop-confirmed.jpeg`、`final-09-offline-error.jpeg`、`final-10-offline-after-restore.jpeg`；`ui-final-*.txt`（对应 UI dump）；`runtime-session-facts.mjs`/`.txt`；`build.txt`；`hap-facts.txt`；`device-facts.txt`；`unit-tests.txt`；`leak-scan.cjs`/`.txt`；`manifest.txt`；`red-audit/`（red 复核产物，待生成）。
-- 相关说明：`docs/native-capabilities.md` §10、`docs/native-workspace.md` 插入进展（P2-04a）、`docs/native-acceptance.md` §4I（lead 自测；红队回填待）、`artifacts/native/P2-01/README.md` 顶部后续设备状态说明。
+- 证据文件（本目录）：`final-01-composer.jpeg`、`final-02-keyboard.jpeg`、`final-03-draftA-grow.jpeg`、`final-04-draftB.jpeg`、`final-05-draftA-restored.jpeg`、`final-06-send-complete.jpeg`、`final-07-stop-streaming.jpeg`、`final-08-stop-confirmed.jpeg`、`final-09-offline-error.jpeg`、`final-10-offline-after-restore.jpeg`；`ui-final-*.txt`（对应 UI dump，17 份）；`runtime-session-facts.mjs`/`.txt`；`build.txt`；`hap-facts.txt`；`device-facts.txt`；`unit-tests.txt`；`leak-scan.cjs`/`.txt`；`manifest.txt`；`red-audit/`（red 独立复核：`review.md`、`unit-tests-red.txt`、`runtime-check.*`、`hash-check.*`、`static-check.*`、`device-check.txt`、`leak-audit.*`）。
+- 相关说明：`docs/native-capabilities.md` §10、`docs/native-workspace.md` 插入进展（P2-04a）、`docs/native-acceptance.md` §4I（lead 自测 + §4I.6 red 独立复核）、`artifacts/native/P2-01/README.md` 顶部后续设备状态说明。

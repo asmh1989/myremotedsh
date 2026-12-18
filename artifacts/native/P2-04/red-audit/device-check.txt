@@ -1,0 +1,29 @@
+== P2-04a red read-only device check ==
+capturedAt: 2026-12-18 19:27:09 +08:00
+--- hdc list targets ---
+127.0.0.1:5555
+--- bm dump selected fields (read-only) ---
+"appProvisionType": "debug",
+"versionCode": 0,
+"versionName": ""
+"appSignType": "none",
+"debug": true,
+"versionCode": 1000000,
+"versionName": "0.1.0"
+"firstInstallTime": 1797501348643,
+"hapPath": "/data/app/el1/bundle/public/com.asmh1989.dshremote/entry.hap",
+"installTime": 1797582584917,
+"updateTime": 1797592587402,
+"updateTime": 1797592587402
+--- aa dump -l selected ---
+Mission ID #99  mission name #[#com.huawei.hmos.settings:phone_settings:com.huawei.hmos.settings.MainAbility]  lockedState #0  mission affinity #[]
+Mission ID #28  mission name #[#com.example.harmonyhello:entry:EntryAbility]  lockedState #0  mission affinity #[]
+Mission ID #98  mission name #[#com.asmh1989.dshremote:entry:EntryAbility]  lockedState #0  mission affinity #[]
+app name [com.asmh1989.dshremote]
+bundle name [com.asmh1989.dshremote]
+state #FOREGROUND  start time [10275441]
+app state #FOREGROUND
+--- device date ---
+Fri Dec 18 19:27:09 CST 2026
+--- note ---
+No UI input, no prompt, no install/uninstall/force-stop, no Host start/stop was performed. Only list targets / bm dump / aa dump -l / date were read.

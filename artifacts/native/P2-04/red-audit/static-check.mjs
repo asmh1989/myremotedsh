@@ -1,0 +1,31 @@
+// P2-04a red independent static/semantic checks (read-only on repo; writes only this red-audit output).
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const root=process.cwd();const mod=await import(pathToFileURL(path.join(root,'app/entry/src/main/ets/core/composer/composer.ts')).href);
+const page=fs.readFileSync('app/entry/src/main/ets/workspace/NativeWorkspacePage.ets','utf8');const sdk=fs.readFileSync('app/entry/src/main/ets/services/NativeSessionSdk.ets','utf8');const http=fs.readFileSync('app/entry/src/main/ets/services/NativeHttp.ets','utf8');
+const out=[];const say=(...a)=>out.push(a.join(' '));const ck=(name,cond,detail='')=>say((cond?'ok ':'FAIL ')+name+(detail?' :: '+detail:''));
+say('== P2-04a red independent static/semantic checks ==');say('capturedAt: '+new Date().toISOString());
+const promptCalls=(page.match(/sdk\.call\('session\/prompt'/g)||[]).length;const cancelCalls=(page.match(/sdk\.call\('session\/cancel'/g)||[]).length;ck('single session/prompt call site in page',promptCalls===1,String(promptCalls));ck('single session/cancel call site in page',cancelCalls===1,String(cancelCalls));
+const sendBlock=page.slice(page.indexOf('private sendComposer()'),page.indexOf('private stopComposerTurn()'));const stopBlock=page.slice(page.indexOf('private stopComposerTurn()'),page.indexOf('private composerInputHeight()'));
+ck('sendComposer contains 1 session/prompt and no retry loop',(sendBlock.match(/session\/prompt/g)||[]).length===1&&!/for\s*\(|while\s*\(|retry|setTimeout|\.catch\(.*sendComposer/.test(sendBlock));
+ck('stopComposerTurn contains 1 sdk.call(session/cancel) and no retry loop',(stopBlock.match(/sdk\.call\('session\/cancel'/g)||[]).length===1&&!/\bfor\s*\(|\bwhile\s*\(|\bretry\b|setTimeout/.test(stopBlock));
+ck('SDK.call performs one NativeHttp.postRpc',((sdk.match(/NativeHttp\.postRpc\(/g)||[]).length===1)&&((sdk.match(/NativeHttp\.postRpc/g)||[]).length===1));
+ck('NativeHttp.send creates one request and no retry/redirect loop',((http.match(/http\.createHttp\(\)/g)||[]).length===1)&&!/while\s*\(|for\s*\(|maxRedirects:\s*[1-9]/.test(http));
+ck('send guards canSend + turnRunning',/if \(!this\.canSendComposer\(\) \|\| this\.composerTurnRunning\)/.test(page));
+ck('accepted uses strict isAcceptedValue',/const accepted: boolean = isAcceptedValue\(outcome\.value\);/.test(page)&&/shape\.accepted === true/.test(fs.readFileSync('app/entry/src/main/ets/core/composer/composer.ts','utf8')));
+ck('callbacks check sameSession/historySessionId guard',/const sameSession: boolean = this\.historySessionId === sessionId;/.test(page)&&/this\.historySessionId !== sessionId/.test(stopBlock)&&/this\.historySessionId !== sessionId/.test(sendBlock));
+ck('rpcId helper requires human source + data.source.rpcId',/record\.type !== 'user\/message'/.test(fs.readFileSync('app/entry/src/main/ets/core/composer/composer.ts','utf8'))&&/source\.kind === 'user' && source\.rpcId === rpcId/.test(fs.readFileSync('app/entry/src/main/ets/core/composer/composer.ts','utf8')));
+const heights=[['draftA', 'Draft-A final HAP\nSecond line',68,204],['draftB','Draft-B final second',48,144],['short','请只回复：原生发送闭环 P2-04C。',48,144],['offline','断网发送失败草稿：原文应保留 P2-04C',48,144],['long','请用至少 3500 字，分章节详细讲解 TCP 拥塞控制：慢启动、拥塞避免、快重传、快恢复、CUBIC、BBR，并给出每种算法的伪代码和对比表格。不要调用工具，直接输出完整正文。',108,324]];
+for(const [k,t,vp,px] of heights)ck('composerHeightVp('+k+')='+vp+'vp / '+px+'px',mod.composerHeightVp(t)===vp&&vp*3===px,String(mod.composerHeightVp(t))+'vp');
+// semantic unit edges beyond author tests
+const rec=(type,seq,data)=>({type,seq,time:0,ignorable:false,isAppendSurface:false,isReplacementSurface:false,data});
+ck('accepted strict: true only',mod.isAcceptedValue({accepted:true})===true&&mod.isAcceptedValue({accepted:'true'})===false&&mod.isAcceptedValue({})===false&&mod.isAcceptedValue(null)===false);
+ck('accepted outcome clears; uncertain never clears',mod.classifyPromptOutcome(true,false,'ready',true).phase==='accepted'&&mod.classifyPromptOutcome(true,false,'ready',true).clearDraft===true&&mod.classifyPromptOutcome(true,false,'ready',false).phase==='uncertain'&&mod.classifyPromptOutcome(false,false,'timeout',false).phase==='uncertain'&&mod.classifyPromptOutcome(false,true,'protocol-error',false).phase==='failed');
+ck('canSend guards posting/accepted/uncertain-same',mod.canSendDraft('x','posting','x')===false&&mod.canSendDraft('x','accepted','x')===false&&mod.canSendDraft('x','uncertain','x')===false&&mod.canSendDraft('x','uncertain','y')===true&&mod.canSendDraft('x','failed','x')===true&&mod.canSendDraft('  ','idle','')===false);
+const human=rec('user/message',1,{source:{kind:'user',rpcId:'r1'}});const injected=rec('user/message',2,{source:{kind:'injected',rpcId:'r2'}});const top=rec('user/message',3,{source:{kind:'user'}});ck('userMessageHasRpcId human only',mod.userMessageHasRpcId([human],'r1')===true&&mod.userMessageHasRpcId([injected],'r2')===false&&mod.userMessageHasRpcId([top],'r3')===false&&mod.userMessageHasRpcId([],'r1')===false);
+const run=[rec('user/message',1,{source:{kind:'user',rpcId:'a'}}),rec('assistant/message',2,{})];ck('isTurnRunningFromRecords open/complete/injected',mod.isTurnRunningFromRecords(run)===true&&mod.isTurnRunningFromRecords([...run,rec('turn/end',3,{reason:{kind:'completed'}})])===false&&mod.isTurnRunningFromRecords([rec('user/message',1,{source:{kind:'injected'}})])===false);
+ck('turn/end is only stop confirm source',/kind === 'aborted'/.test(page)&&/Host turn\/end:/.test(page)&&/composerCancelAccepted = true/.test(page)&&/this\.settleComposerStopIfTurnEnded\(\)/.test(page));
+ck('KeyboardAvoidMode.RESIZE in EntryAbility',/setKeyboardAvoidMode\(KeyboardAvoidMode\.RESIZE\)/.test(fs.readFileSync('app/entry/src/main/ets/entryability/EntryAbility.ets','utf8')));
+ck('no new deps in oh-package',!fs.readFileSync('app/oh-package.json5','utf8').includes('composer')&&!fs.readFileSync('app/entry/oh-package.json5','utf8').includes('composer'));
+const here=path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1'));fs.writeFileSync(path.join(here,'static-check.txt'),out.join('\n')+'\n');process.stdout.write(out.join('\n')+'\n');

@@ -1,0 +1,133 @@
+{
+  "schema": "p1-03h-host-diff-v1",
+  "generatedAt": "2026-12-18T15:52:13.883Z",
+  "original": {
+    "runtime": "%TEMP%\\dsh-native-p04",
+    "origin": "http://2.0.1.2:3092",
+    "beforeCapturedAt": "2026-12-18T15:49:58.958Z",
+    "afterCapturedAt": "2026-12-18T15:51:17.532Z",
+    "sessionsBefore": 24,
+    "sessionsAfter": 24,
+    "sessionsEqual": false,
+    "sessionDiff": {
+      "added": [],
+      "removed": [],
+      "changed": [
+        "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+        "session-0eedc011-2f71-421d-880d-a47817f1bb04",
+        "session-cd93f221-697e-4115-b83d-986506a8bf80",
+        "session-3357c086-fe03-492c-8405-0a4e006a4ee4",
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6",
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e"
+      ]
+    },
+    "stableSessionsEqualIgnoringRuntimeProjections": true,
+    "runtimeDerivedSummaryChanges": {
+      "agentAvailable: true -> false": 6,
+      "projectionsKind: \"sequenced\" -> \"cached\"": 6
+    },
+    "workspaceBefore": {
+      "projects": [
+        {
+          "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+          "title": "same-name",
+          "path": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+          "sessionCount": 3
+        },
+        {
+          "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+          "title": "same-name",
+          "path": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+          "sessionCount": 3
+        }
+      ],
+      "archivedCount": 0,
+      "pinnedCount": 0
+    },
+    "workspaceAfter": {
+      "projects": [
+        {
+          "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+          "title": "same-name",
+          "path": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+          "sessionCount": 3
+        },
+        {
+          "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+          "title": "same-name",
+          "path": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+          "sessionCount": 3
+        }
+      ],
+      "archivedCount": 0,
+      "pinnedCount": 0
+    },
+    "workspaceEqual": true,
+    "workspaceDiff": {
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "authorReportedWriteRpcCalls": 0,
+    "originalRuntimeWorkspaceStoreUnchangedFromBackup": true,
+    "originalRuntimeWorkspaceStoreSha256": "e0a8fc9e5f618136fb6c585272685497703aebf18cda605da459434cd0807bad",
+    "persistedDataDirectoriesUnchangedFromBackup": {
+      "homeSessions": true,
+      "homeStorages": true,
+      "homeProfiles": true
+    },
+    "note": "Original runtime was stopped once and restarted unchanged; only the app cold start and refresh ran against it before restore. After the restart 6/24 session summaries report runtime-derived agentAvailable:true->false and projectionsKind:sequenced->cached; all stable row fields, workspace baseline, archived/pinned and persisted home/sessions+storages+profiles files are unchanged. authorReportedWriteRpcCalls is the author ledger, NOT a snapshot observation; no raw RPC/mux frame logs were captured."
+  },
+  "emptyCopy": {
+    "runtime": "%TEMP%\\dsh-native-p04-empty (disposable copy of original runtime; home/storages/workspace.json rewritten to an empty valid workspace store, 0 projects)",
+    "origin": "http://2.0.1.2:3092",
+    "beforeCapturedAt": "2026-12-18T15:50:13.940Z",
+    "afterCapturedAt": "2026-12-18T15:50:59.017Z",
+    "sessionsBefore": 24,
+    "sessionsAfter": 24,
+    "sessionsEqual": true,
+    "sessionDiff": {
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "workspaceBefore": {
+      "projects": [],
+      "archivedCount": 0,
+      "pinnedCount": 0
+    },
+    "workspaceAfter": {
+      "projects": [
+        {
+          "workspaceId": "98f7441b-f488-4655-a5c7-2c4de77d265e",
+          "title": "dsh-native-p103h-fixture",
+          "path": "D:\\dsh-native-p103h-fixture",
+          "sessionCount": 0
+        }
+      ],
+      "archivedCount": 0,
+      "pinnedCount": 0
+    },
+    "workspaceEqual": false,
+    "workspaceDiff": {
+      "added": [
+        {
+          "workspaceId": "98f7441b-f488-4655-a5c7-2c4de77d265e",
+          "title": "dsh-native-p103h-fixture",
+          "path": "D:\\dsh-native-p103h-fixture",
+          "sessionCount": 0
+        }
+      ],
+      "removed": [],
+      "changed": []
+    },
+    "archivedBefore": [],
+    "archivedAfter": [],
+    "pinnedBefore": [],
+    "pinnedAfter": [],
+    "authorReportedWriteRpcCalls": 1,
+    "authorReportedWriteRpc": "workspace/create {request:{path:\"D:\\\\dsh-native-p103h-fixture\"}} (one explicit tap on 确认注册; then workspace/follow readback)",
+    "emptyStoreAfterSha256": "1c0e9d96ea03dcd7a5633804fea415e65633bee5213b9a30ccf79b6555b5ae4c",
+    "note": "Temporary empty copy was served on the same origin http://2.0.1.2:3092 while the original runtime was stopped; original runtime store was untouched (backup hash equal). After the 0->1 project test the empty Host was stopped and the original runtime restarted. authorReportedWriteRpcCalls is the author ledger, NOT a snapshot observation; there are no raw RPC/mux logs."
+  }
+}

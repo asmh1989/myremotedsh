@@ -1,0 +1,10 @@
+P1-03h UI evidence summary (5 JPEG + 5 readable dumps; all 1320x2232 px, dark single-column, 440x744 vp)
+======================================================================================================================
+23:50:27 final-01-empty-official-tree.jpeg / ui-final-01-empty-official-tree.txt — empty Host 0 projects: official tree label, Host 项目 0 / 未分组 24, 新项目 enabled clickable [1085,324][1272,444], 未分组会话 24 (空对话 11).
+23:50:36 final-02-create-dialog-opened.jpeg / ui-final-02-create-dialog-opened.txt — 新项目 tap opens 新建 Host 项目 dialog; project-create-input, 确认注册 disabled, 取消 enabled; 新项目 disabled behind dialog.
+23:50:47 final-03-path-typed-submit-enabled.jpeg / ui-final-03-path-typed-submit-enabled.txt — input value D:\dsh-native-p103h-fixture; keyboard shown; 确认注册 enabled clickable [51,940][981,1084].
+23:50:54 final-04-first-project-created.jpeg / ui-final-04-first-project-created.txt — readback notice 已注册 Host 项目并回读：dsh-native-p103h-fixture（created:true · Host 项目 1 个 · 298 ms）; Host 1 / ungrouped 24; empty project group path D:\dsh-native-p103h-fixture; 刷新 43 ms.
+23:51:25 final-05-original-tree-restored.jpeg / ui-final-05-original-tree-restored.txt — original runtime restored: Host 2 / ungrouped 18 / 24 sessions; 刷新于 12-18 23:51 · 36 ms; no fixture project.
+
+Raw uitest XML and raw snapshot_display JPEGs stayed in %TEMP% (p103h-r0*.xml/.jpeg); only final-* and ui-final-* are committed; raw XML is not retained in the evidence dir.
+All 5 JPEGs were viewed by the author; screenshots show the empty-tree state, dialog, typed path, created project + notice, and restored original tree respectively. No user profile path, owner token, cookie, pairing code, or full deviceId is visible. The long-title header badge overlap in final-04 is disclosed as a visual low.

@@ -1,0 +1,14 @@
+P1-03h unit test record (node --test tests/unit/*.test.ts)
+=============================================================
+Run at 2026-12-18 23:49 +08; exit 0; full output in %TEMP%\p103h-unit.log (not committed).
+Result: tests 204 / pass 204 / fail 0 / cancelled 0 / skipped 0 / todo 0; 21 test files (prior P1-03g 200 pass / 21 files; +4 tests in tests/unit/workspace-admin.test.ts).
+
+New P1-03h cases (all in workspace-admin.test.ts):
+1. P1-03h: ready workspace/follow baseline is the official tree even with zero projects -> workspaceTreeIsOfficial(ready)=true; off/connecting/error/disconnected/empty=false; canOpenWorkspaceCreate(default ready state)=true (no project count gate).
+2. P1-03h: project create entry is closed until the workspace baseline is ready -> off/connecting/error false; disposed true false; showArchived true false.
+3. P1-03h: any open dialog/busy write/menu still blocks the project create entry -> each of createBusy, renameBusy, renameOpen, sessionMenuOpen, archiveBusy, archiveOpen, projectMenuOpen, projectAdminBusy, projectAdminOpen false.
+4. P1-03h: first workspace/create readback verifies at index 0 and rejects a later index -> classifyWorkspaceReadback([created], create target created:true) verified/workspaceCount 1/index 0; [other, created] mismatch detail order.
+
+Existing coverage retained: workspace create/rename/delete/insertBefore builders, create path input checks, readback classifier, move plan; session project tree test already covers no items -> all ungrouped and empty inputs.
+
+Device flow exercised the same first-create readback path (created:true, Host 项目 1 个, 298 ms; r04) and the 0-project official tree (Host 项目 0 个 + 未分组 24; r01).

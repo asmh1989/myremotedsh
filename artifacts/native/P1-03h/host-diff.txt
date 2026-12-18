@@ -1,0 +1,25 @@
+P1-03h Host before/after diff (original runtime + temporary 0-project copy)
+==========================================================================
+
+A. Original runtime %TEMP%\dsh-native-p04 (stopped once, restarted unchanged for the swap)
+- beforeCapturedAt: 2026-12-18T15:49:58.958Z  afterCapturedAt: 2026-12-18T15:51:17.532Z
+- sessions: 24 -> 24; sessionsEqual=false; stableSessionsEqualIgnoringRuntimeProjections=true
+- sessionDiff added=0 removed=0 changed=6 (changed = runtime-derived summary fields only, see below)
+- runtimeDerivedSummaryChanges: {"agentAvailable: true -> false":6,"projectionsKind: \"sequenced\" -> \"cached\"":6}
+- workspace: 2 -> 2 projects; workspaceEqual=true; workspaceDiff added=0 removed=0 changed=0
+- archived=0 -> 0; pinned=0 -> 0
+- authorReportedWriteRpcCalls=0 (author ledger, NOT snapshot observation)
+- workspace.json sha256=e0a8fc9e5f618136fb6c585272685497703aebf18cda605da459434cd0807bad (equal to pre-swap backup: true)
+- persisted data dirs equal to pre-swap backup (sha256 trees): home/sessions=true home/storages=true home/profiles=true
+- Restart side effect: after stop/restart 6/24 session summaries now report agentAvailable true->false and projectionsKind sequenced->cached; all other session fields, workspace baseline, archived/pinned and persisted data files are unchanged. No workspace/create ran on the original runtime. The app was cold-started only; no post-restart send/follow regression was performed.
+
+B. Temporary empty-project copy %TEMP%\dsh-native-p04-empty (same origin http://2.0.1.2:3092; workspace store emptied; disposable)
+- beforeCapturedAt: 2026-12-18T15:50:13.940Z  afterCapturedAt: 2026-12-18T15:50:59.017Z
+- sessions: 24 -> 24; sessionsEqual=true; sessionDiff added=0 removed=0 changed=0
+- projects: 0 -> 1; workspaceDiff added=[{"workspaceId":"98f7441b-f488-4655-a5c7-2c4de77d265e","title":"dsh-native-p103h-fixture","path":"D:\\dsh-native-p103h-fixture","sessionCount":0}] removed=0 changed=0
+- archived: [] -> []; pinned: [] -> []
+- authorReportedWriteRpcCalls=1 (author ledger, NOT snapshot observation): workspace/create {request:{path:"D:\\dsh-native-p103h-fixture"}} (one explicit tap on 确认注册; then workspace/follow readback)
+- empty store after create sha256=1c0e9d96ea03dcd7a5633804fea415e65633bee5213b9a30ccf79b6555b5ae4c
+- Note: the copy was served only while the original runtime was stopped; original runtime store was untouched (backup hash equal). The empty Host was then stopped and the original runtime restarted. No raw RPC/mux frame logs were captured; the write ledger is supported by the UI readback (created:true) and the 0->1 project diff.
+
+Common caveat: snapshots prove visible Host state, not absence of rejected/invisible requests; authorReportedWriteRpcCalls is an author assertion, not a snapshot field.

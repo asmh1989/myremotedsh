@@ -1,0 +1,27 @@
+== P1-03h author leak / evidence-hygiene scan ==
+generatedAt: 2026-12-18T15:54:05.081Z
+text files scanned: 23 (P1-03h evidence + changed docs/sources/tests; excludes scanner output and manifest)
+images in P1-03h: 5 JPEG (final-01-empty-official-tree.jpeg, final-02-create-dialog-opened.jpeg, final-03-path-typed-submit-enabled.jpeg, final-04-first-project-created.jpeg, final-05-original-tree-restored.jpeg); PNG in dir: 0
+image bytes are not text-scanned; the 5 retained JPEGs were reviewed by the author: 0-project official tree (Host 0 / ungrouped 24, 新项目 enabled), create dialog opened, fixture path typed and 确认注册 enabled, first project created + readback notice (Host 1 / ungrouped 24), original runtime restored (Host 2 / ungrouped 18). Fixture path D:\dsh-native-p103h-fixture, %TEMP% session path prefixes only, origin http://2.0.1.2:3092; no user profile path, token, cookie, pairing code or full deviceId appears.
+image dimensions all 1320x2232: true; unique image sha256: 5 of 5 (all unique)
+docs/native-acceptance.md is not in the author scanner scope (it has pre-existing P0 baseline lines); red should include it in the full repo scan.
+host-original-before/after.json and host-empty-before/after.json use sanitized snapshot helper output: fixture cwd prefixes are %TEMP%; origin http://2.0.1.2:3092; the empty-copy fixture path is D:\dsh-native-p103h-fixture; no runtime credentials/token/cookie/pairing code/deviceId. host-diff.json records the original restart side effect (6 runtime-derived summary fields) and the disposable empty-copy 0->1 project diff.
+red-audit/ is red's independent workspace and is excluded here; it will be included unchanged in the closure manifest.
+
+high-risk literal hits: 0
+pre-existing baseline hits (not introduced by P1-03h): 1
+  BASELINE docs/native-capabilities.md [pre-existing P0-06 disclosure line, not introduced by P1-03h]
+
+distinct URLs/origins in scanned text (no query-string values are expected):
+  http://2.0.1.2:3092
+  http://2.0.1.2:3092;
+  http://2.0.1.3:3090
+  http://2.0.1.3:3092
+  https://github.com/ccch1mneyyy/dsh-Go
+
+notes:
+- No known runtime secret values (owner token/cookie/pairing code/deviceId) were loaded for this author scan; red should repeat its full repo scan against live runtime credentials.
+- `unit-tests.txt` contains words like cookie/secret/token only in test names/identifiers of the existing suite; no credential value.
+- Origin http://2.0.1.2:3092, 127.0.0.1:5555, session UUIDs, workspace UUIDs, %TEMP% cwd placeholders, disposable fixture directory D:\dsh-native-p103h-fixture are expected non-secret fixture data. The fixture directory was created only for the disposable empty-copy 0->1 project test; the original runtime workspace store was not modified by the create.
+- 1 successful build, 0 failed builds, 1 install for P1-03h (build1 bd393e05...); prior P1-03g HAP 86060794... was replaced by this install; all final-01..05 captures are on the new HAP. Raw build log was in %TEMP% and is not committed; build facts summarized in build.txt.
+- No raw RPC/mux frame transcript; device captures are hdc uitest dumps + snapshot_display JPEGs; CUA Emulator access was not available this round. Author ledger: 1 explicit workspace/create (empty disposable copy only) + 1 original Host stop/restart pair; no writes to original runtime workspace; no raw logs for RPC count. host-diff.json marks authorReportedWriteRpcCalls as author ledger, not snapshot observation.

@@ -613,3 +613,11 @@
 - **只读/Host/home**：无 prompt/steer/stop/remove/edit/rename/model/preset/workspace 写、无 Toggle/草稿/Asset Store、A 未动；无新 Host 快照、无 host-capture.mjs/pairRemote 调用（复用 P2-04f/host-after.json 只读基线）；home-stat-after.json stat-only 57/57 与 P2-04f 相同（0 changed；含 `.credentials.yaml` size+mtime 未变；不读/不哈希内容）。
 - **red low 待 closure/final**：R-L1 状态变化重建行→展开中的 pending 卡折叠（后续提升展开态；静态 capture 03 不受影响）；R-L2 状态后处理不按 turn 作用域（Q-L3 已披露）；R-L3 无前向配对/legacy 无 id 扫所有 pending/重复 id LIFO/孤儿标题 cosmetic；D-1 manifest 文本数口径（v2 实际 19 文本重算，closure 再核）；D-2 caps 末尾 LF（closure 清理）。
 - **状态**：**作者 MF-1 修复完成；red 定向复核（v2）PENDING**；仅 P2-05a 切片；不计 P2-05/P2-04 完成；P2/P1-05 框 `[ ]`；不默认 native。
+
+### 26.2 lead 收口（closure；本提交；docs/evidence/manifest-only + red-audit 11 + D-3/D-4/D-5 doc-only；SHA/stat 见 git log）
+
+- **状态**：red 首轮 03:19 暂不通过（must-fix 1 MF-1）→ 作者修复 feat `b1c2320fde261116efa4bbe8c0e412def395b705`（03:20:46；4 files +47/−1：`turnRunning?` + ConversationView @Prop + page `turnRunning: this.composerTurnRunning`；+1 测试）→ build2 最终/4 重采/259+22 → red 定向复核 v2 03:27 **`MF-1 closed; recheck PASS`（有保留，仅切片；未决 must-fix 0；`recheck.mjs` 79/79 pass，0 fail，3 soft；D-1/D-2 closed；R-L1–R-L3 接受；Q-L1 设备覆盖限制接受）**；lead closure 加入 red-audit 11 文件（首轮 8 + `recheck.mjs/.txt`、`review-v2.md`），**无 app 源码/tests/HAP/设备/Host/4 捕获变更**；HAP 仍 `00ae79da…`/4,043,722 B/03:20:18.445；build2 后未再构建/安装。
+- **D-3 已修**：v2 XML 实际 01 `刷新于 12-19 03:20 · 75 ms`、04 `03:20 · 14 ms`；README §5/device-facts/ui-evidence-summary/acceptance §4Y.3 已改，去掉旧 03:06/03:07 缓存解释。**D-4 已修**：build2 实际 warning `ConversationView.ets:304:43`（MF-1 +2 行）；README §4/build.txt/acceptance §4Y.3 已改；§4Y.1 build1 301→302 为历史保留。**D-5 部分**：README §8 首轮 red 已纳入 v2 commit 表述；contract §3 加注；源码注释不改（避免源码/HAP 不一致）；D-2 文案更新为已关闭。
+- **保留项**：R-L1（展开中 pending 卡状态变化重建折叠，后续可提升展开态；静态 capture 03 不受影响）、R-L2（状态后处理不按 turn 作用域；Q-L3 已披露）、R-L3（无前向配对/legacy 无 id 扫所有 pending/重复 id LIFO/未知 id 孤儿标题 cosmetic）均接受；Q-L1 设备只覆盖 `完成`+callId、无 live pending 工具捕获，接受为切片覆盖限制；未决 must-fix 0。
+- **closure manifest**：**34 rows / 35 files = 23 author + 11 red-audit + manifest.txt**（按实际生成；excludes manifest；sha/size/HEAD blob 提交后校验）；leak 0 高危/1 既有基线（19 文本）；home stat 57/57 同；无 Host 写/新快照/pairing。
+- **范围**：仅 P2-05a 切片；P2-05（问题/审批/分组摘要等）、P2-04 完整、P1-05、P2-06 未完成；P2/P1-05 框保持 `[ ]`；不默认 native；**red closure check PENDING**；下一步 red closure check → final record。

@@ -1,6 +1,6 @@
 # P2-05a — 工具调用 callId 精确配对 + 工具状态显式化（P2-05 切片；实验预览；不勾 P2-05）
 
-> **状态（作者按 red MF-1 修复后 v2；待 red 定向复核）**：仅 P2-05a 切片，**不计 P2-05 / P2-04 完成**；P2/P1-05 复选框保持 `[ ]`；不默认 native。red 首轮 03:19 **暂不通过（must-fix 1：MF-1 running 接线）**；已修（feat `b1c2320`；03:20:46）、重建/重装/重测/重采（build2 最终 HAP `00ae79da…`/4,043,722 B/03:20:18.445；4 捕获 03:20:30–38）；单测 259/259、focused 22/22；待 red 定向复核。
+> **状态（lead closure；red 定向复核 v2 `MF-1 closed; recheck PASS`；待 red closure-check）**：仅 P2-05a 切片，**不计 P2-05 / P2-04 完成**；P2/P1-05 复选框保持 `[ ]`；不默认 native。red 首轮 03:19 暂不通过（must-fix 1：MF-1 running 接线）；作者修复（feat `b1c2320`；03:20:46）、重建/重装/重测/重采（build2 最终 HAP `00ae79da…`/4,043,722 B/03:20:18.445；4 捕获 03:20:30–38）；red 定向复核 03:27 **`MF-1 closed; recheck PASS`（有保留，仅切片；未决 must-fix 0；79/79 pass，0 fail，3 soft；D-3/D-4 doc-only 由 lead closure 修；D-5 部分）**；单测 259/259、focused 22/22；lead closure 纳入 red-audit 11 文件，closure manifest 34 rows/35 files；red closure check **PENDING**。
 
 ## 1. 切片范围与动机
 P2-01 工具卡此前按 speaker 工具名 **LIFO 近似配对**（`toolCallId` 未参与），无结果卡只显示「已调用」，没有运行/成功/失败/取消/未知区分。本切片补 P2-05 的配对与状态骨架：
@@ -28,17 +28,17 @@ feat `fa0fc0f7996f7f7ca71d1df0d50d827ec524e65c`（03:08:49；5 files +204/−22�
 
 ## 4. 构建/安装/冷启动（2 次构建；build1 被 MF-1 取代；build2 最终）
 - **build1（已取代，不在最终证据）**：03:06:26.052–03:06:40.018；BUILD SUCCESSFUL 13 s 237 ms；CompileArkTS 9 s 847 ms；33 tasks（17 executed/16 up-to-date）；9 既有 warning+No signingConfig；无 ERROR；HAP `2e5e16c0c5ceb3beff4136a1be974c5066b33edb6099c2def70b411209f8777b`/4,042,316 B/03:06:39.898；install 03:06:50.849–51.491（updateTime 03:06:50.579）；coldstart 03:06:51.803–52.284（Mission #225）；4 捕获 03:07。red 首轮审 build1 发现 MF-1；build1 4 捕获不保留为最终证据（旧文件已被 build2 重采覆盖）。
-- **build2（最终）**：03:20:05.723–03:20:18.574；**BUILD SUCCESSFUL in 12 s 156 ms**；33 tasks（17 executed/16 up-to-date）；CompileArkTS 8 s 854 ms；9 既有 ArkTS warning（同 build1：PairingApi 34/35、MarkdownView 128/148、ConversationView 302、NativeWorkspacePage 858/867、Index 95/187）+ No signingConfig；无 ERROR。
+- **build2（最终）**：03:20:05.723–03:20:18.574；**BUILD SUCCESSFUL in 12 s 156 ms**；33 tasks（17 executed/16 up-to-date）；CompileArkTS 8 s 854 ms；9 既有 ArkTS warning（同 build1：PairingApi 34/35、MarkdownView 128/148、ConversationView 304:43、NativeWorkspacePage 858/867、Index 95/187）+ No signingConfig；无 ERROR。
 - **最终 HAP**：`00ae79daf5fa4c43f597ed843cfee55ffabafcb37e53c6b2557d1159c71d480c` / **4,043,722 B** / 03:20:18.445 +08。基线（P2-04f final）`ff12eb36…`/4,035,235 B/02:40:08.282。
 - install2：03:20:21.258–03:20:21.836；updateTime `1797621620985` = 03:20:20.985；firstInstallTime 不变。coldstart2：03:20:22.201–03:20:22.662；Mission **#226**；com.asmh1989.dshremote EntryAbility。build2 后未再构建/安装/冷启动。
 - 详见 `build.txt` / `hap-facts.txt`。
 
 ## 5. 设备证据（只读；复用既有 B 历史；全部来自 build2 最终 HAP）
 4 组捕获（JPEG+XML 各 4；全 1320×2232；4/4 唯一；无 PNG）：
-- `01-coldstart-list`（XML 03:20:30.018 / JPEG 30.489）：24 会话；B 行 `撰写《排队》中文文章` @645,1953；刷新于 12-19 03:06 · 61 ms。
+- `01-coldstart-list`（XML 03:20:30.018 / JPEG 30.489）：24 会话；B 行 `撰写《排队》中文文章` @645,1953；刷新于 12-19 03:20 · 75 ms。
 - `02-b-open`（XML 03:20:32.953 / JPEG 33.472）：底部 `事件 119 · 用户 7 · 助手 5 · 工具 14 · 隐藏 86`；`实时连接`；两张 `工具 · pwsh` 均 `完成`（无旧「已调用」）；下方 `请只回复：P2-04F 最终注入成功。` 与回复 `P2-04F 最终注入成功。`。
 - `03-tool-expanded`（XML 03:20:35.535 / JPEG 36.041）：点第一张卡(250,670)展开：`工具 · pwsh`、`完成`、`收起`、`调用 ID call_324881207fca483c9d8081e4`、`参数`；Preset standard · 已锁定、模型 vigo-dsv41-flash · Low、空输入框、发送 disabled。该 id 对应 P2-04f/host-after.json `tool/call seq99` 与 `tool/result seq102` 同 `message.toolCallId`、isError=false。参数长，结果区在视口下方（未入 capture 03）。
-- `04-final-list`（XML 03:20:38.259 / JPEG 38.746）：返回列表：24 会话，B 标题不变，`刷新于 12-19 03:07 · 38 ms`（列表缓存时间；见 ui-evidence-summary）。
+- `04-final-list`（XML 03:20:38.259 / JPEG 38.746）：返回列表：24 会话，B 标题不变，`刷新于 12-19 03:20 · 14 ms`。
 - 设备动作仅：冷启动、打开 B、展开第一张工具卡、返回；**无 prompt/steer/stop/remove/rename/model/preset/workspace 写、无 Toggle、无草稿/Asset Store**；A 未动；无队列/草稿新建。
 - **Host 基线**：未做新 Host 快照（避免 `host-capture.mjs` 的 `pairRemote` 写路径）；复用 `P2-04f/host-after.json`（B events 119、idle、queue []）。B 基线 7 个 pwsh 调用（seq23/47/55/72/81/99/108）+ 7 结果（seq26/50/58/75/84/102/111）全 isError=false；14 工具 entry 与 UI「工具 14」一致。
 - **home 仅 stat**：build2 流程后 `home-stat-after.json` 相对 P2-04f/home-stat-after.json **57/57 相同（size+mtimeMs；0 changed）**，含 `.credentials.yaml` size/mtime 未变；未读/未哈希内容；无新 pairing；`home-stat-diff.txt`。
@@ -55,17 +55,17 @@ feat `fa0fc0f7996f7f7ca71d1df0d50d827ec524e65c`（03:08:49；5 files +204/−22�
 - **Q-L7（P2-05 未完成）**：无问题单选/多选/文字/跳过、无审批 UI、无同类工具摘要合并、无耗时/分组；不勾 P2-05；P2-04 完整仍缺多行/IME/外接键盘/失败保留等。
 - **Q-L8（构建/设备副作用）**：2 builds / 2 installs / 2 cold starts（build1 因 MF-1 取代；已披露）；无 build 作废掩盖；无 Host 写；无 Toggle/设置；无凭据内容读取；无密钥入证据；build2 后无重装。
 - **Q-L9（实现语义）**：`ConversationTool.state` 单一来源；`toolStateLabel` 映射；`toolCallId` 可选兼容；`turnRunning` 可选，legacy streaming 保留；MF-1 已修；无 red 未决 must-fix（待定向复核）。
-- **red low（待 closure/final 处置）**：R-L1 状态变化重建行致展开中的 pending 卡折叠（建议后续提升展开态；静态 capture 03 不受影响）；R-L2 状态后处理不按 turn 作用域（作者 Q-L3 已披露）；R-L3 无前向配对/legacy fallback 扫所有 pending/重复同 id LIFO/孤儿标题「工具 · 工具结果」（cosmetic）；D-1 manifest 文本数口径（本 v2 已按实际 19 文本重算/统一，closure 再核）；D-2 caps §26 末尾 LF（closure 清理）。
+- **red low 处置（已由 lead closure/red v2 确认）**：R-L1 状态变化重建行→展开中的 pending 卡折叠（接受；后续可提升展开态；静态 capture 03 不受影响）；R-L2 状态后处理不按 turn 作用域（接受；Q-L3 已披露）；R-L3 无前向配对/legacy 无 id 扫所有 pending/重复 id LIFO/孤儿标题 cosmetic（接受）；**D-1 已统一为实际 19 文本（closed）；D-2 caps 末尾 LF 已修（closed）；D-3 v2 重采刷新标签更正为 03:20 · 75 ms / 03:20 · 14 ms；D-4 build2 warning 更正为 ConversationView.ets:304:43（均 lead closure 修）；D-5 部分修（README §8 首轮 red 已纳入 v2 commit；contract §3 加注；源码注释不改；D-2 文案由 closure 更新）**。
 
 ## 7. red 独立复核
 - **首轮（2026-12-19 03:19 +08；task-50；对象 author `ebd1ef3` / feat `fa0fc0f` / build1 HAP `2e5e16c0…`）**：**暂不通过（must-fix 1：MF-1）**；仅 P2-05a 切片。独立核验通过：B 7 calls/7 results 全 id 非空唯一 1:1、seq99/102 对应 capture 03；精确配对/显式孤儿/legacy 一致/旧字段零回归；五态/标签/key/ForEach/`调用 ID`；4 捕获/HAP/安装/冷启动/home/pairing 声明；独立单测 258/258、focused 21/21；author manifest 23 rows/24 files；全仓 leak pass=true；`checks.mjs` **121/121 pass，0 fail，7 soft**。
 - **MF-1**：`running` 只由 `ConversationView.streaming`（assistant 文本流）派生；真实 pending 工具窗口 `streaming=false` → unknown，页面路径不可达 running；要求独立真实 turn-running 输入+纯函数/接线测试+重建/重装/重测/证据更新+red 定向复核。**已修**（见 §2；feat `b1c2320`；build2 最终；4 捕获 03:20 重采；259/259、22/22）。
 - **low（首轮）**：R-L1 状态换 key 重建行→展开卡折叠；R-L2 状态后处理不按 turn 作用域；R-L3 无前向配对/legacy 扫全部 pending/重复 id LIFO/孤儿标题 cosmetic；D-1 文本数 18 vs 19；D-2 caps §26 末尾 LF。D-1/D-2 与 R-L1/R-L2/R-L3 的处置由 closure/final 记录（无源码改动或仅 doc）；待 red 判定。
-- **red 定向复核（v2，待做/PENDING）**：待 red 复核 feat `b1c2320`、build2 最终 HAP/4 捕获/259+22/文档与 MF-1 接线；产物与结论由 red 写入 `red-audit/` 追加或新文件；本节/acceptance 待回填。
+- **red 定向复核 v2（2026-12-19 03:27 +08；task-51；只读；对象 v2 HEAD `5fd6b7c` / feat2 `b1c2320` / build2 `00ae79da…`）**：**`MF-1 closed; recheck PASS`（有保留，仅切片；未决 must-fix 0）**；`recheck.mjs` 79/79 pass、0 fail、3 soft；真实 Host B 7 个 tool/call × 3 pending 切片 21/21 running（旧参数 21/21 unknown）；独立 259/259 + focused 22/22；独立复核 build2 HAP/2+2+2/4 重采/Host seq99-102/home 57/57/无 Host 写；D-1/D-2 closed；R-L1–R-L3 接受；Q-L1 设备覆盖限制接受；D-3/D-4 doc-only 由 lead closure 修（本提交已改）；red 新 3 文件 `recheck.mjs/.txt`、`review-v2.md` + acceptance red v2 notes；首轮 8 文件原样保留。**待 red closure check（PENDING）**。
 
-## 8. 提交链与证据清单（v2 author state）
-- 基线 `66a7b46b51028f0becae8c23c953d2ae582a05e6`（P2-04f final，03:04:41）→ feat1 `fa0fc0f7996f7f7ca71d1df0d50d827ec524e65c`（03:08:49；5 files +204/−22）→ author v1 `ebd1ef363c08d093348a15465ae8eb05019ea6a6`（03:09:55；27 files +983）→ **feat2/MF-1 fix `b1c2320fde261116efa4bbe8c0e412def395b705`**（03:20:46；4 files +47/−1）→ **author v2 证据更新（本提交；待提交/待 red recheck）** → red 定向复核 → lead closure → final。
-- red-audit 8 文件（首轮 03:19；未提交，由 closure/final 纳入）：`review.md`、`checks.mjs/.txt`、`leak-audit.cjs/.json/.txt`、`unit-tests-red.txt`、`tool-callid-focused-red.txt`（red 独立；作者不改）。
+## 8. 提交链与证据清单（lead closure state）
+- 基线 `66a7b46b51028f0becae8c23c953d2ae582a05e6`（P2-04f final，03:04:41）→ feat1 `fa0fc0f7996f7f7ca71d1df0d50d827ec524e65c`（03:08:49；5 files +204/−22）→ author v1 `ebd1ef363c08d093348a15465ae8eb05019ea6a6`（03:09:55；27 files +983）→ **feat2/MF-1 fix `b1c2320fde261116efa4bbe8c0e412def395b705`**（03:20:46；4 files +47/−1）→ **author v2 证据 `5fd6b7c314cd0c0d913f86232f8ed48b61c9401f`**（03:22:11；30 files +1869/−437；含 author v2 证据 + red 首轮 8 文件 + docs v2）→ red v2 recheck 03:27（新增 `recheck.mjs/.txt`、`review-v2.md` + acceptance red v2 notes）→ **lead closure（本提交；SHA/stat 见 git log；纳入 red-audit 11 文件 + D-3/D-4/D-5 doc-only + closure manifest 34 rows/35 files = 23 author + 11 red + manifest）** → red closure check（PENDING）→ final record（待做）。
+- red-audit **11 文件**（red 独立；均不由作者修改）：首轮 8（`review.md`、`checks.mjs/.txt`、`leak-audit.cjs/.json/.txt`、`unit-tests-red.txt`、`tool-callid-focused-red.txt`；已由 v2 commit 原样纳入；首轮 v1 历史，不对 v2 重跑/覆盖）+ v2 3（`recheck.mjs`、`recheck.txt`、`review-v2.md`）；首轮 `checks.mjs` 121/121（0 fail，7 soft）；v2 `recheck.mjs` 79/79（0 fail，3 soft）；均由 lead closure 纳入 closure manifest（author manifest 不含 red-audit）。
 - 本目录：README、manifest、build、hap-facts、tool-callid-contract、device-facts、ui-evidence-summary、unit-tests、tool-callid-focused、leak-scan(.cjs/.txt)、home-stat-after.json、home-stat-diff.txt、4 JPEG + 4 XML、capture.ps1、ui-reader.mjs、home-stat.cjs；v2 已重写 build/hap/device/ui/contract/README 并重跑单测/home/leak。
 
 ## 9. 复现

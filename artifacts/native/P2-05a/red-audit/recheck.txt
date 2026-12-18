@@ -1,0 +1,96 @@
+== red-verifier P2-05a v2 targeted recheck (MF-1 running wiring) ==
+generatedAt: 2026-12-18T19:28:50.310Z
+object: v2 HEAD 5fd6b7c314cd0c0d913f86232f8ed48b61c9401f (2026-12-19T03:22:11+08:00); feat2 b1c2320fde261116efa4bbe8c0e412def395b705; v1 ebd1ef363c08d093348a15465ae8eb05019ea6a6 / feat1 fa0fc0f7996f7f7ca71d1df0d50d827ec524e65c; baseline 66a7b46b51028f0becae8c23c953d2ae582a05e6
+run point: first-round red 8 files unchanged in v2 commit; red v2 adds recheck.mjs/.txt + review-v2.md + acceptance red v2 notes.
+scope: repo/HAP/TEMP read-only; no device I/O; no Host write; no .credentials.yaml content read.
+PASS chain: feat2 object/subject/time — fix(native): P2-05a wire real turn-running into tool state @ 2026-12-19T03:20:46+08:00
+PASS chain: author v2 object/subject/time — docs(native): P2-05a v2 evidence after MF-1 fix and red first review @ 2026-12-19T03:22:11+08:00
+PASS chain: parent links AUT2→FEAT2→AUT1→FEAT1→BASE
+PASS chain: v1/base infos unchanged
+PASS feat2: exactly 4 files +47/-1 — ConversationView.ets +2/-0; conversation.ts +8/-1; NativeWorkspacePage.ets +1/-0; conversation.test.ts +36/-0
+PASS feat2: no history.ts / pairing / HAP / docs / other evidence changes
+PASS author v2 scope: 30 files +1869/-437; 8 recaptures + 11 author text + 8 first red + 3 docs only — M=22 A=8 D=0
+PASS author v2: 8 captures + 11 author text + 3 docs are M; first red 8 are A; no app/tests/HAP changes
+PASS author v2: P2-04f / build outputs / tools / scripts / root README untouched; artifacts changes only P2-05a
+PASS worktree: HEAD at v2 author commit
+PASS author files: 24 top-level files unchanged set
+PASS red-audit: 11 expected files (8 v1 + recheck.mjs/.txt + review-v2.md) — checks.mjs, checks.txt, leak-audit.cjs, leak-audit.json, leak-audit.txt, recheck.mjs, recheck.txt, review-v2.md, review.md, tool-callid-focused-red.txt, unit-tests-red.txt
+PASS first-round red 8 files byte-identical to v2 commit (not modified by red v2)
+PASS first-round red 8 files are A in v2 commit and unchanged in worktree
+PASS worktree: only acceptance red v2 notes + 3 new red files changed; no source/tests/HAP/author evidence changes — [" M docs/native-acceptance.md","?? artifacts/native/P2-05a/red-audit/recheck.mjs","?? artifacts/native/P2-05a/red-audit/recheck.txt","?? artifacts/native/P2-05a/red-audit/review-v2.md"]
+PASS author v2 files worktree == v2 HEAD blobs (24/24)
+PASS docs v2: v1 §4Y.1 author evidence + §4Y.2 red first review blocks preserved byte-identically
+PASS docs v2: §4Y.3 author MF-1 fix + top v2 note present; P2/P1-05 boxes remain [ ]; not P2-05/P2-04 complete; not default native
+PASS docs v2: caps §26.1 + workspace P2-05a v2 note appended/updated; historical caps §26 kept
+MF-1 section...
+PASS MF-1 static A: ConversationBuildOptions.turnRunning?: boolean exists; pending = turnRunning===true || streaming===true (after notice checks)
+PASS MF-1 static B: ConversationView @Prop turnRunning default false; model forwards turnRunning:this.turnRunning alongside streaming:this.streaming
+PASS MF-1 static C: page passes turnRunning: this.composerTurnRunning; composerTurnRunning = convStreamingPlain || isTurnRunningFromRecords(historyRecords)
+PASS MF-1 static D: single ConversationView call site; single buildConversation call; turnRunning occurs only expected files
+PASS MF-1 static E: streaming still drives text tail/indicator; turnRunning not used for loading/tail
+PASS MF-1 static F: composerTurnRunning is refreshed each flush after history/streaming updates; convTick/watch exists
+PASS MF-1 tests: +1 case covers streaming:false+turnRunning:true→running, false→unknown, legacy streaming→running, real open-turn isTurnRunningFromRecords, page/view static wiring
+PASS MF-1 tests: imports isTurnRunningFromRecords/readFileSync; old 3 P2-05a tests retained
+PASS Host v1 facts retained: 119 events; user 7/assistant 5/tools 7+7/hidden 86; seqs 23/47/55/72/81/99/108 & 26/50/58/75/84/102/111; seq99/102 id call_324881207fca483c9d8081e4
+PASS turnRunning pure: true+streaming false→running; false→unknown; legacy streaming true→running; default (no option)→unknown
+PASS state precedence with turnRunning true: later aborted→canceled, interrupted→unknown, error result→error, success result→success; pending never success
+PASS state keys: running vs unknown/canceled/error/success differ; base key stable; labels unchanged
+PASS streaming separation: text tail still follows streaming (true→streaming item; false→item.streaming=false); turnRunning alone adds no tail and model.streaming unchanged
+PASS real Host pending slices: all 7 calls at tool/call + job/registered + job/settled are isTurnRunningFromRecords=true and derive running with page-equivalent turnRunning — 23@23:running/R 23@24:running/R 23@25:running/R 47@47:running/R 47@48:running/R 47@49:running/R 55@55:running/R 55@56:running/R 55@57:running/R 72@72:running/R 72@73:running/R 72@74:running/R 81@81:running/R 81@82:running/R 81@83:running/R 99@99:running/R 99@100:running/R 99@101:running/R 108@108:running/R 108@109:running/R 108@110:running/R
+PASS real Host pending slices: with old turnRunning=false, all 21 slices derive unknown (MF-1 reproduction); no running in old path
+PASS real Host full B: isTurnRunningFromRecords=false; buildConversation with streaming=false+turnRunning=false → all 7 success, no running/pending
+PASS real Host result slices: after tool/result (turn still open) each paired card is success (not running); turn running signal remains true until turn/end
+PASS regression v1→v2: complete B 28 items all old fields + keys + states identical (all success)
+PASS regression v1→v2: legacy no-id corpus old fields/keys/states identical (LIFO + orphan preserved)
+PASS independent tests: full 259/259/0 across 25 files — {"status":0,"tests":259,"pass":259,"fail":0} files=25
+PASS independent tests: focused 22/22/0 (conversation+history) — {"status":0,"tests":22,"pass":22,"fail":0}
+PASS author v2 test logs match: 259/259 + focused 22/22; MF-1 test title present; red v1 logs remain historical 258/21
+MF-1 checks done
+PASS HAP final = build2 00ae79da… / 4,043,722 B / 03:20:18.445; != superseded build1 — 00ae79daf5fa…/4043722/2026-12-19T03:20:18.445Z
+PASS HAP2 contains turnRunning/composerTurnRunning + all state/callId labels/symbols; old 已调用 absent
+PASS HAP2 mtime before all build2 captures (03:20:18 < 03:20:30)
+PASS TEMP: exactly 2 p205-build logs (build1 + build2; no build3)
+PASS TEMP build2 log: BUILD SUCCESSFUL 12 s 156 ms; 33 tasks 17/16; CompileArkTS 8 s 854 ms
+PASS TEMP build2 log: 9 ArkTS warnings, No signingConfig, no ERROR; actual ConversationView warning at 304:43
+PASS TEMP build1 log still historical: 13 s 237 ms / ConversationView 302
+PASS TEMP install2 log: install bundle successfully
+PASS TEMP coldstart2 logs: force stop + start ability successfully
+PASS TEMP coldstart2 log: start ability successfully
+PASS TEMP bm2: updateTime 1797621620985 (03:20:20.985) / firstInstallTime 1797501348643 unchanged
+PASS TEMP aa2/aa2l: Mission #226 dshremote EntryAbility FOREGROUND
+PASS TEMP aa2l: Mission #226 FOREGROUND (short list)
+PASS author v2 build/hap/README state 2 builds/2 installs/2 cold starts, build2 final, build1 superseded, no build3
+PASS home-stat: 57 keys, stat-only {size,mtimeMs}, identical to P2-04f (including .credentials.yaml stat)
+PASS home-stat-diff: 57/57 same, 0 changed; no host-*.json / host-capture.mjs / pairing artifacts; no new snapshot
+PASS captures: 4 JPEG + 4 XML, no PNG; all 4 JPEG 1320x2232; unique 4/4 images + 4/4 XML
+PASS captures: all 8 mtimes match v2 table (within 1.5 ms) + chronological XML-before-JPEG / 01→04
+PASS v2 XML 01: 24 sessions / B title / actual refresh text = 03:20 · 75 ms
+PASS v2 XML 02: events 119/用户7/助手5/工具14/隐藏86, 实时连接, two 完成 pwsh cards, prompt+reply, no 已调用
+PASS v2 XML 03: expanded first card 完成/收起/调用 ID/callId/参数; no 结果/错误结果/已调用; standard locked; vigo-dsv41-flash Low; send disabled
+PASS v2 XML 04: 24 sessions / B title / actual refresh text = 03:20 · 14 ms
+PASS all 8 captures changed vs v1 blobs (retaken, not recycled): JPEG+XML hashes differ from AUT1
+PASS capture 03 callId == Host seq99/102; 7 calls/7 results all success; events 119
+PASS D-3 detection: v2 XML refresh labels are 03:20 · 75 ms (01) and 03:20 · 14 ms (04); stale v1 refresh times found in author docs at this audit point = true
+PASS D-4 detection: build2 log actual ConversationView warning = 304:43; stale 302 claims found in v2 docs at this audit point = true
+PASS D-1/D-2 closed: manifest 19 text, leak-scan 19, README/acceptance 19; caps ends LF; all 16 author text LF/0 CR
+PASS author leak-scan: 19 text / high-risk 0 / baseline 1 (P0-06)
+PASS v2 manifest: 23 rows / 24 files = 23 author + manifest; rows == author files minus manifest; no red/build/temp/PNG
+PASS v2 manifest: 23/23 sha256+size match worktree; 23/23 == AUT2 blobs; 24/24 worktree == AUT2
+PASS v2 manifest: generatedAt 19:22:07.743Z=03:22:07+08; author state 03:22; red recheck pending; states MF-1 fixed/build2 final/4 recaptures/2-2-2
+PASS v2 manifest: excludes red-audit (0 red rows) and notes closure will include red unchanged; no claim P2-05 complete
+PASS v2 docs: README/build/hap/device/ui/contract all reference build2 00ae79da / 03:20:18.445 / Mission #226 / updateTime 03:20:20.985; no build1 as final
+PASS v2 docs: 259/259 + focused 22/22 + 25 files referenced; 19 text & D-1/D-2 noted fixed; P2/P1-05 boxes [ ]
+PASS red v2: new files present; first-round 8 unchanged; total red-audit 11; acceptance red v2 notes §4Y.4/top/row/ledger present
+PASS red v2: acceptance diff vs AUT2 only red v2 insertions + P2 row status append; author §4Y.1/§4Y.2/§4Y.3 blocks intact
+PASS red v2: no NEW raw user-profile path occurrences (author baseline preserved); new red files contain none; no .credentials.yaml content read claim
+PASS closure expectation: author manifest 23/24; red-audit 11 (8 v1 + 3 v2); expected closure manifest 34 rows/35 files = 23 author + 11 red + manifest (closure-check 2 would make 36/37)
+
+checks: 79 total, 79 pass, 0 fail, 3 soft
+soft / findings:
+  [D-3] doc/evidence low (closure/final fix required; no code/HAP impact): v2 recaptured XML says 01 刷新于 03:20 · 75 ms, 04 刷新于 03:20 · 14 ms; README lines 38/41, device-facts line 18, ui-evidence-summary line 7 (03:06 cache), acceptance §4Y.3 (AUT2 line 2173) say stale v1 03:06·61 ms / 03:07·38 ms. Correct docs before final record; recompute manifest/leak if docs change.
+  [D-4] doc-only low (closure/final fix): build2 TEMP log shows ConversationView.ets:304:43 (+2 lines from turnRunning); README line 31, build.txt line 20, acceptance §4Y.3 (AUT2 line 2172) say 302 (build1 value). Correct to 304 at closure/final; no functional impact.
+  [D-5] optional doc/comment nits (non-blocking, closure may polish): README §8 says first-round red 8 未提交, but v2 commit 5fd6b7c includes them unchanged (manifest correctly excludes them); contract §3 retains old streaming-only line (addendum lines 51-55 correctly supersede it); conversation.ts:242-246 comment still says running only while live stream active (code uses turnRunning too); docs say D-2 caps EOF LF is for closure cleanup, but caps now ends LF (D-2 fixed in bytes).
+MF-1: CLOSED — real turnRunning wiring verified; running reachable from composerTurnRunning→ConversationView→buildConversation with streaming=false; old path reproduced unknown
+review findings: 0 must-fix; MF-1 closed; recheck PASS (有保留，仅切片); D-3/D-4 doc-only closure/final fixes required; D-5 optional; R-L1–R-L3 accepted; Q-L1 device-coverage reservation accepted; D-1/D-2 closed.
+stats: author 24 files (manifest 23 rows/24 files); red-audit 11 files; HAP2 00ae79da…/4,043,722 B; 4 JPEG+4 XML 1320x2232 unique; B 119 events/7 pairs all success; independent tests 259/259 + focused 22/22.
+note: author v2 manifest excludes red-audit; closure/final must include red first 8 (already in v2 commit, unchanged) + new 3; expected 34 rows/35 files (then closure-check 2 -> 36 rows/37 files; recompute as actual).

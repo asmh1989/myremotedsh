@@ -12,7 +12,7 @@ slice: P2-05a (pull-forward of P2-05 tool callId pairing / explicit states). Sli
 - tool-call: tool.callId = entry.toolCallId if non-empty, else entry.detail (legacy compatibility); pending tool indices tracked.
 - tool-result with non-empty toolCallId: exact match against pending tools whose tool.callId equals it (reverse scan over pending list; unique id expected). No name matching and no LIFO fallback when an explicit id is present.
   - If no pending call has that id: keep an explicit orphan result item with tool.callId = the result's toolCallId, args '', hasResult true, result text kept; the unrelated pending call is NOT consumed.
-- tool-result without toolCallId (legacy/synthetic entries only): existing name/LIFO fallback retained (empty name matches any pending name).
+- tool-result without toolCallId (legacy/synthetic entries only): existing name/LIFO fallback retained (empty name matches any pending name). (v1 wording; after red MF-1 fix, `running` for pending calls is driven by `turnRunning===true || streaming===true`; `streaming` alone is not the real page signal — see addendum 7.)
 - Result pairing sets hasResult true, result/resultDetail, resultIsError, and state success|error.
 - Multiple same-name calls finishing out of order now attach each result to the call with the matching callId (unit test).
 

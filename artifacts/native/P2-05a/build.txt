@@ -17,7 +17,7 @@ MF-1 fix (feat b1c2320; 03:20:46 +08; 4 files +47/−1):
 
 build2 (final; after MF-1 fix):
 - 2026-12-19 03:20:05.723–03:20:18.574 +08; exit 0; BUILD SUCCESSFUL in 12 s 156 ms; 33 tasks (17 executed, 16 up-to-date); CompileArkTS 8 s 854 ms; 9 pre-existing ArkTS warnings + No signingConfig; no ERROR.
-- warnings: PairingApi.ets:34:36, 35:25; MarkdownView.ets:128:43, 148:23; ConversationView.ets:302:43; NativeWorkspacePage.ets:858:5, 867:5; Index.ets:95:23, 187:23 (all same warning sites as build1/P2-04f; ConversationView 301→302 because one import line was added).
+- warnings: PairingApi.ets:34:36, 35:25; MarkdownView.ets:128:43, 148:23; ConversationView.ets:304:43; NativeWorkspacePage.ets:858:5, 867:5; Index.ets:95:23, 187:23 (same warning sites as build1/P2-04f; build1 ConversationView=302, build2 ConversationView=304:43 because the MF-1 turnRunning prop added 2 lines).
 - HAP: 00ae79daf5fa4c43f597ed843cfee55ffabafcb37e53c6b2557d1159c71d480c / 4,043,722 B / 03:20:18.445; see hap-facts.txt.
 - build2 install: 03:20:21.258–03:20:21.836; updateTime 1797621620985 = 03:20:20.985; firstInstallTime unchanged.
 - build2 coldstart: 03:20:22.201–03:20:22.662; Mission ID #226.

@@ -4,7 +4,7 @@ device: HarmonyOS emulator dsh_remote_api26; 1320x2232 display; app com.asmh1989
 4 captures, 4 JPEG + 4 XML, ALL retaken from build2 final HAP after red MF-1 fix; all JPEG 1320x2232, 4/4 unique sha256; no PNG. Build1 captures at 03:07 are superseded and not retained as final evidence.
 
 01-coldstart-list (XML mtime 2026-12-19 03:20:30.018 +08; JPEG 03:20:30.489 +08)
-- cold start list after build2 install: 共 24 个会话 · Host 项目 2 个 · 未分组 18; 刷新于 12-19 03:06 (list cache timestamp; capture at 03:20:30); B row 撰写《排队》中文文章 at (645,1953); P2-04C 模型选择通过 row present. No modal/Toggle/draft/queue panel.
+- cold start list after build2 install: 共 24 个会话 · Host 项目 2 个 · 未分组 18; 刷新于 12-19 03:20 · 75 ms; B row 撰写《排队》中文文章 at (645,1953); P2-04C 模型选择通过 row present. No modal/Toggle/draft/queue panel.
 - sizes: XML 84,409 B sha256 8518714f29aa0237…; JPEG 201,969 B sha256 75b04929ec904f07….
 
 02-b-open (XML 03:20:32.953 +08; JPEG 03:20:33.472 +08)

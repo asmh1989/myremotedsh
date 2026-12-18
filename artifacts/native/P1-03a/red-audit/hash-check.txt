@@ -1,0 +1,98 @@
+== P1-03a red independent manifest/hash/commit audit ==
+capturedAt: 2026-12-18T11:59:46.321Z
+HEAD: 2ac08973be56f013401cfcf992d646bbcd75ec24
+status: "M docs/native-acceptance.md\n?? artifacts/native/P1-03a/red-audit/"
+HEAD committer date: 2026-12-18T19:57:13+08:00
+HEAD author date: 2026-12-18T19:57:13+08:00
+P1-03a manifest entries=36; files(excl manifest, red-audit)=36; uncovered=[]; listed-nonexistent=[]; bad sha/size=0; HEAD blob exact=36, LF-normalized worktree content matches blob=0 (CRLF worktree files: 0), bad=0
+P1-03a manifest generatedAt: generatedAt: 2026-12-18T19:57:09+08:00 (lead evidence/docs finalized; interim author-only manifest while red audit is in progress; will be regenerated at closure to include red-audit)
+P1-03a manifest mtime=2026-12-18T11:57:09.592Z
+P2-04 manifest entries=48; files(excl manifest)=48; uncovered=[]; listed-nonexistent=[]; bad sha/size=0; HEAD blob exact=43, LF-normalized worktree content matches blob=5 (CRLF worktree files: 5: red-audit/device-check.txt, red-audit/hash-check.mjs, red-audit/leak-audit.cjs, red-audit/static-check.mjs, red-audit/unit-tests-red.txt), bad=0
+P2-04 manifest generatedAt: generatedAt: 2026-12-18T19:53:07+08:00 (re-generated ONLY to include the superseding-device-state note in README; P2-04a evidence, screenshots, dumps, runtime snapshot and red-audit files unchanged)
+P2-04 manifest mtime=2026-12-18T11:53:07.348Z
+P2-01 manifest entries=66; files(excl manifest)=66; uncovered=[]; listed-nonexistent=[]; bad sha/size=0; HEAD blob exact=50, LF-normalized worktree content matches blob=16 (CRLF worktree files: 16: hap-facts.txt, red-audit/build-check-round2.txt, red-audit/build-check.txt, red-audit/design-tests-round2.txt, red-audit/design-tests.txt, red-audit/device-facts.txt, red-audit/unit-tests-round2.txt, red-audit/unit-tests.txt, ui/final-heading-quote.txt, ui/final-table-task.txt, ui/footer-after-snapshot.txt, ui/new-content-after-click.txt, ui/new-content.txt, ui/older-click.txt, ui/tool-session.txt, unit-tests.txt), bad=0
+P2-01 manifest generatedAt: generatedAt: 2026-12-18T19:23:00+08:00 (after lead added a P2-04a superseding device-state note to README and re-ran the author leak-scan; sealed P2-01 evidence/screenshots/build facts unchanged)
+P2-01 manifest mtime=2026-12-18T11:22:47.489Z
+local HAP sha256=c3f2a3c4ea29e9823082ea486764daef2ca5f1b6fad92c287928dc57372e0d56 size=3149022 mtime=2026-12-18T11:49:11.702Z
+P1-03a hap-facts contains sha=true size=true
+P2-04 hap-facts contains sha=false size=false
+note: P2-04 hap-facts is historical/frozen for the P2-04a HAP (2421d8b5…); local HAP is now P1-03a c3f2a3c4…, so P2-04 false is expected. P1-03a device-facts carries updateTime/Mission; full HAP sha is in hap-facts.txt.
+P1-03a device-facts contains updateTime 1797594556064=true; Mission #124=true; HAP sha=false
+device-facts updateTime line: updateTime=1797594556064 -> 2026-12-18 19:49:16.064 +08 (4.363 s after final HAP mtime 2026-12-18 19:49:11.701 +08)
+feat 7e271b5 numstat:
+341	0	app/entry/src/main/ets/core/sessions/session-browser.ts
+332	61	app/entry/src/main/ets/workspace/NativeWorkspacePage.ets
+298	0	tests/unit/session-browser.test.ts
+fix 8d0896e numstat:
+9	4	app/entry/src/main/ets/core/sessions/session-browser.ts
+52	3	tests/unit/session-browser.test.ts
+feat+fix 9eb92e4..8d0896e numstat:
+346	0	app/entry/src/main/ets/core/sessions/session-browser.ts
+332	61	app/entry/src/main/ets/workspace/NativeWorkspacePage.ets
+83	0	artifacts/native/P1-03a/README.md
+72	0	artifacts/native/P1-03a/build.txt
+21	0	artifacts/native/P1-03a/device-facts.txt
+-	-	artifacts/native/P1-03a/final-01-grouped-initial.jpeg
+-	-	artifacts/native/P1-03a/final-02-search-keyboard.jpeg
+-	-	artifacts/native/P1-03a/final-02b-search-p0-05.jpeg
+-	-	artifacts/native/P1-03a/final-03-no-match.jpeg
+-	-	artifacts/native/P1-03a/final-04-filter-blank.jpeg
+-	-	artifacts/native/P1-03a/final-05-filter-running-empty.jpeg
+-	-	artifacts/native/P1-03a/final-06-collapsed-a.jpeg
+-	-	artifacts/native/P1-03a/final-07-pinned-b.jpeg
+-	-	artifacts/native/P1-03a/final-08-refresh-keeps-prefs.jpeg
+-	-	artifacts/native/P1-03a/final-09-open-history-from-group.jpeg
+-	-	artifacts/native/P1-03a/final-10-back-list-keeps-state.jpeg
+-	-	artifacts/native/P1-03a/final-11-restored-default.jpeg
+9	0	artifacts/native/P1-03a/hap-facts.txt
+1	0	artifacts/native/P1-03a/host-list-snapshot.json
+95	0	artifacts/native/P1-03a/leak-scan.cjs
+23	0	artifacts/native/P1-03a/leak-scan.txt
+41	0	artifacts/native/P1-03a/manifest.txt
+121	0	artifacts/native/P1-03a/runtime-readback.mjs
+49	0	artifacts/native/P1-03a/runtime-readback.txt
+180	0	artifacts/native/P1-03a/ui-01-initial.txt
+49	0	artifacts/native/P1-03a/ui-02-search-p0-05.txt
+32	0	artifacts/native/P1-03a/ui-03-no-match.txt
+107	0	artifacts/native/P1-03a/ui-04-filter-blank.txt
+32	0	artifacts/native/P1-03a/ui-05-filter-running.txt
+55	0	artifacts/native/P1-03a/ui-06-collapsed-a.txt
+55	0	artifacts/native/P1-03a/ui-07-pinned-b.txt
+55	0	artifacts/native/P1-03a/ui-08-refresh-keeps-prefs.txt
+36	0	artifacts/native/P1-03a/ui-09-open-history.txt
+54	0	artifacts/native/P1-03a/ui-10-back-list.txt
+179	0	artifacts/native/P1-03a/ui-11-restored-default.txt
+169	0	artifacts/native/P1-03a/ui-evidence-summary.txt
+121	0	artifacts/native/P1-03a/unit-tests.txt
+2	0	artifacts/native/P2-04/README.md
+1	1	artifacts/native/P2-04/leak-scan.txt
+8	7	artifacts/native/P2-04/manifest.txt
+45	0	docs/native-acceptance.md
+27	0	docs/native-capabilities.md
+2	0	docs/native-workspace.md
+347	0	tests/unit/session-browser.test.ts
+app/entry/src/main/ets/core/sessions/session-browser.ts actual lines=346
+tests/unit/session-browser.test.ts actual lines=347
+session-browser tests=13
+P2-04 changed 9eb92e4..HEAD:
+M	artifacts/native/P2-04/README.md
+M	artifacts/native/P2-04/leak-scan.txt
+M	artifacts/native/P2-04/manifest.txt
+P2-04 images/dumps/runtime/red-audit changed 9eb92e4..HEAD: ""
+P2-01 changed 9eb92e4..HEAD: ""
+P2-04 README diff 9eb92e4..HEAD:
+diff --git a/artifacts/native/P2-04/README.md b/artifacts/native/P2-04/README.md
+index 25467ef..935c099 100644
+--- a/artifacts/native/P2-04/README.md
++++ b/artifacts/native/P2-04/README.md
+@@ -5,0 +6,2 @@
++> **后续设备状态（P1-03a 最终 HAP 起，2026-12-18 19:49 +08；只补充当前状态，不改本切片结论/证据）**：19:49:16.064 +08 设备已换装 P1-03a 会话列表工作台最终 HAP **`c3f2a3c4…`**（3,149,022 B，mtime 19:49:11.701；updateTime `1797594556064`）；**设备与本机 HAP 当前都不再是 P2-04a 的 `2421d8b5…`**。P1-03a 此前三个中间候选（7e78d8b9…、d71661ea…、4b2f451c…）均已废弃、其截图/dump 已删；仅最终 c3f2a3c4… 证据保留。P2-04a 的 10 张最终 HAP 截图、17 份 `ui-final-*.txt`、`runtime-session-facts.txt`（162/18/15/0/123）、red 独立审计与受审结论保持封存不改；本次仅因本设备状态说明重算 `manifest.txt` 与 `leak-scan.txt`（README 哈希变化）。设备当前安装的受审切片见 [`../P1-03a/README.md`](../P1-03a/README.md)。
++
+acceptance §4I block byte-identical 9eb92e4..HEAD: true (old len 14985, cur len 14985)
+P2-04a status row identical: true
+P1-03a/04a/05a row present: true
+acceptance diff stat 9eb92e4..HEAD: 45	0	docs/native-acceptance.md
+workspace P1-03/04/05 unchecked: P1-03,P1-04,P1-05
+workspace P2 boxes unchecked: 6
+README duplicate 三次候选构建 bullet count=1
+README mentions 4b2f451c=true; mentions c3f2a3c4=true; old HAP d71661ea still described as superseded=true

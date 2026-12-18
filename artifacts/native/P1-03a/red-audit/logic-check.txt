@@ -1,0 +1,31 @@
+== P1-03a red independent pure-logic checks (on 22-row read-only host snapshot) ==
+capturedAt: 2026-12-18T11:55:02.493Z
+ok   initial total/matched/groups: got=[22,22,2]
+ok   group session counts sorted by updatedAt: got=[20,2]
+ok   initial group counts multiset: got=[2,20]
+ok   blank/running totals: got=[9,0]
+ok   both duplicateName from all groups: got=[true,true]
+ok   A/B blank and displayed path differ: got=[8,1,true,true,true]
+ok   search P0-05 matched/groups: got=[2,1,2,2]
+ok   search P0-05 keeps duplicate flag from all rows: got=true
+ok   search P0-05 rows: got=["P0-05 参考流会话","P0-05 实时流会话"]
+ok   search 新会话 matched/groups: got=[8,2,[7,1]]
+ok   search 新会话 per-group exact: got=[7,1]
+ok   search 新会话 all visible rendered titles are 新会话: got=true
+blank row not matching 新会话 (metadata only): {"title":"P0-04 空对话（未发消息）","blank":true}
+ok   filter blank matched/groups/per-group: got=[9,2,8,1]
+ok   filter running empty no-match: got=[0,true,false]
+ok   text no-match: got=[0,true,false,true]
+ok   collapse A keeps counts, group still present: got=[22,true,20,2]
+ok   pin B orders B first, A collapsed retained: got=[true,true,true,22]
+ok   query + pin/collapse: B pinned but no match, only A group remains: got=[2,1,true,false]
+ok   search full cwd case-insensitive: got=[20,1]
+ok   search shortened path: got=[22,2]
+ok   single project + 3 sessions is NOT duplicate: got=[1,false]
+ok   two distinct cwds same basename are duplicate regardless of session counts: got=[[1,true],[3,true]]
+ok   multi-session project does not make another unique project duplicate: got=[false,false]
+ok   no-project group last, fallback titles: got=[true,true,true]
+ok   untitled fallback searchable: got=["（无标题）",true,true]
+ok   blank fallback searchable: got=["新会话",true]
+ok   pinned no-project moves before unpinned projects (pinned group first): got=[true,true]
+FAIL count=0

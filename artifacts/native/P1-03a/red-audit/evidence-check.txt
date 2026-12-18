@@ -1,0 +1,27 @@
+== P1-03a red independent evidence / dump / claim checks ==
+capturedAt: 2026-12-18T11:59:38.986Z
+ok   13 retained final screenshots incl 02b/02c :: final-01-grouped-initial.jpeg, final-02-search-keyboard.jpeg, final-02b-search-p0-05.jpeg, final-02c-search-fallback-label.jpeg, final-03-no-match.jpeg, final-04-filter-blank.jpeg, final-05-filter-running-empty.jpeg, final-06-collapsed-a.jpeg, final-07-pinned-b.jpeg, final-08-refresh-keeps-prefs.jpeg, final-09-open-history-from-group.jpeg, final-10-back-list-keeps-state.jpeg, final-11-restored-default.jpeg
+ok   12 retained ui dumps incl ui-02c :: ui-01-initial.txt, ui-02-search-p0-05.txt, ui-02c-search-fallback-label.txt, ui-03-no-match.txt, ui-04-filter-blank.txt, ui-05-filter-running.txt, ui-06-collapsed-a.txt, ui-07-pinned-b.txt, ui-08-refresh-keeps-prefs.txt, ui-09-open-history.txt, ui-10-back-list.txt, ui-11-restored-default.txt
+ok   all dump Generated timestamps are 19:49–19:50 final-HAP window :: 2026-12-18 19:49:23 | 2026-12-18 19:49:35 | 2026-12-18 19:49:42 | 2026-12-18 19:49:55 | 2026-12-18 19:49:59 | 2026-12-18 19:50:02 | 2026-12-18 19:50:11 | 2026-12-18 19:50:14 | 2026-12-18 19:50:17 | 2026-12-18 19:50:26 | 2026-12-18 19:50:29 | 2026-12-18 19:50:34
+ok   no stale old-evidence timestamps (19:39–19:46) in UI dumps
+ok   ui-01 initial 22 rows / 22 sessions 2 groups / A 20+8 blank / B 2+1 blank / 2 duplicate labels
+ok   ui-01 A path precedes B path; both %TEMP% shortened; no full user path in dump
+ok   ui-02 keyboard state: TextInput P0-05, 匹配 2/22, 1 project
+ok   ui-02b final result only 2 rows, both P0-05 titles, duplicate flag retained, A matched 2
+ok   ui-02c 新会话: 匹配 8/22 2 projects, A 7 blank7, B 1 blank1, 8 rows all 新会话, non-matching titled blank excluded
+ok   ui-03 zzz-no-such: no-match card, query retained, 22 scope, clear button
+ok   ui-04 blank: 匹配 9/22, 2 groups, A 8 blank8, B 1 blank1, 9 rows
+ok   ui-05 running: no-match card with running filter wording, scope 22, clear button
+ok   ui-06 collapse A: header-only A (20/8, 展开), B expanded 2 rows, total 22/2
+ok   ui-07 pin B: B first + 已置顶, A second collapsed, total 22/2, 2 rows
+ok   ui-08 refresh keeps prefs: 19:50 23ms, B first pinned, A collapsed
+ok   ui-09 history from B: title/cwd/counts 22/1/1/0/20, live connected, composer visible, no send
+ok   ui-10 back: 19:50 11ms, B first pinned, A collapsed still, total 22/2
+ok   ui-11 default restored: 22 rows, A first expanded, no pinned labels, total 22/2
+ok   host-list-snapshot: 22 sessions, 2 distinct cwd, 20/2, 9 blank, 0 running
+ok   host-list-snapshot sanitized (no local user-profile literal)
+ok   author runtime-readback has 162/18/15/0/123, 163 lines, 59 frames, seq 0..161
+ok   README claims 115 tests/13 session tests/13 imgs/12 dumps/346/347 lines
+ok   README keeps full-slice limitations and three intermediate builds disclosure
+low note: README duplicate build bullet count=1; README still says 源码改动（未提交；相对 HEAD `9eb92e4`）=false
+FAIL count=0

@@ -1,11 +1,14 @@
-== P1-03a/04a/05a session-list workbench evidence manifest (lead self-test; red audit pending) ==
-generatedAt: 2026-12-18T19:57:09+08:00 (lead evidence/docs finalized; interim author-only manifest while red audit is in progress; will be regenerated at closure to include red-audit)
-final HAP: sha256 c3f2a3c4ea29e9823082ea486764daef2ca5f1b6fad92c287928dc57372e0d56 (3,149,022 B, mtime 2026-12-18 19:49:11.701 +08); device updateTime 1797594556064 = 19:49:16.064 +08; 13 screenshots (final-01..11 incl. 02b, 02c) + 12 ui-*.txt dumps (incl. ui-02c) + host-list-snapshot.json + runtime-readback.txt from this HAP.
-scope: manifest.txt not listed in itself; includes every AUTHOR file under artifacts/native/P1-03a at this generation (evidence + scripts + README + leak-scan; manifest excluded from leak scan; 36 files). red-audit/ exists in the worktree from red (13 work-in-progress files) but is excluded from this interim manifest; it will be included when red finalizes. leak-scan.cjs author scope likewise excludes red-audit/.
-sanitization: host-list-snapshot.json is a sanitized copy - all 22 cwd prefixes were replaced with %TEMP%; raw --list output with local user paths is not retained. Author leak-scan includes a JSON-escaped user-path mask; red does the full-repo scan with known runtime values.
-intermediate builds: three superseded candidates all removed (screenshots/dumps deleted): 7e78d8b9... (ForEach group key stale), d71661ea... (duplicateName counted sessions not distinct cwd groups), 4b2f451c... (test fixture real user path + search missed fallback title labels). Only final c3f2a3c4... evidence retained. Device currently on P1-03a final HAP (P2-04a HAP 2421d8b5... superseded; its evidence frozen). P2-04a README/manifest/leak-scan got a device-state note only (outside this manifest scope).
+== P1-03a/04a/05a session-list workbench evidence manifest (lead self-test + red independent review; closed; slice only) ==
+generatedAt: 2026-12-18T20:01:24+08:00 (closure: includes 16 red-audit files and updated author README/leak-scan/manifest/docs; no code/HAP/device change)
+status: red-verifier 2026-12-18 20:02 +08 => PASS WITH RESERVATIONS (slice only); no outstanding must-fix, on object HEAD 2ac08973be56f013401cfcf992d646bbcd75ec24 / final HAP c3f2a3c4...; red review: red-audit/review.md; acceptance: docs/native-acceptance.md SS4J.6/SS4J.7. P1-03/04/05 full items NOT passed; P1 boxes remain [ ]; P2 boxes [ ]; P0/P1-01/P1-02/P2-01/02/03/P2-04a history unchanged.
+final HAP: sha256 c3f2a3c4ea29e9823082ea486764daef2ca5f1b6fad92c287928dc57372e0d56 (3,149,022 B, mtime 2026-12-18 19:49:11.701 +08); device updateTime 1797594556064 = 19:49:16.064 +08; Mission #124 FOREGROUND; 13 screenshots (final-01..11 incl. 02b, 02c) + 12 ui-*.txt dumps (incl. ui-02c) + host-list-snapshot.json + runtime-readback.txt from this HAP; 115/115 unit tests (102 old + 13 session-browser).
+scope: manifest.txt not listed in itself; includes every retained file under artifacts/native/P1-03a at closure: 36 author files + 16 red-audit files = 52 entries. leak-scan.cjs/leak-scan.txt are the author scanner; author scan scope excludes red-audit/ (author final: 27 texts, 0 new high-risk, 1 pre-existing P0-06 baseline); red does the full-repo scan (1,221 texts / 407 known runtime values / 0 hits; high-risk 0; new user-path 0; 13 images secret/path 0/0; red-audit/leak-audit.* pass:true). All text files are LF at closure; manifest lists worktree/HEAD bytes (committed blobs follow .gitattributes eol=lf).
+red-audit: 16 files added by red and included below unchanged by lead: review.md, unit-tests-red.txt, runtime-check.mjs/.txt, hash-check.mjs/.txt, logic-check.mjs/.txt, evidence-check.mjs/.txt, static-check.mjs/.txt, host-device-check.txt, leak-audit.cjs/.json/.txt. Red hash-check/leak-audit/review recorded the interim author-only 36/36 manifest at HEAD 2ac0897; closure updates ONLY author README/leak-scan/manifest/docs, so red's audit remains valid for the unchanged HAP/code/evidence.
+review-time must-fix closed before closure: (1) duplicateName counted sessions instead of distinct cwd groups -> 8d0896e (rawGroups distinct cwd; single-project multi-session=false, two same-name cwd groups=true); (2) test fixture contained real local user-path -> 8d0896e (synthetic C:\fixtures\... paths); (3) host-list-snapshot.json 22 raw cwds contained local user path -> 2ac0897 (all 22 prefixes replaced with %TEMP%; raw --list output not retained; red re-scan new user-path 22 -> 0). Low: fallback title search (新会话/（无标题）) fixed via sessionTitleOf in 8d0896e + final-02c/ui-02c device evidence (新会话 8/22, A7/B1; （无标题） unit only); README/workspace wording fixes in 2ac0897.
+sanitization: host-list-snapshot.json is a sanitized copy - all 22 cwd prefixes are %TEMP%; raw --list output with local user paths is not retained. Author leak-scan includes JSON-escaped user-path mask (C:\\\\Users\\\\...).
+intermediate builds: three superseded candidates all removed (screenshots/dumps deleted): 7e78d8b9... (ForEach group key stale), d71661ea... (duplicateName counted sessions), 4b2f451c... (test fixture real user path + search missed fallback titles). Only final c3f2a3c4... evidence retained. Device currently on P1-03a final HAP; P2-04a HAP 2421d8b5... superseded and its evidence frozen (P2-04 manifest 48/48; P2-01 66/66).
 
-files: 36
+files: 52
 e78b0c8cea5938a47b8fb5be631fb309d26ae89ed0a12c6d36c44d6092512171       4311  build.txt
 b05ceaf255946dd27484d15adc4af53f70528a372c922981ae04c69e34c51f43       3146  device-facts.txt
 909a10c36ab65ee8e798dffbb46b0f7de24bb4313bdba671b8b9a3b2f8718943     197252  final-01-grouped-initial.jpeg
@@ -24,8 +27,24 @@ e0a301a63c4032929476869e1b86739f72146e7f0b964097b5387ea556ba1785     201727  fin
 db14d3ff7989b31c748e2421057b39c637800e815a063ee76d91a4c0f2f9edd1       1803  hap-facts.txt
 42cfb12b3922f6c719694388f41de93c903c5db103c3e3997d96db6426aa31fd       7524  host-list-snapshot.json
 441e48b87a4bb336cb1c30280659f611a4597b41862d002642cf14406870d012       6134  leak-scan.cjs
-18756149d9aba6c24077b5f30ca30736ebaff96e132908339549d4896af02db6       2395  leak-scan.txt
-2f8e09d364d2a33d84b7f431db23e77a756e9f2b72328973a4c8548b2fc5536e      24327  README.md
+4b3b05e2f78a517c46a89219175dfc213a2135d5461fe7162f3a946633c65a12       2395  leak-scan.txt
+14a8c6e5fed178ee2121040aa0fa8085a2a22e5c9cc85b491fd00af865d322c7      25937  README.md
+d4ae211c6a1ab8c22a8bc446a31c95d2076a3582916863e21368672f7a678c27      10556  red-audit/evidence-check.mjs
+aac805980e6b095debf1141305147cd0ac0af307caad0375b4016e7d6b80efb9       3019  red-audit/evidence-check.txt
+970a2d34c5410c86d85dbcb392be4e1e3db8daf8a1d204c4125fc12feae2d35b       8076  red-audit/hash-check.mjs
+152d9c515b0b015903b645c283647237a5b1d614e17441ed0aa7157c73c005c1       7463  red-audit/hash-check.txt
+e2b0ae078cf41b6c972349c101e8bf5d00d10b62ac27848cef09ead35ef7d074       2596  red-audit/host-device-check.txt
+4266cb117644887faca4d051bbcc46863de579ca35854abc8ff02ed40129e2df      19032  red-audit/leak-audit.cjs
+5dd5da5457b11f6107f98d4962f71d30121e545d9cb3cdd614fca7f009860ccc       2851  red-audit/leak-audit.json
+7f54431942d9d490ab391e20b45f2cb81dc2dd9d089e0da21446caf59e2aac26       2989  red-audit/leak-audit.txt
+e4f49238606ebb4038ff90870015b0750a2e2e88880eb2469861a49759e09a34       6698  red-audit/logic-check.mjs
+1b86dfdb43771c9c2b26db364edc61cb03c0803b4aa4c01d281119ce9029dfa0       1950  red-audit/logic-check.txt
+6a0bd49dc7b677f5e648fe085603f0a7fc95f1789d51b8f6be081a06f42ecbea      25542  red-audit/review.md
+497ff6253ac5ca74cb1fc4b8f22428f31bbb170b5ce6210948e4231af05f26ee       5997  red-audit/runtime-check.mjs
+720ae526f5d959c81d7278fee0974a21182e37c62752d2d168df3bd30c522861       2356  red-audit/runtime-check.txt
+babfb1ca29441a8727dcf86bcf60939591d1ecaeddfa9d39cebb20195c2e02bd       8231  red-audit/static-check.mjs
+cf53c78f3856355460051dfa10ff9f0561bb9dd91e7380c80a7788de6b35a9f3       1878  red-audit/static-check.txt
+cc98010eb85b2b36689fd779764311815faa70e63c72368883984bb8df24feb4       9663  red-audit/unit-tests-red.txt
 63cac60d7ae58993ec15fdf822f75ffcf66879e196eca33006e64241d6b58466       6567  runtime-readback.mjs
 4a1671dba17fbb09c0aba48eabb298e8d0219b343769d1fce45e24d1d70fe7cf       6414  runtime-readback.txt
 2cd987b3ed6530274f763e015afa40d0a814752ceab944877580e42e434f8173      14471  ui-01-initial.txt

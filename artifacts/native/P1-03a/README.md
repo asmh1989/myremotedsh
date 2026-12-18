@@ -1,7 +1,7 @@
 # P1-03a/04a/05a 会话列表工作台切片：cwd 项目分组 / 本机搜索 / 状态与偏好
 
 > 日期：2026-12-18（UTC+8）；lead 自测证据窗口 **19:49–19:50**；最终 HAP **`c3f2a3c4…`**（19:49:11.701 构建、19:49:16.064 安装）。
-> **状态：lead 自测完成，待 red 独立复核；这是 P1-03/04/05 的子切片（列表工作台），不是完整交付，workspace 的 P1-03/P1-04/P1-05 框仍 `[ ]`。** 不改 P0、P1-01/P1-02、P2-01/02/03、P2-04a 的历史结论；P2 六框仍 `[ ]`。
+> **状态：lead 自测完成 → red 独立复核：通过（有保留，仅切片）；无未决 must-fix（2026-12-18 20:02；对象 HEAD `2ac0897` / HAP `c3f2a3c4…`）。** 这是 P1-03/04/05 的子切片（列表工作台），不是完整交付；P1-03/P1-04/P1-05 框仍 `[ ]`；P2 六框仍 `[ ]`；不改 P0、P1-01/P1-02、P2-01/02/03、P2-04a 的历史结论；原生仍实验预览。
 
 ## 1. 结论（lead 口径）
 
@@ -70,20 +70,21 @@
 
 ## 6. 证据卫生与清单
 
-- 作者文本/脚本/证据（README、build、device/hap facts、host snapshot、runtime 脚本/输出、unit-tests、ui-evidence-summary、leak-scan 等）+ 12 份 `ui-*.txt` dump + 13 张 `final-*.jpeg` 截图 → 见 `manifest.txt`（不含自身；收口时包含 red-audit）。
+- 作者文本/脚本/证据（README、build、device/hap facts、host snapshot、runtime 脚本/输出、unit-tests、ui-evidence-summary、leak-scan 等）+ 12 份 `ui-*.txt` dump + 13 张 `final-*.jpeg` 截图 + **`red-audit/` 16 个独立复核文件** → 见 `manifest.txt`（收口 **52 entries = 36 作者 + 16 red-audit**；不含自身；red 产物原样纳入未改）。
 - **host-list-snapshot.json 为脱敏副本**：`reference.mjs --list` 原始输出里 22 个 `cwd` 带本机用户目录；已把 22 个 `cwd` 前缀全部替换为 `%TEMP%`（无用户名/用户目录），**带本机路径的原始 `--list` 输出不保留、未入库**；本目录文本经作者扫描 0 新高。作者 `leak-scan.cjs` 已增设 JSON 转义 user-path 掩码（`C:\\Users\\...` 形式），red 仍按全仓口径独立复扫。
-- 作者 `leak-scan.cjs`（不加载真实凭据；全仓 red 请另行加载）：扫描本目录文本 + 本次改动 docs/sources（`docs/native-capabilities.md`、`docs/native-workspace.md`、`artifacts/native/P2-04/README.md`、`session-browser.ts`、`NativeWorkspacePage.ets`、`session-browser.test.ts`）；`docs/native-acceptance.md` 有既有 P0 baseline 行不在作者扫描范围。结果见 `leak-scan.txt`；期望 0 新高风险，既有 P0-06 基线 1。
+- 作者 `leak-scan.cjs`（不加载真实凭据；全仓 red 请另行加载）：扫描本目录文本 + 本次改动 docs/sources（`docs/native-capabilities.md`、`docs/native-workspace.md`、`artifacts/native/P2-04/README.md`、`session-browser.ts`、`NativeWorkspacePage.ets`、`session-browser.test.ts`）；`docs/native-acceptance.md` 有既有 P0 baseline 行不在作者扫描范围。结果见 `leak-scan.txt`；期望 0 新高风险，既有 P0-06 基线 1。 作者终版：27 文本 / 0 新高风险 / 既有 P0-06 基线 1（作者 scope 排除 red-audit）。**red 全仓终扫**：1,221 文本 / 407 已知运行时值 / 0 命中、high-risk 0（baseline 0/new 0）、新增 user-path 0、13 图字节 secret/path 0/0、`pass:true`（以 `red-audit/leak-audit.txt` 为准）。
 - 13 张最终 HAP 截图逐张人工审阅：仅夹具标题/路径、截断 session UUID、测试查询串、种子 `%TEMP%` cwd、`2.0.1.2:3092`；无凭据/完整 deviceId/本机用户路径。三次中间构建 `7e78d8b9…`、`d71661ea…`、`4b2f451c…` 的截图/dump 已删除、不保留（见 §2）。
-- P2-04a 的 README 顶部已追加「P1-03a 起设备已换装 `c3f2a3c4…`」说明；P2-04a 的 10 图/17 dump/runtime/red-audit 未改，`manifest.txt`/`leak-scan.txt` 仅因该说明重算。P2-01 封存与 manifest 不变。
+- P2-04a 的 README 顶部已追加「P1-03a 起设备已换装 `c3f2a3c4…`」说明；P2-04a 的 10 图/17 dump/runtime/red-audit 未改，`manifest.txt`/`leak-scan.txt` 仅因该说明重算。P2-01 封存与 manifest 不变。 收口复核：P2-04 manifest 48/48、P2-01 manifest 66/66 仍成立。
 
-## 7. 待 red 独立复核
+## 7. red 独立复核与收口
 
-- 只读复核：复跑 `node --test tests/unit/*.test.ts`（期望 **115/115**，新增 13 测）；审 `session-browser.ts` / `session-browser.test.ts` / `NativeWorkspacePage.ets` 的 SessionsScreen、搜索/筛选/置顶/折叠、`projectRenderKey` 修复、状态文案与无障碍；检查是否过度宣称 P1-03/04/05、是否误写 `workspace/follow`/待处理未读/懒加载；检查 `final-01..11`（13 图，含 `02b`/`02c`）与 `ui-*.txt`（12 份，含 `ui-02c`）、`host-list-snapshot.json`、`runtime-readback.txt`、`hap-facts.txt`、`device-facts.txt`、`build.txt`、`unit-tests.txt`、manifest/leak-scan。
-- 复核设备/宿主现状（只读）：`hdc` 只读 `bm dump`（期望 updateTime 1797594556064）/`aa dump -l`（#124 FOREGROUND）；可只读解码 `%TEMP%\dsh-native-p04` JSONL，**不要打印 cwd/owner URL/token/cookie/pairing code/完整 deviceId**。**请勿操作模拟器 UI、发 prompt、停/启 Host、重装 HAP**；设备当前停在默认分组列表，Host 仍为 22 会话、runtime 162/18/15/0/123 快照；只读不会改变。
-- 已披露的已知低项/未测见 §5；若发现 must-fix 请指出文件/行/复现/阈值并停在“待修”；否则请把红队结论/保留项写入本目录 `red-audit/` 与 `docs/native-acceptance.md`（新增 P1-03a/04a/05a 状态行与 §4J），保留「P1-03/04/05 完整未通过、P1 三框 `[ ]`；P0/P1-01/P1-02/P2-01/02/03/P2-04a 历史未改；P2 六框 `[ ]`」。不要修改作者 README/manifest/leak-scan/app/tests/其它证据；不要 commit。
-
+- **red-verifier（2026-12-18 20:02，只读）结论：通过（有保留，仅切片）；无未决 must-fix。** 对象 HEAD `2ac0897`（feat `7e271b5` + fix `8d0896e` + docs `5b54634`/`84f53be`/`2ac0897`）、最终 HAP `c3f2a3c4…`/3,149,022 B/19:49:11.701、设备 updateTime `1797594556064`=19:49:16.064、Mission #124 FOREGROUND。独立产物 [`red-audit/review.md`](red-audit/review.md) + 同目录 15 个脚本/输出（共 16 文件）；验收回填 [`docs/native-acceptance.md` §4J.6/§4J.7](../../docs/native-acceptance.md)。
+- **复核期 must-fix 全部关闭**：① 同名计数按 session 条数→`rawGroups` distinct cwd 组（`8d0896e`；单项目多会话 false、两同名 cwd 组 true；当前 A/B 同名显示此前只是碰巧正确）；② 测试 fixture 真实用户目录→合成 `C:\fixtures\...`（`8d0896e`）；③ `host-list-snapshot.json` 22 个 raw cwd 含用户路径→前缀脱敏为 `%TEMP%`（`2ac0897`；red 全仓重扫 **new user-path 22 → 0 / pass:true**；原始 `--list` 不保留）。
+- **低项/保留**：兜底标题搜索已改用 `sessionTitleOf`，新增 `final-02c`/`ui-02c`（`新会话` → 8/22，A7/B1；`（无标题）` 仅单测）；README 中间构建时序/重复 bullet/§3/§7 已修；workspace 归因已修；red 低项 L1–L4 与保留披露见 §4J.6（`projectRenderKey` 是当前“单次整体重载 + listVersion++”不变量下的视图修订键，非纯稳定键；未来实时/懒加载需扩键/换数据源；未测项见 §5/§4J.4）。
+- **red 独立关键数字**：单测 115/115（旧 102 + 新 13）；`session-browser.ts` 346 行 / test 347 行；13 图逐张 + 12 dump 逐项一致（全部 19:49–19:50 最终 HAP）；runtime 19:54:05 只读仍 **162/18/15/0/123**、seq0..161、18 rpcId distinct/count=1、离线草稿 0；fresh `session/list` 22 会话/2 cwd/9 blank/0 running；P1 manifest 复核时 interim 36/36 → 收口 52/52；P2-04 48/48；P2-01 66/66；red 全仓泄漏 1,221/407/0 命中、新 user-path 0；未重跑 build、未直接回读设备安装包字节（仅声明，见 §4J.6）。
+- **收口**：仅作者 docs/README/leak-scan/manifest 同步（无代码/HAP/设备变更）；`red-audit/` 16 文件原样纳入收口 manifest（`manifest.txt` 52 entries；red 文件按工作树字节，CRLF/LF 口径同 P2-04a）；P1 三框 `[ ]`、P2 六框 `[ ]`、**P1-03/04/05 完整仍未通过**、P0/P1-01/P1-02/P2-01/02/03/P2-04a 历史未改。
 ## 8. 复现与索引
 
 - 单测：`node --test tests/unit/*.test.ts`；构建：`. .\scripts\env\activate.ps1; .\scripts\env\Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned`。
 - 设备：`hdc -t 127.0.0.1:5555 install -r app\entry\build\default\outputs\default\entry-default-unsigned.hap` → `aa start -a EntryAbility -b com.asmh1989.dshremote`；UI dump：`Emulator -instance dsh_remote_api26 -uiLayout -i`；截图：`hdc shell snapshot_display -f …` + `hdc file recv`；点击：`Emulator -instance dsh_remote_api26 -click "x y"`。
-- 关联：`docs/native-workspace.md` 插入进展（P1-03a/04a/05a）、`docs/native-capabilities.md` §11、`docs/native-acceptance.md` §4J（待 red 回填）、`artifacts/native/P2-04/README.md`（P2-04a 封存 + 后续设备状态）。
+- 关联：`docs/native-workspace.md` 插入进展（P1-03a/04a/05a）、`docs/native-capabilities.md` §11、`docs/native-acceptance.md` §4J（red 结论 §4J.6、收口 §4J.7）、[`red-audit/review.md`](red-audit/review.md)、`artifacts/native/P2-04/README.md`（P2-04a 封存 + 后续设备状态）。

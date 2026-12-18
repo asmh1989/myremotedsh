@@ -1,0 +1,26 @@
+== P1-03a red independent static/contract checks ==
+capturedAt: 2026-12-18T11:59:39.046Z
+ok   session-browser.ts is 346 lines; test 347 lines / 13 tests
+ok   session-browser.ts only imports type SessionSummary
+ok   session-browser code has no RPC/network/credential/storage APIs
+ok   page still has exactly 2 sdk.call sites (prompt/cancel), no workbench RPC
+ok   workbench methods have no sdk/RPC/persistence calls
+ok   SessionsScreen has no sdk/RPC/write calls
+ok   feat+fix source diff only 3 intended files
+ok   composer/EntryAbility/ConversationView unchanged since 9eb92e4
+ok   page diff hunks only imports/state/workbench/SessionsScreen (not composer/history bodies) :: [80,171,683,1882,1896,1899,1909,1932,1948,1952,1959,1962,1973,2009,2011,2017,2020,2023,2029,2032,2037,2043,2045,2052]
+ok   duplicateName counts distinct rawGroups, not sessions
+ok   sessionMatchesQuery searches rendered fallback title via sessionTitleOf
+ok   search is local only: no message body/remote search fields
+ok   tests cover single-project-not-duplicate, distinct-group duplicate, fallback labels
+ok   projectRenderKey includes listVersion + query + filter + group.key + collapse/pin + counts/length
+ok   group ForEach uses projectRenderKey; session rows use stable sessionId key
+ok   sessions only replaced in loadSessions; listVersion incremented on each success
+ok   collapse/pin/query/filter are in-memory @State only; toggles use pure toggleKey
+ok   no lazy loading/pagination/unread/pending features added
+ok   row click only opens existing history (no create/rename/archive/delete action)
+ok   44/48 vp design + accessibility labels present in workbench UI
+ok   scope disclaimers: cwd fallback not workspace/follow; not complete; no pending/unread/lazy
+ok   workspace P1-03/P1-04/P1-05 and six P2 boxes remain unchecked
+ok   capabilities §11 marks slice, not complete P1
+FAIL count=0

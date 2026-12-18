@@ -1,0 +1,47 @@
+// P1-03a red independent static / contract checks (read-only; no build/UI/RPC).
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+const out=[]; const say=s=>out.push(s); let fails=0;
+const ok=(name,cond,detail='')=>{say((cond?'ok   ':'FAIL ')+name+(detail?' :: '+detail:''));if(!cond)fails++;};
+const SB='app/entry/src/main/ets/core/sessions/session-browser.ts';
+const PAGE='app/entry/src/main/ets/workspace/NativeWorkspacePage.ets';
+const TEST='tests/unit/session-browser.test.ts';
+const sb=fs.readFileSync(SB,'utf8'), page=fs.readFileSync(PAGE,'utf8'), test=fs.readFileSync(TEST,'utf8');
+const stripComments=s=>s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:])\/\/.*$/gm,'$1');
+const sbCode=stripComments(sb);
+const lines=page.split(/\r?\n/);
+const block=(a,b)=>lines.slice(a-1,b).join('\n');
+const wbCode=stripComments(block(698,749));
+const screenCode=stripComments(block(1947,2324));
+say('== P1-03a red independent static/contract checks =='); say('capturedAt: '+new Date().toISOString());
+ok('session-browser.ts is 346 lines; test 347 lines / 13 tests', sb.trimEnd().split(/\r?\n/).length===346 && test.trimEnd().split(/\r?\n/).length===347 && (test.match(/^test\(/gm)||[]).length===13);
+ok('session-browser.ts only imports type SessionSummary', /^import type \{ SessionSummary \} from '\.\.\/protocol\/session';/m.test(sb) && (sb.match(/^import\b/gm)||[]).length===1);
+ok('session-browser code has no RPC/network/credential/storage APIs', !/sdk\.|fetch\(|XMLHttpRequest|WebSocket|@kit|http\.|credential|cookie|owner-token|pinSession|archive|workspace\/|session\/|AppStorage|PersistentStorage|fileIo|fs\.|setInterval|setTimeout/.test(sbCode));
+ok('page still has exactly 2 sdk.call sites (prompt/cancel), no workbench RPC', (page.match(/sdk\.call\(/g)||[]).length===2 && /sdk\.call\('session\/prompt'/.test(page) && /sdk\.call\('session\/cancel'/.test(page));
+ok('workbench methods have no sdk/RPC/persistence calls', !/sdk\.|listSessions|fetch\(|NativeHttp|NativeMux|AppStorage|PersistentStorage|fileIo|pinSession|workspace\//.test(wbCode));
+ok('SessionsScreen has no sdk/RPC/write calls', !/sdk\.|listSessions\(|fetch\(|NativeHttp|NativeMux|pinSession/.test(screenCode));
+ok('feat+fix source diff only 3 intended files', execFileSync('git',['diff','--name-only','9eb92e4','HEAD','--','app','tests'],{encoding:'utf8'}).trim().split(/\r?\n/).sort().join(',')===[PAGE,SB,TEST].sort().join(','));
+ok('composer/EntryAbility/ConversationView unchanged since 9eb92e4', (()=>{try{execFileSync('git',['diff','--quiet','9eb92e4','HEAD','--','app/entry/src/main/ets/core/composer','app/entry/src/main/ets/entryability/EntryAbility.ets','app/entry/src/main/ets/components/ConversationView.ets','tests/unit/composer.test.ts']);return true;}catch{return false;}})());
+// hunk ranges in page diff
+const hdrs=[...execFileSync('git',['diff','--unified=0','9eb92e4','8d0896e','--',PAGE],{encoding:'utf8'}).matchAll(/^@@ -(\d+)(?:,(\d+))? /gm)].map(m=>+m[1]);
+ok('page diff hunks only imports/state/workbench/SessionsScreen (not composer/history bodies)', hdrs.every(n=>n<=190 || (n>=683 && n<=690) || n>=1880), JSON.stringify(hdrs));
+const sl=sb.indexOf('for (let index = 0; index < sessions.length; index++) {'); const rl=sb.indexOf('for (let index = 0; index < rawGroups.length; index++) {'); const cp=sb.indexOf('nameCounts.set('); const gl=sb.indexOf('const groups: SessionBrowserGroup[]'); ok('duplicateName counts distinct rawGroups, not sessions', (sb.match(/nameCounts\.set\(/g)||[]).length===1 && sl>0 && rl>sl && cp>rl && cp<gl && !sb.slice(sl,rl).includes('nameCounts'));
+ok('sessionMatchesQuery searches rendered fallback title via sessionTitleOf', /sessionTitleOf\(item\)\.toLowerCase\(\)\.indexOf\(needle\) >= 0/.test(sbCode) && /item\.cwd\.toLowerCase\(\)/.test(sbCode) && /sessionDisplayPath\(item\.cwd\)\.toLowerCase\(\)/.test(sbCode) && /item\.sessionId\.toLowerCase\(\)/.test(sbCode));
+ok('search is local only: no message body/remote search fields', !/messages|content|searchSessions|session\/search/.test(sbCode));
+ok('tests cover single-project-not-duplicate, distinct-group duplicate, fallback labels', /a single project with several sessions is not a duplicate project name/.test(test) && /new Set\(rawGroups|rawGroups/.test(sb) && /rendered fallback title labels/.test(test) && /（无标题）/.test(test) && /新会话/.test(test));
+ok('projectRenderKey includes listVersion + query + filter + group.key + collapse/pin + counts/length', /return `\$\{this\.listVersion\}\|\$\{browser\.query\}\|\$\{this\.sessionFilter\}\|\$\{group\.key\}\|`\s*\+\s*`\$\{group\.collapsed \? 'c' : 'e'\}\|\$\{group\.pinned \? 'p' : 'n'\}\|\$\{group\.matchedCount\}\|\$\{group\.sessions\.length\}`;/.test(block(744,748)));
+ok('group ForEach uses projectRenderKey; session rows use stable sessionId key', /ForEach\(this\.sessionBrowser\(\)\.groups,[\s\S]*?\}, \(group: SessionBrowserGroup\) => this\.projectRenderKey\(group\)\)/.test(page) && /ForEach\(group\.sessions,[\s\S]*?\}, \(item: SessionSummary\) => item\.sessionId\)/.test(page));
+ok('sessions only replaced in loadSessions; listVersion incremented on each success', (page.match(/this\.sessions\s*=/g)||[]).length===1 && (page.match(/this\.listVersion \+= 1/g)||[]).length===1 && /this\.sessions = parsed\.items;[\s\S]{0,180}this\.listVersion \+= 1;/.test(block(650,696)));
+ok('collapse/pin/query/filter are in-memory @State only; toggles use pure toggleKey', /@State sessionQuery: string = '';/.test(page) && /@State sessionFilter: string = 'all';/.test(page) && /@State collapsedProjects: string\[\] = \[\];/.test(page) && /@State pinnedProjects: string\[\] = \[\];/.test(page) && /private toggleProjectCollapsed\(key: string\): void \{\s*this\.collapsedProjects = toggleKey\(this\.collapsedProjects, key\);/.test(page) && /private toggleProjectPinned\(key: string\): void \{\s*this\.pinnedProjects = toggleKey\(this\.pinnedProjects, key\);/.test(page) && !/AppStorage|PersistentStorage|fileIo|preferences/.test(wbCode));
+ok('no lazy loading/pagination/unread/pending features added', !/LazyForEach|loadNextPage|cursor|unread|pendingCount|hasMore/.test(sbCode) && !/LazyForEach/.test(block(2135,2294)) && !/unread|pending|待处理\/未读已|分页懒加载已/.test(screenCode));
+ok('row click only opens existing history (no create/rename/archive/delete action)', (block(2215,2285).match(/\.onClick\(/g)||[]).length===1 && /this\.openHistory\(item\)/.test(block(2215,2285)) && !/this\.(create|rename|archive|delete|pin)Session/.test(page));
+ok('44/48 vp design + accessibility labels present in workbench UI', /\.height\(44\)/.test(block(2135,2210)) && /\.height\(48\)/.test(block(1982,1996)) && /accessibilityText\('清除会话搜索与筛选'\)/.test(page) && /accessibilityText\(`筛选 \$\{label\}/.test(page) && /accessibilityText\(`\$\{group\.pinned \? '取消置顶' : '本机置顶'\}项目 \$\{group\.name\}`\)/.test(page) && /accessibilityText\(`\$\{group\.collapsed \? '展开' : '收起'\}项目 \$\{group\.name\}`\)/.test(page) && /accessibilityText\(`会话 \$\{sessionTitleOf\(item\)\}/.test(page));
+const readme=fs.readFileSync('artifacts/native/P1-03a/README.md','utf8');
+ok('scope disclaimers: cwd fallback not workspace/follow; not complete; no pending/unread/lazy', readme.includes('不是 `workspace/follow` 官方项目语义') && readme.includes('待处理/未读未做') && readme.includes('无分页/懒加载') && readme.includes('P1-03/04/05 完整仍未通过'));
+const ws=fs.readFileSync('docs/native-workspace.md','utf8');
+ok('workspace P1-03/P1-04/P1-05 and six P2 boxes remain unchecked', ['P1-03','P1-04','P1-05'].every(k=>new RegExp('^- \\[ \\] \\*\\*'+k,'m').test(ws)) && (ws.match(/^- \[ \] \*\*P2-0/gm)||[]).length===6);
+const caps=fs.readFileSync('docs/native-capabilities.md','utf8');
+ok('capabilities §11 marks slice, not complete P1', caps.includes('## 11.') && caps.includes('不是 P1-03/04/05 完整交付，不勾三框') && caps.includes('待处理/未读未做'));
+say('FAIL count='+fails);
+const here=process.cwd()+'/artifacts/native/P1-03a/red-audit'; fs.writeFileSync(here+'/static-check.txt',out.join('\n')+'\n'); process.stdout.write(out.join('\n')+'\n'); if(fails) process.exitCode=1;
+

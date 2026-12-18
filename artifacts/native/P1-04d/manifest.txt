@@ -1,5 +1,5 @@
 == P1-04d session archive/restore + workspace/follow archived-set readback slice evidence manifest ==
-generatedAt: 2026-12-18T21:21:49.938+08:00 (closure: red-audit files + closure README/leak-scan/manifest/docs included; no code/HAP/device change)
+generatedAt: 2026-12-18T21:22:08.237+08:00 (closure: red-audit files + closure README/leak-scan/manifest/docs included; no code/HAP/device change)
 status: red independent review (see red-audit/review.md; closure state recorded in README SS7/SS8 and docs/native-acceptance.md SS4M.5/SS4M.6); baseline HEAD 2834024 (P1-04c closure); final HAP 98d7a7baaffc54b0fa78d9ba45b74573d36b15c8d1e396049fd6fee2943b05ce / 3,398,419 B / mtime 2026-12-18 21:01:37.329 +08
 scope: slice only (P1-04 archive/restore + workspace/follow archivedSessionIds baseline; cwd local fallback grouping). NOT P1-04 complete; project tree/members, pinned UI, delete confirmation (no session/delete in rc.3), pending/unread, stable-key lazy loading, archiveAll/pin/insert are not done; P1-03/04/05 remain incomplete; P1/P2 boxes unchecked.
 builds: 2 (transparent). First HAP d3ee0b07979f3bee6a8bc37c4add9ae480e374b787d1d4d6a3645bbc55cf3c7c (21:00:47) was rejected on first launch: workspace/follow open args were double-wrapped; no write RPC and no screenshot/dump retained; build-first-rejected.txt kept. Final HAP 98d7a7ba... built 21:01:37.329 (BUILD SUCCESSFUL in 9 s 255 ms; 33 tasks).
@@ -11,7 +11,7 @@ author files: 43; red-audit files: 16 (included below unchanged by lead at closu
 limits: archive errors (rejected), transport/protocol uncertainty, readback mismatch/missing/failure, retry and double-tap are code+unit-tested but not device-injected; workspace/follow incremental frames not wire-observed (fresh baseline after each write); B 2/1 only Host snapshot (not in screenshots); archived view empty state is a bare summary/footer (L3); group header controls remain in archived view (L4); only 440vp dark single-column emulator; P1-05 multi-viewport/theme/a11y regression not done.
 
 files: 59
-8bd8bea0cd8e496526d6321afbb8fc15c8706e1bf5042e6fb4a90762a806b2ff      35616  README.md
+49bdd5d73569aca4ff3e8c4ae3e6a4133ef2cc5ea48df4caa73ed33ff3035c52      35673  README.md
 444ee028c59a71709f068d84764d10ecc5b1793aa0e326535b988ab236ab8097       4261  build-first-rejected.txt
 65f568e346ea8b94b0db38293d69c4918c5ae7e1faa5cd4253057bb514b08591       4164  build.txt
 58a592c76ef341cc6bcefde379918a6eba1508c7b7f0d08be593f1c0de0f4788       9393  device-facts.txt
@@ -35,7 +35,7 @@ ac9d1b94d5e20426d852728c4154f004dd4f3e8f90fc61955aa030b2477239da      11327  hos
 9b2622575dc46c99ab0cb8d2b87b6c3af923a57e56645246cf1f8ba75937848e      11269  host-list-before.json
 ce97f334eca1a35e24f0207d15013bd143704e054a76fa0a072402cd3288937c       6554  host-readback.txt
 79f2eae6e95af530c0ceda6435c68fd813e50d1bcd7c969f99c2ad3885ce54e3       6387  leak-scan.cjs
-796bba248d0bebadc457d29249d1b242f2f304eedc95cd9f919d8444b5cd1b85       2556  leak-scan.txt
+e1625d0cbc9c5181cf22f948949392b20adcd645ebae3bb53131e834847bb0a8       2556  leak-scan.txt
 939ff6a61d41c1da2be3271aa9e173b9546358cf8779922ebdd2133975d5d9a3      14942  red-audit/evidence-check.mjs
 0b0effc4fc8684d90ef7c23a68bcddc3cdd7552d62d168a892d1caa8e7e484f3       4186  red-audit/evidence-check.txt
 60a06f2e386fa45190a77d1f1dc9f5b709b6e5bb6681376ad7d41ae81d97c5ec       8827  red-audit/hash-check.mjs

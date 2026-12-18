@@ -135,7 +135,7 @@ Node 合约预检（`pairRemote` + `createRpcClient`，凭据只存内存）对�
 
 **2026-12-18 21:22 +08 收口（lead；仅 docs/README/证据文本/leak-scan/manifest/red-audit 原样纳入；无代码/HAP/设备/Host 变更）。** 结论保持 **通过（有保留，仅切片）；未决 must-fix 0 项**；P1-03/04/05 完整仍未通过，P1 三框 `[ ]`、P2 六框 `[ ]`。
 
-- 提交链：基线 `2834024`（P1-04c 终稿）→ feat `bfe3300`（3 files +1279/−32）→ 交付 docs `0534c82`（59 files，含 P1-04d 作者 44 文件与 manifest、P1-04c/P1-03a/P2-04/P1-04b README 后续状态/leak-scan/manifest 同步）→ 收口提交见下项回填。
+- 提交链：基线 `2834024`（P1-04c 终稿）→ feat `bfe3300`（3 files +1279/−32）→ 交付 docs `0534c82`（59 files，含 P1-04d 作者 44 文件与 manifest、P1-04c/P1-03a/P2-04/P1-04b README 后续状态/leak-scan/manifest 同步）→ 收口提交 `231f7ba`（见下项）。
 - 收口改动：`README.md` 状态/§1.1/§4 时间证据注/§6 L10–L11/§7/§8；`device-facts.txt` 时间证据注（R-L2）；`ui-evidence-summary.txt` 第 11 行（R-L1）与 09/11 同图注；`red-audit/` 16 文件**原样**纳入（不修改红队结论）；`leak-scan.cjs/.txt` 重跑；`manifest.txt` 重算 **59 entries = 43 作者 + 16 red-audit**（按工作树字节；red 文件原样）；`docs/native-acceptance.md` §4M.6/§8；`docs/native-capabilities.md` §14 red/收口结论；`docs/native-workspace.md` P1-04d 注 red/收口结论。
 - 未改：源码/测试/HAP/设备/Host/13 图/13 dump/JSONL/Host 快照/red-audit 文件内容；历史 P1-03a 52/52、P2-04 48/48、P1-04b 44/44、P2-01 66/66、P1-04c 55/55 清单与历史证据封存（本切片交付 commit 仅同步 README 后续状态/leak-scan/manifest；收口未再改历史目录）；P1-04d 作者 43 项中除 `device-facts.txt`/`ui-evidence-summary.txt` 收口文字增补（重算哈希）外均不变。
-- 收口提交：`（提交后由微回填记录，见 docs/native-acceptance.md §4M.6/§8）`；最终记录见后续记录提交与 `git log`。
+- 收口提交：``231f7ba`（docs(native): close P1 archive review and sync evidence，21:22 +08；微回填记录见后续提交/git log）`；最终记录见后续记录提交与 `git log`。

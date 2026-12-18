@@ -1,5 +1,5 @@
 == P1-04c long-press session menu + session/rename readback slice evidence manifest ==
-generatedAt: 2026-12-18T21:37:24.068+08:00 (P1-03c follow-up ONLY: README later-state note appended; author leak-scan recomputed; manifest hashes refreshed; historical screenshots/dumps/JSONL/red-audit/red conclusions unchanged)
+generatedAt: 2026-12-18T22:09:32.049+08:00 (P1-03d follow-up ONLY: README later-state note appended; author leak-scan recomputed; manifest hashes refreshed; historical screenshots/dumps/JSONL/red-audit/red conclusions unchanged)
 status: red independent review (see red-audit/review.md; closure state recorded in README SS7/SS8 and docs/native-acceptance.md SS4L.6/SS4L.7); baseline HEAD fba640bc8838b8ba75bc2e19cac38ab918f0b638 (P1-04b closure); final HAP 86b647dc4cb71d75004dd0ac6a6cdca4a70a190b3c2276b7cab3b17643893369 (3,281,324 B, mtime 2026-12-18 20:30:40.544 +08); device updateTime 1797597059052 = 20:30:59.052 +08; Mission #130 FOREGROUND; 12 screenshots + 12 ui-*.txt dumps; 133/133 unit tests. P1-03/04/05 full items NOT passed; P1 three boxes remain [ ]; P2 six boxes [ ]; P0/P1-01/P1-02/P2-01/02/03/P2-04a and P1-03a/04a/05a and P1-03b/04b history unchanged (P1-04b 20:08 blank 3-event snapshot is historical; same session now 4 events).
 scope: slice only (P1-04 long-press menu CURRENTLY rename-only + session/rename + session/list title readback; cwd local fallback). NOT P1-04 complete; archive/restore/delete confirmation/other long-press actions/pending/unread/lazy loading/project search/workspace/follow NOT implemented; only 440vp dark single-column success path device-tested; rename error paths code+unit only; empty-input-disabled + cancel device-tested.
 host state: 23 sessions / 2 projects (A 21 / blank 9, B 2 / blank 1, 0 running) before and after; added 0 / changed existing 1 / removed 0; changed only session-0eedc011-2f71-421d-880d-a47817f1bb04: title null -> P1-04c 重命名核对, projectionsAsOfSeq 2 -> 3; updatedAt 1797595725027, blank true, running false unchanged. P2-04a main session runtime 162/18/15/0/123 unchanged. workspace.json 1,243 B / sha256 ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517 unchanged; members 3/2, archived/pinned 0; new session not an official workspace member.
@@ -9,7 +9,7 @@ author files: 39; red-audit files: 16 (included below unchanged by lead at closu
 limits: rename errors (title-invalid/not-found/bad-request/internal), transport/protocol uncertainty, missing {title,seq}, title-mismatch, missing, list readback failure, retry, double-tap are code+unit only (NOT device-injected); success path, empty-input disabled state and menu cancel are device-tested; only 440vp dark single-column; no P1-05 regression; archive/restore/delete-confirm/other long-press actions/pending/unread/lazy/project search/workspace/follow not done.
 
 files: 55
-52f4c699d28c42623a55ea0d454eb07d28d121a9121a2b60ad5381eeff66847e      29203  README.md
+bb1f42566194b20f03c4a3a64058f25f06600eb0840e4c3943a5969a59ae564e      30235  README.md
 6822a0c06f7a7cd1fc7cb25f266b4ef0419e9e8bcd6faa40b9fdd00d9acb92cc       4383  build.txt
 d25768d9aa9bbf5e9d866e40e3c1dd985e4f0d32a864c178f237a62505b23fc7       7225  device-facts.txt
 37c81696c5a618500ca5449e9ee269fc693a0b3614f788ba9b91c5e65edfd623     202847  final-01-baseline.jpeg
@@ -30,7 +30,7 @@ e838e8c25ec62e01873ce4f671d57df0bfdd726b171df8a018765f1be2e8025c     205981  fin
 4028d85b5304573b0a34e61865d595549340165f1be6f49a8c4f36e3405ced27       3847  host-readback.txt
 477efede3dd580697ae7ec4568c98c62d222fae597cbe42df9e366918b7d41a4       2683  host-rename-readback.json
 f4960a34ea123a171409c40cdfcd2187d2a0ef4f0f89a4f0935a8ae43e5fb867       6201  leak-scan.cjs
-17e46632efb54975624aca6731e2b3bb7cc73be2407dfc3f3fd92a8ebbfcc322       2384  leak-scan.txt
+ddc8f7ed36cbacc70b7a90e6029d75f77324cd34cdbad4ec2f82c960c2021f32       2384  leak-scan.txt
 6aa991fa6dbac00e3347f09d0b3c20f1b5d96dbd7efa8fd32f75cfe01e98185b      20172  red-audit/evidence-check.mjs
 3ba2d002f5c87ed13eb36de101038aa816bb3d95d9df96cb67e1b8d448b397a6       5129  red-audit/evidence-check.txt
 af72cf5691992fa80927f78d78f67a19c4bbbd3f9a17144277cd9c989da8bd7a      10751  red-audit/hash-check.mjs

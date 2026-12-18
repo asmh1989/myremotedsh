@@ -1,5 +1,5 @@
 == P1-03c official Host project tree + ungrouped sessions + workspaceId create membership slice evidence manifest ==
-generatedAt: 2026-12-18T21:54:27.378+08:00 (closure: red-audit files + closure README/leak-scan/manifest/docs included; no code/HAP/device change)
+generatedAt: 2026-12-18T22:09:32.049+08:00 (P1-03d follow-up ONLY: README later-state note appended; author leak-scan recomputed; manifest hashes refreshed; historical screenshots/dumps/JSONL/red-audit/red conclusions unchanged)
 status: red independent review (see red-audit/review.md; closure state recorded in README SS7/SS8 and docs/native-acceptance.md SS4N.5/SS4N.6); baseline HEAD bd513723750623063ed6cc16f0b5087fe8f5a085 (P1-04d closure); final HAP 737c3006ff1adc7f809a24f8b71b0486a687e77b42314bbdc0baf0d75f6621c9 (3,439,366 B, mtime 2026-12-18 21:29:28.857 +08, device updateTime 1797600584546 = 21:29:44.546).
 scope: slice only (P1-03 official Host project tree/ungrouped/sessionIds order/pinned-session ordering helper/same-name/local prefs + workspaceId project create membership; regression archive/restore under official tree). NOT P1-03/04/05 complete; P1 three boxes [ ], P2 six boxes [ ]; project CRUD/order/recent/settings/connection details/session search/pagination/unread/delete confirmation (no session/delete in rc.3)/remote pin not done.
 builds: 1 (single successful build; BUILD SUCCESSFUL in 10 s 50 ms; 33 tasks 17 executed/16 up-to-date); no failed/rejected HAP; installs: 1; cold restart -> Mission #137 FOREGROUND.
@@ -12,7 +12,7 @@ author files: 49; red-audit files: 16 (included below unchanged by lead at closu
 limits: errors/rejections/ws failure/empty items/reconnect transient/unknown or duplicate members/non-empty pins/origin=subagent|side/archived intermediate Host snapshot not device-injected or not captured; only 440vp dark single-column emulator and one Host; P1-03/04/05 remain incomplete.
 
 files: 65
-9323a65416444a7cd74d1e00b0df1e09045630208ee10743c178d146e5eaafc2      43502  README.md
+f61df0291894f90dc5b566bf9c5db13aa2cda354177f8dd5d5c2cf3b6a46c814      44931  README.md
 07f3428cb941b598e2e7c5e81c483dbaffb65904141950b697de68dede87f1e8       3970  build.txt
 747b666a774b409132b3ab3716352dfd4232b8342aa7e3ea84ee7d043dbd410a      11061  device-facts.txt
 2a357d1afea5c56adfdc3d9b06c0c90262a78f3786604452b6a4debaaed09c1c     220673  final-01-official-tree-baseline.jpeg
@@ -39,7 +39,7 @@ f193dee3fd9720727bf09281f0ffa1788f7b96f92a10736a9aa8936932e2c44c       1292  hil
 2b88e1fd7570c4225e62f1eb38fa77ad401521642dbdec9d34a70e4abf647418      11750  host-list-after.json
 212a476c1a716f88a70f80ec4eafd0eadf4e8f7238d66b7b994fea8a88d3332c      11269  host-list-before.json
 a45a6ea3b4e40cb43f7d565f5fe7fe8a846ab5c7d16922ed7c51664015402697       6078  leak-scan.cjs
-5849976c64963adf7277d0db8a47d766ee2220397305a55ad7e51f58e4627db9       2445  leak-scan.txt
+df487362f58871fecc705ea9f71e5d5b796538c68ed92c07c6b14567d1ed9a2b       2445  leak-scan.txt
 c08ecda44dcbaf353b8783eec0d75271e1bd6172821318345835f20ad33fbade      11349  red-audit/evidence-check.mjs
 4fcd2ca3eb51fbeeca04d3ce97b5447be8c01247a44ab3683341b0893b6d21e9       4114  red-audit/evidence-check.txt
 45b50ebcc6501dcad0c2b5b9cfc64200c09e5b8918062917f52d146105832ac8       8504  red-audit/hash-check.mjs

@@ -1,0 +1,56 @@
+P1-03d UI evidence summary (22 JPEG + 23 dump; all captured from 1320x2232 dark single-column 440vp emulator)
+============================================================================================================
+
+Times below are each ui-*.txt `Generated` (sec-level, +08). JPEG mtimes in this directory are conversion/copy times (~1-2 s later) and are not capture instants. All JPEGs are 1320x2232 and unique (see leak-scan / README checks). Raw `uitest dumpLayout` JSONs and raw PNGs were left in %TEMP% and not committed.
+
+01  22:00:57  final-01-baseline-24-2-18.jpeg / ui-01-baseline.txt
+    After final HAP install and launch: 项目树 Host 项目 2 个 + 未分组会话 18 个; 共 24 个会话 · Host 项目 2 个 · 未分组 18; 新项目 button visible in header; B 组 same-name Host 项目 first (共 3 个会话 · 空对话 2), A below; 已归档 0; 刷新于 22:00 · 37 ms (auto list load from launch, not a top-bar refresh tap). No notice/banner.
+02  22:01:11  final-02-create-dialog.jpeg / ui-02-create-dialog.txt
+    Tap 新项目 → 新建 Host 项目 dialog over dimmed list: notes manual Host absolute path, no phone file picker, no directory creation; TextInput project-create-input empty; 确认注册 [enabled:false]; Workspace ID （注册成功后回填）.
+03  22:01:21  final-03-create-path-filled-keyboard.jpeg / ui-03-create-path-filled.txt
+    TextInput value="D:/dsh-fixtures/p1-03d/alpha" (manual keyboard text); soft keyboard up; 确认注册 enabled (top 940) — nothing submitted yet.
+04  22:01:27  final-04-create-ready.jpeg / ui-04-create-ready.txt
+    After keyEvent Back hides keyboard only: dialog still open; path preserved; 确认注册 enabled. No RPC sent yet.
+05  22:01:34  final-05-created-alpha.jpeg / ui-05-created-alpha.txt
+    After one tap on 确认注册 (W1 workspace/create): notice `已注册 Host 项目并回读：alpha（created:true · Host 项目 3 个 · 149 ms）`; 项目树 Host 项目 3 个 + 未分组会话 18 个; 共 24 个会话 · Host 项目 3 个 · 未分组 18; alpha group first with Host 项目 badge, path D:\dsh-fixtures\p1-03d\alpha, 共 0 个会话, empty-group hint `该项目暂无会话；点「新建」可按此 Host 项目 workspaceId 创建会话。`; B next. host-after-create.json: alpha(empty)→B→A.
+06  22:01:44  final-06-project-menu.jpeg / ui-06-project-menu.txt
+    Tap alpha title/header → Host 项目管理 bottom sheet: alpha, `Host 项目 · 第 1 / 3 位 · 0 个会话成员`, path; 重命名项目 enabled; 上移项目 [enabled:false] (first); 下移项目 enabled; 删除项目注册 enabled; note single RPC + fresh follow baseline + no auto retry + delete only registration.
+07  22:01:52  final-07-rename-dialog.jpeg / ui-07-rename-dialog.txt
+    Tap 重命名项目 → 重命名 Host 项目 dialog: 当前：alpha · D:\dsh-fixtures\p1-03d\alpha; TextInput project-rename-input value="alpha"; hint `名称未变化；请输入与当前不同的项目名。`; 确认重命名 [enabled:false].
+08  22:02:07  final-08-rename-filled-keyboard.jpeg / ui-08-rename-filled-keyboard.txt
+    Replaced input text via delete keys + `P1-03d 临时项目`; value="P1-03d 临时项目"; hint now workspace/rename exact-match + workspace/name-conflict; 确认重命名 enabled; keyboard up; no submit yet.
+09  22:02:14  final-09-rename-ready.jpeg / ui-09-rename-ready.txt
+    After keyEvent Back: dialog still open; value preserved; 确认重命名 enabled. No RPC sent yet.
+10  22:02:18  final-10-renamed.jpeg / ui-10-renamed.txt
+    After one tap on 确认重命名 (W2 workspace/rename): notice `已重命名 Host 项目并回读：P1-03d 临时项目（Host 项目 3 个 · 140 ms）`; group header now P1-03d 临时项目, Host 项目 badge; path unchanged; 共 0 个会话; order still first; 24/3/18. host-after-rename.json: alpha title changed, order/path/members unchanged. (hilog 22:02:15.712 verified op=rename count=3 index=0; see hilog-key-lines.txt.)
+11  22:02:29  final-11-project-menu-after-rename.jpeg / ui-11-project-menu-after-rename.txt
+    Reopened Host 项目管理 for renamed alpha: `Host 项目 · 第 1 / 3 位 · 0 个会话成员`; 上移项目 [enabled:false], 下移项目 enabled.
+12  22:02:32  final-12-move-down-dialog.jpeg / ui-12-move-down-dialog.txt
+    Tap 下移项目 → 下移 Host 项目 dialog: 目标 P1-03d 临时项目 · fixture path; text: single workspace/insertBefore, 插到项目 “same-name” 之前（beforeWorkspaceId=74bf1a10…）; 当前顺序 P1-03d 临时项目 → same-name → same-name; 调整后预期 same-name → P1-03d 临时项目 → same-name; 确认下移 enabled. No RPC yet.
+13  22:02:41  final-13-moved-down.jpeg / ui-13-moved-down.txt
+    After one tap on 确认下移 (W3 workspace/insertBefore): notice `已下移 Host 项目并回读：P1-03d 临时项目 → 第 2 / 3 位（184 ms）`; B group now first (same-name, 共 3 个会话 · 空对话 2) with 新会话 rows; 24/3/18. host-after-move-down.json: order B → alpha → A. (hilog 22:02:38.763 verified op=move-down count=3 index=1.)
+14  22:02:55  final-14-scrolled-order.jpeg / ui-14-scrolled-order.txt
+    Scrolled mid-list (no write): B group first (3 sessions), alpha group second (`P1-03d 临时项目`, Host 项目, 共 0 个会话, empty hint), A group third (same-name, Host 项目, 共 3 个会话 · 空对话 1); visual order matches Host after-move-down.
+15  22:03:03  final-15-project-menu-second.jpeg / ui-15-project-menu-second.txt
+    Tap alpha title (now second) → Host 项目管理: `Host 项目 · 第 2 / 3 位 · 0 个会话成员`; both 上移项目 and 下移项目 enabled.
+16  22:03:05  final-16-move-up-dialog.jpeg / ui-16-move-up-dialog.txt
+    Tap 上移项目 → 上移 Host 项目 dialog: single workspace/insertBefore, 插到项目 “same-name” 之前（beforeWorkspaceId=0dc16202… = B）; 当前顺序 same-name → P1-03d 临时项目 → same-name; 调整后预期 P1-03d 临时项目 → same-name → same-name; 确认上移 enabled. No RPC yet.
+17  22:03:13  final-17-moved-up.jpeg / ui-17-moved-up.txt
+    After one tap on 确认上移 (W4 workspace/insertBefore): notice `已上移 Host 项目并回读：P1-03d 临时项目 → 第 1 / 3 位（153 ms）`; alpha title first in scrolled view; host-after-move-up.json: order alpha → B → A restored. (hilog 22:03:11.083 verified op=move-up count=3 index=0.)
+18  22:03:24  final-18-delete-dialog.jpeg / ui-18-delete-dialog.txt
+    Tap 删除项目注册 → 删除 Host 项目注册 dialog over scrolled B list: 目标 P1-03d 临时项目 · D:\dsh-fixtures\p1-03d\alpha; member note: `该项目当前没有会话成员；设备实测也只对空的临时项目执行删除注册，未验证有成员项目的删除效果。`; 确认删除注册 enabled; Workspace ID 0e71a541…. No RPC yet.
+19  22:03:33  final-19-deleted.jpeg / ui-19-deleted.txt
+    After one tap on 确认删除注册 (W5 workspace/delete): notice `已删除 Host 项目注册并回读：P1-03d 临时项目（Host 项目 2 个 · 159 ms）` (notice top partly above viewport because list was scrolled; full text in dump); B group 3 and A group 3 visible; alpha group absent; host-after-delete.json: 24 sessions, B→A, baseline identical to before. Fixture directory still exists. (hilog 22:03:31.275 verified op=delete count=2 index=-1.)
+20  22:03:53  final-20-restored-top.jpeg / ui-20-restored-top.txt
+    Scrolled to top (no write): notice fully visible; 项目树 Host 项目 2 个 + 未分组会话 18 个; 共 24 个会话 · Host 项目 2 个 · 未分组 18; B group first; alpha gone.
+21  22:04:10  final-21-cold-restart.jpeg / ui-21-cold-restart.txt
+    After aa force-stop + aa start: Mission #142 FOREGROUND; no notice; 项目树 Host 项目 2 个 + 未分组会话 18 个; 共 24 个会话 · Host 项目 2 个 · 未分组 18; B group first; A below; alpha absent. host-after-restart.json identical to before. Refresh label 22:04 · 36 ms (auto list load on launch; no top-bar refresh tap).
+22  22:04:30  final-22-invalid-path-error.jpeg / ui-22-invalid-path-error.txt
+    New project dialog with missing path D:/dsh-fixtures/p1-03d/missing; after one tap on 确认注册 (W6 workspace/create rejected): error `Host 拒绝该目录路径（workspace/invalid-path）；请确认输入的是 Host 上已存在的目录绝对路径；未注册项目，未自动重试。`; primary now 重新提交; 24/2/18 unchanged behind dim; host-after-invalid.json identical to before, alpha absent. No automatic retry occurred.
+23  22:04:45  (dump-only; no JPEG) ui-23-after-cancel.txt
+    After tapping 取消 on the error dialog: dialog closed; 项目树 Host 项目 2 个 + 未分组会话 18 个; 共 24 个会话 · Host 项目 2 个 · 未分组 18; no error/notice; final state clean.
+
+Screenshot / dump completeness
+- 22 JPEGs: final-01 … final-22; unique image hashes, all 1320x2232. 23 dumps: ui-01 … ui-23. ui-23 is dump-only (no JPEG); ui-03/ui-08 are keyboard-up states; ui-06/ui-11/ui-15 are menus; ui-12/ui-16 are move confirmations; ui-18 is delete confirmation; ui-22 is invalid-path rejection.
+- Process: one explicit `uitest uiInput click` per button; `uitest uiInput text` for path/title; `keyEvent Back` only to hide keyboard (dialogs stayed open); no auto-click/retry. No top-bar refresh, search, filter, archive or session row tap was performed in this slice. Raw `p103d-*.json`/PNG were not committed; only converted dumps and JPEGs plus Host snapshots are in artifacts/native/P1-03d.
+- Limitations: one 440vp dark single-column viewport; one invalid-path rejection; no duplicate-title rejection, created:false, timeout/uncertain/mismatch, non-empty project delete, session membership attach, long/Unicode/space path, or multi-client concurrency device test. No screenshot of the transient `正在回读项目状态…`/`正在…` phase (all <200 ms on device; captured states are before-submit, success, or rejection).

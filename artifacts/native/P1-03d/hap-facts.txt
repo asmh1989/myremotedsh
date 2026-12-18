@@ -1,0 +1,9 @@
+P1-03d HAP facts (final installed HAP; build 2 of 2)
+HAP path: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+size: 3604230 bytes
+mtime: 2026-12-18 22:00:29.221 +08:00
+sha256: cc36d5eef46cbcf509c2b0301302fc14e81ade429e078905f23c7bfafd2c3b18
+build: 2 successful hvigor builds; build 1 (first HAP 3,604,202 B, mtime 22:00:04.867, sha256 679fc15957009503d06f79799d4bf3f9604d19c59b63d6460f7e7f1166e82351) had duplicate accessibility id warning for project-admin-input; ids split to project-create-input/project-rename-input then build 2 produced the final HAP below. No failed build; only build-2 HAP installed.
+build final: BUILD SUCCESSFUL in 10 s 795 ms; 33 tasks: 17 executed, 16 up-to-date; existing warning set only (PairingApi 34/35, MarkdownView 128/148, ConversationView 301, NativeWorkspacePage 603/612, Index 94/184, No signingConfig).
+installed: 1 install of build-2 HAP via hdc install -r; updateTime 1797602443984 (2026-12-18 22:00:43.984 +08); installTime 1797582584917 unchanged; firstInstallTime 1797501348643 unchanged; HAP mtime -> updateTime delta 14.763 s.
+device: dsh_remote_api26 (127.0.0.1:5555), HarmonyOS 7.0.0 / API 26, 1320x2232 px, 440x744 vp, dark single-column; Mission #142 FOREGROUND after cold restart (22:04:10 capture).

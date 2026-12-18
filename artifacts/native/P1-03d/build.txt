@@ -1,0 +1,21 @@
+P1-03d build record (reconstructed from command output; no raw hvigor log file was retained)
+===========================================================================================
+
+Environment: D:\git\myremotedsh\scripts\env\activate.ps1 (HarmonyOS 7 / API 26 toolchain)
+Workdir: D:\git\myremotedsh\app
+Command: ohpm install --all; hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+
+Build 1 — success, superseded (warning: duplicate accessibility id)
+- BUILD SUCCESSFUL in 10 s 824 ms; 33 tasks in total: 17 executed, 16 up-to-date.
+- HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap; 3,604,202 B; mtime 2026-12-18 22:00:04.867 +08; sha256 679fc15957009503d06f79799d4bf3f9604d19c59b63d6460f7e7f1166e82351.
+- New warning introduced: `The current component id "project-admin-input" is duplicate with ... NativeWorkspacePage.ets:5199` (the create and rename conditional branches shared one id).
+- Fix: split ids to `project-create-input` and `project-rename-input`; no logic change. This HAP was NOT installed.
+
+Build 2 — final, installed
+- BUILD SUCCESSFUL in 10 s 795 ms; 33 tasks in total: 17 executed, 16 up-to-date.
+- HAP: 3,604,230 B; mtime 2026-12-18 22:00:29.221 +08; sha256 cc36d5eef46cbcf509c2b0301302fc14e81ade429e078905f23c7bfafd2c3b18.
+- Warnings observed: existing set only — PairingApi.ets:34/35, MarkdownView.ets:128/148, ConversationView.ets:301, NativeWorkspacePage.ets:603/612, Index.ets:94/184, `No signingConfig found for product default`. No duplicate-id warning; no new warning attributed to P1-03d; no build error; no failed HAP.
+- Install: `hdc install -r <final HAP>` → success; updateTime 1797602443984 (22:00:43.984 +08), installTime unchanged.
+- Totals for this slice: 2 successful builds, 0 failed builds, 1 install (of build 2 only). No older HAP files were kept; only the final HAP above exists at the build output path.
+
+Source at build 2: new core/workspaces/workspace-admin.ts + tests/unit/workspace-admin.test.ts; session-project-tree.ts includeEmptyProjects; NativeWorkspacePage.ets project admin state/methods/builders. No other modules changed.

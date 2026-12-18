@@ -1,0 +1,74 @@
+== P1-03d Host project administration (create/rename/insertBefore/delete registration) + default-tree empty project groups slice evidence manifest ==
+generatedAt: 2026-12-18T22:10:13.674+08:00 (author pre-red state; red-audit/ not yet present)
+status: author self-test complete (2026-12-18 22:00-22:05 +08); PENDING red independent review; not committed; baseline HEAD 3edf7916cb1a451005c6b4aa005cce7f160560bb (P1-03c final record); final HAP cc36d5eef46cbcf509c2b0301302fc14e81ade429e078905f23c7bfafd2c3b18 (3,604,230 B, mtime 2026-12-18 22:00:29.221 +08, device updateTime 1797602443984 = 22:00:43.984 +08).
+scope: slice only (workspace/create registration of an existing Host directory; workspace/rename title; workspace/insertBefore project up/down order; workspace/delete registration; default unfiltered active tree includes empty Host project groups; search/filter/archived hide empty groups). NOT P1-03/04/05 complete; P1 three boxes [ ], P2 six boxes [ ]; Host directory picker, member-project delete, session manual order (insertSessionBefore), remote pin, recent/settings/host info, session delete confirmation, P1-05 viewport regression and P2-04 completeness not done.
+builds: 2 successful builds (0 failed), 1 install of build 2 only; build 1 (3,604,202 B) had new duplicate accessibility id project-admin-input warning; ids split -> build 2 final; BUILD SUCCESSFUL in 10 s 795 ms, 33 tasks 17 executed/16 up-to-date; existing warnings only; install updateTime 1797602443984, installTime unchanged; cold restart -> Mission #142 FOREGROUND.
+host state: before 24 sessions / 2 projects B(0dc16202..., 3) -> A(74bf1a10..., 3) / ungrouped 18 / archived [] / pinned []; after create 3 projects alpha(0e71a541-f01e-4e3a-96a3-6522a429ab83, 0 members) -> B -> A; after rename alpha title "P1-03d 临时项目" (path/members/order unchanged); after move-down B -> alpha -> A; after move-up alpha -> B -> A; after delete B -> A, 24 sessions, baseline identical to before; after cold restart identical; after rejected invalid-path create identical; 24 session rows byte-identical across all 8 snapshots; B/A title/path/sessionIds stable; archived/pinned always [].
+writes: device = 6 workspace RPC attempts total = 5 accepted state-changing mutations on the new empty temporary alpha (workspace/create created:true -> workspace/rename -> workspace/insertBefore down -> workspace/insertBefore up -> workspace/delete) + 1 rejected workspace/create with non-existent path missing (workspace/invalid-path, no state change); each behind one explicit tap/confirm; no preflight write probe; no automatic retry; no session/create, archive/unarchive, pin/unpin, insertSessionBefore, session rename/delete or any other write RPC; fixture directory D:\dsh-fixtures\p1-03d\alpha was created manually on the PC outside the app and remains after delete.
+evidence: 22 unique 1320x2232 JPEG (final-01..final-22) + 23 layout dumps (ui-01..ui-23; ui-23 dump-only) + 8 read-only Host snapshots (sanitized) + host-admin-readback.json (12 checks all PASS) + host-admin-diff.cjs + device-facts.txt + hap-facts.txt + build.txt + hilog-key-lines.txt + ui-evidence-summary.txt + unit-tests.txt (175/175 pass, 19 files) + README.md + leak-scan.cjs/.txt (author high-risk 0, 1 pre-existing P0-06 baseline; 22 images unique/1320x2232) + manifest.txt.
+pending/limits: no raw RPC/mux frame log; hilog partial tail (W1 create verified line rolled out; rename/move-down/up/delete/invalid-path lines captured); only invalid-path failure branch device-injected (name-conflict/not-found/created:false/timeout/mismatch/uncertain unit-tested only); empty-group hiding under search/filter/archived unit-tested only; member-project delete, session in alpha, duplicate-title conflict, top-bar refresh, search/filter/archive, non-ASCII/space paths, concurrency and P1-05 viewports not device-exercised; 440vp dark single-column only.
+files: 64
+54fb3227488a74009e7640d9c089e26a85491909b08e99b4da6e395eeef87b94      36626  README.md
+cf6fe7770ab3986a3e7c437d384689178e312c14466631125a9619b6da3be07f       2186  build.txt
+a7e3ff14fbb12f28d57544d78a1d274656763da0366971bbbeb8239eec81f9f1       9145  device-facts.txt
+58de628bc3891731e27bdf42c3df79efd0c4d9058ee20c317397780462ff9092     214021  final-01-baseline-24-2-18.jpeg
+6ff98fde5478bee519b0275a66f391f8745407d311e09a0604638824268339d7     181734  final-02-create-dialog.jpeg
+649064ad7e99a7344d15f0d20d42ce23958af155efcbc561da54250fcc70b41f     187317  final-03-create-path-filled-keyboard.jpeg
+bd48869fabcd1abfa8e103f1d4f17dea497f72dcf704a8fb8209a2855aa974fb     181024  final-04-create-ready.jpeg
+f73a591b4c3ee1666148d81ba1d874044e00a61e53178cbc80453dae4c6630d9     220941  final-05-created-alpha.jpeg
+e72f0b611b0d04ae8f5ff6a5a04e74a0b86a1e9d6126edd17912cc1181079baa     135862  final-06-project-menu.jpeg
+90c9ff23d81b38f4f09dcf05d7d718353bbf606fabf95231e895efcd1dfc6476     133017  final-07-rename-dialog.jpeg
+263dc730f4e0382a4b5534395e0d0e2ea8eaea3c7e9060b7dfcfa8f7ee715048     177669  final-08-rename-filled-keyboard.jpeg
+28e2d85420247c28db31ff3d8e2dac84ba970623b2bd024330b8c1ef3b33cda8     164557  final-09-rename-ready.jpeg
+ba29ae114310fe1711faf4c6545ab31a64acb996ca04e11d80558a4651336c52     224504  final-10-renamed.jpeg
+de43f0064c2c56daefb6e030b6a2610fb97c7a2fd1f90988d7e6fb272c28d87a     139787  final-11-project-menu-after-rename.jpeg
+cd32129da8373599cc9c9ffd3f42d481df9884ffc91e891fdf7c8b5f97039628     170514  final-12-move-down-dialog.jpeg
+e40026fbe8762cf019d6f8f07aae0995664881c101c3428f6fbf8bc07efe155b     217037  final-13-moved-down.jpeg
+a366e44f4656795576ae8fd76453b5c58723aa1ad5698676b9adf56af48c293c     193012  final-14-scrolled-order.jpeg
+adcc6cd6e9fa8fe0f084d3af08b9e1d31953893167e6a9ccccbb98fb6736265e     144657  final-15-project-menu-second.jpeg
+81dc81c51f4bef675d126e5cd6aa8db737bf3ad63f71502c6f05d337eb610fba     156402  final-16-move-up-dialog.jpeg
+a97056bbcd6986db3896a4d576c3101b67cbc86459bb12c4e852877cfd88edb8     191766  final-17-moved-up.jpeg
+a1e30ad5156ba3553454ec4958dfeb60698364b3c5f679a89a62ef9d680a674a     145899  final-18-delete-dialog.jpeg
+a439273e4ddf19a4a6174ca5a7e645be6903e08837e66232bc4ff5a424bd9739     198158  final-19-deleted.jpeg
+01bdf717d0f2b3889b271f158d9c2735a50a75dc80a76a79603ffdc945760106     218532  final-20-restored-top.jpeg
+5094d1b912904c130c8f5048ae641b9807bb0f2b5c363bf9ff141291920fdd8b     214016  final-21-cold-restart.jpeg
+c2fc401cff44a7c07b213d335999e296a94ce83feeb558afad6c23f2c0265936     193453  final-22-invalid-path-error.jpeg
+7ca608be41c12fc9572cd7fb33c18cf32cbf4b2cec8d7fea3f647f9ef9cbef83       1281  hap-facts.txt
+11804b2b4f5dd61db833ca18ac1318974528dbc387f95a0c86c7ad8549c46478       2774  hilog-key-lines.txt
+2c79c8f3762ae81717a689439d83a54161f253ecc715ec38f0254c86f64cdfed       7146  host-admin-diff.cjs
+1291ad6e79ec79d358a1e61d7ab7d1580975f705d9ad746da8c8d5b06d0b46c3      12418  host-admin-readback.json
+4483cc91afa983bc743916ee53735d98d5de4a1f17dcd31c065d913faf95a50c      12030  host-after-create.json
+92580be742183527d6d1231002a6a365a1be9b4542da4ee9563668aa235cbd30      11750  host-after-delete.json
+cb892dea6f252ab44824ea0adb88d57c925b7f95bd60cbb0d25714b642c673f8      11750  host-after-invalid.json
+6ee060c3ae37d5e7db5ba294ff58769f5776b0359e3a6df4bcd5179b534600f4      12044  host-after-move-down.json
+b49ecc61418a1d3940740dc99880cc0a922706cf527055ec868126eaf89e3830      12044  host-after-move-up.json
+8e2a42ee3deacc878499193c4d7f5445c0c00ea202cb5fb6d3ef551957d5b604      12044  host-after-rename.json
+3c4630da6195947ebb7ce235f4b9ccc2b26b871ef601bdaf345cf23c0a775a88      11750  host-after-restart.json
+9340313c15007e611d0245194dd8f17876dcc071cf6526fbf7374d28d831c69d      11750  host-before.json
+f69ac61557d26b0ef13db3ffe0855b4f929deba52b1a9d40aec4e2a30ef68cbb       8561  leak-scan.cjs
+2dcfccd7ab2a26570ec6393bc1e66ac808111b074b1c89caf6732a879c061de4       3344  leak-scan.txt
+0f36d8ae05d69d2aa8f086126e0823ef242f2375ac1898a19318f3475762f0fa       9074  ui-01-baseline.txt
+3b873e2892521157459f4028b427032f288564698e0d61a1af06b2a0eec56bb9      10192  ui-02-create-dialog.txt
+e76cbd1c3d7ca69f5baacb5762548a67ea2e7b0b28457968c23ad6a9b1d54199      10536  ui-03-create-path-filled.txt
+7dca8efcf7f28b39afcb7b37cd17ff4a14bffc1cc2316f3f87048fb6352000fa      10213  ui-04-create-ready.txt
+24d89c8194bb0d3559ba8b23aae3245058e0b7e56b581244ce0df1a6cd2d40ab       8300  ui-05-created-alpha.txt
+0a7754f911ac643930c853ba8a5ab3f0cc1ba052b98c21b5acd8d0827a0a05af       9907  ui-06-project-menu.txt
+4e26509e0ed0bc49474ea061cf281b330bfb01af26bb25b99964ed2feb859489       9452  ui-07-rename-dialog.txt
+32ccf1080b9ce03561852c590bf86295d684471c2488773070982fb986f90403      10064  ui-08-rename-filled-keyboard.txt
+d146266a60351dd9f3e42ad04c4f06310bf0b2b0f74fc4798677074b8ad364fa       9692  ui-09-rename-ready.txt
+26a622330468bc23f10c0218687ad7951851b62e357db297dedaaf22fa3d8c55       8315  ui-10-renamed.txt
+4c2b0c0c116bfc1dc5edd7d7f631c118aa4d98f2f950e742a3ae4989d0ac4578       9935  ui-11-project-menu-after-rename.txt
+f38c07eb2aa34c4116dc50383cd12b68785ebda632b5e8bf78b8f48ab4b0af42       9651  ui-12-move-down-dialog.txt
+0b4c5fd521df313992ed7fca0b46dbc82520dfaf9ac3af83400fa6f482ef666d       8922  ui-13-moved-down.txt
+33901574d208e87cd51f59e78e576a93073bdfde6c1721cbdbc88a9be9eb12d4       9689  ui-14-scrolled-order.txt
+2c5314d850a0650d8f026c27bdc931bf2fd2e5dfc0f05d80fd89d4fcfcbd3c01      11279  ui-15-project-menu-second.txt
+41c985072c6883ac97b4b8bde33f7479c20854b67b9dfe2cf8dcb5ff1d4e3dd7      11012  ui-16-move-up-dialog.txt
+e9553ff91f0b96c580ec3fae3a8ddfc10baf1a952427e3a3ba472284cd5a0c6a       9697  ui-17-moved-up.txt
+a1207099961fbd58ecee7f61965fa27b4c5ac9ef44c07ada8dcaab871cfa197d      10804  ui-18-delete-dialog.txt
+bf02fd6535e157156cdd401270cf526a45f75b713c9ba7155380cc4b5ae48445      10257  ui-19-deleted.txt
+2a68b9d7feef1a406ffb1f41eb5f43b4d12904e99afd80aa392a7374e91c3a93       8931  ui-20-restored-top.txt
+264faa549d0ed8e4a168ceb39549492f08a4ec6fc44736c572024d2f7ed7c2a8       9074  ui-21-cold-restart.txt
+949cebb1fbdac64beee57abc206e6c2930101c895c0b062c75e7b0bbd6295592      10471  ui-22-invalid-path-error.txt
+adc01d503463113be004e900d7ffb36f6091994e26665099dbb9ed216e1966fa       9108  ui-23-after-cancel.txt
+86e8d235dc2b78832688be86d082c29e62da095cd43deb59a0619bca4d15e504       9970  ui-evidence-summary.txt
+c50b238e4fc571de6c0a7256830d469061b16abe82feb8a94365e000fde6cd2a      15220  unit-tests.txt

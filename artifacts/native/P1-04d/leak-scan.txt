@@ -1,5 +1,5 @@
 == P1-04d author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T13:37:20.714Z
+generatedAt: 2026-12-18T14:09:28.409Z
 text files scanned: 37 (P1-04d evidence + changed docs/sources; excludes scanner output and manifest)
 images in P1-04d: 13 (final-01-baseline.jpeg, final-02-menu-archive-action.jpeg, final-03-archive-confirm.jpeg, final-04-archived-success.jpeg, final-05-archived-view.jpeg, final-06-archived-menu-restore.jpeg, final-07-restore-confirm.jpeg, final-08-restored-success.jpeg, final-09-notice-dismissed.jpeg, final-10-archived-empty-view.jpeg, final-11-cleared-all-view.jpeg, final-12-refreshed.jpeg, final-13-after-cold-restart.jpeg)
 image bytes are not text-scanned; all 13 retained screenshots were manually reviewed: only fixture session titles/paths, session UUIDs, the seeded %TEMP% cwd, the archived target row, localhost/2.0.1.2 origin, and the final HAP build/test facts are shown.

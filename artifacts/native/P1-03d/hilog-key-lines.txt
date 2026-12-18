@@ -1,0 +1,24 @@
+P1-03d hilog key lines (DshRemoteNative only; no credentials/paths printed)
+========================================================================
+
+Source: hdc -t 127.0.0.1:5555 shell "hilog -x | grep -E 'DshRemoteNative' | grep -E 'project admin|workspace follow ready|create membership' | tail -40"
+Read A: ~22:04:35–22:04:45 +08 (after W6 invalid-path attempt, before cancel dump). Observed 12 lines:
+
+12-18 22:02:15.711 10847 10847 I A0d5a0/DshRemoteNative: native workspace follow ready: items=3 archived=0
+12-18 22:02:15.712 10847 10847 I A0d5a0/DshRemoteNative: native project admin verified: op=rename count=3 index=0
+12-18 22:02:38.762 10847 10847 I A0d5a0/DshRemoteNative: native workspace follow ready: items=3 archived=0
+12-18 22:02:38.763 10847 10847 I A0d5a0/DshRemoteNative: native project admin verified: op=move-down count=3 index=1
+12-18 22:03:11.083 10847 10847 I A0d5a0/DshRemoteNative: native workspace follow ready: items=3 archived=0
+12-18 22:03:11.083 10847 10847 I A0d5a0/DshRemoteNative: native project admin verified: op=move-up count=3 index=0
+12-18 22:03:31.275 10847 10847 I A0d5a0/DshRemoteNative: native workspace follow ready: items=2 archived=0
+12-18 22:03:31.275 10847 10847 I A0d5a0/DshRemoteNative: native project admin verified: op=delete count=2 index=-1
+12-18 22:04:01.727 12035 12035 I A0d5a0/DshRemoteNative: native workspace follow ready: items=2 archived=0
+12-18 22:04:28.299 12035 12035 W A0d5a0/DshRemoteNative: native project admin write failed: op=create phase=protocol-error status=200
+
+Read B: later re-read (~22:05) returned only the tail from 22:02:38 onward (same move-down / move-up / delete / invalid-path lines); the 22:02:15 lines and any earlier lines had rolled out of the in-memory buffer. The W1 create verify line (expected `op=create count=3 index=0`) and its follow-ready line were NOT captured in either read; W1 is evidenced by ui-05 (`created:true · Host 项目 3 个 · 149 ms`) and host-after-create.json. No raw RPC/mux frame transcript or full hilog export was saved.
+
+Reading notes:
+- There is no `membership verified`/raw upsert line for this slice; project admin success is logged only after the fresh baseline classifier returns verified.
+- `project admin write failed: ... phase=protocol-error status=200` is the app's outcome label for HTTP 200 with a business error (`workspace/invalid-path`); the UI error text (ui-22) is the authoritative code mapping. No automatic retry followed.
+- Process pid 10847 is the pre-cold-restart app; pid 12035 is the post-cold-restart app. Cold restart follow-ready items=2 confirms alpha is gone.
+- Millisecond timestamps above are the only sub-second Host-readback anchors; UI notice durations are UI Date.now submit→readback elapsed, not RPC durations.

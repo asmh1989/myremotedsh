@@ -1,0 +1,29 @@
+== P1-03d author leak / evidence-hygiene scan ==
+generatedAt: 2026-12-18T14:10:13.598Z
+text files scanned: 55 (P1-03d evidence + changed docs/sources + prior README follow-up notes; excludes scanner output and manifest)
+images in P1-03d: 22 JPEG (final-01-baseline-24-2-18.jpeg, final-02-create-dialog.jpeg, final-03-create-path-filled-keyboard.jpeg, final-04-create-ready.jpeg, final-05-created-alpha.jpeg, final-06-project-menu.jpeg, final-07-rename-dialog.jpeg, final-08-rename-filled-keyboard.jpeg, final-09-rename-ready.jpeg, final-10-renamed.jpeg, final-11-project-menu-after-rename.jpeg, final-12-move-down-dialog.jpeg, final-13-moved-down.jpeg, final-14-scrolled-order.jpeg, final-15-project-menu-second.jpeg, final-16-move-up-dialog.jpeg, final-17-moved-up.jpeg, final-18-delete-dialog.jpeg, final-19-deleted.jpeg, final-20-restored-top.jpeg, final-21-cold-restart.jpeg, final-22-invalid-path-error.jpeg); PNG in dir: 0
+image bytes are not text-scanned; the 22 retained JPEGs were reviewed by the author: fixture project/session titles (same-name, P1-03d 临时项目, 新建项目 dialog text), %TEMP% cwd for B/A rows, fixture path D:\dsh-fixtures\p1-03d\alpha, workspace/session UUID fragments, Host project menu/dialog text. No real user-profile path, owner URL/token/cookie/deviceId/pairing code is visible.
+image dimensions all 1320x2232: true; unique image sha256: 22 of 22 (all unique)
+docs/native-acceptance.md is not in the author scanner scope (it has pre-existing P0 baseline lines); red should include it in the full repo scan.
+host-*.json snapshots are sanitized: B/A cwd prefixes replaced by %TEMP%, alpha fixture path D:\dsh-fixtures\p1-03d\alpha contains no user profile; raw captures were not retained. host-admin-readback.json is generated from those snapshots.
+red-audit/ is red's independent workspace and is excluded here; it will be included unchanged in the closure manifest.
+
+high-risk literal hits: 0
+pre-existing baseline hits (not introduced by P1-03d): 1
+  BASELINE docs/native-capabilities.md [pre-existing P0-06 disclosure line, not introduced by P1-03d]
+
+distinct URLs/origins in scanned text (no query-string values are expected):
+  http://,
+  http://2.0.1.2:3092
+  http://2.0.1.2:3092;
+  http://2.0.1.3:3090
+  http://2.0.1.3:3092
+  https://github.com/ccch1mneyyy/dsh-Go
+
+notes:
+- No known runtime secret values (owner token/cookie/pairing code/deviceId) were loaded for this author scan; red should repeat its full repo scan against live runtime credentials.
+- `unit-tests.txt` contains words like cookie/secret/token only in test names/identifiers of the existing suite; no credential value.
+- Origin http://2.0.1.2:3092, 127.0.0.1:5555, session UUIDs, workspace UUIDs (0e71a541-f01e-4e3a-96a3-6522a429ab83 etc.), fixture path D:\dsh-fixtures\p1-03d\alpha, %TEMP% cwd placeholders and HAP sha256 are intentionally retained.
+- `D:\dsh-fixtures\p1-03d\alpha` is a PC-side temporary empty fixture directory outside the repo, not a user profile; it is retained on the Host PC after delete (not committed).
+- 2 successful builds, 0 failed builds, 1 install (final HAP only); first HAP (duplicate-id warning) was superseded and not installed; no stale build evidence.
+- No raw RPC/mux frame transcript; hilog key lines are a partial tail (W1 create verified line rolled out) as disclosed in README §6 L4.

@@ -9,33 +9,36 @@ screenshots were captured with hdc snapshot_display + file recv as JPEG (1320x22
 
 Timeline / interactions
 -----------------------
-20:08:37  final-01 / ui-01: default grouped list on the new HAP. 22 sessions / 2 projects;
+Times below are each dump's own `Generated` timestamp (local dump time), not click/commit time;
+the screenshot clock shows minute only (08:08 before, 08:09 during the later captures).
+20:08:36  final-01 / ui-01: default grouped list on the new HAP. 22 sessions / 2 projects;
           A same-name 20 / 空对话 8; B same-name 2 / 空对话 1; both expanded; no pin; no query/filter;
           keyboard collapsed. Each non-无项目 group now has three 44vp buttons: 新建 / 置顶 / 收起.
           A's 新建 control was at top 1110, left 699, width 162, height 132 -> click (780,1176).
 20:08:45  Host session/create returned session-0eedc011-2f71-421d-880d-a47817f1bb04 (updatedAt .027).
-~20:08:47 final-02 / ui-02: 共 23 个会话 · 2 个项目; 刷新于 12-18 20:08 · 28 ms;
+20:08:48  final-02 / ui-02: 共 23 个会话 · 2 个项目; 刷新于 12-18 20:08 · 28 ms;
           success banner: 会话已新建 / 已新建并回读：新会话 · 项目 same-name ·
           cwd %TEMP%\dsh-p0-test\native-p04\a\same-name（107 ms）;
           A same-name 共 21 个会话 · 空对话 9; new top row 新会话 · 更新 12-18 20:08 ·
           session-0eedc011-2f71-421d-880d-… with 空对话 tag (no 冷会话 tag);
           banner buttons 打开新会话 (left 87, top 1261, 271x132) and 关闭 (left 382, top 1261, 163x132).
           Clicked 打开新会话 at (222,1327).
-~20:08:49 final-03 / ui-03: history of the new session. Top title 新会话; ‹ 返回会话列表;
+20:09:11  final-03 / ui-03: history of the new session. Top title 新会话; ‹ 返回会话列表;
           实时流 · 可发送; 事件 3 · 用户 0 · 助手 0 · 工具 0 · 隐藏 3;
           此会话还没有消息; 只包含会话初始化事件（3 条），没有可显示的对话内容。;
           composer visible with 发送. No prompt/stop/cancel was invoked.
           Clicked 返回 at (189,359).
-~20:08:52 final-04 / ui-04: back on list. 共 23 个会话 · 2 个项目; 刷新于 12-18 20:09 · 39 ms;
+20:09:17  final-04 / ui-04: back on list. 共 23 个会话 · 2 个项目; 刷新于 12-18 20:09 · 39 ms;
           success banner still displayed with original 107 ms text; A 21/9 blank; new row persists at top.
           Clicked 关闭 at (463,1327).
-~20:08:54 final-05 / ui-05: banner dismissed; 23/2; A 21/9 blank; B 2/1 blank; new 新会话 row remains first
+20:09:26  final-05 / ui-05: banner dismissed; 23/2; A 21/9 blank; B 2/1 blank; new 新会话 row remains first
           in A; 刷新于 12-18 20:09 · 39 ms; 置顶/收起 controls back at their original places.
           Clicked top-bar refresh icon at (1094,205).
-~20:08:56 final-06 / ui-06: fresh session/list readback. 刷新于 12-18 20:09 · 32 ms; 23/2;
+20:09:32  final-06 / ui-06: fresh session/list readback. 刷新于 12-18 20:09 · 32 ms; 23/2;
           A 21/9; B 2/1; new 新会话 row at top of A; no banner.
-20:09:3x  aa force-stop com.asmh1989.dshremote; aa start -a EntryAbility -b com.asmh1989.dshremote.
-~20:09:43 final-07 / ui-07: cold-restarted list. 刷新于 12-18 20:09 · 27 ms; 23/2;
+20:09:32–20:09:40  (after ui-06 dump, before ui-07 dump)
+          aa force-stop com.asmh1989.dshremote; aa start -a EntryAbility -b com.asmh1989.dshremote.
+20:09:40  final-07 / ui-07: cold-restarted list. 刷新于 12-18 20:09 · 27 ms; 23/2;
           A 21/9; B 2/1; new 新会话 row at top of A; no banner; Mission #129 FOREGROUND.
           Device left on this default grouped list (no query/filter, no pin, both groups expanded,
           keyboard collapsed). Host list stayed 23; no further writes were made after create.

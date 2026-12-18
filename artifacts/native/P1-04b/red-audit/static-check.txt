@@ -1,0 +1,23 @@
+== P1-04b red independent static/contract checks ==
+capturedAt: 2026-12-18T12:19:57.963Z
+ok   session-create.ts 89 lines; test 87 / 7 tests; page 3354 lines
+ok   session-create.ts only imports type SessionSummary; pure (no RPC/network/credentials/storage/timers)
+ok   page sdk.call set is exactly prompt/cancel + one new session/create :: session/create,session/prompt,session/cancel
+ok   only one session/create call in whole page; it is the one POST (no loop/retry around it)
+ok   no other write RPC / workspace writes / rename/archive/delete/search calls added
+ok   create path: exact args helper, one .then and one .catch; no auto-retry create
+ok   isCreateBlocked = busy OR error OR uncertain; guard at method entry; no-project/empty cwd guard sets error without POST
+ok   UI: new button only non-noProject, 44vp design, disabled while blocked, accessible label, target shows 新建中
+ok   projectRenderKey includes createBusy/createTargetKey/createPhase; ForEach uses key
+ok   response handling: valid response sets pending id/cwd/name/key, clears filters, expands target, calls loadSessions; phase only creating then pending
+ok   loadSessions success: sessions assigned, listVersion++, finishCreateReadback(parsed.items); failure paths call failCreateReadback
+ok   finishCreateReadback: pending classify(sessionId,cwd); no success before verified; mismatch/missing are error; one POST only
+ok   retryCreateReadback only re-reads list (no create); dismiss only success; openCreatedSession only opens existing list item
+ok   success banner: only after verified; shows title/name/sanitized cwd/duration; buttons 打开新会话/关闭 44vp; error/uncertain show 回读会话列表 44vp
+ok   UI only displays create state when listLoaded; list-error card retry still calls loadSessions (pending preserved, no create)
+ok   local-only create state: @State/private fields, no persistence/AppStorage/File/secure; no new deps/WebView/credentials
+ok   feat source diff only 3 files; composer/EntryAbility/ConversationView untouched; page diff hunks only import/state/loadSessions/workbench/banner/new-button/footer
+ok   README/section scope: pending red/author status, 122/122, 7 screenshots/7 dumps, +272/-2, 3354 lines; not complete + P1/P2 boxes unchecked in docs
+low note (static): readback-failure state keeps pending (createPhase=uncertain) but banner is inside `else if (this.listLoaded)`; loadSessions failure sets listLoaded=false, so the uncertain banner/回读会话列表 button is hidden; the list error card shows 重试（重新读取 session/list） which calls loadSessions and recovers pending. No duplicate create; documentation says uncertain banner/回读 button in that branch, which is inaccurate.
+low note (static): parseSessionCreateValue checks non-empty length only (whitespace id accepted); unreachable from real Host; readback would class it missing.
+FAIL count=0

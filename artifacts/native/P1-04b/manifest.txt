@@ -1,16 +1,17 @@
-== P1-03b/04b cwd new-session slice evidence manifest (lead self-test; pending red independent review) ==
-generatedAt: 2026-12-18T12:13:27.562Z
-status: lead self-test complete, awaiting red independent review; HAP 21bd2af263ef9bdbab9cc87b4ba98f903232079d4344c0e842a693f7b3f435fd (3,192,926 B, mtime 2026-12-18 20:08:26.540 +08); device updateTime 1797595708834 = 20:08:28.834 +08; Mission #129 FOREGROUND; 7 screenshots + 7 ui-*.txt dumps; 122/122 unit tests.
-scope: slice only (P1-03 cwd create+readback / P1-04 new session, cwd fallback); P1-03/04/05 full items NOT passed; P1 three boxes remain [ ]; P2 six boxes [ ]; P0/P1-01/P1-02/P2-01/02/03/P2-04a history unchanged; native remains experimental preview.
+== P1-03b/04b cwd new-session slice evidence manifest (lead self-test + red independent review; closed; slice only) ==
+generatedAt: 2026-12-18T20:22:38.957+08:00 (closure: includes 16 red-audit files + closure README/device-facts/leak-scan/manifest/docs; no code/HAP/device change)
+status: red-verifier 2026-12-18 20:20 +08 => PASS WITH RESERVATIONS (slice only); no outstanding must-fix, on object HEAD 5ad1e4dd58ad70745fd42653b3fe61d18d5bd714 (feat d895311d + docs 5ad1e4d; baseline 1958104) / final HAP 21bd2af263ef9bdbab9cc87b4ba98f903232079d4344c0e842a693f7b3f435fd (3,192,926 B, mtime 2026-12-18 20:08:26.540 +08); device updateTime 1797595708834 = 20:08:28.834 +08; Mission #129 FOREGROUND; 7 screenshots + 7 ui-*.txt dumps; 122/122 unit tests; red review: red-audit/review.md; acceptance: docs/native-acceptance.md SS4K.6/SS4K.7. P1-03/04/05 full items NOT passed; P1 boxes remain [ ]; P2 boxes [ ]; P0/P1-01/P1-02/P2-01/02/03/P2-04a history unchanged.
+scope: slice only (P1-03 cwd create+readback / P1-04 new session, cwd fallback). leak-scan.cjs/leak-scan.txt are the author scanner (excludes red-audit); red did the full-repo scan: 1,261 texts / 419 known runtime values / 0 hits; high-risk 0; new user-path 0; 7 images secret/path 0/0. author scan final: 26 texts, 0 new high-risk, 1 pre-existing P0-06 baseline.
 host state: 23 sessions / 2 projects (A 21 / blank 9, B 2 / blank 1, 0 running); one new blank session session-0eedc011-2f71-421d-880d-a47817f1bb04 (Host title null, UI fallback 新会话; 3 hidden init events, 0 messages). Host list before 22 / after 23; added 1, existing changed 0, removed 0. P2-04a main session runtime unchanged 162/18/15/0/123. workspace.json unchanged (official workspace members a 3 / b 2; new session not joined to workspace/follow membership).
 sanitization: host-list-before.json and host-list-after.json are sanitized copies; every cwd prefix replaced with %TEMP%; raw --list output with local user path is not retained. Author leak-scan covers JSON-escaped user paths (C:\\Users\\...).
-author files: 28; red-audit files: 0 (pending red independent review); manifest.txt is not listed in itself; frozen red-audit files are listed by worktree bytes (committed blobs follow .gitattributes eol=lf).
+author files: 28; red-audit files: 16 (included below unchanged by lead at closure); manifest.txt is not listed in itself; frozen red-audit files are listed by worktree bytes (committed blobs follow .gitattributes eol=lf). red hash-check/review recorded the interim author-only 28/28 at HEAD 5ad1e4d; closure adds red-audit 16 unchanged and only author README/device-facts/leak-scan/manifest/docs text updates. HAP/code/screenshots/dumps/runtime/host snapshots/red-audit unchanged.
+low items at closure: L1 device-facts timeline now uses actual dump Generated times (20:08:36/48, 20:09:11/17/26/32/40); L2 readback-failure wording corrected (listLoaded=false shows existing list error card 重试（重新读取 session/list）; failCreateReadback keeps pending + uncertain; retry only reloads, never re-sends create); L3 accept-whitespace sessionId retained and disclosed (Host does not return it; readback would be missing, cannot fake success; code unchanged); L4 closed. L5 known untested items remain disclosed.
 limits: errors / uncertain receipt / missing id / cwd mismatch / readback failure / no-project guard / double-tap are code+unit only, not device-injected; rename, archive/restore, delete, long-press menu, pending/unread, lazy loading and workspace/follow are not implemented; only 440vp dark single-column successful path was device-tested.
 
-files: 28
-9bb2468aebc15f8d05b52eb08cc29f1ef3977d24fb135c0fd21e7319f49c23f4      16988  README.md
+files: 44
+876c0e555ad90531da4d18b3286478820f4b25b112d65751bb46c6b667a22b6d      22556  README.md
 ae62e50a9d4e8cf8805a60d71c36eb82c0ab65bc998a4ff413be9ae4d3f2f5c9       4312  build.txt
-d2b98e8918c0b788a72465b59ac9758e1ec42e073be22e2d9566cbac7766ac6f       4696  device-facts.txt
+6b777e0bad2bdb789b3b4325aaa151707e55ec9912dc8027901e8f96937d9824       4939  device-facts.txt
 dd6b883acddd9f32b2af2c6fbdb58bea9ec59e8749111d60bf7f81169f16da55     196478  final-01-before-create.jpeg
 2232e4296dbdae50a0dbf85ad671e7821272eadfc47259f87c313bd171464533     189815  final-02-created-readback.jpeg
 9e077686f1f2d36d701ed5afd37e1180959e0ee500b54f2ccb24bccc470022da     106210  final-03-created-history.jpeg
@@ -24,7 +25,23 @@ dba87c2451019e06a915e0c2ddfc09c7ed3ba098b71a346761536cc9df70a20a      10307  hos
 883682ae9589fa9e7ed1bcdb0d443ce06e665717fc90ccfc484ed856d3dbd2aa       9884  host-list-before.json
 3e9ed8f34441619879da0d62333a123fb890b6ecab50827269ab288f5d5dd200       3024  host-readback.txt
 0e5867adb96da4e180d3bc2edb0fd2321bb52443ef1008f4e1eff40bf6dec14e       6107  leak-scan.cjs
-f18ee60c03e2221302728bf41198519905d6275128d9baba202a2acf007df13e       2122  leak-scan.txt
+d8a755b9337d3e2ddb3cccd0d6e140b273bf3870537720f31a954d385030a53f       2122  leak-scan.txt
+de569fde0e025627e36fd24c38cdaeefa5e5bba78ef404c496233653084b05f5      12007  red-audit/evidence-check.mjs
+6f70b5658db9a59bd8432f01f8f2b54e1842274bdc3bc4ff83e5de63c5a1388c       2833  red-audit/evidence-check.txt
+fa90795d98e1e450edca6ad6696dcb2c61965ae7dae90f4110b1aae22f96bbbf      10568  red-audit/hash-check.mjs
+6ad15a09fd5ad42ce83d5379e9b8991d4215881d632dbf46a935268e183e2e3b       8113  red-audit/hash-check.txt
+40497852f6dbe1fc2c50097a12c5a1a50eaa7645fedb07aa73199173c7681330       4163  red-audit/host-device-check.txt
+a42cdc95b4fffdb288b0152929303f28bf4cf2df15017b037092ec68e2ece2de      19246  red-audit/leak-audit.cjs
+66b22240ef8359782f543016b270a5323d5a4eb4896a7169aa37bba656f7f6e3       2983  red-audit/leak-audit.json
+920e34c632bdf52046e3b1dab09da41e6fc3e7e1d201b3cd4906b52bc05f565f       2779  red-audit/leak-audit.txt
+4af9372a5ce7f89a4b7c67ed18d50b85a6eadf9c48132da4dc72d487930e9c24       5488  red-audit/logic-check.mjs
+8e50277b357f7adbff1c9eadaf8668209fed8367d88015a81138cfbf1a33f4a0       1399  red-audit/logic-check.txt
+f5edbc74685c71126dc5a7e06ffa742069d4159bb453422dc633c1e4135e7d5c      26551  red-audit/review.md
+84f0d8bcc966e3942ed82a1d08cf82eaa958685dd50cee3efaa659e50c5f6c9b       7758  red-audit/runtime-check.mjs
+1ae0dc4609f141a5ddc3857b894afc3322b53ecea83d3459e2ab8a7a18ec87fd       2167  red-audit/runtime-check.txt
+a46212b5cfae0829e64e2fad5f0cb64adcec865f148700e9d33d91eff3f55c88      10699  red-audit/static-check.mjs
+328899daf722df9d2ed7bc2eab3a582b1c60c0615e798a8a45e61c7b578e2a52       2891  red-audit/static-check.txt
+6bbaedfda43d687d6da1d7109136d6916c5a50e4052212a8f2fc4fb612a5cc2f      10426  red-audit/unit-tests-red.txt
 e4d066a777ad15c9312cf084fb45ab1476db2056a1a2cae0fb9984a57da41bfc       9440  runtime-readback.mjs
 c430b3197c13bd6d3f4af43c75f9ede5d38e652114bdb17f6a956383025b13ec       7366  runtime-readback.txt
 c0ff549352310ddca90de7d6dd172aaaf1a3ef2586bc00e7af85a17273c7ec25      14725  ui-01-before-create.txt

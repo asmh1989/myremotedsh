@@ -1,5 +1,5 @@
 == P1-04b author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T12:13:27.501Z
+generatedAt: 2026-12-18T12:22:30.132Z
 text files scanned: 26 (P1-04b evidence + changed docs/sources; excludes scanner output and manifest)
 images in P1-04b: 7 (final-01-before-create.jpeg, final-02-created-readback.jpeg, final-03-created-history.jpeg, final-04-back-list.jpeg, final-05-banner-dismissed.jpeg, final-06-refreshed.jpeg, final-07-after-restart.jpeg)
 image bytes are not text-scanned; all 7 retained screenshots were manually reviewed: only fixture session titles/paths, truncated session UUIDs, the seeded %TEMP% cwd, the new blank 新会话 row/banner and localhost/2.0.1.2 origin; no owner URL/token/cookie/pairing code/full deviceId/local user-profile path.

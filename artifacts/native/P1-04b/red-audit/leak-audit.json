@@ -1,0 +1,111 @@
+{
+  "generatedAt": "2026-12-18T12:20:29.074Z",
+  "base": "19581040785c3178fdfc295252cc7fa27ff71231",
+  "classifyBase": "19581040785c3178fdfc295252cc7fa27ff71231",
+  "scannedRepoTextFiles": 1261,
+  "p13TextFiles": 36,
+  "scopeTextFiles": 55,
+  "p13ScreenshotFiles": [
+    "final-01-before-create.jpeg",
+    "final-02-created-readback.jpeg",
+    "final-03-created-history.jpeg",
+    "final-04-back-list.jpeg",
+    "final-05-banner-dismissed.jpeg",
+    "final-06-refreshed.jpeg",
+    "final-07-after-restart.jpeg"
+  ],
+  "runtimeDirs": [
+    "dsh-native-p04",
+    "dsh-remote-e2e",
+    "dsh-remote-e2e-401"
+  ],
+  "knownSecrets": 419,
+  "knownSecretKinds": {
+    "owner-token": 3,
+    "credential-secret": 9,
+    "cookie-fingerprint-key": 201,
+    "deviceId": 199,
+    "generic-credential-scalar": 2,
+    "anonymous-user-id": 3,
+    "p07-node-owner-cookie": 1,
+    "temp-cookie-literal": 1
+  },
+  "knownSecretHits": 0,
+  "screenshotSecretHits": 0,
+  "screenshotPathHits": 0,
+  "highRiskMatches": 0,
+  "baselineHighRiskMatches": 0,
+  "newHighRiskMatches": 0,
+  "baselineHighRiskByFile": {},
+  "highRiskDetail": [],
+  "pathRuleTotals": {
+    "windows-user-root-generic": 12,
+    "literal-user-path": 9,
+    "dash-encoded-user-path": 1
+  },
+  "scopePathFiles": [
+    {
+      "file": "docs/native-acceptance.md",
+      "matches": 21,
+      "baselineMatches": 21,
+      "newMatches": 0,
+      "ruleCounts": {
+        "windows-user-root-generic": 11,
+        "literal-user-path": 9,
+        "dash-encoded-user-path": 1
+      },
+      "lines": [
+        99,
+        100,
+        248,
+        307,
+        335,
+        366,
+        417,
+        1014,
+        1016,
+        1104,
+        1156,
+        1173
+      ]
+    },
+    {
+      "file": "docs/native-capabilities.md",
+      "matches": 1,
+      "baselineMatches": 1,
+      "newMatches": 0,
+      "ruleCounts": {
+        "windows-user-root-generic": 1
+      },
+      "lines": [
+        230
+      ]
+    }
+  ],
+  "newPathMatches": 0,
+  "hex40Literals": 276,
+  "hex40Files": [
+    "artifacts/native/P1-04b/device-facts.txt",
+    "artifacts/native/P1-04b/hap-facts.txt",
+    "artifacts/native/P1-04b/host-readback.txt",
+    "artifacts/native/P1-04b/manifest.txt",
+    "artifacts/native/P1-04b/README.md",
+    "artifacts/native/P1-04b/red-audit/hash-check.mjs",
+    "artifacts/native/P1-04b/red-audit/hash-check.txt",
+    "artifacts/native/P1-04b/red-audit/host-device-check.txt",
+    "artifacts/native/P1-04b/red-audit/leak-audit.cjs",
+    "artifacts/native/P1-04b/red-audit/review.md",
+    "artifacts/native/P1-04b/red-audit/runtime-check.mjs",
+    "artifacts/native/P1-04b/red-audit/runtime-check.txt",
+    "artifacts/native/P1-03a/README.md",
+    "artifacts/native/P1-03a/manifest.txt",
+    "artifacts/native/P2-04/README.md",
+    "artifacts/native/P2-04/manifest.txt",
+    "docs/native-acceptance.md",
+    "docs/native-capabilities.md"
+  ],
+  "duplicateP13ScreenshotGroups": [],
+  "extraScreens": [],
+  "missingScreens": [],
+  "pass": true
+}

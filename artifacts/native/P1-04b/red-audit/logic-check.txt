@@ -1,0 +1,14 @@
+== P1-04b red independent pure-logic / session-create contract checks ==
+capturedAt: 2026-12-18T12:19:58.123Z
+ok   buildSessionCreateArgs: exact one-key nested {request:{cwd}} shape
+ok   buildSessionCreateArgs: no workspaceId/sessionId/idempotencyKey/agentPreset invented; fresh object per call
+ok   parseSessionCreateValue: valid id + optional preset; extra fields tolerated; preset non-string normalized empty
+ok   parseSessionCreateValue: rejects null/undefined/string/number/array/empty/missing/non-string ids without inventing one
+ok   classifyCreateReadback: only sessionId+cwd exact match is verified; other rows/cwd do not count
+ok   classifyCreateReadback: cwd mismatch -> cwd-mismatch, never verified (incl. case/trailing-slash difference, conservative)
+ok   classifyCreateReadback: missing id -> missing; empty list -> missing; no false success
+ok   classifyCreateReadback: duplicate id first row wins; if first row wrong cwd -> mismatch (safe, no scan-for-later)
+ok   findSessionById: returns first matching row or null; does not mutate
+ok   shortSessionId: display-only truncation (<=18 unchanged; >18 first18+ellipsis); length never affects identity
+note: parseSessionCreateValue only checks non-empty string length (whitespace id would be accepted); real Host never returns it and readback would classify it missing, so this is a non-blocking edge, not a success bypass.
+FAIL count=0

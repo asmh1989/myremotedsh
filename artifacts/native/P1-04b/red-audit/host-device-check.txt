@@ -1,0 +1,37 @@
+P1-04b red independent read-only device / Host / runtime / workspace checks (captured 2026-12-18 20:13–20:18 +08)
+No UI input; no write RPC by red (no session/create, prompt, cancel, rename/archive/delete); no Host start/stop; no install/reinstall; no credentials/cwd/full deviceId printed.
+
+== Local HAP ==
+app/entry/build/default/outputs/default/entry-default-unsigned.hap
+  sha256 21bd2af263ef9bdbab9cc87b4ba98f903232079d4344c0e842a693f7b3f435fd
+  size 3,192,926 B; mtime 2026-12-18 20:08:26.540 +08 (local filesystem ~20:08:26.541)
+  matches P1-04b hap-facts.txt; build.txt BUILD SUCCESSFUL in 8 s 976 ms (33 tasks: 17 executed, 16 up-to-date).
+
+== hdc (read-only; only target 127.0.0.1:5555) ==
+`hdc -t 127.0.0.1:5555 shell bm dump -n com.asmh1989.dshremote`:
+  firstInstallTime=1797501348643; installTime=1797582584917 (unchanged); updateTime=1797595708834 (= 20:08:28.834 +08); debug=true
+`aa dump -l`: Mission ID #129, ability com.asmh1989.dshremote:entry:EntryAbility, state #FOREGROUND, app state #FOREGROUND, AbilityRecord ID #215.
+`hdc shell date` at review: Fri Dec 18 20:17:54 CST 2026.
+
+== Fresh read-only Host session/list (red; cwd values not printed) ==
+`node tools/native-p05/reference.mjs --list --runtime %TEMP%\dsh-native-p04` -> exit 0, 8,539 bytes; raw output kept only in %TEMP%, not retained.
+  count=23, sessions=23; cwd groups by count=[2,21] (2 distinct cwds); blank=10; running=0.
+  new session session-0eedc011-2f71-421d-880d-a47817f1bb04 present: title=null, blank=true, running=false, agentAvailable=true, updatedAt=1797595725027; its cwd is identical to the A group cwd (21 sessions share it; B has 2).
+  After normalizing raw cwd prefix to %TEMP%, every fresh row deep-equals the author sanitized host-list-after.json row (23/23).
+  Author snapshots: before 22 / A20 B2 / blank9 / running0; after 23 / A21 B2 / blank10 / running0; diff added=1, changedExisting=0, removed=0; added id matches.
+
+== workspace.json (read-only file; no write) ==
+%TEMP%\dsh-native-p04\home\storages\workspace.json
+  size 1,243 B; sha256 ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517; mtime 2026-12-17T15:34:16.226Z (author .225 rounding; unchanged since before this slice).
+  global.workspaceIds=2; archivedSessionIds=[]; pinnedSessionIds=[]; tables.workspaces: same-name 3 sessionIds + same-name 2 sessionIds.
+  New session session-0eed... is NOT in any official workspace.sessionIds; P2-04a main session is also not a member (official membership only the 5 prior members). Cwd grouping is a local fallback, not workspace/follow membership.
+
+== Independent runtime JSONL decode (read-only; no cwd printed) ==
+See red-audit/runtime-check.txt (captured 2026-12-18T12:14:55Z):
+  P2-04a main session-cd93f221-...: 59 frames / 163 lines / 162 events; seq 0..161 contiguous; extractHistoryView 162/18/15/0/123; human users 18, distinct rpcIds 18 all count=1; last humans seq149 (19 chars)->end seq152 completed, seq157 (89 chars)->end seq161 aborted; offline draft humanHits=0 and absent.
+  New session-0eedc011-...: 2 frames / 4 lines (1 header + 3 events); seq 0..2 contiguous; types permission/preset, sandbox/mode, approval/policy (each 1); extractHistoryView events 3 / user 0 / assistant 0 / toolCalls 0 / toolResults 0 / hiddenEvents 3 / entries 0; no title event; header session id matches; header cwd equals fresh-list new-session cwd (compared, not printed); file mtime 20:08:45.244.
+  Author runtime-readback.txt (captured 20:10:00) has same main/new numbers; no Host write performed by red.
+
+== Device/Host causality ==
+HAP mtime 20:08:26.540; bm updateTime 20:08:28.834 (2.294 s later); new session updatedAt 20:08:45.027 / JSONL mtime 20:08:45.244; UI evidence 20:08:36–20:09:40 shows 22→23 around the create. Read-only fresh list and new JSONL confirm one added A-cwd blank session; P2-04a main JSONL is unchanged. No further writes were made by red; live state may change if the user later uses Host.
+Red did NOT rebuild HAP and did NOT directly read installed HAP bytes (no hdc file recv); installed-package byte hash is not claimed; HAP/device correspondence uses local HAP hash + facts + updateTime + Mission.

@@ -1,0 +1,22 @@
+== P1-04b red independent runtime / workspace audit (read-only snapshot) ==
+capturedAt: 2026-12-18T12:14:55.880Z
+access: read-only decode of isolated Host JSONL under %TEMP%; no Host RPC, no credentials printed, no cwd printed
+[P2-04a main] header type=session version=4 idMatches=true; file bytes=92673 mtime=2026-12-18T11:18:03.828Z
+  frames=59 lines=163 events=162 seq=0..161 contiguous=true
+  view={"events":162,"user":18,"assistant":15,"reasoning":13,"toolCalls":0,"toolResults":0,"errors":0,"notices":3,"unknownBlocks":0,"hiddenEvents":123} entries=49
+  user total=26 humans=18 rpcIds distinct=18 allCount1=true turnEnd=18
+  last two humans: seq149/01d1d9b8-8262-4f95-84af-549dde5b3dcb/19chars | seq157/7d56723d-f084-445d-80df-714a6d6e3a4b/89chars
+  last two ends: seq152:completed | seq161:aborted
+  offline draft humanHits=0 anywhere=no
+  main expected 162/18/15/0/123=true
+[P1-04b new] header type=session version=4 idMatches=true; file bytes=344 mtime=2026-12-18T12:08:45.244Z
+  frames=2 lines=4 events=3 seq=0..2 contiguous=true
+  event types={"permission/preset":1,"sandbox/mode":1,"approval/policy":1} order=0:permission/preset, 1:sandbox/mode, 2:approval/policy
+  view={"events":3,"user":0,"assistant":0,"reasoning":0,"toolCalls":0,"toolResults":0,"errors":0,"notices":0,"unknownBlocks":0,"hiddenEvents":3} entries=0 user=0 titleEvents=0
+  expected 3 hidden init events / 0 messages / no title=true
+  header has cwd=true headerCwdEqualsFreshListNewCwd=true
+author runtime-readback has main 162/18/15/0/123=true ; new frames2/4lines/3events=true ; no-title=true ; main 59frames/163lines=true
+workspace.json size=1243 sha256=ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517 mtime=2026-12-17T15:34:16.226Z
+workspace members=[["same-name",3],["same-name",2]] global.workspaceIds=2 archived=[] pinned=[] newSessionInOfficialMembers=false mainInOfficialMembers=false
+expected workspace sha ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517=true ; expected member counts a/b=[2,3]=[2,3]
+note: live JSONL/workspace registry can change if the user later uses Host; this is a point-in-time read-only snapshot; no Host write by red.

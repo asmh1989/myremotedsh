@@ -1,0 +1,25 @@
+== P1-04b red independent evidence / dump / claim checks ==
+capturedAt: 2026-12-18T12:19:57.861Z
+ok   7 final screenshots and 7 ui dumps :: final-01-before-create.jpeg, final-02-created-readback.jpeg, final-03-created-history.jpeg, final-04-back-list.jpeg, final-05-banner-dismissed.jpeg, final-06-refreshed.jpeg, final-07-after-restart.jpeg
+ok   all dumps LF-normalized (0 CRLF), no full local user path in any dump
+ok   all 7 images are JPEG 1320x2232 and match manifest sha/size :: 1320x2232, 1320x2232, 1320x2232, 1320x2232, 1320x2232, 1320x2232, 1320x2232
+ok   dump Generated timeline 20:08:36→20:09:40 exactly as read :: 2026-12-18 20:08:36 | 2026-12-18 20:08:48 | 2026-12-18 20:09:11 | 2026-12-18 20:09:17 | 2026-12-18 20:09:26 | 2026-12-18 20:09:32 | 2026-12-18 20:09:40
+ok   ui-01: 22 rows / 22·2 / A20+8 / B2+1 / no new row / no banner / 2 新建 buttons / A 新建 at 1110,699,162x132
+ok   ui-02: 23 rows / 23·2 / A21+9 / B2+1 / new row first then main / banner 107ms / 28ms
+ok   ui-02: new row has 新会话/空对话, no 冷会话; banner buttons 打开新会话 at top1261 left87 and 关闭 at top1261 left382; A new button at top1543
+ok   ui-03 history: 新会话 + path, 事件 3/用户0/助手0/工具0/隐藏3, empty hint, Session ID, live+composer, no send/stop
+ok   ui-04 back: 23 rows, 23/2, A21/9, new first, original 107ms banner, 39ms
+ok   ui-04 differs from ui-02 only Generated + refresh 28ms→39ms
+ok   ui-05 dismissed: 23 rows, 23/2, A21/9, B2/1, new first, no banner, 新建 controls, 39 ms
+ok   ui-06 refreshed: 23 rows, 23/2, A21/9, B2/1, new first, no banner, 新建 controls, 32 ms
+ok   ui-07 cold restart: 23 rows, 23/2, A21/9, B2/1, new first, no banner, 新建 controls, 27 ms
+ok   ui-evidence-summary + README + host-readback carry key observed numbers
+ok   README claims: 122/122, 7图/7dump, 23/2 A21/9 B2/1, 107ms, 22→23, 3 hidden events, workspace unchanged, not workspace/follow, limits
+ok   host-list-before sanitized 22 rows/2 cwd 20+2/blank9/running0
+ok   host-list-after sanitized 23 rows/2 cwd 21+2/blank10/running0
+ok   author snapshot diff added 1 / changed existing 0 / removed 0 :: added=1 changed=0 removed=0
+ok   new row fields: title null, cwd A sanitized, blank true, running false, agentAvailable true, updatedAt 1797595725027, projections sequenced/2, formatStatus current
+ok   new row appears 21 times in A cwd group and not in B
+ok   host-create-readback JSON matches before/after and added row
+low note: device-facts.txt timeline marks final-03..06 at ~20:08:49/52/54/56, but actual ui-03..06 Generated are 20:09:11/17/26/32 (22–36 s later; screenshots show 08:09 and README refresh/dump values are correct). final-01/02/07 are within ~1–3 s; final-07 ~20:09:43 vs ui-07 20:09:40. Treat timeline ~ labels as approximate; not used as exact evidence.
+FAIL count=0

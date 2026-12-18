@@ -1,0 +1,44 @@
+P1-04c Host readback (read-only snapshots; 2026-12-18 +08:00)
+==============================================================
+host origin: http://2.0.1.2:3092
+source command: node tools/native-p05/reference.mjs --list --runtime "%TEMP%\dsh-native-p04"
+raw snapshots: %TEMP%\p104c-before-raw.json (mtime 2026-12-18 20:30:56.319 +08) and %TEMP%\p104c-after-raw.json (mtime 2026-12-18 20:34:16.025 +08); raw outputs stayed in %TEMP% only.
+artifacts: host-list-before.json / host-list-after.json (sanitized: every cwd user-profile prefix replaced with %TEMP%; raw --list not committed), host-rename-readback.json (diff/readback summary).
+
+Before rename (host-list-before.json):
+  sessions: 23; cwd groups: a/same-name 21, b/same-name 2; blank 10; running 0.
+  target new session (created by P1-04b): session-0eedc011-2f71-421d-880d-a47817f1bb04,
+    title null, blank true, running false, agentAvailable true, updatedAt 1797595725027 (2026-12-18 20:08:45.027 +08),
+    projectionsKind sequenced, projectionsAsOfSeq 2, formatStatus current; cwd %TEMP%\dsh-p0-test\native-p04\a\same-name.
+
+Device action (one explicit save tap; one session/rename POST):
+  request: { "request": { "sessionId": "session-0eedc011-2f71-421d-880d-a47817f1bb04", "title": "P1-04c 重命名核对" } }
+  UI result: 已重命名并回读：P1-04c 重命名核对（seq 3 · 181 ms）
+  The UI sends this request only on 保存标题; no auto retry path executes. Long-press menu itself and 取消 made no write RPC.
+
+After rename (host-list-after.json):
+  sessions: 23; cwd groups: a/same-name 21, b/same-name 2; blank 10; running 0.
+  diff vs before: added 0, changed existing 1, removed 0.
+  changed session: session-0eedc011-2f71-421d-880d-a47817f1bb04
+    title: null -> "P1-04c 重命名核对"
+    projectionsAsOfSeq: 2 -> 3
+    all other row fields unchanged: cwd same, blank true, running false, agentAvailable true, updatedAt 1797595725027 (unchanged), projectionsKind sequenced, formatStatus current, updatedAtIso 2026-12-18T12:08:45.027Z.
+  Host title now exactly the accepted title; blank stays true (title event is not a message); updatedAt stays the P1-04b create time.
+
+New-session JSONL decode (runtime-readback.txt; read-only, no RPC):
+  zstd frames 3; decoded lines 5 = 1 header + 4 events; seq 0..3 contiguous.
+  event types: permission/preset 1, sandbox/mode 1, approval/policy 1, session/title 1.
+  session/title event at seq 3: title "P1-04c 重命名核对", source user, messageSeqs [].
+  extractHistoryView: events 4, user 0, assistant 0, toolCalls 0, toolResults 0, hiddenEvents 4, entries 0.
+  The P1-04b closure snapshot (20:08) recorded 3 init events and Host title null; that evidence is historical and unchanged. P1-04c's single rename added one session/title event and the title projection.
+  P2-04a main session session-cd93f221-697e-4115-b83d-986506a8bf80 stayed at 162/18/15/0/123; 18 human rpcId distinct/count=1; offline draft absent.
+
+Official workspace registry was not written by P1-04c (read-only hash):
+  %TEMP%\dsh-native-p04\home\storages\workspace.json: 1,243 B, sha256 ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517,
+  mtime 2026-12-17 23:34:16 +08 (unchanged from P1-03a/P2-04/P1-04b reports); 2 workspaces, member session counts 3 / 2, archived 0, pinned 0.
+  new session (and P2-04a main) are not official workspace members: this remains the cwd-fallback list, not workspace/follow.
+
+Limits:
+- rename error/transport-uncertain/protocol-invalid/title-mismatch/missing/readback-failure and double-tap paths are code+unit only (not device-injected).
+- archive/restore/delete/long-press other actions are not offered; the menu's only action is rename; cancel tested on the P2-04a row (no write).
+- No Host restart/reinstall; Host data is live and the P1-04b new session remains intentionally renamed (not cleaned).

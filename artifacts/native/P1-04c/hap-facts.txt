@@ -1,0 +1,11 @@
+P1-04c HAP facts (2026-12-18 +08:00)
+=====================================
+artifact: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+size: 3,281,324 bytes
+sha256: 86b647dc4cb71d75004dd0ac6a6cdca4a70a190b3c2276b7cab3b17643893369
+mtime: 2026-12-18 20:30:40.544 +08:00
+build: BUILD SUCCESSFUL in 9 s 229 ms (33 tasks: 17 executed, 16 up-to-date; build.txt)
+warnings: only pre-existing ArkTS warnings (MarkdownView getContext, ConversationView may throw, NativeWorkspacePage animateTo x2, Index getContext x2); no new P1-04c warning
+candidate count: 1 (this HAP only; no abandoned/rebuilt candidate; device evidence is from this HAP)
+unit: node --test tests/unit/*.test.ts -> 133 pass / 0 fail (old 122 + 11 new session-rename tests; unit-tests.txt)
+source change: new session-rename.ts (122 lines) + session-rename.test.ts (132 lines, 11 tests) + NativeWorkspacePage (+597/-5, 3946 lines: long-press menu, rename dialog/readback, history empty-state wording, bottom note)

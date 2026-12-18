@@ -1,0 +1,50 @@
+== P1-04c long-press session menu + session/rename readback slice evidence manifest ==
+generatedAt: 2026-12-18T20:39:33.559+08:00 (author interim before red review; red-audit not yet present)
+status: lead self-test complete, awaiting red independent review; baseline HEAD fba640bc8838b8ba75bc2e19cac38ab918f0b638 (P1-04b closure); final HAP 86b647dc4cb71d75004dd0ac6a6cdca4a70a190b3c2276b7cab3b17643893369 (3,281,324 B, mtime 2026-12-18 20:30:40.544 +08); device updateTime 1797597059052 = 20:30:59.052 +08; Mission #130 FOREGROUND; 12 screenshots + 12 ui-*.txt dumps; 133/133 unit tests. P1-03/04/05 full items NOT passed; P1 three boxes remain [ ]; P2 six boxes [ ]; P0/P1-01/P1-02/P2-01/02/03/P2-04a and P1-03a/04a/05a and P1-03b/04b history unchanged.
+scope: slice only (P1-04 long-press menu CURRENTLY rename-only + session/rename + session/list title readback; cwd local fallback). NOT P1-04 complete; archive/restore/delete confirmation/other long-press actions/pending/unread/lazy loading/project search/workspace/follow NOT implemented; only 440vp dark single-column success path device-tested; rename error paths code+unit only; empty-input-disabled + cancel device-tested.
+host state: 23 sessions / 2 projects (A 21 / blank 9, B 2 / blank 1, 0 running) before and after; added 0 / changed existing 1 / removed 0; changed only session-0eedc011-2f71-421d-880d-a47817f1bb04: title null -> P1-04c 重命名核对, projectionsAsOfSeq 2 -> 3; updatedAt 1797595725027, blank true, running false unchanged. P2-04a main session runtime 162/18/15/0/123 unchanged. workspace.json 1,243 B / sha256 ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517 unchanged; members 3/2, archived/pinned 0; new session not an official workspace member.
+new-session runtime: JSONL 3 zstd frames / 5 lines (1 header + 4 events), seq 0..3 contiguous; permission/preset, sandbox/mode, approval/policy, session/title each 1; session/title at seq 3 title P1-04c 重命名核对, source user, messageSeqs []; extractHistoryView events 4 / user 0 / assistant 0 / toolCalls 0 / toolResults 0 / hiddenEvents 4 / entries 0. P1-04b 20:08 snapshot (3 init events, title null) is historical and unchanged; P1-04b runtime-readback.mjs reads live JSONL and would now see 4 events.
+sanitization: host-list-before.json and host-list-after.json are sanitized copies (23 rows each); every cwd user-profile prefix replaced with %TEMP%; raw --list outputs and raw uitest dumpLayout JSON stayed in %TEMP%. Author leak-scan checks local user-profile paths incl JSON-escaped C:\\Users\\...; no runtime credentials loaded.
+author files: 39; red-audit files: 0 (pending red independent review); manifest.txt is not listed in itself; frozen red-audit files are listed by worktree bytes (committed blobs follow .gitattributes eol=lf).
+limits: rename errors (title-invalid/not-found/bad-request/internal), transport/protocol uncertainty, missing {title,seq}, title-mismatch, missing, list readback failure, retry, double-tap are code+unit only (NOT device-injected); success path, empty-input disabled state and menu cancel are device-tested; only 440vp dark single-column; no P1-05 regression; archive/restore/delete-confirm/other long-press actions/pending/unread/lazy/project search/workspace/follow not done.
+
+files: 39
+f70ea49a830ca8888a57e570038dc97a3cb702798e38af867da55ab164ccccac      20674  README.md
+6822a0c06f7a7cd1fc7cb25f266b4ef0419e9e8bcd6faa40b9fdd00d9acb92cc       4383  build.txt
+fe1cb9a88f7845f1a4eabb91a102d89de06cde986d5e7a574d05f5712e7e9b1d       6218  device-facts.txt
+37c81696c5a618500ca5449e9ee269fc693a0b3614f788ba9b91c5e65edfd623     202847  final-01-baseline.jpeg
+683884ce7f608a62e122ab9f61e3b62205ea6b212b11e64849409e70c80a15c0     130621  final-02-longpress-menu.jpeg
+a63e998ac50503fd15685d173e696603b0ef484c7ed6726cfeb0075997aa02ca     139151  final-03-rename-empty-disabled.jpeg
+f0cca935e1212a65ece424b4524afcd89cbb7c1e8fcb8de7ed47448fdd4fdbe2     165623  final-04-rename-filled-keyboard.jpeg
+4ba611c21364763917af7a1a3aec43f24b2a034d51909dd3823f2ce2343ab5ba     195962  final-05-renamed-success.jpeg
+4b371edb4c7b6d74380cbcd476d602c389eed68adb125fb7b68123e5bc0f368d     103766  final-06-history-4events.jpeg
+6c3ed892afe7f18b331c9e534c3821c22710ccc2b0529f44e4b461a39b45e131     196082  final-07-back-list-banner-persisted.jpeg
+84800a52b3b02a44e093a8ec8462ac063c9741fe2906918483617313d2e3c121     206118  final-08-banner-dismissed.jpeg
+8e83d09345d15cd7a8444e674cb561ce09ae3ac3495780cb76de8b5a5823c327     206103  final-09-refreshed.jpeg
+d71a4c0e22b771f688b2a25a0c9be8cda1c683d8a18f388d0b5f4105c42e968b     135517  final-10-menu-existing-session.jpeg
+939bc738cfa0e240bf93ef231f10eccec6b6417c920582880dfc3468c5a8eb85     206223  final-11-menu-cancelled.jpeg
+e838e8c25ec62e01873ce4f671d57df0bfdd726b171df8a018765f1be2e8025c     205981  final-12-after-restart.jpeg
+74e6ac9262ef7c42ec23f1cbf37de52438da365364878441559deabc118aa99b        988  hap-facts.txt
+2e4b4d94413a02086e82a809fe2bb56d0500b532b87be3c23b0164be1592b37b      10370  host-list-after.json
+7adcabc303157ba445809783e38d08df857a3599acbcc8459877e44ddc0d6d65      10350  host-list-before.json
+4028d85b5304573b0a34e61865d595549340165f1be6f49a8c4f36e3405ced27       3847  host-readback.txt
+477efede3dd580697ae7ec4568c98c62d222fae597cbe42df9e366918b7d41a4       2683  host-rename-readback.json
+f4960a34ea123a171409c40cdfcd2187d2a0ef4f0f89a4f0935a8ae43e5fb867       6201  leak-scan.cjs
+81c71765fa39082681bd3cdecabb394151f224e31ade78bb046c39c06c7da093       2384  leak-scan.txt
+f2940f09da7fc87a1cea7489abe990241a3fd2dcdd879aaa286673a3d3ddba0b      10557  runtime-readback.mjs
+c13d3fa2f405d259b65cb617b0dd45d4fd5e8377c64bd0cfe21da578fccbca63       7824  runtime-readback.txt
+d1005492058d071f0f40e98eb92554ac8d5642873af9eb8d48e70f8e1b5e4608       9327  ui-01-baseline.txt
+9a5b3730495be4d47f26d91aebb5a4fb1f9070752f8a1c202bb9b14a49ae2b21      10217  ui-02-longpress-menu.txt
+880fcac356e1a16cb10ac1b295dcb6349b6293966181c55fab01d51d2e79c06d      10135  ui-03-rename-empty-disabled.txt
+fba336bedd72cdafc146e5e0a3893fa22288dfc6e72b244a7a487cc656eef2a5      10363  ui-04-rename-filled-keyboard.txt
+d280218b3ef8f8e75efeb7e480a5eaca6d525248c4aa11c39b82b6b29e9e48c8       8490  ui-05-renamed-success.txt
+240ef4055715a70179fd4ad0fd645f692d528fd638c1e2bf0aedb073d939dda3       5533  ui-06-history-4events.txt
+93e827caddc1bc55f3b32486af1742a697c709a8ea84e23afbeee528c7015c7a       8504  ui-07-back-list-banner-persisted.txt
+5725e50552173f8a3be6c9e3525448fc1284b4d58cd3decac87a03161efac574       9401  ui-08-banner-dismissed.txt
+7614091b4b75e355e792400ae918643e84f0cf6ecd5c3a565f3ff407c97f879a       9401  ui-09-refreshed.txt
+191a2b9ec0ef73707bb3d24b5f4d27a74d8c884bc3e1a13750cc1472e72e5d2a      10312  ui-10-menu-existing-session.txt
+54392705363beb1848f0a7a53fb9d25e63659e8f150cd633651edaf0e44f6a15       9401  ui-11-menu-cancelled.txt
+03067919002dfdb928eed8347005b23d9cfc500ccb7a438b56416677e1011341       9340  ui-12-after-restart.txt
+792471f7c6f963d93f06a133b7b57e7771ac52be18b25d69812f391076063113       2874  ui-dump.cjs
+8c96d1975e591eaeddbbed7985d553989f50b32f3f65723306bc0fdf7f6cdcf5       6315  ui-evidence-summary.txt
+53b81185129450bde23085ec073fc8a0151e8f821ef6ed32745322b00cd585fd      11424  unit-tests.txt

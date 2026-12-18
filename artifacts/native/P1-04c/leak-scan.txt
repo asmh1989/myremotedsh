@@ -1,0 +1,25 @@
+== P1-04c author leak / evidence-hygiene scan ==
+generatedAt: 2026-12-18T12:39:33.498Z
+text files scanned: 33 (P1-04c evidence + changed docs/sources; excludes scanner output and manifest)
+images in P1-04c: 12 (final-01-baseline.jpeg, final-02-longpress-menu.jpeg, final-03-rename-empty-disabled.jpeg, final-04-rename-filled-keyboard.jpeg, final-05-renamed-success.jpeg, final-06-history-4events.jpeg, final-07-back-list-banner-persisted.jpeg, final-08-banner-dismissed.jpeg, final-09-refreshed.jpeg, final-10-menu-existing-session.jpeg, final-11-menu-cancelled.jpeg, final-12-after-restart.jpeg)
+image bytes are not text-scanned; all 12 retained screenshots were manually reviewed: only fixture session titles/paths, session UUIDs, the seeded %TEMP% cwd, the new/renamed session, localhost/2.0.1.2 origin, and the app UI text; no owner URL/token/cookie/pairing code/full deviceId/local user-profile path.
+docs/native-acceptance.md is not in the author scanner scope (it has pre-existing P0 baseline lines); red should include it in the full repo scan.
+
+high-risk literal hits: 0
+pre-existing baseline hits (not introduced by P1-04c): 1
+  BASELINE docs/native-capabilities.md [pre-existing P0-06 disclosure line, not introduced by P1-04c]
+
+distinct URLs/origins in scanned text (no query-string values are expected):
+  http://,
+  http://2.0.1.2:3092
+  http://2.0.1.2:3092;
+  http://2.0.1.3:3090
+  http://2.0.1.3:3092
+  https://github.com/ccch1mneyyy/dsh-Go
+
+notes:
+- No known runtime secret values (owner token/cookie/pairing code/deviceId) were loaded for this author scan; red should repeat its full repo scan against live runtime credentials.
+- `unit-tests.txt` contains the words "cookie"/"secret"/"token" only in test names/identifiers; no credential value.
+- Origin http://2.0.1.2:3092, session UUIDs, request rpcIds and HAP sha256 are intentionally retained.
+- `host-list-before.json` and `host-list-after.json` are sanitized copies (23 rows each): all cwd prefixes were replaced with %TEMP%; the raw --list outputs containing the local user path are not retained. This scanner also checks JSON-escaped user paths (C:\\Users\\...).
+- Only one P1-04c candidate HAP was built and retained; no superseded screenshots/dumps were produced. P1-03a / P2-04 / P1-04b historical evidence remains frozen and is not in this scanner directory (their README later-state notes are scanned).

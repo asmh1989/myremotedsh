@@ -1,0 +1,98 @@
+{
+  "schema": "dsh-native-p1-04c/host-rename-readback@1",
+  "capturedAt": "2026-12-18T12:35:18.673Z",
+  "source": "sanitized host-list-before.json (raw snapshot at 2026-12-18T12:30:56.319Z) and host-list-after.json (raw snapshot at 2026-12-18T12:34:16.025Z); raw --list stayed in %TEMP%",
+  "request": {
+    "method": "session/rename",
+    "argsKeys": [
+      "request"
+    ],
+    "requestKeys": [
+      "sessionId",
+      "title"
+    ],
+    "sessionId": "session-0eedc011-2f71-421d-880d-a47817f1bb04",
+    "proposedTitle": "P1-04c 重命名核对"
+  },
+  "scope": "device UI made exactly one session/rename POST (new session created in P1-04b); no other write RPC; cancel path made none",
+  "before": {
+    "count": 23,
+    "cwdGroupCounts": {
+      "a/same-name": 21,
+      "b/same-name": 2
+    },
+    "blank": 10,
+    "running": 0
+  },
+  "after": {
+    "count": 23,
+    "cwdGroupCounts": {
+      "a/same-name": 21,
+      "b/same-name": 2
+    },
+    "blank": 10,
+    "running": 0
+  },
+  "diff": {
+    "added": 0,
+    "changedExisting": 1,
+    "removed": 0,
+    "addedSessionIds": [],
+    "removedSessionIds": [],
+    "changedDiffs": [
+      {
+        "sessionId": "session-0eedc011-2f71-421d-880d-a47817f1bb04",
+        "changedFields": [
+          {
+            "field": "title",
+            "before": null,
+            "after": "P1-04c 重命名核对"
+          },
+          {
+            "field": "projectionsAsOfSeq",
+            "before": 2,
+            "after": 3
+          }
+        ]
+      }
+    ]
+  },
+  "targetBefore": {
+    "title": null,
+    "blank": true,
+    "running": false,
+    "updatedAt": 1797595725027,
+    "projectionsKind": "sequenced",
+    "projectionsAsOfSeq": 2,
+    "formatStatus": "current"
+  },
+  "targetAfter": {
+    "sessionId": "session-0eedc011-2f71-421d-880d-a47817f1bb04",
+    "title": "P1-04c 重命名核对",
+    "cwd": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+    "blank": true,
+    "running": false,
+    "agentAvailable": true,
+    "updatedAt": 1797595725027,
+    "updatedAtIso": "2026-12-18T12:08:45.027Z",
+    "projectionsKind": "sequenced",
+    "projectionsAsOfSeq": 3,
+    "formatStatus": "current"
+  },
+  "p2_04aMainUnchanged": true,
+  "workspaceRegistry": {
+    "file": "%TEMP%\\dsh-native-p04\\home\\storages\\workspace.json",
+    "bytes": 1243,
+    "sha256": "ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517",
+    "mtime": "2026-12-17T15:34:16.226Z",
+    "workspaceCount": 2,
+    "memberSessionCounts": [
+      3,
+      2
+    ],
+    "archivedSessionCount": 0,
+    "pinnedSessionCount": 0,
+    "newSessionIsOfficialMember": false,
+    "note": "not written by P1-04c; read-only hash; member counts only"
+  }
+}

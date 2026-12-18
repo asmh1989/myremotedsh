@@ -1,0 +1,53 @@
+P1-04c device facts (2026-12-18 +08:00)
+=======================================
+device: dsh_remote_api26 / 127.0.0.1:5555 / HarmonyOS 7.0.0 / API 26 / 1320x2232 physical pixels / VirtualWidth 440, VirtualHeight 744 / dark single-column phone layout
+HAP: 86b647dc4cb71d75004dd0ac6a6cdca4a70a190b3c2276b7cab3b17643893369 / 3,281,324 B / mtime 2026-12-18 20:30:40.544
+install: hdc -t 127.0.0.1:5555 install -r <HAP> -> success; bm dump firstInstallTime 1797501348643, installTime 1797582584917 (unchanged), updateTime 1797597059052 = 2026-12-18 20:30:59.052 +08:00
+mission: Mission #130 FOREGROUND (aa dump -l; new mission after the P1-04c cold restart; P1-04b evidence recorded #129 at its time; mission ids are not stable across force-stop/start)
+screen at end: default grouped list, 23 sessions / 2 projects; A 21 / blank 9; B 2 / blank 1; new row title P1-04c 重命名核对 at top of A; no overlay/banner/query/filter; A/B expanded; keyboard collapsed
+host: http://2.0.1.2:3092; runtime %TEMP%\dsh-native-p04; Host not restarted/reinstalled; 23 sessions before and after; only one write request from the device: session/rename (plus session/list readbacks)
+
+Timeline / interactions
+-----------------------
+Times are screenshot capture times (file mtime of the original screenCap output); each ui-*.txt `Generated` matches its screenshot. Tap coordinates are physical pixels.
+20:31:19  final-01 / ui-01: after install + aa force-stop/start on P1-04c HAP. Baseline list:
+          共 23 个会话 · 2 个项目; 刷新于 12-18 20:31 · 23 ms; A same-name 共 21 个会话 · 空对话 9;
+          B 2 / blank 1; top A row 新会话 / 空对话 / 更新 12-18 20:08 / session-0eedc011-2f71-421d-880d-…;
+          no banner, no menu, no query/filter, keyboard collapsed. Row bounds top 1307, left 87, width 1146, height 173.
+20:32:23  final-02 / ui-02: longClick (660,1390) on the 新会话 row -> action menu opens; no history opened.
+          Sheet: 会话操作 / 关闭; title 新会话; same-name · %TEMP%\dsh-p0-test\native-p04\a\same-name;
+          Session ID: session-0eedc011-2…; buttons 重命名会话 and 取消; note: 当前仅提供重命名（session/rename + 回读）。归档/恢复/删除确认尚未接入 workspace/follow 与归档回读，本菜单不提供。
+20:32:31  final-03 / ui-03: click 重命名会话 (660,1725) -> rename dialog opens, no RPC yet.
+          Sheet: 重命名会话; 当前：新会话 · %TEMP%\...\a\same-name; TextInput rename-input empty with placeholder 输入新标题（留空不提交）;
+          helper 标题不能为空（只有空白也不行）；请输入至少一个可见字符。; 保存标题 [enabled:false] (opacity 0.45); 取消.
+20:32:44  final-04 / ui-04: uitest uiInput inputText (660,1714) "P1-04c 重命名核对" -> input value appears; keyboard visible;
+          保存标题 is enabled; helper says server normalizes whitespace/controls and truncates to 80 bytes (this deployment); success is verified by session/list readback.
+          No write RPC before the explicit save tap.
+20:33:09  final-05 / ui-05: click 保存标题 (516,1012) with keyboard open -> exactly one session/rename.
+          Result: 会话已重命名 / 已重命名并回读：P1-04c 重命名核对（seq 3 · 181 ms）; buttons 打开会话 / 关闭;
+          刷新于 12-18 20:33 · 54 ms; 共 23 个会话 · 2 个项目; A 共 21 个会话 · 空对话 9; B 2 / 1 unchanged;
+          row title P1-04c 重命名核对 · 空对话 · 更新 12-18 20:08 (updatedAt unchanged) · session-0eedc011-2f71-421d-880d-….
+20:33:19  final-06 / ui-06: click 打开会话 (204,1273) -> history of renamed session.
+          Header title P1-04c 重命名核对; ‹ 返回会话列表; 实时流 · 可发送; 事件 4 · 用户 0 · 助手 0 · 工具 0 · 隐藏 4; 第 1 页 · 22 ms;
+          Session ID：session-0eedc011-2f71-421d-880d-a47817f1bb04; 此会话还没有消息;
+          只包含会话初始化与标题等元事件（4 条），没有可显示的对话内容。; composer visible (发送). No prompt/stop/cancel invoked.
+20:33:29  final-07 / ui-07: click back (189,359) -> list returns with a fresh read; 刷新于 12-18 20:33 · 23 ms; 23/2; A 21/9;
+          success banner still displayed with original seq 3 · 181 ms text; renamed row at top of A. No write RPC on back.
+20:33:40  final-08 / ui-08: click banner 关闭 (427,1273) -> banner dismissed; list remains 23/2, A 21/9, B 2/1; title persists;
+          刷新于 12-18 20:33 · 23 ms (no new list request implied by dismissal).
+20:33:47  final-09 / ui-09: click top-bar refresh (1094,205) -> fresh session/list read: 刷新于 12-18 20:33 · 48 ms; 23/2;
+          A 21/9; B 2/1; P1-04c 重命名核对 at top of A; no banner.
+20:33:55  final-10 / ui-10: longClick (660,1588) on the existing P2-04a main row 对话阅读器就绪 -> menu opens for that row:
+          title 对话阅读器就绪; Session ID: session-cd93f221-6…; same 重命名会话 / 取消 / note. No RPC yet.
+20:34:02  final-11 / ui-11: click 取消 (660,1893) -> menu closes; list unchanged: 23/2; A 21/9; titles unchanged;
+          刷新于 12-18 20:33 · 48 ms; no banner. No write RPC (cancel path).
+20:34:12  final-12 / ui-12: aa force-stop com.asmh1989.dshremote; aa start -a EntryAbility -b com.asmh1989.dshremote -> cold restart.
+          List: 共 23 个会话 · 2 个项目; 刷新于 12-18 20:34 · 31 ms; A 21/9; B 2/1; P1-04c 重命名核对 at top of A;
+          no banner; Mission #130 FOREGROUND. Device left on this grouped list.
+
+Write / read boundary
+---------------------
+- Device UI triggered exactly one write RPC: session/rename with request {sessionId: session-0eedc011-2f71-421d-880d-a47817f1bb04, title: "P1-04c 重命名核对"}.
+- session/list was read at baseline, after rename acceptance, after back, on refresh, and after restart (no other write RPC).
+- No session/create, prompt, cancel, workspace write, delete, archive, pin or rename of any other session was invoked in P1-04c.
+- Error/uncertain/mismatch/missing/empty-title-pure/duplicate-tap branches: code + unit tests only (not device-injected); the empty-input disabled state IS device-tested (final-03).

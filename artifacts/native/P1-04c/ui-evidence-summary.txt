@@ -1,0 +1,44 @@
+P1-04c UI evidence summary (12 screenshots + 12 dumps; device capture 20:31:19–20:34:12 +08)
+==========================================================================================
+Format: 1320x2232 JPEG (Pillow quality 80 conversion from the emulator screenCap output; original PNG/JPEG capture is the source of the recorded capture time); 12 ui-*.txt are LF text renderings of the raw `uitest dumpLayout` JSON (saved in %TEMP% only). `ui-dump.cjs` is the converter: visible Text/TextInput/Button/Image/Row/Scroll nodes plus nodes with text/id, raw accessibilityId as [id:N], bounds left/top/right/bottom -> [top,left,width,height], TextInput values included, `[enabled:false]` annotated. Each dump's `Generated` equals that screenshot's capture mtime (screenshot clock minute: 08:31–08:34).
+All 12 screenshots were visually inspected. No secrets/credentials/user-profile paths appear: cwd is the seeded %TEMP% fixture path; Session IDs are visible (truncated in rows, full in dialog/history); no owner URL/token/cookie/pairing code/deviceId.
+
+01 final-01-baseline.jpeg / ui-01-baseline.txt — 20:31:19
+   After new HAP cold start: 共 23 个会话 · 2 个项目; 刷新于 12-18 20:31 · 23 ms; A 共 21 个会话 · 空对话 9; B 2/1;
+   A top row 新会话 · 空对话 · 更新 12-18 20:08 · session-0eedc011-2f71-421d-880d-…; no banner/menu/overlay; keyboard collapsed.
+02 final-02-longpress-menu.jpeg / ui-02-longpress-menu.txt — 20:32:23
+   Long press new-session row: dim scrim + bottom sheet 会话操作 / 关闭; title 新会话; same-name · %TEMP%\dsh-p0-test\native-p04\a\same-name;
+   Session ID session-0eedc011-2…; 重命名会话; 取消; note “当前仅提供重命名（session/rename + 回读）。归档/恢复/删除确认尚未接入 workspace/follow 与归档回读，本菜单不提供。”
+   Underlying list dimmed; no history screen opened. No write RPC.
+03 final-03-rename-empty-disabled.jpeg / ui-03-rename-empty-disabled.txt — 20:32:31
+   Rename dialog on blank new session: 重命名会话; 当前：新会话 · %TEMP%\...\a\same-name; TextInput rename-input empty with placeholder 输入新标题（留空不提交）;
+   helper 标题不能为空（只有空白也不行）；请输入至少一个可见字符。; 保存标题 [enabled:false] (opacity 0.45); 取消; Session ID full. No write RPC.
+04 final-04-rename-filled-keyboard.jpeg / ui-04-rename-filled-keyboard.txt — 20:32:44
+   `uitest uiInput inputText` "P1-04c 重命名核对" -> dump TextInput rename-input value="P1-04c 重命名核对"; soft keyboard visible;
+   保存标题 enabled; helper says server normalizes whitespace/controls, truncates to 80 bytes (this deployment), then verifies via session/list readback. No write RPC yet.
+05 final-05-renamed-success.jpeg / ui-05-renamed-success.txt — 20:33:09
+   After explicit 保存标题 tap (one session/rename): 会话已重命名; 已重命名并回读：P1-04c 重命名核对（seq 3 · 181 ms）; buttons 打开会话 / 关闭;
+   共 23 个会话 · 2 个项目; 刷新于 12-18 20:33 · 54 ms; A 21/9; B 2/1; row P1-04c 重命名核对 · 空对话 · 更新 12-18 20:08 · session-0eedc011-…; keyboard collapsed.
+06 final-06-history-4events.jpeg / ui-06-history-4events.txt — 20:33:19
+   Opened via 打开会话: header P1-04c 重命名核对; ‹ 返回会话列表; 实时流 · 可发送; 事件 4 · 用户 0 · 助手 0 · 工具 0 · 隐藏 4; 第 1 页 · 22 ms;
+   Session ID full; 此会话还没有消息; 只包含会话初始化与标题等元事件（4 条），没有可显示的对话内容。; composer visible; no send/stop.
+07 final-07-back-list-banner-persisted.jpeg / ui-07-back-list-banner-persisted.txt — 20:33:29
+   Return to list (fresh read): 共 23 个会话 · 2 个项目; 刷新于 12-18 20:33 · 23 ms; A 21/9; B 2/1; success banner persists with seq 3 · 181 ms;
+   renamed row at top of A. No write RPC.
+08 final-08-banner-dismissed.jpeg / ui-08-banner-dismissed.txt — 20:33:40
+   Tapped banner 关闭: banner gone; 23/2; A 21/9; B 2/1; P1-04c 重命名核对 still top of A; refresh remains 12-18 20:33 · 23 ms (no new request).
+09 final-09-refreshed.jpeg / ui-09-refreshed.txt — 20:33:47
+   Tapped top-bar refresh: 刷新于 12-18 20:33 · 48 ms; 23/2; A 21/9; B 2/1; renamed title persists; no banner.
+10 final-10-menu-existing-session.jpeg / ui-10-menu-existing-session.txt — 20:33:55
+   Long press on existing P2-04a main row 对话阅读器就绪: menu opens with title 对话阅读器就绪; Session ID session-cd93f221-6…; 重命名会话 / 取消 / note. No write RPC.
+11 final-11-menu-cancelled.jpeg / ui-11-menu-cancelled.txt — 20:34:02
+   Tapped 取消: menu closes; list unchanged 23/2; A 21/9; P1-04c 重命名核对 + 对话阅读器就绪 rows unchanged; refresh 20:33 · 48 ms; no banner. No write RPC.
+12 final-12-after-restart.jpeg / ui-12-after-restart.txt — 20:34:12
+   aa force-stop + aa start cold restart: 共 23 个会话 · 2 个项目; 刷新于 12-18 20:34 · 31 ms; A 21/9; B 2/1; P1-04c 重命名核对 top of A;
+   no banner; Mission #130 FOREGROUND. Device left on this grouped list (no overlay/query/filter/pin; A/B expanded; keyboard collapsed).
+
+Notes / honesty
+- Device-tested success path: blank new session (title null) long-press -> menu -> rename dialog empty state disabled -> inject title -> save -> session/rename accepted + session/list readback verified (seq 3, 181 ms) -> open history (4 hidden events) -> back -> dismiss -> refresh -> long-press existing title & cancel -> cold restart.
+- Error/edge paths NOT device-injected: RPC error/title-invalid, transport exception/uncertain, malformed response, title mismatch/missing, readback failure, double-tap; covered by 11 unit tests + static/code review only. Empty input disabled state IS device-tested (03); cancel path IS device-tested (10–11).
+- P1-04b's screenshots/dumps are historical snapshots (new session was blank, 3 init events, old empty-state wording); P1-04c changed the live new session by one rename and refined the empty-state wording. P1-04b evidence/manifests were not rewritten except for a later-state note at closure.
+- The 12 images are full-screen 1320x2232; screenshots 04 has the system keyboard visible; 02/03/04/10 include scrim/dimmed background.

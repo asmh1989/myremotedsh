@@ -21,9 +21,9 @@ import {
 } from '../../app/entry/src/main/ets/core/sessions/session-browser.ts';
 import type { SessionSummary } from '../../app/entry/src/main/ets/core/protocol/session.ts';
 
-const CWD_A: string = 'C:\\Users\\sun\\AppData\\Local\\Temp\\dsh-p0-test\\native-p04\\a\\same-name';
-const CWD_B: string = 'C:\\Users\\sun\\AppData\\Local\\Temp\\dsh-p0-test\\native-p04\\b\\same-name';
-const CWD_OTHER: string = 'C:\\Users\\sun\\AppData\\Local\\Temp\\dsh-p0-test\\native-p04\\other-project';
+const CWD_A: string = 'C:\\fixtures\\AppData\\Local\\Temp\\dsh-p0-test\\native-p04\\a\\same-name';
+const CWD_B: string = 'C:\\fixtures\\AppData\\Local\\Temp\\dsh-p0-test\\native-p04\\b\\same-name';
+const CWD_OTHER: string = 'C:\\fixtures\\AppData\\Local\\Temp\\dsh-p0-test\\native-p04\\other-project';
 const CWD_NONE: string = '';
 
 function summary(partial: Partial<SessionSummary> & { sessionId: string }): SessionSummary {
@@ -86,6 +86,8 @@ test('groups by cwd, orders sessions and projects by recency, puts no-project la
 test('duplicate project names are flagged from all loaded sessions and keep distinct paths', () => {
   const sessions: SessionSummary[] = [
     summary({ sessionId: 'a1', cwd: CWD_A, updatedAt: 100 }),
+    summary({ sessionId: 'a2', cwd: CWD_A, updatedAt: 150 }),
+    summary({ sessionId: 'a3', cwd: CWD_A, updatedAt: 90 }),
     summary({ sessionId: 'b1', cwd: CWD_B, updatedAt: 200 }),
     summary({ sessionId: 'o1', cwd: CWD_OTHER, updatedAt: 300 }),
   ];
@@ -103,6 +105,35 @@ test('duplicate project names are flagged from all loaded sessions and keep dist
   assert.equal(onlyB.groups.length, 1);
   assert.equal(onlyB.groups[0].key, projectKeyOf(CWD_B));
   assert.equal(onlyB.groups[0].duplicateName, true);
+});
+
+test('a single project with several sessions is not a duplicate project name', () => {
+  const sessions: SessionSummary[] = [
+    summary({ sessionId: 'one-1', cwd: CWD_A, updatedAt: 100 }),
+    summary({ sessionId: 'one-2', cwd: CWD_A, updatedAt: 200 }),
+    summary({ sessionId: 'one-3', cwd: CWD_A, updatedAt: 300 }),
+  ];
+  const view = buildSessionBrowser(sessions, '', 'all', [], []);
+  assert.equal(view.groups.length, 1);
+  assert.equal(view.groups[0].matchedCount, 3);
+  assert.equal(view.groups[0].duplicateName, false);
+  // Two distinct cwds with the same basename are duplicates regardless of how
+  // many sessions each project holds (3 in A, 1 in B).
+  const both = buildSessionBrowser([
+    ...sessions,
+    summary({ sessionId: 'two-1', cwd: CWD_B, updatedAt: 50 }),
+  ], '', 'all', [], []);
+  assert.equal(both.groups.length, 2);
+  assert.equal(both.groups.find((g) => g.key === projectKeyOf(CWD_A))!.duplicateName, true);
+  assert.equal(both.groups.find((g) => g.key === projectKeyOf(CWD_B))!.duplicateName, true);
+  // Sessions in one project must not make another unique project a duplicate.
+  const mixed = buildSessionBrowser([
+    summary({ sessionId: 'o-1', cwd: CWD_OTHER, updatedAt: 10 }),
+    summary({ sessionId: 'o-2', cwd: CWD_OTHER, updatedAt: 20 }),
+    summary({ sessionId: 'b-1', cwd: CWD_B, updatedAt: 30 }),
+  ], '', 'all', [], []);
+  assert.equal(mixed.groups.find((g) => g.key === projectKeyOf(CWD_OTHER))!.duplicateName, false);
+  assert.equal(mixed.groups.find((g) => g.key === projectKeyOf(CWD_B))!.duplicateName, false);
 });
 
 test('local search matches title, full cwd, shortened path and session id (case-insensitive)', () => {
@@ -273,6 +304,24 @@ test('filters labels normalize unknown values to all and title fallback is expli
   assert.equal(sessionTitleOf(summary({ sessionId: 'x', title: '标题' })), '标题');
   assert.equal(sessionTitleOf(summary({ sessionId: 'x', title: '', blank: true })), '新会话');
   assert.equal(sessionTitleOf(summary({ sessionId: 'x', title: '', blank: false })), '（无标题）');
+});
+
+test('local search can find rows by their rendered fallback title labels', () => {
+  const blank = summary({ sessionId: 'blank-1', title: '', blank: true, cwd: CWD_A });
+  const untitled = summary({ sessionId: 'untitled-1', title: '', blank: false, cwd: CWD_B });
+  const titled = summary({ sessionId: 'titled-1', title: '新会话设计讨论', blank: false, cwd: CWD_OTHER });
+  assert.equal(sessionMatchesQuery(blank, '新会话'), true);
+  assert.equal(sessionMatchesQuery(untitled, '新会话'), false);
+  assert.equal(sessionMatchesQuery(titled, '新会话'), true);
+  assert.equal(sessionMatchesQuery(untitled, '（无标题）'), true);
+  assert.equal(sessionMatchesQuery(blank, '（无标题）'), false);
+  assert.equal(sessionMatchesQuery(titled, '（无标题）'), false);
+  const view = buildSessionBrowser([blank, untitled, titled], '新会话', 'all', [], []);
+  assert.equal(view.matched, 2);
+  assert.deepEqual(view.groups.flatMap((g) => g.sessions.map((s) => s.sessionId)).sort(), ['blank-1', 'titled-1']);
+  const untitledView = buildSessionBrowser([blank, untitled, titled], '无标题', 'all', [], []);
+  assert.equal(untitledView.matched, 1);
+  assert.equal(untitledView.groups[0].sessions[0].sessionId, 'untitled-1');
 });
 
 test('all untitled/empty-cwd sessions share one no-project group and remain filterable', () => {

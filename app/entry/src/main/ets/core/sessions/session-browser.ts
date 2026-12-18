@@ -144,7 +144,9 @@ export function sessionMatchesQuery(item: SessionSummary, normalizedQuery: strin
   if (needle.length === 0) {
     return true;
   }
-  if (item.title.toLowerCase().indexOf(needle) >= 0) {
+  // Search the rendered title too: blank/untitled rows show the explicit
+  // fallback labels "新会话" / "（无标题）", so those labels must be findable.
+  if (sessionTitleOf(item).toLowerCase().indexOf(needle) >= 0) {
     return true;
   }
   if (item.cwd.toLowerCase().indexOf(needle) >= 0) {
@@ -237,9 +239,6 @@ export function buildSessionBrowser(
   for (let index = 0; index < sessions.length; index++) {
     const item: SessionSummary = sessions[index];
     const key: string = projectKeyOf(item.cwd);
-    const name: string = projectNameOf(item.cwd);
-    const nameKey: string = name.toLowerCase();
-    nameCounts.set(nameKey, (nameCounts.get(nameKey) ?? 0) + 1);
     const at: number | undefined = groupIndex.get(key);
     if (at === undefined) {
       groupIndex.set(key, rawGroups.length);
@@ -247,6 +246,12 @@ export function buildSessionBrowser(
     } else {
       rawGroups[at].sessions.push(item);
     }
+  }
+  // Count DISTINCT cwd groups per project name, never sessions: a single
+  // project that happens to hold several sessions is not a duplicate name.
+  for (let index = 0; index < rawGroups.length; index++) {
+    const nameKey: string = projectNameOf(rawGroups[index].cwd).toLowerCase();
+    nameCounts.set(nameKey, (nameCounts.get(nameKey) ?? 0) + 1);
   }
 
   const groups: SessionBrowserGroup[] = [];

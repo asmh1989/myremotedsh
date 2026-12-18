@@ -1,0 +1,14 @@
+== red-verifier P1-03d independent fresh Host / workspace / JSONL / fixture runtime check ==
+capturedAt: 2026-12-18T14:23:36.522Z
+ok   fresh reference.mjs --list exit0 / 24 rows / 24 unique / blank 11 / running 0 :: exit=0 count=24 blank=11 running=0
+ok   fresh session ID set == after-delete/restart/invalid snapshot ID set
+ok   fresh has no alpha session / unchanged 24 rows titles+blank+running
+ok   fresh workspace.json: workspaceIds B->A only; archived/pinned [] :: ["0dc16202","74bf1a10"]
+ok   fresh workspace: alpha id absent from global ids and tables
+ok   fresh workspace tables: B title/sessionIds == snapshot; A title/sessionIds == snapshot
+ok   fresh workspace raw cwd sanitizes to snapshot %TEMP% paths (booleans only)
+ok   fresh workspace row titles/paths/membership equal after-restart baseline
+ok   fresh workspace B->A order matches after-invalid snapshot baseline
+ok   target/new/main JSONL unchanged vs P1-03c review (490B 4997bb46 / 351B 87de3b6b / 92673B e7356a75) :: 490/4997bb46 351/87de3b6b 92673/e7356a75
+ok   fixture path D:\dsh-fixtures\p1-03d\alpha remains an empty directory after delete (not deleted by app)
+FAIL count=0

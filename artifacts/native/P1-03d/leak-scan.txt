@@ -1,5 +1,5 @@
 == P1-03d author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T14:10:13.598Z
+generatedAt: 2026-12-18T14:26:37.680Z
 text files scanned: 55 (P1-03d evidence + changed docs/sources + prior README follow-up notes; excludes scanner output and manifest)
 images in P1-03d: 22 JPEG (final-01-baseline-24-2-18.jpeg, final-02-create-dialog.jpeg, final-03-create-path-filled-keyboard.jpeg, final-04-create-ready.jpeg, final-05-created-alpha.jpeg, final-06-project-menu.jpeg, final-07-rename-dialog.jpeg, final-08-rename-filled-keyboard.jpeg, final-09-rename-ready.jpeg, final-10-renamed.jpeg, final-11-project-menu-after-rename.jpeg, final-12-move-down-dialog.jpeg, final-13-moved-down.jpeg, final-14-scrolled-order.jpeg, final-15-project-menu-second.jpeg, final-16-move-up-dialog.jpeg, final-17-moved-up.jpeg, final-18-delete-dialog.jpeg, final-19-deleted.jpeg, final-20-restored-top.jpeg, final-21-cold-restart.jpeg, final-22-invalid-path-error.jpeg); PNG in dir: 0
 image bytes are not text-scanned; the 22 retained JPEGs were reviewed by the author: fixture project/session titles (same-name, P1-03d 临时项目, 新建项目 dialog text), %TEMP% cwd for B/A rows, fixture path D:\dsh-fixtures\p1-03d\alpha, workspace/session UUID fragments, Host project menu/dialog text. No real user-profile path, owner URL/token/cookie/deviceId/pairing code is visible.

@@ -1,0 +1,51 @@
+== red-verifier P1-03d independent logic check (workspace-admin + empty-project tree + 8 Host snapshots) ==
+capturedAt: 2026-12-18T14:23:34.063Z
+ok   create args exact {request:{path}} and trims
+ok   rename args exact {request:{workspaceId,title}} and trims title only
+ok   delete args exact {request:{workspaceId}}
+ok   insertBefore with anchor exact {request:{workspaceId,beforeWorkspaceId}}
+ok   insertBefore omitted/empty anchor omits beforeWorkspaceId (append)
+ok   create path precheck: blank/whitespace error; nonblank ok
+ok   rename precheck: blank error, unchanged, duplicate error, trimmed fresh ok
+ok   move-down first of 3: anchor=A, expected [B,alpha,A]
+ok   move-up middle of 3: anchor=B, expected [alpha,B,A]
+ok   move-down B: anchor=A, expected [alpha,B,A]
+ok   move-down middle 5: index+2 exists -> anchor e, expected [a,b,d,c,e]
+ok   move-down penultimate 3: no index+2 -> append (no anchor), expected [a,c,b]
+ok   move end/unknown/duplicate/single/bad-direction => null
+ok   planWorkspaceMove does not mutate input
+ok   create parser accepts created true/false and returns fresh copy
+ok   create parser rejects missing/non-boolean created / malformed workspace
+ok   rename parser requires valid workspace
+ok   delete parser accepts only {deleted:true}
+ok   order parser: nonempty unique nonempty strings
+ok   create verified only when first+title+path match (created:true)
+ok   create created:false does not require index 0 (documented idempotent case)
+ok   rename requires title+path at same id, otherwise mismatch/missing
+ok   move verified only on complete exact order; wrong order/count is mismatch
+ok   delete verified only when id absent; still-present mismatch
+ok   failure mapping mentions no auto retry and covers invalid-path/name-conflict/not-found
+ok   create stage alpha first: id/path/title/0 members
+ok   rename stage alpha title kept at index 0, path/sessionIds unchanged, 0 members
+ok   8 snapshots: orders exact across 8 stages
+ok   8 snapshots: titles exact across 8 stages
+ok   8 snapshots: 24 sessions byte-identical to before at all 8 stages
+ok   8 snapshots: B/A full workspace rows stable in all 8 stages
+ok   8 snapshots: archived/pinned [] at all stages
+ok   after-delete/restart/invalid stripped (count+sessions+baseline) == before; alpha absent
+ok   after-invalid capturedAt differs from before (disclosed L16); same state
+ok   8 capturedAt distinct/monotonic
+ok   alpha stages: 0 members throughout; after-delete/restart/invalid absent; fixture path exact
+ok   ungrouped id set 18 identical before vs after-create; alpha empty adds no member
+ok   all 24 rows have origin empty/undefined; blank 11; running 0
+ok   replay before: B,A,ungrouped; 24 matched/total; blank 11; running 0
+ok   replay after-create: alpha(empty),B,A,ungrouped; 24/18; alpha 0 rows; Host group count 3
+ok   replay after-rename: alpha group name changed, count/order unchanged
+ok   replay after-move-down: B -> alpha -> A -> ungrouped; alpha empty
+ok   replay after-move-up: alpha -> B -> A -> ungrouped
+ok   replay after-delete/restart/invalid: B,A,ungrouped; 24/18; identical group keys
+ok   replay includeEmpty=false (legacy 7-arg) hides alpha on after-create
+ok   replay search/filter around empty alpha: query alpha -> 0 groups/hasNoMatch; filter blank -> hides alpha
+ok   replay archived-empty pool: includeEmpty=false -> no groups/emptyAll; includeEmpty=true not passed in archived view
+ok   host group key helper works for ws:alpha; ungrouped not host key
+FAIL count=0 ; checks=48

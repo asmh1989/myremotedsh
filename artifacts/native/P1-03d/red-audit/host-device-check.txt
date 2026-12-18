@@ -1,0 +1,38 @@
+== red-verifier P1-03d independent read-only hdc / HAP / device check ==
+capturedAt: 2026-12-18T14:11:47.820Z (local 2026-12-18 22:11:47 +08:00)
+
+hdc list targets:
+127.0.0.1:5555
+
+bm dump timestamps:
+"firstInstallTime": 1797501348643,
+"installTime": 1797582584917,
+"updateTime": 1797602443984,
+"updateTime": 1797602443984
+updateTime 1797602443984 UTC = 2026-12-18 14:00:43.984 ; +08 = 2026-12-18 22:00:43.984
+
+aa dump -l (Mission #142 block):
+Mission ID #142  mission name #[#com.asmh1989.dshremote:entry:EntryAbility]  lockedState #0  mission affinity #[]
+AbilityRecord ID #248
+app name [com.asmh1989.dshremote]
+main name [EntryAbility]
+bundle name [com.asmh1989.dshremote]
+ability type [PAGE]
+state #FOREGROUND  start time [20269150]
+app state #FOREGROUND
+ready #1  window attached #0  launcher #0
+callee connections:
+isKeepAlive: false
+}
+
+
+device date:
+Fri Dec 18 22:11:47 CST 2026
+
+local HAP:
+sha256: cc36d5eef46cbcf509c2b0301302fc14e81ade429e078905f23c7bfafd2c3b18
+size: 3604230
+mtime: 2026-12-18 22:00:29.221 +08:00
+HAP mtime->device updateTime delta = 14.763 s
+
+notes: read-only hdc bm/aa/date only; no install, no UI action, no write RPC, no Host restart.

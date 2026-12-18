@@ -1,0 +1,24 @@
+== red-verifier P1-03d independent P1-03d leak / evidence-hygiene scan ==
+generatedAt: 2026-12-18T14:25:17.191Z
+scope: all repo text files for known-secret literals; P2 scope text (P1-03d evidence+red-audit and files changed since 3edf791) for high-risk patterns and user-path disclosure; P1-03d screenshots for known-secret/path byte literals and visual review; baseline for NEW classification = pre-round2 HEAD 3edf791)
+repo text files scanned: 1468 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes P0/P1 evidence and red-audit)
+P1-03d text files scanned: 58 (incl. red-audit; excludes this scanner's own two outputs)
+P2 scope text files: 106 (P1-03d + 91 changed paths since baseline, deduped)
+P1-03d screenshots: 22 (final-01-baseline-24-2-18.jpeg, final-02-create-dialog.jpeg, final-03-create-path-filled-keyboard.jpeg, final-04-create-ready.jpeg, final-05-created-alpha.jpeg, final-06-project-menu.jpeg, final-07-rename-dialog.jpeg, final-08-rename-filled-keyboard.jpeg, final-09-rename-ready.jpeg, final-10-renamed.jpeg, final-11-project-menu-after-rename.jpeg, final-12-move-down-dialog.jpeg, final-13-moved-down.jpeg, final-14-scrolled-order.jpeg, final-15-project-menu-second.jpeg, final-16-move-up-dialog.jpeg, final-17-moved-up.jpeg, final-18-delete-dialog.jpeg, final-19-deleted.jpeg, final-20-restored-top.jpeg, final-21-cold-restart.jpeg, final-22-invalid-path-error.jpeg)
+runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
+p07-cookie.txt loaded as secret source: true (value never printed)
+P1/P2-temp query-token/cookie candidate literals harvested (values never printed): 1
+distinct known secret values loaded: 543 {"owner-token":3,"credential-secret":9,"cookie-fingerprint-key":263,"deviceId":261,"generic-credential-scalar":2,"anonymous-user-id":3,"p07-node-owner-cookie":1,"temp-cookie-literal":1}
+known-secret literal hits in repo text files: 0
+known-secret byte literal hits in P1-03d screenshots: 0
+full-user-path byte literal hits in P1-03d screenshots: 0
+P1-03d scope high-risk pattern matches: 0 (baseline pre-existing=0, NEW=0; scanned 106 text files)
+P1-03d scope full user-path occurrences (path disclosure, NOT secrets): 2 files; rule totals {"windows-user-root-generic":12,"literal-user-path":9,"dash-encoded-user-path":1}
+  new (not present in baseline 3edf791) path occurrences: 0
+  TESTPATH docs/native-acceptance.md x21 baseline x21 new x0 lines=[121,122,270,329,357,388,439,1333,1335,1423,1475,1492] {"windows-user-root-generic":11,"literal-user-path":9,"dash-encoded-user-path":1}
+  TESTPATH docs/native-capabilities.md x1 baseline x1 new x0 lines=[230] {"windows-user-root-generic":1}
+P1-03d scope 40+ hex literals: 655 in 26 files (expected: HAP/file SHA-256 in facts/ledger; no known secret matched separately)
+byte-identical P1-03d screenshot groups (incl. cross-check against P1 screenshots): 0
+P1-03d screenshot set: expected 22, actual 22; extra=[]; missing=[]
+pass (0 known-secret hits, 0 NEW high-risk matches, 0 NEW user-path occurrences, 0 screenshot secret/path byte hits): true
+note: baseline pre-existing matches are those whose exact line also exists in the pre-P1-03d HEAD 3edf791; they are reported for transparency and are not attributed to P1-03d.

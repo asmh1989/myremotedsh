@@ -1,0 +1,388 @@
+{
+  "schema": "dsh-native-p1-03d/host-admin-readback@1",
+  "sanitized": true,
+  "note": "Read-only Host snapshots around one explicit device flow: workspace/create -> workspace/rename -> workspace/insertBefore(down) -> workspace/insertBefore(up) -> workspace/delete -> cold restart; plus one rejected workspace/create with a non-existent fixture path. No session/create, archive/unarchive, rename/delete of sessions, pin/unpin or insertSessionBefore in this slice. Sessions rows are byte-identical across all stages; only the alpha workspace registration/title/order changed and was removed again.",
+  "sourceDir": "artifacts/native/P1-03d",
+  "captureTimesUtc": {
+    "before": "2026-12-18T14:00:41.697Z",
+    "afterCreate": "2026-12-18T14:01:38.706Z",
+    "afterRename": "2026-12-18T14:02:22.089Z",
+    "afterMoveDown": "2026-12-18T14:02:45.131Z",
+    "afterMoveUp": "2026-12-18T14:03:17.358Z",
+    "afterDelete": "2026-12-18T14:03:37.646Z",
+    "afterRestart": "2026-12-18T14:04:14.801Z",
+    "afterInvalidPath": "2026-12-18T14:04:38.849Z"
+  },
+  "stages": [
+    "before",
+    "afterCreate",
+    "afterRename",
+    "afterMoveDown",
+    "afterMoveUp",
+    "afterDelete",
+    "afterRestart",
+    "afterInvalidPath"
+  ],
+  "workspaceOrders": {
+    "before": [
+      "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+    ],
+    "afterCreate": [
+      "0e71a541-f01e-4e3a-96a3-6522a429ab83",
+      "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+    ],
+    "afterRename": [
+      "0e71a541-f01e-4e3a-96a3-6522a429ab83",
+      "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+    ],
+    "afterMoveDown": [
+      "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "0e71a541-f01e-4e3a-96a3-6522a429ab83",
+      "74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+    ],
+    "afterMoveUp": [
+      "0e71a541-f01e-4e3a-96a3-6522a429ab83",
+      "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+    ],
+    "afterDelete": [
+      "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+    ],
+    "afterRestart": [
+      "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+    ],
+    "afterInvalidPath": [
+      "0dc16202-9c2b-4968-8b92-f829ab296e62",
+      "74bf1a10-0c11-4a26-9ed1-4f6b95305bac"
+    ]
+  },
+  "workspaceTitles": {
+    "before": [
+      "same-name",
+      "same-name"
+    ],
+    "afterCreate": [
+      "alpha",
+      "same-name",
+      "same-name"
+    ],
+    "afterRename": [
+      "P1-03d 临时项目",
+      "same-name",
+      "same-name"
+    ],
+    "afterMoveDown": [
+      "same-name",
+      "P1-03d 临时项目",
+      "same-name"
+    ],
+    "afterMoveUp": [
+      "P1-03d 临时项目",
+      "same-name",
+      "same-name"
+    ],
+    "afterDelete": [
+      "same-name",
+      "same-name"
+    ],
+    "afterRestart": [
+      "same-name",
+      "same-name"
+    ],
+    "afterInvalidPath": [
+      "same-name",
+      "same-name"
+    ]
+  },
+  "workspaceRows": {
+    "before": [
+      {
+        "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+        "sessionIds": [
+          "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+          "session-a2962f22-26a1-48ed-9564-266919f1d270",
+          "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+        ],
+        "sessionCount": 3
+      },
+      {
+        "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+        "sessionIds": [
+          "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+        ],
+        "sessionCount": 3
+      }
+    ],
+    "afterCreate": [
+      {
+        "workspaceId": "0e71a541-f01e-4e3a-96a3-6522a429ab83",
+        "title": "alpha",
+        "path": "D:\\dsh-fixtures\\p1-03d\\alpha",
+        "sessionIds": [],
+        "sessionCount": 0
+      },
+      {
+        "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+        "sessionIds": [
+          "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+          "session-a2962f22-26a1-48ed-9564-266919f1d270",
+          "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+        ],
+        "sessionCount": 3
+      },
+      {
+        "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+        "sessionIds": [
+          "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+        ],
+        "sessionCount": 3
+      }
+    ],
+    "afterRename": [
+      {
+        "workspaceId": "0e71a541-f01e-4e3a-96a3-6522a429ab83",
+        "title": "P1-03d 临时项目",
+        "path": "D:\\dsh-fixtures\\p1-03d\\alpha",
+        "sessionIds": [],
+        "sessionCount": 0
+      },
+      {
+        "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+        "sessionIds": [
+          "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+          "session-a2962f22-26a1-48ed-9564-266919f1d270",
+          "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+        ],
+        "sessionCount": 3
+      },
+      {
+        "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+        "sessionIds": [
+          "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+        ],
+        "sessionCount": 3
+      }
+    ],
+    "afterMoveDown": [
+      {
+        "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+        "sessionIds": [
+          "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+          "session-a2962f22-26a1-48ed-9564-266919f1d270",
+          "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+        ],
+        "sessionCount": 3
+      },
+      {
+        "workspaceId": "0e71a541-f01e-4e3a-96a3-6522a429ab83",
+        "title": "P1-03d 临时项目",
+        "path": "D:\\dsh-fixtures\\p1-03d\\alpha",
+        "sessionIds": [],
+        "sessionCount": 0
+      },
+      {
+        "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+        "sessionIds": [
+          "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+        ],
+        "sessionCount": 3
+      }
+    ],
+    "afterMoveUp": [
+      {
+        "workspaceId": "0e71a541-f01e-4e3a-96a3-6522a429ab83",
+        "title": "P1-03d 临时项目",
+        "path": "D:\\dsh-fixtures\\p1-03d\\alpha",
+        "sessionIds": [],
+        "sessionCount": 0
+      },
+      {
+        "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+        "sessionIds": [
+          "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+          "session-a2962f22-26a1-48ed-9564-266919f1d270",
+          "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+        ],
+        "sessionCount": 3
+      },
+      {
+        "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+        "sessionIds": [
+          "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+        ],
+        "sessionCount": 3
+      }
+    ],
+    "afterDelete": [
+      {
+        "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+        "sessionIds": [
+          "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+          "session-a2962f22-26a1-48ed-9564-266919f1d270",
+          "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+        ],
+        "sessionCount": 3
+      },
+      {
+        "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+        "sessionIds": [
+          "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+        ],
+        "sessionCount": 3
+      }
+    ],
+    "afterRestart": [
+      {
+        "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+        "sessionIds": [
+          "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+          "session-a2962f22-26a1-48ed-9564-266919f1d270",
+          "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+        ],
+        "sessionCount": 3
+      },
+      {
+        "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+        "sessionIds": [
+          "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+        ],
+        "sessionCount": 3
+      }
+    ],
+    "afterInvalidPath": [
+      {
+        "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+        "sessionIds": [
+          "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+          "session-a2962f22-26a1-48ed-9564-266919f1d270",
+          "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+        ],
+        "sessionCount": 3
+      },
+      {
+        "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+        "sessionIds": [
+          "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+        ],
+        "sessionCount": 3
+      }
+    ]
+  },
+  "alpha": {
+    "workspaceId": "0e71a541-f01e-4e3a-96a3-6522a429ab83",
+    "path": "D:\\dsh-fixtures\\p1-03d\\alpha",
+    "titleAfterCreate": "alpha",
+    "titleAfterRename": "P1-03d 临时项目",
+    "sessionCountAfterCreate": 0,
+    "presentAfterDelete": false
+  },
+  "sessions": {
+    "countBefore": 24,
+    "counts": {
+      "before": 24,
+      "afterCreate": 24,
+      "afterRename": 24,
+      "afterMoveDown": 24,
+      "afterMoveUp": 24,
+      "afterDelete": 24,
+      "afterRestart": 24,
+      "afterInvalidPath": 24
+    },
+    "rowsByteIdenticalToBefore": {
+      "before": true,
+      "afterCreate": true,
+      "afterRename": true,
+      "afterMoveDown": true,
+      "afterMoveUp": true,
+      "afterDelete": true,
+      "afterRestart": true,
+      "afterInvalidPath": true
+    },
+    "added": 0,
+    "removed": 0,
+    "changedExisting": 0
+  },
+  "existingBAStable": {
+    "before": true,
+    "afterCreate": true,
+    "afterRename": true,
+    "afterMoveDown": true,
+    "afterMoveUp": true,
+    "afterDelete": true,
+    "afterRestart": true,
+    "afterInvalidPath": true
+  },
+  "sameAsBefore": {
+    "afterDelete": true,
+    "afterRestart": true,
+    "afterInvalidPath": true
+  },
+  "checks": {
+    "allStages24SessionsAndRowsByteIdentical": true,
+    "beforeOrderBthenA": true,
+    "createPrependsEmptyAlpha": true,
+    "renameKeepsOrderAndPath": true,
+    "moveDownOrderBAlphaA": true,
+    "moveUpRestoresAlphaBA": true,
+    "deleteRemovesRegistrationOnly": true,
+    "coldRestartSameAsBefore": true,
+    "rejectedInvalidPathNoStateChange": true,
+    "existingBAStableAllStages": true,
+    "archivedPinnedAlwaysEmpty": true,
+    "beforeAndAfterDeleteIdentical": true
+  },
+  "allChecksPass": true
+}

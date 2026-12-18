@@ -1,0 +1,38 @@
+== red-verifier P1-03d independent hash / manifest / history-seal / red-file audit ==
+capturedAt: 2026-12-18T14:24:14.453Z
+HEAD=48ca47afb61f6e301b149431f17687af14b19dd4 feat=645c8a177a63446a65427b8492d0a8a545b628cc baseline=3edf7916cb1a451005c6b4aa005cce7f160560bb
+status=" M artifacts/native/P1-03d/README.md\n M artifacts/native/P1-03d/leak-scan.txt\n M artifacts/native/P1-03d/manifest.txt\n M docs/native-acceptance.md\n M docs/native-capabilities.md\n M docs/native-workspace.md\n?? artifacts/native/P1-03d/red-audit/\n"
+ok   HEAD == 48ca47afb61f6e301b149431f17687af14b19dd4
+ok   feat == 645c8a177a63446a65427b8492d0a8a545b628cc / baseline == 3edf7916cb1a451005c6b4aa005cce7f160560bb
+ok   feat parent == baseline; HEAD parent == feat
+ok   feat exactly 5 expected source/test files; +1858/-9 :: 6/1/app/entry/src/main/ets/core/sessions/session-project-tree.ts ; 417/0/app/entry/src/main/ets/core/workspaces/workspace-admin.ts ; 1128/8/app/entry/src/main/ets/workspace/NativeWorkspacePage.ets ; 54/0/tests/unit/session-project-tree.test.ts ; 253/0/tests/unit/workspace-admin.test.ts
+ok   docs commit 86 files +6839/-28
+ok   feat..HEAD touches no app/tests
+ok   baseline..HEAD touches no app/tests outside feat (only feat 5 files are app/tests changes)
+ok   worktree only lead doc updates (README/leak-scan/manifest/acceptance/capabilities/workspace) + red-audit untracked; no source/HAP/evidence changes :: [" M artifacts/native/P1-03d/README.md"," M artifacts/native/P1-03d/leak-scan.txt"," M artifacts/native/P1-03d/manifest.txt"," M docs/native-acceptance.md"," M docs/native-capabilities.md"," M docs/native-workspace.md","?? artifacts/native/P1-03d/red-audit/"]
+ok   HAP sha/size/mtime == cc36d5ee... / 3,604,230 / 22:00:29.221 +08
+ok   P1-03a manifest 52/52 bad=0 uncovered=0 missing=0 red=16 :: rows=52 red=16 bad=0 unc=0 miss=0
+ok   P1-03c manifest 65/65 bad=0 uncovered=0 missing=0 red=16 :: rows=65 red=16 bad=0 unc=0 miss=0
+ok   P1-04b manifest 44/44 bad=0 uncovered=0 missing=0 red=16 :: rows=44 red=16 bad=0 unc=0 miss=0
+ok   P1-04c manifest 55/55 bad=0 uncovered=0 missing=0 red=16 :: rows=55 red=16 bad=0 unc=0 miss=0
+ok   P1-04d manifest 59/59 bad=0 uncovered=0 missing=0 red=16 :: rows=59 red=16 bad=0 unc=0 miss=0
+ok   P2-04 manifest 48/48 bad=0 uncovered=0 missing=0 red=12 :: rows=48 red=12 bad=0 unc=0 miss=0
+ok   P2-01 manifest 66/66 bad=0 uncovered=0 missing=0 red=35 :: rows=66 red=35 bad=0 unc=0 miss=0
+ok   P1-03d author manifest 64/64 worktree bytes, bad=0, missing=0; uncovered only red-audit (17) :: rows=64 bad=0 unc=17 (red=17) miss=0
+ok   P1-03d author files 64 = 22 JPEG + 23 dump + 8 Host snapshots + 11 support (incl README/leak/host-admin-diff/readback/device/hap/build/hilog/ui-summary/unit/manifest excluded) :: author=64
+ok   host-admin-readback-red.json (rerun by red) byte-identical to author host-admin-readback.json (sha 1291AD6E...)
+ok   red-audit files now 17; expected closure = 81 entries = 64 author + 17 red-audit :: red files: red-audit/evidence-check.mjs, red-audit/evidence-check.txt, red-audit/hash-check.mjs, red-audit/hash-check.txt, red-audit/host-admin-readback-red.json, red-audit/host-device-check.txt, red-audit/leak-audit.cjs, red-audit/leak-audit.json, red-audit/leak-audit.txt, red-audit/logic-check.mjs, red-audit/logic-check.txt, red-audit/review.md, red-audit/runtime-check.mjs, red-audit/runtime-check.txt, red-audit/static-check.mjs, red-audit/static-check.txt, red-audit/unit-tests-red.txt
+ok   P1-03a follow-up: only README/leak-scan/manifest changed (0 non-metadata) :: README.md,leak-scan.txt,manifest.txt
+ok   P1-03c follow-up: only README/leak-scan/manifest changed (0 non-metadata) :: README.md,leak-scan.txt,manifest.txt
+ok   P1-04b follow-up: only README/leak-scan/manifest changed (0 non-metadata) :: README.md,leak-scan.txt,manifest.txt
+ok   P1-04c follow-up: only README/leak-scan/manifest changed (0 non-metadata) :: README.md,leak-scan.txt,manifest.txt
+ok   P1-04d follow-up: only README/leak-scan/manifest changed (0 non-metadata) :: README.md,leak-scan.txt,manifest.txt
+ok   P2-04 follow-up: only README/leak-scan/manifest changed (0 non-metadata) :: README.md,leak-scan.txt,manifest.txt
+ok   P2-01 untouched (0 changes)
+ok   no history JPEG/dump/snapshot/red-audit/conclusion changed
+ok   P1-03d tracked snapshot at HEAD: 5 feat source/test + 64 author evidence + manifest + docs 3 + history 18 (no red-audit)
+ok   P1 three boxes [ ] / P2 six boxes [ ]; zero [x]; P1-03/04/05 not complete
+ok   README P1-03d does not claim P1 complete / not default native / Web unchanged
+ok   independent unit tests: 175 pass / 0 fail / 0 skipped (19 files)
+ok   git diff --check worktree clean
+FAIL count=0

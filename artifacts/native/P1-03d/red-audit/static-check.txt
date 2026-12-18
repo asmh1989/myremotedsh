@@ -1,0 +1,50 @@
+== red-verifier P1-03d independent static / guard / build / manifest checks ==
+capturedAt: 2026-12-18T14:23:36.956Z
+HEAD=48ca47afb61f6e301b149431f17687af14b19dd4 feat=645c8a177a63446a65427b8492d0a8a545b628cc baseline=3edf7916cb1a451005c6b4aa005cce7f160560bb
+== red-verifier P1-03d independent static / guard / build / manifest checks ==
+capturedAt: 2026-12-18T14:23:36.722Z
+HEAD=48ca47afb61f6e301b149431f17687af14b19dd4 feat=645c8a177a63446a65427b8492d0a8a545b628cc baseline=3edf7916cb1a451005c6b4aa005cce7f160560bb
+ok   HEAD == 48ca47afb61f6e301b149431f17687af14b19dd4
+ok   feat == 645c8a177a63446a65427b8492d0a8a545b628cc
+ok   baseline == 3edf7916cb1a451005c6b4aa005cce7f160560bb
+ok   feat parent == baseline
+ok   HEAD parent == feat
+ok   feat 5 files +1858/-9 :: 5 files changed, 1858 insertions(+), 9 deletions(-)
+ok   feat numstat exactly 5 expected files/lines :: 5 rows
+ok   docs commit 86 files +6839/-28
+ok   feat..HEAD touches no app/tests
+ok   worktree only red-audit + lead doc updates (README/leak-scan/manifest/acceptance/capabilities/workspace; no source/HAP/evidence changes) :: [" M artifacts/native/P1-03d/README.md"," M artifacts/native/P1-03d/leak-scan.txt"," M artifacts/native/P1-03d/manifest.txt"," M docs/native-acceptance.md"," M docs/native-capabilities.md"," M docs/native-workspace.md","?? artifacts/native/P1-03d/red-audit/"]
+ok   line counts: admin 417, admin test 253, page 5898, tree 338, tree test 286 :: 417/253/5898/338/286
+ok   HAP sha/size/mtime == cc36d5ee... / 3,604,230 / 22:00:29.221 +08 :: cc36d5eef46cbcf5 3604230 2026-12-18T14:00:29.221Z
+ok   only final HAP remains at build output (no first/failed HAP) :: ["entry-default-unsigned.hap"]
+ok   build record: 2 successful builds / 0 failed; build1 679fc159 3,604,202 not installed; build2 final installed once
+ok   page sdk.call occurrences == 6 (5 existing + 1 projectAdmin dynamic) :: 1107,1383,1978,2225,2997,3073
+ok   existing calls remain session/create, endpoint(archive), session/rename, session/prompt, session/cancel
+ok   projectAdmin endpoint assignments exactly 4: workspace/create|rename|insertBefore|delete :: workspace/create,workspace/rename,workspace/insertBefore,workspace/delete
+ok   no other workspace RPC endpoint literals called outside those four
+ok   admin block has exactly one sdk.call, no setTimeout/setInterval/for-retry loop
+ok   admin block performs no optimistic wsItems/wsPinnedIds/archivedIds assignment
+ok   submitProjectAdmin sets busy=true before the single call; primary/cancel/scrim guarded by busy
+ok   finishProjectAdminReadback uses classifyWorkspaceReadback(fresh this.wsFollow.items) and only baseline/replace triggers it
+ok   readback-only retry only startWorkspaceFollow, no write call in retryProjectAdminReadback
+ok   all 4 args builders used; no cwd/idempotency fields
+ok   overlay mutual exclusion: isCreateBlocked/openSessionMenu/history-row/canOpenProjectMenu/canOpenProjectCreate include project-admin guards
+ok   overlay stack places projectMenu then projectAdmin after session/rename/archive overlays
+ok   tree helper adds optional includeEmptyProjects=false; skips empty only when !includeEmptyProjects
+ok   page passes includeEmptyProjects only when active+not archived+query empty+filter all
+ok   empty group hint / Host group header click only for ws: keys / 新项目 header button exists
+ok   workspace-admin is pure (only type import; no sdk/fs/http/fetch/arkui/ohos)
+note R-F1 / red MF-1 zero-project lockout: canOpenProjectCreate requires officialTreeActive() i.e. wsFollowState=ready AND wsItems.length>0; with 0 registered projects the 新项目 button is disabled and no other create entry exists. Lead 22:21 decision: do NOT change code/HAP; disclosed as explicit slice limitation in README §0/§1.1/§1.2/§5/L18 + acceptance; NOT fixed; follow-up slice.
+note R-F2 / red R-L13 create uncertain/protocol-invalid recovery: projectAdminWorkspaceId is only filled after parseWorkspaceCreateValue succeeds; projectAdminReadbackOnly() primary is enabled only when workspaceId.length>0, so on create transport/uncertain/invalid-response the 重新读取项目状态 button is disabled while the error text asks the user to tap it. Kept as low item in review/acceptance §4O.5; not device-injected; no code change.
+note R-F3 / red R-L14 delete dialog copy: ProjectAdminDialogOverlay hides projectAdminHintText() for delete (if op !== delete); ui-18 shows only title/target/empty-member note, not the delete safety copy (menu footer has it). Lead 22:19 corrected README §1.5 to actual UI; no UI/HAP/evidence change; red verified text.
+note R-F4 / red R-L15 delete classify only checks target absent (returns verified regardless of other list changes / expected count); create/rename/move check title/path/order only as documented; single-client assumption L13; kept as low/boundary in review.
+note R-F5 / red R-L16 created:false notice wording is 已注册 Host 项目并回读 with created:false (minor; created:false only unit-tested); kept as low item in review/acceptance §4O.5.
+note R-F6 / red R-L17 retryProjectAdminReadback does not reset projectAdminStartedAt (retry success elapsed includes previous attempt wait); not device tested; kept as low item in review/acceptance §4O.5.
+note R-F7 accepted disclosures: device-facts / README L4-5 clearly disclose W1 hilog line missing, no raw RPC frames, only invalid-path negative path, non-empty delete untested; W1 cross-supported by ui-05 + host-after-create + independent snapshots/readback.
+ok   author manifest 64/64 worktree bytes, bad=0; uncovered only red-audit (not yet in author manifest) :: entries=64 bad=0 actual=81 red=17
+ok   author files: 22 JPEG + 23 dump + 8 Host snapshots + manifest + README/etc (64 author + manifest)
+ok   P1-03d author manifest does not include docs/native-acceptance.md
+ok   P1 three boxes [ ] / P2 six boxes [ ], zero [x]
+ok   README says slice only / P1-03/04/05 incomplete / boxes unchecked / not default native / Web unchanged
+FAIL count=0
+notes: R-F1..R-F7 are review observations, not script failures.

@@ -1,5 +1,5 @@
 == P2-01 author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T10:57:17.775Z
+generatedAt: 2026-12-18T11:00:46.344Z
 text files scanned: 57 (P2-01 evidence + changed docs/sources; excludes scanner output)
 images in P2-01: 12 (final-01-list.jpeg, final-02-conversation-bottom.jpeg, final-05-new-content-button.jpeg, final-07-tool-session.jpeg, final-08-copy-toast.jpeg, final-14-static-up.jpeg, final-16-heading-quote.jpeg, fix-02-after-jump.jpeg, fix-live-03.jpeg, fix-live-05.jpeg, fix-stream-03.jpeg, fix-stream-04.jpeg)
 image bytes are not text-scanned; all retained screenshots were manually reviewed and the 3 unsafe tool-expanded/copy shots were deleted.

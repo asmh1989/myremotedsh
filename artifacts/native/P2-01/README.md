@@ -1,14 +1,14 @@
 # P2-01 / P2-02 / P2-03 只读前置切片：原生对话阅读器（实时流 + Markdown）
 
 > 日期：2026-12-18（UTC+8）；首轮交付构建 **18:00:13**（受 red 首轮复核：**部分通过（有保留，仅只读切片）**）；must-fix 修复后构建 **18:33:35**，设备证据截至 **18:39**。
-> 用户新优先事项：参考 `https://github.com/ccch1mneyyy/dsh-Go` 的对话 UI，以**原生 ArkUI** 做成与 DSH Web 对齐的对话体验（实时流、Markdown 预览等）。本目录是优先插入的 **P2-01/02/03 只读阅读器切片**；**不是 P2 完整交付，不改写原 P2 验收条件**。`docs/native-workspace.md` 的 P2-01..06 仍保持 `[ ]`；`docs/native-acceptance.md` §4H 与 [red-audit/](red-audit/) 记录首轮独立复核与 OPEN-49..53，修复后待 red 二轮复核收口。
+> 用户新优先事项：参考 `https://github.com/ccch1mneyyy/dsh-Go` 的对话 UI，以**原生 ArkUI** 做成与 DSH Web 对齐的对话体验（实时流、Markdown 预览等）。本目录是优先插入的 **P2-01/02/03 只读阅读器切片**；**不是 P2 完整交付，不改写原 P2 验收条件**。`docs/native-workspace.md` 的 P2-01..06 仍保持 `[ ]`；`docs/native-acceptance.md` §4H（含 §4H.8 二轮、§4H.9 二轮收口）与 [red-audit/](red-audit/) 记录首轮/二轮独立复核与 OPEN-49..55：首轮部分通过 → **二轮通过（有保留，仅只读切片）**，MUST-01/02/03 关闭，OPEN-53/55 文档项收口，OPEN-54 保留为后续 parser 项。
 >
 > **红队首轮（构建 `434669b8…`，HEAD `4b067ee`）**：部分通过（有保留，仅只读切片）。发现 3 项 must-fix：**P2-MUST-01** 流式修补对字面 `*`/`**`/反引号误补（未披露）、**P2-MUST-02** follow 快照合并后旧页状态/footer 陈旧 + 旧页 no-op + hidden-only 误报（未披露）、**P2-MUST-03** 工具配对按 callId 的文案失实（实际只按名称 LIFO）；另有 OPEN-52 低项。**本 README 与受审修复 HAP `bd46c52e…` 是修复后的版本；首轮缺陷与修复见 §5.1。红队二轮（HEAD `a44f121`，2026-12-18 18:55）结论：通过（有保留，仅只读切片）；MUST-01/02/03 全部关闭，保留 OPEN-54/55（见 §7 与 `red-audit/review-round2.md`）；P2-01/02/03 完整仍未通过、workspace 六个 P2 框 `[ ]`、P2-04 仍只读。**
 
 ## 1. 结论（lead 口径，非红队结论）
 
 - **已做成并设备实测（修复后最终 HAP）**：在 P1-02 自适应壳的历史详情里，用原生 `session/events` 历史 + `session/follow`（`assistantStream:true`）实时流替换了 P0-04 的朴素文本卡片。用户右对齐气泡；助手无气泡 Markdown；标题/段落/粗体/斜体/删除线/行内代码/引用/有序与无序列表/任务列表/表格/围栏代码/链接/分隔线；围栏代码语言标签 + 轻量高亮 + 独立横滚 + 复制 + >14 行折叠（流式态不显示无效「收起」）；表格独立横滚；推理折叠卡与思考流分离；工具调用/结果折叠卡（按 speaker 工具名 **LIFO 近似配对**，**callId 不参与 result 配对**）；错误/提示/未知块显式；消息/代码复制；流式尾部修补（半截链接/行内反引号；**未闭合强调保持字面，不猜测补全**）；45ms 合批；自动跟随；用户上翻后不抢锚点并出现「有新内容 · 回到底部」；多轮同一连接；follow 快照合并后重算旧页状态（单页夹具显示「已到最早」，无误导按钮）。
-- **仍属缺口（不宣称通过）**：见 §6。最关键的是：**没有做完整 P2-01 Block AST/全部块类型**；**没有做 P2-03 尾块局部失效、帧率/长会话压测、Emoji/长 Diff 压力用例**；**没有做断线重连的设备注入验证**；**旧页成功前插/锚点未设备验证**；**Composer 仍是只读占位，发送/停止/键盘避让属 P2-04**。因此本切片只能标「只读预览、待 red 二轮复核」，P2-01/02/03 全部保持 `[ ]`。
+- **仍属缺口（不宣称通过）**：见 §6。最关键的是：**没有做完整 P2-01 Block AST/全部块类型**；**没有做 P2-03 尾块局部失效、帧率/长会话压测、Emoji/长 Diff 压力用例**；**没有做断线重连的设备注入验证**；**旧页成功前插/锚点未设备验证**；**Composer 仍是只读占位，发送/停止/键盘避让属 P2-04**。因此本切片只能标「只读预览、red 二轮通过（有保留，仅只读切片）」，P2-01/02/03 全部保持 `[ ]`。
 - **原生性**：新增 UI 全为 ArkTS/ArkUI 声明式组件（`Text/Span/Scroll/Row/Column/ForEach` 等），**没有 WebView、没有加载 Web 页面、没有 JS 引擎执行模型输出、没有照搬/引入 dsh-Go 的 Flutter/Dart 代码**。dsh-Go（AGPL-3.0）只作交互/功能参考；DSH Web 只作视觉与信息结构参考（用户右气泡、助手裸 Markdown、步骤/推理折叠、底部圆角输入区位置）。
 
 ## 2. 最终修复 HAP 与构建/测试事实
@@ -99,7 +99,7 @@
 
 **证据卫生**：
 
-- 全部截图来自修复 HAP `bd46c52e…`（见上）；无旧 HAP 截图保留；`ui/older-click.txt` 明确标历史。`manifest.txt` 列出所有保留文件大小与完整 sha256（截图哈希允许出现在 manifest；正文只用短 hash）。`red-audit/` 是 red 首轮产物（在 18:11–18:28 生成，针对 HEAD `4b067ee`，未含修复 HAP 的二轮复核）。
+- 全部截图来自修复 HAP `bd46c52e…`（见上）；无旧 HAP 截图保留；`ui/older-click.txt` 明确标历史。`manifest.txt` 列出所有保留文件大小与完整 sha256（截图哈希允许出现在 manifest；正文只用短 hash）。`red-audit/` 含 red 首轮产物（18:11–18:28，针对 HEAD `4b067ee`/HAP `434669b8`）与二轮产物（`*-round2*`，针对 HEAD `a44f121`/HAP `bd46c52e`；`review-round2.md`、`consistency-checks-round2.txt`、`behavior-probes-round2.txt`、`leak-audit-round2.txt` 等）；`round2-artifacts.sha256` 为 red 二轮文件自校验。
 - 已删：首轮迭代截图、首轮构建截图（`final-03/04/06/15`、`final3-02/03` 等旧哈希见 red-audit 首轮）、含本机用户目录路径工具结果的 `16-tool-expanded.jpeg` 等；`prompts/` 仅保留 6 个 JSON；`unit-tests.txt` 中的 "cookie"/"secret" 命中只是测试名称。作者扫描见 [leak-scan.cjs](leak-scan.cjs) → [leak-scan.txt](leak-scan.txt)（修复后重跑：0 高风险；1 个既有基线命中为 `docs/native-capabilities.md` 第 230 行 P0-06 既有披露，非本切片引入；未加载/打印运行时凭据；red 二轮需用其全仓+实时凭据扫描复验）。
 - 首轮工具展开：当时终端 dump 观察到 `工具 · read` 展开参数 `{"file_path":"notes.txt"}` + 结果原文（含本机用户目录路径），**未保留截图/dump**（按卫生删除）；修复 HAP 仅重拍折叠态与复制 toast，**工具展开参数/结果目前不可独立复核**，视为 lead 观察而非硬证据。
 - 手机模拟器当前停在「对话阅读器就绪」会话（修复 HAP，深色，滚动在富 Markdown/任务表区域）；Host 仍运行；未停止模拟器；未删除/修改其他会话。
@@ -113,7 +113,7 @@
 5. **界面去噪**：去掉助手 `#seq`、重复「复制」按钮；顶部去重复标题/cwd；live 状态条固定列表上方。
 6. **HTML/协议安全**：链接在纯解析器里先按 http(s) 过滤；HTML 文本化；无 WebView/JS 执行/远程图片抓取。
 
-### 5.1 red 首轮 must-fix 与修复（本轮，待二轮复核）
+### 5.1 red 首轮 must-fix 与修复（二轮已复核：MUST-01/02/03 全部关闭）
 
 - **P2-MUST-01（中，流式修补误伤字面标记）→ 已修**：`repairStreamingMarkdown` 现在先屏蔽围栏代码块与行内代码，只补半截链接与未闭合反引号，**不再对 `*`/`**`/`_`/`~~` 做全文奇偶补全**；`parseInlineDepth` 去除未闭合强调的投机样式（成对强调照常渲染，未闭合按字面显示直到闭合成对）。新增 2 个测试组（`markdown` 11→12）：`2 * 3`、`a * b + c`、`int *p`、`SELECT *`、`2 ** 3`、`**kwargs`、星号列表项、6 种含 `*`/`**`/反引号的已完成围栏、未闭合围栏、成对强调、半截/完整链接。red 原 PROBE 1–5 重跑均已转正确（`2 * 3` 无尾标记/无误斜体；围栏后段落干净）。设备真流：`prompt-fix-literal-stars`（SQL 围栏 + `2 * 3`）与 `prompt-fix-stream-markdown`（500 字 SQL SELECT + 字面 `*`/`2 * 3`/`2 ** 3`）→ `fix-live-05`、`fix-stream-03`、`fix-stream-04`。
 - **P2-MUST-02（中，旧页状态/footer 陈旧 + hidden-only 误报）→ 已修代码并重测单页**：`flushConversationNow` 合并 follow 记录后，若 `historyHasMore` 为真则用 `planOlderPage(historyThroughSeq, historyRecords, true, 6)` 重算，null → `historyHasMore=false`；单页 79 事件与 S_TOOL 27 事件在 snapshot 合并后 footer 变「已到最早：共 1 页、N 条事件…」且旧页按钮消失（`final-02`、`final-07`、`ui/footer-after-snapshot.txt`、`ui/tool-session.txt`）。`ConversationView.onTick` 改由**可见行变化（count/first/last）或流式正文/思考长度/状态变化**驱动；hidden-only 旧页/live 事件不会触发滚动或「有新内容」（不再用 `entries.length >= lastCount` 推断）；用户上翻停跟随与新内容/回底 dump 已留存（`ui/new-content*.txt`）。**仍保留的缺口**：真多页前插成功路径、旧页锚点恢复、hidden-only 旧页设备造例未验证（follow 快照一次给全量）；README/§9 不再声称「旧页加载不抢锚点实测」。

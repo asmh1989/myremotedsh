@@ -1,0 +1,59 @@
+P1-04b device facts (all 2026-12-18 +08:00 unless noted)
+=======================================================
+device: dsh_remote_api26 / 127.0.0.1:5555 / 1320x2232 physical px / 440 vp shell
+host: http://2.0.1.2:3092 (same Host; untouched besides the single app-issued session/create)
+HAP: SHA-256 21bd2af263ef9bdbab9cc87b4ba98f903232079d4344c0e842a693f7b3f435fd, 3,192,926 B,
+     mtime 2026-12-18 20:08:26.540; bm updateTime 1797595708834 = 20:08:28.834; Mission #129.
+uiLayout raw dumps were captured through Emulator -uiLayout -i and normalized to LF in artifacts;
+screenshots were captured with hdc snapshot_display + file recv as JPEG (1320x2232).
+
+Timeline / interactions
+-----------------------
+20:08:37  final-01 / ui-01: default grouped list on the new HAP. 22 sessions / 2 projects;
+          A same-name 20 / 空对话 8; B same-name 2 / 空对话 1; both expanded; no pin; no query/filter;
+          keyboard collapsed. Each non-无项目 group now has three 44vp buttons: 新建 / 置顶 / 收起.
+          A's 新建 control was at top 1110, left 699, width 162, height 132 -> click (780,1176).
+20:08:45  Host session/create returned session-0eedc011-2f71-421d-880d-a47817f1bb04 (updatedAt .027).
+~20:08:47 final-02 / ui-02: 共 23 个会话 · 2 个项目; 刷新于 12-18 20:08 · 28 ms;
+          success banner: 会话已新建 / 已新建并回读：新会话 · 项目 same-name ·
+          cwd %TEMP%\dsh-p0-test\native-p04\a\same-name（107 ms）;
+          A same-name 共 21 个会话 · 空对话 9; new top row 新会话 · 更新 12-18 20:08 ·
+          session-0eedc011-2f71-421d-880d-… with 空对话 tag (no 冷会话 tag);
+          banner buttons 打开新会话 (left 87, top 1261, 271x132) and 关闭 (left 382, top 1261, 163x132).
+          Clicked 打开新会话 at (222,1327).
+~20:08:49 final-03 / ui-03: history of the new session. Top title 新会话; ‹ 返回会话列表;
+          实时流 · 可发送; 事件 3 · 用户 0 · 助手 0 · 工具 0 · 隐藏 3;
+          此会话还没有消息; 只包含会话初始化事件（3 条），没有可显示的对话内容。;
+          composer visible with 发送. No prompt/stop/cancel was invoked.
+          Clicked 返回 at (189,359).
+~20:08:52 final-04 / ui-04: back on list. 共 23 个会话 · 2 个项目; 刷新于 12-18 20:09 · 39 ms;
+          success banner still displayed with original 107 ms text; A 21/9 blank; new row persists at top.
+          Clicked 关闭 at (463,1327).
+~20:08:54 final-05 / ui-05: banner dismissed; 23/2; A 21/9 blank; B 2/1 blank; new 新会话 row remains first
+          in A; 刷新于 12-18 20:09 · 39 ms; 置顶/收起 controls back at their original places.
+          Clicked top-bar refresh icon at (1094,205).
+~20:08:56 final-06 / ui-06: fresh session/list readback. 刷新于 12-18 20:09 · 32 ms; 23/2;
+          A 21/9; B 2/1; new 新会话 row at top of A; no banner.
+20:09:3x  aa force-stop com.asmh1989.dshremote; aa start -a EntryAbility -b com.asmh1989.dshremote.
+~20:09:43 final-07 / ui-07: cold-restarted list. 刷新于 12-18 20:09 · 27 ms; 23/2;
+          A 21/9; B 2/1; new 新会话 row at top of A; no banner; Mission #129 FOREGROUND.
+          Device left on this default grouped list (no query/filter, no pin, both groups expanded,
+          keyboard collapsed). Host list stayed 23; no further writes were made after create.
+
+What is and is not proven on device
+-----------------------------------
+Proven:
+  - project-scoped 新建 calls session/create exactly once and adds one blank session under the requested cwd
+    (fresh list readback: A 20 -> 21, total 22 -> 23, blank 9 -> 10; Host diff added 1, changed existing 0, removed 0);
+  - the success banner only appears after the fresh list readback verifies sessionId + cwd; new row appears
+    under A and opens an empty history (3 hidden init events, 0 messages);
+  - state survives return from history, banner dismissal, explicit refresh, and app cold restart;
+  - P2-04a main session JSONL unchanged 162/18/15/0/123; new session JSONL has only 3 init events.
+Not proven on device (code paths only):
+  - session/create transport/HTTP error, malformed value, missing id, cwd mismatch, and session/list readback
+    failure branches; no fault injection was performed for this slice;
+  - double-tap concurrency guard in real UI (isCreateBlocked + disabled buttons; no rapid double tap was fired);
+  - no-project group create guard (this Host has no session without cwd);
+  - official workspace/follow membership/archive/rename/delete (out of scope; not implemented here).
+
+Host readback / runtime / workspace facts are in host-readback.txt and runtime-readback.txt.

@@ -1,0 +1,42 @@
+P1-04b Host readback (read-only snapshots; 2026-12-18 +08:00)
+=============================================================
+host origin: http://2.0.1.2:3092
+source: node tools/native-p05/reference.mjs --list --runtime "%TEMP%\dsh-native-p04"
+raw outputs stayed in %TEMP% only; artifacts contain sanitized snapshots where every cwd user-directory prefix is %TEMP%.
+
+Before create (host-list-before.json; captured before the first device click):
+  sessions: 22; projects by cwd: a/same-name 20, b/same-name 2; blank 9; running 0.
+
+Action (one click on project A's 新建; one POST session/create):
+  request shape: { "request": { "cwd": "<project A cwd>" } }
+  exactly one session/create call was made by the app; no automatic retry path is executed.
+  UI result banner: 已新建并回读：新会话 · 项目 same-name · cwd %TEMP%\dsh-p0-test\native-p04\a\same-name（107 ms）
+
+After create (host-list-after.json):
+  sessions: 23; projects by cwd: a/same-name 21, b/same-name 2; blank 10; running 0.
+  diff vs before: added 1, existing rows changed 0, removed 0.
+  added sessionId: session-0eedc011-2f71-421d-880d-a47817f1bb04
+  added row: title null (UI uses existing blank fallback label 新会话), cwd %TEMP%\dsh-p0-test\native-p04\a\same-name,
+             blank true, running false, agentAvailable true, updatedAt 1797595725027 = 2026-12-18 20:08:45.027 +08:00,
+             projectionsKind sequenced, projectionsAsOfSeq 2, formatStatus current.
+  Host title is null: no title event was written for this new blank session.
+
+New-session JSONL decode (runtime-readback.txt; read-only, no RPC):
+  2 zstd frames; 1 header + 3 events; seq 0..2 contiguous;
+  event types permission/preset, sandbox/mode, approval/policy (all hidden init events);
+  extractHistoryView: events 3, user 0, assistant 0, toolCalls 0, toolResults 0, hiddenEvents 3, entries 0.
+  P2-04a main session session-cd93f221-697e-4115-b83d-986506a8bf80 stayed at 162/18/15/0/123.
+
+Official workspace registry was not touched by this cwd-fallback create:
+  %TEMP%\dsh-native-p04\home\storages\workspace.json
+  mtime 2026-12-17 23:34:16.225 +08:00, 1243 bytes, sha256 ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517
+  global.workspaceIds 2, archivedSessionIds [], pinnedSessionIds []
+  workspace a/same-name sessionIds 3; workspace b/same-name sessionIds 2.
+  So the new session is grouped by cwd in the P1 list workbench, not attached to workspace/follow membership.
+  The 3-button 「新建」 is only a cwd-fallback create; official project membership/workspace/follow remains a P1-03 follow-up.
+
+Limits observed on device:
+  - create success was verified by the fresh session/list row cwd matching the project cwd;
+    missing / cwd-mismatch / error branches are implemented but were not injected on the device.
+  - only the no-project guard in code; no project without cwd exists in this Host, so that branch was not triggered.
+  - no prompt was sent to the created session; empty history shows 3 hidden init events and 0 messages.

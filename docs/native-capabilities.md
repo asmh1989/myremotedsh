@@ -389,3 +389,26 @@
 - 证据：13 张最终 HAP 截图 + 12 份 UI dump + `host-list-snapshot.json`（22 会话/2 cwd/9 blank/0 running；脱敏副本：22 个 cwd 前缀 → `%TEMP%`，原始 `--list` 输出不保留）+ `runtime-readback.txt`（仍 **162/18/15/0/123**、seq 0..161 连续、18 human rpcId 全 distinct/count=1、无新 Host 写入；离线草稿不在 JSONL）；作者 `leak-scan.txt` 与 `manifest.txt` 见本目录；P2-04a README 只追加 P1-03a 起设备已换装说明（其 10 图/17 dump/runtime/red-audit 封存未改，manifest/leak-scan 仅因此重算）。 **收口 manifest 52 entries = 36 作者 + 16 red-audit（red 文件原样纳入；作者 leak-scan 27/0/1，red 全仓 1,221/407/0、新增 user-path 0）；red 结论见 §4J.6/§4J.7。**
 
 **red 独立复核（red-verifier，2026-12-18 20:02，只读）**：**通过（有保留，仅切片）；无未决 must-fix。** 对象 HEAD `2ac0897`（feat `7e271b5` + fix `8d0896e`）；复核期 3 项 must-fix（同名计数、测试 fixture 用户路径、host snapshot 用户路径）已由 `8d0896e`/`2ac0897` 关闭；低项/保留见 [`artifacts/native/P1-03a/red-audit/review.md`](../artifacts/native/P1-03a/red-audit/review.md)、`docs/native-acceptance.md` §4J.6。red 独立：115/115、13 图 + 12 dump、runtime 162/18/15/0/123、全仓泄漏 1,221/407/0 命中、新增 user-path 0；P1 manifest 复核时 interim 36/36 → 收口 52/52（36 作者 + 16 red-audit）；P2-04 48/48、P2-01 66/66。**P1-03/04/05 完整未通过、三框仍 `[ ]`；P2 六框 `[ ]`；P0/P1-01/P1-02/P2-01/02/03/P2-04a 历史未改；原生仍实验预览。**
+
+> **后续说明（P1-04b，2026-12-18 20:08 +08；仅补充，不改 §11 的 22 会话时点结论/证据）**：上文「`session/create` 按项目创建并回读 cwd 未做」已由 **P1-04b** 补上按项目 cwd 新建一次 `session/create` + `session/list` 回读的单切片（见 §12）。当前设备/HAP 为 P1-04b `21bd2af2…`（20:08:26.540，3,192,926 B）；Host 已由 22 → **23 会话**（A 21 / 空对话 9；B 2 / 1；0 running）。§11 的 13 图/12 dump/host snapshot 22 行/runtime 162/18/15/0/123/red 结论是 `c3f2a3c4…`、22 会话时点的封存证据；重命名/归档/恢复/删除/长按/待处理/未读/懒加载/`workspace/follow` 官方项目树仍未做，P1 三框仍 `[ ]`。
+
+## 12. P1-03b/04b 新建会话切片：按项目 cwd 新建 + 回读（2026-12-18 20:08–20:09；lead 自测完成，待 red 独立复核）
+
+> 范围：P1-03「按项目创建后回读 cwd」+ P1-04「新建」的 **cwd 本机降级**子切片。**不是 P1-03/04/05 完整交付，不勾三框；不是 `workspace/follow` 官方项目语义；P1-01/P1-02、P0、P2-01/02/03、P2-04a 历史结论未改，P2 六框仍 `[ ]`。** 证据与限制见 [`artifacts/native/P1-04b/README.md`](../artifacts/native/P1-04b/README.md)、`docs/native-acceptance.md` §4K。**当前结论：作者交付完成，待 red 独立复核（无预先通过结论）。**
+
+**构建 / 测试 / 设备**：基线 HEAD `1958104`；最终 HAP `21bd2af263ef9bdbab9cc87b4ba98f903232079d4344c0e842a693f7b3f435fd` / 3,192,926 B / 20:08:26.540 +08；`build.txt` = `BUILD SUCCESSFUL in 8 s 976 ms`（仅既有告警）；单测 **122/122**（旧 115 + 新 `session-create.test.ts` 7）；设备 `dsh_remote_api26`（127.0.0.1:5555，440×744vp 深色单栏），`bm updateTime 1797595708834` = 20:08:28.834 +08，Mission #129 FOREGROUND（冷启动后仍 #129）；Host `http://2.0.1.2:3092` 当前 **23 会话 / 2 项目 / blank 10 / running 0**。
+
+**已实现并设备实测（最终 HAP；真实 Host）**：
+
+- 每个有 cwd 的项目组头新增 44vp **「新建」**（`无项目` 组不显示，方法内有 guard）；点击后只发**一次** `session/create` `{request:{cwd: 组 cwd}}`，无自动重试；清空本机筛选/展开目标组后 `session/list` 回读；**仅当 `sessionId` 存在且回读 cwd 与请求一致**才置成功态；成功横幅显示 `已新建并回读：新会话 · 项目 same-name · cwd %TEMP%\…\a\same-name（107 ms）`，并提供「打开新会话 / 关闭」；错误/回执不确定/缺 id/cwd 不一致/回读失败仅显示「回读会话列表」，成功回读前禁用新建防连点；`projectRenderKey` 追加 create 状态以刷新 `ForEach` 组头。**所有这些非成功分支仅代码+部分纯函数单测，未设备注入。**
+- 实测点 A 组「新建」：Host 22→**23 会话**；A `same-name` 20→**21 / 空对话 9**；B 2/1 不变；新会话 `session-0eedc011-2f71-421d-880d-a47817f1bb04`（title null，UI 兜底 `新会话`；blank=true、running=false、agentAvailable=true，cwd A 匹配）居 A 首行；Host 回读 **added 1 / existing changed 0 / removed 0**。新会话历史：`事件 3 · 用户 0 · 助手 0 · 工具 0 · 隐藏 3`、`此会话还没有消息`、仅 `permission/preset`/`sandbox/mode`/`approval/policy` 三个隐藏初始化事件，entries 0；未发送 prompt。返回、关闭横幅、顶栏刷新、强停冷启动后 23/2、A 21/9、新行仍在（刷新 20:09 · 32/27 ms）。
+- 只读回读：P2-04a 主会话 runtime 仍 **162/18/15/0/123**；`workspace.json` mtime 仍 2026-12-17 23:34:16.225、sha256 不变、official workspace 成员仍 a 3 / b 2、archived/pinned 空；本次 cwd 新建**不加入 official workspace 成员**（P1 列表按 cwd 分组只是降级）。P1-03a 旧 22 会话/P2-04a 旧 22 会话证据为历史封存，README 仅追加后续状态并重算 manifest/leak。
+- 证据：7 图（`final-01..07`）+ 7 dump（`ui-01..07`，LF）+ `host-list-before.json`（22 行，脱敏）+ `host-list-after.json`（23 行，脱敏）+ `host-create-readback.json` + `host-readback.txt` + `runtime-readback.mjs/.txt` + `build.txt` / `unit-tests.txt` / `hap-facts.txt` / `device-facts.txt` / `ui-evidence-summary.txt` + 作者 `leak-scan.*` / `manifest.txt`（待 red-audit 纳入；清单重算见收口）。
+
+**未实现 / 未验证（P1-03/04/05 完整仍未通过；P1 三框仍 `[ ]`）**：
+
+- 仅 cwd 本机降级新建；未接 `workspace/follow` 官方项目树/成员/pinned/archived/项目创建/重命名/删除/排序/最近/项目搜索/底部连接详情与设置；P1-04 其余未做：重命名、归档/恢复、删除确认（rc.3 无 `session/delete`）、长按菜单、待处理/未读、远端搜索、稳定键 `LazyForEach`/分页懒加载；`agentPreset` 未指定。
+- 未设备注入 create 错误/异常/缺 id/cwd mismatch/missing/回读失败/无项目 guard/连点；只有成功路径设备实测。未做 P1-05 回归（A/B 快切 20 次、360/720/1024/1280vp、旋转/折叠/浅色/大字体/TalkBack、草稿/锚点/后台保持、断线/401/403 等）。当前仅 440vp 深色单栏。
+- 新会话保留导致 Host 当前 23 会话 / blank 10（A 21/9，B 2/1），无删除接口未清理；P1-03a/P2-04a 的 22 会话计数不再代表当前 Host。原生仍实验预览，不默认切 Web。
+
+**red 独立复核**：待 red-verifier 写入 §4K.6 与 [`artifacts/native/P1-04b/red-audit/`](../artifacts/native/P1-04b/red-audit/)；作者不预写通过结论。

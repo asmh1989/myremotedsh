@@ -1,0 +1,57 @@
+{
+  "schema": "dsh-native-p1-04b/host-create-readback@1",
+  "capturedAt": "2026-12-18T12:13:25.610Z",
+  "source": "sanitized host-list-before.json + host-list-after.json (raw --list outputs stayed in %TEMP%)",
+  "request": {
+    "method": "session/create",
+    "argsKeys": [
+      "request"
+    ],
+    "requestKeys": [
+      "cwd"
+    ],
+    "cwdProject": "a/same-name",
+    "cwd": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name"
+  },
+  "before": {
+    "count": 22,
+    "cwdGroupCounts": {
+      "a/same-name": 20,
+      "b/same-name": 2
+    },
+    "blank": 9,
+    "running": 0
+  },
+  "after": {
+    "count": 23,
+    "cwdGroupCounts": {
+      "a/same-name": 21,
+      "b/same-name": 2
+    },
+    "blank": 10,
+    "running": 0
+  },
+  "diff": {
+    "added": 1,
+    "changedExisting": 0,
+    "removed": 0,
+    "addedSessionIds": [
+      "session-0eedc011-2f71-421d-880d-a47817f1bb04"
+    ]
+  },
+  "addedSanitized": [
+    {
+      "sessionId": "session-0eedc011-2f71-421d-880d-a47817f1bb04",
+      "title": null,
+      "cwd": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+      "blank": true,
+      "running": false,
+      "agentAvailable": true,
+      "updatedAt": 1797595725027,
+      "updatedAtIso": "2026-12-18T12:08:45.027Z",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 2,
+      "formatStatus": "current"
+    }
+  ]
+}

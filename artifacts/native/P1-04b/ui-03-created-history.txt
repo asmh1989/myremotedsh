@@ -1,0 +1,26 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-18 20:09:11
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Button Button [id:10] [top: 129, left: 12, width: 144, height: 144]
+- Text 新会话 [id:13] [top: 152, left: 516, width: 145, height: 56]
+- Text %TEMP%\dsh-p0-test\native-p04\a\same-name [id:14] [top: 211, left: 222, width: 732, height: 39]
+- Button Button [id:15] [top: 129, left: 1020, width: 144, height: 144]
+- Button Button [id:17] [top: 129, left: 1164, width: 144, height: 144]
+- Text ‹ 返回会话列表 [id:26] [top: 324, left: 48, width: 282, height: 70]
+- Text 实时流 · 可发送 [id:28] [top: 340, left: 1039, width: 233, height: 39]
+- Text 事件 3 · 用户 0 · 助手 0 · 工具 0 · 隐藏 3 [id:30] [top: 430, left: 48, width: 997, height: 39]
+- Text 第 1 页 · 35 ms [id:31] [top: 430, left: 1045, width: 227, height: 39]
+- Text Session ID：session-0eedc011-2f71-421d-880d-a47817f1bb04 [id:32] [top: 505, left: 48, width: 1224, height: 35]
+- Text 此会话还没有消息 [id:34] [top: 633, left: 105, width: 361, height: 53]
+- Text 只包含会话初始化事件（3 条），没有可显示的对话内容。 [id:35] [top: 710, left: 105, width: 1110, height: 60]
+- TextArea [id:38] [top: 1980, left: 48, width: 1019, height: 144]
+- Text 发送 [id:40] [top: 2026, left: 1136, width: 91, height: 53]
+

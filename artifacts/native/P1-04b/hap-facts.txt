@@ -1,0 +1,26 @@
+P1-04b final HAP facts (2026-12-18, +08:00)
+==========================================
+baseline HEAD before this slice: 19581040785c3178fdfc295252cc7fa27ff71231
+slice: P1-03b/04b — create a session in a cwd project and verify session/list cwd readback
+build command: . .\scripts\env\activate.ps1; .\scripts\env\Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned
+build result: BUILD SUCCESSFUL in 8 s 976 ms (33 tasks: 17 executed, 16 up-to-date; only existing ArkTS deprecation warnings)
+build log: artifacts/native/P1-04b/build.txt
+
+HAP path: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+bytes: 3,192,926
+mtime: 2026-12-18 20:08:26.540 +08:00
+SHA-256: 21bd2af263ef9bdbab9cc87b4ba98f903232079d4344c0e842a693f7b3f435fd
+
+device: dsh_remote_api26 (HarmonyOS 7.0.0 / API 26), hdc serial 127.0.0.1:5555
+display: 1320 x 2232 physical pixels; shell width 440 vp (single-column phone layout)
+install: hdc -t 127.0.0.1:5555 install -r <HAP> -> install bundle successfully
+bm dump updateTime: 1797595708834 = 2026-12-18 20:08:28.834 +08:00
+bm dump installTime: 1797582584917 (unchanged from previous installs)
+after install: aa force-stop com.asmh1989.dshremote; aa start -a EntryAbility -b com.asmh1989.dshremote
+mission after first launch: #129, EntryAbility, state FOREGROUND
+mission after evidence restart: #129, state FOREGROUND; list reloaded at 12-18 20:09 · 27 ms
+
+host: http://2.0.1.2:3092 (running; not stopped/restarted/reinstalled by this slice)
+runtime readback scope: %TEMP%\dsh-native-p04 (user-directory prefix not printed in evidence)
+
+only one candidate build was produced for this slice; no discarded HAP/screenshot/dump candidates.

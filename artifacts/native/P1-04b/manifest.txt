@@ -1,0 +1,38 @@
+== P1-03b/04b cwd new-session slice evidence manifest (lead self-test; pending red independent review) ==
+generatedAt: 2026-12-18T12:13:27.562Z
+status: lead self-test complete, awaiting red independent review; HAP 21bd2af263ef9bdbab9cc87b4ba98f903232079d4344c0e842a693f7b3f435fd (3,192,926 B, mtime 2026-12-18 20:08:26.540 +08); device updateTime 1797595708834 = 20:08:28.834 +08; Mission #129 FOREGROUND; 7 screenshots + 7 ui-*.txt dumps; 122/122 unit tests.
+scope: slice only (P1-03 cwd create+readback / P1-04 new session, cwd fallback); P1-03/04/05 full items NOT passed; P1 three boxes remain [ ]; P2 six boxes [ ]; P0/P1-01/P1-02/P2-01/02/03/P2-04a history unchanged; native remains experimental preview.
+host state: 23 sessions / 2 projects (A 21 / blank 9, B 2 / blank 1, 0 running); one new blank session session-0eedc011-2f71-421d-880d-a47817f1bb04 (Host title null, UI fallback 新会话; 3 hidden init events, 0 messages). Host list before 22 / after 23; added 1, existing changed 0, removed 0. P2-04a main session runtime unchanged 162/18/15/0/123. workspace.json unchanged (official workspace members a 3 / b 2; new session not joined to workspace/follow membership).
+sanitization: host-list-before.json and host-list-after.json are sanitized copies; every cwd prefix replaced with %TEMP%; raw --list output with local user path is not retained. Author leak-scan covers JSON-escaped user paths (C:\\Users\\...).
+author files: 28; red-audit files: 0 (pending red independent review); manifest.txt is not listed in itself; frozen red-audit files are listed by worktree bytes (committed blobs follow .gitattributes eol=lf).
+limits: errors / uncertain receipt / missing id / cwd mismatch / readback failure / no-project guard / double-tap are code+unit only, not device-injected; rename, archive/restore, delete, long-press menu, pending/unread, lazy loading and workspace/follow are not implemented; only 440vp dark single-column successful path was device-tested.
+
+files: 28
+9bb2468aebc15f8d05b52eb08cc29f1ef3977d24fb135c0fd21e7319f49c23f4      16988  README.md
+ae62e50a9d4e8cf8805a60d71c36eb82c0ab65bc998a4ff413be9ae4d3f2f5c9       4312  build.txt
+d2b98e8918c0b788a72465b59ac9758e1ec42e073be22e2d9566cbac7766ac6f       4696  device-facts.txt
+dd6b883acddd9f32b2af2c6fbdb58bea9ec59e8749111d60bf7f81169f16da55     196478  final-01-before-create.jpeg
+2232e4296dbdae50a0dbf85ad671e7821272eadfc47259f87c313bd171464533     189815  final-02-created-readback.jpeg
+9e077686f1f2d36d701ed5afd37e1180959e0ee500b54f2ccb24bccc470022da     106210  final-03-created-history.jpeg
+a3d241793ef4f1f5e581b819e8fe077dee3ab92030254e9c171e7ee2b564724c     189663  final-04-back-list.jpeg
+5a64015348e8feb37895324e9930bfb5188fbc3723448412c740c8d0f2a3eff6     195063  final-05-banner-dismissed.jpeg
+6145aecab0e0854337f85e07fac31c525a968508f5cfe11559aa45fe4eb32d9f     195067  final-06-refreshed.jpeg
+0e1c277c7057f881ea311b00b0d2aef83aab090c93b1e3cf092a882a01548335     195036  final-07-after-restart.jpeg
+7e33e5122626c275ebf7d2f2abc2ba483af06a13f2cd2d0b808254565d1a3cca       1668  hap-facts.txt
+561dc36ca3bdcad198e58bbe8e7befddf552656f87172b3079b5337722f77b3e       1342  host-create-readback.json
+dba87c2451019e06a915e0c2ddfc09c7ed3ba098b71a346761536cc9df70a20a      10307  host-list-after.json
+883682ae9589fa9e7ed1bcdb0d443ce06e665717fc90ccfc484ed856d3dbd2aa       9884  host-list-before.json
+3e9ed8f34441619879da0d62333a123fb890b6ecab50827269ab288f5d5dd200       3024  host-readback.txt
+0e5867adb96da4e180d3bc2edb0fd2321bb52443ef1008f4e1eff40bf6dec14e       6107  leak-scan.cjs
+f18ee60c03e2221302728bf41198519905d6275128d9baba202a2acf007df13e       2122  leak-scan.txt
+e4d066a777ad15c9312cf084fb45ab1476db2056a1a2cae0fb9984a57da41bfc       9440  runtime-readback.mjs
+c430b3197c13bd6d3f4af43c75f9ede5d38e652114bdb17f6a956383025b13ec       7366  runtime-readback.txt
+c0ff549352310ddca90de7d6dd172aaaf1a3ef2586bc00e7af85a17273c7ec25      14725  ui-01-before-create.txt
+8e8fadedb9745a1fa0f691873b4577b4562fa6a0e2b804175702a6cfd095e566      15631  ui-02-created-readback.txt
+0ffa7e04b5ba922cf334d728d06966a6b7e7850511b4976996ae26b6198322bc       1466  ui-03-created-history.txt
+a75b89e06b9a6d955a668f2d25b679a0c1c0fe0de75f6f875e9a619a55509155      15631  ui-04-back-list.txt
+b6a208705aa4d7b2af4f16db2464469e5d6491b5be0ee7d45502aa187fbf236c      15219  ui-05-banner-dismissed.txt
+181dbdf7c740a0235f8179c76b7949687ed95e7010eb6684293649a05d99507e      15219  ui-06-refreshed.txt
+76c418488525689143c107cb886cf1ab61080a70cc8e5b153c88e59f4c06e33d      15219  ui-07-after-restart.txt
+79b542d535fc3c277b8f2f5f3482b482730f4b6a3d5686199297c8335d2c230b       2484  ui-evidence-summary.txt
+268e2a8f687492bc197548a924b0936b8ca964556b468ed3b9475c4739678ef7      10295  unit-tests.txt

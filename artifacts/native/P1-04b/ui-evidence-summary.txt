@@ -1,0 +1,41 @@
+P1-04b UI evidence index (1320x2232 JPEG screenshot + LF-normalized Emulator uiLayout dump)
+========================================================================================
+final-01-before-create.jpeg / ui-01-before-create.txt
+  22 sessions / 2 projects; A same-name 20/8 blank; B 2/1 blank; no pin; no banner;
+  new 新建 button in A and B group headers. A 新建 at (top 1110,left 699,162x132).
+
+final-02-created-readback.jpeg / ui-02-created-readback.txt
+  23 sessions / 2 projects; 刷新于 12-18 20:08 · 28 ms;
+  会话已新建;
+  已新建并回读：新会话 · 项目 same-name · cwd %TEMP%\dsh-p0-test\native-p04\a\same-name（107 ms）;
+  A 共 21 个会话 · 空对话 9; top A row 新会话 · 空对话 · 更新 12-18 20:08 ·
+  session-0eedc011-2f71-421d-880d-…; banner buttons 打开新会话 / 关闭.
+
+final-03-created-history.jpeg / ui-03-created-history.txt
+  History page for the new session: 新会话; ‹ 返回会话列表; 实时流 · 可发送;
+  事件 3 · 用户 0 · 助手 0 · 工具 0 · 隐藏 3;
+  此会话还没有消息; 只包含会话初始化事件（3 条），没有可显示的对话内容。;
+  composer 发送 visible; no send/stop action was called.
+
+final-04-back-list.jpeg / ui-04-back-list.txt
+  Back on list: 23/2; 刷新于 12-18 20:09 · 39 ms; original success banner (107 ms) still present;
+  A 21/9 blank; new 新会话 row top A; 关闭 present at (left 382, top 1261, 163x132).
+
+final-05-banner-dismissed.jpeg / ui-05-banner-dismissed.txt
+  Banner dismissed; 23/2; A 21/9 blank; B 2/1 blank; new 新会话 row top A;
+  刷新于 12-18 20:09 · 39 ms; 新建 / 置顶 / 收起 controls visible again.
+
+final-06-refreshed.jpeg / ui-06-refreshed.txt
+  After top-bar refresh: 刷新于 12-18 20:09 · 32 ms; 23/2; A 21/9; B 2/1;
+  new 新会话 row top A; no banner.
+
+final-07-after-restart.jpeg / ui-07-after-restart.txt
+  After aa force-stop + aa start: 刷新于 12-18 20:09 · 27 ms; 23/2; A 21/9; B 2/1;
+  new 新会话 row top A; no banner; Mission #129 FOREGROUND.
+
+Cross-file notes
+----------------
+- Host readback `host-list-after.json` confirms one added session with matching cwd, blank=true, running=false.
+- Host title is null; `新会话` is the existing sessionTitleOf fallback, not a title written by create.
+- No session was renamed/archived/deleted; no prompt was sent; no P2-04a conversation was touched.
+- `ui-01`..`ui-07` are normalized LF copies; raw Emulator outputs live in %TEMP% only.

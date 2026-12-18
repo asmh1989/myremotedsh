@@ -1,0 +1,36 @@
+P2-04f UI evidence summary (all captures from final HAP build2 ff12eb36…)
+=========================================================================
+
+All 7 JPEG + 7 XML are 1320x2232 (JPEG SOF verified); 7/7 JPEG unique sha256; 7/7 XML unique sha256; no duplicate pairs. XML mtime is ~0.4-0.6 s earlier than JPEG mtime; both listed in manifest.txt.
+
+01 coldstart-list — after final HAP install + one cold start
+  key nodes: 会话 @589,180; 共 24 个会话 · Host 项目 2 个 · 未分组 18 @452,1372; 刷新于 12-19 02:40 · 40 ms; P2-04C 模型选择通过; 撰写《排队》中文文章 @645,1953 [126,1928][1164,1977].
+  No queue strip, no draft, no Toggle.
+
+02 b-open — tap B at (645,1953)
+  key nodes: 撰写《排队》中文文章; 实时流 · 可发送; 事件 92 · 用户 5 · 助手 4 · 工具 10 · 隐藏 68; 请只回复：P2-04F 提前注入成功。; P2-04F 提前注入成功。; 已到最早：共 1 页、92 条事件（隐藏 68 条控制/上下文事件）。; #composer-preset-chip standard · 已锁定; #composer-model-chip vigo-dsv41-flash · Low; 发送 @1182,2053.
+  No 本机保存 row, no Toggle, no queue strip/note: draft is empty, idle, draftSave OFF persisted from P2-04e cleanup.
+  (Events 92 include build1 discarded test's turn 4 results; see device-facts.txt disclosure.)
+
+03 first-running — after send prompt #1 《窗》 65 chars (tap 发送 02:40:33.944)
+  key nodes: 事件 97 · 用户 6 · 助手 4 · 工具 10 · 隐藏 72; · DSH 正在生成; prompt #1 bubble; 生成中; · 322 字; 停止 @1182,1935; 可用输入法换行；运行中可“排队”或停止本轮; 本机保存 Toggle bounds [1122,2038][1242,2110] checked=false; no queue strip.
+
+04 queue-pending — after typing prompt #2 and tapping 排队 (02:40:45.298)
+  key nodes: 事件 98 · 用户 6 · 助手 4 · 工具 10 · 隐藏 73; 生成中; 已加入排队（Host 已受理；待当前轮结束后按序发送）。; #composer-queue-title 待处理队列 · 1 条; 排队中 @125,1798; 请只回复：P2-04F 最终注入成功。; #composer-queue-steer-7f17b3a7-7535-4a77-8a36-1198d6f16ca0 提前注入 @1035,1798; 移除 @1200,1798; 停止; Toggle OFF checked=false.
+  Host host-queued.json 02:40:52.383: running=true, events=101, queue=[{id:7f17b3a7-…, placement:"queued", rpcId:22200dc6-…, content:[请只回复：P2-04F 最终注入成功。]}].
+
+05 steer-pending — after tapping 提前注入 (02:40:59.313)
+  key nodes: 事件 107 · 用户 6 · 助手 4 · 工具 12 · 隐藏 79; DSH 正在生成; 6652 字 / 420 字; 已提前注入当前轮（Host 已确认）；将在当前轮下一模型步骤生效。; #composer-queue-title 待处理队列 · 1 条; 注入当前轮 @158,1798; preview; 移除 @1200,1798; 停止; Toggle OFF checked=false.
+  NO 提前注入 control and NO #composer-queue-steer-7f17… id: the queued row re-rendered to 注入当前轮 after the ForEach key fix.
+  Host host-after.json seq105 02:40:59.268: next-turn removedCount=1 inserted=[] outcome=canceled; seq106 02:40:59.269: next-step inserted same id/rpc; seq113 02:41:05.995 consumed; seq115 02:41:06.007 user/message same rpc once; seq116 assistant P2-04F 最终注入成功。; seq118 turn/end {turn:5, completed}.
+
+06 after-steer-done — after turn 5 completed (idle)
+  key nodes: 实时流 · 可发送; 事件 119 · 用户 7 · 助手 5 · 工具 14 · 隐藏 86; reply P2-04F 最终注入成功。; 已到最早：共 1 页、119 条事件（隐藏 86 条控制/上下文事件）。; 发送 @1182,2053.
+  No queue strip/note; no Toggle (OFF, draft empty, idle); idle.
+  Host host-after.json 02:41:22.298: running=false, queue=[], events=119, cursor=118.
+
+07 final-list — Back to list
+  key nodes: 共 24 个会话 · Host 项目 2 个 · 未分组 18; 刷新于 12-19 02:41 · 15 ms; P2-04C 模型选择通过; 撰写《排队》中文文章 @645,1953.
+  Title unchanged; 24 sessions same as baseline.
+
+No JPEG/XML shows credentials, tokens, owner URL query, pairing codes, or device IDs. No credential content was read.

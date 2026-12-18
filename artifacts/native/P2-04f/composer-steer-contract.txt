@@ -1,0 +1,31 @@
+P2-04f contract facts — Composer queue item steer (`session/updateQueue {kind:"steer"}`)
+=========================================================================================
+
+Sources (read-only), rechecked 2026-12-19 02:36-02:39 +08:
+- docs/native-contracts.md §4.5 session/state, §4.8 session/prompt, §4.9 session/cancel, §4.12 errors.
+- Host rc3 source: %TEMP%\dsh-src-rc3\dsh-api-session-controller\src\commands.ts:469-547 (`updateQueue`), :339-440 (`prompt`); dsh-agent-loop\src\agent.ts:163-187 (`send` / `steer`).
+- Client session typings: updateQueue action union edit | remove | steer.
+
+Wire shapes:
+- session/updateQueue: {"request":{"sessionId": string, "itemId": string, "action":{"kind":"edit","content":[...]} | {"kind":"remove"} | {"kind":"steer"}}}
+  -> {"accepted": true}.
+- Source commands.ts:511-522: locate item in inbox.nextTurn ("next-turn") or inbox.nextStep ("next-step").
+  - not found (or cold resolve session/not-found) -> session/queue-item-not-found (details.itemId).
+  - steer requires target === next-turn AND agent.status === 'running'; otherwise session/steer-unavailable ("current turn no longer accepts steering", details.itemId). commands.ts:520-522. A steering item (next-step) or an idle turn is therefore NOT steerable.
+  - steer effect commands.ts:538-541: `agent.inbox.remove(request.itemId)` then `agent.steer(message)`.
+  - agent.ts:177-187: `steer(input)` -> `this.send(input, 'next-step', true)`; wakeup=true. The same frozen UserMessage is re-inserted into next-step (id/rpc preserved; no new prompt RPC).
+- session/prompt has mode "queue" | "steer": mode steer calls `agent.steer(message)` directly (commands.ts:399-400). P2-04f does NOT use prompt mode=steer; the item already exists from a queue-mode prompt and is moved by updateQueue steer.
+- session/state: queue projection: next-turn -> "queued"; user item in next-step -> "steering"; other next-step -> "context". After steer, the same item id/rpc is expected to read back as placement "steering" until consumed.
+
+Observed on device (final HAP; Host snapshots host-queued.json 02:40:52.383, host-after.json 02:41:22.298 +08):
+- request sent once for queued item 7f17b3a7-7535-4a77-8a36-1198d6f16ca0 (rpc 22200dc6-4cc4-4280-991c-9eab7b7a2bd6; originally queued at seq97 02:40:45.242).
+- Host effect seq105 02:40:59.268 `agent/inbox/spliced {"target":"next-turn","start":0,"removedCount":1,"inserted":[],"outcome":"canceled"}`; seq106 02:40:59.269 `agent/inbox/spliced {"target":"next-step","start":0,"inserted":[same id/rpc...]}`.
+- Consumed at seq113 02:41:05.995 next-step removedCount=1; seq114 step/start turn 5 step 3; seq115 user/message same rpc once; seq116 assistant/message "P2-04F 最终注入成功。"; seq118 turn/end {turn:5, reason:{kind:"completed"}}. No turn 6; no duplicate user/message.
+- Capture ui-final-05-steer-pending.xml (02:41:00.778; JPEG 02:41:01.269) shows "注入当前轮", preview, and only 移除 (no 提前注入 button) while the same item was steering. Capture ui-final-04 (02:40:47.166) shows "排队中" + 提前注入 + 移除 while queued. host-queued.json shows placement "queued", running true; host-after.json shows running false, queue [].
+- Build1 discarded test (02:38:42-02:39:08 +08, prior HAP cd3c834f...; see hap-facts.txt): same Host behavior on turn 4 (seq78/79 remove next-turn + insert next-step; seq88 user/message once in step 3; seq91 turn/end turn 4 completed), but the row stayed stale as "排队中" because the ForEach key was only item.id. Fixed in build2 by keying id+placement+rpcId+text; build2 evidence above shows the re-rendered "注入当前轮" row.
+
+P2-04f implemented scope:
+- app/entry/src/main/ets/core/composer/composer-queue.ts: adds buildQueueSteerArgs (exact steer request; trims/limits ids; rejects empty/overlong), canSteerQueueItem (running && placement==='queued'), parseQueueSteerAccepted (strict {accepted:true}); reuses ComposerQueueRemoveArgs shape as the mutation args type. 3 constants + 4 interfaces unchanged; helpers 9 -> 12.
+- app/entry/src/main/ets/workspace/NativeWorkspacePage.ets: state composerQueueSteeringId + private composerQueueSteerToken; reset clears both; composerQueueBusy() is shared by remove/steer single-flight; steerQueuedItem() (screen/session/disposed + token guards on late responses; never optimistic; only accepted:true confirms; error code mapping for session/steer-unavailable and session/queue-item-not-found; generic failure/exception paths; re-read state; no automatic retry); status text 正在提前注入当前轮…; queued && running rows show 提前注入 (注入中… while this item is in flight; tertiary while any queue mutation is busy); steering rows show 注入当前轮 and no 提前注入 action; 移除 label/color also respects shared busy; note 已提前注入当前轮（Host 已确认）；将在当前轮下一模型步骤生效。; ForEach key now includes placement/rpcId/text so same-id placement change re-renders.
+- tests/unit/composer-queue.test.ts: +3 tests = 17 focused; total 255/255 in 25 files.
+- Not implemented / not exercised: edit; steer of steering/context; multi-select/batch; failure/timeout injection of steer-unavailable or queue-item-not-found on device; race where the turn ends between enabling and tapping; stop/cancel interaction with a steering item; prompt mode=steer; P2-04e remove R-L2 late-response guard remains as disclosed (remove callbacks still guard only disposed/session; new steer path uses a token).

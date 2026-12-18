@@ -1,0 +1,51 @@
+P2-04f Host facts (read-only GET snapshots; no raw RPC/mux transcript captured)
+==============================================================================
+
+Snapshots in this directory:
+- host-before.json — byte-identical copy of P2-04e/host-after.json, captured 2026-12-19 02:08:11.239 +08 (P2-04e final state; before any P2-04f Host write); B events 64, cursor 63, running=false, queue=[]; title 撰写《排队》中文文章; users 3, assistants 3, tools 6.
+- host-build1-after.json — captured 02:39:08.926 +08 after the build1 (discarded HAP) test: B events 92, cursor 91, running=false, queue=[], turn 4 completed. Includes build1 test writes (prompt #1 《灯》 + queued prompt #2 + steer).
+- host-queued.json — captured 02:40:52.383 +08 during final-HAP test while prompt #2 was queued: B events 101, cursor 100, running=true, queue=[{id:"7f17b3a7-7535-4a77-8a36-1198d6f16ca0", placement:"queued", rpcId:"22200dc6-4cc4-4280-991c-9eab7b7a2bd6", content:[{type:"text",text:"请只回复：P2-04F 最终注入成功。"}]}], pendingInput=[].
+- host-after.json — captured 02:41:22.298 +08 after final-HAP turn 5 completed: B events 119, cursor 118, running=false, queue=[], pendingInput=[].
+All four are sanitized helper output (paths %TEMP%/%USERPROFILE%; origin http://2.0.1.2:3092; session/workspace UUIDs non-secret; no owner URL/token/cookie/credential). host-before is byte-identical to P2-04e/host-after.json (sha256 a9b5ebde…cc31a); P2-04e history untouched.
+
+Baseline equality:
+- 24 sessions in all four; workspace/follow 2 items in all four; workspaceFollowBaseline, presetRoster, catalogDefault equal before/after.
+- A row and A detail (briefs 23, cursor 22) identical in all four; A never opened/written by device actions.
+- B row changes before -> after: projectionsAsOfSeq 63 -> 118; updatedAt 1797617238566 -> 1797619266007 (02:07:18.566 -> 02:41:06.007 +08). Title unchanged 撰写《排队》中文文章; blank false; running false; agentAvailable true; projectionsKind same. agentPreset standard unchanged; agentPresetSelectable false unchanged; modelSelection unchanged (vigo-dsv41-flash / low); asOfSeq 63 -> 118.
+- B events/cursor: 64/63 -> 92/91 (build1) -> 101/100 (queued) -> 119/118 (after).
+
+Final-HAP turn 5 event timeline (Host seq92..118; +08):
+- 92 02:40:33.902 agent/inbox/spliced next-turn inserted prompt #1 《窗》 rpc e8f2b8b2-db06-4ddc-b340-b70cebbcc76d.
+- 93 02:40:33.903 turn/start {turn:5}; 94 next-turn removed (prompt consumed); 95 step/start {turn:5,step:1}; 96 02:40:33.930 user/message rpc e8f2b8b2….
+- 97 02:40:45.242 agent/inbox/spliced next-turn inserted prompt #2 rpc 22200dc6-4cc4-4280-991c-9eab7b7a2bd6 item 7f17b3a7-7535-4a77-8a36-1198d6f16ca0.
+- 98 02:40:52.226 assistant/message; 99 tool/call; 100 job/registered; 101 job/settled; 102 tool/result; 103 step/end {turn:5,step:1}; 104 step/start {turn:5,step:2}.
+- 105 02:40:59.268 agent/inbox/spliced {target:"next-turn", start:0, removedCount:1, inserted:[], outcome:"canceled"} — steer removed the queued item.
+- 106 02:40:59.269 agent/inbox/spliced {target:"next-step", start:0, inserted:[{id:"7f17b3a7-…", rpcId:"22200dc6-…", content:[请只回复：P2-04F 最终注入成功。]}]} — same item/rpc re-inserted as next-step (steering).
+- 107 02:41:05.120 assistant/message step2; 108 tool/call; 109 job/registered; 110 job/settled; 111 tool/result; 112 02:41:05.995 step/end {turn:5,step:2}.
+- 113 02:41:05.995 agent/inbox/spliced {target:"next-step", start:0, removedCount:1, inserted:[]} — steering item consumed in the same turn.
+- 114 02:41:06.006 step/start {turn:5,step:3}; 115 02:41:06.007 user/message rpc 22200dc6-… (prompt #2 text) once; 116 02:41:06.328 assistant/message "P2-04F 最终注入成功。"; 117 step/end {turn:5,step:3}; 118 02:41:06.329 turn/end {turn:5, reason:{kind:"completed"}}.
+- No turn/start turn 6; no duplicate user/message for prompt #2; prompt #2's only user/message is seq115 in the same turn 5 (step 3).
+
+Build1 discarded test timeline (Host seq64..91):
+- 64 02:38:42.160 next-turn inserted prompt #1 《灯》 rpc fa577c3e-2159-45ee-84cf-7605724fb8bb; 65 turn/start {turn:4}; 67 step/start; 68 user/message prompt #1; 69 user/message system-reminder (not human); 70 02:38:54.524 next-turn inserted prompt #2 rpc c0fe66d6-… item 31191803-….
+- 78 02:39:00.383 next-turn removedCount=1 inserted=[] outcome=canceled; 79 02:39:00.384 next-step inserted same id/rpc; 80..85 step2 assistant/tool/step end; 86 02:39:07.369 next-step removedCount=1; 87 step/start {turn:4,step:3}; 88 02:39:07.384 user/message rpc c0fe66d6-… once; 89 assistant/message has reply; 90 step/end; 91 02:39:07.626 turn/end {turn:4, completed}.
+- Build1 user-visible symptom (stale 排队中 row) was UI-only after steer; Host effect/behavior was already correct. Fixed ForEach key before build2.
+- Build1 capture timestamps (temp only, not evidence): 04-queue-pending at 02:38:56.549/02:38:57.008; 05-steer-accepted at 02:39:01.969/02:39:02.532 showed events 80 (through seq79) with stale 排队中 + button; build1 host snapshot at 02:39:08.926 showed turn 4 done.
+
+Write/event ledger (whole slice; derived from snapshots; app RPC transcript not recorded):
+- 4 × session/prompt all mode=queue: build1 #1 fa577c3e…, build1 #2 c0fe66d6…, final #1 e8f2b8b2…, final #2 22200dc6….
+- 2 × session/updateQueue {kind:steer}: build1 item 31191803…; final item 7f17b3a7…; no session/updateQueue remove in this slice; no prompt mode=steer; no edit; no cancel; no selectModel/agentPresets/select/session create/rename/archive/pin/workspace; no automatic retry.
+- Each steer produced: next-turn removedCount=1 inserted=[] outcome=canceled + next-step inserted same id/rpc; later consumed once; user/message once in same turn; no new turn.
+- Build1 vs final counts: 2 prompts + 1 steer for build1; 2 prompts + 1 steer for final HAP. Build1 test is included in Host history/events; disclosed throughout.
+
+Side effects / data change:
+- B log: 94,129 -> 174,503 B (mtime 02:41:06.332 +08); B projcache: 30,252 -> 30,916 B (mtime 02:41:06.335).
+- .credentials.yaml: 62,671 -> 64,279 B, mtime 02:08:11.186 -> 02:41:22.232 +08. STAT ONLY; not read, not hashed, not parsed, not attributed. Do not claim zero write.
+- home-stat: 57 -> 57 files; changed 3 (B log, B projcache, .credentials.yaml); other 54 unchanged (including A).
+- No title change (title stayed 撰写《排队》中文文章); no blank/agentPresetSelectable change in this slice (both unchanged; the title/blank/preset selectable changes were P2-04e); modelSelection unchanged.
+- Workspace/follow, presets, catalog unchanged. No HAP/source read of credential store.
+
+Not captured / limits:
+- No raw RPC/mux transcript; app write ledger is inferred from Host events and UI captures. 0.45 s after steer tap capture 05 shows 注入当前轮; a Host state snapshot while steering pending was not captured (host-queued before; host-after after; splice events + capture 05 bridge it).
+- Error paths (steer-unavailable, queue-item-not-found), timeout/RPC exception, malformed accepted, tapping remove on a steering item, turn ending between render and tap: not device-tested; handled in code by error mapping/re-read/no retry.
+- A read-only probe with a wrong HTTP envelope (not app code) returned gateway/bad-request; it did not mutate Host and is not in evidence. The discarded build1 test writes remain in Host history and are disclosed.

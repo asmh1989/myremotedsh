@@ -1,0 +1,77 @@
+P2-04f Host snapshot diff (baseline P2-04e final / build1 discarded test after / final-HAP queued / final-HAP after)
+schema: dsh-native-p2-04e/host-snapshot@1 (host-before is a byte-identical copy of P2-04e/host-after.json, captured 02:08:11.239 +08; P2-04e history untouched)
+capturedAt (+08): host-before.json 2026-12-19T02:08:11.239+08:00 | host-build1-after.json 2026-12-19T02:39:08.926+08:00 | host-queued.json 2026-12-19T02:40:52.383+08:00 | host-after.json 2026-12-19T02:41:22.298+08:00
+session counts: host-before.json=24 -> host-build1-after.json=24 -> host-queued.json=24 -> host-after.json=24; workspace/follow items: 2 -> 2 -> 2 -> 2
+workspaceFollowBaseline equal before/after: true
+presetRoster equal before/after: true
+catalogDefault equal before/after: true
+A row identical all four: true; A detail identical all four: true
+A briefs/cursor: host-before.json=23/22 | host-build1-after.json=23/22 | host-queued.json=23/22 | host-after.json=23/22
+
+B row changes (before -> after):
+  projectionsAsOfSeq: 63 -> 118
+  updatedAt: 1797617238566 -> 1797619266007
+  updatedAtIso: "2026-12-18T18:07:18.566Z" -> "2026-12-18T18:41:06.007Z"
+B projections before/after: agentPresetSelectable: false -> false | agentPreset: "standard" -> "standard" | modelSelection: {"lastUsed":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"},"next":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"}} -> {"lastUsed":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"},"next":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"}} | asOfSeq: 63 -> 118 | sessionListMetadata: {"blank":false,"lastPromptAt":1797617238566} -> {"blank":false,"lastPromptAt":1797619266007} | inbox: undefined -> undefined
+B queueState: host-before.json running=false queue=[] | host-build1-after.json running=false queue=[] | host-queued.json running=true queue=[{"id":"7f17b3a7-7535-4a77-8a36-1198d6f16ca0","placement":"queued","rpcId":"22200dc6-4cc4-4280-991c-9eab7b7a2bd6","text":"请只回复：P2-04F 最终注入成功。"}] | host-after.json running=false queue=[]
+B events/cursor: host-before.json=64/63 | host-build1-after.json=92/91 | host-queued.json=101/100 | host-after.json=119/118
+
+=== build1 discarded test (events 64..91) ===
+  64 2026-12-19T02:38:42.160+08:00 agent/inbox/spliced {"target":"next-turn","start":0,"inserted":[{"content":[{"type":"text","text":"请写一篇约 1600 字的中文文章，题目为《灯》。要求：分成 8 段，每段约 200 字；必须完整输出全文，不要给提纲，不要省略。"}],"source":{"kind":"user","rpcId":"fa577c3e-2159-45ee-84cf-7605724fb8bb","clientTimeZone":"Asia/Shanghai"},"role":
+  65 2026-12-19T02:38:42.161+08:00 turn/start {"turn":4}
+  66 2026-12-19T02:38:42.161+08:00 agent/inbox/spliced {"target":"next-turn","start":0,"removedCount":1,"inserted":[]}
+  67 2026-12-19T02:38:42.186+08:00 step/start {"turn":4,"step":1}
+  68 2026-12-19T02:38:42.187+08:00 user/message rpc=fa577c3e-2159-45ee-84cf-7605724fb8bb role=user text=请写一篇约 1600 字的中文文章，题目为《灯》。要求：分成 8 段，每段约 200 字；必须完整输出全
+  69 2026-12-19T02:38:42.187+08:00 user/message rpc=undefined role=user text=<system-reminder>\nTime sampled while preparing turn
+  70 2026-12-19T02:38:54.524+08:00 agent/inbox/spliced {"target":"next-turn","start":0,"inserted":[{"content":[{"type":"text","text":"请只回复：P2-04F 提前注入成功。"}],"source":{"kind":"user","rpcId":"c0fe66d6-bb4e-4c41-9957-5b4bad3d7771","clientTimeZone":"Asia/Shanghai"},"role":"user","id":"31191803-ed53-42f3-9940-3c7e2623a
+  71 2026-12-19T02:38:57.166+08:00 assistant/message hasP2-04Freply=false
+  76 2026-12-19T02:38:58.059+08:00 step/end {"turn":4,"step":1}
+  77 2026-12-19T02:38:58.069+08:00 step/start {"turn":4,"step":2}
+  78 2026-12-19T02:39:00.383+08:00 agent/inbox/spliced {"target":"next-turn","start":0,"removedCount":1,"inserted":[],"outcome":"canceled"}
+  79 2026-12-19T02:39:00.384+08:00 agent/inbox/spliced {"target":"next-step","start":0,"inserted":[{"content":[{"type":"text","text":"请只回复：P2-04F 提前注入成功。"}],"source":{"kind":"user","rpcId":"c0fe66d6-bb4e-4c41-9957-5b4bad3d7771","clientTimeZone":"Asia/Shanghai"},"role":"user","id":"31191803-ed53-42f3-9940-3c7e2623a
+  80 2026-12-19T02:39:06.458+08:00 assistant/message hasP2-04Freply=false
+  85 2026-12-19T02:39:07.369+08:00 step/end {"turn":4,"step":2}
+  86 2026-12-19T02:39:07.369+08:00 agent/inbox/spliced {"target":"next-step","start":0,"removedCount":1,"inserted":[]}
+  87 2026-12-19T02:39:07.384+08:00 step/start {"turn":4,"step":3}
+  88 2026-12-19T02:39:07.384+08:00 user/message rpc=c0fe66d6-bb4e-4c41-9957-5b4bad3d7771 role=user text=请只回复：P2-04F 提前注入成功。
+  89 2026-12-19T02:39:07.625+08:00 assistant/message hasP2-04Freply=true
+  90 2026-12-19T02:39:07.626+08:00 step/end {"turn":4,"step":3}
+  91 2026-12-19T02:39:07.626+08:00 turn/end {"turn":4,"reason":{"kind":"completed"}}
+
+=== final HAP test (events 92..118) ===
+  92 2026-12-19T02:40:33.902+08:00 agent/inbox/spliced {"target":"next-turn","start":0,"inserted":[{"content":[{"type":"text","text":"请写一篇约 1800 字的中文文章，题目为《窗》。要求：分成 8 段，每段约 225 字；必须完整输出全文，不要给提纲，不要省略。"}],"source":{"kind":"user","rpcId":"e8f2b8b2-db06-4ddc-b340-b70cebbcc76d","clientTimeZone":"Asia/Shanghai"},"role":
+  93 2026-12-19T02:40:33.903+08:00 turn/start {"turn":5}
+  94 2026-12-19T02:40:33.903+08:00 agent/inbox/spliced {"target":"next-turn","start":0,"removedCount":1,"inserted":[]}
+  95 2026-12-19T02:40:33.929+08:00 step/start {"turn":5,"step":1}
+  96 2026-12-19T02:40:33.930+08:00 user/message rpc=e8f2b8b2-db06-4ddc-b340-b70cebbcc76d role=user text=请写一篇约 1800 字的中文文章，题目为《窗》。要求：分成 8 段，每段约 225 字；必须完整输出全
+  97 2026-12-19T02:40:45.242+08:00 agent/inbox/spliced {"target":"next-turn","start":0,"inserted":[{"content":[{"type":"text","text":"请只回复：P2-04F 最终注入成功。"}],"source":{"kind":"user","rpcId":"22200dc6-4cc4-4280-991c-9eab7b7a2bd6","clientTimeZone":"Asia/Shanghai"},"role":"user","id":"7f17b3a7-7535-4a77-8a36-1198d6f16
+  98 2026-12-19T02:40:52.226+08:00 assistant/message hasP2-04Freply=false
+  103 2026-12-19T02:40:53.116+08:00 step/end {"turn":5,"step":1}
+  104 2026-12-19T02:40:53.128+08:00 step/start {"turn":5,"step":2}
+  105 2026-12-19T02:40:59.268+08:00 agent/inbox/spliced {"target":"next-turn","start":0,"removedCount":1,"inserted":[],"outcome":"canceled"}
+  106 2026-12-19T02:40:59.269+08:00 agent/inbox/spliced {"target":"next-step","start":0,"inserted":[{"content":[{"type":"text","text":"请只回复：P2-04F 最终注入成功。"}],"source":{"kind":"user","rpcId":"22200dc6-4cc4-4280-991c-9eab7b7a2bd6","clientTimeZone":"Asia/Shanghai"},"role":"user","id":"7f17b3a7-7535-4a77-8a36-1198d6f16
+  107 2026-12-19T02:41:05.120+08:00 assistant/message hasP2-04Freply=false
+  112 2026-12-19T02:41:05.995+08:00 step/end {"turn":5,"step":2}
+  113 2026-12-19T02:41:05.995+08:00 agent/inbox/spliced {"target":"next-step","start":0,"removedCount":1,"inserted":[]}
+  114 2026-12-19T02:41:06.006+08:00 step/start {"turn":5,"step":3}
+  115 2026-12-19T02:41:06.007+08:00 user/message rpc=22200dc6-4cc4-4280-991c-9eab7b7a2bd6 role=user text=请只回复：P2-04F 最终注入成功。
+  116 2026-12-19T02:41:06.328+08:00 assistant/message hasP2-04Freply=true
+  117 2026-12-19T02:41:06.329+08:00 step/end {"turn":5,"step":3}
+  118 2026-12-19T02:41:06.329+08:00 turn/end {"turn":5,"reason":{"kind":"completed"}}
+
+Write/event ledger (derived from host snapshots; app RPC transcript not captured):
+  [build1 test] human user/messages (2): fa577c3e-2159-45ee-84cf-7605724fb8bb (请写一篇约 1600 字的中文文章，题目为《灯》。要求：分成 8 段，每段约 200 字；必须完整输出全文，不要给提纲，) ; c0fe66d6-bb4e-4c41-9957-5b4bad3d7771 (请只回复：P2-04F 提前注入成功。)
+    user/message seq: 68,88
+    turns: 65:turn/start:{"turn":4} | 91:turn/end:{"turn":4,"reason":{"kind":"completed"}}
+    inbox splices: 64:{"target":"next-turn","start":0,"inserted":[{"content":[{"type":"text","text":"请写一篇约 1600 字的中文文章，题目为《灯》。要求：分成 8 段，每段约 200 字；必须完整输出全文，不要给提纲，不要省略。"}],"source":{"kind":"user","rpcId":"fa577c3e-2159-45ee- | 66:{"target":"next-turn","start":0,"removedCount":1,"inserted":[]} | 70:{"target":"next-turn","start":0,"inserted":[{"content":[{"type":"text","text":"请只回复：P2-04F 提前注入成功。"}],"source":{"kind":"user","rpcId":"c0fe66d6-bb4e-4c41-9957-5b4bad3d7771","clientTimeZone":"Asia/Shan | 78:{"target":"next-turn","start":0,"removedCount":1,"inserted":[],"outcome":"canceled"} | 79:{"target":"next-step","start":0,"inserted":[{"content":[{"type":"text","text":"请只回复：P2-04F 提前注入成功。"}],"source":{"kind":"user","rpcId":"c0fe66d6-bb4e-4c41-9957-5b4bad3d7771","clientTimeZone":"Asia/Shan | 86:{"target":"next-step","start":0,"removedCount":1,"inserted":[]}
+  [final HAP test] human user/messages (2): e8f2b8b2-db06-4ddc-b340-b70cebbcc76d (请写一篇约 1800 字的中文文章，题目为《窗》。要求：分成 8 段，每段约 225 字；必须完整输出全文，不要给提纲，) ; 22200dc6-4cc4-4280-991c-9eab7b7a2bd6 (请只回复：P2-04F 最终注入成功。)
+    user/message seq: 96,115
+    turns: 93:turn/start:{"turn":5} | 118:turn/end:{"turn":5,"reason":{"kind":"completed"}}
+    inbox splices: 92:{"target":"next-turn","start":0,"inserted":[{"content":[{"type":"text","text":"请写一篇约 1800 字的中文文章，题目为《窗》。要求：分成 8 段，每段约 225 字；必须完整输出全文，不要给提纲，不要省略。"}],"source":{"kind":"user","rpcId":"e8f2b8b2-db06-4ddc- | 94:{"target":"next-turn","start":0,"removedCount":1,"inserted":[]} | 97:{"target":"next-turn","start":0,"inserted":[{"content":[{"type":"text","text":"请只回复：P2-04F 最终注入成功。"}],"source":{"kind":"user","rpcId":"22200dc6-4cc4-4280-991c-9eab7b7a2bd6","clientTimeZone":"Asia/Shan | 105:{"target":"next-turn","start":0,"removedCount":1,"inserted":[],"outcome":"canceled"} | 106:{"target":"next-step","start":0,"inserted":[{"content":[{"type":"text","text":"请只回复：P2-04F 最终注入成功。"}],"source":{"kind":"user","rpcId":"22200dc6-4cc4-4280-991c-9eab7b7a2bd6","clientTimeZone":"Asia/Shan | 113:{"target":"next-step","start":0,"removedCount":1,"inserted":[]}
+
+Claimed app write RPC ledger for whole P2-04f slice: 4 x session/prompt, all mode=queue (build1 #1 fa577c3e-2159-45ee-84cf-7605724fb8bb; build1 queued #2 c0fe66d6-bb4e-4c41-9957-5b4bad3d7771; final-HAP #1 e8f2b8b2-db06-4ddc-b340-b70cebbcc76d; final-HAP queued #2 22200dc6-4cc4-4280-991c-9eab7b7a2bd6) + 2 x session/updateQueue {kind:steer} (build1 item 31191803-ed53-42f3-9940-3c7e2623a9a3 rpc c0fe66d6...; final item 7f17b3a7-7535-4a77-8a36-1198d6f16ca0 rpc 22200dc6...).
+  0 x session/updateQueue remove in this slice; 0 session/cancel, steer prompt mode, edit, selectModel, agentPresets/select, session/create/rename/archive/pin/workspace writes; no automatic retry. No new prompt RPC on steer; each steered message appears as user/message once in the same turn (build1 turn 4 step 3 seq88; final turn 5 step 3 seq115).
+B build1 test: turn 4 start 02:38:42.161, end completed 02:39:07.626; prompt #2 user/message seq88 rpc c0fe66d6 at 02:39:07.384 (same turn 4, step 3); assistant reply seq89 02:39:07.625. Final HAP test: turn 5 start 02:40:33.903, end completed 02:41:06.329; prompt #2 user/message seq115 rpc 22200dc6 at 02:41:06.007 (same turn 5, step 3); assistant reply seq116 02:41:06.328. No turn 6; no duplicate user/message for either queued/steered prompt.
+Final HAP queue: host-queued 02:40:52.383 running=true events=101 queue=[7f17b3a7-... placement=queued rpc=22200dc6-...]; steer UI tap log 02:40:59.313; Host seq105 02:40:59.268 next-turn removedCount=1 inserted=[] outcome=canceled; seq106 02:40:59.269 next-step inserted same id/rpc; seq113 02:41:05.995 next-step removedCount=1 (consumed); capture 05 (mtime 02:41:01.269) shows 注入当前轮 + 移除 (no 提前注入); host-after 02:41:22.298 running=false queue=[] events=119.
+Host credential store .credentials.yaml stat changed (62,671 -> 64,279 B; mtime 02:08:11.186 -> 02:41:22.232 +08): stat only, not read/hashed/parsed/attributed; do not claim zero writes. home-stat 57->57 files; only 3 changed (B log 94,129->174,503 B mtime 02:41:06.332; B projcache 30,252->30,916 B mtime 02:41:06.335; .credentials.yaml); other 54 unchanged.
+TOTAL across build1+final tests: B events 64 -> 92 -> 101 -> 119; B log 94,129 -> 174,503 B; B projcache 30,252 -> 30,916 B; title unchanged 撰写《排队》中文文章; A unchanged; workspace/roster/catalog unchanged.

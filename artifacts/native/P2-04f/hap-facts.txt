@@ -1,0 +1,31 @@
+P2-04f final HAP / install / lifecycle facts
+============================================
+
+Final HAP (build 2; build 1 was discarded after a UI bug found on device):
+- path: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+- sha256: ff12eb36cf68e6ee9da4f22199536b3db36e4d7e5a7af315276665701239f4fc
+- size: 4,035,235 B
+- mtime: 2026-12-19 02:40:08.282 +08
+- build: exit 0, BUILD SUCCESSFUL in 11 s 968 ms (02:39:55.721-02:40:08.412 +08); 33 tasks, 17 executed / 16 up-to-date; CompileArkTS 8 s 907 ms; 9 pre-existing warnings + No signingConfig; no ERROR.
+- No build3; HAP not rebuilt/reinstalled after build2; hash/size/mtime unchanged through all final captures.
+
+Discarded build 1:
+- sha256 cd3c834f9c3747207065931f8b95f4f04a42f2829e4ae95ba22afdd6089acff3; 4,035,017 B; mtime 02:38:00.396 +08; BUILD SUCCESSFUL in 12 s 65 ms.
+- installed 1st at 02:38:03.408-02:38:03.981 (+08); cold start1 at 02:38:06.353-02:38:06.735 (+08).
+- used for one test run (turn 4; prior HAP); found stale queue row after steer because ForEach key was only item.id; fixed with key id+placement+rpcId+text; build1 HAP replaced by build2. Its temp captures are not evidence; its Host writes remain and are disclosed in host-build1-after.json / host-diff.txt.
+
+Install (2 installs in slice; install2 = final HAP):
+- command: hdc install -r <HAP>; exit 0; "install bundle successfully".
+- install1: host time 02:38:03.408-02:38:03.981 +08; bundle updateTime 1797619083097 = 02:38:03.097 +08.
+- install2 (FINAL): host time 02:40:10.946-02:40:11.529 +08; bundle updateTime 1797619210629 = 02:40:10.629 +08.
+- firstInstallTime unchanged 1797501348643.
+
+Cold starts (2 in slice; coldstart2 = final HAP):
+- coldstart1: aa force-stop + aa start 02:38:06.353-02:38:06.735 +08; Mission #215 FOREGROUND.
+- coldstart2 (FINAL): aa force-stop + aa start 02:40:11.909-02:40:12.456 +08; Mission #220 FOREGROUND (bundle com.asmh1989.dshremote; EntryAbility).
+- No further force-stop/start except returning to list via Back (not a cold start).
+
+Device: emulator dsh_remote_api26, 1320x2232; hdc target 127.0.0.1:5555. App ended on the session list after capture 06 (B done) -> one Back -> capture 07.
+Evidence captures (all from build2/final HAP): 7 JPEG + 7 XML; all 1320x2232; 7/7 JPEG and 7/7 XML unique; see ui-evidence-summary.txt.
+
+Host state after final: B events 119, users 7, assistants 5, tools 14, hidden 86; idle; queue []; title 撰写《排队》中文文章; app on list (after capture 07). Toggle OFF persisted; no 本机保存 row visible on B open (capture 02) and footer off.

@@ -1,0 +1,52 @@
+== P2-04f/P1-05e composer queue steer: session/updateQueue {kind:"steer"} (experimental preview) evidence manifest ==
+generatedAt: 2026-12-18T18:44:54.233Z (AUTHOR EVIDENCE state 2026-12-19 02:44 +08; red independent review PENDING)
+status: AUTHOR EVIDENCE ONLY — slice only; red independent review PENDING; not passed/not complete; P2-04/P1-05 remain unchecked; no default native switch.
+baseline: 71baeeb422e0d1719b0aa31c365876728a51b609 (P2-04e final record, 2026-12-19 02:36:02 +08; clean worktree).
+feat commit / author docs+evidence commit: see git log (manifest generated before those commits; SHA/stat via git log; author evidence object).
+final HAP: ff12eb36cf68e6ee9da4f22199536b3db36e4d7e5a7af315276665701239f4fc / 4,035,235 B / 2026-12-19 02:40:08.282 +08 (build2; 9 pre-existing warnings + No signingConfig; no ERROR; unchanged through all final captures).
+discarded build1: cd3c834f9c3747207065931f8b95f4f04a42f2829e4ae95ba22afdd6089acff3 / 4,035,017 B / 02:38:00.396 +08; stale ForEach key bug found on device (queued->steering row did not re-render); fixed with key id+placement+rpcId+text; build1 HAP and temp captures not evidence; build1 Host turn 4 writes RETAINED and disclosed (host-build1-after.json; capture 02).
+lifecycle: 2 builds, 2 installs, 2 cold starts; all 7 JPEG + 7 XML from build2; build2 never rebuilt/reinstalled after captures.
+scope: queued + running item only -> 提前注入 -> session/updateQueue {kind:"steer"} -> next-turn removed (canceled) + next-step inserted same id/rpc -> consumed once in the SAME turn step; no prompt mode=steer; no new prompt; no edit/batch/stop interaction. build1 test + final-HAP test ledger: 4 x session/prompt all mode=queue + 2 x updateQueue steer; 0 remove in this slice; 0 cancel/edit/selectModel/preset/workspace writes; no automatic retry.
+Host snapshots: host-before.json = byte-identical P2-04e/host-after.json (02:08:11.239 +08; B events 64); host-build1-after.json 02:39:08.926 (events 92; turn 4 done); host-queued.json 02:40:52.383 (events 101; running=true; queue item 7f17b3a7-... placement=queued); host-after.json 02:41:22.298 (events 119; idle; queue=[]). A row+detail identical all four; workspace/follow/roster/catalog unchanged; B title/preset/modelSelection unchanged; B events 64->92->101->119; log 94,129->174,503 B; projcache 30,252->30,916 B; .credentials.yaml 62,671->64,279 B stat only (not read/hashed/attributed); home-stat 57->57 changed 3.
+author leak scan: 27 text files, 0 high-risk hits, 1 pre-existing baseline (see leak-scan.txt; excludes red-audit, manifest, XML dumps, scanner output); images: 7 JPEG/7 XML all 1320x2232, 7/7 unique, no duplicates.
+files: 39 rows / 40 files = 39 author + 0 red-audit + manifest.txt (excludes manifest itself; no _ temp files)
+
+8c6b8068be65b554cdff6c0dbfc97cfa85f074ea0ec341148e3cba42b3d25710     15192  README.md
+46ff84ec6f8c81dc6353630548690ee1aeba18c485b6713b7971ba9066166b0b      4129  build.txt
+96869cbf6d4f9f40826e9ddfa57d8d9c3f60b8d10ede1d3985e066bf092dc5cb       536  capture.ps1
+68554bd7a1b345afaa5a85d53604541ad9c63ac4e6efd9c6cbdbfdd5cf8b6ff9      1768  composer-queue-focused.txt
+ddbabca76d503b43f52c0df33375331230af400400fd2e959c2be1d9324576fc      5496  composer-steer-contract.txt
+65039bd7cc3292151d195372842c08bfb3e324a96443c53cc81048b12b697a88      8522  device-facts.txt
+8f5d3738462c224840061cb70f58ae7da8d770141677514e376002aeba9e929d    201964  final-01-coldstart-list.jpeg
+9b2ed12fadc19d9a5ca3418d763197f55bbf35e9c2aaf3476e81234b3e36fe1d    148857  final-02-b-open.jpeg
+a9ddb1066c513727dd42ba368954927292e717dc2ed80d0e3a079f8a4d072a48    176876  final-03-first-running.jpeg
+762ccb864feb23cd17affe48c1fdb7269f681fc279f910241c481f8a047f9a4e    190967  final-04-queue-pending.jpeg
+625e97f8f63860f62dc1d9a1bb7371dd183be469e6b378f489d82ebae458d5f2    171812  final-05-steer-pending.jpeg
+08e5cf6c5531e7a93cf9cfc2ef7032d26824efd9052f1349a92b5d340c7d345c    149083  final-06-after-steer-done.jpeg
+8c99584a4a84f40e3fab7d959d1cb122675002e41db25ab7a668c85da6eefe91    201745  final-07-final-list.jpeg
+05d3212bf879382d62229842a3d900445017d13a0dc1f81bd4ec33f34613aef9      2572  hap-facts.txt
+dd8e2d6f0cb805f4d8efd8bcf7cb56532f3f837f3274d99a5b7d45f136d16049      7954  home-stat-after.json
+9e8c641c7ecf3953acf8f5889f3e2e494cd8ca39fc6a5ef4941f2bfe76d44b98      7953  home-stat-before.json
+de06b5ff1b42671fd848bae2d19376b4940eaf3f4ab9e2a58f3f4440b25f6b7d       683  home-stat-diff.cjs
+ecc12ab96fce56aad89ab6bfef64ee0d3c42eaa62b9492340d0f0b2e8b5e304d       481  home-stat-diff.txt
+d92d769b4bf4e2e49404ba3ea3bdf3e927532e446d367e31d01dd8395a0407c9       601  home-stat.cjs
+54b7bec3a0c142084fdb1d677c5910eb72fc633d0fe4b5076b9cddd190f70227    927962  host-after.json
+a9b5ebdee15e07a1ef9196d656faddad9b70d3669621b50ff8a649aa680cc31a    510240  host-before.json
+65ac0ad55204e63006ec786be50dda9aee4080416ec821218b3e5cc6216bfde3    698186  host-build1-after.json
+91ce812c46922ca2d56fa1077173a64e2fa7b5e0995b7dc805e3689b283106dc      5394  host-capture.mjs
+67c4d69100e4229dfe94c0485a8f6e79f9b580d9a12da0cfa9c9d85f81d7fdf7     13007  host-diff.txt
+137fb6558e82f26a6e8873582b40a747b5b23efc0d08ef3fcff393150be46a1a      7448  host-facts.txt
+c3d9c0a09365fe01bca4c76ad159c65aee2b9e5c03cba3f256c60fee9f507ee2    820976  host-queued.json
+51eefb1867aff0232761cb96ca19dfe9e88f76642e00566e81cb1bb6b953ca44      7806  hostdiff.cjs
+1f43a3c331cda6846b9b7fd40bd33b5d8ae0e67688617f3e45f406e6b3ba71f1     10200  leak-scan.cjs
+1ab5a46e90dadcfc93855072ad251c8cfe968a87b44217b0f64accc5f9f90fa8      4436  leak-scan.txt
+4e88872fcc93b2cd0c82a0d6d8a00e65edd8d1b9bab53ffc2ad10c00d6f83356      4063  ui-evidence-summary.txt
+6953d52633a532ce4f798c574064f0010198d0e124389f42baca009b46063954     84409  ui-final-01-coldstart-list.xml
+afe1f1922e0a09039a05289725b1e1c993b58bc3df4ac82831744a9be54bf268     86015  ui-final-02-b-open.xml
+2aadb6ac95d9fcfb9514c6aeab153835b8f99ff7e4cceb729f40e54fc1df2fa9     81760  ui-final-03-first-running.xml
+405075c1aa3c74084f23006f57825e7543ece194125007860b5e7778d3fdae5a     84846  ui-final-04-queue-pending.xml
+a854429b2e4ef03193eee094df2705983c969508e47d8e36c9f4eeb0fcf8030c     89772  ui-final-05-steer-pending.xml
+42637c86a93f016fea238cde6b43295da3bba8df87119049bee5017494730b24     85378  ui-final-06-after-steer-done.xml
+5313e759b810c58def8d5c5c523efc1075af3305bc026bff0db5d2b78a153a7d     84530  ui-final-07-final-list.xml
+8e9fc168eec25b25e1b7ac6f46369353f22cc61a6b3d23a34a75a2dbcebd0a6a      1535  ui-reader.mjs
+722d8a78805e37c29fa76b7e697e51bc82a5351d258bc2d4e70b49679e8ccfc2     22635  unit-tests.txt

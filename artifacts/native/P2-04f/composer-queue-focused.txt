@@ -1,0 +1,25 @@
+✔ P2-04e: parses live session/state and keeps queued + steering user items, hiding context (1.5519ms)
+✔ P2-04e: queue:null is a valid cold-session empty state; running must be boolean (0.0889ms)
+✔ P2-04e: malformed top-level state is unknown (null), never an invented empty queue (0.6025ms)
+✔ P2-04e: malformed queue rows are skipped and counted, not rendered or removable (0.1605ms)
+✔ P2-04e: multi-text parts join with newlines; non-text-only gets a placeholder; invisible parts are not raw JSON (0.1428ms)
+✔ P2-04e: queue text is bounded to 300 chars; rpcId and ids are trimmed (0.1239ms)
+✔ P2-04e: queueItemPreview collapses whitespace, ellipsizes and handles empty text (0.1582ms)
+✔ P2-04e: placement labels and accessibility text are explicit (0.1072ms)
+✔ P2-04e: count summary never hides non-message context silently (0.1392ms)
+✔ P2-04e: buildQueueRemoveArgs produces exact session/updateQueue remove request and rejects bad ids (0.231ms)
+✔ P2-04e: buildQueueStateArgs produces the exact session/state request and rejects empty/overlong session ids (0.1265ms)
+✔ P2-04e: parseQueueRemoveAccepted only accepts {accepted:true} (0.1011ms)
+✔ P2-04e: emptyComposerQueueState is an unknown/empty placeholder, not a parsed Host state (0.1006ms)
+✔ P2-04e: empty valid queue while running is valid and yields zero items (0.1466ms)
+✔ P2-04f: buildQueueSteerArgs produces the exact updateQueue steer request and rejects empty/overlong ids (0.1666ms)
+✔ P2-04f: parseQueueSteerAccepted only accepts {accepted:true} (0.2323ms)
+✔ P2-04f: canSteerQueueItem only offers steer for a running turn next-turn (queued) item (0.115ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.2637

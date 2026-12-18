@@ -1,0 +1,31 @@
+P2-04f build record (2 build attempts; build1 discarded after device test found a UI ForEach-key bug; build2 is final)
+====================================================================================================================
+
+Environment: D:\git\myremotedsh\scripts\env\activate.ps1 (HarmonyOS 7 / API 26 toolchain)
+Workdir: D:\git\myremotedsh\app
+Command: hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+Baseline at slice start: HEAD 71baeeb422e0d1719b0aa31c365876728a51b609 (P2-04e final record, 2026-12-19 02:36:02 +08; worktree clean).
+Slice worktree before commit: composer-queue.ts + tests/unit/composer-queue.test.ts + NativeWorkspacePage.ets edits (uncommitted during both builds/device tests).
+
+Build attempt 1 (discarded; NOT final):
+- start 2026-12-19 02:37:47.703 +08; end 02:38:00.521 +08; exit 0; BUILD SUCCESSFUL in 12 s 65 ms; 33 tasks in total: 17 executed, 16 up-to-date; CompileArkTS finished after 8 s 889 ms.
+- HAP: 4,035,017 B; mtime 2026-12-19 02:38:00.396 +08; sha256 cd3c834f9c3747207065931f8b95f4f04a42f2829e4ae95ba22afdd6089acff3.
+- 9 pre-existing ArkTS warnings + No signingConfig; no ERROR.
+- Installed once (install1) 02:38:03.408-02:38:03.981 +08; updateTime 02:38:03.097 +08; cold start1 02:38:06.353-02:38:06.735 +08 (Mission #215).
+- Device test on build1 (prompt #1 《灯》 1600 chars -> prompt #2 queued -> 提前注入) showed the Host steer effect correctly (turn 4: next-turn removed, next-step inserted, later user/message once in step 3), but the queue row stayed stale as 排队中 + 提前注入 because the ForEach key was only item.id while placement changed queued -> steering with the same id. Root cause confirmed in capture at 02:39:01.969 (events 80 = through seq79; steered item still rendered as 排队中) and fixed in source before build2 by keying item.id + placement + rpcId + text.
+- Build1 test Host writes are NOT discarded from the runtime: build1 test is disclosed and captured in host-build1-after.json (02:39:08.926 +08): turn 4 completed, B events 64 -> 92. Build1 temp captures are not part of evidence.
+- Build1 HAP was replaced by build2; it is historical/discarded and no evidence capture in final-* came from it.
+
+Build attempt 2 (FINAL; only final HAP):
+- start 2026-12-19 02:39:55.721 +08; end 02:40:08.412 +08; exit 0; BUILD SUCCESSFUL in 11 s 968 ms; 33 tasks in total: 17 executed, 16 up-to-date; CompileArkTS finished after 8 s 907 ms.
+- HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap; 4,035,235 B; mtime 2026-12-19 02:40:08.282 +08; sha256 ff12eb36cf68e6ee9da4f22199536b3db36e4d7e5a7af315276665701239f4fc.
+- 9 pre-existing ArkTS warnings (PairingApi.ets 34/35; MarkdownView.ets 128/148; ConversationView.ets 301; NativeWorkspacePage.ets 858/867; Index.ets 95/187) + No signingConfig; no ERROR. Same warning categories as P2-04e; NativeWorkspacePage warning lines shifted (853/862 in the historical P2-04e build, 858/867 on current worktree after P2-04e author fix lines + P2-04f steering additions; no new warning).
+- No build3, no later rebuild/reinstall; HAP hash/size/mtime unchanged through all 7 final captures and after them (rechecked after captures; see hap-facts.txt).
+- Previous HAP at slice start: P2-04e final 6bc6cf49674cfd8380d14ddb91ed08e5a470fd737fb5ce00e5a6e8d352ebd171 / 4,022,268 B / 02:05:34.492 +08 (replaced by build1, then build2; P2-04e evidence remains historical).
+
+Code diff (committed as feat):
+- app/entry/src/main/ets/core/composer/composer-queue.ts: buildQueueSteerArgs, canSteerQueueItem, parseQueueSteerAccepted; header comment.
+- app/entry/src/main/ets/workspace/NativeWorkspacePage.ets: steer state/single-flight/token-guarded handler; queued+running rows get 提前注入 (only 移除 once steering); 注入当前轮 label; shared busy color; status text; key includes placement/rpcId/text.
+- tests/unit/composer-queue.test.ts: +3 tests; focused 17/17; total 255/255 across 25 files.
+
+Raw logs: %TEMP%\p204f-build1.log and %TEMP%\p204f-build2.log (not committed); device logs referenced in device-facts.txt.

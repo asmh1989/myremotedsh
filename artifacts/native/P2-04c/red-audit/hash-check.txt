@@ -1,0 +1,17 @@
+== red-verifier P2-04c independent hash/manifest/blob/LF/history/HAP/chain check ==
+generatedAt: 2026-12-18T17:22:44.021Z
+HEAD: 3553b9fa2ca4eb2ae15b552ad4f29ba90b98b6ee
+checks: 9 total, 9 pass, 0 fail
+PASS chain: baseline 103eaf4 -> feat 7273ad1 -> author docs 3553b9f (HEAD); parents/times/stats exact
+PASS worktree: only red-audit untracked + docs/native-acceptance.md modified; git diff --check clean; no modifications to P2-04c author files/HEAD
+PASS author manifest: 55 rows / 56 top-level files (55 + manifest); covers all except manifest; no dup/missing/extra; 55/55 sha256+size
+PASS 56/56 top-level P2-04c files: HEAD blob == worktree (incl manifest; 20 JPEG + 20 dump + 36 text files)
+PASS LF / 0 CRLF: all 36 author text files (incl manifest) + red-audit text files
+PASS red-audit present and separate; 20 JPEG / 20 dump; no extra/missing screenshot names
+PASS historical manifests all valid against current worktree (all dirs except P2-04c; rows/sha/size; no files changed by this slice)
+PASS final HAP: bc15422a... / 3,870,127 B / mtime 2026-12-19 00:59:35.123 +08; not copied into evidence
+PASS build facts text: build1 fail/no HAP, build2 intermediate ad11931b/3,870,088 B/00:57:56.607, build3 final bc15422a/3,870,127 B; 3 builds/2 installs; 224/224; 20/20
+P2-04c rows=55 topFiles=56 rowsShaSizeOk=55/55 blobsEqWorktree=56/56 textLF=36/36 jpeg=20 dump=20
+red-audit files at this check (16): composer-model-focused-red.txt, evidence-check.mjs, evidence-check.txt, hash-check.mjs, hash-check.txt, host-check.mjs, host-check.txt, leak-audit.cjs, leak-audit.json, leak-audit.txt, logic-check.mjs, logic-check.txt, review.md, static-check.mjs, static-check.txt, unit-tests-red.txt
+historical manifest counts: {"P1-01":18,"P1-02":28,"P1-03a":52,"P1-03c":65,"P1-03d":81,"P1-03e":56,"P1-03f":59,"P1-03g":43,"P1-03h":41,"P1-04b":44,"P1-04c":55,"P1-04d":59,"P2-01":66,"P2-04":48,"P2-04b":65}
+note: red-audit files are intentionally NOT in the 55-row author manifest at review time; lead adds them at closure (manifest 55+red count).

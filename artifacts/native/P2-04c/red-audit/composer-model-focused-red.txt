@@ -1,0 +1,20 @@
+✔ parseModelCatalog: preserves the real catalog default, groups, model and ordered efforts (1.463ms)
+✔ parseModelCatalog: malformed top level yields null, invalid entries are skipped, empty groups is valid (0.2468ms)
+✔ parseModelChoice: requires non-empty provider/model; absent effort is "", invalid effort is rejected (0.1652ms)
+✔ parseModelSelectionProjection: reads {lastUsed,next}; missing/invalid projection is empty (0.881ms)
+✔ effectiveModelChoice: pending next wins over lastUsed, then catalog default, else null (0.2079ms)
+✔ modelSelectOptions: default row + one row per effort, labels and keys unique (0.5129ms)
+✔ modelSelectOptions: a model without reasoning efforts yields only its default row (0.1459ms)
+✔ activeModelOptionKey: pending > used > default; explicit effort and default rows both resolve (0.2048ms)
+✔ modelChoiceLabel: catalog names for model/effort, default row, unknown ids fall back (0.1918ms)
+✔ buildSelectModelArgs: exact request shape; default row omits reasoningEffort; invalid ids yield null (0.311ms)
+✔ parseSelectModelValue: reads Host-confirmed selected; malformed replies yield null (0.1367ms)
+✔ findModelOption: matches exact key and misses return null (0.0806ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104.5325

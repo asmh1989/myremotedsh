@@ -68,16 +68,23 @@ test('parseModelCatalog: preserves the real catalog default, groups, model and o
   assert.equal(c.failures, 0);
 });
 
-test('parseModelCatalog: malformed top level yields null, invalid entries are skipped, empty groups is valid', () => {
+test('parseModelCatalog: malformed top level yields null, invalid entries skipped, empty groups valid, real failures array ignored (N-L10)', () => {
   assert.equal(parseModelCatalog(null), null);
   assert.equal(parseModelCatalog({ groups: 'nope' }), null);
   assert.equal(parseModelCatalog({ default: {}, routableProviders: [] }), null);
-  const valid = parseModelCatalog({ groups: [], failures: 2.9 });
+  // N-L10: real Host models/catalog.failures is ModelCatalogFailure[] ({id,name,message}).
+  // This slice's legacy numeric field ignores the real array (always 0; no UI/failure display).
+  const valid = parseModelCatalog({ groups: [], failures: [] });
   assert.ok(valid);
   assert.equal(valid.groups.length, 0);
   assert.equal(valid.hasDefault, false);
-  assert.equal(valid.failures, 2);
-  assert.equal(parseModelCatalog({ groups: [], failures: -3 }).failures, 0);
+  assert.equal(valid.failures, 0);
+  const withFailures = parseModelCatalog({
+    groups: [],
+    failures: [{ id: 'np', name: 'np', message: 'catalog unavailable' }],
+  });
+  assert.ok(withFailures);
+  assert.equal(withFailures.failures, 0);
   const dirty = parseModelCatalog({
     default: { provider: 'p', model: 'm', reasoningEffort: '' },
     groups: [

@@ -1,0 +1,27 @@
+== red-verifier P2-04c independent logic/source sanity check ==
+generatedAt: 2026-12-18T17:16:24.440Z
+HEAD: ref: refs/heads/main (resolved in review)
+checks: 17 total, 17 pass, 0 fail
+PASS parseModelCatalog: real default/groups/ordered efforts preserved; empty real failures array accepted
+PASS parseModelCatalog: malformed top-level -> null; invalid entries skipped/deduped; empty groups valid
+PASS parseModelChoice: real omitted effort -> ""; trim; invalid/blank/overlong rejected
+PASS parseModelSelectionProjection: reads real {lastUsed,next}; missing/malformed fail-open
+PASS effectiveModelChoice: next > lastUsed > catalog.default > null
+PASS modelSelectOptions: real 6 rows (默认 + low/medium/high/xhigh/max), exact keys/labels
+PASS modelSelectOptions: model without reasoning efforts -> one 默认 row; duplicate groups/models deduped in parser
+PASS activeModelOptionKey: pending > lastUsed > catalog.default; default row "" and unknown -> ""
+PASS modelChoiceLabel: catalog names for model/effort; default row; unknown/empty fallback
+PASS buildSelectModelArgs: exact {request:{sessionId,provider,model,reasoningEffort?}}; default row omits field; invalid -> null
+PASS parseSelectModelValue: real Host {selected} explicit/default; malformed/missing -> null
+PASS findModelOption: exact key match; miss -> null
+PASS source: only session/selectModel is the model write; single call site, no auto-retry loop
+PASS source: success only on outcome.ok + valid selected; failure/uncertain never writes optimistic modelView; all call refresh
+PASS source: openHistory forces catalog read and resets state; back/overlay/back button close picker
+PASS source: private credential/config stores not imported/read by the model slice; no settings/describe or credentials call
+PASS source/test coverage: composer-model.test.ts has 12 tests and uses real Host shape (groups/default/failures []); page/model race paths have NO unit tests
+findings: 1
+FINDING F-1 - real models/catalog.failures (ModelCatalogFailure[]) is dropped; parser treats failures as a numeric count
+  expected: ModelCatalog.failures preserves/counts the real array (1 failure object) or the contract/docs explicitly say it is ignored
+  actual: parseModelCatalog returns failures: 0 (number) for failures:[{id,name,message}]; composer-model.ts:44 declares failures:number; :111 RawCatalog.failures?:Object; :287-291 only accepts typeof number; real array falls through to 0
+  evidence: DSH rc.3 source snapshot dsh-api-settings-controller/src/types.ts:72-93 (ModelCatalogFailure[] failures), models.ts:66-70; real author response failures:[]; composer-model.test.ts:45 uses [], :68 asserts 0, :75-80 uses fabricated numeric 2.9/-3. UI never reads failures.
+notes: PASS = independent assertion holds against composer-model.ts / page source. Pure-helper unit tests do not exercise page-level single-flight/session-race code; see review.md for race observations (N-L4 scope).

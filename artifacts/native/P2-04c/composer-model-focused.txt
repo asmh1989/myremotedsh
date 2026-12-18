@@ -1,15 +1,15 @@
-✔ parseModelCatalog: preserves the real catalog default, groups, model and ordered efforts (1.5871ms)
-✔ parseModelCatalog: malformed top level yields null, invalid entries are skipped, empty groups is valid (0.226ms)
-✔ parseModelChoice: requires non-empty provider/model; absent effort is "", invalid effort is rejected (0.1884ms)
-✔ parseModelSelectionProjection: reads {lastUsed,next}; missing/invalid projection is empty (0.2126ms)
-✔ effectiveModelChoice: pending next wins over lastUsed, then catalog default, else null (0.2016ms)
-✔ modelSelectOptions: default row + one row per effort, labels and keys unique (0.2923ms)
-✔ modelSelectOptions: a model without reasoning efforts yields only its default row (0.1613ms)
-✔ activeModelOptionKey: pending > used > default; explicit effort and default rows both resolve (0.1466ms)
-✔ modelChoiceLabel: catalog names for model/effort, default row, unknown ids fall back (0.1919ms)
-✔ buildSelectModelArgs: exact request shape; default row omits reasoningEffort; invalid ids yield null (0.306ms)
-✔ parseSelectModelValue: reads Host-confirmed selected; malformed replies yield null (0.1387ms)
-✔ findModelOption: matches exact key and misses return null (0.0841ms)
+✔ parseModelCatalog: preserves the real catalog default, groups, model and ordered efforts (1.7341ms)
+✔ parseModelCatalog: malformed top level yields null, invalid entries skipped, empty groups valid, real failures array ignored (N-L10) (0.2953ms)
+✔ parseModelChoice: requires non-empty provider/model; absent effort is "", invalid effort is rejected (0.1877ms)
+✔ parseModelSelectionProjection: reads {lastUsed,next}; missing/invalid projection is empty (0.5335ms)
+✔ effectiveModelChoice: pending next wins over lastUsed, then catalog default, else null (0.1652ms)
+✔ modelSelectOptions: default row + one row per effort, labels and keys unique (0.4225ms)
+✔ modelSelectOptions: a model without reasoning efforts yields only its default row (0.1676ms)
+✔ activeModelOptionKey: pending > used > default; explicit effort and default rows both resolve (0.137ms)
+✔ modelChoiceLabel: catalog names for model/effort, default row, unknown ids fall back (0.2235ms)
+✔ buildSelectModelArgs: exact request shape; default row omits reasoningEffort; invalid ids yield null (0.3615ms)
+✔ parseSelectModelValue: reads Host-confirmed selected; malformed replies yield null (0.1452ms)
+✔ findModelOption: matches exact key and misses return null (0.0793ms)
 ℹ tests 12
 ℹ suites 0
 ℹ pass 12
@@ -17,4 +17,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 100.1416
+ℹ duration_ms 109.0489

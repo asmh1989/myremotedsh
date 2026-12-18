@@ -1,0 +1,29 @@
+== red-verifier P2-04c independent Host snapshot / zstd log / projcache / home-inventory check ==
+generatedAt: 2026-12-18T17:17:40.493Z
+scope: host-before/after.json + author temp home-inventory metadata (no credential content) + original runtime (read-only) + DSH rc.3 source snapshot (read-only). Full user paths and credential hash values are not printed.
+checks: 13 total, 13 pass, 0 fail
+PASS host-before/after: capturedAt, count/sessions, workspace baseline 2 projects; archived/pinned []; workspace byte-identical
+PASS snapshot diff: 24->24, no add/remove, exactly 2 changed rows; A/B fields exactly as documented; other 22 identical
+PASS host-diff.json matches independent recomputation (2 changed rows; changedSessionCount=2; notes carry build2/build3 + no-zero-write + credential caveat)
+PASS A log: 26435 B, 24 records = header + 23 events seq0..22; mtime 17:01:11.387Z; B log 556 B, 6 records = header + 5 events seq0..4; mtime 16:59:55.882Z
+PASS A event types: expected 23-event sequence (seq4 model/selection; seq10 user/message; seq15 request/header; seq19 assistant/message; seq21 turn/end; seq22 title)
+PASS B events are NOT only model/selection: seq0 permission/preset, seq1 sandbox/mode, seq2 approval/policy, seq3 session/end-seed, seq4 model/selection low; 0 user / 0 assistant
+PASS event timestamps: A seq4 00:58:35.276+08, B seq4 00:59:55.679+08, A seq10 01:01:09.095+08; seq19 01:01:11.006; turn/end 01:01:11.009; title 01:01:11.178
+PASS build attribution holds: A High event (00:58:35.276) precedes build3 install (00:59:38.192) -> build2 intermediate; B Low (00:59:55.679) + prompt (01:01:09.095) follow build3 install -> build3 final
+PASS projcache A/B: ms rows + expected projection view; file sizes/mtimes 28798/3614 and 17:01:16.185Z/17:00:00.687Z; view next=pending??lastUsed -> A High/High, B Low
+PASS author home inventory metadata: before/after 57 entries; only 5 differ (A/B logs + projcache + .credentials.yaml); profile patch & workspace unchanged; build2-mid state 56 entries (sanitized) has A 557/proj 3615/patch 1463
+PASS F-1 evidence: temp before/now/after inventories contain .credentials.yaml sha256+size; raw now/mid still include it; sanitized mid drops it; contradicts "content never read/copied/hashed" claims
+PASS current runtime read-only stat: home 57 files; A/B log+projcache, profile patch 1462, workspace hash & cordis.patch content low intact; .credentials.yaml size now 58651 @ 01:08:00.578+08 (post-evidence drift; content NOT read)
+PASS DSH rc.3 source contract: selectModel preserves omitted effort and returns {selected}; modelSelection view next=pending??lastUsed; ModelCatalog.failures is ModelCatalogFailure[]
+findings: 2
+FINDING F-2 [doc/evidence must-fix (MF-2, no code/HAP change)] - Author claims .credentials.yaml was never read/copied/hashed, but temp home inventory hashed it (and hometree reads every file).
+  p204c-hometree.cjs does fs.readFileSync(p) on all home files and stores sha256+size; p204c-home-before/now/after.json include a .credentials.yaml entry with a 64-hex sha256 + size (values not printed; before 56641 -> now 57043 -> after 58249); p204c-home-mid-build2-sanitized.json drops that entry. Content is not in repo and hash is not committed, but the words "未读取/未复制/未哈希", "never read, copied or hashed", "not read/copied/hashed" in README/host-facts/host-diff.json/cjs/manifest/leak-scan/acceptance/caps are factually wrong. Correct wording: app never reads it; author temp inventory read bytes in-process to compute sha256+size for change detection; content never printed/copied into repo; no credential hash committed; temp inventory only in %TEMP%.
+FINDING F-3 [low / informational (post-evidence runtime drift; not a P2-04c defect)] - .credentials.yaml current stat differs from author after-snapshot (58249 -> 58651, mtime 17:08:00.578Z), after evidence window.
+  Read-only stat at review time: home still 57 files; A/B logs (26435/556), profile patch 1462, workspace hash equal; only credential store size/mtime drifted after author after-snapshot (17:01:50Z). Content was NOT read. Do not attribute this drift to P2-04c or treat author 01:01:50 58249 B as false.
+notes:
+- Host event truth for B: 5 records = 3 setup + session/end-seed + model/selection (low); 0 user/0 assistant. README §5 "仅 model/selection" and host-facts line 25 are false -> MF-1 doc-only (author accepted; see static-check).
+- "tap" times 00:58:38 / 00:59:59 in host-facts/README/hap-facts are actually capture times; Host event times are 00:58:35.276 / 00:59:55.679 +08. Build2/build3 attribution still holds (A High event precedes build3 install 00:59:38.192; B Low/prompt follow).
+- A/B projcache mtime B 17:00:00.687Z is after final-04 capture 16:59:58.999Z; chip/note came from selectModel response; final-06/07 subsequently show recorded Low. Not a contradiction.
+- No stop/cancel/rename/archive/create/attachment events in A/B logs; B has no messages; A has 1 human user/message + 1 assistant/message + runtime-context records; total B 空对话 count 2->1.
+- `.credentials.yaml` content was not read by red; only stat + author temp inventory metadata. Current size/mtime drift is recorded as F-3, not an MF.
+- Author after-inventory hash/file equality: before/after only five entries differ (A log, B log, A projcache, B projcache, .credentials.yaml); profile patch returns to same sha; workspace sha e0a8...; 57-file inventory.

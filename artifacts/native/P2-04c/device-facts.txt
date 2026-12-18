@@ -10,13 +10,13 @@ All flow below is from final build 3 unless explicitly marked as build 2 interme
 Scope delivered: 按 Host 能力增加模型与推理等级选择. Composer above the input has a `模型 <model> · <effort>` chip (tap row/更改). Tap opens a bottom-sheet picker from `models/catalog`; each row is one selection (默认 = omit reasoningEffort, or one effort). Current selection = pending `next` > `lastUsed` > catalog default. Choosing a row sends exactly one `session/selectModel` (never auto-retried). The picker subtitle explicitly says the Host may also save the selection as its default. No Preset / queue / attachments / @ / / / external keyboard / IME are in this slice.
 
 Initial Host state at final build 3 start (inherited from build 2 intermediate, see host-facts):
-- catalog.default = { np, vigo-dsv41-flash, reasoningEffort: high }; A projections.modelSelection.next = High (recorded by build 2 intermediate at 00:58:38); B unrecorded (next/lastUsed null).
+- catalog.default = { np, vigo-dsv41-flash, reasoningEffort: high }; A projections.modelSelection.next = High (recorded by build 2 intermediate; Host model/selection seq4 event time 00:58:35.276 +08; capture final-04 00:58:38); B unrecorded (next/lastUsed null).
 
 Final build 3 flow captured:
 1. 00:59:44 final-01: cold-start list; 24 sessions / Host 2 projects / ungrouped 18; 刷新于 12-19 00:59 · 47 ms; same-name project 3 sessions / 空对话 2; rows 1-2 新会话, row 3 P0-04 同名目录 B.
 2. 00:59:50 final-02: open second row B (session-a2962f22-26a1-48ed-9564-266919f1d270); 事件 4 / 用户 0 / 助手 0 / 隐藏 4; chip "vigo-dsv41-flash · High". Because openHistory now re-reads models/catalog, B shows the actual current default High (not a cached Low).
 3. 00:59:53 final-03: open picker on B; 当前：vigo-dsv41-flash · High（默认/未记录）; rows: 默认, Low, Medium, High(当前), Xhigh, Max; subtitle discloses Host may save default; footer says only Host catalog entries are shown and no API key/credential is read/displayed; selection is not auto-retried.
-4. 00:59:59 final-04: tap Low (option 1 / reasoningEffort=low); only one session/selectModel; accepted; picker closes; 事件 5 / 用户 0 / 助手 0 / 隐藏 5; chip "vigo-dsv41-flash · Low"; note "已切换：vigo-dsv41-flash · Low（Host 已确认；会话级）". Host: B projections next=Low; catalog.default back to Low (default restored to its pre-slice value).
+4. final-04 capture 00:59:59: tap Low (option 1 / reasoningEffort=low); Host model/selection seq4 event time 00:59:55.679 +08; capture time is not the tap time; only one session/selectModel; accepted; picker closes; 事件 5 / 用户 0 / 助手 0 / 隐藏 5; chip "vigo-dsv41-flash · Low"; note "已切换：vigo-dsv41-flash · Low（Host 已确认；会话级）". Host: B projections next=Low; catalog.default back to Low (default restored to its pre-slice value).
 5. 01:00:07 final-05: back to list; 24 / 2 / 18; 刷新于 01:00 · 30 ms; 空对话 2.
 6. 01:00:11 final-06: reopen B; 事件 5; chip "vigo-dsv41-flash · Low" (recorded selection survives navigation).
 7. 01:00:14 final-07: picker on B; 当前：vigo-dsv41-flash · Low（会话记录）; Low row marked 当前.

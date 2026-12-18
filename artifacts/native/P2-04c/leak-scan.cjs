@@ -101,7 +101,7 @@ lines.push('images in P2-04c: ' + images.length + ' JPEG (' + images.join(', ') 
 lines.push('image bytes are not text-scanned; the 20 retained JPEGs contain only mock/empty-session UI, Host model ids np/vigo-dsv41-flash, reasoning labels, one ASCII+Chinese prompt "请只回复：P2-04C 模型选择通过。" and reply "P2-04C 模型选择通过。"; no credentials/tokens.');
 lines.push('image dimensions all 1320x2232: ' + allImages1320x2232 + '; unique image sha256: ' + imageHashes.size + ' of ' + images.length + ' (' + (imageHashes.size === images.length ? 'all unique' : 'DUPLICATES') + ')');
 lines.push('docs/native-acceptance.md is not in the author scanner scope (it has pre-existing baseline lines); red should include it in the full repo scan.');
-lines.push('host-before/after.json are sanitized snapshot helper output: fixture cwd prefixes are %TEMP%; origin http://2.0.1.2:3092; session/workspace UUIDs are non-secret; no owner URL/token/cookie/credential; Host config/credential store content is never read or copied.');
+lines.push('host-before/after.json are sanitized snapshot helper output: fixture cwd prefixes are %TEMP%; origin http://2.0.1.2:3092; session/workspace UUIDs are non-secret; no owner URL/token/cookie/credential; app never reads the Host config/credential store; author TEMP home inventory read+hashed it in-process (sha256+size) for change detection; content never printed/parsed/copied into repo, no hash committed/retained in repo.');
 lines.push('red-audit/ is red\'s independent workspace and is excluded here; it will be included unchanged in the closure manifest.');
 lines.push('');
 lines.push('high-risk literal hits: ' + hits.length);
@@ -118,7 +118,7 @@ lines.push('- `unit-tests.txt` / `composer-model-focused.txt` contain words like
 lines.push('- Origin http://2.0.1.2:3092, 127.0.0.1:5555, session UUIDs, workspace UUIDs, %TEMP% cwd placeholders are expected non-secret evidence.');
 lines.push('- 3 build attempts (build1 failed ArkTS compile; build2 installed intermediate with stale cached catalog default, 7 captures discarded; build3 final), 2 installs for P2-04c. Build2 HAP/screenshots are not kept as evidence.');
 lines.push('- No raw RPC/mux frame transcript; device captures are hdc uitest dumps + snapshot_display JPEGs. App ledger: 2 session/selectModel calls (A High on build2; B Low on build3), 1 session/prompt (A, build3), no stop/create/rename/archive/pin/workspace write.');
-lines.push('- Host config/credential store changed during the slice; its content is deliberately not read/copied/hashed. See host-facts.txt for disclosure.');
+lines.push('- Host config/credential store changed during the slice; app never reads it. Author TEMP home inventory read+hashed it in-process (sha256+size) for change detection; content was never printed/parsed/copied into repo and no hash was committed (temp inventory only in %TEMP%, not retained). See host-facts.txt / README MF-2 for disclosure.');
 const out = lines.join('\n') + '\n';
 fs.writeFileSync(OUT, out, 'utf8');
 process.stdout.write(out);

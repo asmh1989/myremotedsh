@@ -1,0 +1,37 @@
+== red-verifier P2-04c independent docs/scope/contract static check (author HEAD 3553b9f snapshot) ==
+generatedAt: 2026-12-18T17:22:31.906Z
+HEAD: 3553b9fa2ca4eb2ae15b552ad4f29ba90b98b6ee
+checks: 10 total, 10 pass, 0 fail
+PASS docs diff vs baseline 103eaf4: only additions, plus the single §0 overview line replacement; no historical deletions
+PASS design rule "安全和存储" line unchanged vs baseline; workspace only +1 insertion row; P1 five / P2 six boxes all [ ]
+PASS required sections/anchors exist: top P2-04c, P2 row, §4U/4U.1..4U.5, caps §22, workspace row, ledger; P2 row anchor resolves to 4U heading (GitHub-style slug)
+PASS scope/non-completion wording consistent: P2-04 not complete, P1-05 not complete, Preset/queue/attachments/@//not done, not default native, Web unchanged
+PASS build facts consistent across README/build/hap-facts/manifest/docs: build1 fail, build2 intermediate ad11931b, build3 final bc15422a / 3,870,127 B / 00:59:35.123, 3 builds/2 installs, 224/224, 20/20
+PASS Host attribution wording consistent: 2 selectModel + 1 prompt; build2 A High/default High; build3 B Low/A prompt; default High->Low restored; no positive "zero Host writes" claim; build2 not attributed to final
+PASS N-L1..N-L9 disclosed in README/4U/caps (all non-must-fix wording); author leak claims: 0 high-risk + 1 baseline; 18 text files; 20 JPEG/20 dump; acceptance excluded
+PASS author manifest 55 rows / 56 top files; 20 JPEG+20 XML; status AUTHOR DELIVERY pending red; N-L1–N-L9; no completion claim; red-audit not in author manifest
+PASS README links/files referenced exist; host-before/after/diff/build/unit/focused/leak/reader present; no HAP copied; docs design untouched
+PASS author evidence does not claim P2-04c must-fix-free before red; §4U.4 marked pending; §4U.5 pending; P2 row author state; no false completion
+doc findings at author HEAD (to be fixed/rechecked): 8
+FINDING F-1 [doc-only must-fix (MF-1; author accepted)] - B event wording says "only model/selection"; actual B has 5 events = 3 setup + session/end-seed + model/selection.
+  lines/refs: README line(s) 75; host-facts line(s) 25. Host-check independently decoded B seq0 permission/preset, seq1 sandbox/mode, seq2 approval/policy, seq3 session/end-seed, seq4 model/selection low; 0 user/0 assistant.
+FINDING F-2 [doc-only must-fix (MF-2; author accepted)] - Many docs/evidence claim .credentials.yaml "未读取/未复制/未哈希" (never read/copied/hashed), but author temp home inventory read+hashed it.
+  lines/refs: README 73,77,87; host-facts 12,31; host-diff.json 60; host-diff.cjs 6,52; manifest 12; leak-scan.txt 29; acceptance 4U lines 26,28,38,47 (plus top/P2/ledger: 78,1994); caps §22 7.
+  proof: host-check F-2: p204c-hometree.cjs does fs.readFileSync(p)+sha256 on all home files; p204c-home-before/now/after.json include .credentials.yaml {sha256,size} (64-hex; values not printed; 56641->57043->58249); sanitized mid file omits it. Content not in repo/no committed hash, but read/hash words are false. See host-check.txt.
+FINDING F-3 [low / doc precision (author accepted; fix with MF commit)] - "tap" times 00:58:38 (A High) and 00:59:59 (B Low) are capture-file times, not Host event times.
+  lines/refs: {"host-facts":[7,11],"README":[39,52,70],"hap-facts":[15],"build.txt":[11],"manifest":[]}; Host event times are A seq4 2026-12-18T16:58:35.276Z = 00:58:35.276+08 and B seq4 2026-12-18T16:59:55.679Z = 00:59:55.679+08 (host-check). A prompt tap 01:01:08.748 vs event 01:01:09.095 is separate and plausible. Attribution unchanged (A event < build3 install 00:59:38; B event after).
+FINDING F-4 [low / doc precision (author accepted; fix with MF commit)] - README line 29 says "无记录时高亮默认行"; real default High highlights the High row (device final-03), not the 默认 (omit effort) option row.
+  lines/refs: README 29; logic-check activeModelOptionKey(emptyModelSelection(), realCatalog()) = np/vigo-dsv41-flash/high; dump final-03 has 当前 on model-option-3 (High), not option-0 (默认). Correct: highlights the row matching catalog.default; only when default carries no effort is it the 默认 row.
+FINDING F-5 [low / doc precision + reserved race windows (author accepted; fix wording in MF commit)] - N-L4 says page failure/race/single-flight paths are unit-tested; only pure helpers have unit tests. Page guard overclaims / stale-reply windows observed in code.
+  lines/refs: README 32,84; 4U 23,34,35. Only composer-model.test.ts (12 pure-helper tests) exists; no page/race unit test. Read-only code review finds: (a) backToList keeps historySessionId + modelSelectingKey; a late A success reply can pass sessionId===historySessionId and apply after returning to list / reopen A; (b) selectModelOption clears modelSelectingKey BEFORE the sessionId guard, so a late A reply can clear B's in-flight selectingKey and allow a second B select; (c) openHistory clears modelSelectingKey and there is no per-selection op token, so same-session back/reopen/new-select can let an old reply overwrite newer state. Not device-reproduced; failure/latency edge only; reserve as low (page-level). Correct N-L4 to "失败/竞态仅代码审查（纯 helper 有单测；页面单飞/在途/迟到回读无单测/未设备注入）"; narrow README line 32 "单飞/切会话/离页" claims.
+FINDING F-6 [low / N-L1 precision] - Error copy says 「重读模型状态」, but the actual overlay control is labelled 「重读」 (id model-state-retry; a11y 重读当前会话模型状态); it is only rendered when modelReadState==="failed".
+  lines/refs: README/4U N-L1; overlay code NativeWorkspacePage.ets:6991-6999; error copy :3348/:3355; hidden after successful auto re-read. Already disclosed as N-L1; suggest correcting label wording while updating N-L1.
+FINDING F-7 [LOW / doc+test-only downgrade (N-L10; NOT code/HAP must-fix; lead decision; recheck wording after fix)] - Real Host models/catalog.failures is ModelCatalogFailure[], but parser treats failures as a number and drops the real array; no UI consumer. Docs/tests must stop claiming real-shape failures handling.
+  lines/refs: README lines 27,83; 4U lines 11,34,48; caps §22 lines ; test synthetic numeric fixtures composer-model.test.ts:75-80; real-shape test should assert array ignored and document N-L10. logic-check F-1; host-check DSH rc.3 source contract (types.ts ModelCatalogFailure[], models.ts array). No source/HAP change accepted to keep build3 lineage; real Host currently failures:[]; failures not displayed.
+FINDING F-8 [low / doc polish (author accepted)] - Minor wording: "其余 57 文件清单中无变化" -> "57 文件清单中其余文件无变化"; host-facts "B stays 空对话 1 of 2?" is an awkward question mark (final list 空对话 1 = B only; A not blank by then).
+  lines/refs: README line 76; host-facts line 38
+notes:
+- This static check is a snapshot at author HEAD 3553b9f. F-1/MF-1 and F-2/MF-2 are doc-only must-fix; F-3..F-6/F-8 are low/doc precision; F-7 is the lead-accepted doc/test-only downgrade N-L10 (no code/HAP change). No source/HAP/device change is required for any finding.
+- Links/anchors: P2 row anchor matches current §4U heading by GitHub-style slug; if lead rewrites the heading, the P2 row anchor must be updated in the same commit.
+- Author leak report says 0 high-risk / 1 baseline / 18 text files / 20 JPEG / 20 dump; acceptance excluded from author scan. Red full scan is leak-audit.txt.
+- Do not claim P2-04 or P1-05 complete; P2 six / P1 five boxes stay [ ]; native experimental preview; Web unchanged.

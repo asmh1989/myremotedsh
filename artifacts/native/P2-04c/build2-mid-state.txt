@@ -1,0 +1,13 @@
+P2-04c build 2 intermediate mid-state evidence (sanitized sizes only; no credential hash)
+=========================================================================================
+Source: author TEMP home inventory JSON (`%TEMP%\p204c-home-now.json`, not committed; 57 entries), captured at 2026-12-18T16:58:44.664Z = 2026-12-19 00:58:44.664 +08 — after build 2 intermediate A High selection and before build 3 final was built/installed.
+Method: author TEMP script read each home file and computed sha256+size for change detection; `p204c-home-mid-build2-sanitized.json` (56 entries) omitted the `.credentials.yaml` entry; no hash from this inventory is reproduced here or committed. The app itself never reads `.credentials.yaml`. See README MF-2 / N-L7 disclosure.
+
+Compared with `host-before.json` snapshot (00:58:09.319 +08, also from author TEMP inventory):
+- `.credentials.yaml` (Host config/credential store; may contain API key material / Host default state; content not printed/copied): 56641 -> 57043 B
+- `profiles/web/cordis.patch.yml`: 1462 -> 1463 B
+- A session log (`sessions/...session-814ba92c-3295-46fd-9962-ac26d6ae1fa3/session.v4.jsonl.zstd`): 431 -> 557 B
+- A project cache (`storages/session_projcache/sessions/session-814ba92c-3295-46fd-9962-ac26d6ae1fa3.json`): 3550 -> 3615 B
+- All other 53 entries unchanged (including B session log 431 B / B projcache 3550 B).
+
+Supporting attribution (not from this file): build 2 intermediate HAP ad11931b... was installed 00:58:09.524–00:58:10.172; Host A `model/selection` seq4 event time 00:58:35.276 +08 (build 2); build 3 final HAP bc15422a... built 00:59:35.123 / installed 00:59:38.192–00:59:38.714; B `model/selection` low Host event time 00:59:55.679 +08 (build 3); final after snapshot 01:01:50.511 +08 shows A log 26435 B / A projcache 28798 B / B log 556 B / B projcache 3614 B; profile patch 1462 B; `.credentials.yaml` 58249 B.

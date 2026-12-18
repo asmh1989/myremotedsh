@@ -12,6 +12,6 @@ Final HAP (build 3): app/entry/build/default/outputs/default/entry-default-unsig
 Intermediate HAP (build 2; NOT final, replaced; no artifacts committed):
   sha256: ad11931b8c9947876f4672b4c360b97f59891041e54a0d9db33dc26c2e7a9d7f
   bytes:  3870088; mtime 2026-12-19 00:57:56.607 +08; installed 00:58:09.524-00:58:10.172; updateTime 1797613089254 = 00:58:09.254; cold start 00:58:10.862.
-  Used only to set A to High (00:58:38) and for 7 discarded captures (00:58:19-00:59:08). All committed final-01..20 captures are from build 3 final (00:59:44-01:01:44).
+  Used only to set A to High (Host model/selection seq4 event time 00:58:35.276 +08; capture final-04 00:58:38) and for 7 discarded captures (00:58:19-00:59:08). All committed final-01..20 captures are from build 3 final (00:59:44-01:01:44).
 
 Previous slice HAP (replaced): b861d5875a07d506f5cfaf3ef42ee0e69225780758a54ebe3c9171bf72be41da / 3,767,421 B / 00:26:37.729 (P2-04b final).

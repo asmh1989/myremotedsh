@@ -1,0 +1,23 @@
+== red-verifier P2-04c independent evidence check (20 JPEG + 20 dumps) ==
+generatedAt: 2026-12-18T17:16:44.320Z
+scope: artifacts/native/P2-04c final-01..20 JPEG/XML; author README/device-facts used only for claims cross-check; all JPEGs manually viewed.
+results: 14 total, 14 pass, 0 fail
+PASS 20 JPEG + 20 dumps present; stems/suffixes match one-to-one final-XX-*.jpeg <-> ui-final-XX-*.xml
+PASS 20/20 JPEG are 1320x2232 and 20/20 sha256 distinct (manual visual review: all 20 viewed)
+PASS all 20 dumps parse as JSON with root attributes and non-trivial node counts
+PASS list screens final-01/05/10/17/18/20: 24 sessions / 2 Host projects / 18 ungrouped; same-name 3; blank 2 before reply, 1 after
+PASS final-02: B opened after cold start, events 4, chip High, A/B order, no picker/current
+PASS final-03: picker on unrecorded B -> 当前 High（默认/未记录）; 6 options; High row has 当前; subtitle/footer present
+PASS final-03/07/09/12/14: Max row (model-option-5) is clipped at 440vp: height 100 vs 160 for other rows; no scroll/Max selection evidence
+PASS final-04: B Low confirmed once -> events 5, chip Low, Host-confirmed note, picker closed
+PASS final-06/07: reopened B shows Low; events 5; picker says Low（会话记录）, Low row current
+PASS final-08/09: A still High while global default is Low; A picker says High（会话记录）, High row current
+PASS cold start final-10..14: list still 24/2/18; B Low retained, A High retained; pickers show recorded values
+PASS final-15: A prompt 19 chars focused; system keyboard/right button present; chip High; Toggle OFF; 发送 enabled; 19字 footer
+PASS final-16: completed reply -> events 23/1/1/0/21; prompt; 思考过程 · 105 字; exact reply; chip High; input empty; send disabled
+PASS final-17/18/20: A title P2-04C 模型选择通过, blank count 2->1, 24/2/18; final-19 cold-start A retains messages/reasoning/reply/High/empty input
+notes:
+- 20 JPEG all 1320x2232, 20/20 sha256 distinct; 20 dump stems match; all 20 manually viewed (final-03/07/09/12/14 visibly show the clipped Max row at the bottom).
+- Dump facts match README §4 rows / ui-evidence-summary / device-facts except wording findings recorded in static-check: B "仅 model/selection" (actual 5 events incl 3 setup + end-seed + model/selection; see host-check), and "tap" timestamps (Host events 00:58:35.276 / 00:59:55.679 vs capture times).
+- final-04 projcache mtime 17:00:00.687Z is ~1.7 s after final-04 capture 16:59:58.999Z; chip/note came from selectModel response, and subsequent 06/07 show recorded Low; not a contradiction.
+- No error/retry/uncertain/race state is captured in any dump; N-L1/N-L2/N-L4 remain code-only/untested.

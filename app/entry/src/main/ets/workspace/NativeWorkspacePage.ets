@@ -93,6 +93,12 @@ import {
   isHostProjectGroupKey,
 } from '../core/sessions/session-project-tree';
 import {
+  RECENT_PAGE_SIZE,
+  RecentBrowserView,
+  buildRecentBrowser,
+  filterSidebarSessions,
+} from '../core/sessions/session-recent';
+import {
   SessionCreateArgs,
   buildSessionCreateArgs,
   buildWorkspaceSessionCreateArgs,
@@ -238,6 +244,8 @@ export struct NativeWorkspacePage {
   @State sessionFilter: string = 'all';
   @State collapsedProjects: string[] = [];
   @State pinnedProjects: string[] = [];
+  @State sessionViewMode: string = 'tree'; // tree | recent (local preference)
+  @State recentVisibleLimit: number = RECENT_PAGE_SIZE;
   // P1-03b/04b: create a real session in a cwd project and verify its readback.
   @State createPhase: string = 'idle'; // idle | creating | success | error | uncertain
   @State createBusy: boolean = false;
@@ -863,9 +871,20 @@ export struct NativeWorkspacePage {
   // P1-03a/04a/05a: local session-list workbench (cwd grouping fallback)
   // -------------------------------------------------------------------------
 
-  private sessionBrowser(): SessionBrowserView {
+  /** Current active/archived pool before any origin or search/filter rule. */
+  private rawSessionPool(): SessionSummary[] {
     const partition: ArchivedPartition = partitionSessionsByArchived(this.sessions, this.archivedIds);
-    const pool: SessionSummary[] = this.showArchived ? partition.archived : partition.active;
+    return this.showArchived ? partition.archived : partition.active;
+  }
+
+  /**
+   * P1-03e: Web's sidebar `sessionVisible` hides subagent/side rows. Apply the
+   * same origin rule to both the project tree and the recent view. Returns a
+   * fresh visible pool for the tree builders; the recent builder does its own
+   * pass so it can report how many hidden-origin rows were excluded.
+   */
+  private treeBrowser(): SessionBrowserView {
+    const pool: SessionSummary[] = filterSidebarSessions(this.rawSessionPool());
     if (this.officialTreeActive()) {
       return buildOfficialProjectBrowser(
         pool,
@@ -885,6 +904,92 @@ export struct NativeWorkspacePage {
       this.collapsedProjects,
       this.pinnedProjects,
     );
+  }
+
+  private recentViewActive(): boolean {
+    return this.sessionViewMode === 'recent';
+  }
+
+  /**
+   * P1-03e/04e: local flat "最近" view over the loaded snapshot. Recency sort,
+   * origin filter, pinned-first order and local paging all live in the pure
+   * session-recent helper; no RPC or Host write happens here.
+   */
+  private recentBrowser(): RecentBrowserView {
+    return buildRecentBrowser(
+      this.rawSessionPool(),
+      this.sessionQuery,
+      this.showArchived ? 'all' : this.sessionFilter,
+      this.wsPinnedIds,
+      RECENT_PAGE_SIZE,
+      this.recentVisibleLimit,
+    );
+  }
+
+  /**
+   * Summary/empty-state view consumed by SessionsScreen. Tree mode returns the
+   * tree derivation unchanged. Recent mode keeps the tree groups for row
+   * context (owner project/name) while totals/no-match follow the recent view.
+   */
+  private sessionBrowser(): SessionBrowserView {
+    const tree: SessionBrowserView = this.treeBrowser();
+    if (!this.recentViewActive()) {
+      return tree;
+    }
+    const recent: RecentBrowserView = this.recentBrowser();
+    return {
+      query: tree.query,
+      filter: tree.filter,
+      total: recent.total,
+      matched: recent.matched,
+      running: recent.running,
+      blank: recent.blank,
+      groupCount: recent.matched > 0 ? 1 : 0,
+      groups: tree.groups,
+      hasSearchOrFilter: recent.hasSearchOrFilter,
+      hasNoMatch: recent.hasNoMatch || (recent.emptyAll && this.sessions.length > 0),
+      emptyAll: recent.emptyAll,
+    };
+  }
+
+  /** Owning project/un-grouped group for a recent row (menu + group label). */
+  private recentOwnerGroup(item: SessionSummary): SessionBrowserGroup {
+    const groups: SessionBrowserGroup[] = this.treeBrowser().groups;
+    for (let groupIndex = 0; groupIndex < groups.length; groupIndex++) {
+      const group: SessionBrowserGroup = groups[groupIndex];
+      for (let rowIndex = 0; rowIndex < group.sessions.length; rowIndex++) {
+        if (group.sessions[rowIndex].sessionId === item.sessionId) {
+          return group;
+        }
+      }
+    }
+    return {
+      key: '__recent_fallback__',
+      name: '最近会话',
+      cwd: item.cwd,
+      workspaceId: '',
+      displayPath: sessionDisplayPath(item.cwd),
+      duplicateName: false,
+      isNoProject: true,
+      sessions: [item],
+      matchedCount: 1,
+      runningCount: item.running ? 1 : 0,
+      blankCount: item.blank ? 1 : 0,
+      updatedAt: item.updatedAt,
+      collapsed: false,
+      pinned: false,
+    };
+  }
+
+  private recentPagingText(): string {
+    const recent: RecentBrowserView = this.recentBrowser();
+    return `已显示 ${recent.visibleRows.length} / ${recent.matched} 条`
+      + (recent.hasMore ? ` · 还有 ${recent.remaining} 条` : ' · 已全部显示');
+  }
+
+  private recentLoadMoreLabel(): string {
+    const recent: RecentBrowserView = this.recentBrowser();
+    return `加载更多（剩余 ${recent.remaining}）`;
   }
 
   /**
@@ -929,29 +1034,60 @@ export struct NativeWorkspacePage {
   }
 
   private groupingModeLabel(): string {
+    if (this.recentViewActive()) {
+      if (this.showArchived) {
+        return `最近视图（已归档）：最近更新倒序（本机）· 置顶优先 · 已排除 subagent/side · 每页 ${RECENT_PAGE_SIZE} 条`;
+      }
+      return `最近视图：最近更新倒序（本机）· 置顶优先 · 已排除 subagent/side · 每页 ${RECENT_PAGE_SIZE} 条`;
+    }
     if (this.officialTreeActive()) {
       return `项目树：Host 项目 ${this.hostProjectGroupCount()} 个 + 未分组会话 ${this.ungroupedMatchedCount()} 个（workspace/follow）`;
     }
     return '按目录分组（cwd 本机降级）';
   }
 
+  private resetRecentPaging(): void {
+    this.recentVisibleLimit = RECENT_PAGE_SIZE;
+  }
+
+  private setSessionViewMode(mode: string): void {
+    const next: string = mode === 'recent' ? 'recent' : 'tree';
+    if (this.sessionViewMode === next) {
+      return;
+    }
+    this.sessionViewMode = next;
+    this.resetRecentPaging();
+  }
+
+  private loadMoreRecent(): void {
+    const recent: RecentBrowserView = this.recentBrowser();
+    if (!recent.hasMore) {
+      return;
+    }
+    this.recentVisibleLimit = recent.visibleLimit + RECENT_PAGE_SIZE;
+  }
+
   private onSessionQueryChange(value: string): void {
     this.sessionQuery = value;
+    this.resetRecentPaging();
   }
 
   private setSessionFilter(next: string): void {
     this.showArchived = false;
     this.sessionFilter = normalizeStatusFilter(next);
+    this.resetRecentPaging();
   }
 
   private toggleArchivedView(): void {
     this.showArchived = !this.showArchived;
+    this.resetRecentPaging();
   }
 
   private clearSessionFilters(): void {
     this.sessionQuery = '';
     this.sessionFilter = 'all';
     this.showArchived = false;
+    this.resetRecentPaging();
   }
 
   private toggleProjectCollapsed(key: string): void {
@@ -980,6 +1116,22 @@ export struct NativeWorkspacePage {
   }
 
   private listSummaryText(): string {
+    if (this.recentViewActive()) {
+      const recent: RecentBrowserView = this.recentBrowser();
+      const originNote: string = recent.excludedOriginCount > 0
+        ? ` · 已排除 subagent/side ${recent.excludedOriginCount}` : '';
+      const pageNote: string = ` · 已显示 ${recent.visibleRows.length}/${recent.matched}`
+        + (recent.hasMore ? ` · 还有 ${recent.remaining}` : '');
+      if (this.showArchived) {
+        return recent.hasSearchOrFilter
+          ? `最近（已归档）· 匹配 ${recent.matched} / ${recent.total}${pageNote}${originNote}`
+          : `最近（已归档）· 共 ${recent.total} 个会话${pageNote}${originNote}`;
+      }
+      if (recent.hasSearchOrFilter) {
+        return `最近 · 匹配 ${recent.matched} / ${recent.total}${pageNote}${originNote}`;
+      }
+      return `最近 · 共 ${recent.total} 个会话${pageNote}${originNote}`;
+    }
     const browser: SessionBrowserView = this.sessionBrowser();
     const archived: number = this.archivedIds.length;
     if (this.officialTreeActive()) {
@@ -1013,6 +1165,12 @@ export struct NativeWorkspacePage {
   }
 
   private filterDetailText(): string {
+    if (this.recentViewActive()) {
+      const recent: RecentBrowserView = this.recentBrowser();
+      const stateLabel: string = this.showArchived ? '已归档' : `状态筛选：${this.activeFilterLabel()}`;
+      return `视图：最近 · ${stateLabel} · 匹配中运行中 ${recent.running} · 空对话 ${recent.blank}`
+        + ` · 仅当前列表 · 已排除 subagent/side ${recent.excludedOriginCount}`;
+    }
     const browser: SessionBrowserView = this.sessionBrowser();
     const modeSuffix: string = this.officialTreeActive() ? ' · 分组：Host 项目 + 未分组' : '';
     if (this.showArchived) {
@@ -1023,6 +1181,25 @@ export struct NativeWorkspacePage {
 
   private noMatchMessage(): string {
     const query: string = this.sessionQuery.trim();
+    if (this.recentViewActive()) {
+      const recent: RecentBrowserView = this.recentBrowser();
+      if (this.showArchived) {
+        if (query.length > 0) {
+          return `最近（已归档）视图中没有符合“${query}”的会话；搜索/筛选仅作用于当前已加载的 ${this.sessions.length} 个会话，已排除 subagent/side ${recent.excludedOriginCount} 个。`;
+        }
+        return `当前没有可显示的已归档会话（已排除 subagent/side ${recent.excludedOriginCount} 个）；归档状态来自 workspace/follow 基线，归档不会删除会话或消息。`;
+      }
+      if (query.length > 0) {
+        return `最近视图中没有符合“${query}”${this.sessionFilter !== 'all' ? ' 且状态为“' + this.activeFilterLabel() + '”' : ''} 的会话；搜索/筛选仅作用于当前已加载的 ${this.sessions.length} 个会话，已排除 subagent/side ${recent.excludedOriginCount} 个。`;
+      }
+      if (recent.total === 0 && recent.excludedOriginCount > 0) {
+        return `当前 ${recent.excludedOriginCount} 个会话的 origin 为 subagent/side（子代理/侧聊），与 Web 侧栏一致不在最近视图/项目树显示；暂无普通会话。`;
+      }
+      if (this.archivedIds.length > 0 && this.sessionFilter === 'all') {
+        return `最近视图当前没有活跃会话（已归档 ${this.archivedIds.length} 个）；请切到「已归档」查看或恢复。`;
+      }
+      return `最近视图在当前状态筛选“${this.activeFilterLabel()}”下没有会话；筛选仅作用于当前已加载的 ${this.sessions.length} 个会话。`;
+    }
     const projectNote: string = this.officialTreeActive()
       ? ' 项目归属来自 workspace/follow 的 items/sessionIds；未加入任何项目的会话列在未分组会话。' : '';
     if (this.showArchived) {
@@ -3776,6 +3953,17 @@ export struct NativeWorkspacePage {
       .alignItems(VerticalAlign.Top)
 
       Row({ space: 8 }) {
+        this.SessionViewChip('tree', '项目树')
+        this.SessionViewChip('recent', '最近')
+        Blank()
+        Text('本机视图偏好')
+          .fontSize(TYPE_MICRO.size)
+          .fontColor($r('app.color.text_tertiary'))
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      Row({ space: 8 }) {
         TextInput({ text: this.sessionQuery, placeholder: '搜索标题 / 目录 / 会话 ID' })
           .id('session-search')
           .fontSize(14)
@@ -4171,6 +4359,9 @@ export struct NativeWorkspacePage {
           .alignItems(HorizontalAlign.Start)
         }
 
+        if (this.recentViewActive()) {
+          this.RecentSessionList()
+        } else {
         ForEach(this.sessionBrowser().groups, (group: SessionBrowserGroup) => {
           Column({ space: 8 }) {
             Row({ space: 8 }) {
@@ -4391,11 +4582,12 @@ export struct NativeWorkspacePage {
           .alignItems(HorizontalAlign.Start)
         }, (group: SessionBrowserGroup) => this.projectRenderKey(group))
 
-        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）。项目树来自 workspace/follow 的 items/title/path/sessionIds；默认未筛选视图也显示空的 Host 项目组（对齐 Web 默认树；搜索/状态筛选/已归档视图仍隐藏零匹配组）。点 Host 项目标题/路径可管理项目：新建项目（输入 Host 上已存在目录的绝对路径，不调用手机文件选择器）、重命名、上移/下移、删除注册；每个动作只发一次对应 workspace RPC，并用 workspace/follow 新基线回读项目状态/顺序，不自动重试；删除只删注册，不删目录/会话/消息。点「新建」仍按该 workspaceId 调一次 session/create；长按会话行可重命名或归档/恢复。仍未实现：远端项目置顶、会话手动排序（workspace/insertSessionBefore）、待处理/未读、分页懒加载、删除确认（rc.3 无 session/delete）。')
+        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）。项目树来自 workspace/follow 的 items/title/path/sessionIds；默认未筛选视图也显示空的 Host 项目组（对齐 Web 默认树；搜索/状态筛选/已归档视图仍隐藏零匹配组）。项目树与最近视图均按 Web 侧栏规则排除 origin=subagent/side。点 Host 项目标题/路径可管理项目：新建项目（输入 Host 上已存在目录的绝对路径，不调用手机文件选择器）、重命名、上移/下移、删除注册；每个动作只发一次对应 workspace RPC，并用 workspace/follow 新基线回读项目状态/顺序，不自动重试；删除只删注册，不删目录/会话/消息。点「新建」仍按该 workspaceId 调一次 session/create；长按会话行可重命名或归档/恢复。最近视图见上方「最近」切换（本机 updatedAt 排序 + origin 过滤 + 每页 10 条分页）。仍未实现：远端项目置顶、会话手动排序（workspace/insertSessionBefore）、待处理/未读、删除确认（rc.3 无 session/delete）、服务端分页/搜索。')
           .fontSize(11)
           .fontColor($r('app.color.text_tertiary'))
           .lineHeight(16)
           .width('100%')
+        }
       }
     }
     .width('100%')
@@ -4420,6 +4612,174 @@ export struct NativeWorkspacePage {
         this.setSessionFilter(value);
       })
   }
+
+  @Builder
+  SessionViewChip(mode: string, label: string) {
+    Text(label)
+      .id('session-view-' + mode)
+      .fontSize(12)
+      .fontWeight(this.sessionViewMode === mode ? FontWeight.Medium : FontWeight.Regular)
+      .fontColor(this.sessionViewMode === mode ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
+      .height(44)
+      .padding({ left: 14, right: 14 })
+      .textAlign(TextAlign.Center)
+      .backgroundColor(this.sessionViewMode === mode ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
+      .borderRadius(22)
+      .border({ width: 1, color: this.sessionViewMode === mode ? $r('app.color.brand_border') : $r('app.color.border') })
+      .accessibilityText(mode === 'recent'
+        ? `切换到最近视图（本机最近更新排序、origin 过滤、每页 10 条分页）${this.sessionViewMode === mode ? '，已选中' : ''}`
+        : `切换到项目树视图${this.sessionViewMode === mode ? '，已选中' : ''}`)
+      .onClick(() => {
+        this.setSessionViewMode(mode);
+      })
+  }
+
+  /**
+   * P1-03e/04e: flat "最近" list. Rows keep the same open/long-press actions as
+   * the project tree; paging is a local slice over the loaded snapshot (stable
+   * sessionId keys), never a Host query or write.
+   */
+  @Builder
+  RecentSessionList() {
+    Column({ space: 8 }) {
+      Row({ space: 6 }) {
+        Text('最近会话')
+          .fontSize(15)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.text_primary'))
+        Text('最近更新')
+          .fontSize(9)
+          .fontColor($r('app.color.on_brand_tint'))
+          .padding({ left: 5, right: 5, top: 2, bottom: 2 })
+          .backgroundColor($r('app.color.brand_tint'))
+          .borderRadius(6)
+        Text('本机排序')
+          .fontSize(9)
+          .fontColor($r('app.color.text_tertiary'))
+          .padding({ left: 5, right: 5, top: 2, bottom: 2 })
+          .backgroundColor($r('app.color.input_bg'))
+          .borderRadius(6)
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+      Text(`最近更新倒序（同一时间按 sessionId）· 置顶优先（Host pinnedSessionIds ${this.wsPinnedIds.length} 个）· 排除 subagent/side ${this.recentBrowser().excludedOriginCount} 个 · 每页 ${RECENT_PAGE_SIZE} 条 · 本机分页`)
+        .fontSize(TYPE_MICRO.size)
+        .fontColor($r('app.color.text_tertiary'))
+        .lineHeight(16)
+        .width('100%')
+      ForEach(this.recentBrowser().visibleRows, (item: SessionSummary) => {
+        Row({ space: 6 }) {
+          Column({ space: 5 }) {
+            Row({ space: 6 }) {
+              Text(sessionTitleOf(item))
+                .fontSize(14)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.text_primary'))
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .layoutWeight(1)
+              if (item.running) {
+                Text('运行中')
+                  .fontSize(10)
+                  .fontColor($r('app.color.warning'))
+                  .padding({ left: 6, right: 6, top: 3, bottom: 3 })
+                  .backgroundColor($r('app.color.warning_bg'))
+                  .borderRadius(6)
+              }
+              if (item.blank) {
+                Text('空对话')
+                  .fontSize(10)
+                  .fontColor($r('app.color.brand_text'))
+                  .padding({ left: 6, right: 6, top: 3, bottom: 3 })
+                  .backgroundColor($r('app.color.brand_tint'))
+                  .borderRadius(6)
+              }
+              if (!item.agentAvailable) {
+                Text('冷会话')
+                  .fontSize(10)
+                  .fontColor($r('app.color.text_tertiary'))
+                  .padding({ left: 6, right: 6, top: 3, bottom: 3 })
+                  .backgroundColor($r('app.color.input_bg'))
+                  .borderRadius(6)
+              }
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
+            Text(`更新 ${this.formatClock(item.updatedAt)} · ${this.recentOwnerGroup(item).name} · ${shortSessionId(item.sessionId)}`)
+              .fontSize(11)
+              .fontColor($r('app.color.text_tertiary'))
+              .width('100%')
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+          Text('›')
+            .fontSize(18)
+            .fontColor($r('app.color.text_tertiary'))
+        }
+        .width('100%')
+        .padding({ left: 12, right: 10, top: 10, bottom: 10 })
+        .backgroundColor($r('app.color.bg_base'))
+        .borderRadius(12)
+        .border({ width: 1, color: $r('app.color.border') })
+        .id('recent-row-' + item.sessionId)
+        .onClick(() => {
+          if (this.sessionMenuOpen || this.renameOpen || this.archiveOpen || this.archiveBusy
+            || this.projectMenuOpen || this.projectAdminBusy || this.projectAdminOpen) {
+            return;
+          }
+          this.openHistory(item);
+        })
+        .gesture(
+          LongPressGesture({ repeat: false, duration: 500 })
+            .onAction(() => {
+              this.openSessionMenu(item, this.recentOwnerGroup(item));
+            })
+        )
+        .accessibilityText(`最近会话 ${sessionTitleOf(item)}，${this.archivedIds.includes(item.sessionId) ? '已归档' : (item.running ? '运行中' : (item.blank ? '空对话' : (item.agentAvailable ? '可继续' : '冷会话')))}，项目 ${this.recentOwnerGroup(item).name}，会话 ${item.sessionId}，更新 ${this.formatClock(item.updatedAt)}；点按查看对话并发送文本，长按打开${this.archivedIds.includes(item.sessionId) ? '恢复' : '重命名/归档'}等会话操作`)
+      }, (item: SessionSummary) => item.sessionId)
+      Row({ space: 8 }) {
+        Text(this.recentPagingText())
+          .id('recent-paging')
+          .fontSize(TYPE_MICRO.size)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(16)
+          .layoutWeight(1)
+        if (this.recentBrowser().hasMore) {
+          Text(this.recentLoadMoreLabel())
+            .id('recent-load-more')
+            .fontSize(12)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .height(44)
+            .padding({ left: 14, right: 14 })
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.brand_border') })
+            .accessibilityText(`加载更多最近会话，已显示 ${this.recentBrowser().visibleRows.length} 条，剩余 ${this.recentBrowser().remaining} 条`)
+            .onClick(() => {
+              this.loadMoreRecent();
+            })
+        }
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+      Text('最近视图为本机偏好（不写 Host）：按 session/list 的 updatedAt 降序（同一时间按 sessionId），置顶会话按 Host pinnedSessionIds 优先；排除 origin=subagent/side（对齐 Web 侧栏）；空对话仍显示（沿用现有列表行为）；搜索/筛选/分页均只作用于已加载列表，不调用 session/search、不做服务端分页。')
+        .fontSize(11)
+        .fontColor($r('app.color.text_tertiary'))
+        .lineHeight(16)
+        .width('100%')
+    }
+    .width('100%')
+    .padding(12)
+    .backgroundColor($r('app.color.card'))
+    .borderRadius(SHELL.cardRadius)
+    .border({ width: 1, color: $r('app.color.border') })
+    .alignItems(HorizontalAlign.Start)
+  }
+
   // ---------------------------------------------------------------------------
   // P1-02 adaptive shell components
   // ---------------------------------------------------------------------------
@@ -5003,7 +5363,7 @@ export struct NativeWorkspacePage {
           })
         Text(this.sessionMenuArchived
           ? '当前提供恢复会话（一次 workspace/unarchiveSession + workspace/follow 新基线回读，不自动重试）。删除确认尚未接入（rc.3 无 session/delete）。'
-          : '当前提供重命名（一次 session/rename + session/list 回读）与归档会话（一次 workspace/archiveSession + workspace/follow 新基线回读，不自动重试）。删除确认尚未接入（rc.3 无 session/delete）；待处理/未读与分页懒加载仍为后续 P1-04 完整项。')
+          : '当前提供重命名（一次 session/rename + session/list 回读）与归档会话（一次 workspace/archiveSession + workspace/follow 新基线回读，不自动重试）。删除确认尚未接入（rc.3 无 session/delete）；待处理/未读、服务端分页/搜索仍为后续 P1-04 完整项（最近视图已提供本机每页 10 条分页）。')
           .fontSize(11)
           .fontColor($r('app.color.text_tertiary'))
           .lineHeight(16)

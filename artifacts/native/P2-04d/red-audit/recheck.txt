@@ -1,0 +1,17 @@
+== red-verifier P2-04d targeted RECHECK (author fix f07326c; read-only; first-round files preserved) ==
+generatedAt: 2026-12-18T17:57:06.203Z
+HEAD: f07326c12a0d11f85cb57e653ab410be2caaece0 (2026-12-19T01:55:09+08:00); parent: 437a89de17eba3b346b9b93c80de19fb56aaf516; feat: e4cff2c799e7b6c33c642deeb3f30a2660606338; baseline: 5091f3a1dc41763dcbaf3c207adf802343cfdc73
+checks: 7 total, 7 pass, 0 fail
+PASS chain/HEAD: HEAD f07326c (2026-12-19 01:55:09 +08) parent 437a89d; fix 25 files +1249/-106; 12 author evidence+manifest, 3 docs, 10 red-audit added; NO app/tests/HAP/jpeg/xml changes; HAP 350adccb…/3,969,243 B/01:40:30.811
+PASS manifest/HEAD: 76 rows/77 files = 66 author + 10 red + manifest; 76/76 sha+size; HEAD blobs==worktree; first-round 10 red files present and untouched-by-recheck; 56 text LF/0 CR; 21 JPEG+21 XML, 17 unique each, 4 expected pairs, all dims; red recheck additions untracked/not in manifest yet
+PASS MF-1 fixed: 57 keys each; 24 keys per file sanitized to sessions/--%ENC_CWD%--/ (no raw sessions/--C-...); 0 raw dash path in 3 files; session UUIDs/names/size/mtime preserved; diff 3 changed; source+diff sanitizers + leak-scan dash mask; author 26/0/1 + initial-miss disclosure
+PASS F-2 fixed: author README/device-facts/ui-evidence-summary/host-facts carry "Host projects 2 + ungrouped 18; project group 3 sessions / blank 1"; no ambiguous old "项目组 3"; workspace 2→2 still
+PASS F-3 fixed: README/host-facts seq6 = 1797615712150 (=01:41:52.150); author evidence no stale 1797615732150; host-after event actual 1797615712150; host data unchanged from first round
+PASS docs fix-state: anchor matches updated §4V heading; P2/P1-05 boxes [ ]; design rule line unchanged; README §7/§8, caps §23, workspace updated; fix 01:55 matches 01:55:09; D-L1–D-L10/R-L1 retained; no completion/overclaim; first-round 10 red files unchanged in HEAD manifest
+PASS tests: independent rerun after fix (no source/tests changes) 238/238 in 24 files, focused 14/14
+findings: 0
+NOTE red-audit worktree currently has first-round 10 + recheck additions: recheck-leak.cjs, recheck-leak.json, recheck-leak.txt, recheck.mjs, recheck.txt
+NOTE independent test rerun: 238/238 (24 files), focused 14/14, exit 0; no test log overwritten (first-round logs untouched).
+red-audit first-round 10 names: checks.mjs, checks.txt, composer-preset-focused-red.txt, leak-audit.cjs, leak-audit.json, leak-audit.txt, logic-check.mjs, logic-check.txt, review.md, unit-tests-red.txt
+red-audit worktree additions (recheck): recheck-leak.cjs, recheck-leak.json, recheck-leak.txt, recheck.mjs, recheck.txt
+leak recheck result is in recheck-leak.txt/.json (recheck-leak.cjs; first-round leak-audit.* preserved).

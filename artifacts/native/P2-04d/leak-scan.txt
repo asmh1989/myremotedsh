@@ -1,5 +1,5 @@
 == P2-04d author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T17:54:05.266Z
+generatedAt: 2026-12-18T17:58:45.701Z
 text files scanned: 26 (P2-04d evidence + changed docs/sources/tests; excludes scanner output, manifest, XML dumps and red-audit)
 images in P2-04d: 21 JPEG; PNG in dir: 0; XML dumps: 21
 image bytes are not text-scanned; the retained JPEGs show mock/empty sessions plus the existing A session from P2-04c (prompt "请只回复：P2-04C 模型选择通过。" / reply "P2-04C 模型选择通过。"), Host preset ids, model id np/vigo-dsv41-flash and reasoning labels; no credentials/tokens.

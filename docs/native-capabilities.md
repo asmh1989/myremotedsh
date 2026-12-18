@@ -300,9 +300,9 @@
 
 ---
 
-## 9. P2-01/02/03 只读前置切片：原生对话阅读器（2026-12-18；首轮部分通过，修复后待二轮）
+## 9. P2-01/02/03 只读前置切片：原生对话阅读器（2026-12-18；首轮部分通过 → 二轮通过（有保留，仅只读切片））
 
-> 用户新指示：参考 `https://github.com/ccch1mneyyy/dsh-Go` 的对话 UI，用**原生**做得和 DSH Web 原生一致，并支持实时流、Markdown 预览等。P1-01/02 收口后，lead 优先插入 P2-01/02/03 的**只读阅读器切片**；本节是该切片的实现/自测口径，**不改变 §4/§6/§7 的 P0 历史结论，不把 P2 勾为完成**，`docs/native-workspace.md` 的 P2-01..06 仍为 `[ ]`。红队复核与验收回填另记 `docs/native-acceptance.md`。证据：[artifacts/native/P2-01/README.md](../artifacts/native/P2-01/README.md)。**首轮 red 复核（HEAD `4b067ee` / HAP `434669b8`）= 部分通过（有保留，仅只读切片），MUST-01/02/03 见 §9.1；修复后 HAP `bd46c52e` 已提交，二轮待 red 复核；旧句若与 §9.1 冲突以 §9.1 为准。**
+> 用户新指示：参考 `https://github.com/ccch1mneyyy/dsh-Go` 的对话 UI，用**原生**做得和 DSH Web 原生一致，并支持实时流、Markdown 预览等。P1-01/02 收口后，lead 优先插入 P2-01/02/03 的**只读阅读器切片**；本节是该切片的实现/自测口径，**不改变 §4/§6/§7 的 P0 历史结论，不把 P2 勾为完成**，`docs/native-workspace.md` 的 P2-01..06 仍为 `[ ]`。红队复核与验收回填另记 `docs/native-acceptance.md`。证据：[artifacts/native/P2-01/README.md](../artifacts/native/P2-01/README.md)。**首轮 red（HEAD `4b067ee` / HAP `434669b8`）= 部分通过（有保留，仅只读切片）；二轮 red（HEAD `a44f121` / 修复 HAP `bd46c52e`，18:55）= 通过（有保留，仅只读切片），MUST-01/02/03 全部关闭，OPEN-54/55 保留；P2-01/02/03 完整仍未通过、workspace 六个 P2 框保持 `[ ]`、P2-04 仍只读。旧句若与 §9.1 冲突以 §9.1 为准。**
 
 **范围与事实**
 
@@ -323,13 +323,15 @@
 - **P2-03**：无自动重连（仅 lost/error 的「重连」按钮，未注入实测）；无 FPS/帧耗时、Emoji/代理对/长 Diff、长会话压测；每次 flush 重建可见行模型/Markdown，未做尾块局部失效；无精确 scroll anchor；45ms 是起测窗口不是性能结论；流式未闭合强调按字面显示（保守取舍）。
 - **P2-04 仍为只读占位**：手机端发送/停止/多行/草稿/键盘避让等未开始；本轮真实消息全部从电脑端 `tools/native-p05/prompt.mjs` 发出。dsh-Go 的再生成/分叉/版本/引用/编辑/语音/图片/审批提问等属后续 P2/P4/P6，不在本切片。
 
-**与 DSH Web / dsh-Go 的对照**：DSH Web 对话阅读/实时订阅/Markdown/工具折叠这一层，本切片用原生覆盖了主要阅读路径；DSH Web 的发送、停止、编辑重发、附件、交互审批/提问、任务面板、设置等仍未覆盖（P2-04/P2-05/P3+）。dsh-Go 的跟随与新内容按钮、折叠推理/工具、代码/表格/任务列表已按原生能力重写；其流式修补按更保守的原生口径实现；更丰富的消息动作与移动输入体验未全部移植。**结论：只读对话 UI 达到可演示阶段（lead 自测）；首轮 red = 部分通过（有保留），must-fix 修复后待二轮复核；不标通过；P0 未完成、原生仍实验预览、不得默认切换。**
+**与 DSH Web / dsh-Go 的对照**：DSH Web 对话阅读/实时订阅/Markdown/工具折叠这一层，本切片用原生覆盖了主要阅读路径；DSH Web 的发送、停止、编辑重发、附件、交互审批/提问、任务面板、设置等仍未覆盖（P2-04/P2-05/P3+）。dsh-Go 的跟随与新内容按钮、折叠推理/工具、代码/表格/任务列表已按原生能力重写；其流式修补按更保守的原生口径实现；更丰富的消息动作与移动输入体验未全部移植。**结论：只读对话 UI 达到可演示阶段（lead 自测）；二轮 red = 通过（有保留，仅只读切片），MUST-01/02/03 关闭、OPEN-54/55 保留；P2-01/02/03 完整仍未通过，P0 未完成、原生仍实验预览、不得默认切换。**
 
-### 9.1 首轮红队复核与 must-fix 修复（2026-12-18 18:40；待二轮）
+### 9.1 首轮红队复核、must-fix 修复与二轮复核（2026-12-18 18:40；二轮 18:55）
 
 - **首轮（HEAD `4b067ee`，HAP `434669b8…`）= 部分通过（有保留，仅只读切片）**：red 独立单测 91/91、design 5/5、增量 build 退出 0 且 HAP 未变、运行时 JSONL 79 事件/seq0..78、13 图逐张审阅、泄漏 0、consistency 107/107；发现 **P2-MUST-01**（流式修补对字面 `*`/`**`/反引号误补）、**P2-MUST-02**（follow 快照合并后旧页/footer 陈旧 + 旧页 no-op + hidden-only 误报）、**P2-MUST-03**（callId 配对文案失实；实际 speaker 工具名 LIFO）；OPEN-52 低项 10 条。详见 `artifacts/native/P2-01/red-audit/review.md`、`docs/native-acceptance.md` §4H、OPEN-49..53。
 - **MUST-01 修复**：`repairStreamingMarkdown` 屏蔽围栏代码块/行内代码后只补半截链接与未闭合反引号，不做 `*`/`**`/`_`/`~~` 全文奇偶补全；`parseInline` 不再对未闭合强调做投机样式（成对强调正常）；`markdown` 单测 11→12（字面 `2 * 3`、`int *p`、`SELECT *`、`2 ** 3`、`**kwargs`、星号列表、围栏后正文、未闭合围栏、成对强调、链接回归）。red PROBE 1–5 重跑已转正确；真流 `prompt-fix-literal-stars`/`prompt-fix-stream-markdown` 验证 `fix-live-05`、`fix-stream-03`、`fix-stream-04`。代价：流式中未闭合强调短暂按字面显示（已披露）。
 - **MUST-02 修复**：`flushConversationNow` 合并 follow 记录后用 `planOlderPage` 重算 `historyHasMore`（单页 79/27/104 事件 → 「已到最早」且无旧页按钮）；`ConversationView.onTick` 改由可见行变化或流式正文/思考变化驱动，hidden-only 不亮「有新内容」；新内容/回底 dump 已留存。**保留**：真多页前插成功路径、旧页锚点、hidden-only 旧页设备造例未实测（follow 快照一次给全量）；README/本节不再声称「旧页加载不抢锚点实测」。
-- **MUST-03 修复（改口径，未实现 callId 配对）**：README、本节、`native-workspace.md` 与代码注释统一为「按 speaker 工具名 LIFO 近似配对；callId 不参与 tool-result 配对；同名并发精确配对未实现」，与已知限制/测试一致并列入 P2-01 完整项。
+- **MUST-03 修复（改口径，未实现 callId 配对）**：README、本节、`native-workspace.md` 统一为「按 speaker 工具名 LIFO 近似配对；callId 不参与 tool-result 配对；同名并发精确配对未实现」，与已知限制/测试一致并列入 P2-01 完整项。代码行为一致；`conversation.ts` 顶部仍留一句旧 `name/callId` 注释（OPEN-55 残余；尝试改注释会使 HAP 字节变化，未重建/替换受审 HAP）。
 - **OPEN-52 低项**：L01 流式隐藏无效折叠标签；L02 表头链接；L04 尾去重按当轮 assistant 跨 notice（`conversation` 9→10 测）；L05 spanKey 含 href/image；L08 注释；L09 绝对措辞；L10 字数（prompt 约 700 字，实际回答 1,388 字符）；L06 新内容 dump 已留存（工具展开仍不可复核）；L07 新增 `manifest.txt` 并明列文件/哈希。保留：精确 callId、>14 行折叠、链接打开、真多页、重连、浅色/宽折叠/TalkBack/触区等缺口。
-- **当前状态**：修复 HAP `bd46c52e…`（18:33:35）/93 测/12 张同 HAP 截图/6 个 prompt JSON（11 次真实 prompt）；red 首轮产物与 `docs/native-acceptance.md` §4H 已提交留痕；**已请 red 二轮复核，结论未定；P2-01/02/03 完整仍未通过，workspace 六个 P2 框保持 `[ ]`，P2-04 仍只读占位，P0/P1 结论不变。**
+- **二轮（2026-12-18 18:55，red `review-round2.md` / `consistency-checks-round2.txt` / `behavior-probes-round2.txt` / `leak-audit-round2.txt` / `docs/native-acceptance.md` §4H.8）= 通过（有保留，仅只读切片）**：**P2-MUST-01/02/03 全部关闭，无未关闭 must-fix**；独立单测 93/93、design 5/5、增量 build exit0 1s390 且 HAP before=after `bd46c52e…`、设备 updateTime 18:33:42.933、运行时 104 events（11 user/11 assistant/hidden 82/entries 30）、12 图逐张审、6 prompt JSON 自洽（11 次真实 prompt 保留 6）、7 dumps、manifest 47/47 哈希匹配、泄漏 1138 文本/387 已知值/0 命中（P2 scope 76 文本新路径/高风险/12 图 secret+path 0）、consistency 88/88、3 个修复答案 682 流式前缀 124 次 repair 变化全部仅补反引号/`)`。
+- **二轮保留**：**OPEN-54（低–中，既有 parser 边界）**同段字面 `*`/`**` 后紧跟成对强调时 naive `findClosing` 错配（PROBE 5d：`计算 2 * 3 的结果，*重点* 说明`、`2 ** 3 = 8 和 **粗体**`）；转义/字面反引号 prose 多补尾反引号（5e）。本次未修复，已在 README §3 限定并列入后续 flanking 规则/测试。**OPEN-55（低，文档/证据）**：`conversation.ts` 顶部旧注释仍在；`spanKey` 仍未含 text 哈希；`onTick` 同 keyset 内容替换无流式变化理论不滚动；`ui/older-click.txt` 是首轮旧构建历史；真多页/隐藏旧页/工具展开/折叠/链接/剪贴板/重连/FPS/浅色/TalkBack/48vp 等既有未测保留披露。
+- **当前状态**：受审修复 HAP `bd46c52e…`（18:33:35，设备已安装、updateTime 18:33:42.933）/93 测/12 张同 HAP 截图/6 个 prompt JSON（11 次真实 prompt）；red 首轮与二轮产物、`docs/native-acceptance.md` §4H 已提交留痕。**收口注意**：lead 收口时为 OPEN-55 改 `conversation.ts` 注释并 build，发现 HAP 字节变化（`392c225e…`/3,019,912 B），回退注释后重建得 `b4b13a03…`（3,019,911 B，18:55:00；同一受审源码、非字节一致），本机 HAP 文件已不是 `bd46c52e…`，**设备未重装、仍为受审 `bd46c52e…`**；`build.txt` 保留 18:33 受审构建，详情见 README §2 与 manifest 前言。**P2-01/02/03 完整仍未通过，workspace 六个 P2 框保持 `[ ]`，P2-04 仍只读占位，P0/P1 结论不变。**

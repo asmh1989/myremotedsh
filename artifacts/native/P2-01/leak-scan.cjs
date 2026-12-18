@@ -7,7 +7,9 @@ const ROOT = process.cwd();
 const P2 = path.join(ROOT, 'artifacts/native/P2-01');
 const OUT = path.join(P2, 'leak-scan.txt');
 const EXT = new Set(['.md', '.txt', '.json', '.log', '.cjs', '.ts', '.ets']);
-const SELF = new Set(['leak-scan.cjs', 'leak-scan.txt']);
+// manifest.txt is excluded too so its hashes of leak-scan.txt/README do not
+// create a circular scan dependency; manifest itself carries no secrets.
+const SELF = new Set(['leak-scan.cjs', 'leak-scan.txt', 'manifest.txt']);
 const files = [];
 function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

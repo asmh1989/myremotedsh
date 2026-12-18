@@ -143,6 +143,7 @@ import {
   buildWorkspaceCreateArgs,
   buildWorkspaceDeleteArgs,
   buildWorkspaceRenameArgs,
+  canOpenWorkspaceCreate,
   classifyWorkspaceReadback,
   describeWorkspaceAdminFailure,
   parseWorkspaceCreateValue,
@@ -152,6 +153,7 @@ import {
   planWorkspaceMove,
   workspaceCreatePathInputError,
   workspaceRenameInputCheck,
+  workspaceTreeIsOfficial,
 } from '../core/workspaces/workspace-admin';
 
 const DOMAIN: number = 0xD5A0;
@@ -1022,7 +1024,9 @@ export struct NativeWorkspacePage {
    * still driven by the loaded session/list snapshot + workspace/follow sets.
    */
   private officialTreeActive(): boolean {
-    return this.wsFollowState === 'ready' && this.wsItems.length > 0;
+    // P1-03h: a ready baseline with 0 Host projects is authoritative too:
+    // show all sessions under 未分组 and keep 新项目 reachable for the first project.
+    return workspaceTreeIsOfficial(this.wsFollowState);
   }
 
   /**
@@ -1999,10 +2003,20 @@ export struct NativeWorkspacePage {
   }
 
   private canOpenProjectCreate(): boolean {
-    return !this.disposed && this.officialTreeActive() && !this.showArchived
-      && !this.createBusy && !this.renameBusy && !this.renameOpen
-      && !this.sessionMenuOpen && !this.archiveBusy && !this.archiveOpen
-      && !this.projectMenuOpen && !this.projectAdminBusy && !this.projectAdminOpen;
+    return canOpenWorkspaceCreate({
+      disposed: this.disposed,
+      wsFollowState: this.wsFollowState,
+      showArchived: this.showArchived,
+      createBusy: this.createBusy,
+      renameBusy: this.renameBusy,
+      renameOpen: this.renameOpen,
+      sessionMenuOpen: this.sessionMenuOpen,
+      archiveBusy: this.archiveBusy,
+      archiveOpen: this.archiveOpen,
+      projectMenuOpen: this.projectMenuOpen,
+      projectAdminBusy: this.projectAdminBusy,
+      projectAdminOpen: this.projectAdminOpen,
+    });
   }
 
   private openProjectCreateDialog(): void {

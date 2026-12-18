@@ -12,6 +12,50 @@ import type { WorkspaceProjectSummary } from '../sessions/session-archive';
 
 export type WorkspaceAdminOp = 'create' | 'rename' | 'move-up' | 'move-down' | 'delete';
 
+/**
+ * P1-03h: the official Host project tree is authoritative as soon as the
+ * `workspace/follow` baseline is ready — a ready baseline with ZERO projects
+ * is a real tree state (all sessions ungrouped), not a reason to fall back to
+ * cwd grouping. This also lets the first `workspace/create` entry stay
+ * reachable when Host currently has no registered project.
+ */
+export function workspaceTreeIsOfficial(wsFollowState: string): boolean {
+  return wsFollowState === 'ready';
+}
+
+/**
+ * Inputs copied from the page when deciding whether the Host project create
+ * dialog may open. Keeping the rule pure makes the zero-project case (and the
+ * existing busy/archived guards) directly testable without a device.
+ */
+export interface WorkspaceCreateEntryState {
+  readonly disposed: boolean;
+  readonly wsFollowState: string;
+  readonly showArchived: boolean;
+  readonly createBusy: boolean;
+  readonly renameBusy: boolean;
+  readonly renameOpen: boolean;
+  readonly sessionMenuOpen: boolean;
+  readonly archiveBusy: boolean;
+  readonly archiveOpen: boolean;
+  readonly projectMenuOpen: boolean;
+  readonly projectAdminBusy: boolean;
+  readonly projectAdminOpen: boolean;
+}
+
+/**
+ * P1-03h / P1-03d MF-1: allow `新项目` whenever the official baseline is
+ * ready — including 0 Host projects — and no other dialog/mutation is open.
+ * No project count is accepted as a gate: 0 is the exact case this entry
+ * exists to recover from.
+ */
+export function canOpenWorkspaceCreate(state: WorkspaceCreateEntryState): boolean {
+  return workspaceTreeIsOfficial(state.wsFollowState) && !state.disposed && !state.showArchived
+    && !state.createBusy && !state.renameBusy && !state.renameOpen
+    && !state.sessionMenuOpen && !state.archiveBusy && !state.archiveOpen
+    && !state.projectMenuOpen && !state.projectAdminBusy && !state.projectAdminOpen;
+}
+
 export interface WorkspaceCreateArgs {
   readonly request: {
     readonly path: string;

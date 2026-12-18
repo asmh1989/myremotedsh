@@ -6,6 +6,7 @@ import {
   buildWorkspaceDeleteArgs,
   buildWorkspaceInsertBeforeArgs,
   buildWorkspaceRenameArgs,
+  canOpenWorkspaceCreate,
   classifyWorkspaceReadback,
   describeWorkspaceAdminFailure,
   parseWorkspaceCreateValue,
@@ -15,10 +16,12 @@ import {
   planWorkspaceMove,
   workspaceCreatePathInputError,
   workspaceRenameInputCheck,
+  workspaceTreeIsOfficial,
 } from '../../app/entry/src/main/ets/core/workspaces/workspace-admin.ts';
 import type {
   WorkspaceAdminTarget,
   WorkspaceAdminOp,
+  WorkspaceCreateEntryState,
 } from '../../app/entry/src/main/ets/core/workspaces/workspace-admin.ts';
 import type { WorkspaceProjectSummary } from '../../app/entry/src/main/ets/core/sessions/session-archive.ts';
 
@@ -250,4 +253,69 @@ test('helpers do not mutate inputs', () => {
   planWorkspaceMove(items, 'alpha', 'down');
   classifyWorkspaceReadback(items, target({ op: 'move-down', workspaceId: 'alpha', expectedOrder: ['B', 'A', 'alpha'] }));
   assert.equal(JSON.stringify(items), snapshot);
+});
+
+function createEntryState(overrides: Partial<WorkspaceCreateEntryState> = {}): WorkspaceCreateEntryState {
+  return {
+    disposed: false,
+    wsFollowState: 'ready',
+    showArchived: false,
+    createBusy: false,
+    renameBusy: false,
+    renameOpen: false,
+    sessionMenuOpen: false,
+    archiveBusy: false,
+    archiveOpen: false,
+    projectMenuOpen: false,
+    projectAdminBusy: false,
+    projectAdminOpen: false,
+    ...overrides,
+  };
+}
+
+test('P1-03h: ready workspace/follow baseline is the official tree even with zero projects', () => {
+  assert.equal(workspaceTreeIsOfficial('ready'), true);
+  for (const state of ['off', 'connecting', 'error', 'disconnected', '']) {
+    assert.equal(workspaceTreeIsOfficial(state), false, state);
+  }
+  // The page no longer consults wsItems.length here; a ready, empty baseline
+  // is the exact 0-project state that must keep the official tree + 新项目.
+  assert.equal(canOpenWorkspaceCreate(createEntryState()), true);
+});
+
+test('P1-03h: project create entry is closed until the workspace baseline is ready', () => {
+  for (const state of ['off', 'connecting', 'error']) {
+    assert.equal(canOpenWorkspaceCreate(createEntryState({ wsFollowState: state })), false, state);
+  }
+  assert.equal(canOpenWorkspaceCreate(createEntryState({ disposed: true })), false);
+  assert.equal(canOpenWorkspaceCreate(createEntryState({ showArchived: true })), false);
+});
+
+test('P1-03h: any open dialog/busy write/menu still blocks the project create entry', () => {
+  const guards: (keyof WorkspaceCreateEntryState)[] = [
+    'createBusy', 'renameBusy', 'renameOpen', 'sessionMenuOpen', 'archiveBusy',
+    'archiveOpen', 'projectMenuOpen', 'projectAdminBusy', 'projectAdminOpen',
+  ];
+  for (const guard of guards) {
+    assert.equal(canOpenWorkspaceCreate(createEntryState({ [guard]: true })), false, guard);
+  }
+});
+
+test('P1-03h: first workspace/create readback verifies at index 0 and rejects a later index', () => {
+  const created = project('first', 'dsh-fixture', 'D:\\dsh-fixture');
+  const target: WorkspaceAdminTarget = {
+    op: 'create',
+    workspaceId: 'first',
+    expectedTitle: 'dsh-fixture',
+    expectedPath: 'D:\\dsh-fixture',
+    expectedOrder: [],
+    created: true,
+  };
+  const verified = classifyWorkspaceReadback([created], target);
+  assert.equal(verified.kind, 'verified');
+  assert.equal(verified.workspaceCount, 1);
+  assert.equal(verified.workspaceIndex, 0);
+  const later = classifyWorkspaceReadback([project('other', 'other', 'D:\\other'), created], target);
+  assert.equal(later.kind, 'mismatch');
+  assert.equal(later.detail, 'order');
 });

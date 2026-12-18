@@ -1,0 +1,16 @@
+== red-verifier P2-04b independent docs/scope/contract static check ==
+generatedAt: 2026-12-18T16:48:10.852Z
+HEAD: 089126eb7ffcf755c061ac6a9409c33744977676
+checks: 12 total, 12 pass, 0 fail
+PASS docs diff vs baseline: only additions + the single §0 overview line replacement; no historical section deletions
+PASS design rule "安全和存储" line unchanged vs baseline; only one insertion row appended to native-workspace.md
+PASS P2 six boxes and P1 five boxes remain [ ]; no checked P2-01..06 or P1-05
+PASS new acceptance sections/anchors present: top note, §0 tail, P2 row, §4T + 4T.1-4T.5, §8 ledger row
+PASS scope statements: NOT P2-04 complete, NOT P1-05 complete, not default native, Web unchanged, slice only
+PASS no send/stop in slice; accepted-send clearing is code-only; P2-04a history not re-run; 18 images are not send/stop
+PASS build disclosure: 4 attempts / 2 installs, build3 plain-Preferences never committed, unused store, final HAP facts, Mission #194, old HAP replaced non-A/B
+PASS limits disclosed: accepted clear, toggle-off cold-start, pre-existing asset merge, login switch, concurrency, Asset failure, limits, TalkBack
+PASS MF-1 corrections: badge facts, build3 attribution, host-diff header, ledger note, leak-scan note, acceptance/caps/workspace
+PASS code scope: feat 6 files only; docs/fixes touch no app/tests/HAP; page deletions limited to expected wiring (not send/stop/rpcId body)
+PASS author leak scan current: 0 high-risk + 4 baseline (1 P0-06 disclosure + 3 Index cookie signature false positives), 18 JPEG not text-scanned
+PASS stale Preferences comments are still present in final code (low doc-only, recorded; not fixed in this slice)

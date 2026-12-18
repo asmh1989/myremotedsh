@@ -1,0 +1,38 @@
+== red-verifier P2-04b independent P2-04b leak / evidence-hygiene scan ==
+generatedAt: 2026-12-18T16:48:24.272Z
+scope: all repo text files for known-secret literals; P2 scope text (P2-04b evidence+red-audit and files changed since 313ae48) for high-risk patterns and user-path disclosure; P2-04b screenshots for known-secret/path byte literals and visual review; baseline for NEW classification = pre-round2 HEAD 313ae48)
+repo text files scanned: 1665 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes P0/P1 evidence and red-audit)
+P2-04b text files scanned: 28 (incl. red-audit; excludes this scanner's own two outputs)
+P2 scope text files: 73 (P2-04b + 59 changed paths since baseline, deduped)
+P2-04b screenshots: 18 (final-01-coldstart-tree.jpeg, final-02-a-empty.jpeg, final-03-a-typed-saving-off.jpeg, final-04-a-saving-on.jpeg, final-05-a-reopen-saved.jpeg, final-06-b-open-saving-on.jpeg, final-07-b-typed-saved.jpeg, final-08-after-restart-tree.jpeg, final-09-a-restored.jpeg, final-10-b-restored.jpeg, final-11-b-cleared.jpeg, final-12-a-empty-after-clear.jpeg, final-13-a-empty-after-restart.jpeg, final-14-final-list.jpeg, final-16-a-saving-off.jpeg, final-17-off-typed.jpeg, final-18-off-after-restart-empty.jpeg, final-19-final-list-off.jpeg)
+runtime dirs discovered: 5 (dsh-native-p04, dsh-native-p04-backup-p103h, dsh-native-p04-empty, dsh-remote-e2e, dsh-remote-e2e-401)
+p07-cookie.txt loaded as secret source: true (value never printed)
+P1/P2-temp query-token/cookie candidate literals harvested (values never printed): 1
+distinct known secret values loaded: 604 {"owner-token":4,"credential-secret":9,"cookie-fingerprint-key":293,"deviceId":291,"generic-credential-scalar":2,"anonymous-user-id":3,"p07-node-owner-cookie":1,"temp-cookie-literal":1}
+known-secret literal hits in repo text files: 0
+known-secret byte literal hits in P2-04b screenshots: 0
+full-user-path byte literal hits in P2-04b screenshots: 0
+P2-04b scope high-risk pattern matches: 12 (baseline pre-existing=3, NEW=9 [benign function-signature repeats=9, REAL NEW high-risk=0]; scanned 73 text files)
+  baseline pre-existing high-risk counts by file (not introduced by P2): {"app/entry/src/main/ets/pages/Index.ets":3}
+  HIGH [NEW] artifacts/native/P2-04b/leak-scan.cjs:62 [cookie-header-value len=20]
+  HIGH [NEW] artifacts/native/P2-04b/leak-scan.cjs:66 [cookie-header-value len=20]
+  HIGH [NEW] artifacts/native/P2-04b/leak-scan.cjs:68 [cookie-header-value len=20]
+  HIGH [NEW] artifacts/native/P2-04b/leak-scan.txt:14 [cookie-header-value len=20]
+  HIGH [NEW] artifacts/native/P2-04b/leak-scan.txt:15 [cookie-header-value len=20]
+  HIGH [NEW] artifacts/native/P2-04b/leak-scan.txt:16 [cookie-header-value len=20]
+  HIGH [NEW] artifacts/native/P2-04b/manifest.txt:11 [cookie-header-value len=20]
+  HIGH [NEW] artifacts/native/P2-04b/red-audit/leak-audit.cjs:214 [cookie-header-value len=20]
+  HIGH [NEW] artifacts/native/P2-04b/red-audit/leak-audit.cjs:302 [cookie-header-value len=20]
+  HIGH [baseline] app/entry/src/main/ets/pages/Index.ets:117 [cookie-header-value len=20]
+  HIGH [baseline] app/entry/src/main/ets/pages/Index.ets:276 [cookie-header-value len=20]
+  HIGH [baseline] app/entry/src/main/ets/pages/Index.ets:284 [cookie-header-value len=20]
+  benign-signature repeats (same pre-existing `cookie: RemoteCookie` function parameter text in the new author scanner/notes/manifest; not a credential): 9 in artifacts/native/P2-04b/leak-scan.cjs, artifacts/native/P2-04b/leak-scan.txt, artifacts/native/P2-04b/manifest.txt, artifacts/native/P2-04b/red-audit/leak-audit.cjs
+P2-04b scope full user-path occurrences (path disclosure, NOT secrets): 2 files; rule totals {"windows-user-root-generic":12,"literal-user-path":9,"dash-encoded-user-path":1}
+  new (not present in baseline 313ae48) path occurrences: 0
+  TESTPATH docs/native-acceptance.md x21 baseline x21 new x0 lines=[167,168,316,375,403,434,485,1564,1566,1654,1706,1723] {"windows-user-root-generic":11,"literal-user-path":9,"dash-encoded-user-path":1}
+  TESTPATH docs/native-capabilities.md x1 baseline x1 new x0 lines=[230] {"windows-user-root-generic":1}
+P2-04b scope 40+ hex literals: 342 in 14 files (expected: HAP/file SHA-256 in facts/ledger; no known secret matched separately)
+byte-identical P2-04b screenshot groups (incl. cross-check against P1 screenshots): 0
+P2-04b screenshot set: expected 18, actual 18; extra=[]; missing=[]
+pass (0 known-secret hits, 0 REAL NEW high-risk matches; 9 benign repetitions of the pre-existing `cookie: RemoteCookie` function-signature false-positive text in new scanner/notes/manifest are classified separately; 0 NEW user-path occurrences, 0 screenshot secret/path byte hits): true
+note: baseline pre-existing matches are those whose exact line also exists in the pre-P2-04b HEAD 313ae48; they are reported for transparency and are not attributed to P2-04b.

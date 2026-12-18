@@ -1,0 +1,24 @@
+== red-verifier P2-04b independent evidence check (18 JPEG + 18 dumps) ==
+generatedAt: 2026-12-18T16:47:09.573Z
+scope: 18 JPEG, 18 dumps, MF-1 facts
+checks: 18 total, 18 pass, 0 fail
+PASS 18 JPEG: expected stems, final-15 absent, all 1320x2232, 18/18 sha distinct
+PASS 18 dumps: exact matching stems, JSON parse, all LF/no CR
+PASS 18-view JPEG review: red visually inspected all 18 (recorded in review.md) and observed screenshots agree with dumps
+PASS list dumps: A/B rows only 空对话; sole 冷会话 node is third row at [1038,2129][1164,2148] in all 4 lists
+PASS list counts/refresh: 24 sessions, Host 2, ungrouped 18, times 00:26/27/28/29
+PASS A/B history screens: title 新会话, session IDs, 事件 4/用户 0/助手 0, empty-state text
+PASS final-02/16/18 (empty OFF): TextArea empty, send disabled, no Toggle/footer
+PASS final-03 (OFF+typed): DRAFT-A 18 chars, focused, send enabled, footer OFF text, Toggle false, no 清除
+PASS final-04 (opt-in): Toggle true, note 已开启, 清除 appears, A draft retained
+PASS final-05 (reopen same process): A saved footer/Toggle on/清除/18 chars; send enabled
+PASS final-06/07 (B isolation): B initial empty, Toggle on, no A leak; after typing B=18 chars
+PASS final-08 (cold start list): A/B only 空对话, 冷会话 only third row; no stale draft visible
+PASS final-09/10 (post-restart): A/B restored exactly, not focused, send enabled, Toggle true, 清除, 18-char footer
+PASS final-11/12/13 (clear-all): B cleared + note + send disabled; A also empty; after restart A still empty, Toggle stays on
+PASS final-17 (OFF typed 20 chars): DRAFT-OFF-no-persist, footer OFF, Toggle false, no 清除, send enabled
+PASS final-18 (OFF after restart): A empty, send disabled, no footer/Toggle; pref stayed OFF (contrast final-13 Toggle on)
+PASS no send/stop evidence: send button never clicked in dumps; no history events beyond 4; no message text in any dump
+PASS MF-1: all corrected evidence/docs state A/B only 空对话 + sole 冷会话 third row + build3 attribution (no old positive claim)
+red visual review: all 18 JPEGs (final-01..14, final-16..19) viewed one-by-one via read_image; screenshots agree with dumps.
+badge finding (MF-1 accepted by lead): A/B rows in final-01/08/14/19 show ONLY 空对话; the single 冷会话 node in each list is third row P0-04 同名目录 B [1038,2129][1164,2148] (never opened).

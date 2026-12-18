@@ -1,0 +1,25 @@
+✔ P2-04b: utf8 byte length counts ASCII, CJK and surrogate-pair emoji correctly (0.9385ms)
+✔ P2-04b: draft storage key is login-scoped, sanitized and stays below 80 bytes (0.272ms)
+✔ P2-04b: multiple per-session drafts round-trip exactly, preserving order and newlines (0.9642ms)
+✔ P2-04b: blank, empty, duplicate and oversized drafts are not persisted (0.3016ms)
+✔ P2-04b: byte budget keeps the most recent drafts and drops older ones first (0.286ms)
+✔ P2-04b: count cap keeps only the newest COMPOSER_DRAFT_MAX_ITEMS drafts (0.2758ms)
+✔ P2-04b: malformed, old-version and wrong-shape payloads fail closed to no drafts (0.8878ms)
+✔ P2-04b: duplicate session ids in a raw payload keep the later entry; over-budget raw trims oldest (0.1827ms)
+✔ composer: per-session drafts update, isolate and clear immutably (0.7467ms)
+✔ composer: input height grows per wrapped/explicit line and caps (0.7176ms)
+✔ composer: prompt/cancel request builders match P0-06 wire shapes (0.7002ms)
+✔ composer: accepted flag is strict (0.1525ms)
+✔ composer: prompt outcomes are conservative and never clear on uncertainty (0.2629ms)
+✔ composer: send guard blocks blank, in-flight/accepted-awaiting-follow, and an unchanged uncertain draft (0.1357ms)
+✔ composer: open turn vs completed snapshot and hidden control events (0.3519ms)
+✔ composer: rpcId reconciliation only trusts a human user/message (0.2224ms)
+✔ composer: abort/error turn-end kinds are read from the newest turn/end only (0.1623ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.3703

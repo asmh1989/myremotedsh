@@ -1,0 +1,221 @@
+{
+  "generatedAt": "2026-12-18T16:48:27.969Z",
+  "base": "313ae485cde02a7623aed18c60ce57f2c4d10758",
+  "classifyBase": "313ae485cde02a7623aed18c60ce57f2c4d10758",
+  "scannedRepoTextFiles": 1665,
+  "p2TextFiles": 28,
+  "scopeTextFiles": 73,
+  "p2ScreenshotFiles": [
+    "final-01-coldstart-tree.jpeg",
+    "final-02-a-empty.jpeg",
+    "final-03-a-typed-saving-off.jpeg",
+    "final-04-a-saving-on.jpeg",
+    "final-05-a-reopen-saved.jpeg",
+    "final-06-b-open-saving-on.jpeg",
+    "final-07-b-typed-saved.jpeg",
+    "final-08-after-restart-tree.jpeg",
+    "final-09-a-restored.jpeg",
+    "final-10-b-restored.jpeg",
+    "final-11-b-cleared.jpeg",
+    "final-12-a-empty-after-clear.jpeg",
+    "final-13-a-empty-after-restart.jpeg",
+    "final-14-final-list.jpeg",
+    "final-16-a-saving-off.jpeg",
+    "final-17-off-typed.jpeg",
+    "final-18-off-after-restart-empty.jpeg",
+    "final-19-final-list-off.jpeg"
+  ],
+  "runtimeDirs": [
+    "dsh-native-p04",
+    "dsh-native-p04-backup-p103h",
+    "dsh-native-p04-empty",
+    "dsh-remote-e2e",
+    "dsh-remote-e2e-401"
+  ],
+  "knownSecrets": 604,
+  "knownSecretKinds": {
+    "owner-token": 4,
+    "credential-secret": 9,
+    "cookie-fingerprint-key": 293,
+    "deviceId": 291,
+    "generic-credential-scalar": 2,
+    "anonymous-user-id": 3,
+    "p07-node-owner-cookie": 1,
+    "temp-cookie-literal": 1
+  },
+  "knownSecretHits": 0,
+  "screenshotSecretHits": 0,
+  "screenshotPathHits": 0,
+  "highRiskMatches": 12,
+  "baselineHighRiskMatches": 3,
+  "newHighRiskMatches": 9,
+  "benignSignatureRepeats": 9,
+  "realNewHighRiskMatches": 0,
+  "baselineHighRiskByFile": {
+    "app/entry/src/main/ets/pages/Index.ets": 3
+  },
+  "highRiskDetail": [
+    {
+      "file": "artifacts/native/P2-04b/leak-scan.cjs",
+      "line": 62,
+      "rule": "cookie-header-value",
+      "length": 20,
+      "baseline": false,
+      "benign": true
+    },
+    {
+      "file": "artifacts/native/P2-04b/leak-scan.cjs",
+      "line": 66,
+      "rule": "cookie-header-value",
+      "length": 20,
+      "baseline": false,
+      "benign": true
+    },
+    {
+      "file": "artifacts/native/P2-04b/leak-scan.cjs",
+      "line": 68,
+      "rule": "cookie-header-value",
+      "length": 20,
+      "baseline": false,
+      "benign": true
+    },
+    {
+      "file": "artifacts/native/P2-04b/leak-scan.txt",
+      "line": 14,
+      "rule": "cookie-header-value",
+      "length": 20,
+      "baseline": false,
+      "benign": true
+    },
+    {
+      "file": "artifacts/native/P2-04b/leak-scan.txt",
+      "line": 15,
+      "rule": "cookie-header-value",
+      "length": 20,
+      "baseline": false,
+      "benign": true
+    },
+    {
+      "file": "artifacts/native/P2-04b/leak-scan.txt",
+      "line": 16,
+      "rule": "cookie-header-value",
+      "length": 20,
+      "baseline": false,
+      "benign": true
+    },
+    {
+      "file": "artifacts/native/P2-04b/manifest.txt",
+      "line": 11,
+      "rule": "cookie-header-value",
+      "length": 20,
+      "baseline": false,
+      "benign": true
+    },
+    {
+      "file": "artifacts/native/P2-04b/red-audit/leak-audit.cjs",
+      "line": 214,
+      "rule": "cookie-header-value",
+      "length": 20,
+      "baseline": false,
+      "benign": true
+    },
+    {
+      "file": "artifacts/native/P2-04b/red-audit/leak-audit.cjs",
+      "line": 302,
+      "rule": "cookie-header-value",
+      "length": 20,
+      "baseline": false,
+      "benign": true
+    },
+    {
+      "file": "app/entry/src/main/ets/pages/Index.ets",
+      "line": 117,
+      "rule": "cookie-header-value",
+      "length": 20,
+      "baseline": true,
+      "benign": true
+    },
+    {
+      "file": "app/entry/src/main/ets/pages/Index.ets",
+      "line": 276,
+      "rule": "cookie-header-value",
+      "length": 20,
+      "baseline": true,
+      "benign": true
+    },
+    {
+      "file": "app/entry/src/main/ets/pages/Index.ets",
+      "line": 284,
+      "rule": "cookie-header-value",
+      "length": 20,
+      "baseline": true,
+      "benign": true
+    }
+  ],
+  "pathRuleTotals": {
+    "windows-user-root-generic": 12,
+    "literal-user-path": 9,
+    "dash-encoded-user-path": 1
+  },
+  "scopePathFiles": [
+    {
+      "file": "docs/native-acceptance.md",
+      "matches": 21,
+      "baselineMatches": 21,
+      "newMatches": 0,
+      "ruleCounts": {
+        "windows-user-root-generic": 11,
+        "literal-user-path": 9,
+        "dash-encoded-user-path": 1
+      },
+      "lines": [
+        167,
+        168,
+        316,
+        375,
+        403,
+        434,
+        485,
+        1564,
+        1566,
+        1654,
+        1706,
+        1723
+      ]
+    },
+    {
+      "file": "docs/native-capabilities.md",
+      "matches": 1,
+      "baselineMatches": 1,
+      "newMatches": 0,
+      "ruleCounts": {
+        "windows-user-root-generic": 1
+      },
+      "lines": [
+        230
+      ]
+    }
+  ],
+  "newPathMatches": 0,
+  "hex40Literals": 342,
+  "hex40Files": [
+    "artifacts/native/P2-04b/build.txt",
+    "artifacts/native/P2-04b/hap-facts.txt",
+    "artifacts/native/P2-04b/manifest.txt",
+    "artifacts/native/P2-04b/README.md",
+    "artifacts/native/P2-04b/red-audit/hash-check.mjs",
+    "artifacts/native/P2-04b/red-audit/hash-check.txt",
+    "artifacts/native/P2-04b/red-audit/host-check.mjs",
+    "artifacts/native/P2-04b/red-audit/leak-audit.cjs",
+    "artifacts/native/P2-04b/red-audit/review.md",
+    "artifacts/native/P2-04b/red-audit/static-check.mjs",
+    "artifacts/native/P2-04b/red-audit/static-check.txt",
+    "docs/native-acceptance.md",
+    "docs/native-capabilities.md",
+    "docs/native-workspace.md"
+  ],
+  "duplicateP2ScreenshotGroups": [],
+  "extraScreens": [],
+  "missingScreens": [],
+  "pass": true
+}

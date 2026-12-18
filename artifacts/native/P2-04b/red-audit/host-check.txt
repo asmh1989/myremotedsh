@@ -1,0 +1,13 @@
+== red-verifier P2-04b independent Host snapshot / data-tree / zstd event / build3 attribution check ==
+generatedAt: 2026-12-18T16:47:09.642Z
+checks: 8 total, 8 pass, 0 fail
+PASS snapshots: before 00:20:54.515 / after 00:29:31.956; 24->24, 2->2, arch/pin 0->0, add/rem 0
+PASS snapshot changed exactly 2/24 only runtime fields (A 3 fields, B 2); stable fields equal
+PASS host-diff.json fields match independent recompute; ledger=0 is clearly author ledger; note build3/final build4
+PASS 61-file backup exists; tree counts home/sessions 24, home/storages 26, home/profiles 4; diff 1/1/0; workspace sha unchanged
+PASS data diff details: A log 351->431 B 4->5 records; B log identical to backup; A projcache changed; B projcache content same
+PASS zstd session A log: old is prefix; appended exactly session/end-seed seq3 time 1797610874183 data {}; no human/assistant message
+PASS build3-window attribution: all changed mtimes 00:21:14-00:21:42 before build4 updateTime 00:26:44.388; final HAP adds no file changes
+PASS corrected narrative in README/device-facts/ui-summary/manifest/host-diff.txt: A/B only 空对话; build3 attribution; final build4 no new Host files
+backup files=61; home/sessions=24 diff1; home/storages=26 diff1; home/profiles=4 diff0; workspace sha=e0a8fc9e...; A log 351->431 B/4->5 records; B log unchanged; A/B projcache changed/touched in build3 window.
+attribution: A log floor mtime 00:21:14.184; A projcache 00:21:14.201; B projcache 00:21:42.017; B log 00:11:44.467; build4 updateTime 00:26:44.388, cold start 00:26:46.670; final-01 00:26:51 (warm) precedes final-02 00:26:57.

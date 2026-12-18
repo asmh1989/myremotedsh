@@ -1,0 +1,22 @@
+== red-verifier P2-04b independent logic/static sanity check ==
+generatedAt: 2026-12-18T16:47:09.486Z
+node: v24.14.1; helper import: app/entry/src/main/ets/core/composer/composer-drafts.ts
+checks: 16 total, 16 pass, 0 fail
+PASS utf8ByteLength: ASCII/CJK/emoji/surrogates
+PASS alias: login scope, sanitization, fallback, <80 B, max alias
+PASS round-trip: order oldest->newest, newlines/tabs/spaces preserved
+PASS 800 B inclusive boundary; 801-byte single draft stays memory-only
+PASS raw >800 B input is trimmed oldest-first; overlong raw >24000 chars fails closed
+PASS newest wins for duplicates; blank/empty/oversized skipped
+PASS 20-item cap keeps newest 20, oldest->newest
+PASS malformed/old-version/wrong-shape payloads fail closed; duplicate raw keeps later
+PASS escaped/quoted draft bytes are counted on the serialized JSON
+PASS design: default OFF is false at both state sources; only boolean opt-in in Preferences
+PASS design: final draft store uses Asset Store secret, never Preferences; exact tags/limits
+PASS design: page wiring has opt-in load, token, 250ms debounce, flush points, clear/toggle
+PASS finding: clear() then later backToList/aboutToDisappear flush writes empty envelope
+PASS finding: clear/load error paths are not surfaced (optimistic clear note; load->[] then save)
+PASS finding: footer/Toggle only rendered when draft exists / turn running / saving already ON
+PASS stale doc-only wording: final code comments still mention Preferences for draft storage/key
+notes: PASS = assertion holds (design checks assert the inspected code behaves/marks as stated; findings named "finding:" are true-by-design observations for review, not failures).
+observed findings: (1) clear removes asset, but next backToList/aboutToDisappear while saving ON flushes an empty 18-byte envelope; no draft text returns. (2) clear() swallows Asset errors and UI still says cleared; load() error -> [] then schedule save can overwrite. (3) OFF+empty hides footer/Toggle. (4) stale Preferences comments in helper/page.

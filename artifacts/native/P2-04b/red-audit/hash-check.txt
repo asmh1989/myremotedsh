@@ -1,0 +1,16 @@
+== red-verifier P2-04b independent hash/manifest/blob/LF/history/HAP check ==
+generatedAt: 2026-12-18T16:48:29.947Z
+HEAD: 089126eb7ffcf755c061ac6a9409c33744977676
+checks: 9 total, 9 pass, 0 fail
+PASS HEAD/chain/parents/stats: 089126e -> 5aa0d6f -> 01d9382 -> 52b9685 -> 20e1030 -> 313ae48
+PASS worktree clean except red-audit + acceptance red notes (docs/native-acceptance.md); git diff --check clean
+PASS manifest: 49 rows, 50 top-level files, covers all except manifest, no dup/missing/extra, 49/49 sha+size
+PASS 50/50 tracked files HEAD blob == worktree (incl manifest; all 18 JPEG, 18 dump, 49 row files)
+PASS text LF/0 CRLF: all 31 non-JPEG non-manifest evidence text + manifest + red-audit text
+PASS 18 JPEG / 18 dump; final-15 absent; P2-04b red-audit present; red-audit not yet in author manifest
+PASS historical manifests all valid against current worktree (52/65/81/56/59/43/44/55/59/66/48/41 rows)
+PASS HAP final: b861d587... / 3,767,421 B / mtime 00:26:37.729; HAP in entry build (not modified by our review)
+PASS build3 intermediate HAP is not retained / not in repo; 4 build attempts / 2 installs documented
+P2-04b rows=49 topFiles=50 rowsShaSizeOk=49/49 blobsEqWorktree=50/50 textLF=32/32 jpeg=18 dump=18
+red-audit files at this check (16): composer-focused-red.txt, evidence-check.mjs, evidence-check.txt, hash-check.mjs, hash-check.txt, host-check.mjs, host-check.txt, leak-audit.cjs, leak-audit.json, leak-audit.txt, logic-check.mjs, logic-check.txt, review.md, static-check.mjs, static-check.txt, unit-tests-red.txt
+note: red-audit files are intentionally NOT in the author 49-row manifest at review time; lead adds them at closure (manifest 49+red count).

@@ -1,0 +1,33 @@
+P2-04d contract evidence: agentPresets/list + select + projections
+================================================================
+
+Source checkout reviewed read-only: %TEMP%\dsh-src-rc3 (DSH rc.3 packages; no source changes made).
+1) dsh-agent-preset-registry/src/index.ts
+   - @Remote('list') remoteExportList(): Promise<AgentPresetRoster> -> { presets: [{ id, order?, isDefault, name?, description?, broken? }] }; default row marked isDefault.
+   - @Remote('select') select(agent: Agent, agentPreset: string): Promise<string> -> committed preset id.
+     Rejects with RemoteError code 'agent-preset/locked' (details { sessionId, agentPreset }) once the session's recorded preset is fixed: an open turn exists, or selectableProjectionHandle state is 'started'. A session recording no preset stays selectable.
+   - docs/comments: select is allowed only while no turn is running and none has started under the recorded preset; a session that records no preset stays selectable.
+2) dsh-agent-preset-registry/lib/typert.host.js descriptor for 'agentPresets/select':
+   - scope: { context: 'agent', wire: 'agentId' }
+   - parameters: [ { name: 'agent', wire: 'agentId', source: 'lookup', lookup: 'agent', SessionId }, { name: 'agentPreset', source: 'json', string } ]
+   - result: strict string (committed preset identity).
+   => wire args used by the app: { agentId: <sessionId>, agentPreset: <preset id> }. buildSelectPresetArgs() in composer-preset.ts returns exactly that shape (unit-tested).
+3) dsh-agent-preset-registry/src/session.ts projections:
+   - agentPreset: string | null (preset the Session's log records, or null when it records none)
+   - agentPresetSelectable: boolean (false once a turn started under the recorded preset; true while still selectable)
+4) Live read-only probe against target Host (agentPresets/list, before device selections; see host-before.json):
+   {"presets":[
+     {"id":"standard","order":1,"isDefault":true},
+     {"id":"chat","order":2,"isDefault":false},
+     {"id":"ptc","order":3,"isDefault":false},
+     {"id":"minimal","order":4,"isDefault":false},
+     {"id":"cordis","order":5,"isDefault":false}
+   ]}
+   Observed rows carry id/order/isDefault ONLY (no name, description or broken). The app therefore shows the stable id as label ("id/顺序/默认（无显示名）") and never invents display names.
+5) Live projections before selections:
+   - A (session-814ba92c-..., blank=false, has completed turn): agentPreset="standard", agentPresetSelectable=false.
+   - B (session-a2962f22-..., blank=true, 0 user/assistant): agentPreset="standard", agentPresetSelectable=true.
+   - After B select chat: agentPreset="chat", agentPresetSelectable=true; events 5->6 (seq5 agent-preset/selected {"agentPreset":"chat"}).
+   - After B select standard: agentPreset="standard", agentPresetSelectable=true; events 6->7 (seq6 agent-preset/selected {"agentPreset":"standard"}).
+6) No agentPreset change is persisted as a deployment default by this path: only the session log appends agent-preset/selected; roster/default unchanged in after snapshot (catalog default/model unchanged). No session/create or workspace write.
+7) Limitations: source review only for error paths (agent-preset/locked actual rejection, not-found, invalid/broken, roster failures); real device exercised only 2 successful selections on B and read-only locked UI on A.

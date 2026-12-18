@@ -1,0 +1,22 @@
+P2-04d build record (single build attempt; build 1 is final; raw log in %TEMP%\p204d-build1.log, not committed)
+============================================================================================================
+
+Environment: D:\git\myremotedsh\scripts\env\activate.ps1 (HarmonyOS 7 / API 26 toolchain)
+Workdir: D:\git\myremotedsh\app
+Command: hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+Baseline at slice start: HEAD 5091f3a1dc41763dcbaf3c207adf802343cfdc73 (P2-04c final record, 2026-12-19 01:36:13 +08; worktree clean).
+Slice worktree before commit: new core/composer/composer-preset.ts + tests/unit/composer-preset.test.ts + NativeWorkspacePage.ets edits (uncommitted during build/device test).
+
+Build attempt (only one; first attempt succeeded):
+- start 2026-12-19 01:40:18.432 +08; exit 0; BUILD SUCCESSFUL in 11 s 782 ms; 33 tasks in total: 17 executed, 16 up-to-date; CompileArkTS finished in 8 s 564 ms.
+- NO build failure, NO intermediate build, NO discarded captures, NO second build/install. One HAP was built and installed once.
+- HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap; 3,969,243 B; mtime 2026-12-19 01:40:30.811 +08; sha256 350adccb518e409e44d3dc85c96e130b7358872f40d84fba8c2931b7dd847950.
+- Warnings: the same 9 pre-existing ArkTS warnings (PairingApi.ets 34/35; MarkdownView.ets 128/148; ConversationView.ets 301; NativeWorkspacePage.ets 829/838 — same two warnings whose line numbers shifted from P2-04c's 787/796; Index.ets 95/187) + existing "No signingConfig found for product default". No new warning/ERROR/FAILED.
+- Previous HAP at slice start: P2-04c final bc15422abb36d2ce75fcbbc7d4baa15202ffc6db8ed5dbe3ffe82f37a9f0c4f7 / 3,870,127 B / 00:59:35.123 +08 (replaced by this HAP; P2-04c evidence remains historical).
+
+Code diff (to be committed as feat):
+- app/entry/src/main/ets/core/composer/composer-preset.ts (new pure TS: 2 constants, 5 interfaces, 16 helpers): PresetRow/PresetRoster/PresetStateView/PresetSelectOption/PresetSelectArgs; emptyPresetRoster, emptyPresetState, parsePresetRoster, parsePresetStateProjection, defaultPresetId, effectivePresetId, findPresetRow, presetLabel, presetSelectOptions, findPresetOption, presetOptionDisabled, presetLockText, presetRowDetail, presetStateValueText, buildSelectPresetArgs, parseSelectPresetValue. No transport/storage/credential code.
+- app/entry/src/main/ets/workspace/NativeWorkspacePage.ets: preset row + chip in ComposerBar + "Agent Preset" bottom sheet; agentPresets/list + session/projections read-only; single-flight agentPresets/select; locked/unknown read-only UI; token + session guards; failure/uncertain re-reads projection instead of retrying; Back/scrim closes picker; drawer footer copy updated.
+- tests/unit/composer-preset.test.ts (new): 14 tests (focused 14/14; total suite 238/238 in 24 files).
+
+Not changed: Host runtime/server, dsh-Go, Web, P2-04a/b/c source and evidence, P2-01/02/03, P0/P1 artifacts, docs design rules, P2/P1-05 checkboxes.

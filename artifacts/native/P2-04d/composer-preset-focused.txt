@@ -1,0 +1,22 @@
+✔ parsePresetRoster: real roster keeps five Host presets in order with standard default (1.3767ms)
+✔ parsePresetRoster: malformed top-level is rejected, empty valid roster is accepted (0.1426ms)
+✔ parsePresetRoster: orders stably, skips invalid/duplicate rows, keeps optional text and broken (0.2733ms)
+✔ parsePresetStateProjection: A locked standard and B selectable standard (0.4278ms)
+✔ parsePresetStateProjection: unrecorded null preset falls back to the roster default (0.3127ms)
+✔ parsePresetStateProjection: missing/invalid selectable or preset keeps state unknown and read-only (0.1874ms)
+✔ effectivePresetId and presetLabel: recorded wins; unknown id and empty id fall back safely (0.1213ms)
+✔ presetSelectOptions: marks current/default rows and preserves Host broken state (0.1972ms)
+✔ presetSelectOptions: unrecorded state highlights the default row (0.1643ms)
+✔ presetOptionDisabled: B can switch to chat/standard; A is locked; broken/unknown/current are blocked (0.2721ms)
+✔ presetStateValueText: reports recorded vs default source and lock state (0.1177ms)
+✔ buildSelectPresetArgs: exact wire shape { agentId: sessionId, agentPreset } (0.1226ms)
+✔ parseSelectPresetValue: only a non-empty committed string is accepted (0.1129ms)
+✔ B flow: standard -> chat -> standard only offers Host-committed transitions (0.1389ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.4009

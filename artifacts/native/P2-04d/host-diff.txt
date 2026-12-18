@@ -1,0 +1,36 @@
+P2-04d Host snapshot diff (before / mid-chat / after)
+capturedAt: before 2026-12-18T17:41:10.604Z | mid-chat 2026-12-18T17:41:46.841Z | after 2026-12-18T17:43:06.169Z
+session count: 24 -> 24 -> 24 ; workspace follow items: 2 -> 2; archived [] -> []; pinned [] -> []
+workspaceFollowBaseline equal before/after: true
+A before: asOfSeq=22 agentPreset="standard" agentPresetSelectable=false events=23 cursor=22 hasMore=false modelSelection={"lastUsed":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"high"},"next":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"high"}}
+A mid-chat: asOfSeq=22 agentPreset="standard" agentPresetSelectable=false events=23 cursor=22 hasMore=false modelSelection={"lastUsed":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"high"},"next":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"high"}}
+A after: asOfSeq=22 agentPreset="standard" agentPresetSelectable=false events=23 cursor=22 hasMore=false modelSelection={"lastUsed":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"high"},"next":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"high"}}
+B before: asOfSeq=4 agentPreset="standard" agentPresetSelectable=true events=5 cursor=4 hasMore=false modelSelection={"lastUsed":null,"next":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"}}
+B mid-chat: asOfSeq=5 agentPreset="chat" agentPresetSelectable=true events=6 cursor=5 hasMore=false modelSelection={"lastUsed":null,"next":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"}}
+B after: asOfSeq=6 agentPreset="standard" agentPresetSelectable=true events=7 cursor=6 hasMore=false modelSelection={"lastUsed":null,"next":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"}}
+
+Session rows changed before->after:
+  session-a2962f22-26a1-48ed-9564-266919f1d270 projectionsAsOfSeq: 4 -> 6
+session field diffs: 1
+
+B event log before (5) -> mid (6) -> after (7):
+  before seq 0 permission/preset {"preset":"read-only"}
+  before seq 1 sandbox/mode {"mode":"read-only"}
+  before seq 2 approval/policy {"policy":"ask"}
+  before seq 3 session/end-seed {}
+  before seq 4 model/selection {"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"}
+  NEW after seq 5 agent-preset/selected {"agentPreset":"chat"} time=2026-12-18T17:41:38.721Z = 01:41:38.721 +08
+  NEW after seq 6 agent-preset/selected {"agentPreset":"standard"} time=2026-12-18T17:41:52.150Z = 01:41:52.150 +08
+
+B event types before->after: permission/preset,sandbox/mode,approval/policy,session/end-seed,model/selection -> permission/preset,sandbox/mode,approval/policy,session/end-seed,model/selection,agent-preset/selected,agent-preset/selected
+A event types/count unchanged: true (23 -> 23)
+A briefs unchanged: true
+A projections unchanged: true
+B projection keys unchanged: true
+B sessionListMetadata before={"blank":true,"lastPromptAt":null} after={"blank":true,"lastPromptAt":null}
+A sessionListMetadata before={"blank":false,"lastPromptAt":1797613269095} after={"blank":false,"lastPromptAt":1797613269095}
+roster before=[{"id":"standard","order":1,"isDefault":true},{"id":"chat","order":2,"isDefault":false},{"id":"ptc","order":3,"isDefault":false},{"id":"minimal","order":4,"isDefault":false},{"id":"cordis","order":5,"isDefault":false}] after=[{"id":"standard","order":1,"isDefault":true},{"id":"chat","order":2,"isDefault":false},{"id":"ptc","order":3,"isDefault":false},{"id":"minimal","order":4,"isDefault":false},{"id":"cordis","order":5,"isDefault":false}]
+catalogDefault before={"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"} after={"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"} ; catalogFailures [] -> []
+
+Ledger from artifacts (App UI only): 2 x agentPresets/select on B (chat, standard); 0 session/prompt, 0 model/selection, 0 stop/create/rename/archive/pin/workspace writes.
+A locked-row tap, Back and scrim close produced zero Host events (A 23 before=mid=after; B only +2 from the two explicit selections).

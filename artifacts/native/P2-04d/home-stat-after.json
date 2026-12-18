@@ -1,0 +1,230 @@
+{
+  ".anonymous-user-id": {
+    "size": 37,
+    "mtimeMs": 1797516965216
+  },
+  ".credentials.yaml": {
+    "size": 60661,
+    "mtimeMs": 1797615786103
+  },
+  "logs/startup-2026-12-18T08-29-18.875Z-ba36a84b-3614-4a0c-8064-aff748f7e511.log": {
+    "size": 82898,
+    "mtimeMs": 1797582558880
+  },
+  "profiles/web/cordis.patch.yml": {
+    "size": 1462,
+    "mtimeMs": 1797613195824
+  },
+  "profiles/web/cordis.yml": {
+    "size": 223,
+    "mtimeMs": 1797609067652
+  },
+  "profiles/web/package.json": {
+    "size": 207,
+    "mtimeMs": 1797516963256
+  },
+  "profiles/web/pnpm-workspace.yaml": {
+    "size": 61,
+    "mtimeMs": 1797516963257
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-02954c4b-86b8-4687-846b-f8701184fb16/session.v4.jsonl.zstd": {
+    "size": 66748,
+    "mtimeMs": 1797523221364
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-0eedc011-2f71-421d-880d-a47817f1bb04/session.v4.jsonl.zstd": {
+    "size": 764,
+    "mtimeMs": 1797606853731
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-26d59014-0e2b-4762-b20a-7cff453f774e/session.v4.jsonl.zstd": {
+    "size": 29620,
+    "mtimeMs": 1797517662827
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-299fd9cf-f13b-4149-b7c3-d76772bcce68/session.v4.jsonl.zstd": {
+    "size": 26225,
+    "mtimeMs": 1797519406774
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469/session.v4.jsonl.zstd": {
+    "size": 47556,
+    "mtimeMs": 1797520679133
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-3083e742-13d0-4ba9-bf19-3dae1e2500b9/session.v4.jsonl.zstd": {
+    "size": 25775,
+    "mtimeMs": 1797517019387
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-3357c086-fe03-492c-8405-0a4e006a4ee4/session.v4.jsonl.zstd": {
+    "size": 43025,
+    "mtimeMs": 1797523885867
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-3e1967b5-52bd-4faa-8157-6cad5a8243e1/session.v4.jsonl.zstd": {
+    "size": 29843,
+    "mtimeMs": 1797521321841
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-646b2182-a0a0-4d2d-b6d6-af3f53d789a9/session.v4.jsonl.zstd": {
+    "size": 347,
+    "mtimeMs": 1797522686745
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-95f8fb94-6cb6-4481-9474-9761e75eac2e/session.v4.jsonl.zstd": {
+    "size": 27986,
+    "mtimeMs": 1797517688715
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625/session.v4.jsonl.zstd": {
+    "size": 33198,
+    "mtimeMs": 1797521498724
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-9eac58d4-27ee-4de4-8a71-8fd598866c7a/session.v4.jsonl.zstd": {
+    "size": 347,
+    "mtimeMs": 1797522686777
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-ac713798-2b06-4573-adef-5f73bdb466b2/session.v4.jsonl.zstd": {
+    "size": 352,
+    "mtimeMs": 1797522587389
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-aca8abbb-3005-4805-9cd5-01103fbce127/session.v4.jsonl.zstd": {
+    "size": 351,
+    "mtimeMs": 1797522587358
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-acc2c362-8a20-42ed-a4f9-44186f697802/session.v4.jsonl.zstd": {
+    "size": 25949,
+    "mtimeMs": 1797522870169
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-bd3e1665-a45f-4645-b8da-e58b54a688d3/session.v4.jsonl.zstd": {
+    "size": 26137,
+    "mtimeMs": 1797523518923
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-c2348c69-1054-4f8e-b485-3b2163a8ccd7/session.v4.jsonl.zstd": {
+    "size": 351,
+    "mtimeMs": 1797522728149
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-cbefc3f2-61ce-4dd4-bdc1-d7644bbfff18/session.v4.jsonl.zstd": {
+    "size": 352,
+    "mtimeMs": 1797522632464
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-cd93f221-697e-4115-b83d-986506a8bf80/session.v4.jsonl.zstd": {
+    "size": 92673,
+    "mtimeMs": 1797592683828
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-e0b033f2-731b-4bb5-9e5b-69e9c55afbaf/session.v4.jsonl.zstd": {
+    "size": 351,
+    "mtimeMs": 1797522632496
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-a-same-name--/session-f7ef31a0-fd60-4921-a804-143f96f95688/session.v4.jsonl.zstd": {
+    "size": 593,
+    "mtimeMs": 1797517693444
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-b-same-name--/session-814ba92c-3295-46fd-9962-ac26d6ae1fa3/session.v4.jsonl.zstd": {
+    "size": 26435,
+    "mtimeMs": 1797613271387
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-b-same-name--/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6/session.v4.jsonl.zstd": {
+    "size": 26356,
+    "mtimeMs": 1797519380267
+  },
+  "sessions/--C-Users-sun-AppData-Local-Temp-dsh-p0-test-native-p04-b-same-name--/session-a2962f22-26a1-48ed-9564-266919f1d270/session.v4.jsonl.zstd": {
+    "size": 749,
+    "mtimeMs": 1797615712352
+  },
+  "storages/cua_permissions_47e1438f33f7228143fbdc93c293fa9293f7b509f99f72c99e9c4a6712be61f0.json": {
+    "size": 213,
+    "mtimeMs": 1797517112415
+  },
+  "storages/session_projcache/sessions/session-02954c4b-86b8-4687-846b-f8701184fb16.json": {
+    "size": 29977,
+    "mtimeMs": 1797523221366
+  },
+  "storages/session_projcache/sessions/session-0eedc011-2f71-421d-880d-a47817f1bb04.json": {
+    "size": 3682,
+    "mtimeMs": 1797606858542
+  },
+  "storages/session_projcache/sessions/session-26d59014-0e2b-4762-b20a-7cff453f774e.json": {
+    "size": 29020,
+    "mtimeMs": 1797517893555
+  },
+  "storages/session_projcache/sessions/session-299fd9cf-f13b-4149-b7c3-d76772bcce68.json": {
+    "size": 28781,
+    "mtimeMs": 1797519406777
+  },
+  "storages/session_projcache/sessions/session-2a9b76a5-0e27-41dd-a5b9-1ca715a8e469.json": {
+    "size": 29653,
+    "mtimeMs": 1797520679154
+  },
+  "storages/session_projcache/sessions/session-3083e742-13d0-4ba9-bf19-3dae1e2500b9.json": {
+    "size": 28757,
+    "mtimeMs": 1797517024177
+  },
+  "storages/session_projcache/sessions/session-3357c086-fe03-492c-8405-0a4e006a4ee4.json": {
+    "size": 29983,
+    "mtimeMs": 1797587458106
+  },
+  "storages/session_projcache/sessions/session-3e1967b5-52bd-4faa-8157-6cad5a8243e1.json": {
+    "size": 28968,
+    "mtimeMs": 1797521321844
+  },
+  "storages/session_projcache/sessions/session-646b2182-a0a0-4d2d-b6d6-af3f53d789a9.json": {
+    "size": 3551,
+    "mtimeMs": 1797522691544
+  },
+  "storages/session_projcache/sessions/session-814ba92c-3295-46fd-9962-ac26d6ae1fa3.json": {
+    "size": 28798,
+    "mtimeMs": 1797613276185
+  },
+  "storages/session_projcache/sessions/session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6.json": {
+    "size": 28652,
+    "mtimeMs": 1797594119582
+  },
+  "storages/session_projcache/sessions/session-95f8fb94-6cb6-4481-9474-9761e75eac2e.json": {
+    "size": 28997,
+    "mtimeMs": 1797587817466
+  },
+  "storages/session_projcache/sessions/session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625.json": {
+    "size": 29495,
+    "mtimeMs": 1797521498726
+  },
+  "storages/session_projcache/sessions/session-9eac58d4-27ee-4de4-8a71-8fd598866c7a.json": {
+    "size": 3551,
+    "mtimeMs": 1797522691575
+  },
+  "storages/session_projcache/sessions/session-a2962f22-26a1-48ed-9564-266919f1d270.json": {
+    "size": 3614,
+    "mtimeMs": 1797615717159
+  },
+  "storages/session_projcache/sessions/session-ac713798-2b06-4573-adef-5f73bdb466b2.json": {
+    "size": 3551,
+    "mtimeMs": 1797522592186
+  },
+  "storages/session_projcache/sessions/session-aca8abbb-3005-4805-9cd5-01103fbce127.json": {
+    "size": 3551,
+    "mtimeMs": 1797522592156
+  },
+  "storages/session_projcache/sessions/session-acc2c362-8a20-42ed-a4f9-44186f697802.json": {
+    "size": 28856,
+    "mtimeMs": 1797522874973
+  },
+  "storages/session_projcache/sessions/session-bd3e1665-a45f-4645-b8da-e58b54a688d3.json": {
+    "size": 28857,
+    "mtimeMs": 1797523523718
+  },
+  "storages/session_projcache/sessions/session-c2348c69-1054-4f8e-b485-3b2163a8ccd7.json": {
+    "size": 3551,
+    "mtimeMs": 1797522732955
+  },
+  "storages/session_projcache/sessions/session-cbefc3f2-61ce-4dd4-bdc1-d7644bbfff18.json": {
+    "size": 3551,
+    "mtimeMs": 1797522637259
+  },
+  "storages/session_projcache/sessions/session-cd93f221-697e-4115-b83d-986506a8bf80.json": {
+    "size": 34478,
+    "mtimeMs": 1797592683831
+  },
+  "storages/session_projcache/sessions/session-e0b033f2-731b-4bb5-9e5b-69e9c55afbaf.json": {
+    "size": 3551,
+    "mtimeMs": 1797522637290
+  },
+  "storages/session_projcache/sessions/session-f7ef31a0-fd60-4921-a804-143f96f95688.json": {
+    "size": 3703,
+    "mtimeMs": 1797517926122
+  },
+  "storages/workspace.json": {
+    "size": 1301,
+    "mtimeMs": 1797602611795
+  }
+}

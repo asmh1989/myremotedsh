@@ -1,0 +1,45 @@
+P2-04d Host facts and side effects (must be read with host-diff.txt / home-stat-diff.txt)
+========================================================================================
+
+Snapshots (sanitized; origin http://2.0.1.2:3092; %TEMP% cwd placeholders; session/workspace UUIDs are non-secret):
+- host-before.json capturedAt 2026-12-18T17:41:10.604Z = 2026-12-19 01:41:10.604 +08.
+- host-mid-chat.json capturedAt 2026-12-18T17:41:46.841Z = 01:41:46.841 +08 (after B selected chat, before standard).
+- host-after.json capturedAt 2026-12-18T17:43:06.169Z = 01:43:06.169 +08.
+- Capture method: read-only session/list, workspace/follow WS baseline, session/projections, session/events, agentPresets/list, models/catalog (host-capture.mjs; no write RPC; A events kept as briefs only; B events full; A/B projections selected fields + key list).
+- Host snapshots contain no credentials/tokens/cookies/owner URL; app runtime pairing folder was used only by the probe helper.
+
+Sessions (24 -> 24; workspace follow items 2 -> 2; archived [] -> []; pinned [] -> []; workspaceFollowBaseline equal before/after: true):
+- A session-814ba92c-3295-46fd-9962-ac26d6ae1fa3: title "P2-04C 模型选择通过", blank=false, running=false, updatedAt 1797613269095 / 2026-12-18T17:01:09.095Z — unchanged before/mid/after.
+- B session-a2962f22-26a1-48ed-9564-266919f1d270: title null (UI 新会话), blank=true, running=false, updatedAt 1797521656169 / 2026-12-17T15:34:16.169Z — title/blank/updatedAt unchanged; ONLY projectionsAsOfSeq 4 -> 6.
+- All other 22 rows unchanged. A and B cwd both %TEMP%\dsh-p0-test\native-p04\b\same-name.
+
+A (locked, turn-started; control):
+- before/mid-chat/after: asOfSeq=22, agentPreset="standard", agentPresetSelectable=false, events=23, cursor=22, hasMore=false, modelSelection {lastUsed/next high}. A events/projections/briefs identical before/mid/after.
+- A event types: 5 setup/model + turn with 5 user/message, request/header, assistant/message, turn/end etc (23 total; 1 user-assistant turn visible; UI shows 事件 23 · 用户 1 · 助手 1 · 工具 0 · 隐藏 21).
+- A was NEVER written by P2-04d: no select, no prompt, no model selection. Tapping the locked chat row, opening/closing picker, Back and scrim produced no Host event.
+
+B (blank, selectable; 2 explicit selections):
+- before: asOfSeq=4, agentPreset="standard", agentPresetSelectable=true, events=5 (seq0 permission/preset, seq1 sandbox/mode, seq2 approval/policy, seq3 session/end-seed, seq4 model/selection low); modelSelection {lastUsed:null,next:low}.
+- mid-chat: asOfSeq=5, agentPreset="chat", agentPresetSelectable=true, events=6; NEW seq5 agent-preset/selected {"agentPreset":"chat"} time 1797615698721 = 2026-12-18T17:41:38.721Z = 01:41:38.721 +08.
+- after: asOfSeq=6, agentPreset="standard", agentPresetSelectable=true, events=7; NEW seq6 agent-preset/selected {"agentPreset":"standard"} time 1797615732150 = 2026-12-18T17:41:52.150Z = 01:41:52.150 +08.
+- B event types before -> after: permission/preset,sandbox/mode,approval/policy,session/end-seed,model/selection -> + agent-preset/selected + agent-preset/selected. B UI counts: 5/0/0/0/5 -> 6/0/0/0/6 -> 7/0/0/0/7.
+- B modelSelection unchanged (lastUsed null, next low); model not changed by P2-04d; catalog default low; failures [].
+- B sessionListMetadata blank=true before and after; projection key set unchanged (25 keys).
+- Roster before/after: standard order1 default; chat order2; ptc order3; minimal order4; cordis order5 — unchanged. No deployment default/preset roster change.
+- No session/create, rename, archive, pin, delete, workspace write, prompt, stop, model selection. Host runtime/server/dsh-Go/Web untouched.
+
+Device-side write ledger (App UI only): exactly 2 x agentPresets/select on B: chat (01:41:38.721 Host event; capture 04 at 01:41:41.460; tap is earlier than capture), then standard (01:41:52.150; capture 06 at 01:41:54.909). 0 x session/prompt; 0 x session/selectModel; 0 x stop/create/rename/archive/pin/workspace writes. No auto-retry.
+Reads by App UI: agentPresets/list and session/projections on each open/picker open; no models/catalog calls added by P2-04d (existing P2-04c code still reads models/catalog + session/projections for model row; host snapshot catalog unchanged).
+
+Home data tree (stat-only inventory, 57 files before -> 57 after; NO file content read, NO hashes computed in P2-04d; see home-stat.cjs / home-stat-before/after.json):
+- Changed (3):
+  1) sessions/.../session-a2962f22-.../session.v4.jsonl.zstd: 556 -> 749 B; mtime 2026-12-18T16:59:55.882Z -> 17:41:52.352Z (01:41:52.352 +08; consistent with B's two appended agent-preset/selected events; +193 B).
+  2) storages/session_projcache/sessions/session-a2962f22-....json: 3614 -> 3614 B (same size); mtime 17:00:00.687Z -> 17:41:57.159Z (01:41:57.159 +08; ~5.0 s after B log write; projcache write-back delay).
+  3) .credentials.yaml: 59857 -> 60661 B (+804); mtime 17:41:10.552Z -> 17:43:06.103Z (01:41:10.552 -> 01:43:06.103 +08). STAT ONLY: content was never read/printed/parsed/hashed/copied by P2-04d author, and no credential value or hash is committed. The app never reads this store (same code fact as P2-04c MF-2; P2-04d adds no credential code). This stat change is NOT attributed to P2-04d: it occurred within the wall-clock window while only the two B preset selections were performed, and the store has been observed growing independently across earlier slices (P2-04c author after 58249 B; red stat 58651 B at ~01:17; P2-04d before stat 59857 B; after 60661 B). It is most consistent with Host background credential-store maintenance (P2-04c F-3); content/cause not inspected. Do not claim zero data change or that credentials changed due to model/preset.
+- All other 54 files' size+mtime unchanged: A session log/projcache, other sessions, workspace.json, profiles/web/cordis.yml, cordis.patch.yml, package.json, startup log, cua_permissions storage, etc.
+- `home-stat-before/after.json` contain only relative file name, size, mtimeMs; no content/hash. `home-stat-diff.txt` lists changed names/sizes/mtimes.
+
+Disclosure / limits:
+- Host snapshot is not a full raw RPC transcript; it is helper-captured read-only state. A events are briefs (no full prompt/system content); B events full (empty-session setup + two preset events).
+- No failure/timeout/error-injection RPC was sent; no stale-write test; no Host restart; no concurrent A/B switching; no default-preset change attempted.
+- `.credentials.yaml` mtime/size change must be disclosed in README/caps/acceptance; red may verify stat-only independently without reading content.

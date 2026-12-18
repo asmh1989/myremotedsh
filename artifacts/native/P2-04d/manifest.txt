@@ -1,0 +1,76 @@
+== P2-04d/P1-05e composer agent preset picker: Host agentPresets/list + session/projections + agentPresets/select (experimental preview) evidence manifest ==
+generatedAt: 2026-12-18T17:46:21.617Z (AUTHOR SELF-TEST + DOCS/EVIDENCE state 2026-12-19 01:46 +08; feat e4cff2c 01:45:31; red independent review PENDING; closure/final record PENDING)
+status: AUTHOR SELF-TEST + DOCS/EVIDENCE (THIS commit = author docs/evidence; feat e4cff2c799e7b6c33c642deeb3f30a2660606338, 2026-12-19 01:45:31 +08, 3 files +1176/-1, parent 5091f3a; baseline 5091f3a1dc41763dcbaf3c207adf802343cfdc73 = P2-04c final record 01:36:13; HAP 350adccb518e409e44d3dc85c96e130b7358872f40d84fba8c2931b7dd847950 / 3,969,243 B / 01:40:30.811; 1 build, 1 install, 2 cold starts; 238/238 unit tests in 24 files; focused composer-preset 14/14; 21 JPEG + 21 XML dumps all 1320x2232 (17 unique; 4 expected no-change pairs); Host writes: 2 x agentPresets/select on B (chat then standard; seq5 01:41:38.721 / seq6 01:41:52.150; B asOfSeq 4->6; events 5->6->7); A locked standard/no write (23 events/22 asOfSeq unchanged); 24->24 sessions, workspace equal, roster/default unchanged; home stat-only 3 changes incl .credentials.yaml 59857->60661 B (stat only, not read/hashed/attributed); D-L1-D-L10 retained; red review PENDING; NOT P2-04 complete; NOT P1-05 complete; P2/P1-05 boxes unchecked; native experimental preview, not default native; Web unchanged).
+baseline: 5091f3a1dc41763dcbaf3c207adf802343cfdc73 (P2-04c final record, 2026-12-19 01:36:13 +08).
+feat commit: e4cff2c799e7b6c33c642deeb3f30a2660606338 (2026-12-19 01:45:31 +08; 3 files +1176/-1; composer-preset.ts new, NativeWorkspacePage.ets edits, composer-preset.test.ts new; parent 5091f3a).
+author docs/evidence commit: THIS commit (docs/evidence/manifest-only; no app source/tests/HAP/device/Host/21 captures changes; SHA/stat via git log; red independent review PENDING).
+author leak scan: 26 text files, 0 high-risk hits, 1 pre-existing baseline (see leak-scan.txt); image checks: 21 JPEG/21 XML all 1320x2232, 17 unique, expected duplicate pairs 09=12, 10=11, 14=16, 18=20; author home inventory stat-only (57 files before/after; no content read/hash).
+scope: only Agent Preset selection (agentPresets/list read; session/projections agentPreset/agentPresetSelectable read; agentPresets/select {agentId, agentPreset} write). Preset row + Agent Preset bottom sheet; locked/unknown read-only; single-flight, no auto retry; failure/uncertain re-read projections; only committed id applied; Back/close/scrim. NOT queue, attachments, @, /, edit/regenerate/fork/quote, multi-line/external keyboard/IME, model re-selection; P2-04/P1-05 remain incomplete.
+files: 66 (author evidence files; excludes manifest.txt itself and red-audit)
+
+c01c6c11c9711dabf6477ae9bdeff926eade134c1da59d650aae05e1200b5238     18939  README.md
+4cc9a45faef603fe7242a9d4d3014f544f456bbf48708dac69c1f11280e9781b      3373  agent-preset-contract.txt
+dc3574a7af2479710823a3703d348d47a95c5d2c287f0102abfe90c4d616d0f1      3062  build.txt
+a612b9743e50e9ffcc169b7854f66265154daca6221dee1adb514280fa5f7142       535  capture.ps1
+40aab6b805240d278fc7d74a69f6d4b0e73e189ed4cc9df4ab85f30759f34d39      1475  composer-preset-focused.txt
+fe2f867490633422b83e1e9227532eae7b3e69c83b33cbd8e4e61afd9dab4f6b      5191  device-facts.txt
+67b2bdd40a05ba10f1583b200d5e140ce8076fcfe846fd84b3ec50b38ce6631c    200145  final-01-coldstart-list.jpeg
+b577560715e6650d42ff930f7e2f0b4612555757480c7923b47f95a8a76b7e2c    117852  final-02-b-open-standard.jpeg
+8d8a276775c2576380b399d9689dde7f76d463166d2afe0c9122612ca0716f6d    148964  final-03-b-picker-standard.jpeg
+2b4c153c6f9f634c60f6fbbbf3083b05810d9a906e45d3495c3b19635c514132    123633  final-04-b-selected-chat.jpeg
+7b588ea392b55d1798c9ca953fbbcc8618d819bc620a2bf7f25adc9aac614e17    148644  final-05-b-picker-chat-current.jpeg
+21bd3d5838672f6854da5ffdecc6e0f98cfd495bd9f70e539d3638c613499323    124812  final-06-b-selected-standard.jpeg
+89e022b017891db4e3aad851c6d6ea9e103c53a089a02a066a48819aaf3180cf    148895  final-07-b-picker-standard-again.jpeg
+c5799581646fd7f74d37f2e267a895d98fca4086a0786d5f8e76c18e6b644ab5    200320  final-08-list-after-b-preset.jpeg
+1a563fa1aa7a1a0bc2c8f6da530944b305600fee3c8acd26eb40594c7906718a    138497  final-09-a-open-locked.jpeg
+e70f383b812fd17b2efd7e777539676d3b7c6fdffc96cbd8371ca36fd031ffc2    139079  final-10-a-picker-locked.jpeg
+e70f383b812fd17b2efd7e777539676d3b7c6fdffc96cbd8371ca36fd031ffc2    139079  final-11-a-locked-click-nochange.jpeg
+1a563fa1aa7a1a0bc2c8f6da530944b305600fee3c8acd26eb40594c7906718a    138497  final-12-a-after-back-closed.jpeg
+60809e9fd1d5a6125cbd357649b10139b204cb0da65e8e8da1919d2e1b306948    200318  final-13-coldstart-list2.jpeg
+6af2dee76462056de3040395a4e7ab780a1899f1356d3f403d2daef4472d9fe2    117467  final-14-b-after-coldstart.jpeg
+f34a277413ab2cabf2341d3ce5ccb5355355851f1f848a2c9d6128189e4ac168    148837  final-15-b-picker-after-coldstart.jpeg
+6af2dee76462056de3040395a4e7ab780a1899f1356d3f403d2daef4472d9fe2    117467  final-16-b-after-back-closed.jpeg
+36b6422cd565603f1285133d33afaaa1838863d01e8018c0bbd64c5c5990d78c    200245  final-17-list-after-b-back.jpeg
+c99700bc78efdc9210b1b98bc7c5cfb1afb05d102eca1259b25627b39a185c5f    138585  final-18-a-after-coldstart.jpeg
+b02c486e07e882a8a87b55f148b3233c3a94c1edb7e4a97c2cd8f7bf86e36b14    139103  final-19-a-picker-after-coldstart.jpeg
+c99700bc78efdc9210b1b98bc7c5cfb1afb05d102eca1259b25627b39a185c5f    138585  final-20-a-after-scrim-close.jpeg
+aa78a1f1e4bafb3576cb447fd7a9d1c73e16252de65dd4f8500147095f78554c    200367  final-21-final-list.jpeg
+39878be84f6761b650887e1844ef88a75b5a2ed78adb2861c9ded64105a77a40      1510  hap-facts.txt
+17423b392b68edeb4f97732c71937f4cc3902b4f0306226fd8c549449ba5ad7f      9294  home-stat-after.json
+aae73db0173c4713ea7f52ebcf981b8451cb71292773142fdd5487ab41eddae5      9294  home-stat-before.json
+4c9ea44eb5528b0e04be693dd33780990744b78c16209641e497f728356a7b12       598  home-stat-diff.cjs
+8de8cc6780cba25f96b420a2fcc79612f4efb04b8feaa09ecc9aa3e6535b2845       530  home-stat-diff.txt
+eca1fc518a175661443a5cb456a6453a55e1c678c3a020924a3e2816b331bd96       525  home-stat.cjs
+f31ab68d0c53cefd5f3b593e770ac0d25184ca753de9c8f608a0a18e2140d9d8     25631  host-after.json
+29e6db109f6e1ab5ef1d84bc5c03d72a9f3882f60fadff55fefa5d0ddf69e052     24903  host-before.json
+9d99fb5c7325d9ba96a03f523fa1c5b959122cb1d0cef8de5d48179bc4c7fba9      4980  host-capture.mjs
+1e5ce7eca48b85c5a7b1d226d7f43979071612459eab2d23265327c62648d08c      4049  host-diff.txt
+9a5bf2d8ab8cc4d418274bb09009406a1c11111d306f40426b551584e17554b8      6609  host-facts.txt
+492e10a996b8c7b1801799d23e00b915eb0bba7ba9fb321e6a3ccf93eb92fa3e     25261  host-mid-chat.json
+42ec3224eed84a902809c3a1842d6bfb374609efee42fbbca44d9c9fb2270741      4295  hostdiff.cjs
+2811ec6dd6ecf03aa9e92be6a5310f111709d5f815b5b45789372c2381bcbaf1      8676  leak-scan.cjs
+4b60ac68aab724fdbf5ae431e767ab88fbb2c3c0db1f1d7e7f4595903a715c92      3502  leak-scan.txt
+a0e2659d6d0008b750dfcb97d52eaf186a69efe30670aba331629e7240923094      7492  ui-evidence-summary.txt
+8e54b9c3e7d1bd93f653d21476fca0d0fdb3f6ee8b6a90f9514d9910e3fcbf4d     85072  ui-final-01-coldstart-list.xml
+01533333d5bf762b6c6dd59607d060edbc8f729c31d2ed6ffc0a5c97f9d4077d     58837  ui-final-02-b-open-standard.xml
+6ea0c713a702b603703aa736c6dcaf01ba5d66576026cb9b9c44c9bafcbb99ad     84778  ui-final-03-b-picker-standard.xml
+0e4242907207e59c9bc75e2c3304c9f97278b37cbdfedac8ec97b1157ea2b6eb     59606  ui-final-04-b-selected-chat.xml
+b42852bd2ee74a7f19c96ca5837bfa7a084f2c5e3c672334ef7ce0acd7d8b32f     84812  ui-final-05-b-picker-chat-current.xml
+7e70ed518e36fc18e0222485e726afc8dc3010e5a0d545ea4a0790c5c6bf018c     59624  ui-final-06-b-selected-standard.xml
+57dd0319d31cc6d0b773c890681b2ec3cf94364376425218d0573e4b0c1098cd     84854  ui-final-07-b-picker-standard-again.xml
+b93efb5d376191e52c3077329d02dd5866f1d2d99a973dfeabba48f3d744d684     85200  ui-final-08-list-after-b-preset.xml
+7bd2c021a4c26638b7c15abd6c51e4d9d956166807d58e1929b88cc38dae1702     75481  ui-final-09-a-open-locked.xml
+d77d519d4524bdc72de377a6cc62ae457400f76ae1843a0e7710f95e1834a35d    101579  ui-final-10-a-picker-locked.xml
+d77d519d4524bdc72de377a6cc62ae457400f76ae1843a0e7710f95e1834a35d    101579  ui-final-11-a-locked-click-nochange.xml
+7bd2c021a4c26638b7c15abd6c51e4d9d956166807d58e1929b88cc38dae1702     75481  ui-final-12-a-after-back-closed.xml
+35b26a7075426288b864430d494bb3864b53bcaf410d31700a4980146e3b281a     85072  ui-final-13-coldstart-list2.xml
+e63a40c261f6b28b695b011d27491eeca92a706001ec7f0b01c0dcd3416499ef     58837  ui-final-14-b-after-coldstart.xml
+5ba8a2950b3b87dbddd691d1a45594e771c695eb2b29638a26b4ce25e5bedecf     84778  ui-final-15-b-picker-after-coldstart.xml
+e63a40c261f6b28b695b011d27491eeca92a706001ec7f0b01c0dcd3416499ef     58837  ui-final-16-b-after-back-closed.xml
+7bee0c71fe9dae4b286df50fc1123cd34d07036a41bf0dff2e1d9a3667d84af8     85162  ui-final-17-list-after-b-back.xml
+c87e5d4fe34ca7aeacc9a9a80ead84b97eb93687ba7c451bc19c8e1f203ae370     75481  ui-final-18-a-after-coldstart.xml
+97b9c98c9c6fa3eb5c7590846715b52b1f5726882ea441c1ede3f6d399de9411    101579  ui-final-19-a-picker-after-coldstart.xml
+c87e5d4fe34ca7aeacc9a9a80ead84b97eb93687ba7c451bc19c8e1f203ae370     75481  ui-final-20-a-after-scrim-close.xml
+cfab74a586592aa515a180a42a667b5e85a396ffd0244860e06a334896631143     85200  ui-final-21-final-list.xml
+8e9fc168eec25b25e1b7ac6f46369353f22cc61a6b3d23a34a75a2dbcebd0a6a      1535  ui-reader.mjs
+93b49c4e120fa20c865f90ce0c0704d0dd47187c1f444c6fd37bedca1afe52f1     20980  unit-tests.txt

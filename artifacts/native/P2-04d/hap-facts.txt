@@ -1,0 +1,20 @@
+P2-04d final HAP / install / lifecycle facts
+===========================================
+
+Final HAP (only build, build 1):
+- path: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+- sha256: 350adccb518e409e44d3dc85c96e130b7358872f40d84fba8c2931b7dd847950
+- size: 3,969,243 B
+- mtime: 2026-12-19 01:40:30.811 +08
+- build: exit 0, BUILD SUCCESSFUL in 11 s 782 ms (01:40:18.432-01:40:30.928 +08); 33 tasks, 17 executed / 16 up-to-date; 9 pre-existing warnings + No signingConfig; no ERROR.
+- HAP not rebuilt/reinstalled after any device capture; hash/size/mtime unchanged through final record.
+
+Install (1 in slice):
+- command: hdc install -r <final HAP>; exit 0; "install bundle successfully"
+- host time: 2026-12-19 01:41:14.842-01:41:15.439 +08 (0.597 s)
+- bm dump updateTime: 1797615674531 = 2026-12-19 01:41:14.531 +08
+
+Cold starts:
+- #1: aa force-stop + aa start -a EntryAbility -b com.asmh1989.dshremote requested 01:41:15.655 +08; aa dump at 01:41:19: Mission ID #209 (com.asmh1989.dshremote), state #FOREGROUND / app state #FOREGROUND; first capture 01-coldstart-list at 01:41:25.078.
+- #2: after capture 12 (01:42:24.950) and before capture 13 (01:42:30.671), aa force-stop + aa start executed; capture 13 shows the session list (24 sessions / group 3 / blank 1). aa dump at 01:43:33: Mission ID #209, state #FOREGROUND / app state #FOREGROUND.
+- Previous P2-04c final HAP (bc15422a..., 3,870,127 B, 00:59:35.123) was the installed HAP at slice start; replaced once by this final HAP.

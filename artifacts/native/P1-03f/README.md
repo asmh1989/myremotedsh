@@ -1,6 +1,6 @@
 # P1-03f/04f（P1-05 回归）「最近行同键刷新修复（R-L1）+ 同键重命名设备回归」证据
 
-> **状态：red 独立复核（2026-12-18 23:21 +08，red-verifier，只读）通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭；N-L1–N-L3 低项 → lead 收口完成（2026-12-18 23:23 +08；§4Q.6；收口提交 `docs(native): close P1-03f recent-row refresh review and sync evidence`；final record 待做）→ 不计 P1-03/04/05 完成；不默认 native；P1 三框/P2 六框 `[ ]`。**
+> **状态：red 独立复核（2026-12-18 23:21 +08，red-verifier，只读）通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭；N-L1–N-L4 低项 → lead 收口完成（2026-12-18 23:23:24 +08；§4Q.6；收口提交 `ff6faf50f0958d6b37c1f7a22bd27687ef1c4490`）→ red task-33 终稿轻量只读复核（23:25 +08）维持通过（有保留，仅切片；未决 must-fix 0；R-L1 关闭；无新增 must-fix；N-L4 doc-only 已在本终稿记录修正）→ final record 2026-12-18 23:26 +08；不计 P1-03/04/05 完成；不默认 native；P1 三框/P2 六框 `[ ]`。**
 > 对象：基线 HEAD `9d0fcff2696c6a434879593de71145323883e956`（P1-03e final record）；feat `826105d05759383d6d32d662acb7a20a0205eaee`（23:14:51 +08）；最终 HAP `ce05d6e7…` / 3,669,608 B / 23:13:28.451 +08；设备 `dsh_remote_api26`（127.0.0.1:5555；HarmonyOS 7 / API 26；1320×2232 px、440×744 vp、深色单栏）；Host 现有 profile `http://2.0.1.2:3092`（24 会话 / 2 Host 项目 / 18 未分组；未停/未重启/未重装）。
 
 ## 0. 一句话结论（作者）
@@ -77,6 +77,8 @@ P1-03e/04e red 复核的 **R-L1**（最近扁平列表 `ForEach` 仅以 `session
 - **N-L1（doc-only，已在本收口修正）**：§9 原写「作者 41 项」→ 实际 **43 authors + 16 red = 59 entries**（44 作者文件含 manifest）；§7 原写 red 回填 §4Q.5/§4Q.6 → 实际 red 只写 §4Q.5、lead 写 §4Q.6。
 - **N-L2（doc-only，已在本收口补披露）**：无 raw RPC/mux 帧/raw uitest JSON/旧 HAP 不在盘；写台账由 host 前后快照 + banner seq4/5 + `projectionsAsOfSeq` 3→5 + 代码 diff 支撑；1 build/1 install 与旧 HAP 绑定为作者记录；详见 §6 披露补充。
 - **N-L3（低；健壮性/性能观察；不阻断，后续加固）**：key 裸控制分隔符未转义（实际 24 行 key 唯一、host 无控制字符）、`recentRowKey` 每行重建 `treeBrowser()`、全局 revision 重建全部可见行（小切片无观察问题、未测性能）；不构成本切片 must-fix。
+- **red task-33 终稿轻量只读复核（2026-12-18 23:25 +08；只读、未写任何文件；对象 HEAD `ff6faf50f0958d6b37c1f7a22bd27687ef1c4490`）**：**维持通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭；无新增 must-fix；可进 final record**。核 closure 实际 **23 files +1237/−27**（范围仅 P1-03f 文本/red-audit 16/docs 三份；无源码/tests/HAP/设备/Host/Web/历史证据改动）；manifest 59=43+16、worktree 59/59、44 作者文件 blob=worktree、red 16 worktree=red 交付快照、`hash-check.txt` 仅 CRLF→LF 披露吻合；N-L1/N-L2 已修、N-L3 记录；历史 52/65/44/55/59/48/66 + P1-03e 56 全绿；作者 leak 0 高风险 + 1 既有 baseline、red leak pass；P1/P2 框 `[ ]`；HAP 仍 `ce05d6e7…`/3,669,608 B/23:13:28.451；`git diff --check` clean。
+- **N-L4（doc-only 新 low，已在本终稿记录修正）**：acceptance P1-03f 行 lead 自测段后残留旧句“**red 独立复核待做（task-32）**”，与同行 red 通过结论矛盾 → 已删除；其余 red 历史原文（作者 41 项/lead 收口待做/未 commit）与 P1-03d 等历史行保留不改。
 
 ## 8. 提交链
 
@@ -84,8 +86,9 @@ P1-03e/04e red 复核的 **R-L1**（最近扁平列表 `ForEach` 仅以 `session
 - feat（修复 + 单测）：`826105d05759383d6d32d662acb7a20a0205eaee`（23:14:51 +08；3 files +116/−1：session-recent.ts +36、NativeWorkspacePage.ets +20/−1、session-recent.test.ts +61）。
 - docs/evidence：`f267118f16ae814b81d2f7a82ec4c01000c259c5`（`docs(native): record P1-03f recent-row refresh fix and regression evidence`，23:17:03 +08；47 files +3273/−1；43 作者 rows + manifest；docs 三份）。
 - red 独立复核（task-32，23:21 +08；对象 HEAD `f267118`；只读）：通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭；N-L1–N-L3 低项；red-audit 16 文件（43+16=59）；不改作者证据/源码/manifest。
-- lead 收口（2026-12-18 23:23 +08；`docs(native): close P1-03f recent-row refresh review and sync evidence`）：README §6/§7/§8/§9、docs §4Q.6/§4Q 标题/§0/P1 行/§8、capabilities §18、workspace 注；red-audit 16 原样纳入；manifest 59=43+16；N-L1/N-L2 已修；N-L3 低项；无代码/HAP/设备/Host 变更。
-- final record：待做（收口后只读轻量复核 + 回填收口 SHA/时间；最终 HEAD 以 git log 为准）。
+- lead 收口：`ff6faf50f0958d6b37c1f7a22bd27687ef1c4490`（`docs(native): close P1-03f recent-row refresh review and sync evidence`，23:23:24 +08；23 files +1237/−27；父 `f267118`）：README §6/§7/§8/§9、docs §4Q.6/§4Q 标题/§0/P1 行/§8、capabilities §18、workspace 注；red-audit 16 原样纳入；manifest 59=43+16；N-L1/N-L2 已修；N-L3 低项；无代码/HAP/设备/Host 变更。
+- red task-33 终稿轻量只读复核（23:25 +08；只读、未写文件；对象 HEAD `ff6faf5`）：维持通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭；无新增 must-fix；N-L4 doc-only 已在本终稿记录修正。
+- 终稿记录（2026-12-18 23:26 +08；本提交）：回填收口提交 `ff6faf50f0958d6b37c1f7a22bd27687ef1c4490` / 23:23:24 +08 / 23 files +1237/−27、task-33 结果与 N-L4 doc-only 修正；manifest 重算仍 59=43+16（red 16 未改；作者文本哈希更新）；无源码/测试/HAP/设备/Host 变更；P1 三框/P2 六框 `[ ]`；最终 HEAD 以 git log 为准（其后仅记录本行，SHA 见 git log）。
 
 ## 9. 复现 / 验证命令
 

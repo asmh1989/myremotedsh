@@ -1,6 +1,6 @@
 == P1-03f/04f (P1-05 regression) recent-row same-key refresh fix (R-L1) + same-key rename device regression slice evidence manifest ==
-generatedAt: 2026-12-18T15:23:24.078Z (lead closure state after red task-32; red-audit 16 files included unchanged; lead closure 2026-12-18 23:23 +08; final record pending; author 43 + red 16 = 59 entries)
-status: red independent review complete (task-32, 2026-12-18 23:21 +08; conclusion 通过（有保留，仅切片）; unresolved must-fix 0; R-L1 closed per original defect; N-L1/N-L2 doc-only fixed in lead closure; N-L3 low non-blocking observation recorded; lead closure 2026-12-18 23:23 +08; final record pending; red-audit 16 unchanged; not complete; P1/P2 boxes unchecked).
+generatedAt: 2026-12-18T15:25:10.387Z (final record state after red task-33; red-audit 16 files included unchanged; lead closure commit ff6faf50f0958d6b37c1f7a22bd27687ef1c4490 at 2026-12-18 23:23:24 +08 (23 files +1237/-27); final record 2026-12-18 23:26 +08; author 43 + red 16 = 59 entries)
+status: red independent review complete (task-32, 2026-12-18 23:21 +08; conclusion 通过（有保留，仅切片）; unresolved must-fix 0; R-L1 closed per original defect; N-L1/N-L2 doc-only fixed in lead closure; N-L3 low non-blocking observation recorded; lead closure commit ff6faf50f0958d6b37c1f7a22bd27687ef1c4490 at 2026-12-18 23:23:24 +08 (23 files +1237/-27); red task-33 final lightweight read-only review 2026-12-18 23:25 +08 maintained 通过（有保留，仅切片）, unresolved must-fix 0, R-L1 closed, no new must-fix; N-L4 doc-only fixed in final record; final record 2026-12-18 23:26 +08; red-audit 16 unchanged; not complete; P1/P2 boxes unchecked).
 scope: slice only - fix R-L1 (recent flat ForEach keyed only by sessionId; same-key content change could keep stale row) via pure recentRowRenderKey(item, listVersion, wsTreeRev, ownerLabel, archived, pinned) and page recentRowKey(item); does NOT complete P1-05 or P1-03/04; no RPC added; no P1-03d MF-1 fix; P1/P2 boxes unchecked; native not default; Web unchanged.
 build: 1 successful build (0 failed), 1 install (build1 = FINAL): HAP ce05d6e70f89cdcb36933ac8bba27d49c63f0d7ccbf17e882eb8af16221cf641 / 3,669,608 B / mtime 2026-12-18 23:13:28.451 +08; BUILD SUCCESSFUL in 11 s 180 ms, 33 tasks 17 executed/16 up-to-date; updateTime 1797606813851 = 23:13:33.851 +08; Mission #178 FOREGROUND. Pre-fix reproduction evidence pre-fix-01..06 was captured before the install on the prior P1-03e build3 HAP 3caa97a8.../3,666,636 B/22:43:24.316 +08; final-01..09 bound to build1 only.
 tests: 192 pass / 0 fail / 20 files (old 188 + 4 new render-key tests); tests/unit/session-recent.test.ts 17 pass (old 13 + new 4); node --test tests/unit/*.test.ts; outputs in unit-tests.txt; red independently re-ran 192/192, recent 17/17, logic 30/30, static 16/16, evidence 26/26, host 8/8.
@@ -29,14 +29,14 @@ d65b4f712e13d3267eaf027b3ae3385e4747d786533437a28df0670cabce0606    11750  host-
 f32a82d8bbe407f78638fca2696e81cd24633685d0cac02ab2668951b7e5a64f     2056  host-diff.json
 1084d03736f874ec947056714eccdf27d05aa872cb25f31c18e8171ceae98cb1      768  host-diff.txt
 ff9de2771a3f4551408d9afd7f7a2fe2caa0923b3ff1ff86b4cf59265fa7e7dd     7906  leak-scan.cjs
-4f8722ccdff2f9cf163aa4c44657438e5ccf6195ed0d33443a5cfc9c165453fb     3248  leak-scan.txt
+8918c304cd9c9f90e1c9b6bd0670f300882b759fad3688663d5c9daf757593b1     3248  leak-scan.txt
 6bd98a1c104b84fa61fbf9180e7c256fca33bdd4972f7580f894a83de11b6749   209253  pre-fix-01-baseline-recent.jpeg
 506c435dda45cf94cd03c601754bc4266596d0c3ca6f1a3d05a7986fb355ac96   154908  pre-fix-02-longpress-menu.jpeg
 77b622ae424fd1c552ccf108fd6beb57e0e2b44d1cb0e868c2f41f3344c3c8be   149224  pre-fix-03-rename-dialog-prefill.jpeg
 4b7c5c1d399067f060772a3e35fb36fec73836687c995cc308b0288c2f6b9377   162350  pre-fix-04-rename-filled.jpeg
 7d95f51f6df4e5c591964190a33dec202a7e9cfc559e3d9f65370323a926b574   197713  pre-fix-05-rename-accepted-banner.jpeg
 5626823b8662bf7cd33870ff3c92bfa0ac0d377b1110747c63fed2ca02e6c248   212761  pre-fix-06-stale-row-after-rename.jpeg
-e694b329b862589a6126fbebf6903c6668033503762d00fde161915a4d8a60fc    19365  README.md
+7b904f3d9f41aa58d5a34f4bd2c5b45fad982cb3514a08ffcbf9e61e54555b1c    21321  README.md
 7a73b36b57bceddb43a8f25ac9ce8c7f3f68f0efdde71bf6ab8a70faaa72f41d    12574  red-audit/evidence-check.mjs
 6bb0b1568392e88a97136542d337d2d46d2ef1742bbe709ff3084b98e0f0eb8e     3418  red-audit/evidence-check.txt
 38acb844b6233ef534a72788bc517c609e9ad6cc076219d7e493b61725ee80fb     4456  red-audit/hash-check.mjs

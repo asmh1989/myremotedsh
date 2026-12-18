@@ -1,0 +1,40 @@
+P1-03f UI evidence summary (15 JPEG + 15 readable dumps; 6 pre-fix + 9 final fixed-HAP)
+============================================================================================
+All captures: 1320x2232 JPEG from hdc snapshot_display; readable dumps converted from uitest dumpLayout raw JSON (raw not committed); all 15 JPEG bytes unique; device 440x744vp dark single-column.
+
+PRE-FIX (old P1-03e build3 HAP 3caa97a8...; R-L1 reproduced; 23:11:13-23:12:23 +08)
+pre-fix-01-baseline-recent.jpeg / ui-pre-fix-01-baseline-recent.txt
+  23:11:13. Recent tab: 最近 · 共 24 个会话 · 已显示 10/24 · 还有 14; row 1 新会话 (21:32 same-name), row 2 P1-04c 重命名核对 (20:08 未分组会话). No overlay.
+pre-fix-02-longpress-menu.jpeg / ui-pre-fix-02-longpress-menu.txt
+  23:11:24. Long-press row 2 -> 会话操作 menu: 重命名会话 / 归档会话 / 取消; P1-04c row still visible above. Menu open only, no write.
+pre-fix-03-rename-dialog-prefill.jpeg / ui-pre-fix-03-rename-dialog-prefill.txt
+  23:11:29. Tap 重命名会话 -> 重命名会话 dialog; 当前：P1-04c 重命名核对 · %TEMP%\dsh-p0-test\native-p04\a\same-name; rename-input prefilled P1-04c 重命名核对; 保存标题 enabled; no RPC yet.
+pre-fix-04-rename-filled.jpeg / ui-pre-fix-04-rename-filled.txt
+  23:12:04. Prefilled text cleared via 16 DEL key events; rename-input = R-L1-check; keyboard open; 保存标题 enabled. typing/clearing is UI input only.
+pre-fix-05-rename-accepted-banner.jpeg / ui-pre-fix-05-rename-accepted-banner.txt
+  23:12:13. One tap on 保存标题 -> banner 已重命名并回读：R-L1-check（seq 4 · 74 ms）. Dialog closed; recent list pushed down; row 2 below viewport; no error.
+pre-fix-06-stale-row-after-rename.jpeg / ui-pre-fix-06-stale-row-after-rename.txt
+  23:12:23. After scrolling: banner still shows R-L1-check seq 4; row for session-0eedc011... still displays P1-04c 重命名核对 with updatedAt 20:08. Host title is R-L1-check (host-after + fixed-HAP fresh load). => R-L1 same-key stale row reproduced on device (old HAP).
+
+FIXED (P1-03f build1 HAP ce05d6e7...; single build/install; 23:13:43-23:14:46 +08)
+final-01-fixed-coldstart-tree.jpeg / ui-final-01-fixed-coldstart-tree.txt
+  23:13:43. Cold start after install -> default project tree: 共 24 个会话 · Host 项目 2 个 · 未分组 18; 刷新于 12-18 23:13 · 38 ms; 项目树/最近 tabs; no overlay.
+final-02-recent-after-restart.jpeg / ui-final-02-recent-after-restart.txt
+  23:13:47. Tap 最近 -> fresh list: 10/24; row 1 新会话; row 2 R-L1-check (20:08 未分组会话). Confirms Host title is R-L1-check and fresh fixed-HAP load reads it.
+final-03-rename-dialog-prefill.jpeg / ui-final-03-rename-dialog-prefill.txt
+  23:13:55. Long-press row 2 + tap 重命名会话 -> dialog prefilled R-L1-check; 当前：R-L1-check · %TEMP%...\a\same-name; 保存标题 enabled.
+final-04-rename-cleared.jpeg / ui-final-04-rename-cleared.txt
+  23:14:06. Clear prefilled text via 16 DEL key events -> rename-input empty; 标题不能为空 hint; 保存标题 disabled (enabled:false); keyboard open.
+final-05-rename-filled-restored-title.jpeg / ui-final-05-rename-filled-restored-title.txt
+  23:14:11. Type P1-04c 重命名核对 via quoted uitest uiInput text -> rename-input = P1-04c 重命名核对; 保存标题 enabled; no RPC yet.
+final-06-rename-accepted-banner.jpeg / ui-final-06-rename-accepted-banner.txt
+  23:14:16. One tap on 保存标题 -> banner 已重命名并回读：P1-04c 重命名核对（seq 5 · 72 ms）; dialog closed; list pushed down; row below viewport.
+final-07-row-refreshed-restored-title.jpeg / ui-final-07-row-refreshed-restored-title.txt
+  23:14:23. After scrolling: banner shows restored title; row 2 now shows P1-04c 重命名核对 (updatedAt 20:08, same short session id); R-L1-check no longer in the recent list. => same-key row refresh verified on device with fixed HAP.
+final-08-banner-dismissed.jpeg / ui-final-08-banner-dismissed.txt
+  23:14:36. Tap 关闭 banner -> list stable, row 2 P1-04c 重命名核对; no R-L1-check; no dialog/menu.
+final-09-recent-top-final.jpeg / ui-final-09-recent-top-final.txt
+  23:14:46. Scroll to top: 最近 · 共 24 个会话 · 已显示 10/24 · 还有 14; row 1 新会话; row 2 P1-04c 重命名核对; final clean state (no banner/menu/dialog).
+
+Host backing: host-before.json (23:11:15.965 +08) vs host-after.json (23:14:28.879 +08): 24->24; only target session changed projectionsAsOfSeq 3->5; title restored; updatedAt 1797595725027 unchanged; blank true unchanged; workspaceFollowBaseline/archived/pinned equal.
+Writes: W1 = one user tap session/rename on pre-fix HAP (P1-04c 重命名核对 -> R-L1-check, seq 4, 23:12:13); W2 = one user tap session/rename on fixed HAP (R-L1-check -> P1-04c 重命名核对, seq 5, 23:14:16). No other write RPC; no retry/loop.

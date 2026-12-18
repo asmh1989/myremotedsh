@@ -1,0 +1,15 @@
+P1-03f build record (from hvigor stdout/stderr in %TEMP%\p103f-build1.log; raw log not committed)
+=============================================================================================================
+
+Environment: D:\git\myremotedsh\scripts\env\activate.ps1 (HarmonyOS 7 / API 26 toolchain)
+Workdir: D:\git\myremotedsh\app
+Command: hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+
+Build 1 - final (single build for this slice)
+- exit 0; BUILD SUCCESSFUL in 11 s 180 ms; 33 tasks in total: 17 executed, 16 up-to-date.
+- HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap; 3,669,608 B; mtime 2026-12-18 23:13:28.451 +08; sha256 ce05d6e70f89cdcb36933ac8bba27d49c63f0d7ccbf17e882eb8af16221cf641.
+- Installed once: hdc -t 127.0.0.1:5555 install -r <HAP> -> install bundle successfully; bm dump updateTime 1797606813851 = 2026-12-18 23:13:33.851 +08; installTime 1797582584917 (16:29:44.917 +08; raw field unchanged from earlier bundles); firstInstallTime 1797501348643 = 2026-12-17 17:55:48.643 +08.
+- Cold start after install: aa force-stop + aa start -a EntryAbility -b com.asmh1989.dshremote; Mission #178; aa dump -l shows state #FOREGROUND / app state #FOREGROUND.
+- Warnings: only the pre-existing set - PairingApi.ets 34/35; MarkdownView.ets 128/148; ConversationView.ets 301; NativeWorkspacePage.ets 612/621 (previously 611/620; shifted by one added import line; same warnings); Index.ets 94/184; No signingConfig for default. No new warnings; no ERROR/FAILED lines in log.
+
+Source under test: baseline 9d0fcff -> feat 826105d05759383d6d32d662acb7a20a0205eaee ('fix(native): refresh recent rows on same-session content changes'; 3 files, +116/-1: session-recent.ts +36, NativeWorkspacePage.ets +20/-1, session-recent.test.ts +61). Build ran at 23:13:28 from the same working tree; feat commit followed at 23:14:51 +08. HAP binary is unchanged during evidence capture; no rebuild/reinstall between pre-fix and fixed evidence except the single install above (pre-fix evidence used the previous P1-03e build3 HAP).

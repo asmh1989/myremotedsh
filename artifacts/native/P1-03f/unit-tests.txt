@@ -1,0 +1,11 @@
+P1-03f unit test record (node --test tests/unit/*.test.ts)
+=============================================================
+Run at 2026-12-18 23:15 +08; exit 0; full output captured in %TEMP%\p103f-unit-tests.log (not committed).
+Result: tests 192 / pass 192 / fail 0 / cancelled 0 / skipped 0 / todo 0; 20 test files (prior P1-03e 188 pass + 4 new render-key tests).
+Focused: node --test tests/unit/session-recent.test.ts -> tests 17 / pass 17 / fail 0 (13 prior + 4 new).
+New tests (tests/unit/session-recent.test.ts):
+- recent: row render key is deterministic and includes the session id
+- recent: row render key changes with list/tree revisions for the same session
+- recent: row render key covers every rendered content field
+- recent: row render key distinguishes same-session rename and owner rename scenarios
+New pure helper: recentRowRenderKey(item, listVersion, wsTreeRev, ownerLabel, archived, pinned) in app/entry/src/main/ets/core/sessions/session-recent.ts; page uses private recentRowKey(item) as ForEach key for recent visible rows.

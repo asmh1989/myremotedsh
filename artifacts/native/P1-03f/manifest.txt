@@ -1,0 +1,54 @@
+== P1-03f/04f (P1-05 regression) recent-row same-key refresh fix (R-L1) + same-key rename device regression slice evidence manifest ==
+generatedAt: 2026-12-18T15:17:03.051Z (author state; red-audit not yet included; author 43 + red 0 = 43 entries)
+status: author self-test complete (2026-12-18 23:11-23:15 +08); red independent review pending; not complete; P1/P2 boxes unchecked.
+scope: slice only - fix R-L1 (recent flat ForEach keyed only by sessionId; same-key content change could keep stale row) via pure recentRowRenderKey(item, listVersion, wsTreeRev, ownerLabel, archived, pinned) and page recentRowKey(item); does NOT complete P1-05 or P1-03/04; no RPC added; no P1-03d MF-1 fix.
+build: 1 successful build (0 failed), 1 install (build1 = FINAL): HAP ce05d6e70f89cdcb36933ac8bba27d49c63f0d7ccbf17e882eb8af16221cf641 / 3,669,608 B / mtime 2026-12-18 23:13:28.451 +08; BUILD SUCCESSFUL in 11 s 180 ms, 33 tasks 17 executed/16 up-to-date; updateTime 1797606813851 = 23:13:33.851 +08; Mission #178 FOREGROUND. Pre-fix reproduction evidence pre-fix-01..06 was captured before the install on the prior P1-03e build3 HAP 3caa97a8.../3,666,636 B/22:43:24.316 +08; final-01..09 bound to build1 only.
+tests: 192 pass / 0 fail / 20 files (old 188 + 4 new render-key tests); tests/unit/session-recent.test.ts 17 pass (old 13 + new 4); node --test tests/unit/*.test.ts; outputs in unit-tests.txt.
+host state: two intentional user-tap session/rename writes only (W1 on pre-fix HAP 23:12:13: P1-04c 重命名核对 -> R-L1-check, accepted seq 4; W2 on fixed HAP 23:14:16: R-L1-check -> P1-04c 重命名核对, accepted seq 5). host-before (23:11:15.965 +08) vs host-after (23:14:28.879 +08): 24->24; added 0; removed 0; changed 1 row only target session-0eedc011... projectionsAsOfSeq 3->5; title restored; updatedAt/blank unchanged; workspaceFollowBaseline equal; archived/pinned []. No other write RPC; no Host restart/reinstall.
+evidence: 15 unique 1320x2232 JPEG (pre-fix-01..06 on old HAP; final-01..09 on final HAP) + 15 readable UI dumps + host-before.json + host-after.json + host-diff.cjs/.json/.txt + device-facts.txt + hap-facts.txt + build.txt + unit-tests.txt + ui-evidence-summary.txt + README.md + leak-scan.cjs/.txt + manifest.txt.
+pending/limits: device-verified only rename-success title refresh on recent row; refresh changing updatedAt/blank/running, project rename owner label, archived/pinned flips, rapid repeated renames are unit/static key composition only; not full P1-05 (no rotation/collapse/light/large-font/A-B 20x/draft-anchor/background-task/multi-window/disconnect); only 1 session and success path; error/reject/readback/retry not device-injected; pre-fix vs final are sequential installs, not same-process A/B; target projectionsAsOfSeq 3->5 is the only persistent Host delta; P1-03d MF-1 0-project create limitation remains unfixed.
+authorship: 43 author files + 0 red-audit files = 43 entries
+files: 43
+98964e66e87066925317bbf940a00aff696be501cdac84e933eed627e2444845     2115  build.txt
+0ac8a71e42d7d9bbb67671bc62c0882fd5fc3ba7bb7da053c98bbd28e2f415e2     4354  device-facts.txt
+2101b86205599a8df6a08ddb9670266902da33a7a51c517a22e03de3338395b3   197177  final-01-fixed-coldstart-tree.jpeg
+abb36379ea12e8318b0369a1b71abc5f8a464653cb0f6e3c636378af97ec6d0b   207167  final-02-recent-after-restart.jpeg
+094a718ac6c90a8c7532b59bb1e7721ee24058efaac227b2aaecdaf15db26bc0   147056  final-03-rename-dialog-prefill.jpeg
+1b13734fcccbd201e57b7f95a60694a7310536ae83ab727435e7a6080e294dd5   161074  final-04-rename-cleared.jpeg
+d63e9844ea6073cda755d91b92dd8f1d5e51f65102aea9fb9dbbe0ea9993c7d5   172035  final-05-rename-filled-restored-title.jpeg
+667710b58f097356c434379f85b627df6b38580a76466dd4caa3f646cfb4d41a   199500  final-06-rename-accepted-banner.jpeg
+14b9230dd4a2f2bd16d018e22a2e69e55297c64b5cb3a0ac6a5b7e4269e3bd17   216991  final-07-row-refreshed-restored-title.jpeg
+7a12b42f9a8f02bef1bae90074b6fe2def23072dccc6908478ab7a51d1fb38e2   226902  final-08-banner-dismissed.jpeg
+5ca6307e7e59068bc62b53d16da7a8b7f0c3f3a57dae59acad02ac5e39bf211a   209238  final-09-recent-top-final.jpeg
+f397f1f7aa2c0c5ed3546b2f47fc66dba0419092b22f163f75b1256f30e41a88     1039  hap-facts.txt
+ba594350c488d7a0195b5cb27eb896e3fd8894b880ababbaa60e568b180401bf    11750  host-after.json
+d65b4f712e13d3267eaf027b3ae3385e4747d786533437a28df0670cabce0606    11750  host-before.json
+10a04d6a69c6f3294d2edd23faf1e78e9e1018d92372213250d7c6827761f203     4353  host-diff.cjs
+f32a82d8bbe407f78638fca2696e81cd24633685d0cac02ab2668951b7e5a64f     2056  host-diff.json
+1084d03736f874ec947056714eccdf27d05aa872cb25f31c18e8171ceae98cb1      768  host-diff.txt
+ff9de2771a3f4551408d9afd7f7a2fe2caa0923b3ff1ff86b4cf59265fa7e7dd     7906  leak-scan.cjs
+e749a2b514b7a73fee106a445fa9a33a22c068ee4bb618cce3aeb2f39b0da1ca     3248  leak-scan.txt
+6bd98a1c104b84fa61fbf9180e7c256fca33bdd4972f7580f894a83de11b6749   209253  pre-fix-01-baseline-recent.jpeg
+506c435dda45cf94cd03c601754bc4266596d0c3ca6f1a3d05a7986fb355ac96   154908  pre-fix-02-longpress-menu.jpeg
+77b622ae424fd1c552ccf108fd6beb57e0e2b44d1cb0e868c2f41f3344c3c8be   149224  pre-fix-03-rename-dialog-prefill.jpeg
+4b7c5c1d399067f060772a3e35fb36fec73836687c995cc308b0288c2f6b9377   162350  pre-fix-04-rename-filled.jpeg
+7d95f51f6df4e5c591964190a33dec202a7e9cfc559e3d9f65370323a926b574   197713  pre-fix-05-rename-accepted-banner.jpeg
+5626823b8662bf7cd33870ff3c92bfa0ac0d377b1110747c63fed2ca02e6c248   212761  pre-fix-06-stale-row-after-rename.jpeg
+b9080129afaa663375c81d4900cd3f3fcacefb5fd2a87d4291e9865b61de6822    13878  README.md
+e26ac4b882942c76ab1ec226696b3ba8a9c933a228a0e10e22fbe71b64497935     4847  ui-evidence-summary.txt
+228f07742109d63010ca7c18a1ae3f08c48567778085c194254b9deaba602949    15855  ui-final-01-fixed-coldstart-tree.txt
+2ececffd9b7ac82daf1892e3e926d14d5a2f3ba1f4613dfb3481fdd590d0fe4c    15094  ui-final-02-recent-after-restart.txt
+e1eef6caa954cd1d7ad56c0417c1a9d2e40960701c85f885e9d6fb7054f27f53    16492  ui-final-03-rename-dialog-prefill.txt
+985793a8601681b03aab61b2e64335f30e7a2e6049ac53706b8a7beca3cb1a4d    16803  ui-final-04-rename-cleared.txt
+87c775a5920c65332cd945be81e112942aa7c51c9605a93c4a965b32a4145e5d    16448  ui-final-05-rename-filled-restored-title.txt
+0c9ba8eaa4ed92336babf5c680fdda88784602260223c463a3706a6731cac2a4    14279  ui-final-06-rename-accepted-banner.txt
+82f2ea14fbafc1d870d90bdbb8a30c5158233dee1495856790a470b1b190b103    15224  ui-final-07-row-refreshed-restored-title.txt
+689fc436a94e4d944b2965a10b5a9ec7d2dfca611b09b5f45d362cfb3fa057bc    16372  ui-final-08-banner-dismissed.txt
+68b1f01754d161539ef7b17e29772835b7d3d397237083ffbb83cc70e9898759    15140  ui-final-09-recent-top-final.txt
+bbf44e6c6c1b74f9396c13a26dbd2baa09a33efa097e9df2b0099efcfc1912a0    15140  ui-pre-fix-01-baseline-recent.txt
+2fecce6d5b5d4b7b9eaeddd281e02975f4f74045d1d4bc94ad7389e7f889e0ad    16985  ui-pre-fix-02-longpress-menu.txt
+b5f9094f99a3e570b91b2b348dee91e51e97fc98817d0ec0ab7319bc5ca063a5    16563  ui-pre-fix-03-rename-dialog-prefill.txt
+a9197dd85c630762ac607eab1128fb94919cdf4aca9f22aa0d26031e86e726c1    16887  ui-pre-fix-04-rename-filled.txt
+f37f33da8549541f63dead3dc9ac4ab8aa866b5f20aa5e7d1494e3f1dbbafedd    14267  ui-pre-fix-05-rename-accepted-banner.txt
+f0649a22e15bcb61182e4e8550f76aa8f455e6dcbf56b7267d6b0439ed2f5f1a    15210  ui-pre-fix-06-stale-row-after-rename.txt
+57269f56c931c03126c1f539ffd7e9583b5df91a3a4b696884361c02875c6df6     1046  unit-tests.txt

@@ -1,0 +1,62 @@
+{
+  "schema": "dsh-native-p1-03f/host-diff@1",
+  "capturedAtBefore": "2026-12-18T15:11:15.965Z",
+  "capturedAtAfter": "2026-12-18T15:14:28.879Z",
+  "sessionsBefore": 24,
+  "sessionsAfter": 24,
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "sessionId": "session-0eedc011-2f71-421d-880d-a47817f1bb04",
+      "fields": [
+        {
+          "field": "projectionsAsOfSeq",
+          "before": 3,
+          "after": 5
+        }
+      ]
+    }
+  ],
+  "workspaceFollowBaselineEqual": true,
+  "archivedEqual": true,
+  "pinnedEqual": true,
+  "target": {
+    "sessionId": "session-0eedc011-2f71-421d-880d-a47817f1bb04",
+    "titleBefore": "P1-04c 重命名核对",
+    "titleAfter": "P1-04c 重命名核对",
+    "updatedAtBefore": 1797595725027,
+    "updatedAtAfter": 1797595725027,
+    "blankBefore": true,
+    "blankAfter": true,
+    "changedFields": [
+      "projectionsAsOfSeq"
+    ]
+  },
+  "writeLedger": [
+    {
+      "deviceTime": "2026-12-18 23:12:13 +08",
+      "hap": "pre-fix P1-03e build3 3caa97a8...",
+      "rpc": "session/rename",
+      "sessionId": "session-0eedc011-2f71-421d-880d-a47817f1bb04",
+      "fromTitle": "P1-04c 重命名核对",
+      "toTitle": "R-L1-check",
+      "acceptedSeq": 4,
+      "source": "one user tap on 保存标题; ui-pre-fix-05"
+    },
+    {
+      "deviceTime": "2026-12-18 23:14:16 +08",
+      "hap": "P1-03f build1 ce05d6e7...",
+      "rpc": "session/rename",
+      "sessionId": "session-0eedc011-2f71-421d-880d-a47817f1bb04",
+      "fromTitle": "R-L1-check",
+      "toTitle": "P1-04c 重命名核对",
+      "acceptedSeq": 5,
+      "source": "one user tap on 保存标题; ui-final-06"
+    }
+  ],
+  "titleRestoredToBefore": true,
+  "projectionsAsOfSeqBefore": 3,
+  "projectionsAsOfSeqAfter": 5,
+  "note": "Read-only captures compare the two intentional session/rename writes (W1 on pre-fix HAP, W2 on fixed HAP) for the same session. Only projectionsAsOfSeq changes (3 -> 5); title/updatedAt/blank and every other row/workspace baseline are restored/equal. No other write RPC is issued by this slice."
+}

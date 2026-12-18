@@ -1,0 +1,33 @@
+P1-03f device facts (R-L1 same-key recent-row refresh regression)
+========================================================================
+Device: dsh_remote_api26 (127.0.0.1:5555), HarmonyOS 7.0.0 / API 26, 1320x2232 px, 440x744 vp, dark single-column; no rotation/light/large-font run in this slice.
+Host: http://2.0.1.2:3092; 24 sessions, 2 Host workspaces (+18 ungrouped), archived [], pinned [] before and after.
+
+PRE-FIX (old P1-03e build3 HAP 3caa97a8...; 23:11:13-23:12:23 +08):
+1. 23:11:13 baseline recent tab: 共 24 个会话, 已显示 10/24, 还有 14; row 1 新会话, row 2 P1-04c 重命名核对 (session-0eedc011..., updatedAt 20:08). Reads only.
+2. 23:11:24 long-press row 2 -> session menu: 重命名会话 / 归档会话 / 取消; menu open only, no RPC.
+3. 23:11:29 tap 重命名会话 -> dialog prefilled P1-04c 重命名核对; no RPC.
+4. Clear prefilled text with 16 DEL key events; type ASCII R-L1-check (utf8 Chinese with spaces cannot be injected via this adb path); 23:12:04 dump shows rename-input = R-L1-check, 保存标题 enabled.
+5. 23:12:13 one tap on 保存标题 -> one session/rename accepted (seq 4); banner: 已重命名并回读：R-L1-check（seq 4 · 74 ms）.
+6. 23:12:23 after scrolling the recent list: the row for session-0eedc011 still shows P1-04c 重命名核对 while Host list/title is R-L1-check (confirmed by fixed-HAP fresh load + host-after) -> R-L1 reproduced on device: flat ForEach keyed only by sessionId kept the stale title.
+
+FIXED (P1-03f build1 HAP ce05d6e7...; 23:13:43-23:14:46 +08):
+7. 23:13:43 cold start -> default project tree, 24 sessions / 2 Host projects / 18 ungrouped.
+8. 23:13:47 tap 最近 -> fresh recent shows row 2 = R-L1-check (source title from Host); 10/24.
+9. 23:13:55 long-press row 2 -> 重命名会话 -> dialog prefilled R-L1-check.
+10. 23:14:06 clear prefilled text with 16 DEL key events -> empty input, 保存标题 disabled.
+11. 23:14:11 type original title P1-04c 重命名核对 via quoted uitest uiInput text; dump shows rename-input = P1-04c 重命名核对; 保存标题 enabled.
+12. 23:14:16 one tap on 保存标题 -> one session/rename accepted (seq 5); banner: 已重命名并回读：P1-04c 重命名核对（seq 5 · 72 ms）.
+13. 23:14:23 after scrolling: the recent row now immediately shows P1-04c 重命名核对 (not R-L1-check), same session id and updatedAt 20:08 -> R-L1 fixed path verified on device.
+14. 23:14:36 dismiss rename banner; 23:14:46 scroll to top: recent 10/24, row 1 新会话, row 2 P1-04c 重命名核对; no R-L1-check remains.
+
+Writes / Host:
+- Exactly 2 explicit user-tap session/rename writes: W1 pre-fix (title P1-04c 重命名核对 -> R-L1-check, accepted seq 4, ~23:12:13) and W2 fixed (R-L1-check -> P1-04c 重命名核对, accepted seq 5, ~23:14:16). Both from one tap on 保存标题; no automatic retry, no loop, no other write RPC, no session/create/archive/unarchive/pin/unpin/insert/updateQueue.
+- Read-only host snapshots: host-before capturedAt 2026-12-18T15:11:15.965Z (23:11:15.965 +08), host-after 2026-12-18T15:14:28.879Z (23:14:28.879 +08); sessions 24 -> 24; added 0, removed 0, changed 1 (target only: projectionsAsOfSeq 3 -> 5); target title restored; updatedAt 1797595725027 unchanged; blank true unchanged; workspaceFollowBaseline equal; archived/pinned [] equal.
+- No Host stop/restart/reinstall; no read-only helper other than two capture runs (the helper may refresh only .credentials.yaml via its pairing flow; non-session/non-workspace).
+
+Limits:
+- Only the rename-success path was device-tested for same-key refresh (title change from recent row). Refresh changing updatedAt/blank/running, project rename changing owner label, archived/pinned flip, and rapid repeated renames are covered by pure unit tests/static key composition only, not device-injected.
+- Only 440vp dark single-column; no light theme, large font, rotation, keyboard/fold regression; no A/B 20x quick-switch; no search/filter URL/relationship changes; no origin/pinned device data change.
+- 2 writes are real user actions on the existing session-0eedc011 fixture; final title/updatedAt restored, projectionsAsOfSeq advanced 3 -> 5 (irreversible sequence marker). This is the only persistent Host delta.
+- Pre-fix and final captures are separate HAP builds installed sequentially; not a side-by-side A/B of the same process.

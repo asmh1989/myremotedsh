@@ -1,0 +1,10 @@
+P1-03f host before/after diff (sanitized; read-only snapshots)
+before capturedAt: 2026-12-18T15:11:15.965Z  after capturedAt: 2026-12-18T15:14:28.879Z
+sessions: 24 -> 24; added 0; removed 0; changed 1
+changed session-0eedc011-2f71-421d-880d-a47817f1bb04 [projectionsAsOfSeq: 3 -> 5]
+target title: "P1-04c 重命名核对" -> "P1-04c 重命名核对" (restored=true)
+target updatedAt: 1797595725027 -> 1797595725027 (equal=true)
+target blank: true -> true
+workspaceFollowBaseline equal: true; archived equal: true; pinned equal: true
+intentional writes: W1 session/rename title->R-L1-check seq 4 (23:12:13 +08, pre-fix HAP); W2 session/rename title->P1-04c 重命名核对 seq 5 (23:14:16 +08, fixed HAP)
+all other fields/rows/workspace unchanged; no other write RPCs.

@@ -1,6 +1,6 @@
 == P1-03c official Host project tree + ungrouped sessions + workspaceId create membership slice evidence manifest ==
-generatedAt: 2026-12-18T21:38:19.367+08:00 (author delivery before red review; red-audit not yet included)
-status: lead self-test complete, awaiting red independent review; baseline HEAD bd513723750623063ed6cc16f0b5087fe8f5a085 (P1-04d closure); final HAP 737c3006ff1adc7f809a24f8b71b0486a687e77b42314bbdc0baf0d75f6621c9 (3,439,366 B, mtime 2026-12-18 21:29:28.857 +08, device updateTime 1797600584546 = 21:29:44.546).
+generatedAt: 2026-12-18T21:51:20.010+08:00 (closure: red-audit files + closure README/leak-scan/manifest/docs included; no code/HAP/device change)
+status: red independent review (see red-audit/review.md; closure state recorded in README SS7/SS8 and docs/native-acceptance.md SS4N.5/SS4N.6); baseline HEAD bd513723750623063ed6cc16f0b5087fe8f5a085 (P1-04d closure); final HAP 737c3006ff1adc7f809a24f8b71b0486a687e77b42314bbdc0baf0d75f6621c9 (3,439,366 B, mtime 2026-12-18 21:29:28.857 +08, device updateTime 1797600584546 = 21:29:44.546).
 scope: slice only (P1-03 official Host project tree/ungrouped/sessionIds order/pinned-session ordering helper/same-name/local prefs + workspaceId project create membership; regression archive/restore under official tree). NOT P1-03/04/05 complete; P1 three boxes [ ], P2 six boxes [ ]; project CRUD/order/recent/settings/connection details/session search/pagination/unread/delete confirmation (no session/delete in rc.3)/remote pin not done.
 builds: 1 (single successful build; BUILD SUCCESSFUL in 10 s 50 ms; 33 tasks 17 executed/16 up-to-date); no failed/rejected HAP; installs: 1; cold restart -> Mission #137 FOREGROUND.
 host state: before 23 sessions / 2 projects (B 2, A 3, ungrouped 18) archived [] pinned []; after 24 sessions / 2 projects (B 3, A 3, ungrouped 18) archived [] pinned []; added 1 (session-814ba92c-3295-46fd-9962-ac26d6ae1fa3, title null/blank true/running false, cwd %TEMP%\dsh-p0-test\native-p04\b\same-name, updatedAt 1797600761919), removed 0, changedExistingSessionIds []; B sessionIds prepended [814b, a296, 9046], A unchanged, ungrouped id set unchanged; no intermediate raw Host snapshot while archived (disclosed; archive intermediate evidenced by ui-10/11 + hilog + final archived []).
@@ -8,13 +8,13 @@ writes: device = one workspace/archiveSession + one workspace/unarchiveSession +
 membership readback: create banner says Host 项目成员已回读（103 ms）; membership came from workspace/follow state containing the new id under project B; no raw mux upsert frame log was retained (disclosed); Host after snapshot and cold-start baseline confirm the new membership.
 pinnedSessionIds ordering: implemented in pure helper and unit-tested only; device pinnedSessionIds was [] throughout; pinSession/unpinSession UI not wired. Local project pin/collapse are local in-memory preferences and not Host writes.
 sanitization: host-list-before.json and host-list-after.json are sanitized copies (23/24 rows); every cwd user-profile prefix replaced with %TEMP%; raw captures and raw uitest dumpLayout JSON are not retained. 18 JPEGs (1320x2232) + 19 ui-*.txt dumps (ui-19 dump-only) retained; JPEG mtime is conversion time, stage times are in ui-*.txt Generated/device-facts.
-author files: 49; red-audit files: 0 (pending red independent review); manifest.txt is not listed in itself; rows are SHA-256 + decimal bytes + two spaces + relative path from worktree bytes.
+author files: 49; red-audit files: 16 (included below unchanged by lead at closure); manifest.txt is not listed in itself; rows are SHA-256 + decimal bytes + two spaces + relative path from worktree bytes.
 limits: errors/rejections/ws failure/empty items/reconnect transient/unknown or duplicate members/non-empty pins/origin=subagent|side/archived intermediate Host snapshot not device-injected or not captured; only 440vp dark single-column emulator and one Host; P1-03/04/05 remain incomplete.
 
-files: 49
-00d85f757faadf8b2bf9e59df7ac20fde48ec12665d9683c5f6e402914551f1b      36101  README.md
+files: 65
+9156fe877274e6c96f8a41aacf4feffd439fd9446058405b4e4dd46b37afbc6a      42370  README.md
 07f3428cb941b598e2e7c5e81c483dbaffb65904141950b697de68dede87f1e8       3970  build.txt
-521a2d45e3f6f26675cb96f4ccc3be9f8a6b4653436fa6d8a687b7a03297c061      10944  device-facts.txt
+747b666a774b409132b3ab3716352dfd4232b8342aa7e3ea84ee7d043dbd410a      11061  device-facts.txt
 2a357d1afea5c56adfdc3d9b06c0c90262a78f3786604452b6a4debaaed09c1c     220673  final-01-official-tree-baseline.jpeg
 687e3e007209072fd0df581065cfe6223650c2d85eac627eab9763d7720c7e37     199000  final-02-project-a-and-ungrouped.jpeg
 c9207b1ac0583a05fcf56d18eeebda624d9937033410fcae031e8fc55ed3a9b5     203579  final-03-search-query-keyboard.jpeg
@@ -39,7 +39,23 @@ f193dee3fd9720727bf09281f0ffa1788f7b96f92a10736a9aa8936932e2c44c       1292  hil
 2b88e1fd7570c4225e62f1eb38fa77ad401521642dbdec9d34a70e4abf647418      11750  host-list-after.json
 212a476c1a716f88a70f80ec4eafd0eadf4e8f7238d66b7b994fea8a88d3332c      11269  host-list-before.json
 a45a6ea3b4e40cb43f7d565f5fe7fe8a846ab5c7d16922ed7c51664015402697       6078  leak-scan.cjs
-e1f17b2ab4cfcab6ceb3f7d278de502a7a64c17b6be832377b01fc9d380961ed       2445  leak-scan.txt
+75b4620b26186190023a5ed462c03cb0c735d1096e686f70fb94f34fcc2e673e       2445  leak-scan.txt
+c08ecda44dcbaf353b8783eec0d75271e1bd6172821318345835f20ad33fbade      11349  red-audit/evidence-check.mjs
+4fcd2ca3eb51fbeeca04d3ce97b5447be8c01247a44ab3683341b0893b6d21e9       4114  red-audit/evidence-check.txt
+45b50ebcc6501dcad0c2b5b9cfc64200c09e5b8918062917f52d146105832ac8       8504  red-audit/hash-check.mjs
+b14370670723936edb227e20f058588203c00a2b30dc2169a1b9b43311d7bdaa       3498  red-audit/hash-check.txt
+f2e84d779f97c3f44e582f33aeb3e3166ca63d08f7d0c602d2da703107dee98d       1234  red-audit/host-device-check.txt
+0a90123176205af31bda3848ae45548ad9df27dac378644af158b12f49da6eb4      19703  red-audit/leak-audit.cjs
+df646e61e591235a42eeab21a74f9ab154f777b54a2ce66941067bffd4c70d88       3655  red-audit/leak-audit.json
+5998a280786c0626a9b819c0fbf7aba6e45bdc024a8ff75b3f86a9de32d01f45       3242  red-audit/leak-audit.txt
+cf4f24749c8b195f5d294b302c5525254c20917cc0f18b6f763553dd95b75797      15126  red-audit/logic-check.mjs
+a7097a9025d9f4e059d78044b0bcafdf53a5b3a47c878825a998eb3ec465fc2b       1658  red-audit/logic-check.txt
+fdf79aeb9e53c684c623a1471a76fa016e0f16b4815f8d6f34575d047ce23911      16513  red-audit/review.md
+69021950862121c03076727ee337686a1b283c6ace5d44d9adf3409647f2400f       9956  red-audit/runtime-check.mjs
+e715934648087969d699d58249be78d5a7fdaddc74a8dfa07fb8b18727eda2f9       1919  red-audit/runtime-check.txt
+67e7821d64013e1d76d1aaf5f720a7d3ba2a086af98592e0bc4318e91ddaf5b4       8219  red-audit/static-check.mjs
+056f8afffccefb8d42f513e373561ca3b84d2146ec58cd3d1ec352ead65e0623       2125  red-audit/static-check.txt
+c9758cc40b1a17697aa5512147acbf5628ccf14f9f8bda17e3231e57c85ecbbe      13417  red-audit/unit-tests-red.txt
 062d32bafef2b09038a719ca83961eb9a322778422a5afa44b93392f29c1aa8e       9094  ui-01-official-tree-baseline.txt
 e902ec1fa7adc7b9fc9282f3d4c78ceec15c4eecd53fac1df915ddc7e2cf7369      10030  ui-02-project-a-and-ungrouped.txt
 01b6830b8a3d9c04f2d2982cb5bf56f0d878fedb61fe9bc98fd22fb69a20ee7e       8985  ui-03-search-query-keyboard.txt
@@ -59,5 +75,5 @@ ddb1adec5539ce7a7cc269926fd26c96098a0751a5ef2488eaafa45af4707827       8415  ui-
 bccbfde6f78937c1bf853e367a673feaa06f1ea0d0d382471b94c0d6bbdb78a9       9212  ui-17-blank-filter-counts.txt
 28364b1457953f96bb74ea6c63e07443a3028f093737f0fc10d6597f635abe93       9049  ui-18-project-b-collapsed-local.txt
 7e80fa54f035193b1d67407f2cd6fd541b9950feda4386273e51b725b6720198       8952  ui-19-expanded-restored.txt
-119cb190371e561f066eda0a7b54f35e4851e52c477624f7dbae1eccdc844913      12507  ui-evidence-summary.txt
+c4e7ad2149d7d4530fb20ddbb9c303e9ab83f321f4ec787a128bbdf584936097      12878  ui-evidence-summary.txt
 7a85bf7eaa931c18bff35422d16187d145777862c79b89adfda55a6ffbc599c2      13578  unit-tests.txt

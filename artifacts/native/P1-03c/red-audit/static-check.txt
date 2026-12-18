@@ -1,0 +1,27 @@
+== red-verifier P1-03c independent static / source / API-surface checks ==
+capturedAt: 2026-12-18T13:49:02.732Z
+ok   feat changed only 6 files, no package/dependency/config
+ok   project-tree is pure TS (no fetch/sdk/http/fs/credential/network imports)
+ok   project-tree exports keys/helper
+ok   helper handles Host item order / sessionIds order / pinned first / cross-project first / ungrouped recency
+ok   helper avoids mutation (slice/copy + fresh arrays)
+ok   browser adds workspaceId: string and old builder sets empty
+ok   create args interface makes cwd/workspaceId optional and both builders exact
+ok   added feat code lines do not add write RPC/retry/credentials/deps or pin/delete/search calls
+ok   page officialTreeActive requires ready + non-empty items; fallback cwd otherwise
+ok   page sessionBrowser official branch passes wsItems/wsPinnedIds and archived pool
+ok   page create branch chooses workspaceId builder only when non-empty, else cwd builder
+ok   page create call exactly one sdk.call(session/create) and no retry in same handler
+ok   page records pendingCreateWorkspaceId and verifies membership under exact project + new id
+ok   page follow frame updates wsItems/wsPinnedIds/wsTreeRev; start resets them
+ok   page projectRenderKey includes wsTreeRev/wsPinnedIds/wsItems.length
+ok   page children: Host badge only for Host key; no New for isNoProject/cwd empty
+ok   archive/restore endpoints/helpers unchanged by feat (only footer prose mentions them)
+ok   existing archive parser requires non-empty title (empty title -> invalid baseline, R-L5)
+ok   page sdk.call set = create/rename/archive(endpoint)/prompt/cancel only :: ["session/create","endpoint","session/rename","session/prompt","session/cancel"]
+ok   no retry timers added for create; timer occurrences only pre-existing repair/flush
+ok   unit test file has 12 test() in project-tree and 8 in create
+ok   new create test asserts exact workspaceId-only JSON and no cwd
+ok   test files total 18 and no tests changed after feat
+sdk.call occurrences: ["session/create","endpoint","session/rename","session/prompt","session/cancel"]
+FAIL count=0

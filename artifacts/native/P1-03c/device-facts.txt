@@ -52,8 +52,9 @@ New session created by the one device session/create {workspaceId} write
 Write ledger (all writes were explicit user taps; once each; no automatic retry; no optimistic success)
 ----------------------------------------------------------------------------------------------------
 Total device writes = 3 : one archive + one unarchive + one session/create. No preflight writes in
-this slice. Local search / project pin / project collapse / filter / refresh / cold restart are local
-reads/preferences, not Host writes. No workspace/* write other than archive/unarchive; no pinSession/
+this slice. Local search / project pin / project collapse / filter / cold restart are local
+reads/preferences, not Host writes. No top-bar refresh tap occurred in this slice (the refresh code
+path is existing but was not separately device-verified here). No workspace/* write other than archive/unarchive; no pinSession/
 unpinSession; no rename/delete; no session/search; no create workspace/delete workspace.
   W1 archive    : 21:31:40 +08 (hilog workspace follow ready archived=1, archive verified desired=true at
                   21:31:40.238) — 确认归档 tap -> one workspace/archiveSession {request:{sessionId:

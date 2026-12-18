@@ -1,6 +1,6 @@
 # P1-03c — Host 官方项目树 + 未分组会话 + 按项目 `workspaceId` 新建归属（单切片）
 
-> **状态：lead 自测完成（2026-12-18 21:29–21:35 +08）→ 待 red 独立复核。** 本切片只覆盖 P1-03 的「官方项目树/成员顺序/未分组会话/同名项目/展开折叠与本机置顶/按项目新建归属」子集；**不是 P1-03 完整交付，P1-03/04/05 完整仍未通过，P1 三框 `[ ]`、P2 六框 `[ ]`；原生仍实验预览、不默认切 native；Web 未改。** 基线 HEAD `bd513723750623063ed6cc16f0b5087fe8f5a085`（P1-04d 终稿；worktree clean）；最终 HAP `737c3006…` / 3,439,366 B / 21:29:28.857 +08；设备/证据见 §2/§4；red 结果待 §7。
+> **状态：lead 自测完成 → red 独立复核通过（有保留，仅切片；未决 must-fix 0 项）→ lead 收口（2026-12-18 21:52 +08）。** 本切片只覆盖 P1-03 的「官方项目树/成员顺序/未分组会话/同名项目/展开折叠与本机置顶/按项目新建归属」子集；**不是 P1-03 完整交付，P1-03/04/05 完整仍未通过，P1 三框 `[ ]`、P2 六框 `[ ]`；原生仍实验预览、不默认切 native；Web 未改。** 基线 HEAD `bd513723750623063ed6cc16f0b5087fe8f5a085`（P1-04d 终稿；worktree clean）；最终 HAP `737c3006…` / 3,439,366 B / 21:29:28.857 +08；设备/证据见 §2/§4；red 结果见 §7，收口见 §8。
 
 ## 0. 结论
 
@@ -12,6 +12,7 @@
 - **归档/恢复在官方树下回归（设备，各一次写）**：长按未分组行 → `归档会话` → 确认 → 新 baseline `archivedSessionIds:[target]`；`已归档 1`、`共 22 个活跃会话 · 已归档 1 · Host 项目 2 个 · 未分组 17`；`查看已归档` → `已归档 1 个会话 · Host 项目 0 个 · 未分组 1`（仅未分组组、1 行、无 `新建`）；长按仅 `恢复会话` → 确认 → 新 baseline `archivedSessionIds:[]`；`已恢复并回读：P1-04c 重命名核对（archived 0 项 · 38 ms）`，自动回默认列表 23/2/18。归档不删除会话/消息（`session/list` 行数与既有行在 Host 快照最终仍为 23→24 只多新建行，见 §2）。
 - **按项目新建归属（设备，一次写，关键新增）**：在 B 组（`same-name`，路径 `b`）点 `新建` → **一次** `session/create` 请求 `{request:{workspaceId:'0dc16202-9c2b-4968-8b92-f829ab296e62'}}`（仅 `workspaceId`，无 `cwd`、无幂等键、无自动重试）。横幅：`已新建并回读：新会话 · 项目 same-name · cwd %TEMP%\dsh-p0-test\native-p04\b\same-name · Host 项目成员已回读（103 ms）`；`共 24 个会话 · Host 项目 2 个 · 未分组 18`；B `共 3 个会话 · 空对话 2`，新 `新会话`（`session-814ba92c-3295-46fd-9962-ac26d6ae1fa3`，title null、blank true、running false、updatedAt 1797600761919 / 13:32:41.919Z）出现在 B 的 **第一行**。Host after 快照确认：新增 1 行、无删除、既有行 byte-identical；B `sessionIds` 由 `[a296, 9046]` → `[814b, a296, 9046]`（新会话前插，旧成员顺序保持）；A 不变；未分组 18 个 id 集合不变；archived/pinned 仍 `[]`。
 - **冷启动持久性（设备）**：`aa force-stop` + `aa start` 后（Mission #137 FOREGROUND）无横幅，`共 24 个会话 · Host 项目 2 个 · 未分组 18`，B 3 行（新会话第一、旧 `新会话` 第二、`P0-04 同名目录 B` 第三），`workspace/follow 已连通`。新成员关系来自真实 Host 持久数据，不是本机缓存。
+- **red 独立复核（2026-12-18 21:48 +08）**：**通过（有保留，仅切片）；未决 must-fix 0 项**；独立 156/156、fresh Host 24、before/after added 1/removed 0/changed existing 0、18 图逐张目视 + 19 dump 核对、独立泄漏扫 pass；低项 R-L1–R-L12 均不阻断（§7）。
 - **单测/构建**：`node --test tests/unit/*.test.ts` → **156 pass / 0 fail**（旧 143 + 新 `session-project-tree.test.ts` 12 测 + `session-create.test.ts` 新增 1 测）；最终 HAP **只构建 1 次**（`BUILD SUCCESSFUL in 10 s 50 ms`；无失败构建/无被拒 HAP），安装 1 次（updateTime `1797600584546` = 21:29:44.546；installTime 不变）。
 - **写调用**：设备端共 **3 次写** = **一次 `workspace/archiveSession` + 一次 `workspace/unarchiveSession` + 一次 `session/create {workspaceId}`**（每次都由单次显式确认/点按触发、无自动重试）；无设备前预检写、无其他 `workspace/*` 写、无 `pinSession/unpinSession`。`session/create` 不可回滚（rc.3 无 `session/delete`），当前 Host 已从 23 会话变为 **24 会话**；P1-04d 的 23 会话快照是历史事实。
 
@@ -19,7 +20,7 @@
 
 1. **官方树启用条件**（`officialTreeActive()`）：`wsFollowState === 'ready' && wsItems.length > 0`。`workspace/follow` 未连接/connecting/error 或 items 为空时，`sessionBrowser()` 回退到既有 `buildSessionBrowser(pool, query, filter, collapsedProjects, pinnedProjects)`（cwd 本机降级），行为不变。连接建立时 `startWorkspaceFollow()` 会清空 `wsFollow/wsItems/wsPinnedIds` 并 `wsTreeRev++`，ready 后填充；因此重连期间会短暂显示 cwd 降级，随后切回官方树（设备未截取瞬态；见 §6 L8）。
 2. **官方分组**（`buildOfficialProjectBrowser`，新纯模块 `core/sessions/session-project-tree.ts`）：
-   - 项目组 key = `ws:<workspaceId>`；name = `item.title`（空标题回退 `projectNameOf(path)`，再回退 `未命名项目`）；cwd = `item.path`；displayPath = `sessionDisplayPath(item.path)`；`workspaceId = item.workspaceId`。
+   - 项目组 key = `ws:<workspaceId>`；name = `item.title`（helper 在空标题时回退 `projectNameOf(path)`，再回退 `未命名项目`；该回退仅直接单测可达——页面路径的既有 `session-archive` `workspaceFromDto` 要求 `title` 非空，空标题 item 会使 baseline invalid 并回退 cwd，见 §6 L7 / red R-L5）；cwd = `item.path`；displayPath = `sessionDisplayPath(item.path)`；`workspaceId = item.workspaceId`。
    - 成员 = `item.sessionIds` 中存在于当前已加载 `session/list` 池（active 或 archived 视图对应池）的行；顺序严格按 `item.sessionIds`，**不按 updatedAt 重排**。不在任何 `sessionIds` 的行进入 `未分组会话`（key `__host_ungrouped__`，`isNoProject:true`，`workspaceId:''`）；未分组先按 Host `pinnedSessionIds` 顺序，再按 `updatedAt` 降序、`sessionId` 升序 tie-break。
    - `pinnedSessionIds` 非空时：**每个组内**（以及未分组）pin 的会话先按 `pinnedSessionIds` 顺序显示，其余保持成员/最近顺序；pin 列表中的未知/非本组/不在池中的 id 忽略；重复 pin 去重。
    - 同名检测：按 **items 标题（大小写不敏感）** 统计项目数量，>1 即 `duplicateName:true`；不受当前筛选/匹配行数影响，也不按会话数或 cwd 判断。全组当前只有一个项目时 `duplicateName:false`。
@@ -65,7 +66,7 @@
 - **W1 归档**（`~21:31:40`；hilog `21:31:40.238 workspace follow ready: items=2 archived=1` / `archive verified: desired=true archivedCount=1`）：`确认归档`（516,1954）→ 一次 `workspace/archiveSession {request:{sessionId:session-0eedc011…}}` + 重开 `workspace/follow` 新基线；`ui-10` `已归档并回读：P1-04c 重命名核对（archived 1 项 · 159 ms）`，`已归档 1`；`共 22 个活跃会话 · 已归档 1 · Host 项目 2 个 · 未分组 17`。
 - **W2 恢复**（`~21:32:29`；hilog `21:32:29.906 archived=0` / `archive verified: desired=false archivedCount=0`）：`确认恢复` → 一次 `workspace/unarchiveSession {request:{sessionId:session-0eedc011…}}` + 新基线；`ui-14` `（archived 0 项 · 38 ms）`，`共 23 个会话 · Host 项目 2 个 · 未分组 18`。
 - **W3 新建**（`~21:32:41`；hilog `21:32:41.353 create verified: cwd matched; list count=24`）：B 组 `新建` → 一次 `session/create {request:{workspaceId:0dc16202-9c2b-4968-8b92-f829ab296e62}}`；`ui-15` 横幅 `Host 项目成员已回读（103 ms）`；`共 24`，B `共 3 个会话 · 空对话 2`；Host after 确认新会话前插 B。
-- **只读/本地动作**：`session/list`/`workspace/follow` 初始/刷新/冷启动基线读取；本机搜索、`全部/空对话` 过滤、项目本机 `置顶`/取消、`收起`/`展开`。**无预检写、无自动重试、无 pinSession/unpinSession、无 rename/delete**。
+- **只读/本地动作**：`session/list`/`workspace/follow` 初始基线、归档/恢复 fresh baseline 与冷启动基线读取；本机搜索、`全部/空对话` 过滤、项目本机 `置顶`/取消、`收起`/`展开`。**本切片未点顶栏刷新**（刷新复用既有代码路径，未单独设备验证；见 §5/§6 L8）。**无预检写、无自动重试、无 pinSession/unpinSession、无 rename/delete**。
 - 完整时间线/命令/边界见 `device-facts.txt`、`ui-evidence-summary.txt`、`hilog-key-lines.txt`、`host-create-readback.json`。
 
 ## 3. 变更文件
@@ -113,6 +114,7 @@
 - **不是 P1-03 完整**：项目创建/重命名/删除/insertBefore、最近会话列表、设置、底部连接详情、项目/会话拖拽手动排序、远端项目置顶/会话 `pinSession`/`unpinSession`、归档项目、`session/search`、分页懒加载/稳定键、待处理/未读、删除确认均未做。P1-04 完整（删除确认等）与 P1-05 完整（设置/主题等）仍未做/未通过。
 - **`pinnedSessionIds` 非空排序仅单测**：设备全程 `pinnedSessionIds: []`；helper 的 pin 优先/顺序/去重/未知忽略有单测；**设备未观察非空 pin 排序**，未接入 `pinSession`/`unpinSession` 动作。设备上的 `置顶` 是**本机项目置顶偏好**（内存，仅本次运行），不是 Host pin；06/16 冷启动后恢复 B 第一。
 - **`origin` 未过滤**：helper 不排除 `origin` 为 `subagent`/`side` 的会话；设备当前 23/24 行 `origin` 全为空/undefined（无此 fixture），因此未触发；未来如有 subagent/side 行会按普通会话显示/进入未分组，待后续切片。
+- **空标题回退仅 helper 直接单测可达（red R-L5）**：页面路径既有 `workspaceFromDto` 要求 `title` 非空，空标题 item 使 `workspace/follow` baseline invalid → 回退 cwd；因此「未命名项目」组在页面路径不可达；当前 Host 无此 fixture，不改受审 HAP；后续可澄清或放宽 parser。
 - **无官方 Host 归档中间快照**：仅在 before/after 抓了 Host 原始只读快照；归档中间态由设备 dump 10/11、hilog、最终 archived `[]` 证明（§6 L1）。
 - **错误/边界未设备注入**：ws follow 失败/断开/空 items/重连瞬态、`items` 未知成员/重复成员、项目无成员、项目标题空、非空 pinned、搜索无匹配（只单元/代码）、状态 running 筛选（只单测）、归档失败/不确定、新建拒绝/超时/成员迟到、重复点按，均未在设备触发；设备实际走成功路径。`session/create` 失败/拒绝/不确定分支沿用既有页面逻辑，未改/未注入。
 - **未做浅色/大字体/横屏/宽屏/TalkBack/外接键盘/多窗口回归**；仅 440vp 深色单栏模拟器。未做真机/签名。
@@ -127,22 +129,34 @@
 
 - **L1（无 Host 归档中间原始快照）**：只抓 `host-list-before.json`（21:29:42.641）与 `host-list-after.json`（21:32:53.637）；归档中间态没有 `host-list-archived.json`。中间态证据 = `ui-10` `已归档 1 / 22 活跃 / 未分组 17` + `已归档并回读 archived 1 项 · 159 ms`、`ui-11` 已归档视图 `Host 项目 0 + 未分组 1`、hilog `archived=1` + `archive verified desired=true`，以及恢复后 `archived=0`、最终 Host 快照 `archivedSessionIds: []`。原始 Host 归档集合未在中间时刻用 Node 只读抓取；不得声称有 `host-list-archived.json`。
 - **L2（设备写 3 次 & 不可回滚新建）**：本切片设备写 = W1 archive + W2 unarchive + W3 create，共 3 次；无预检写。W3 新增会话不可回滚（rc.3 无 session/delete）；最终 Host 24 会话（B3/A3/未分组18）。新建目标 B 的 `workspaceId 0dc16202-…`，非 A；只在 B 做一次。归档/恢复目标仍是 P1-04c 非成员空白会话 `session-0eedc011…`，不是新建会话、不是 P2-04a 主会话；未对官方成员/有消息会话执行归档。
-- **L3（upsert 无原始帧日志）**：W3 后页面 `Host 项目成员已回读（103 ms）` 来自 `workspace/follow` 状态已包含新成员（并由 `finishCreateReadback` 或 `handleWorkspaceFollowFrame` 补记）；未保存原始 mux 帧；`workspace/follow` upsert/项成员增量行为由设备结果与纯单测间接证明，未逐帧抓包。
+- **L3（upsert 无原始帧日志）**：W3 后页面 `Host 项目成员已回读（103 ms）` 来自 `workspace/follow` 状态已包含新成员（并由 `finishCreateReadback` 或 `handleWorkspaceFollowFrame` 补记）；未保存原始 mux 帧；`hilog-key-lines.txt` 亦无 `membership verified` 行，无法区分来源是 `finishCreateReadback` 还是 `handleWorkspaceFollowFrame`。`workspace/follow` 成员增量行为由设备结果、Host after 快照与纯单测间接证明，未逐帧抓包。
 - **L4（pinnedSessionIds 未设备观察非空）**：设备 `pinnedSessionIds` 始终 `[]`；非空 pin 顺序只在 `session-project-tree.test.ts` 单测；`pinSession`/`unpinSession` 未接入、未调用；本机 `置顶` 为项目偏好（非 Host 写）。
 - **L5（origin 未过滤）**：如 §5；当前所有行 origin 空/undefined，无 subagent/side fixture；helper 未做过滤，未来需补。
 - **L6（`Host 项目` 计数口径 / 搜索/筛选）**：官方摘要 `Host 项目 N 个` 只统计**当前有匹配行的项目组**；`ui-03/04`（搜索 `重命名核对` → Host 项目 0）、`ui-11/12/13`（已归档仅未分组 → Host 项目 0）如此显示，未把空项目算入；页头 `项目树：Host 项目 M 个 + 未分组会话 U 个` 同口径。`未分组 U` 为匹配行数。`已归档 N` chip 仍是 `archivedIds.length`（P1-04d 既有口径，和 `session/list` 交集可能不同；当前无删除/无缺失）。搜索不搜索项目标题本身（只按 session 行 title/cwd/sessionId），不调用 `session/search`。
-- **L7（排序/去重边缘仅单测）**：重复成员同一 id 跨项目 → 首项目归属，后续跳过（`unknown member ids ignored; session in two projects only first` 单测）；未知 id 忽略；空标题回退路径 basename、再回退 `未命名项目`；`items` 为空时页面回退 cwd；无成员项目不显示/不计数。设备基线无重复/未知/空标题/空项目 fixture，未触发。
+- **L7（排序/去重边缘仅单测）**：重复成员同一 id 跨项目 → 首项目归属，后续跳过（`unknown member ids ignored; session in two projects only first` 单测）；未知 id 忽略；helper 空标题回退路径 basename、再回退 `未命名项目`（页面路径因既有 parser 要求 title 非空而不可达，见 §5/§6 及 red R-L5）；`items` 为空时页面回退 cwd；无成员项目不显示/不计数。设备基线无重复/未知/空标题/空项目 fixture，未触发。
 - **L8（重连瞬态 / 错误回退）**：`startWorkspaceFollow()` 重置 `wsItems/wsPinnedIds` → connecting 期间页面短暂回退 cwd；归档/恢复 fresh baseline 重连期间同样可能短暂回退，设备未抓取该瞬态（截图均为 ready 后）。ws follow 失败/断开/空 items 时回退 cwd 是代码路径；未设备注入失败，未验证降级 UI 细节；`onWorkspaceFollowFailure` 保留 archivedIds 的既有行为未改。
-- **L9（新建/归档/恢复异常分支未设备注入）**：`session/create` 业务拒绝/超时/不确定/响应畸形/回读 cwd mismatch/missing/成员迟迟不到达，仅既有代码/部分新分支（成员等待后缀）未注入；设备成功路径。新建成员等待文案为 ` · 等待 workspace/follow 项目成员更新`；未验证超时/失败后的最终状态与重试（不自动重试）。
-- **L10（证据观感/时间）**：`final-09` 是归档后中段滚动帧，不能单凭它证明横幅/摘要，需看 `final-10/11`；`ui-19` 是 dump-only（展开 B 后无 JPEG），最终展开布局与 `final-16` 相同（仅冷启动后/实验前）；截图/转码时间差见 `device-facts.txt`。`ui-02` 首行只露部分 B 行属滚动正常。
+- **L9（新建/归档/恢复异常分支未设备注入；成员等待无超时）**：`session/create` 业务拒绝/超时/不确定/响应畸形/回读 cwd mismatch/missing/成员迟迟不到达，仅既有代码/部分新分支（成员等待后缀）未注入；设备成功路径。新建成员等待文案为 ` · 等待 workspace/follow 项目成员更新`；**代码无超时定时器**，会一直显示等待直到收到新帧/刷新；未验证超时/失败后的最终状态与重试（不自动重试）。
+- **L10（证据观感/时间）**：`final-09` 是归档后中段滚动帧，不能单凭它证明横幅/摘要，需看 `final-10/11`；`ui-19` 是 dump-only（展开 B 后无 JPEG），最终展开布局与 `final-16` 相同（仅冷启动后/实验前）；截图/转码时间差见 `device-facts.txt`。`ui-02` 首行只露部分 B 行属滚动正常。`final-17` 视口只直接显示 B 2/2 与摘要；A 2/1 与未分组 8/8 由 Host 快照和 helper 计算独立吻合（red `logic-check` 重放），非截图像素直接可见。
 - **L11（仅 440vp 深色单栏模拟器 / 单 Host）**：无浅色/大字体/横屏/宽屏/平板/TalkBack/外接键盘/多窗口/真机；无性能/懒加载数据。未做 `LazyForEach`；24 行全量渲染。
 - **L12（未分组文案/无新建）**：`无项目` → `未分组` 文案在 cwd 降级无目录组也生效；未分组不显示 `新建`（`isNoProject || cwd===''` 防御仍保留）；未分组行菜单来源显示 `未分组会话`，可重命名/归档/恢复（归档视图仅恢复）。已归档视图项目组仍复用既有组头 `新建/置顶/收起`（P1-04d 既有 L4；本切片未改；本次归档视图只有未分组组，无 `新建`）。
 - **L13（`session/list` 仍全量 24 行）**：新建后 `session/list` 24 行、未分组集合 18 个 id 不变；未按 origin 过滤、未分页；`workspace.json`/JSONL 原始文件未在本切片直接哈希读取（Host 快照 + UI 足够；不声称 runtime/JSONL 未变细节；既有 P1-04d 已证归档不改 JSONL）——本切片未直接读 `workspace.json` 字节，仅用 Host baseline `workspaceFollowBaseline` 证明成员/集合。
+- **red 低项 R-L1–R-L12（均不阻断；处置/加注）**：R-L1↔L1（无归档中间 Host 快照）；R-L2↔L3（并补 hilog 无 `membership verified` 行）；R-L3↔L4（pinned 非空仅单测）；R-L4↔L5（origin 未过滤）；**R-L5→本切片 L7/§5/§1.2 澄清**（空标题 helper 回退仅直接单测，页面 parser 要求 title 非空→cwd 降级；不改受审 HAP）；R-L6↔L6（计数口径）；R-L7↔L10（ui-09 序列帧/ui-19 dump-only/时间口径/`ui-17` 视口说明）；R-L8↔L9（并补成员等待无超时）；R-L9↔L12（旧组头/未分组文案）；R-L10 1 构建/1 安装（作者记录+单 HAP 时间线）；R-L11 原路径仅只读未入库/未打印；R-L12 文档微项（`ui-17` 视口已加注）。均为文档澄清/既有披露，已接受，无代码/HAP 改动。
 
 ## 7. red 独立复核结果
 
-**待 red-verifier 独立复核（尚未进行）。** 复核对象：本提交后的 HEAD、feat 提交、HAP `737c3006…`、证据 `artifacts/native/P1-03c/`。复核后由 red 写入 `artifacts/native/P1-03c/red-audit/`，lead 再回填本节与 §8/acceptance §4N；未复核前不得声称通过。
+**red-verifier 只读独立复核（2026-12-18 21:39–21:48 +08；对象 HEAD `668cd66523a5a65a6bb45ae3e24c9c55832479f7` / feat `3f5fdbdd08c5dd12b353b9620b9bd8ee8108f47d` / 基线 `bd51372` / HAP `737c3006…`）：通过（有保留，仅切片）；未决 must-fix 0 项。** 详 [`red-audit/review.md`](red-audit/review.md)（16 文件；结论 §1/低项 §4）与 [`docs/native-acceptance.md`](../../../docs/native-acceptance.md) §4N.5。
+
+- **独立复核**：单测 **156/156**（18 测试文件）；HAP sha/大小/mtime 与 hdc updateTime 21:29:44.546 / installTime 不变 / Mission #137 一致；static/logic/evidence/runtime/hash 检查全过（18 JPEG 逐张目视、19 dump 程序化核对、18 图 0 重复；真实 Host-after 重放 blank 11/24：B 2/2、A 2/1、未分组 8/8）；fresh Host 24（B3/A3/未分组18、blank 11、running 0）、archived/pinned `[]`；before 23→after 24 added 1 / removed 0 / changed existing 0；B 前插、A 不变、未分组 18 集合不变；目标 JSONL 490 B/`4997bb46…`/3 帧 5 行 4 事件未变，新会话 JSONL 351 B/`87de3b6b…`/2 帧 4 行/3 隐藏初始化事件，P2-04a 主会话 `e7356a75…` 未变。
+- **披露充分性独立裁定：充分**：设备写 3 次（archive 21:31:40.238 / unarchive 21:32:29.906 / create 21:32:41.353），无预检写、无自动重试、无未披露写；新建不可回滚 23→24 已披露；无归档中间 Host 快照、无原始 upsert 帧、pinned 非空仅单测、origin 未过滤、成员等待无超时等均判披露充分/可接受。
+- **低项（不阻断，详 `review.md` §4 / acceptance §4N.5）**：R-L1 无归档中间 Host 快照；R-L2 hilog 无 `membership verified` 行、无原始 upsert 帧；R-L3 pinned 非空仅单测；R-L4 origin 未过滤；**R-L5 空标题 helper 回退在页面路径不可达（已在本 README §1.2/§5/§6 L7 澄清）**；R-L6 计数口径；R-L7 ui-09/ui-19/时间/`ui-17` 视口；R-L8 成员等待无超时（已在 L9 补注）；R-L9 旧组头/未分组文案；R-L10 1 构建/1 安装；R-L11 原路径只读未入库；R-L12 文档微项。
+- **产物**：`red-audit/` **16 文件** = review.md、unit-tests-red.txt、hash/static/logic/runtime/evidence 各 mjs+txt（10）、leak-audit.cjs/.json/.txt（3）、host-device-check.txt；已由 lead 收口原样纳入（未改 red 文件），P1-03c manifest 收口 **65 entries = 49 作者 + 16 red-audit**。red 未改源码/测试/README/manifest/作者证据/HAP。
+- **终稿轻量只读复核**：见 §8（收口提交后由 red 只读核；结果记录于此/§8）。
 
 ## 8. 收口记录
 
-**尚未收口（待 red 独立复核）。** 本节将在 red 结论、must-fix 处置、manifest/leak-scan 重算、最终提交回填后更新。
+**2026-12-18 21:52 +08 收口（lead；仅 docs/README/证据文本/leak-scan/manifest/red-audit 原样纳入；无代码/HAP/设备/Host 变更）。** 结论保持 **通过（有保留，仅切片）；未决 must-fix 0 项**；P1-03/04/05 完整仍未通过，P1 三框 `[ ]`、P2 六框 `[ ]`。
+
+- 提交链：基线 `bd51372`（P1-04d 终稿）→ feat `3f5fdbd`（6 files +736/−17）→ 交付 docs `668cd66`（68 files，含 P1-03c 作者 49 文件 + manifest、5 个历史目录 README/leak-scan/manifest 后续状态、docs 三份、P1-03c README 等）→ 收口提交 `见后续记录` → final record `见后续记录`。
+- 收口改动：`README.md`（状态/§0 red 摘要/§1.2 空标题注/§2 去除未做刷新措辞/§5 R-L5 注/§6 L3/L7/L9/L10 + red 低项处置/§7/§8）；`device-facts.txt`（去除 refresh 措辞并注明未点顶栏刷新）；`ui-evidence-summary.txt`（步骤 17 视口注）；`red-audit/` **16 文件原样纳入**（不改 red 结论）；`leak-scan.cjs/.txt` 重跑（作者范围，red-audit 由 red 独立全仓覆盖）；`manifest.txt` 重算 **65 = 49 作者 + 16 red-audit**；`docs/native-acceptance.md` §4N.6/§4N 标题/top 收口/§8、`docs/native-capabilities.md` §15、`docs/native-workspace.md` P1-03c 注状态回填。
+- 未改：源码/测试/HAP/设备/Host/18 图/19 dump/Host 快照/red-audit 文件内容/历史 P1-03a 52/52、P1-04b 44/44、P1-04c 55/55、P1-04d 59/59、P2-04 48/48、P2-01 66/66；历史目录自 `668cd66` 后未再改；red-audit 未改字节。
+- 收口提交：`<待回填>`（`docs(native): close P1 project tree review and sync evidence`）；final record 提交见后续记录。

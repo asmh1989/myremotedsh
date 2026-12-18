@@ -72,7 +72,10 @@ Step  Time      Files                                              Observed (fro
 17    21:34:22  final-17-blank-filter-counts.jpeg / ui-17-…      Tap 空对话: header Host 项目 2 + 未分组 8; 匹配 11 / 24 · Host 项目 2 个 ·
                                                                未分组 8; 状态筛选：空对话 · 匹配中运行中 0 · 空对话 11 · 仅当前列表 ·
                                                                分组：Host 项目 + 未分组; B 匹配 2 个会话 · 空对话 2 (rows new + a296);
-                                                               A group follows; no match suppression beyond filter.
+                                                               A group follows; no match suppression beyond filter. JPEG viewport
+                                                               directly shows B 2/2 + summary; A 2/1 and ungrouped 8/8 are confirmed
+                                                               by Host snapshot + helper logic (red logic-check replay), not all
+                                                               directly visible in this frame.
 18    21:34:29  final-18-project-b-collapsed-local.jpeg / ui-18-… Tap 全部 then local 收起 on B: 共 24 / Host 项目 2 / 未分组 18; B header
                                                                only (same-name, path b, 共 3 · 空对话 2, button 展开), B rows hidden;
                                                                A visible next (共 3 · 空对话 1); ungrouped below. Local preference only.

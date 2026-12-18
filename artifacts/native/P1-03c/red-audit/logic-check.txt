@@ -1,0 +1,20 @@
+== red-verifier P1-03c independent logic checks (synthetic + Host-after replay + parser/args) ==
+capturedAt: 2026-12-18T13:46:01.937Z
+ok   synthetic: group order B->A->ungrouped; sessionIds member order (not recency); duplicate names flagged
+ok   synthetic: pinned-session order first in project and ungrouped; duplicates/unknown ignored
+ok   synthetic: local project pin/collapse (incl. ungrouped pin) and unknown keys
+ok   synthetic: search & status filter apply before ordering; counts correct
+ok   synthetic: cross-project duplicate -> first project only; unknown member ignored
+ok   synthetic: archived pool keeps member in project, nonmember ungrouped; empty/no-items cases
+ok   synthetic: empty-title helper fallback (path basename; pure helper only); title counted for duplicates
+ok   synthetic: inputs are not mutated and returned arrays are fresh
+ok   create args: exact workspaceId-only and cwd-only shapes
+ok   Host-after replay: 24 rows -> B(3)->A(3)->ungrouped(18), member order, blank 11, Host project count 2
+ok   Host-after replay: blank filter -> 11/24, groups B(2)->A(1)->ungrouped(8), Host 2
+ok   Host-after replay: query 重命名核对 -> 1/24, only ungrouped, Host project groups 0
+ok   Host-after replay: archived pool [target] -> only ungrouped(1), Host project groups 0
+ok   Host-after replay: local pin A -> A first; unpin -> B->A->ungrouped
+ok   applyWorkspaceFollowFrame valid baseline -> ok, items order B->A, archived/pinned []
+ok   applyWorkspaceFollowFrame empty-title baseline -> ok=false invalid (page fallback; R-L5)
+ok   applyWorkspaceFollowFrame upsert valid prepends new member; empty-title upsert invalid
+FAIL count=0

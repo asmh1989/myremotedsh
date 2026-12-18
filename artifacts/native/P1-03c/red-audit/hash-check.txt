@@ -1,0 +1,36 @@
+== red-verifier P1-03c independent hash / manifest / history-seal audit ==
+capturedAt: 2026-12-18T13:49:20.353Z
+HEAD=668cd66523a5a65a6bb45ae3e24c9c55832479f7 feat=3f5fdbdd08c5dd12b353b9620b9bd8ee8108f47d baseline=bd513723750623063ed6cc16f0b5087fe8f5a085
+status=" M docs/native-acceptance.md\n?? artifacts/native/P1-03c/red-audit/"
+ok   HEAD == 668cd66523a5a65a6bb45ae3e24c9c55832479f7 :: 668cd66523a5a65a6bb45ae3e24c9c55832479f7
+ok   feat == 3f5fdbdd08c5dd12b353b9620b9bd8ee8108f47d :: 3f5fdbdd08c5dd12b353b9620b9bd8ee8108f47d
+ok   baseline == bd513723750623063ed6cc16f0b5087fe8f5a085 :: bd513723750623063ed6cc16f0b5087fe8f5a085
+ok   worktree expected only red-audit + acceptance backfill :: " M docs/native-acceptance.md\n?? artifacts/native/P1-03c/red-audit/"
+ok   git diff --check base..HEAD
+ok   feat 6 files +736/-17 :: 6 files changed, 736 insertions(+), 17 deletions(-)
+ok   docs 68 files +3846/-24 :: 68 files changed, 3846 insertions(+), 24 deletions(-)
+ok   feat exactly 6 expected source/test files :: A	app/entry/src/main/ets/core/sessions/session-project-tree.ts ; A	tests/unit/session-project-tree.test.ts ; M	app/entry/src/main/ets/core/sessions/session-browser.ts ; M	app/entry/src/main/ets/core/sessions/session-create.ts ; M	app/entry/src/main/ets/workspace/NativeWorkspacePage.ets ; M	tests/unit/session-create.test.ts
+ok   docs commit does not touch app/tests
+ok   HEAD..worktree does not touch app/tests
+ok   numstat source matches task (333/232/3/12-2/145-15/11)
+ok   line counts: project-tree 333, test 232, browser 349, create 99, page 4778
+ok   HAP sha/size/mtime == 737c3006... / 3,439,366 / 21:29:28.857 +08 :: 737c3006ff1adc7f809a24f8b71b0486a687e77b42314bbdc0baf0d75f6621c9 3439366 2026-12-18T13:29:28.857Z
+ok   P1-03a manifest 52/52 bad=0 missing=0 red=16 uncovered=0 :: rows=52 red=16 bad=0 unc=0 (red=0) miss=0
+ok   P1-04b manifest 44/44 bad=0 missing=0 red=16 uncovered=0 :: rows=44 red=16 bad=0 unc=0 (red=0) miss=0
+ok   P1-04c manifest 55/55 bad=0 missing=0 red=16 uncovered=0 :: rows=55 red=16 bad=0 unc=0 (red=0) miss=0
+ok   P1-04d manifest 59/59 bad=0 missing=0 red=16 uncovered=0 :: rows=59 red=16 bad=0 unc=0 (red=0) miss=0
+ok   P2-04 manifest 48/48 bad=0 missing=0 red=12 uncovered=0 :: rows=48 red=12 bad=0 unc=0 (red=0) miss=0
+ok   P2-01 manifest 66/66 bad=0 missing=0 red=35 uncovered=0 :: rows=66 red=35 bad=0 unc=0 (red=0) miss=0
+ok   P1-03c manifest 49/49 bad=0 missing=0 red=0 (red-audit uncovered pending lead closure) :: rows=49 red=0 bad=0 unc=16 (red=16) miss=0
+ok   P1-03c author manifest remains 49/49 (red not yet incorporated; lead expected 49 + red files = 65) :: red files now=16, expected closure=65
+ok   P1-03c author files 49 + 18 JPEG + 19 dump
+ok   P1-03a history: only README/leak-scan/manifest changed (0 non-metadata) :: changed=3
+ok   P1-04b history: only README/leak-scan/manifest changed (0 non-metadata) :: changed=3
+ok   P1-04c history: only README/leak-scan/manifest changed (0 non-metadata) :: changed=3
+ok   P1-04d history: only README/leak-scan/manifest changed (0 non-metadata) :: changed=3
+ok   P2-04 history: only README/leak-scan/manifest changed (0 non-metadata) :: changed=3
+ok   P2-01 history: only README/leak-scan/manifest changed (0 non-metadata) :: changed=0
+ok   P1-03c tracked changes only 49 author + 3 docs + history metadata (no P1-03c red at HEAD) :: tracked changed=50
+ok   P1 three boxes + P2 six boxes remain unchecked
+ok   no P1/P2 completion declarations for P1-03/04/05 in P1-03c README
+FAIL count=0

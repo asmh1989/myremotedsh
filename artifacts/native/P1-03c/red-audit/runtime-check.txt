@@ -1,0 +1,22 @@
+== red-verifier P1-03c independent read-only fresh Host / workspace / JSONL runtime check ==
+capturedAt: 2026-12-18T13:46:28.192Z
+ok   fresh reference.mjs --list exit0 / 24 rows / 24 unique / blank 11 / running 0 :: exit=0 count=24 blank=11 running=0
+ok   host before 23 / after 24; added 1 / removed 0 / changed existing 0
+ok   snapshot diff: added=[814b], removed=[], existing changed=0 :: added=814b removed=0 changed=0
+ok   new row: title null, blank true, running false, updatedAt 1797600761919, cwd B path
+ok   fresh ID set == host-after ID set; target & new present
+ok   before baseline: 2 items B(2)->A(3), archived [], pinned []
+ok   after baseline: 2 items B(3)->A(3), archived [], pinned [], B prepended [814b,a296,9046], A unchanged
+ok   ungrouped set before/after = 18 identical ids; new session not ungrouped
+ok   fresh workspace: workspaceIds B->A, archived [], pinned [] :: ["-9c2","-0c1"]
+ok   fresh workspace tables: B 3 [814b,a296,9046], A 3 unchanged; title both same-name
+ok   fresh workspace: new session cwd matches B project path, target cwd matches A project path (booleans only)
+ok   fresh workspace matches host-after baseline item ids/order/membership
+ok   target JSONL unchanged: 490 B / 4997bb46... / mtime 20:33:06.128 :: 490 4997bb46c79af24d 2026-12-18T12:33:06.128Z
+ok   new JSONL: 351 B / 87de3b6b... / mtime 21:32:42.138 :: 351 87de3b6b0e2d53b9 2026-12-18T13:32:42.138Z
+ok   target JSONL 3 frames / 5 lines / 4 events = header + 3 init + session/title (unchanged) :: frames=3 lines=5
+ok   new JSONL 2 frames / 4 lines / 3 hidden init events = header + permission/preset + sandbox/mode + approval/policy; no user/assistant/title :: frames=2 lines=4
+ok   new JSONL header cwd == B project path; target header cwd == A project path; blank (no messages)
+ok   P2-04a main JSONL unchanged: 92673 B / e7356a75... :: 92673 e7356a75f1802077
+fresh list count=24 blank=11 running=0
+FAIL count=0

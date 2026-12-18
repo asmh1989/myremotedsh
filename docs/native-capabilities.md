@@ -459,7 +459,7 @@
 
 **red 独立复核（2026-12-18 21:21 +08，只读；16 文件 [`red-audit/`](../artifacts/native/P1-04d/red-audit/)；acceptance §4M.5）**：**通过（有保留，仅切片）；未决 must-fix 0 项。** 独立复跑 143/143；fresh Host 23 行（A 21/9、B 2/1 Host-only）与 after 23/23；before/archived/after 23 行 byte-identical；archived `[]→[target]→[]`、pinned `[]`；workspace live 1243 B/`ae59e6da…`，内存按 archived `[target]` 重构 1301 B/`98a500b5…`；目标 JSONL 490 B/`4997bb46…`/3 帧/5 行/4 事件、P2-04a 主会话 162/18/15/0/123 未动；13 图逐张目视 + 13 dump 程序化一致；泄漏扫描 0 已知秘密/0 新增高风险/0 新增用户路径。两项披露（设备前 Node 预检 archive/unarchive 各一次；2 次构建、首构建因 args 双重包装被拒且无写无证据）均判披露充分；red 低项 R-L1–R-L7 均不阻断（见 acceptance §4M.5/review.md §4），lead 收口 21:22（收口提交 `231f7ba`）已在 README L10–L11/§4 注/§1.1 与 evidence 文本记录（见 §14 上文及 §4M.6）；**lead 收口仅 docs/README/证据文本/leak-scan/manifest/red-audit 原样纳入，无代码/HAP/设备/Host 变更**；P1-04d manifest 收口 **59 = 43 作者 + 16 red-audit**。
 
-## 15. P1-03c Host 官方项目树 + 未分组会话 + 按项目 `workspaceId` 新建归属切片（2026-12-18 21:29–21:34；lead 自测 → 待 red 独立复核；不计完成）
+## 15. P1-03c Host 官方项目树 + 未分组会话 + 按项目 `workspaceId` 新建归属切片（2026-12-18 21:29–21:34；lead 自测 → red 独立复核 21:48 通过（有保留，仅切片）；未决 must-fix 0 项；lead 收口 21:52；不计完成）
 
 > 范围：P1-03「官方项目树/成员顺序/未分组/同名/展开折叠与本机置顶/按项目新建归属」子集，回归 P1-04 归档/恢复在官方树下的显示。**不是 P1-03/04/05 完整交付，不勾三框；P2 六框仍 `[ ]`；原生不默认切 native；Web 未改。** 证据 [`artifacts/native/P1-03c/`](../artifacts/native/P1-03c/README.md)。
 
@@ -469,4 +469,4 @@
 
 **未实现 / 未验证**：项目创建/重命名/删除/insertBefore、最近列表/设置/底部连接详情、项目或会话手动排序、`pinSession`/`unpinSession` 动作、`origin=subagent/side` 过滤、项目标题独立搜索、`session/search`、分页懒加载/稳定键、待处理/未读、删除确认（rc.3 无 `session/delete`）均未做；`pinnedSessionIds` 非空排序仅单测；ws 失败/空 items/重连瞬态、未知/重复成员、空标题、归档中间 Host 快照、新建/归档/恢复异常分支未设备注入或未抓取；仅 440vp 深色单栏模拟器/单 Host；P1-03/04/05 完整仍未通过。
 
-**red 独立复核**：待 red-verifier；结论与 red-audit 文件在复核后回填（acceptance §4N、README §7/§8）。
+**red 独立复核（2026-12-18 21:48 +08，只读；16 文件 [`red-audit/`](../artifacts/native/P1-03c/red-audit/review.md)；acceptance §4N.5）**：**通过（有保留，仅切片）；未决 must-fix 0 项。** 独立 156/156；HAP/设备/Mission #137 一致；fresh Host 24（B3/A3/未分组18、blank 11、running 0）、archived/pinned `[]`；before 23→after 24 added 1/removed 0/changed existing 0；18 JPEG 逐张目视 + 19 dump 程序化核对、真实 Host-after 重放 blank 11/24；独立泄漏扫 `pass=true`（全仓 1406 文本/491 已知值/0 命中、18 JPEG 0 命中/0 重复图）；披露充分（写 3 次、无预检写/无自动重试/无未披露写）。低项 R-L1–R-L12 均不阻断（含 R-L5 空标题页面路径不可达需澄清、L3 无原始 upsert/hilog 行、L9 成员等待无超时）；已由 lead 收口加注/处置。**red-audit 16 文件原样纳入；P1-03c manifest 收口 65 = 49 作者 + 16 red-audit；收口提交与终稿见 README §8/acceptance §4N.6/§8。**

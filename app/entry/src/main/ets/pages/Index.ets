@@ -1,4 +1,4 @@
-import { common } from '@kit.AbilityKit';
+import { common, ConfigurationConstant } from '@kit.AbilityKit';
 import { pasteboard } from '@kit.BasicServicesKit';
 import { webview } from '@kit.ArkWeb';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -8,6 +8,7 @@ import { ConnectView } from '../views/ConnectView';
 import { PairingView } from '../views/PairingView';
 import { WorkspaceView } from '../views/WorkspaceView';
 import { NativeWorkspacePage } from '../workspace/NativeWorkspacePage';
+import { NativeBackController } from '../workspace/NativeBackController';
 import { SettingsSheet } from '../views/SettingsSheet';
 import { HelpSheet } from '../views/HelpSheet';
 import {
@@ -32,6 +33,12 @@ import {
   parseWorkspaceMode,
 } from '../core/connection/session-context';
 import { credentialStore } from '../services/CredentialStore';
+import {
+  ThemeMode,
+  THEME_MODE_DARK,
+  THEME_MODE_LIGHT,
+  parseThemeMode,
+} from '../core/design/theme';
 
 function generateLoginTag(): string {
   const raw: string = util.generateRandomUUID(false).replace(/-/g, '');
@@ -63,8 +70,11 @@ struct Index {
   @State lastSessionAuthority: string = '';
   @State lastSessionOrigin: string = '';
   @State autoReconnect: boolean = true;
+  @State themeMode: ThemeMode = 'system';
+  @State reduceMotion: boolean = false;
   @State showSettings: boolean = false;
   @State showHelp: boolean = false;
+  private nativeBack: NativeBackController = new NativeBackController();
 
   private prefs: AppPreferences = new AppPreferences();
   private pairing: PairingCoordinator | null = null;
@@ -92,6 +102,9 @@ struct Index {
     this.autoReconnect = state.autoReconnect;
     this.workspaceMode = parseWorkspaceMode(state.workspaceMode);
     this.loginTag = state.loginTag;
+    this.themeMode = parseThemeMode(state.themeMode);
+    this.reduceMotion = state.reduceMotion;
+    this.applyThemeMode(this.themeMode);
     if (state.lastAuthority.length > 0) {
       this.serverInput = state.lastAuthority;
     }
@@ -140,6 +153,9 @@ struct Index {
       return true;
     }
     if (this.stage === 'workspace') {
+      if (this.workspaceMode === WORKSPACE_MODE_NATIVE && this.nativeBack.handleBack()) {
+        return true;
+      }
       this.handleWorkspaceBack();
       return true;
     }
@@ -154,7 +170,28 @@ struct Index {
       autoReconnect: this.autoReconnect,
       workspaceMode: this.workspaceMode,
       loginTag: this.loginTag,
+      themeMode: this.themeMode,
+      reduceMotion: this.reduceMotion,
     });
+  }
+
+  /**
+   * P1-01 appearance: apply the user's explicit theme choice to this app
+   * process. "system" clears the override so HarmonyOS follows the device.
+   */
+  private applyThemeMode(mode: ThemeMode): void {
+    try {
+      const context = getContext(this) as common.UIAbilityContext;
+      let colorMode: ConfigurationConstant.ColorMode = ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
+      if (mode === THEME_MODE_LIGHT) {
+        colorMode = ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT;
+      } else if (mode === THEME_MODE_DARK) {
+        colorMode = ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+      }
+      context.getApplicationContext().setColorMode(colorMode);
+    } catch (error) {
+      hilog.warn(DOMAIN, TAG, 'apply theme mode failed: %{public}s', JSON.stringify(error));
+    }
   }
 
   private showToast(message: string): void {
@@ -482,6 +519,18 @@ struct Index {
     this.persist();
   }
 
+  private onChangeThemeMode(value: string): void {
+    const next: ThemeMode = parseThemeMode(value);
+    this.themeMode = next;
+    this.applyThemeMode(next);
+    this.persist();
+  }
+
+  private onToggleReduceMotion(value: boolean): void {
+    this.reduceMotion = value;
+    this.persist();
+  }
+
   private onLogoutRequest(): void {
     this.showDialog(
       '退出此设备的登录？',
@@ -647,12 +696,13 @@ struct Index {
         })
       } else if (this.stage === 'workspace') {
         if (this.workspaceMode === WORKSPACE_MODE_NATIVE) {
-          NativeWorkspacePage({
-            authority: this.workspaceAuthority,
-            origin: this.workspaceOrigin,
-            loginTag: this.loginTag,
-            generation: this.connectionGeneration,
-            safeTop: this.safeTop,
+        NativeWorkspacePage({
+          authority: this.workspaceAuthority,
+          origin: this.workspaceOrigin,
+          loginTag: this.loginTag,
+          generation: this.connectionGeneration,
+          reduceMotion: this.reduceMotion,
+          safeTop: this.safeTop,
             safeBottom: this.safeBottom,
             onBack: () => {
               this.handleWorkspaceBack();
@@ -667,6 +717,7 @@ struct Index {
             onSwitchToWeb: () => {
               this.applyWorkspaceMode(WORKSPACE_MODE_WEB);
             },
+            backController: this.nativeBack,
           })
         } else {
           WorkspaceView({
@@ -701,6 +752,8 @@ struct Index {
           autoReconnect: this.autoReconnect,
           recentCount: this.recentServers.length,
           workspaceMode: this.workspaceMode,
+          themeMode: this.themeMode,
+          reduceMotion: this.reduceMotion,
           safeBottom: this.safeBottom,
           onClose: () => {
             this.showSettings = false;
@@ -716,6 +769,12 @@ struct Index {
           },
           onChangeWorkspaceMode: (mode: string) => {
             this.onChangeWorkspaceMode(mode);
+          },
+          onChangeThemeMode: (mode: string) => {
+            this.onChangeThemeMode(mode);
+          },
+          onToggleReduceMotion: (value: boolean) => {
+            this.onToggleReduceMotion(value);
           },
         })
       }

@@ -3,6 +3,7 @@ import { AmbientBackground } from '../components/AmbientBackground';
 import { StreamProbeView } from '../views/StreamProbeView';
 import { SessionRunView } from '../views/SessionRunView';
 import { RecoveryProbeView } from '../views/RecoveryProbeView';
+import { NativeBackController } from './NativeBackController';
 import { ConnectionPhase, canRetryPhase, describeConnectionPhase } from '../core/connection/session-context';
 import {
   NativeProbeReport,
@@ -23,6 +24,26 @@ import {
   parseSessionEventsPage,
   planOlderPage,
 } from '../core/protocol/history';
+import {
+  MOTION,
+  SHELL,
+  TOUCH,
+  TYPE_BRAND,
+  TYPE_CAPTION,
+  TYPE_CAPTION_SM,
+  TYPE_H2,
+  TYPE_MICRO,
+  TYPE_ROW,
+  TYPE_SUBTITLE,
+  TYPE_TITLE,
+  motionMs,
+} from '../core/design/theme';
+import {
+  ShellLayout,
+  canOpenDrawer,
+  hasFixedSidebar,
+  resolveShellLayout,
+} from '../core/design/shell-layout';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteNative';
@@ -45,8 +66,10 @@ export struct NativeWorkspacePage {
   @Prop origin: string = '';
   @Prop loginTag: string = '';
   @Prop generation: number = 0;
+  @Prop reduceMotion: boolean = false;
   @Prop safeTop: number = 0;
   @Prop safeBottom: number = 0;
+  backController: NativeBackController = new NativeBackController();
 
   onBack: () => void = () => {};
   onOpenSettings: () => void = () => {};
@@ -68,6 +91,9 @@ export struct NativeWorkspacePage {
   @State faultMode: string = 'none';
   @State showDevTools: boolean = false;
   @State screen: string = 'check';
+  /** P1-02 adaptive shell: measured content width in vp. */
+  @State shellWidth: number = 440;
+  @State drawerOpen: boolean = false;
   @State showStream: boolean = false;
   @State streamTargetId: string = '';
   @State showRun: boolean = false;
@@ -118,10 +144,12 @@ export struct NativeWorkspacePage {
 
   aboutToAppear(): void {
     this.sdk = new NativeSessionSdk(this.origin);
+    this.backController.setHandler(() => this.handleNativeBack());
     this.runProbe('none');
   }
 
   aboutToDisappear(): void {
+    this.backController.setHandler(null);
     this.disposed = true;
     this.attempt += 1;
     this.listToken += 1;
@@ -257,6 +285,125 @@ export struct NativeWorkspacePage {
       this.loadSessions();
     } else {
       this.retry();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // P1-02 adaptive shell helpers
+  // ---------------------------------------------------------------------------
+
+  private shellLayout(): ShellLayout {
+    return resolveShellLayout(this.shellWidth);
+  }
+
+  private shellFixed(): boolean {
+    return hasFixedSidebar(this.shellLayout());
+  }
+
+  private isNavActive(key: string): boolean {
+    if (key === 'sessions') {
+      return this.screen !== 'check';
+    }
+    if (key === 'check') {
+      return this.screen === 'check';
+    }
+    return false;
+  }
+
+  private shellTitle(): string {
+    if (this.screen === 'history') {
+      return this.historyTitle.length > 0 ? this.historyTitle : '会话';
+    }
+    if (this.screen === 'list') {
+      return '会话';
+    }
+    return '链路自检';
+  }
+
+  private shellSubtitle(): string {
+    if (this.screen === 'history') {
+      return this.displayCwd(this.historyCwd);
+    }
+    return this.authority;
+  }
+
+  private toggleDrawer(): void {
+    if (this.shellFixed()) {
+      this.drawerOpen = false;
+      return;
+    }
+    if (this.drawerOpen) {
+      this.closeDrawer();
+      return;
+    }
+    if (!canOpenDrawer(this.shellLayout())) {
+      return;
+    }
+    // P1-01 reduced motion: zero duration means the drawer appears instantly.
+    animateTo({ duration: motionMs(MOTION.fastMs, this.reduceMotion), curve: Curve.FastOutSlowIn }, () => {
+      this.drawerOpen = true;
+    });
+  }
+
+  private closeDrawer(): void {
+    if (!this.drawerOpen) {
+      return;
+    }
+    animateTo({ duration: motionMs(MOTION.fastMs, this.reduceMotion), curve: Curve.FastOutSlowIn }, () => {
+      this.drawerOpen = false;
+    });
+  }
+
+  private showScreen(next: string): void {
+    this.closeDrawer();
+    this.screen = next;
+    if (next === 'list' && !this.listLoaded && !this.listLoading) {
+      this.loadSessions();
+    }
+  }
+
+  /**
+   * P1-02 back order: probe overlays / drawer / session detail first; returning
+   * false lets Index fall through to the existing leave-workspace confirmation.
+   * Settings and help sheets are already handled earlier by Index.
+   */
+  private handleNativeBack(): boolean {
+    if (this.showRecovery) {
+      this.showRecovery = false;
+      return true;
+    }
+    if (this.showRun) {
+      this.showRun = false;
+      return true;
+    }
+    if (this.showStream) {
+      this.showStream = false;
+      return true;
+    }
+    if (this.drawerOpen) {
+      this.closeDrawer();
+      return true;
+    }
+    if (this.screen === 'history') {
+      this.backToList();
+      return true;
+    }
+    if (this.screen === 'check') {
+      this.showScreen('list');
+      return true;
+    }
+    return false;
+  }
+
+  private onShellAreaChange(width: number): void {
+    if (!Number.isFinite(width) || width <= 0) {
+      return;
+    }
+    if (Math.abs(width - this.shellWidth) > 0.5) {
+      this.shellWidth = width;
+    }
+    if (this.drawerOpen && hasFixedSidebar(resolveShellLayout(width))) {
+      this.drawerOpen = false;
     }
   }
 
@@ -1080,49 +1227,27 @@ export struct NativeWorkspacePage {
     Column({ space: 12 }) {
       Row() {
         Column({ space: 4 }) {
-          Text('会话（只读）')
-            .fontSize(20)
-            .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_primary'))
-          Text('来自电脑端 session/list；只读查看，不新建、不改名、不发送。')
-            .fontSize(12)
+          Row({ space: 8 }) {
+            Text('会话')
+              .fontSize(TYPE_H2.size)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('app.color.text_primary'))
+            Text('只读')
+              .fontSize(TYPE_MICRO.size)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.on_brand_tint'))
+              .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+              .backgroundColor($r('app.color.brand_tint'))
+              .borderRadius(999)
+          }
+          .alignItems(VerticalAlign.Center)
+          Text('来自电脑端 session/list · 点选会话查看只读历史')
+            .fontSize(TYPE_CAPTION.size)
             .fontColor($r('app.color.text_tertiary'))
-            .lineHeight(18)
+            .lineHeight(TYPE_CAPTION.lineHeight)
         }
         .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
-
-        Text('实时流自检')
-          .fontSize(12)
-          .fontColor($r('app.color.brand_text'))
-          .padding(8)
-          .onClick(() => {
-            this.openStreamProbe();
-          })
-
-        Text('P0-06 会话')
-          .fontSize(12)
-          .fontColor($r('app.color.brand_text'))
-          .padding(8)
-          .onClick(() => {
-            this.openSessionRun();
-          })
-
-        Text('P0-07 恢复')
-          .fontSize(12)
-          .fontColor($r('app.color.brand_text'))
-          .padding(8)
-          .onClick(() => {
-            this.openRecoveryProbe();
-          })
-
-        Text('链路自检')
-          .fontSize(12)
-          .fontColor($r('app.color.brand_text'))
-          .padding(8)
-          .onClick(() => {
-            this.screen = 'check';
-          })
       }
       .width('100%')
       .alignItems(VerticalAlign.Top)
@@ -1179,12 +1304,12 @@ export struct NativeWorkspacePage {
         .alignItems(HorizontalAlign.Start)
       } else if (this.listLoaded) {
         Row() {
-          Text(`共 ${this.sessions.length} 个会话 · 按更新（updatedAt）降序`)
-            .fontSize(12)
+          Text(`共 ${this.sessions.length} 个会话 · 按更新排序`)
+            .fontSize(TYPE_CAPTION.size)
             .fontColor($r('app.color.text_secondary'))
             .layoutWeight(1)
           Text(`刷新于 ${this.formatClock(this.listFetchedAt)} · ${this.formatDuration(this.listElapsedMs)}`)
-            .fontSize(11)
+            .fontSize(TYPE_MICRO.size)
             .fontColor($r('app.color.text_tertiary'))
         }
         .width('100%')
@@ -1249,15 +1374,15 @@ export struct NativeWorkspacePage {
             .alignItems(VerticalAlign.Center)
           }
           .width('100%')
-          .padding(14)
+          .padding(16)
           .backgroundColor($r('app.color.card'))
-          .borderRadius(14)
+          .borderRadius(SHELL.cardRadius)
           .border({ width: 1, color: $r('app.color.border') })
           .alignItems(HorizontalAlign.Start)
           .onClick(() => {
             this.openHistory(item);
           })
-          .accessibilityText(`会话 ${this.displayTitle(item)}`)
+          .accessibilityText(`会话 ${this.displayTitle(item)}，${item.running ? '运行中' : (item.blank ? '空对话' : '冷会话')}，点按查看只读历史`)
         }, (item: SessionSummary) => `${this.listVersion}-${item.sessionId}`)
 
         Text('点一个会话查看只读历史（session/events）。')
@@ -1268,6 +1393,475 @@ export struct NativeWorkspacePage {
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
+  }
+
+  // ---------------------------------------------------------------------------
+  // P1-02 adaptive shell components
+  // ---------------------------------------------------------------------------
+
+  @Builder
+  ShellIconButton(icon: Resource, label: string, action: () => void) {
+    Button({ type: ButtonType.Circle, stateEffect: true }) {
+      Image(icon)
+        .width(TOUCH.icon)
+        .height(TOUCH.icon)
+    }
+    .width(TOUCH.iconButton)
+    .height(TOUCH.iconButton)
+    .padding(0)
+    .backgroundColor(Color.Transparent)
+    .accessibilityText(label)
+    .onClick(action)
+  }
+
+  /**
+   * Focusable sidebar row. Active state is read from component state inside
+   * this @Builder (not passed as a value parameter), so it stays in sync with
+   * `screen`. Focus styling comes from the platform's default focus ring.
+   */
+  @Builder
+  NavRow(key: string, label: string, icon: Resource, a11y: string, action: () => void) {
+    Button({ type: ButtonType.Normal, stateEffect: true }) {
+      Row({ space: 10 }) {
+        Image(icon)
+          .width(20)
+          .height(20)
+          .opacity(this.isNavActive(key) ? 1 : 0.78)
+        Text(label)
+          .fontSize(TYPE_ROW.size)
+          .fontWeight(this.isNavActive(key) ? FontWeight.Medium : FontWeight.Regular)
+          .fontColor(this.isNavActive(key) ? $r('app.color.on_brand_tint') : $r('app.color.text_primary'))
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .layoutWeight(1)
+        if (this.isNavActive(key)) {
+          Circle()
+            .width(6)
+            .height(6)
+            .fill($r('app.color.brand'))
+        }
+      }
+      .width('100%')
+      .padding({ left: 12, right: 12 })
+      .alignItems(VerticalAlign.Center)
+    }
+    .width('100%')
+    .height(TOUCH.primary)
+    .padding(0)
+    .backgroundColor(this.isNavActive(key) ? $r('app.color.brand_tint') : Color.Transparent)
+    .borderRadius(12)
+    .accessibilityText(a11y)
+    .onClick(action)
+  }
+
+  @Builder
+  ShellSidebar() {
+    Column() {
+      Row({ space: 10 }) {
+        Image($r('app.media.brand_mark'))
+          .width(28)
+          .height(28)
+        Column({ space: 1 }) {
+          Text('DSH Remote')
+            .fontSize(TYPE_BRAND.size)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+          Text('原生工作台 · 预览')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
+        if (!this.shellFixed()) {
+          this.ShellIconButton($r('app.media.ic_close'), '关闭导航', () => {
+            this.closeDrawer();
+          })
+        }
+      }
+      .width('100%')
+      .height(TOUCH.topBar)
+      .padding({ left: 16, right: 8 })
+      .alignItems(VerticalAlign.Center)
+
+      Divider()
+        .color($r('app.color.divider'))
+        .strokeWidth(1)
+
+      Column({ space: 6 }) {
+          Column({ space: 8 }) {
+            Row({ space: 8 }) {
+              Circle()
+                .width(8)
+                .height(8)
+                .fill(this.phaseColor())
+              Text(this.phaseLabel())
+                .fontSize(TYPE_SUBTITLE.size)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(this.phaseColor())
+              Blank()
+              Text('只读')
+                .fontSize(TYPE_MICRO.size)
+                .fontColor($r('app.color.text_tertiary'))
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
+
+            Text(this.authority)
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.text_tertiary'))
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .width('100%')
+          }
+          .width('100%')
+          .padding(12)
+          .backgroundColor($r('app.color.input_bg'))
+          .borderRadius(12)
+          .alignItems(HorizontalAlign.Start)
+
+          Text('工作台')
+            .fontSize(TYPE_CAPTION.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+            .padding({ left: 8, top: 10, bottom: 2 })
+
+          this.NavRow('sessions', '会话', $r('app.media.ic_desktop'), '会话列表（只读）', () => {
+            this.showScreen('list');
+          })
+          this.NavRow('check', '链路自检', $r('app.media.ic_shield'), '原生数据链路自检', () => {
+            this.showScreen('check');
+          })
+
+          Text('P0 自检入口')
+            .fontSize(TYPE_CAPTION.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+            .padding({ left: 8, top: 12, bottom: 2 })
+
+          this.NavRow('stream', '实时流自检', $r('app.media.ic_radar'), '实时流自检（P0-05）', () => {
+            this.closeDrawer();
+            this.openStreamProbe();
+          })
+          this.NavRow('run', '会话运行自检', $r('app.media.ic_link'), '原生最小会话自检（P0-06）', () => {
+            this.closeDrawer();
+            this.openSessionRun();
+          })
+          this.NavRow('recovery', '恢复与注入自检', $r('app.media.ic_clock'), '恢复与故障注入自检（P0-07）', () => {
+            this.closeDrawer();
+            this.openRecoveryProbe();
+          })
+      }
+      .width('100%')
+      .layoutWeight(1)
+      .padding({ left: 12, right: 12, top: 12, bottom: 12 })
+      .alignItems(HorizontalAlign.Start)
+
+      Divider()
+        .color($r('app.color.divider'))
+        .strokeWidth(1)
+
+      Column({ space: 2 }) {
+        this.NavRow('settings', '设置与关于', $r('app.media.ic_settings'), '设置与关于', () => {
+          this.closeDrawer();
+          this.onOpenSettings();
+        })
+        this.NavRow('leave', '离开工作台', $r('app.media.ic_logout'), '离开工作台', () => {
+          this.closeDrawer();
+          this.onBack();
+        })
+        Text('只读预览 · 原生写入在 P2 接入')
+          .fontSize(TYPE_MICRO.size)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+          .padding({ left: 12, top: 6, bottom: 8 })
+      }
+      .width('100%')
+      .padding({ left: 12, right: 12, top: 6, bottom: 2 })
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width(this.shellLayout().sidebarWidth)
+    .height('100%')
+    .backgroundColor($r('app.color.card'))
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  ShellTopBar() {
+    Column() {
+      Row() {
+        if (this.shellFixed()) {
+          Image($r('app.media.brand_mark'))
+            .width(28)
+            .height(28)
+            .margin({ left: 16, right: 8 })
+        } else {
+          this.ShellIconButton($r('app.media.ic_menu'), '打开或关闭导航', () => {
+            this.toggleDrawer();
+          })
+        }
+        Column({ space: 1 }) {
+          Text(this.shellTitle())
+            .fontSize(TYPE_TITLE.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text(this.shellSubtitle())
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Center)
+        .padding({ left: 4, right: 4 })
+        this.ShellIconButton($r('app.media.ic_refresh'), '刷新', () => {
+          this.refreshCurrent();
+        })
+        this.ShellIconButton($r('app.media.ic_settings'), '设置与关于', () => {
+          this.onOpenSettings();
+        })
+      }
+      .width('100%')
+      .height(TOUCH.topBar)
+      .padding({ left: 4, right: 4 })
+      .alignItems(VerticalAlign.Center)
+      .backgroundColor($r('app.color.card'))
+
+      Divider()
+        .color($r('app.color.divider'))
+        .strokeWidth(1)
+    }
+    .width('100%')
+  }
+
+  @Builder
+  ComposerBar() {
+    Column() {
+      Row({ space: 10 }) {
+        Image($r('app.media.ic_lock'))
+          .width(18)
+          .height(18)
+          .opacity(0.7)
+        Text('只读预览：原生发送与停止将在 P2 接入')
+          .fontSize(TYPE_CAPTION.size)
+          .fontColor($r('app.color.text_tertiary'))
+          .layoutWeight(1)
+          .maxLines(2)
+      }
+      .width('100%')
+      .constraintSize({ minHeight: TOUCH.primary })
+      .padding({ left: 16, right: 16, top: 10, bottom: 10 })
+      .backgroundColor($r('app.color.input_bg'))
+      .borderRadius(SHELL.composerRadius)
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(VerticalAlign.Center)
+    }
+    .width('100%')
+    .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 8, bottom: 8 })
+    .backgroundColor($r('app.color.bg_base'))
+  }
+
+  @Builder
+  ShellRightRail() {
+    Column({ space: 14 }) {
+      Text('会话信息')
+        .fontSize(TYPE_CAPTION.size)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.text_tertiary'))
+        .width('100%')
+
+      if (this.screen === 'history') {
+        Column({ space: 8 }) {
+          Text(this.historyTitle.length > 0 ? this.historyTitle : '（无标题）')
+            .fontSize(TYPE_TITLE.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+          Text(this.displayCwd(this.historyCwd))
+            .fontSize(TYPE_CAPTION_SM.size)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(18)
+            .width('100%')
+          Text('Session ID')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+            .margin({ top: 4 })
+          Text(this.historySessionId)
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_secondary'))
+            .width('100%')
+          Row({ space: 8 }) {
+            Text(`用户 ${this.historyUserCount}`)
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.text_secondary'))
+            Text(`助手 ${this.historyAssistantCount}`)
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.text_secondary'))
+            Text(`工具 ${this.historyToolCount}`)
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.text_secondary'))
+          }
+          .width('100%')
+          .margin({ top: 4 })
+          Text(`事件 ${this.historyEventCount} · 隐藏 ${this.historyHiddenCount} · 第 ${this.historyPages} 页`)
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+          Text('只读历史 · session/events')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+        }
+        .width('100%')
+        .padding(14)
+        .backgroundColor($r('app.color.input_bg'))
+        .borderRadius(14)
+        .alignItems(HorizontalAlign.Start)
+      } else {
+        Column({ space: 8 }) {
+          Text('选择会话后显示详情')
+            .fontSize(TYPE_SUBTITLE.size)
+            .fontColor($r('app.color.text_secondary'))
+            .width('100%')
+          Text('从左侧列表点选会话，即可查看只读历史与对账信息。')
+            .fontSize(TYPE_CAPTION_SM.size)
+            .fontColor($r('app.color.text_tertiary'))
+            .lineHeight(18)
+            .width('100%')
+        }
+        .width('100%')
+        .padding(14)
+        .backgroundColor($r('app.color.input_bg'))
+        .borderRadius(14)
+        .alignItems(HorizontalAlign.Start)
+      }
+
+      Divider()
+        .color($r('app.color.divider'))
+        .strokeWidth(1)
+
+      Text('连接')
+        .fontSize(TYPE_CAPTION.size)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.text_tertiary'))
+        .width('100%')
+      Row({ space: 8 }) {
+        Circle()
+          .width(8)
+          .height(8)
+          .fill(this.phaseColor())
+        Text(this.phaseLabel())
+          .fontSize(TYPE_SUBTITLE.size)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(this.phaseColor())
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+      Text(this.authority)
+        .fontSize(TYPE_CAPTION_SM.size)
+        .fontColor($r('app.color.text_secondary'))
+        .width('100%')
+      Text('Cookie 只在受保护凭据存储与传输层使用；不进入页面状态或日志。')
+        .fontSize(TYPE_MICRO.size)
+        .fontColor($r('app.color.text_tertiary'))
+        .lineHeight(17)
+        .width('100%')
+      Blank()
+      Text('工具入口将在 P3 接入')
+        .fontSize(TYPE_MICRO.size)
+        .fontColor($r('app.color.text_tertiary'))
+        .width('100%')
+    }
+    .width(SHELL.rightRailWidth)
+    .height('100%')
+    .padding({ left: 16, right: 16, top: 16, bottom: 16 })
+    .backgroundColor($r('app.color.card'))
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  DrawerOverlay() {
+    Row() {
+      Column() {
+        this.ShellSidebar()
+      }
+      .width(this.shellLayout().sidebarWidth)
+      .height('100%')
+      .shadow({ radius: 24, color: $r('app.color.shadow'), offsetX: 4, offsetY: 0 })
+
+      Column()
+        .layoutWeight(1)
+        .height('100%')
+        .backgroundColor($r('app.color.scrim'))
+        .accessibilityText('关闭导航')
+        .focusable(false)
+        .onClick(() => {
+          this.closeDrawer();
+        })
+    }
+    .width('100%')
+    .height('100%')
+    .alignItems(VerticalAlign.Top)
+    .transition(TransitionEffect.OPACITY)
+  }
+
+  @Builder
+  ShellMain() {
+    Column() {
+      if (this.screen === 'history') {
+        Scroll() {
+          Column() {
+            this.HistoryScreen()
+            Row().height(12)
+          }
+          .width('100%')
+          .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 12 })
+        }
+        .width('100%')
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
+        .align(Alignment.TopStart)
+        this.ComposerBar()
+      } else if (this.screen === 'list') {
+        Scroll() {
+          Column() {
+            this.SessionsScreen()
+            Row().height(24)
+          }
+          .width('100%')
+          .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 12 })
+        }
+        .width('100%')
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
+        .align(Alignment.TopStart)
+      } else {
+        Scroll() {
+          Column() {
+            this.CheckCard()
+            this.ActionsCard()
+            this.ContextCard()
+            this.DevToolsCard()
+            Row().height(24)
+          }
+          .width('100%')
+          .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 12 })
+        }
+        .width('100%')
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
+        .align(Alignment.TopStart)
+      }
+    }
+    .width('100%')
+    .height('100%')
   }
 
   @Builder
@@ -1495,45 +2089,67 @@ export struct NativeWorkspacePage {
       } else {
         AmbientBackground()
         Column() {
-          this.TopBar()
-          Scroll() {
-            Column() {
-              if (this.screen === 'history') {
-                this.HistoryScreen()
-              } else if (this.screen === 'list') {
-                this.SessionsScreen()
-              } else {
-                this.CheckCard()
-                this.ActionsCard()
-                this.ContextCard()
-                this.DevToolsCard()
+          this.ShellTopBar()
+          Stack({ alignContent: Alignment.TopStart }) {
+            if (this.shellFixed()) {
+              Row() {
+                this.ShellSidebar()
+                Divider()
+                  .vertical(true)
+                  .height('100%')
+                  .color($r('app.color.divider'))
+                  .strokeWidth(1)
+                Column() {
+                  this.ShellMain()
+                }
+                .layoutWeight(1)
+                .height('100%')
+                if (this.shellLayout().showRightRail) {
+                  Divider()
+                    .vertical(true)
+                    .height('100%')
+                    .color($r('app.color.divider'))
+                    .strokeWidth(1)
+                  this.ShellRightRail()
+                }
               }
-              Row().height(24)
+              .width('100%')
+              .height('100%')
+              .alignItems(VerticalAlign.Top)
+            } else {
+              // Modal drawer: keep keyboard/pointer focus out of the page behind
+              // the scrim until the drawer is closed.
+              Column() {
+                this.ShellMain()
+              }
+              .width('100%')
+              .height('100%')
+              .enabled(!this.drawerOpen)
             }
-            .width('100%')
-            .padding({ left: 16, right: 16, top: 16 })
+            if (this.drawerOpen && !this.shellFixed()) {
+              this.DrawerOverlay()
+            }
           }
           .width('100%')
           .layoutWeight(1)
-          .scrollBar(BarState.Off)
-          .edgeEffect(EdgeEffect.Spring)
-          .align(Alignment.TopStart)
+          .clip(true)
+          Column()
+            .width('100%')
+            .height(this.safeBottom)
+            .backgroundColor($r('app.color.bg_base'))
         }
         .width('100%')
         .height('100%')
         .padding({ top: this.safeTop })
         .backgroundColor(Color.Transparent)
-
-        Column()
-          .width('100%')
-          .height(this.safeBottom)
-          .backgroundColor($r('app.color.bg_base'))
-          .position({ x: 0, y: '100%' })
-          .markAnchor({ x: 0, y: this.safeBottom })
       }
     }
     .width('100%')
     .height('100%')
     .backgroundColor($r('app.color.bg_base'))
+    .onAreaChange((oldValue: Area, newValue: Area) => {
+      const next: number = Number(newValue.width);
+      this.onShellAreaChange(next);
+    })
   }
 }

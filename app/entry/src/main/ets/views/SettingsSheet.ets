@@ -1,3 +1,5 @@
+import { nextThemeMode, themeModeLabel } from '../core/design/theme';
+
 @Component
 export struct SettingsSheet {
   @Prop inWorkspace: boolean = false;
@@ -6,12 +8,16 @@ export struct SettingsSheet {
   @Prop recentCount: number = 0;
   @Prop safeBottom: number = 0;
   @Prop workspaceMode: string = 'web';
+  @Prop themeMode: string = 'system';
+  @Prop reduceMotion: boolean = false;
 
   onClose: () => void = () => {};
   onToggleAutoReconnect: (value: boolean) => void = (value: boolean) => {};
   onClearRecent: () => void = () => {};
   onLogout: () => void = () => {};
   onChangeWorkspaceMode: (mode: string) => void = (mode: string) => {};
+  onChangeThemeMode: (mode: string) => void = (mode: string) => {};
+  onToggleReduceMotion: (value: boolean) => void = (value: boolean) => {};
 
   @Builder
   CloseButton() {
@@ -74,17 +80,38 @@ export struct SettingsSheet {
 
   @Builder
   AppearanceTrailing() {
-    Row({ space: 4 }) {
-      Image($r('app.media.ic_auto'))
-        .width(15)
-        .height(15)
-        .opacity(0.65)
-      Text('跟随系统')
-        .fontSize(13)
-        .fontWeight(FontWeight.Medium)
-        .fontColor($r('app.color.brand_text'))
+    Button({ type: ButtonType.Capsule, stateEffect: true }) {
+      Row({ space: 4 }) {
+        Image(this.themeMode === 'dark'
+          ? $r('app.media.ic_moon')
+          : (this.themeMode === 'light' ? $r('app.media.ic_sun') : $r('app.media.ic_auto')))
+          .width(15)
+          .height(15)
+          .opacity(0.65)
+        Text(themeModeLabel(this.themeMode))
+          .fontSize(13)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.brand_text'))
+      }
+      .alignItems(VerticalAlign.Center)
     }
-    .alignItems(VerticalAlign.Center)
+    .height(44)
+    .padding({ left: 10, right: 10 })
+    .backgroundColor($r('app.color.input_bg'))
+    .accessibilityText(`外观：${themeModeLabel(this.themeMode)}，点按切换`)
+    .onClick(() => {
+      this.onChangeThemeMode(nextThemeMode(this.themeMode));
+    })
+  }
+
+  @Builder
+  ReduceMotionTrailing() {
+    Toggle({ type: ToggleType.Switch, isOn: this.reduceMotion })
+      .selectedColor($r('app.color.brand'))
+      .accessibilityText('减少动效')
+      .onChange((isOn: boolean) => {
+        this.onToggleReduceMotion(isOn);
+      })
   }
 
   @Builder
@@ -297,8 +324,19 @@ export struct SettingsSheet {
                 .strokeWidth(1)
                 .margin({ left: 48 })
               Row({ space: 12 }) {
-                this.SettingLead($r('app.media.ic_sun'), $r('app.color.brand_tint'), '外观', '自动适配系统浅色与深色模式')
+                this.SettingLead($r('app.media.ic_sun'), $r('app.color.brand_tint'), '外观', '跟随系统、浅色或深色（点按右侧切换）')
                 this.AppearanceTrailing()
+              }
+              .width('100%')
+              .padding({ top: 12, bottom: 12 })
+              .alignItems(VerticalAlign.Center)
+              Divider()
+                .color($r('app.color.divider'))
+                .strokeWidth(1)
+                .margin({ left: 48 })
+              Row({ space: 12 }) {
+                this.SettingLead($r('app.media.ic_clock_brand'), $r('app.color.brand_tint'), '减少动效', '关闭界面过渡与动效，状态变化保持即时')
+                this.ReduceMotionTrailing()
               }
               .width('100%')
               .padding({ top: 12, bottom: 12 })

@@ -2,6 +2,7 @@ import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { parseWorkspaceMode } from '../core/connection/session-context';
+import { ThemeMode, parseThemeMode } from '../core/design/theme';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemotePrefs';
@@ -24,12 +25,16 @@ export interface StoredState {
   readonly workspaceMode: string;
   /** Local, non-secret login isolation id, regenerated on each pairing. */
   readonly loginTag: string;
+  /** P1-01 appearance: system (default), light or dark. */
+  readonly themeMode: string;
+  /** P1-01 accessibility: zero transitions; state changes stay immediate. */
+  readonly reduceMotion: boolean;
 }
 
 export function emptyStoredState(): StoredState {
   return {
     recent: [], lastOrigin: '', lastAuthority: '', autoReconnect: true,
-    workspaceMode: 'web', loginTag: '',
+    workspaceMode: 'web', loginTag: '', themeMode: 'system', reduceMotion: false,
   };
 }
 
@@ -90,6 +95,8 @@ export class AppPreferences {
     const lastOrigin: string = typeof parsed.lastOrigin === 'string' && parsed.lastOrigin.startsWith('http://')
       ? parsed.lastOrigin : '';
     const lastAuthority: string = typeof parsed.lastAuthority === 'string' ? parsed.lastAuthority : '';
+    const themeMode: ThemeMode = parseThemeMode(
+      typeof parsed.themeMode === 'string' ? parsed.themeMode : undefined);
     return {
       recent: valid,
       lastOrigin: lastOrigin,
@@ -98,6 +105,8 @@ export class AppPreferences {
       workspaceMode: parseWorkspaceMode(
         typeof parsed.workspaceMode === 'string' ? parsed.workspaceMode : undefined),
       loginTag: typeof parsed.loginTag === 'string' && parsed.loginTag.length <= 64 ? parsed.loginTag : '',
+      themeMode: themeMode,
+      reduceMotion: typeof parsed.reduceMotion === 'boolean' ? parsed.reduceMotion : false,
     };
   }
 }

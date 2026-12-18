@@ -5,10 +5,13 @@ import {
   QUEUE_PREVIEW_MAX_CHARS,
   QUEUE_TEXT_MAX_CHARS,
   buildQueueRemoveArgs,
+  buildQueueSteerArgs,
   buildQueueStateArgs,
+  canSteerQueueItem,
   emptyComposerQueueState,
   parseComposerQueueState,
   parseQueueRemoveAccepted,
+  parseQueueSteerAccepted,
   queueCountText,
   queueItemAccessibilityText,
   queueItemPreview,
@@ -207,4 +210,42 @@ test('P2-04e: empty valid queue while running is valid and yields zero items', (
   assert.equal(view!.running, true);
   assert.equal(view!.items.length, 0);
   assert.equal(view!.otherCount, 0);
+});
+
+test('P2-04f: buildQueueSteerArgs produces the exact updateQueue steer request and rejects empty/overlong ids', () => {
+  assert.equal(
+    JSON.stringify(buildQueueSteerArgs(' session-abc ', ' msg-1 ')),
+    JSON.stringify({ request: { sessionId: 'session-abc', itemId: 'msg-1', action: { kind: 'steer' } } }),
+  );
+  const steer = buildQueueSteerArgs('session-abc', 'msg-1');
+  const remove = buildQueueRemoveArgs('session-abc', 'msg-1');
+  assert.ok(steer !== null && remove !== null);
+  assert.equal(steer!.request.action.kind, 'steer');
+  assert.equal(remove!.request.action.kind, 'remove');
+  assert.equal(JSON.stringify(steer!.request).includes('"remove"'), false);
+  assert.equal(buildQueueSteerArgs('', 'msg-1'), null);
+  assert.equal(buildQueueSteerArgs('session-abc', ''), null);
+  assert.equal(buildQueueSteerArgs('session-abc', '   '), null);
+  assert.equal(buildQueueSteerArgs('session-abc', 'x'.repeat(161)), null);
+  assert.equal(buildQueueSteerArgs('x'.repeat(201), 'msg-1'), null);
+});
+
+test('P2-04f: parseQueueSteerAccepted only accepts {accepted:true}', () => {
+  assert.equal(parseQueueSteerAccepted({ accepted: true }), true);
+  assert.equal(parseQueueSteerAccepted({ accepted: 'true' }), false);
+  assert.equal(parseQueueSteerAccepted({ accepted: 1 }), false);
+  assert.equal(parseQueueSteerAccepted({ accepted: true, extra: 1 }), true);
+  assert.equal(parseQueueSteerAccepted({}), false);
+  assert.equal(parseQueueSteerAccepted(null), false);
+  assert.equal(parseQueueSteerAccepted(undefined), false);
+  assert.equal(parseQueueSteerAccepted([]), false);
+});
+
+test('P2-04f: canSteerQueueItem only offers steer for a running turn next-turn (queued) item', () => {
+  assert.equal(canSteerQueueItem(item({ placement: 'queued' }), true), true);
+  assert.equal(canSteerQueueItem(item({ placement: 'queued' }), false), false);
+  assert.equal(canSteerQueueItem(item({ placement: 'steering' }), true), false);
+  assert.equal(canSteerQueueItem(item({ placement: 'context' }), true), false);
+  assert.equal(canSteerQueueItem(item({ placement: '' }), true), false);
+  assert.equal(canSteerQueueItem(item({ placement: 'queued', id: '' }), true), true);
 });

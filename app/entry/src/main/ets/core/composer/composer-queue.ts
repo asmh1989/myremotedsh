@@ -1,5 +1,5 @@
 /**
- * P2-04e: pure helpers for the Composer run-time queue.
+ * P2-04e/P2-04f: pure helpers for the Composer run-time queue and steer.
  *
  * Host facts (verified against dsh-api-session-controller commands.ts/types.ts
  * and typert.host.js):
@@ -9,8 +9,11 @@
  *   - session/state {request:{sessionId}} returns
  *     {cursor,active,running,queue: null | {id,placement:"queued"|"steering"|"context",rpcId?,content}[],
  *      pendingInput}.
- *   - session/updateQueue {request:{sessionId,itemId,action:{kind:"remove"}}}
- *     removes one pending item and returns {accepted:true}.
+ *   - session/updateQueue {request:{sessionId,itemId,action:{kind:"remove"|"steer"}}}
+ *     removes one pending item, or moves a running turn's next-turn item to
+ *     next-step ("steer"; requires target next-turn + agent running), and
+ *     returns {accepted:true}. Unavailable steer -> session/steer-unavailable;
+ *     item gone -> session/queue-item-not-found.
  *
  * This module never touches transport, storage or credentials. It validates
  * queue state conservatively (a malformed state is "unknown", not "empty" so
@@ -253,6 +256,39 @@ export function buildQueueRemoveArgs(
   };
 }
 
+/**
+ * Build the exact session/updateQueue steer request for a queued next-turn
+ * item. Empty or overlong ids are rejected (null); the page only offers this
+ * for running + placement "queued" items (see canSteerQueueItem).
+ */
+export function buildQueueSteerArgs(
+  sessionId: string,
+  itemId: string,
+): ComposerQueueRemoveArgs | null {
+  const sid: string = cleanId(sessionId, 200);
+  const iid: string = cleanId(itemId, QUEUE_ID_MAX_CHARS);
+  if (sid.length === 0 || iid.length === 0) {
+    return null;
+  }
+  return {
+    request: {
+      sessionId: sid,
+      itemId: iid,
+      action: { kind: 'steer' },
+    },
+  };
+}
+
+/**
+ * Host only accepts steer for a next-turn item while the agent is running
+ * (commands.ts updateQueue: target next-turn + status running, else
+ * session/steer-unavailable). A steering/context item or an idle turn is not
+ * offered the steer action in the UI.
+ */
+export function canSteerQueueItem(item: ComposerQueueItem, running: boolean): boolean {
+  return running && item.placement === 'queued';
+}
+
 /** Build the exact session/state request used to read the pending queue. */
 export function buildQueueStateArgs(sessionId: string): ComposerQueueStateArgs | null {
   const sid: string = cleanId(sessionId, 200);
@@ -269,4 +305,9 @@ export function parseQueueRemoveAccepted(raw: Object | null | undefined): boolea
   }
   const dto: RawAccepted = raw as RawAccepted;
   return dto.accepted === true;
+}
+
+/** Strict receipt check for updateQueue steer: only {accepted:true} confirms. */
+export function parseQueueSteerAccepted(raw: Object | null | undefined): boolean {
+  return parseQueueRemoveAccepted(raw);
 }

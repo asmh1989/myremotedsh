@@ -121,9 +121,12 @@ import {
   ComposerQueueRemoveArgs,
   ComposerQueueStateArgs,
   buildQueueRemoveArgs,
+  buildQueueSteerArgs,
   buildQueueStateArgs,
+  canSteerQueueItem,
   parseComposerQueueState,
   parseQueueRemoveAccepted,
+  parseQueueSteerAccepted,
   queueCountText,
   queueItemAccessibilityText,
   queueItemPreview,
@@ -486,8 +489,10 @@ export struct NativeWorkspacePage {
   @State composerQueueError: string = '';
   @State composerQueueNote: string = '';
   @State composerQueueRemovingId: string = '';
+  @State composerQueueSteeringId: string = '';
   @State composerQueuePosting: boolean = false;
   private composerQueueToken: number = 0;
+  private composerQueueSteerToken: number = 0;
   private composerQueueRefreshTimer: number = -1;
   private composerLastRunningForQueue: boolean = false;
   private composerDrafts: SessionDraft[] = [];
@@ -4117,6 +4122,8 @@ export struct NativeWorkspacePage {
     this.composerQueueError = '';
     this.composerQueueNote = '';
     this.composerQueueRemovingId = '';
+    this.composerQueueSteeringId = '';
+    this.composerQueueSteerToken += 1;
     this.composerQueuePosting = false;
     this.composerLastRunningForQueue = false;
   }
@@ -4194,7 +4201,7 @@ export struct NativeWorkspacePage {
     const sdk: NativeSessionSdk | null = this.sdk;
     const sessionId: string = this.historySessionId;
     if (sdk === null || this.disposed || sessionId.length === 0
-      || this.composerQueueRemovingId.length > 0) {
+      || this.composerQueueBusy()) {
       return;
     }
     const args: ComposerQueueRemoveArgs | null = buildQueueRemoveArgs(sessionId, item.id);
@@ -4240,6 +4247,84 @@ export struct NativeWorkspacePage {
     });
   }
 
+  private composerQueueBusy(): boolean {
+    return this.composerQueueRemovingId.length > 0 || this.composerQueueSteeringId.length > 0;
+  }
+
+  /**
+   * P2-04f: move one queued next-turn item into the running turn's next-step
+   * inbox ("steer") through session/updateQueue {kind:'steer'}. Single-flight
+   * with remove; never optimistic; only {accepted:true} confirms; the queue is
+   * re-read from session/state. Late responses are dropped by the steer token,
+   * session/screen/disposed guards; no automatic retry; unavailable/not-found
+   * are reported and followed by a state re-read.
+   */
+  private steerQueuedItem(item: ComposerQueueItem): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    const sessionId: string = this.historySessionId;
+    if (sdk === null || this.disposed || sessionId.length === 0
+      || this.screen !== 'history' || this.composerQueueBusy()) {
+      return;
+    }
+    if (!canSteerQueueItem(item, this.composerTurnRunning)) {
+      this.composerQueueError = '当前轮已结束，或该项已不是排队状态，无法提前注入；已重读队列。';
+      this.refreshComposerQueue(sessionId);
+      return;
+    }
+    const args: ComposerQueueRemoveArgs | null = buildQueueSteerArgs(sessionId, item.id);
+    if (args === null) {
+      this.composerQueueError = '排队项无效，无法提前注入。';
+      return;
+    }
+    this.composerQueueSteerToken += 1;
+    const steerToken: number = this.composerQueueSteerToken;
+    this.composerQueueSteeringId = item.id;
+    this.composerQueueError = '';
+    sdk.call('session/updateQueue', args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || this.historySessionId !== sessionId || this.screen !== 'history'
+        || steerToken !== this.composerQueueSteerToken) {
+        return;
+      }
+      if (!outcome.ok) {
+        this.composerQueueSteeringId = '';
+        if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+          this.composerQueueError = '提前注入被拒绝。';
+          this.handleAuthOutcome(outcome);
+          return;
+        }
+        const code: string = outcome.businessError !== null ? outcome.businessError.code : '';
+        if (code === 'session/steer-unavailable') {
+          this.composerQueueError = '当前轮不再接受提前注入（可能已结束，或该项已变化）；已重读队列。';
+        } else if (code === 'session/queue-item-not-found') {
+          this.composerQueueError = '排队项已不存在（可能已被发送或移除）；已重读队列。';
+        } else {
+          this.composerQueueError = '提前注入失败：' + this.composerFailureDetail(outcome)
+            + '。排队项可能仍存在或已被处理；已重读队列。';
+        }
+        this.refreshComposerQueue(sessionId);
+        return;
+      }
+      if (!parseQueueSteerAccepted(outcome.value)) {
+        this.composerQueueSteeringId = '';
+        this.composerQueueError = '提前注入回执异常（缺少 accepted:true）。已重读队列，不自动重试。';
+        this.refreshComposerQueue(sessionId);
+        return;
+      }
+      this.composerQueueSteeringId = '';
+      this.composerQueueNote = '已提前注入当前轮（Host 已确认）；将在当前轮下一模型步骤生效。';
+      this.refreshComposerQueue(sessionId);
+      this.scheduleComposerQueueRefresh(sessionId, 500);
+    }).catch(() => {
+      if (this.disposed || this.historySessionId !== sessionId || this.screen !== 'history'
+        || steerToken !== this.composerQueueSteerToken) {
+        return;
+      }
+      this.composerQueueSteeringId = '';
+      this.composerQueueError = '提前注入结果未知：RPC 异常（回执不确定）。已重读队列；不会自动重试。';
+      this.refreshComposerQueue(sessionId);
+    });
+  }
+
   private composerInputHeight(): number {
     return composerHeightVp(this.composerDraft);
   }
@@ -4253,6 +4338,9 @@ export struct NativeWorkspacePage {
     }
     if (this.composerStopNote.length > 0) {
       return this.composerStopNote;
+    }
+    if (this.composerQueueSteeringId.length > 0) {
+      return '正在提前注入当前轮…（只提交一次，不会自动重发）';
     }
     if (this.composerQueuePosting) {
       return '正在加入排队…（只提交一次，不会自动重发）';
@@ -6122,9 +6210,21 @@ export struct NativeWorkspacePage {
                 .layoutWeight(1)
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
+              if (item.placement === 'queued' && this.composerTurnRunning) {
+                Text(this.composerQueueSteeringId === item.id ? '注入中…' : '提前注入')
+                  .id('composer-queue-steer-' + item.id)
+                  .fontSize(TYPE_MICRO.size)
+                  .fontColor(this.composerQueueBusy()
+                    ? $r('app.color.text_tertiary') : $r('app.color.brand_text'))
+                  .padding({ left: 8, right: 8, top: 6, bottom: 6 })
+                  .accessibilityText('提前注入当前轮：' + queueItemAccessibilityText(item))
+                  .onClick(() => {
+                    this.steerQueuedItem(item);
+                  })
+              }
               Text(this.composerQueueRemovingId === item.id ? '移除中…' : '移除')
                 .fontSize(TYPE_MICRO.size)
-                .fontColor(this.composerQueueRemovingId.length > 0
+                .fontColor(this.composerQueueBusy()
                   ? $r('app.color.text_tertiary') : $r('app.color.brand_text'))
                 .padding({ left: 8, right: 8, top: 6, bottom: 6 })
                 .accessibilityText('移除' + queueItemAccessibilityText(item))
@@ -6139,7 +6239,7 @@ export struct NativeWorkspacePage {
             .borderRadius(8)
             .backgroundColor($r('app.color.input_bg'))
             .border({ width: 1, color: $r('app.color.border') })
-          }, (item: ComposerQueueItem) => item.id)
+          }, (item: ComposerQueueItem) => item.id + ':' + item.placement + ':' + item.rpcId + ':' + item.text)
           if (this.composerQueueError.length > 0) {
             Text(this.composerQueueError)
               .id('composer-queue-error')

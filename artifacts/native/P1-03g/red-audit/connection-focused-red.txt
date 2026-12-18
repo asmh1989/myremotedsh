@@ -1,0 +1,16 @@
+✔ connection detail: sanitizes userinfo/query/fragment and keeps scheme+host+path (0.9532ms)
+✔ connection detail: ready/loaded state exposes status, counts, freshness and can refresh (0.831ms)
+✔ connection detail: loading disables refresh, error is flagged, and refresh is re-enabled after loading (0.1473ms)
+✔ connection detail: non-ready phases map to clear labels and keep refresh disabled (0.242ms)
+✔ connection detail: workspace follow states and zero-project note are explicit (0.1379ms)
+✔ connection detail: not-yet-loaded list and zero timestamp are explicit (0.1138ms)
+✔ connection detail: origin sanitization prevents password/token/code echo into the view (0.7291ms)
+✔ connection detail: does not mutate input and returns stable plain data (0.4965ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.4658

@@ -1,0 +1,22 @@
+== red-verifier P1-03g independent Host diff + manifest/hash checks ==
+PASS host snapshots: sanitized=true; origin http://2.0.1.2:3092; 24 sessions / 24 unique each; count=24
+PASS host before 23:28:03.503 vs after 23:29:19.110 +08; sessions byte-JSON equal; workspaceFollowBaseline equal; archived/pinned []
+PASS independent diff: 0 added / 0 removed / 0 changed; diff json matches (sessionsEqual/workspaceEqual/empty arrays)
+PASS host-diff.txt states 24->24 equal, 0 changes, 0 write claim, read-only note; snapshots cannot observe invisible/rejected RPC (limit in README §5)
+PASS snapshots sanitized: no real user profile path/token/cookie/pairing/deviceId; cwd uses %TEMP% or non-user paths; no real secrets
+PASS author manifest: 29 rows, 29/29 worktree sha256/size, dup/missing/uncovered 0; 30 author files incl manifest :: rows=29 bad=0
+PASS 30 author files at HEAD blob-identical to worktree (43 feat? no: 30 author evidence files; feat sources unchanged since baseline) :: bad=0
+PASS P1-03a manifest 52/52, bad 0/missing 0 :: rows=52 bad=0 missing=0
+PASS P1-03c manifest 65/65, bad 0/missing 0 :: rows=65 bad=0 missing=0
+PASS P1-04b manifest 44/44, bad 0/missing 0 :: rows=44 bad=0 missing=0
+PASS P1-04c manifest 55/55, bad 0/missing 0 :: rows=55 bad=0 missing=0
+PASS P1-04d manifest 59/59, bad 0/missing 0 :: rows=59 bad=0 missing=0
+PASS P2-04 manifest 48/48, bad 0/missing 0 :: rows=48 bad=0 missing=0
+PASS P2-01 manifest 66/66, bad 0/missing 0 :: rows=66 bad=0 missing=0
+PASS P1-03e manifest 56/56, bad 0/missing 0 :: rows=56 bad=0 missing=0
+PASS P1-03f manifest 59/59, bad 0/missing 0 :: rows=59 bad=0 missing=0
+red-audit files now (14): connection-focused-red.txt, evidence-check.mjs, evidence-check.txt, host-hash-check.mjs, host-hash-check.txt, leak-audit.cjs, leak-audit.json, leak-audit.txt, logic-check.mjs, logic-check.txt, review.md, static-check.mjs, static-check.txt, unit-tests-red.txt
+expected closure manifest = 29 author + 14 red = 43 entries (manifest.txt itself not a row)
+git status at check time: "M docs/native-acceptance.md\n?? artifacts/native/P1-03g/red-audit/"
+
+summary: checks=16 fails=0

@@ -1,41 +1,56 @@
 == P1-03g/05b (P1-03/P1-05 read-only slice) connection details sheet + settings entry evidence manifest ==
-generatedAt: 2026-12-18T15:32:37.930Z (author delivery state; docs/evidence commit in progress; red independent review pending; lead closure/final record pending)
-status: author self-test complete (2026-12-18 23:28-23:31 +08); red independent review PENDING; not complete; P1/P2 boxes unchecked; native experimental preview, not default native; Web unchanged.
+generatedAt: 2026-12-18T15:40:32.752Z (lead closure state after red task-34; red-audit 14 files included unchanged; lead closure 2026-12-18 23:42 +08; final record pending; author 29 + red 14 = 43 entries)
+status: red independent review complete (task-34, 2026-12-18 23:37 +08; conclusion 通过（有保留，仅切片）; unresolved must-fix 0; R-L1 closed state maintained (inherits P1-03f; rename path not retested in this slice); no new must-fix; N-L1 low non-blocking observation left unfixed; N-L2/N-L3 doc-only wording clarified in lead closure; lead closure 2026-12-18 23:42 +08; final record pending; red-audit 14 unchanged; not complete; P1/P2 boxes unchecked; native experimental preview, not default native; Web unchanged).
 scope: slice only - read-only connection details bottom sheet (sidebar connection card entry connection-detail-open 48vp + right-rail entry connection-detail-rail-open), showing sanitized Host address/authority, phase, connection generation, list refresh time/elapsed/version, Host project baseline state and Host project/pinned/archived/tree-version counts; refresh reuses existing loadSessions() read-only session/list; settings closes sheet and delegates to existing onOpenSettings(); pure helper core/connection/connection-detail.ts + page + 8 unit tests; does NOT complete P1-03 or P1-05; P1-03d MF-1 still unfixed; no new RPC/write.
 build: 1 successful build (0 failed), 1 install (build1 = FINAL): HAP 86060794272f05aa6e1c44bc40bdd4dcc4903b497962f0b3e60da3b4f335c6c8 / 3,720,163 B / mtime 2026-12-18 23:28:21.133 +08; BUILD SUCCESSFUL in 10 s 933 ms, 33 tasks 17 executed/16 up-to-date; warning set pre-existing only (NativeWorkspacePage 617/626 shifted +5); hdc install -r once; bm updateTime 1797607706216 = 23:28:26.216 +08; installTime/firstInstallTime unchanged; Mission #183 FOREGROUND.
-tests: 200 pass / 0 fail / 21 files (old 192/20 + 8 new connection-detail tests); tests/unit/connection-detail.test.ts 8 pass; node --test tests/unit/*.test.ts; outputs in unit-tests.txt.
-host state: READ-ONLY slice; 0 write RPC; host-before (2026-12-18T15:28:03.503Z) vs host-after (2026-12-18T15:29:19.110Z): 24 -> 24 sessions, sessionsEqual=true, workspaceEqual=true, added/removed/changed 0, archived=[], pinned=[]; only RPC sent by author is existing read-only session/list refresh (listVersion #1 -> #2, 39 -> 40 ms); no Host restart/reinstall; no raw RPC/mux frames.
-evidence: 8 unique 1320x2232 JPEG (final-01..08, on new HAP after install, 23:28:35-23:29:16 +08) + 8 readable UI dumps + host-before.json + host-after.json + host-diff.cjs/.json/.txt + build.txt + hap-facts.txt + device-facts.txt + unit-tests.txt + ui-evidence-summary.txt + leak-scan.cjs/.txt + README.md; raw uitest XML and %TEMP% build/unit logs not committed; no old-HAP final images (prior P1-03f HAP observed as baseline only at 23:28:01, not retained in this dir).
-authorship: 29 author rows (author files on disk incl. manifest: 30); red-audit: none yet (red independent review pending); manifest.txt itself is not counted.
-pending/limits: device covers only 440vp dark single-column, single Host / 24 sessions / 2 projects; not full P1-03/P1-05 (no rotation/light/large font/A-B 20x/keyboard/multi-window/etc); non-ready phases, listError, wsFollow connecting/error/off, 0 projects, 0 sessions only unit/static; right-rail entry not visible at 440vp; scrim-tap close static only; settings opened but not toggled; old HAP baseline only, not A/B; build happened before test-only amend (app code/HAP same, tests rerun 200/200); P1-03d MF-1 still unfixed; P1 three / P2 six boxes unchecked.
-line endings: manifest hashes are worktree bytes; author text files are LF; red-audit will be added unchanged by red/lead closure; check any CRLF nuance then.
-files: 29
-feea9582fc7472e776ba6c52c85d370cea56f5282263c0248482e1711032700d     15073  README.md
-8fdb3668a1dddb51eb69282003fb9ce42e1fbb50a4fad697742163be08bbd964      2376  build.txt
-eb811b7fb8557ee25f7757f975b8b62d632b91076f787031efca0fef8b00bb67      4129  device-facts.txt
-5423770360bd0ab859fa78555127e2de66dd1ea5f98d330d2478ed78e14025f5    197272  final-01-coldstart-project-tree.jpeg
-bcadc18e9d2b0e29c3717d86bdf8d3d67e8924bc26d53f9da19ac8d7754f9bb6    119631  final-02-drawer-connection-entry.jpeg
-214d1b62683c2410449feaa62c4b8f0c483203582c1ed4eaa2df55594f844ff6    152933  final-03-detail-opened.jpeg
-af2b379ab1d628b817085b00a48485e925e7cb23be9ce8c374e35df3adc52858    152948  final-04-detail-after-refresh.jpeg
-35c3bfbac8c4b595bba4b51da04f2178d99f2efb140afd456fb5451a6a3d641c    168326  final-05-settings-from-detail.jpeg
-8d7544ef1e836d86132a3c71b7bb03322e95b0b03afc549e3fd0d68b66a7cd74    197356  final-06-settings-closed-project-tree.jpeg
-006ec204c0d3a2e810ad65216311451a66d411ade1dbecd7f10eae8a6767b4f1    153003  final-07-detail-reopened.jpeg
-d01cdbf7703e935bd6e77289bc1f2d1b4fc95f5fba963e3c58785cf7ed349394    197350  final-08-detail-closed-clean.jpeg
-b61f4013ff73420c394081273ad53ee660f3d6ef34650f915bcea5cabeae0aa7       990  hap-facts.txt
-86136bb9129acaf3e21b717d6ae84e6ebe605dd3b822247146e9462c7d631ba6     11750  host-after.json
-02a4eef0a166ee4e100a1389de7e68bc8f6abd56f09322c948101d98660cac8b     11750  host-before.json
-bac5319f2b9db37290d85d6fdb4e9d0d0b4e0679e826c06d207989ed799db096      1810  host-diff.cjs
-f93cc3d3c24605efe77429e4ded3bbc27e6c050cc229975d163ed45c1ef6a664       823  host-diff.json
-a26665bcdde1a7f8bb58adc4fb3a16adb72f371215f4ebe9fe9fd3f941d24985       770  host-diff.txt
-e9cecb9c718cf3c435492c56f703fe73b97c78de620c40fc3d4048d50613f232      8023  leak-scan.cjs
-61aae958163199c7bf2919bbe36319f15e6916b29befcf53c9e38e4ea17f2123      3315  leak-scan.txt
-fe7ce739d2b94765948be16b8a37d03e3f2f49e83d7623570018d69e5bb206f1      3988  ui-evidence-summary.txt
-d080324c849147b44bfa64359327f3764edf168764c36b74276f29a85a1c0f0f     15855  ui-final-01-coldstart-project-tree.txt
-aa3c4a854930d227ebf2f914735ffa48ffaf5590a970262a0fe2c6b0711d977d     21982  ui-final-02-drawer-connection-entry.txt
-87a148b3fbefeffcc2bef5fab751ee7c0861c0d410d72da31b13073fabe4b4ac     19351  ui-final-03-detail-opened.txt
-4d7d633c2d148d2f858fbe1c3c4e0175d76329daa586d01e13f7ed94dd533382     19390  ui-final-04-detail-after-refresh.txt
-8620f60ef393e047cac8b9b9396c553c5c098d6457d857aca668371743bbe206     24050  ui-final-05-settings-from-detail.txt
-69b2be044b803190afd3b198b3d8df5e1690f1e8387e92993ac84b2119071100     15894  ui-final-06-settings-closed-project-tree.txt
-a74dc148e8171ad63ee2c9f484f4884ffa130dc4b455e3216d5c7ce04adc095b     19417  ui-final-07-detail-reopened.txt
-ab25349303e239f8b5401fab854b95d49db141c07f08516e8be1738637332ca9     15894  ui-final-08-detail-closed-clean.txt
-ce58ea03b1af9c74b97acaf17e090b7b0b087c14bbd52f59551006d5330a5c03      1945  unit-tests.txt
+tests: 200 pass / 0 fail / 21 files (old 192/20 + 8 new connection-detail tests); tests/unit/connection-detail.test.ts 8 pass; node --test tests/unit/*.test.ts; red independently re-ran 200/200 and focused 8/8, plus logic 13/13, static 22/22, evidence 17/17, host/hash 16/16.
+host state: READ-ONLY slice; 0 write RPC; host-before (2026-12-18T15:28:03.503Z) vs host-after (2026-12-18T15:29:19.110Z): 24 -> 24 sessions, sessionsEqual=true, workspaceEqual=true, added/removed/changed 0, archived=[], pinned=[]; the only extra RPC triggered by this slice user action is the existing read-only session/list refresh (listVersion #1 -> #2, 39 -> 40 ms; cold-start existing init/list/workspace reads not counted); no Host restart/reinstall; no raw RPC/mux frames. `writeRpcCallsObserved: 0` in host-diff.cjs is an author assertion/hard-coded field, NOT a snapshot observation; snapshots only prove visible Host state unchanged, not that rejected/invisible requests are zero (N-L2 clarified in README closure).
+evidence: 8 unique 1320x2232 JPEG (final-01..08, on new HAP after install, 23:28:35-23:29:16 +08) + 8 readable UI dumps + host-before.json + host-after.json + host-diff.cjs/.json/.txt + build.txt + hap-facts.txt + device-facts.txt + unit-tests.txt + ui-evidence-summary.txt + leak-scan.cjs/.txt + README.md; raw uitest XML and %TEMP% build/unit logs not committed; no old-HAP final images (prior P1-03f HAP observed as baseline only at 23:28:01, not retained in this dir). Red independently reviewed all 8 JPEGs visually and all 8 dumps; final-06 header time corrected to 40 ms in README/device-facts/ui-summary and verified against dump.
+red-audit (14, unchanged): connection-focused-red.txt, evidence-check.mjs, evidence-check.txt, host-hash-check.mjs, host-hash-check.txt, leak-audit.cjs, leak-audit.json, leak-audit.txt, logic-check.mjs, logic-check.txt, review.md, static-check.mjs, static-check.txt, unit-tests-red.txt. red leak final scan pass=true (repo 1595 text / P1-03g 34 / scope 48 / known 563; known-secret hits 0; high-risk 0; new path 0; screenshot 0); author leak-scan 0 high-risk + 1 pre-existing P0-06 baseline; red files all LF and byte-identical to %TEMP%\p103g-red-snapshot.json (14/14); expected closure manifest 43 = 29 author + 14 red.
+pending/limits: device covers only 440vp dark single-column, single Host / 24 sessions / 2 projects; not full P1-03/P1-05 (no rotation/light/large font/A-B 20x/keyboard/multi-window/etc); non-ready phases, listError, wsFollow connecting/error/off, 0 projects, 0 sessions only unit/static; right-rail entry not visible at 440vp; scrim-tap close static only; settings opened but not toggled; old HAP baseline only, not A/B; build happened before test-only amend (app code/HAP same, tests rerun 200/200); R-L1 closed state inherits P1-03f and rename path not retested in this slice; P1-03d MF-1 still unfixed; P1 three / P2 six boxes unchecked. N-L1 low: no-scheme+path@ origin/authority edge and formatConnectionClock(NaN) left unfixed (actual page passes normal values only); N-L2: host-diff writeRpcCallsObserved field is author assertion (not observation); N-L3: "only RPC" is limited to the only extra RPC triggered by user action, footnote "no new RPC" means open/close/settings jump itself.
+line endings: manifest hashes are worktree bytes. All author and red-audit text files are LF (JPEG binaries excepted); no CRLF exception; final blob-vs-worktree check recorded by lead closure verifier.
+authorship: 29 author rows (author files on disk incl. manifest: 30) + 14 red-audit rows = 43 entries (manifest.txt itself is not counted)
+files: 43
+8fdb3668a1dddb51eb69282003fb9ce42e1fbb50a4fad697742163be08bbd964     2376  build.txt
+eb811b7fb8557ee25f7757f975b8b62d632b91076f787031efca0fef8b00bb67     4129  device-facts.txt
+5423770360bd0ab859fa78555127e2de66dd1ea5f98d330d2478ed78e14025f5   197272  final-01-coldstart-project-tree.jpeg
+bcadc18e9d2b0e29c3717d86bdf8d3d67e8924bc26d53f9da19ac8d7754f9bb6   119631  final-02-drawer-connection-entry.jpeg
+214d1b62683c2410449feaa62c4b8f0c483203582c1ed4eaa2df55594f844ff6   152933  final-03-detail-opened.jpeg
+af2b379ab1d628b817085b00a48485e925e7cb23be9ce8c374e35df3adc52858   152948  final-04-detail-after-refresh.jpeg
+35c3bfbac8c4b595bba4b51da04f2178d99f2efb140afd456fb5451a6a3d641c   168326  final-05-settings-from-detail.jpeg
+8d7544ef1e836d86132a3c71b7bb03322e95b0b03afc549e3fd0d68b66a7cd74   197356  final-06-settings-closed-project-tree.jpeg
+006ec204c0d3a2e810ad65216311451a66d411ade1dbecd7f10eae8a6767b4f1   153003  final-07-detail-reopened.jpeg
+d01cdbf7703e935bd6e77289bc1f2d1b4fc95f5fba963e3c58785cf7ed349394   197350  final-08-detail-closed-clean.jpeg
+b61f4013ff73420c394081273ad53ee660f3d6ef34650f915bcea5cabeae0aa7      990  hap-facts.txt
+86136bb9129acaf3e21b717d6ae84e6ebe605dd3b822247146e9462c7d631ba6    11750  host-after.json
+02a4eef0a166ee4e100a1389de7e68bc8f6abd56f09322c948101d98660cac8b    11750  host-before.json
+bac5319f2b9db37290d85d6fdb4e9d0d0b4e0679e826c06d207989ed799db096     1810  host-diff.cjs
+f93cc3d3c24605efe77429e4ded3bbc27e6c050cc229975d163ed45c1ef6a664      823  host-diff.json
+a26665bcdde1a7f8bb58adc4fb3a16adb72f371215f4ebe9fe9fd3f941d24985      770  host-diff.txt
+e9cecb9c718cf3c435492c56f703fe73b97c78de620c40fc3d4048d50613f232     8023  leak-scan.cjs
+ea82bbe1c3b714c954e5f422130ecc62ea66ee6452b7835ae920209b59e4c966     3315  leak-scan.txt
+674753f2583bf766449834e40daac7ced519b770bca1e671f7d5744d75daff16    19230  README.md
+7cf08d11686441343835f3de9ff6d59301715f398aacc3708ea39106ab2ed962      890  red-audit/connection-focused-red.txt
+229f877049a804d8dc716d06b0c08769d73ca8aeaab846b4e2210689cb4769dc     9862  red-audit/evidence-check.mjs
+d766eee17d599d45a534b99c6bb3adb82c7ec78911252ae52a677b1c41326ca9     2232  red-audit/evidence-check.txt
+f4e09ddb5cb973846ef4b1fe65b74de3ad4ea35a4e872b2a291d70efaa32d499     6172  red-audit/host-hash-check.mjs
+a3ced7bd8a1107372aec65993ece397f5d88cdc88bfdaa399be36e8f0fc80638     2124  red-audit/host-hash-check.txt
+a83eda3aebdb1119f629f8bb1fbbccd64792a3d0f9bf60c0f0369a4db874ebb2    19319  red-audit/leak-audit.cjs
+57b3fa25ef2c76ccd3cb685ee1058f3af1960393fd1a054d4e98e5f7df01b7e1     2708  red-audit/leak-audit.json
+bcd81d6900d1a0b698de29c85ce52187028f032d0034008a75ee34f0809c40de     1872  red-audit/leak-audit.txt
+b2c4224f269fc3298158875fa983d487b47a1ad9a8030d1f5d4f373716197007     8000  red-audit/logic-check.mjs
+fac6a2f6ff759b488fa74fedf82813c7262c8b2a5375d5834be2ab1c2080e6f7     1456  red-audit/logic-check.txt
+23c87124ba47172076024dee0ae729bfd47f889d1ecad82a6dc8c8273edfe422    14879  red-audit/review.md
+6d1c60fc05c4c6ffe12f84d5ffa9c4227f4f3a103f5ff5b0ca5965be2dfa1a1d    11968  red-audit/static-check.mjs
+cd66748cce37adbce3b93bffef2bc67bcb82f610ba692be21d0ee219b387751e     2595  red-audit/static-check.txt
+35191855b39c6c4d5aa3656357792837eb8abf6d29776571b28c634c6191d4a9    17216  red-audit/unit-tests-red.txt
+fe7ce739d2b94765948be16b8a37d03e3f2f49e83d7623570018d69e5bb206f1     3988  ui-evidence-summary.txt
+d080324c849147b44bfa64359327f3764edf168764c36b74276f29a85a1c0f0f    15855  ui-final-01-coldstart-project-tree.txt
+aa3c4a854930d227ebf2f914735ffa48ffaf5590a970262a0fe2c6b0711d977d    21982  ui-final-02-drawer-connection-entry.txt
+87a148b3fbefeffcc2bef5fab751ee7c0861c0d410d72da31b13073fabe4b4ac    19351  ui-final-03-detail-opened.txt
+4d7d633c2d148d2f858fbe1c3c4e0175d76329daa586d01e13f7ed94dd533382    19390  ui-final-04-detail-after-refresh.txt
+8620f60ef393e047cac8b9b9396c553c5c098d6457d857aca668371743bbe206    24050  ui-final-05-settings-from-detail.txt
+69b2be044b803190afd3b198b3d8df5e1690f1e8387e92993ac84b2119071100    15894  ui-final-06-settings-closed-project-tree.txt
+a74dc148e8171ad63ee2c9f484f4884ffa130dc4b455e3216d5c7ce04adc095b    19417  ui-final-07-detail-reopened.txt
+ab25349303e239f8b5401fab854b95d49db141c07f08516e8be1738637332ca9    15894  ui-final-08-detail-closed-clean.txt
+ce58ea03b1af9c74b97acaf17e090b7b0b087c14bbd52f59551006d5330a5c03     1945  unit-tests.txt

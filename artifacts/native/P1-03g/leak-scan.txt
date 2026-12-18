@@ -1,5 +1,5 @@
 == P1-03g author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T15:32:37.881Z
+generatedAt: 2026-12-18T15:39:21.026Z
 text files scanned: 24 (P1-03g evidence + changed docs/sources/tests; excludes scanner output and manifest)
 images in P1-03g: 8 JPEG (final-01-coldstart-project-tree.jpeg, final-02-drawer-connection-entry.jpeg, final-03-detail-opened.jpeg, final-04-detail-after-refresh.jpeg, final-05-settings-from-detail.jpeg, final-06-settings-closed-project-tree.jpeg, final-07-detail-reopened.jpeg, final-08-detail-closed-clean.jpeg); PNG in dir: 0
 image bytes are not text-scanned; the 8 retained JPEGs were reviewed by the author: project tree baseline, drawer with 连接详情 entry, connection-detail sheet, sheet after read-only refresh, settings sheet from detail, settings closed, detail reopened, detail closed clean. project tree; fixture %TEMP% cwd placeholder, session short ids, origin http://2.0.1.2:3092; no user profile path, token, cookie, pairing code or full deviceId appears.

@@ -1,0 +1,20 @@
+== red-verifier P1-03g independent evidence checks ==
+PASS exactly 8 expected JPEG + 8 matching readable dumps (no pre-fix images, no PNG) :: jpeg=8 dumps=8
+PASS 8 JPEG all 1320x2232, 8/8 sha256 distinct, plausible sizes :: 01:197272:54237703 02:119631:bcadc18e 03:152933:214d1b62 04:152948:af2b379a 05:168326:35c3bfba 06:197356:8d7544ef 07:153003:006ec204 08:197350:d01cdbf7
+PASS 8 dump Generated times exact, strictly increasing 23:28:35..23:29:16 +08; readable widget-tree (not raw JSON)
+PASS final-01 coldstart: project tree 24/2/18, 39 ms, no connection sheet
+PASS final-02 drawer: 连接详情 entry id/bounds, connected card, no detail sheet yet
+PASS final-03 sheet: origin/authority/status/detail/list 39ms #1/project counts/footnote/refresh/settings ids all present
+PASS final-04 after read-only refresh: sheet stays, 40 ms #2, 24 loaded, project block unchanged
+PASS final-05 settings opened from detail: detail sheet gone, settings visible, no toggle changed
+PASS final-06 settings closed: project tree 24/2/18 with main refresh 40 ms (corrected value), no detail/drawer
+PASS final-07 reopened detail: persisted list #2/40 ms/generation #1, 24 loaded, project 2/0/0/#2; no reset to #1/39
+PASS final-08 closed clean: project tree 24/2/18, 40 ms, no connection sheet/drawer ids
+PASS all dumps show 24 sessions/2 Host projects; only final-02 has drawer entry; status/detail ids only in 03/04/07
+PASS timeline: final-01 23:28:35 > HAP mtime 23:28:21.133 > install 23:28:26.216? install before capture; host-before 23:28:03.503 before install; final-08 23:29:16 before host-after 23:29:19.110
+PASS HAP facts consistent with README/build: 86060794.../3,720,163 B/23:28:21.133, updateTime 1797607706216=23:28:26.216, Mission #183, build 10s933, 617/626
+PASS host-fact cross-check: before 15:28:03.503Z / after 15:29:19.110Z match dumps window and README times
+PASS old-HAP baseline claim is explicitly non-A/B and no old-HAP final captures; raw XML disclosed not retained
+PASS 8 JPEG visually reviewed by red (author claims author reviewed; red separately opened all 8 images) :: red viewed: 01 tree, 02 drawer entry, 03 sheet, 04 refreshed, 05 settings, 06 closed tree, 07 reopened, 08 closed clean
+
+summary: checks=17 fails=0

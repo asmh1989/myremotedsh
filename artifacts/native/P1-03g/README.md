@@ -1,6 +1,6 @@
 # P1-03g（P1-03/P1-05 只读切片）：连接详情与设置入口 + Host 项目基线只读状态
 
-> **状态：作者自测完成（2026-12-18 23:31 +08）；待 red 独立复核；不计 P1-03/04/05 或 P1-05 完整；原生实验预览、不默认 native；P1 三框/P2 六框 `[ ]`。**
+> **状态：red 独立复核（2026-12-18 23:37 +08，red-verifier，只读）通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭状态维持（继承 P1-03f；本切片未重测重命名路径）；N-L1–N-L3 低项 → lead 收口完成（2026-12-18 23:42 +08；§4R.5；收口提交 `docs(native): close P1-03g connection details review and sync evidence`；final record 待做）→ 不计 P1-03/04/05 或 P1-05 完整；原生实验预览、不默认 native；P1 三框/P2 六框 `[ ]`。**
 
 ## 1. 范围
 
@@ -46,9 +46,10 @@
 ## 5. Host / 只读确认 / 写台账
 
 - 本切片**无写 RPC**。作者在安装前（23:28:03.503 +08，旧 HAP 基线）与关闭弹层后（23:29:19.110 +08）分别做只读快照：24→24 会话；sessions 全等；workspace baseline 全等；added 0 / removed 0 / changed 0；archived `[]`、pinned `[]`。见 `host-before.json`、`host-after.json`、`host-diff.cjs/.json/.txt`。
-- 唯一的 RPC 是既有只读 `session/list` 刷新：`listVersion #1 → #2`（弹层与主刷新均显示 `40 ms`）；弹层重开显示 `#2` 未再增长。没有 `session/rename`、`session/archive`、`workspace/*` 或任何其他写调用；没有自动重试/循环；没有 Host 启停/重启/重装。
+- 本切片**用户操作触发的唯一额外 RPC** 是既有只读 `session/list` 刷新（冷启动既有的初始化/列表/workspace 读取不计）：`listVersion #1 → #2`（刷新后弹层与主刷新均显示 `40 ms`）；弹层重开显示 `#2` 未再增长。没有 `session/rename`、`session/archive`、`workspace/*` 或任何其他写调用；没有自动重试/循环；没有 Host 启停/重启/重装。
 - 只读 helper 配对可能刷新既有 `.credentials.yaml`（既有披露，不在 repo）；host 快照已由既有 helper 脱敏（fixture cwd 用 `%TEMP%`，origin 为公开局域网地址，无 cookie/token/配对码/deviceId）。
 - **限制**：没有 raw RPC/mux 帧或 host 传输日志；“无写”由 host 前后快照 + 代码路径 + `listVersion`/时间证据支撑，无法证明被拒/不可见的网络请求为零；`session/list` 刷新由用户点按触发一次，未测快速连点/并发。
+- **N-L2 / N-L3 口径（lead 收口，详见 §7/§4R.5）**：`host-diff.cjs` 的 `writeRpcCallsObserved: 0` 是作者断言（硬编码字段），**不是从 host 快照观测得出**；快照只证明可见 Host 状态无变化，不能证明被拒/不可见请求为零。弹层 footnote 的“不发起新 RPC”指打开/关闭弹层与设置跳转本身不发起新 RPC；刷新按钮仅复用既有只读 `session/list`。
 
 ## 6. 未验证 / 保留限制
 
@@ -59,25 +60,28 @@
 - P1-03d **MF-1 仍未修**（0 Host 项目时 `新项目` 禁用；本切片只显示 0 项目提示，不改变创建入口）；P1-03d/P1-04 手动排序、删除/归档确认、待处理/未读、删除确认、Composer 等仍未做；P1-03/04/05 三框、P2 六框仍 `[ ]`。
 - `NativeWorkspacePage.ets` 的预存 ArkTS warning（617/626）仅因新增 import/state 行号平移；未新增/消除既有 warning；未做 full build（仅 assembleHap debug）。
 - 构建发生于 feat 的测试夹具 amend 前；应用代码（helper/page）未变，HAP `86060794…` 与最终 feat 的 app 代码对应；测试文件在 amend 后重跑 200/200。旧 HAP 仅基线观察，非 A/B；本切片未再次验证 P1-03f 重命名修复路径（沿用上一切片）。
+- **N-L1（低；本切片不修）**：无 scheme 且 path 含 `@` 的非常规 origin/authority 会被误截（如 `2.0.1.2:3092/path@x`），`formatConnectionClock(NaN)` 输出 `NaN-NaN NaN:NaN`；实际页面只传正常 origin/authority 与 `Date.now()`/0，未影响本切片；后续收紧解析/无效时间兜底。
 
 ## 7. red 独立复核
 
-- **待做**：尚未派发/回填；red 独立复核（只读）后在此写结论与数字；lead 收口/终稿另记。
+- **red task-34（2026-12-18 23:37 +08；只读、未写作者文件；对象 HEAD `63fc86fea33d3ae1fd3a4ad2a1928fc72708188f` / feat `a47a875` / 基线 `ccbd7cd`）**：**通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭状态维持（继承 P1-03f；本切片未重测重命名路径）；无新增 must-fix；可进 lead 收口/终稿**。独立全量单测 **200/200**（21 文件；focused 8/8）、逻辑 **13/13**、静态 **22/22**、证据 **17/17**、host/hash **16/16**；**8 JPEG 全 1320×2232、8/8 sha 互异且逐张目视** + 8 dump（Generated 23:28:35→23:29:16 严格递增）；final-06 主刷新 **40 ms** 与 dump/README/device-facts/ui-summary 一致；final-03 #1/39 ms → final-04 #2/40 ms → final-07 重开仍 #2/40 ms；final-05 设置未切换、final-08 干净项目树；host 24→24 全等、added/removed/changed 0、唯一刷新 RPC listVersion #1→#2；作者 manifest 29/29、历史 52/65/44/55/59/48/66 + P1-03e 56 + P1-03f 59 全绿；作者 leak 0+1 baseline、red 全仓 leak 终扫 **pass=true**（repo 1595 文本 / P1 34 / scope 48 / known 563；0 命中、high-risk 0、new path 0、screenshot 0）；P1/P2 框 `[ ]`。red-audit 14 文件（详见 `red-audit/review.md` 与 §4R.4）。
+- **N-L1–N-L3 处置（lead 收口）**：**N-L2**（`writeRpcCallsObserved:0` 为作者断言、非快照观测；host 快照只证可见状态不变）与 **N-L3**（“唯一 RPC”限定为“用户操作触发的唯一额外 RPC”；footnote 的“不发起新 RPC”指打开/关闭/设置跳转本身）为 **doc-only，已在 §5/§6/§4R.5 补口径**；**N-L1**（无 scheme+path@ 误截、`formatConnectionClock(NaN)`）为低边界健壮性，实际页面不产生，**本切片不修、后续收紧**。均非 must-fix；不改源码/HAP/设备/Host。
 
 ## 8. 证据清单与 manifest
 
-- 作者文件（本 README 写入后、manifest 生成前）：8 JPEG + 8 dump + `host-before.json`/`host-after.json`/`host-diff.cjs`/`host-diff.json`/`host-diff.txt` + `build.txt`/`hap-facts.txt`/`device-facts.txt`/`unit-tests.txt`/`ui-evidence-summary.txt` + `README.md` + `leak-scan.cjs`/`leak-scan.txt` = **29 个证据文件**；`manifest.txt` 另计（自身不计入 rows）。**作者 rows = 29**（待 red 复核后生成/刷新 manifest；red 文件另列，不改 red 字节）。
+- 作者文件：8 JPEG + 8 dump + `host-before.json`/`host-after.json`/`host-diff.cjs`/`host-diff.json`/`host-diff.txt` + `build.txt`/`hap-facts.txt`/`device-facts.txt`/`unit-tests.txt`/`ui-evidence-summary.txt` + `README.md` + `leak-scan.cjs`/`leak-scan.txt` = **29 个证据文件**；`manifest.txt` 另计（自身不计入 rows）。**作者 rows = 29**；**red-audit 14 文件**（`review.md`、`unit-tests-red.txt`、`connection-focused-red.txt`、`logic-check.mjs/.txt`、`static-check.mjs/.txt`、`evidence-check.mjs/.txt`、`host-hash-check.mjs/.txt`、`leak-audit.cjs/.json/.txt`）原样纳入；**manifest = 43 = 29 作者 + 14 red**；red 14 全部 LF、与 `%TEMP%\p103g-red-snapshot.json` 逐字节一致（无 CRLF 例外）。
 - 8 JPEG 全 1320×2232、8/8 sha256 互异；无 PNG；raw `uitest` XML 与 `%TEMP%` 构建/单测原始日志未入库。
-- 泄漏扫描 `leak-scan.cjs`（作者范围：P1-03g 文本证据 + 变更 docs/sources/tests，不含 red-audit/acceptance/manifest）：**0 高风险 + 1 既有 P0-06 baseline**（`docs/native-capabilities.md` 的 P0-06 披露行，非本切片引入）；8 张 JPEG 未做文本扫描，作者已逐张目视（无真实路径/凭据/完整 deviceId）；host 快照已脱敏。red 应对全 repo（含 acceptance）独立复扫。
+- 泄漏扫描 `leak-scan.cjs`（作者范围：P1-03g 文本证据 + 变更 docs/sources/tests，不含 red-audit/acceptance/manifest）：**0 高风险 + 1 既有 P0-06 baseline**（`docs/native-capabilities.md` 的 P0-06 披露行，非本切片引入）；8 张 JPEG 未做文本扫描，作者已逐张目视（无真实路径/凭据/完整 deviceId）；host 快照已脱敏。red 全仓（含 acceptance）leak 终扫 **pass=true**（对象 HEAD `63fc86f`；repo 1595 文本 / P1-03g 34 / scope 48 / known 563；0 命中、high-risk 0、new path 0、screenshot 0）；closure 文本改动后作者 leak 复扫见当前 `leak-scan.txt`。
 - `docs/native-acceptance.md` 不在作者 leak-scan 范围（含既有 P0 baseline 文本）；red 终扫应包含它。
 
 ## 9. 提交链
 
 - 基线：`ccbd7cd5aa6ac1deb8dc4472aa6ab56562477134`（P1-03f final record；worktree clean）。
 - feat：`a47a875f714be035139d12318fe22aafabd78dd0`（`feat(native): add read-only host connection details sheet`，2026-12-18 23:30:53 +08；3 files +607；含 8 项新单测与夹具 marker 调整）。
-- docs/evidence：本提交（待写实际 SHA；包含 `artifacts/native/P1-03g/` 作者证据 + docs 三份；red 独立复核与 lead 收口随后）。
-- red 独立复核：待做。
-- lead 收口 / 终稿：待做（最终 HEAD 以 git log 为准；不写自身 SHA）。
+- docs/evidence：`63fc86fea33d3ae1fd3a4ad2a1928fc72708188f`（`docs(native): record P1-03g connection details read-only slice`，2026-12-18 23:32:38 +08；33 files +2507/−1 = P1-03g 30 文件（29 rows + manifest）+ docs 三份；含 final-06 40 ms 数字修正、作者 LF 归一与 red 对象 HEAD；父 `a47a875`）。
+- red 独立复核（task-34，23:37 +08；只读；对象 HEAD `63fc86f`）：通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭状态维持；N-L1–N-L3 低项；red-audit 14 文件（29+14=43）；不改作者证据/源码/manifest。
+- lead 收口（2026-12-18 23:42 +08；`docs(native): close P1-03g connection details review and sync evidence`）：README §5/§6/§7/§8/§9、docs §4R.5/§4R 标题/§0/P1 行/top、capabilities §19、workspace 注；red-audit 14 原样纳入；manifest 重算 43=29+14；无源码/tests/HAP/设备/Host 变更；N-L2/N-L3 doc-only 口径补充、N-L1 低项记录。
+- 终稿记录：待做（收口后 red 终稿轻量只读复核 + 回填收口 SHA/时间；最终 HEAD 以 git log 为准）。
 
 ## 10. 复现 / 验证命令
 

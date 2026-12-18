@@ -1,0 +1,25 @@
+== red-verifier P1-03g independent static/scope/docs checks ==
+PASS chain HEAD=63fc86f (23:32:38 +08) -> parent feat=a47a875 (23:30:53 +08) -> parent baseline=ccbd7cd; tree clean at start :: 63fc86fe parent=a47a875f 2026-12-18 23:32:38 +0800
+PASS feat = 3 files +607 (helper +171, page +290, test +146); docs/evidence = 33 files +2507/-1 :: 33 files changed, 2507 insertions(+), 1 deletion(-)
+PASS docs commit = 30 P1-03g files (29 rows + manifest) + 3 docs :: n=33
+PASS baseline..HEAD = 36 paths; only expected feat 3 + P1-03g 30 + docs 3; no other source/tests/HAP/Web/history :: n=36
+PASS no source/tests/Web/P1-03f/P1-03e/P1-03d/history changed after feat
+PASS P1-03f final chain 9d0fcff..ff6faf5..ccbd7cd intact; P1-03g baseline is ccbd7cd
+PASS worktree status only red-audit untracked (or acceptance modified after red backfill), clean otherwise :: "?? artifacts/native/P1-03g/red-audit/"
+PASS git diff --check clean
+PASS current HAP = 86060794... / 3,720,163 B / mtime 23:28:21.133 +08; updateTime 23:28:26.216 :: 86060794272f 3720163
+PASS build/install facts: 1 build, 1 install, 10 s 933 ms, 33 tasks 17/16; warning shift 617/626; Mission #183; no other HAP candidate
+PASS P1 three boxes [ ] and P2 six boxes [ ] (no [x])
+PASS helper pure: no imports/network/credential-store/fs/timer calls; no sdk/fetch references
+PASS new app diff: no new sdk./fetch/network calls; refresh only calls existing loadSessions(); settings only sets flags + existing onOpenSettings()
+PASS page wiring: open closes drawer, overlay last in Stack, rows/ids, refresh/settings ids, read-only footnote; rail entry gated in rail block
+PASS no write RPC strings in new feat diff; no new endpoint or auto retry; only existing session/list read path referenced
+PASS docs state slice-only/non-complete, P1-03d MF-1 unfixed, no default native, Web unchanged, boxes [ ]
+PASS read-only limitations disclosed: no raw RPC/mux, snapshots cannot prove rejected/invisible requests zero; no auto retry; right rail/scrim/error states untested; old/new not A/B
+PASS corrected final-06 40 ms in README/device-facts/ui-summary AND dump; 39 ms only initial/earlier states
+PASS author leak-scan says 0 high-risk + 1 pre-existing baseline; leak-scan generated after correction (23:32:37Z)
+PASS manifest header says 29 author rows / 30 files incl manifest, author state; red/closure placeholders expected
+PASS expected author placeholders remain (README §7/§9, acceptance §4R.4/§4R.5) — not scored as defects
+PASS author leak scan scope excludes acceptance; red will scan whole repo incl acceptance
+
+summary: checks=22 fails=0

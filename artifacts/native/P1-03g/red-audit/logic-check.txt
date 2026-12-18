@@ -1,0 +1,18 @@
+== red-verifier P1-03g independent helper logic checks ==
+PASS userinfo/query/fragment stripped with scheme; scheme+host+path kept
+PASS no-scheme userinfo stripped; plain host kept; authority query stripped
+PASS path is preserved (documented scheme+host+path); query with @ cannot leak; blank -> empty
+PASS secret markers never appear in view (origin/authority/listError raw text not echoed)
+PASS ready/loaded: labels, counts, generation, clock, version, refresh enabled
+PASS loading: label/refresh disabled/hasListError false; loading detail mentions existing session/list
+PASS failed: label/flag; manual retry re-enabled when phase ready & not loading; error text not echoed
+PASS loading + stale error: loading takes precedence, error flag true, refresh disabled
+PASS 8 non-ready/unknown phase labels map; all refresh disabled; statusDetail says not ready
+PASS wsFollowState 4 states map; projectNote only ready+0 projects; 0 projects note explicit
+PASS unloaded/zero timestamp: 尚未加载 / 尚未刷新; clock(0)="—"; valid clock format MM-DD HH:mm
+PASS non-zero archived/pinned counts rendered; tree revision shown; generation 0 still shown as #0
+PASS pure/stable/no mutation; plain unfrozen object
+LOW-OBS sanitize scheme-less value with @ in path -> "x" (normal origin/authority have no path/@; not a must-fix)
+LOW-OBS formatConnectionClock(NaN) -> "NaN-NaN NaN:NaN" (page supplies Date.now()/0 only; not a must-fix)
+
+summary: checks=13 fails=0

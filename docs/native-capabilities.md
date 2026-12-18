@@ -502,7 +502,7 @@
 
 **red 独立复核与收口**：red-verifier 23:21 独立复核（task-32，只读；对象 HEAD `f267118` / feat `826105d`）→ **通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭（按原缺陷定义）**；独立 192/192 单测、recent 17/17、逻辑 30/30、静态 16/16、证据 26/26、Host 8/8、15 JPEG 逐张 + 15 dump、red leak 终扫 pass=true；作者 manifest 43/43、44 作者文件 blob=worktree；历史 52/65/44/55/59/48/66 + P1-03e 56 全绿；N-L1（README §9 作者数 41→43、§7 分工）与 N-L2（无 raw 帧/raw JSON/旧 HAP 不在盘、1 build/1 install 作者记录披露）已在 lead 收口修正/补充；N-L3（裸控制分隔符/owner 重建/全局重建；低，不阻断，后续加固）记录；red task-33 终稿轻量只读复核（23:25 +08；只读、未写文件；对象 HEAD `ff6faf5`）维持通过（有保留，仅切片；未决 must-fix 0；R-L1 关闭；无新增 must-fix）；N-L4（acceptance P1 行残留旧句“red 独立复核待做”）doc-only 已在终稿记录删除；lead 收口 23:23:24（收口提交 `ff6faf50f0958d6b37c1f7a22bd27687ef1c4490`；23 files +1237/−27；red-audit 16 原样纳入；manifest **59=43+16**；无代码/HAP/设备/Host 变更）；final record 23:26；R-L1 历史口径见 P1-03e README §6 L14/§7（当时未修历史，本切片已关闭）。
 
-## 19. P1-03g/05b（P1-03/P1-05 只读切片）「连接详情弹层 + 设置入口」（2026-12-18 23:28–23:31 lead 自测；待 red 独立复核；不计完成）
+## 19. P1-03g/05b（P1-03/P1-05 只读切片）「连接详情弹层 + 设置入口」（2026-12-18 23:28–23:31 lead 自测；red 独立复核 23:37 通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭状态维持；N-L1 低项未修、N-L2/N-L3 doc-only 口径已补；lead 收口 23:42（manifest 43=29+14）；final record 待做；不计完成）
 
 **范围**：新增只读连接详情底部弹层（侧栏连接卡 `connection-detail-open` 48vp 入口 / 右栏 `connection-detail-rail-open`），展示脱敏 Host 地址/Authority、连接阶段与代次、会话列表刷新时间/耗时/版本、Host 项目基线状态与计数；「刷新会话列表（只读）」复用既有 `loadSessions()`（只读 `session/list`），「设置与关于」关闭弹层并调用既有 `onOpenSettings()`。**不是 P1-03/P1-05 完整交付**；P1 三框/P2 六框 `[ ]`；不默认 native、Web 未改；P1-03d MF-1 仍未修。
 
@@ -512,8 +512,10 @@
 
 **已实现并设备实测（只读流程）**：冷启动项目树 24/2/18（final-01）→ 菜单抽屉显示连接详情入口（final-02）→ 点连接详情：Host 地址 `http://2.0.1.2:3092`、Authority `2.0.1.2:3092`、已连通、`只读链路可用 · 连接代次 #1`、已加载 24 条、`刷新于 12-18 23:28 · 39 ms · 列表版本 #1`、Host 项目基线已就绪、Host 项目 2/置顶 0/已归档 0/树版本 #2（final-03）→ 点只读刷新：弹层留在原地、列表版本 #2、40 ms、项目块不变（final-04）→ 点设置与关于：既有设置弹层打开（final-05）→ 关设置回项目树（final-06）→ 重开弹层仍 #2/40 ms（final-07）→ 关闭回干净项目树（final-08）。
 
-**Host / 写台账**：before 23:28:03.503 +08 vs after 23:29:19.110 +08：24→24；sessionsEqual=true；workspaceEqual=true；added/removed/changed 0；**0 写 RPC**（唯一 RPC 为既有只读 `session/list`，listVersion #1→#2；39→40 ms）；无 Host 停/重启/重装；无 raw RPC/mux 帧。作者 leak **0 高风险 + 1 既有 P0-06 baseline**；8 JPEG 目视；host 快照已脱敏。
+**Host / 写台账**：before 23:28:03.503 +08 vs after 23:29:19.110 +08：24→24；sessionsEqual=true；workspaceEqual=true；added/removed/changed 0；**0 写 RPC**（本切片用户操作触发的唯一额外 RPC 为既有只读 `session/list`，listVersion #1→#2；39→40 ms；冷启动既有初始化/列表/workspace 读取不计）；无 Host 停/重启/重装；无 raw RPC/mux 帧。`host-diff.cjs` 的 `writeRpcCallsObserved: 0` 是作者断言/硬编码字段，不是快照观测；快照仅证可见 Host 状态不变，不能证明被拒/不可见请求为零。作者 leak **0 高风险 + 1 既有 P0-06 baseline**；8 JPEG 目视；host 快照已脱敏。
 
 **未验证 / 保留限制**：仅 440vp 深色单栏/单 Host/24 会话/2 项目；非 P1-03/P1-05 完整（无旋转/浅色/大字体/A-B 20x/键盘/多窗口/后台恢复/草稿锚点等）；未设备注入非 ready 阶段、listError、wsFollow connecting/error/off、0 项目、0 会话、非零置顶/归档计数；右栏入口 440vp 不可见（仅静态）；遮罩点击关闭仅静态；设置仅打开未切换；旧 HAP 仅基线观察非 A/B；构建早于仅测试文本 amend；P1-03d MF-1 仍未修；P1 三框/P2 六框 `[ ]`；不计完成。
 
-**red 独立复核**：待做（§4R.4）；结论/数字与 lead 收口/终稿待回填。
+**red 独立复核（task-34，23:37 +08；只读；对象 HEAD `63fc86f` / feat `a47a875` / 基线 `ccbd7cd`）**：**通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭状态维持（继承 P1-03f；本切片未重测重命名路径）；无新增 must-fix**。独立全量 **200/200**（21 文件；focused 8/8）、逻辑 **13/13**、静态 **22/22**、证据 **17/17**、host/hash **16/16**；8 JPEG 全 1320×2232、8/8 唯一且逐张目视 + 8 dump；final-06 40 ms 一致；只读成立、host 24→24 全等；作者 manifest 29/29、历史全绿；作者 leak 0+1 baseline、red 全仓 leak pass=true（repo 1595 文本 / P1 34 / scope 48 / known 563；0 命中/high-risk/new path/screenshot）；red-audit 14 文件（详见 `red-audit/review.md` 与 §4R.4/§4R.5）。
+
+**N-L1–N-L3 / lead 收口（23:42 +08；manifest 43=29+14）**：**N-L2**（`writeRpcCallsObserved:0` 为作者断言、非快照观测）与 **N-L3**（“唯一 RPC”限定为“用户操作触发的唯一额外 RPC”；footnote “不发起新 RPC”指打开/关闭/设置跳转本身）为 doc-only，已在 README §5/§6/§4R.5 补口径；**N-L1**（无 scheme+path@ 误截、`formatConnectionClock(NaN)`）低边界健壮性、实际页面不产生，本切片不修、后续收紧；均非 must-fix。lead 收口仅 README/docs/leak-scan/manifest 文本；red-audit 14 原样纳入（全 LF、与 red 快照逐字节一致，无 CRLF 例外）；无源码/tests/HAP/设备/Host 变更；P1 三框/P2 六框 `[ ]`；终稿待做（最终 HEAD 以 git log 为准）。

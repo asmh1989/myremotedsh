@@ -1,0 +1,15 @@
+== red-verifier P1-03g independent P1-03g leak / evidence-hygiene scan ==
+generatedAt: 2026-12-18T15:37:58.955Z
+scope: all repo text files for known-secret literals; P2 scope text (P1-03g evidence+red-audit and files changed since ccbd7cd) for high-risk patterns and user-path disclosure; P1-03g screenshots for known-secret/path byte literals and visual review; baseline for NEW classification = pre-round2 HEAD ccbd7cd)
+repo text files scanned: 1595 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes P0/P1 evidence and red-audit)
+P1-03g text files scanned: 34 (incl. red-audit; excludes this scanner's own two outputs)
+P2 scope text files: 48 (P1-03g + 36 changed paths since baseline, deduped)
+P1-03g screenshots: 8 (final-01-coldstart-project-tree.jpeg, final-02-drawer-connection-entry.jpeg, final-03-detail-opened.jpeg, final-04-detail-after-refresh.jpeg, final-05-settings-from-detail.jpeg, final-06-settings-closed-project-tree.jpeg, final-07-detail-reopened.jpeg, final-08-detail-closed-clean.jpeg)
+runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
+p07-cookie.txt loaded as secret source: true (value never printed)
+P1/P2-temp query-token/cookie candidate literals harvested (values never printed): 1
+distinct known secret values loaded: 563 {"owner-token":3,"credential-secret":9,"cookie-fingerprint-key":273,"deviceId":271,"generic-credential-scalar":2,"anonymous-user-id":3,"p07-node-owner-cookie":1,"temp-cookie-literal":1}
+known-secret literal hits in repo text files: 0
+known-secret hits: 0 | high-risk: 0 (baseline 0, new 0) | path files: 2 new path matches: 0 | screenshot-secret: 0 screenshot-path: 0 | pass: true
+  TESTPATH docs/native-acceptance.md x21 baseline x21 new x0 lines=[149,150,298,357,385,416,467,1538,1540,1628,1680,1697]
+  TESTPATH docs/native-capabilities.md x1 baseline x1 new x0 lines=[230]

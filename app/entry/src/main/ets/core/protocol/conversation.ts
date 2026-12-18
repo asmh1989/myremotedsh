@@ -10,6 +10,7 @@
 import type { HistoryEntry, SessionEventRecord } from './history';
 
 export type ConversationKind = 'user' | 'assistant' | 'reasoning' | 'tool' | 'notice' | 'error' | 'unknown';
+export type ConversationToolState = 'success' | 'error' | 'running' | 'canceled' | 'unknown';
 
 export interface ConversationTool {
   readonly name: string;
@@ -19,6 +20,7 @@ export interface ConversationTool {
   readonly resultDetail: string;
   readonly resultIsError: boolean;
   readonly hasResult: boolean;
+  readonly state: ConversationToolState;
 }
 
 export interface ConversationItem {
@@ -141,9 +143,11 @@ export function buildConversation(
     }
     if (entry.kind === 'tool-call') {
       const name: string = stripPrefix(entry.speaker, '工具调用 · ').trim();
+      const callId: string = entry.toolCallId !== undefined && entry.toolCallId.length > 0
+        ? entry.toolCallId : entry.detail;
       const item: ConversationItem = withTool(
         makeItem(state, 'tool', entry.seq, entry.endSeq, name.length > 0 ? name : '工具调用', entry.text, entry.detail, 'tool'),
-        { name, callId: entry.detail, args: entry.text, result: '', resultDetail: '', resultIsError: false, hasResult: false },
+        { name, callId, args: entry.text, result: '', resultDetail: '', resultIsError: false, hasResult: false, state: 'unknown' },
       );
       items.push(item);
       pendingTools.push(items.length - 1);
@@ -152,14 +156,30 @@ export function buildConversation(
     }
     if (entry.kind === 'tool-result') {
       const name: string = stripPrefix(entry.speaker, '工具结果 · ').trim();
+      const resultCallId: string = entry.toolCallId !== undefined ? entry.toolCallId : '';
       let target: number = -1;
-      for (let index: number = pendingTools.length - 1; index >= 0; index--) {
-        const at: number = pendingTools[index];
-        const candidate: ConversationItem = items[at];
-        if (candidate.tool !== null && (name.length === 0 || candidate.tool.name === name)) {
-          target = at;
-          pendingTools.splice(index, 1);
-          break;
+      if (resultCallId.length > 0) {
+        // Exact toolCallId pairing. An explicit but unknown id is an orphan
+        // result, never a licence to pair a different same-name call.
+        for (let index: number = pendingTools.length - 1; index >= 0; index--) {
+          const at: number = pendingTools[index];
+          const candidate: ConversationItem = items[at];
+          if (candidate.tool !== null && candidate.tool.callId === resultCallId) {
+            target = at;
+            pendingTools.splice(index, 1);
+            break;
+          }
+        }
+      } else {
+        // Legacy entries without toolCallId: keep the name/LIFO fallback.
+        for (let index: number = pendingTools.length - 1; index >= 0; index--) {
+          const at: number = pendingTools[index];
+          const candidate: ConversationItem = items[at];
+          if (candidate.tool !== null && (name.length === 0 || candidate.tool.name === name)) {
+            target = at;
+            pendingTools.splice(index, 1);
+            break;
+          }
         }
       }
       const isError: boolean = entry.tone === 'error' || entry.detail === 'isError' || entry.detail.startsWith('isError · ');
@@ -172,6 +192,7 @@ export function buildConversation(
             resultDetail: entry.detail,
             resultIsError: isError,
             hasResult: true,
+            state: isError ? 'error' : 'success',
           });
         }
         continue;
@@ -181,12 +202,13 @@ export function buildConversation(
         makeItem(state, 'tool', entry.seq, entry.endSeq, fallbackName, '', '', isError ? 'error' : 'tool'),
         {
           name: fallbackName,
-          callId: '',
+          callId: resultCallId,
           args: '',
           result: entry.text,
           resultDetail: entry.detail,
           resultIsError: isError,
           hasResult: true,
+          state: isError ? 'error' : 'success',
         },
       );
       items.push(resultItem);
@@ -209,6 +231,37 @@ export function buildConversation(
     items.push(makeItem(state, 'notice', entry.seq, entry.endSeq, entry.speaker.length > 0 ? entry.speaker : '提示',
       entry.text, entry.detail, 'muted'));
     noticeCount += 1;
+  }
+
+  // P2-05a: explicit tool states. A call with a result is success/error. An
+  // unmatched call is running only while the live stream is active; a later
+  // aborted notice marks it canceled; interrupted/other idle pending rows stay
+  // unknown (never falsely reported as completed). Keys include the state so
+  // ForEach rebuilds a tool row when its state changes (e.g. running -> success).
+  for (let index: number = 0; index < items.length; index++) {
+    const item: ConversationItem = items[index];
+    if (item.kind !== 'tool' || item.tool === null || item.tool.hasResult) {
+      continue;
+    }
+    let pendingState: ConversationToolState = options.streaming === true ? 'running' : 'unknown';
+    for (let laterIndex: number = index + 1; laterIndex < items.length; laterIndex++) {
+      const later: ConversationItem = items[laterIndex];
+      if (later.kind === 'notice' && later.detail === 'aborted' && later.seq > item.seq) {
+        pendingState = 'canceled';
+        break;
+      }
+      if (later.kind === 'notice' && later.detail === 'interrupted' && later.seq > item.seq) {
+        pendingState = 'unknown';
+        break;
+      }
+    }
+    items[index] = withTool(item, { ...item.tool, state: pendingState });
+  }
+  for (let index: number = 0; index < items.length; index++) {
+    const item: ConversationItem = items[index];
+    if (item.kind === 'tool' && item.tool !== null) {
+      items[index] = { ...item, key: item.key + ':' + item.tool.state };
+    }
   }
 
   const streamingText: string = options.streamingText === undefined ? '' : options.streamingText;
@@ -287,6 +340,23 @@ export function buildConversation(
     unknownCount,
     streaming: streaming && streamingAppended,
   };
+}
+
+/** P2-05a: display label for a tool card's explicit state. */
+export function toolStateLabel(state: string): string {
+  if (state === 'success') {
+    return '完成';
+  }
+  if (state === 'error') {
+    return '失败';
+  }
+  if (state === 'running') {
+    return '运行中';
+  }
+  if (state === 'canceled') {
+    return '已取消';
+  }
+  return '未知';
 }
 
 /** Plain-text export used by copy-all / accessibility summaries. */

@@ -4,6 +4,7 @@ import {
   buildConversation,
   conversationPlainText,
   mergeConversationRecords,
+  toolStateLabel,
 } from '../../app/entry/src/main/ets/core/protocol/conversation.ts';
 import type { HistoryEntry, SessionEventRecord } from '../../app/entry/src/main/ets/core/protocol/history.ts';
 
@@ -194,4 +195,102 @@ test('conversation: live records merge with loaded window by seq and live copy w
   // Inputs are not mutated.
   assert.equal(existing.length, 3);
   assert.equal(incoming.length, 3);
+});
+
+test('P2-05a: tool results pair by exact toolCallId even when same-name calls finish out of order', () => {
+  const model = buildConversation([
+    e({
+      seq: 30, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'first-command',
+      detail: 'call_a', toolCallId: 'call_a', tone: 'tool',
+    }),
+    e({
+      seq: 31, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'second-command',
+      detail: 'call_b', toolCallId: 'call_b', tone: 'tool',
+    }),
+    e({
+      seq: 32, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'result-b',
+      detail: '', toolCallId: 'call_b', tone: 'tool',
+    }),
+    e({
+      seq: 33, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'result-a',
+      detail: '', toolCallId: 'call_a', tone: 'tool',
+    }),
+  ]);
+  assert.equal(model.items.length, 2);
+  const first = model.items[0].tool!;
+  const second = model.items[1].tool!;
+  assert.equal(first.callId, 'call_a');
+  assert.equal(first.args, 'first-command');
+  assert.equal(first.result, 'result-a');
+  assert.equal(first.hasResult, true);
+  assert.equal(first.state, 'success');
+  assert.equal(second.callId, 'call_b');
+  assert.equal(second.args, 'second-command');
+  assert.equal(second.result, 'result-b');
+  assert.equal(second.hasResult, true);
+  assert.equal(second.state, 'success');
+  assert.equal(model.toolCount, 2);
+});
+
+test('P2-05a: an explicit unmatched toolCallId stays an orphan result and never falls back to a same-name pending call', () => {
+  const model = buildConversation([
+    e({
+      seq: 40, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'pending-command',
+      detail: 'call_pending', toolCallId: 'call_pending', tone: 'tool',
+    }),
+    e({
+      seq: 41, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'orphan-output',
+      detail: '', toolCallId: 'call_unknown', tone: 'tool',
+    }),
+  ]);
+  assert.equal(model.items.length, 2);
+  const pending = model.items[0].tool!;
+  assert.equal(pending.callId, 'call_pending');
+  assert.equal(pending.hasResult, false);
+  assert.equal(pending.result, '');
+  assert.equal(pending.state, 'unknown');
+  const orphan = model.items[1].tool!;
+  assert.equal(orphan.callId, 'call_unknown');
+  assert.equal(orphan.hasResult, true);
+  assert.equal(orphan.result, 'orphan-output');
+  assert.equal(orphan.state, 'success');
+  assert.equal(orphan.args, '');
+});
+
+test('P2-05a: tool states are explicit: running while streaming, canceled after aborted notice, unknown when idle/interrupted, error on error result', () => {
+  const call = e({
+    seq: 50, kind: 'tool-call', speaker: '工具调用 · read', text: '{"path":"a.md"}',
+    detail: 'call_50', toolCallId: 'call_50', tone: 'tool',
+  });
+  const streaming = buildConversation([call], { streaming: true });
+  assert.equal(streaming.items[0].tool!.state, 'running');
+  const idle = buildConversation([call]);
+  assert.equal(idle.items[0].tool!.state, 'unknown');
+  const aborted = buildConversation([
+    call,
+    e({ seq: 51, kind: 'notice', speaker: '本轮已停止', text: '这一轮已被停止。', detail: 'aborted', tone: 'muted' }),
+  ]);
+  assert.equal(aborted.items[0].tool!.state, 'canceled');
+  const interrupted = buildConversation([
+    call,
+    e({ seq: 52, kind: 'notice', speaker: '本轮被中断', text: '电脑端在这一轮结束前断开或重启。', detail: 'interrupted', tone: 'muted' }),
+  ]);
+  assert.equal(interrupted.items[0].tool!.state, 'unknown');
+  const failed = buildConversation([
+    call,
+    e({
+      seq: 53, kind: 'tool-result', speaker: '工具结果 · read', text: 'boom',
+      detail: 'isError · E1', toolCallId: 'call_50', tone: 'error',
+    }),
+  ]);
+  assert.equal(failed.items[0].tool!.state, 'error');
+  assert.equal(failed.items[0].tool!.hasResult, true);
+  // A state change changes the row key so ForEach rebuilds the tool card.
+  assert.notEqual(idle.items[0].key, failed.items[0].key);
+  assert.equal(toolStateLabel('success'), '完成');
+  assert.equal(toolStateLabel('error'), '失败');
+  assert.equal(toolStateLabel('running'), '运行中');
+  assert.equal(toolStateLabel('canceled'), '已取消');
+  assert.equal(toolStateLabel('unknown'), '未知');
+  assert.equal(toolStateLabel('something-else'), '未知');
 });

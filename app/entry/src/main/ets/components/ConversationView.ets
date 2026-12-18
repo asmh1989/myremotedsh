@@ -4,6 +4,7 @@ import {
   ConversationItem,
   ConversationModel,
   buildConversation,
+  toolStateLabel,
 } from '../core/protocol/conversation';
 import { MdBlock, parseMarkdown } from '../core/markdown/markdown';
 import { MarkdownView } from './MarkdownView';
@@ -440,19 +441,16 @@ struct ConversationRow {
             .fontColor($r('app.color.text_primary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          if (this.item.tool !== null && this.item.tool.hasResult) {
-            Text(this.item.tool.resultIsError ? '失败' : '完成')
+          if (this.item.tool !== null) {
+            Text(toolStateLabel(this.item.tool.state))
               .fontSize(10)
-              .fontColor(this.item.tool.resultIsError ? $r('app.color.error') : $r('app.color.brand_text'))
+              .fontColor(this.item.tool.state === 'error'
+                ? $r('app.color.error')
+                : this.item.tool.state === 'success' ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
               .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-              .backgroundColor(this.item.tool.resultIsError ? $r('app.color.error_bg') : $r('app.color.brand_tint'))
-              .borderRadius(8)
-          } else {
-            Text('已调用')
-              .fontSize(10)
-              .fontColor($r('app.color.text_tertiary'))
-              .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-              .backgroundColor($r('app.color.input_bg'))
+              .backgroundColor(this.item.tool.state === 'error'
+                ? $r('app.color.error_bg')
+                : this.item.tool.state === 'success' ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
               .borderRadius(8)
           }
           Blank()
@@ -468,6 +466,16 @@ struct ConversationRow {
         })
         if (this.expanded) {
           Column({ space: 6 }) {
+            if (this.item.tool !== null && this.item.tool.callId.length > 0) {
+              Text('调用 ID')
+                .fontSize(10)
+                .fontColor($r('app.color.text_tertiary'))
+              Text(this.item.tool.callId)
+                .fontSize(11)
+                .fontFamily('monospace')
+                .fontColor($r('app.color.text_secondary'))
+                .width('100%')
+            }
             if (this.item.tool !== null && this.item.tool.args.length > 0) {
               Text('参数')
                 .fontSize(10)

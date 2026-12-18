@@ -155,7 +155,10 @@ test('extractHistoryView filters context user messages and renders user/assistan
   assert.equal(view.entries[0].text, '第一问');
   assert.equal(view.entries[2].text, '第一答');
   assert.equal(view.entries[3].text, '{"path":"notes.txt"}');
+  assert.equal(view.entries[3].toolCallId, 'call-1');
   assert.equal(view.entries[4].text, 'alpha-nonce-7f3a');
+  assert.equal(view.entries[4].toolCallId, 'call-1');
+  assert.equal(view.entries[4].detail, '');
   assert.equal(view.entries[5].text, '第二问');
   assert.equal(view.entries[6].text, 'provider down');
   assert.equal(view.entries[6].detail, 'E_PROVIDER');

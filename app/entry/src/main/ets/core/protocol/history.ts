@@ -91,6 +91,8 @@ export interface HistoryEntry {
   readonly text: string;
   readonly detail: string;
   readonly tone: string;
+  /** P2-05a: Host tool call id used for exact callId -> toolCallId pairing. */
+  readonly toolCallId?: string;
 }
 
 export interface HistoryCounts {
@@ -513,7 +515,7 @@ export function extractHistoryView(records: SessionEventRecord[]): HistoryView {
         const args: string = typeof data.arguments === 'string' ? data.arguments : '';
         entries.push({
           seq: record.seq, endSeq: record.seq, kind: 'tool-call', speaker: '工具调用 · ' + name,
-          text: args.length > 0 ? args : '（无参数）', detail: callId, tone: 'tool',
+          text: args.length > 0 ? args : '（无参数）', detail: callId, tone: 'tool', toolCallId: callId,
         });
         toolCallCount += 1;
         rendered = true;
@@ -545,7 +547,7 @@ export function extractHistoryView(records: SessionEventRecord[]): HistoryView {
           seq: record.seq, endSeq: record.seq, kind: 'tool-result',
           speaker: name.length > 0 ? '工具结果 · ' + name : '工具结果',
           text: text.length > 0 ? text : (isError ? '（工具返回错误，无文本输出）' : '（工具没有文本输出）'),
-          detail: detail, tone: isError ? 'error' : 'tool',
+          detail: detail, tone: isError ? 'error' : 'tool', toolCallId: toolCallId,
         });
         toolResultCount += 1;
         rendered = true;

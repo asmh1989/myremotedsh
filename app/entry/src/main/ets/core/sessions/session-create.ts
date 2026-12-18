@@ -10,7 +10,8 @@ import type { SessionSummary } from '../protocol/session';
 
 export interface SessionCreateArgs {
   readonly request: {
-    readonly cwd: string;
+    readonly cwd?: string;
+    readonly workspaceId?: string;
   };
 }
 
@@ -31,9 +32,18 @@ export interface CreateReadback {
   readonly item: SessionSummary | null;
 }
 
-/** Exact request shape accepted by the controller: only `cwd`, no workspaceId. */
+/** Exact cwd request shape accepted by the controller: only `cwd`, no workspaceId. */
 export function buildSessionCreateArgs(cwd: string): SessionCreateArgs {
   return { request: { cwd: cwd } };
+}
+
+/**
+ * P1-03c: create inside an official Host project. `workspaceId` and `cwd` are
+ * mutually exclusive in the controller; the Host derives cwd from the
+ * workspace path and attaches the new session to that project's sessionIds.
+ */
+export function buildWorkspaceSessionCreateArgs(workspaceId: string): SessionCreateArgs {
+  return { request: { workspaceId: workspaceId } };
 }
 
 /**

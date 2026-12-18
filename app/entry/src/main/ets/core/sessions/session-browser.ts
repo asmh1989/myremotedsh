@@ -26,6 +26,8 @@ export interface SessionBrowserGroup {
   readonly key: string;
   readonly name: string;
   readonly cwd: string;
+  /** Official Host workspace id for P1-03c groups; '' for cwd fallback/un-grouped. */
+  readonly workspaceId: string;
   readonly displayPath: string;
   readonly duplicateName: boolean;
   readonly isNoProject: boolean;
@@ -293,6 +295,7 @@ export function buildSessionBrowser(
       key: key,
       name: name,
       cwd: raw.cwd,
+      workspaceId: '',
       displayPath: sessionDisplayPath(raw.cwd),
       duplicateName: duplicate,
       isNoProject: isNoProject,

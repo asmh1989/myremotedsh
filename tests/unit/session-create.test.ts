@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   buildSessionCreateArgs,
+  buildWorkspaceSessionCreateArgs,
   classifyCreateReadback,
   findSessionById,
   parseSessionCreateValue,
@@ -34,6 +35,16 @@ test('create args contain exactly the cwd request shape (no workspaceId or idemp
   assert.equal(JSON.stringify(args), '{"request":{"cwd":"C:\\\\fixtures\\\\project-a"}}');
   assert.equal(Object.keys(args).length, 1);
   assert.equal(Object.keys(args.request).length, 1);
+});
+
+test('P1-03c workspace create args contain exactly workspaceId (no cwd, mutually exclusive)', () => {
+  const workspaceId = '0dc16202-9c2b-4968-8b92-f829ab296e62';
+  const args = buildWorkspaceSessionCreateArgs(workspaceId);
+  assert.deepEqual(args, { request: { workspaceId } });
+  assert.equal(JSON.stringify(args), '{"request":{"workspaceId":"0dc16202-9c2b-4968-8b92-f829ab296e62"}}');
+  assert.equal(Object.keys(args).length, 1);
+  assert.deepEqual(Object.keys(args.request), ['workspaceId']);
+  assert.equal('cwd' in args.request, false);
 });
 
 test('create value parser accepts a non-empty sessionId and optional preset', () => {

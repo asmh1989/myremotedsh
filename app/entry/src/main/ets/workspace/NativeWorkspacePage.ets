@@ -89,7 +89,13 @@ import {
   toggleKey,
 } from '../core/sessions/session-browser';
 import {
+  buildOfficialProjectBrowser,
+  isHostProjectGroupKey,
+} from '../core/sessions/session-project-tree';
+import {
+  SessionCreateArgs,
   buildSessionCreateArgs,
+  buildWorkspaceSessionCreateArgs,
   classifyCreateReadback,
   findSessionById,
   parseSessionCreateValue,
@@ -107,6 +113,7 @@ import {
   ArchivedPartition,
   WorkspaceFollowApply,
   WorkspaceFollowState,
+  WorkspaceProjectSummary,
   applyWorkspaceFollowFrame,
   archiveEndpointFor,
   buildArchiveSessionArgs,
@@ -221,10 +228,12 @@ export struct NativeWorkspacePage {
   @State createdSessionId: string = '';
   @State createdTitle: string = '';
   @State createdCwd: string = '';
+  @State createdMembershipVerified: boolean = false;
   private pendingCreateId: string = '';
   private pendingCreateCwd: string = '';
   private pendingCreateName: string = '';
   private pendingCreateKey: string = '';
+  private pendingCreateWorkspaceId: string = '';
   private createStartedAt: number = 0;
 
   // P1-04c: long-press session action menu and rename with session/list readback.
@@ -256,6 +265,9 @@ export struct NativeWorkspacePage {
   @State archivedIds: string[] = [];
   @State showArchived: boolean = false;
   @State wsFollowState: string = 'off'; // off | connecting | ready | error
+  @State wsItems: WorkspaceProjectSummary[] = [];
+  @State wsPinnedIds: string[] = [];
+  @State wsTreeRev: number = 0;
   @State sessionMenuArchived: boolean = false;
   @State archiveOpen: boolean = false;
   @State archiveBusy: boolean = false;
@@ -807,6 +819,17 @@ export struct NativeWorkspacePage {
   private sessionBrowser(): SessionBrowserView {
     const partition: ArchivedPartition = partitionSessionsByArchived(this.sessions, this.archivedIds);
     const pool: SessionSummary[] = this.showArchived ? partition.archived : partition.active;
+    if (this.officialTreeActive()) {
+      return buildOfficialProjectBrowser(
+        pool,
+        this.sessionQuery,
+        this.showArchived ? 'all' : this.sessionFilter,
+        this.collapsedProjects,
+        this.pinnedProjects,
+        this.wsItems,
+        this.wsPinnedIds,
+      );
+    }
     return buildSessionBrowser(
       pool,
       this.sessionQuery,
@@ -814,6 +837,44 @@ export struct NativeWorkspacePage {
       this.collapsedProjects,
       this.pinnedProjects,
     );
+  }
+
+  /**
+   * P1-03c: once the Host workspace baseline/increments are ready with at
+   * least one project, group by official project membership; otherwise keep
+   * the cwd local fallback (offline/error/degraded). The tree is read-only and
+   * still driven by the loaded session/list snapshot + workspace/follow sets.
+   */
+  private officialTreeActive(): boolean {
+    return this.wsFollowState === 'ready' && this.wsItems.length > 0;
+  }
+
+  private hostProjectGroupCount(): number {
+    const groups: SessionBrowserGroup[] = this.sessionBrowser().groups;
+    let count: number = 0;
+    for (let index = 0; index < groups.length; index++) {
+      if (isHostProjectGroupKey(groups[index].key)) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  private ungroupedMatchedCount(): number {
+    const groups: SessionBrowserGroup[] = this.sessionBrowser().groups;
+    for (let index = 0; index < groups.length; index++) {
+      if (groups[index].isNoProject) {
+        return groups[index].matchedCount;
+      }
+    }
+    return 0;
+  }
+
+  private groupingModeLabel(): string {
+    if (this.officialTreeActive()) {
+      return `项目树：Host 项目 ${this.hostProjectGroupCount()} 个 + 未分组会话 ${this.ungroupedMatchedCount()} 个（workspace/follow）`;
+    }
+    return '按目录分组（cwd 本机降级）';
   }
 
   private onSessionQueryChange(value: string): void {
@@ -863,6 +924,22 @@ export struct NativeWorkspacePage {
   private listSummaryText(): string {
     const browser: SessionBrowserView = this.sessionBrowser();
     const archived: number = this.archivedIds.length;
+    if (this.officialTreeActive()) {
+      const hostCount: number = this.hostProjectGroupCount();
+      const ungrouped: number = this.ungroupedMatchedCount();
+      if (this.showArchived) {
+        return browser.hasSearchOrFilter
+          ? `匹配 ${browser.matched} / ${browser.total} 个已归档会话 · Host 项目 ${hostCount} 个 · 未分组 ${ungrouped}`
+          : `已归档 ${archived} 个会话 · Host 项目 ${hostCount} 个 · 未分组 ${ungrouped}`;
+      }
+      if (browser.hasSearchOrFilter) {
+        return `匹配 ${browser.matched} / ${browser.total} · Host 项目 ${hostCount} 个 · 未分组 ${ungrouped}`;
+      }
+      if (archived > 0) {
+        return `共 ${browser.total} 个活跃会话 · 已归档 ${archived} · Host 项目 ${hostCount} 个 · 未分组 ${ungrouped}`;
+      }
+      return `共 ${browser.total} 个会话 · Host 项目 ${hostCount} 个 · 未分组 ${ungrouped}`;
+    }
     if (this.showArchived) {
       return browser.hasSearchOrFilter
         ? `匹配 ${browser.matched} / ${browser.total} 个已归档会话 · ${browser.groupCount} 个项目`
@@ -879,27 +956,30 @@ export struct NativeWorkspacePage {
 
   private filterDetailText(): string {
     const browser: SessionBrowserView = this.sessionBrowser();
+    const modeSuffix: string = this.officialTreeActive() ? ' · 分组：Host 项目 + 未分组' : '';
     if (this.showArchived) {
-      return `视图：已归档 · 匹配中运行中 ${browser.running} · 空对话 ${browser.blank} · 仅当前列表`;
+      return `视图：已归档 · 匹配中运行中 ${browser.running} · 空对话 ${browser.blank} · 仅当前列表${modeSuffix}`;
     }
-    return `状态筛选：${this.activeFilterLabel()} · 匹配中运行中 ${browser.running} · 空对话 ${browser.blank} · 仅当前列表`;
+    return `状态筛选：${this.activeFilterLabel()} · 匹配中运行中 ${browser.running} · 空对话 ${browser.blank} · 仅当前列表${modeSuffix}`;
   }
 
   private noMatchMessage(): string {
     const query: string = this.sessionQuery.trim();
+    const projectNote: string = this.officialTreeActive()
+      ? ' 项目归属来自 workspace/follow 的 items/sessionIds；未加入任何项目的会话列在未分组会话。' : '';
     if (this.showArchived) {
       if (query.length > 0) {
-        return `已归档视图中没有符合“${query}”的会话；搜索仅作用于当前已加载的 ${this.sessions.length} 个会话。`;
-      }
-      return '当前没有已归档会话；归档状态来自 workspace/follow 基线，归档不会删除会话或消息。';
+      return `已归档视图中没有符合“${query}”的会话；搜索仅作用于当前已加载的 ${this.sessions.length} 个会话。${projectNote}`;
+    }
+      return `当前没有已归档会话；归档状态来自 workspace/follow 基线，归档不会删除会话或消息。${projectNote}`;
     }
     if (query.length > 0) {
-      return `没有符合“${query}”${this.sessionFilter !== 'all' ? ' 且状态为“' + this.activeFilterLabel() + '”' : ''} 的会话；搜索/筛选仅作用于当前已加载的 ${this.sessions.length} 个会话。`;
+      return `没有符合“${query}”${this.sessionFilter !== 'all' ? ' 且状态为“' + this.activeFilterLabel() + '”' : ''} 的会话；搜索/筛选仅作用于当前已加载的 ${this.sessions.length} 个会话。${projectNote}`;
     }
     if (this.archivedIds.length > 0 && this.sessionFilter === 'all') {
       return `当前没有活跃会话（已归档 ${this.archivedIds.length} 个）；请切到「已归档」查看或恢复。`;
     }
-    return `当前状态筛选“${this.activeFilterLabel()}”下没有会话；筛选仅作用于当前已加载的 ${this.sessions.length} 个会话。`;
+    return `当前状态筛选“${this.activeFilterLabel()}”下没有会话；筛选仅作用于当前已加载的 ${this.sessions.length} 个会话。${projectNote}`;
   }
 
   /**
@@ -912,6 +992,7 @@ export struct NativeWorkspacePage {
   private projectRenderKey(group: SessionBrowserGroup): string {
     const browser: SessionBrowserView = this.sessionBrowser();
     return `${this.listVersion}|${browser.query}|${this.sessionFilter}|${this.showArchived ? 'v' : 'a'}|${this.archivedIds.join(',')}|${group.key}|`
+      + `${this.wsTreeRev}|${this.wsPinnedIds.join(',')}|${this.wsItems.length}|`
       + `${group.collapsed ? 'c' : 'e'}|${group.pinned ? 'p' : 'n'}|${group.matchedCount}|${group.sessions.length}|`
       + `${this.createBusy ? 'b' : 'i'}|${this.createTargetKey}|${this.createPhase}|`
       + `${this.renameBusy ? 'r' : 'n'}|${this.renameOpen ? 'o' : 'c'}|${this.sessionMenuOpen ? 'm' : 'x'}|${this.renamePhase}|`
@@ -954,9 +1035,16 @@ export struct NativeWorkspacePage {
     this.createdSessionId = '';
     this.createdTitle = '';
     this.createdCwd = '';
+    this.createdMembershipVerified = false;
+    this.pendingCreateWorkspaceId = group.workspaceId;
     this.createStartedAt = Date.now();
-    this.createMessage = `正在按项目目录新建会话（${group.name} · ${sessionDisplayPath(group.cwd)}）…`;
-    sdk.call('session/create', buildSessionCreateArgs(group.cwd), 15000).then((outcome: RpcCallOutcome) => {
+    const createArgs: SessionCreateArgs = group.workspaceId.length > 0
+      ? buildWorkspaceSessionCreateArgs(group.workspaceId)
+      : buildSessionCreateArgs(group.cwd);
+    this.createMessage = group.workspaceId.length > 0
+      ? `正在按 Host 项目新建会话（${group.name} · workspaceId 归属一次 session/create）…`
+      : `正在按项目目录新建会话（${group.name} · ${sessionDisplayPath(group.cwd)}）…`;
+    sdk.call('session/create', createArgs, 15000).then((outcome: RpcCallOutcome) => {
       if (this.disposed) {
         return;
       }
@@ -980,7 +1068,9 @@ export struct NativeWorkspacePage {
       this.pendingCreateCwd = group.cwd;
       this.pendingCreateName = group.name;
       this.pendingCreateKey = group.key;
-      this.createMessage = `已受理新建（${shortSessionId(created.sessionId)}），正在回读 session/list 核对 cwd…`;
+      this.createMessage = group.workspaceId.length > 0
+        ? `已受理新建（${shortSessionId(created.sessionId)}），正在回读 session/list 核对 cwd 与 workspace/follow 项目成员…`
+        : `已受理新建（${shortSessionId(created.sessionId)}），正在回读 session/list 核对 cwd…`;
       this.collapsedProjects = this.collapsedProjects.filter((key: string) => key !== group.key);
       this.clearSessionFilters();
       this.loadSessions();
@@ -1020,7 +1110,19 @@ export struct NativeWorkspacePage {
         this.createdSessionId = sid;
         this.createdTitle = sessionTitleOf(result.item);
         this.createdCwd = result.item.cwd;
-        this.createMessage = `已新建并回读：${this.createdTitle} · 项目 ${name} · cwd ${sessionDisplayPath(result.item.cwd)}（${Date.now() - this.createStartedAt} ms）`;
+        let membershipSuffix: string = '';
+        if (this.pendingCreateWorkspaceId.length > 0) {
+          const member: boolean = this.wsFollow.items.some((project: WorkspaceProjectSummary) => {
+            return project.workspaceId === this.pendingCreateWorkspaceId && project.sessionIds.includes(sid);
+          });
+          if (member) {
+            this.createdMembershipVerified = true;
+            membershipSuffix = ' · Host 项目成员已回读';
+          } else {
+            membershipSuffix = ' · 等待 workspace/follow 项目成员更新';
+          }
+        }
+        this.createMessage = `已新建并回读：${this.createdTitle} · 项目 ${name} · cwd ${sessionDisplayPath(result.item.cwd)}${membershipSuffix}（${Date.now() - this.createStartedAt} ms）`;
         hilog.info(DOMAIN, TAG, 'native create verified: cwd matched; list count=%{public}d', items.length);
         return;
       }
@@ -1602,12 +1704,26 @@ export struct NativeWorkspacePage {
     }
     this.wsFollow = applied.state;
     this.archivedIds = applied.state.archivedSessionIds.slice();
+    this.wsItems = applied.state.items.slice();
+    this.wsPinnedIds = applied.state.pinnedSessionIds.slice();
+    this.wsTreeRev += 1;
     this.wsFollowState = 'ready';
     if (applied.kind === 'baseline' || applied.kind === 'replace') {
       hilog.info(DOMAIN, TAG, 'native workspace follow ready: items=%{public}d archived=%{public}d', applied.state.items.length, applied.state.archivedSessionIds.length);
     }
     if ((applied.kind === 'baseline' || applied.kind === 'replace') && this.archiveBusy && this.archivePhase === 'readback') {
       this.finishArchiveReadback();
+    }
+    if (this.createPhase === 'success' && !this.createdMembershipVerified && this.createdSessionId.length > 0
+      && this.pendingCreateWorkspaceId.length > 0) {
+      const member: boolean = applied.state.items.some((project: WorkspaceProjectSummary) => {
+        return project.workspaceId === this.pendingCreateWorkspaceId && project.sessionIds.includes(this.createdSessionId);
+      });
+      if (member) {
+        this.createdMembershipVerified = true;
+        this.createMessage = this.createMessage.replace(' · 等待 workspace/follow 项目成员更新', ' · Host 项目成员已回读');
+        hilog.info(DOMAIN, TAG, 'native create membership verified: workspace follow');
+      }
     }
   }
 
@@ -1618,6 +1734,9 @@ export struct NativeWorkspacePage {
     }
     const token: number = this.wsToken;
     this.wsFollow = emptyWorkspaceFollowState();
+    this.wsItems = [];
+    this.wsPinnedIds = [];
+    this.wsTreeRev += 1;
     this.wsFollowState = 'connecting';
     const mux: NativeMuxClient = new NativeMuxClient(this.origin);
     this.wsMux = mux;
@@ -2920,7 +3039,8 @@ export struct NativeWorkspacePage {
               .borderRadius(999)
           }
           .alignItems(VerticalAlign.Center)
-          Text('按目录分组（cwd 本机降级）· 搜索/筛选仅作用于当前已加载列表')
+          Text(`${this.groupingModeLabel()} · 搜索/筛选仅作用于当前已加载列表`)
+            .id('group-mode-label')
             .fontSize(TYPE_CAPTION.size)
             .fontColor($r('app.color.text_tertiary'))
             .lineHeight(TYPE_CAPTION.lineHeight)
@@ -3309,8 +3429,16 @@ export struct NativeWorkspacePage {
                       .backgroundColor($r('app.color.warning_bg'))
                       .borderRadius(6)
                   }
+                  if (isHostProjectGroupKey(group.key)) {
+                    Text('Host 项目')
+                      .fontSize(9)
+                      .fontColor($r('app.color.on_brand_tint'))
+                      .padding({ left: 5, right: 5, top: 2, bottom: 2 })
+                      .backgroundColor($r('app.color.brand_tint'))
+                      .borderRadius(6)
+                  }
                   if (group.isNoProject) {
-                    Text('无项目')
+                    Text('未分组')
                       .fontSize(9)
                       .fontColor($r('app.color.text_tertiary'))
                       .padding({ left: 5, right: 5, top: 2, bottom: 2 })
@@ -3349,7 +3477,9 @@ export struct NativeWorkspacePage {
                   .border({ width: 1, color: $r('app.color.brand_border') })
                   .opacity(this.isCreateBlocked() ? 0.45 : 1)
                   .enabled(!this.isCreateBlocked())
-                  .accessibilityText(`在项目 ${group.name} 新建会话（cwd ${group.displayPath}，不自动重试）`)
+                  .accessibilityText(group.workspaceId.length > 0
+                    ? `在 Host 项目 ${group.name} 新建会话（workspaceId 归属，回读 cwd，不自动重试）`
+                    : `在项目 ${group.name} 新建会话（cwd ${group.displayPath}，不自动重试）`)
                   .onClick(() => {
                     this.newSessionInGroup(group);
                   })
@@ -3478,7 +3608,7 @@ export struct NativeWorkspacePage {
           .alignItems(HorizontalAlign.Start)
         }, (group: SessionBrowserGroup) => this.projectRenderKey(group))
 
-        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）。「新建」按项目 cwd 调一次 session/create 并回读 cwd；长按会话行可重命名（一次 session/rename + session/list 回读）或归档（一次 workspace/archiveSession + workspace/follow 新基线回读；已归档视图内恢复走一次 workspace/unarchiveSession，均不自动重试）。归档状态来自 workspace/follow 的 archivedSessionIds，默认隐藏已归档行；仍按 cwd 分组（官方项目成员语义/项目树、待处理/未读、分页懒加载与删除确认仍为后续 P1-03/04 完整项；rc.3 无 session/delete）。')
+        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）。项目树来自 workspace/follow 的 items/title/path/sessionIds；在 Host 项目点「新建」按该 workspaceId 调一次 session/create（cwd 回退时按 cwd），成功后回读 session/list cwd 并等待 workspace/follow 成员更新；长按会话行可重命名（一次 session/rename + session/list 回读）或归档（一次 workspace/archiveSession + workspace/follow 新基线回读；已归档视图内恢复走一次 workspace/unarchiveSession，均不自动重试）。归档状态来自 workspace/follow 的 archivedSessionIds，默认隐藏已归档行；未加入任何项目的会话列在未分组（按最近更新，置顶优先）。项目创建/重命名/删除/排序、远端项目置顶/会话手动排序、待处理/未读、分页懒加载与删除确认仍为后续 P1-03/04 完整项；rc.3 无 session/delete。')
           .fontSize(11)
           .fontColor($r('app.color.text_tertiary'))
           .lineHeight(16)

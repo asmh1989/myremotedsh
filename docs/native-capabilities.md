@@ -272,6 +272,26 @@
 
 **下一编号**：P0-07 恢复与故障注入（发送回执前断网、流中断网、退后台、切会话、Host 重启、身份撤销、晚到旧帧；T1–T4；见 `artifacts/native/P0-01/red-audit/verification-plan.md` §5 REC-01..09）。P0-06 已收口（通过，有保留；RUN-06 旧页重开例外）；**P0-07 红队终审：通过（有保留）**（00:37；lead 00:31 接受 4 项例外并永久披露、不补测；MUST-1/MUST-2 已修并关闭；T3 仅 A/B、T4 部分；README §7/§9、§6.4）。P0 未完成、**不得把原生设为默认**；P0-07 workspace 保持 `[ ]`（§0.3 前置 P0-03/P0-04 仍部分通过）。
 
+## 8. P1-01 / P1-02 自测回填（2026-12-18；红队复核待回填）
+
+> 本段是 lead 的实现/自测口径，**不改变 §4/§6/§7 的 P0 历史结论**；P0 仍未完成、原生仍不默认、P1 仅实验预览。红队复核与问题编号见 `docs/native-acceptance.md`（由 red-verifier 回填）。
+
+**P1-01 主题和框架**（实现提交 `26f1ac30266e5b6404de2470f10176124f65ce51`；证据 [P1-01 README](../artifacts/native/P1-01/README.md)；HAP `710e4edaca630201a023c2cbaf0431f26e78e105ff0879b929bc1174d7d219e8` / 2,726,234 B / 16:52:33）：
+
+- **已实现/已实测**：`core/design/theme.ts` 语义 light/dark 调色板、字号/间距/触区（主 48vp、顶栏 56vp）/圆角（面板 20、输入框 24）/动效 token；`tests/unit/design.test.ts` **5/5**（theme 解析/循环、tokens 合同、减少动效、16 组 WCAG AA 对比度、断点边界）；全量单测 **71/71**；HAP 构建成功。
+- 设置页：外观三态循环（跟随系统/浅色/深色）+「减少动效」Toggle；主题即时切换并写入偏好；深色 + 减少动效开在 `aa force-stop` 冷启动后仍生效（截图 02–05、UI dump）。持久化只写 `themeMode`/`reduceMotion`，不写凭据。
+- 可访问性：新壳图标按钮、侧栏项、外观按钮、减少动效 Toggle 有 `accessibilityText`；`uitest uiInput keyEvent 2049/2054`（Tab/Enter）实测：顶栏菜单→刷新→设置→抽屉关闭→侧栏项焦点环（平台蓝色环），Enter 打开抽屉、激活「链路自检」；抽屉模态时内容 `.enabled(false)`。读屏（TalkBack）朗读未实测；P0 旧页未逐项重审。
+- **限制**：系统级深色切换未交叉验证（`跟随系统` 仅默认浅色系统下回落浅色）；减少动效仅作用于新壳抽屉 `animateTo` 时长（`motionMs(180, true)=0`），未仪器测时长；`animateTo`/`getContext` 有既有 deprecation 警告。P1-01 工作项保持 `[ ]`（P0 未收口）。
+
+**P1-02 自适应壳**（同提交；证据 [P1-02 README](../artifacts/native/P1-02/README.md)）：
+
+- **已实现/已实测**：TopBar（左菜单/中标题+项目路径或 authority/右刷新+设置；新建与工具未实现按规范隐藏）；抽屉（连接状态、会话、链路自检、P0-05/06/07 入口、设置、离开）；会话列表新卡片与只读历史 + 底部**只读占位**输入条；`resolveShellLayout` 断点单测（360/440/599/600/839/840/1199/1200/1600 等）。
+- **设备实测**：手机 440×744vp → 单栏抽屉（浅/深色、历史、底部占位、焦点/Back）；Pura X Max 宽折叠展开 **940×665vp** → 固定左栏 280vp（截图 05/07）；折叠 **460×672vp** → 单栏（截图 06）。折叠↔展开前后列表「刷新于 **16:52 · 22 ms**」与 22 个会话不变（`onAreaChange` 仅改 `shellWidth`，不重建 SDK/连接）。
+- **返回顺序实测**：抽屉打开时 Back 仅关抽屉；历史/链路自检 Back 回列表；列表且无覆盖时 Back 到既有「离开 DSH？」确认（可「继续使用」）；设置 Sheet 由 Index 先处理。
+- **未证/限制**：**≥1200vp 三栏（右栏 340）与 600–839vp overlay 未在设备/模拟器实测**（仅断点单测；`ShellRightRail` 未实际显示）；底部输入区是只读占位、不是输入框（发送与键盘避让属 P2-04）；未做 P1-03 项目树/P1-04 列表增强/P1-05 回归；侧栏为非滚动 Column（更矮窗口/大字体可能裁切未测）；横屏旋转未测（`-rotation` 未改变窗口，用宽折叠验证宽度变化）；三个 P0 overlay 的系统 Back 仅代码路径；单 Host/单模型/未签名 debug/模拟器。P1-02 工作项保持 `[ ]`。
+
+**下一编号**：P1-03 项目树（尚未开始）。**P0 仍未完成、不得把原生设为默认**；P1 仍为实验预览，设置可切回官方 Web。
+
 ---
 
 *来源与签署：lead 整合；P0-01 盘点：web-inventory；P0-02 合同：contract-scout + wire-prober；P0-03 平台：platform-spike；P0-04 夹具/Host 真相：p04-fixtures，Web 对照：p04-web；P0-05 mock：p05-mock，真实 Host 参考/prompt 助手：p05-wire；红队：red-verifier。任何状态如需升级，必须补落盘证据并同步更新本表与 native-acceptance。*

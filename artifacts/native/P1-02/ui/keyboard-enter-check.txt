@@ -1,0 +1,50 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-18 16:55:45
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Button Button [id:10] [top: 129, left: 12, width: 144, height: 144]
+- Text 链路自检 [id:13] [top: 152, left: 492, width: 193, height: 56]
+- Text 2.0.1.2:3092 [id:14] [top: 211, left: 497, width: 182, height: 39]
+- Button Button [id:15] [top: 129, left: 1020, width: 144, height: 144]
+- Button Button [id:17] [top: 129, left: 1164, width: 144, height: 144]
+- Scroll [id:23] [top: 288, left: 0, width: 1320, height: 1860]
+  - Text 原生数据链路自检 [id:26] [top: 392, left: 105, width: 432, height: 63]
+  - Text 原生链路已连通 [id:30] [top: 402, left: 926, width: 253, height: 42]
+  - Text HEAD / 与 session/list 均已通过。 [id:31] [top: 495, left: 105, width: 1110, height: 63]
+  - Text 受保护凭据 [id:38] [top: 612, left: 225, width: 211, height: 49]
+  - Text 已从受保护存储读取 [id:39] [top: 667, left: 225, width: 325, height: 54]
+  - Text HEAD / 鉴权校验 [id:46] [top: 784, left: 225, width: 321, height: 49]
+  - Text HTTP 200 [id:47] [top: 839, left: 225, width: 161, height: 54]
+  - Text session/list 只读 RPC [id:54] [top: 956, left: 225, width: 403, height: 49]
+  - Text HTTP 200 · 22 个会话 [id:55] [top: 1011, left: 225, width: 357, height: 54]
+  - Text 前 5 个会话 ID：session-3357c086-fe03-492c-8405-0a4e006a4ee4、session-bd3e1665-a45f-4645-b8da-e58b54a688d3、session-02954c4b-86b8-4687-846b-f8701184fb16、session-acc2c362-8a20-42ed-a4f9-44186f697802、session-cd93f221-697e-4115-b83d-986506a8bf80 [id:56] [top: 1107, left: 105, width: 1110, height: 255]
+  - Text origin http://2.0.1.2:3092 [id:58] [top: 1398, left: 105, width: 977, height: 39]
+  - Text 115 ms [id:59] [top: 1398, left: 1106, width: 109, height: 39]
+  - Button Button [id:61] [top: 1536, left: 48, width: 1224, height: 150]
+    - Text 重新校验（只读） [id:62] [top: 1583, left: 468, width: 385, height: 56]
+  - Button Button [id:63] [top: 1716, left: 48, width: 1224, height: 144]
+    - Text 切回官方 Web 工作台 [id:64] [top: 1762, left: 443, width: 434, height: 53]
+  - Button Button [id:65] [top: 1890, left: 48, width: 1224, height: 144]
+    - Text 查看会话列表（只读） [id:66] [top: 1936, left: 435, width: 451, height: 53]
+  - Button Button [id:67] [top: 2064, left: 48, width: 1224, height: 144]
+    - Text 实时流自检（P0-05） [id:68] [top: 2110, left: 439, width: 443, height: 53]
+  - Button Button [id:69] [top: 2238, left: 48, width: 1224, height: 144]
+    - Text 原生最小会话自检（P0-06） [id:70] [top: 2284, left: 371, width: 578, height: 53]
+  - Button Button [id:71] [top: 2412, left: 48, width: 1224, height: 144]
+    - Text 恢复与故障注入自检（P0-07） [id:72] [top: 2458, left: 349, width: 623, height: 53]
+  - Text 连接身份（不含凭据） [id:75] [top: 2649, left: 99, width: 361, height: 42]
+  - Text 已停止自动重试 [id:77] [top: 2651, left: 990, width: 231, height: 39]
+  - Text authority：2.0.1.2:3092 [id:78] [top: 2709, left: 99, width: 1122, height: 42]
+  - Text 登录隔离标识：b5fc29d72284 · 代次 1 [id:79] [top: 2769, left: 99, width: 1122, height: 42]
+  - Text Cookie 只在凭据提供器与传输层之间使用，不进入页面状态、URL 或日志。 [id:80] [top: 2835, left: 99, width: 1122, height: 51]
+  - Row [id:82] [top: 3030, left: 99, width: 1122, height: 42]
+    - Text 开发者自检 [id:83] [top: 3030, left: 99, width: 181, height: 42]
+    - Text 展开 [id:85] [top: 3030, left: 1148, width: 73, height: 42]
+

@@ -1,0 +1,121 @@
+{
+  "schema": "dsh-native-p05/prompt@1",
+  "generatedAt": "2026-12-18T10:35:35.293Z",
+  "origin": "http://2.0.1.2:3092",
+  "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+  "mode": "queue",
+  "requestId": "889db21f-4019-4bd0-8f03-4bd459b8f9f8",
+  "text": "请只回复：修复后滚动锚点自检通过。",
+  "textLength": 17,
+  "textSha256": "e6003811318ae0b4f33789283c326867f4eff28d40b070647c46b24cbbb64883",
+  "baselineCursor": 95,
+  "baselineEventCount": 96,
+  "stateBefore": {
+    "cursor": 95,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "prompt": {
+    "rpcId": "c8bfe9b8-6cd2-4932-9a5d-65c382d9f2d0",
+    "httpStatus": 200,
+    "ok": true,
+    "accepted": true,
+    "value": {
+      "accepted": true
+    },
+    "ms": 18,
+    "error": null,
+    "request": {
+      "requestId": "889db21f-4019-4bd0-8f03-4bd459b8f9f8",
+      "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+      "mode": "queue",
+      "content": [
+        {
+          "type": "text",
+          "text": "请只回复：修复后滚动锚点自检通过。"
+        }
+      ],
+      "clientTimeZone": "Asia/Shanghai"
+    },
+    "sentAt": "2026-12-18T10:35:34.717Z"
+  },
+  "promptRpcId": "c8bfe9b8-6cd2-4932-9a5d-65c382d9f2d0",
+  "accepted": true,
+  "waitComplete": true,
+  "completed": true,
+  "timedOut": false,
+  "attribution": "user/message.data.source.rpcId === requestId; turn/end after it",
+  "userMessageSeq": 100,
+  "userMessage": {
+    "seq": 100,
+    "time": 1797590134766,
+    "messageId": "31e52b69-047d-4928-afb7-3942c53fecf1",
+    "sourceKind": "user",
+    "sourceRpcId": "889db21f-4019-4bd0-8f03-4bd459b8f9f8",
+    "text": "请只回复：修复后滚动锚点自检通过。",
+    "textChars": 17,
+    "textSha256": "e6003811318ae0b4f33789283c326867f4eff28d40b070647c46b24cbbb64883"
+  },
+  "assistantMessageSeq": 101,
+  "assistantMessageSeqs": [
+    101
+  ],
+  "assistantMessages": [
+    {
+      "seq": 101,
+      "time": 1797590135122,
+      "messageId": "49f18e4a-ff6c-405c-96d4-4accd72db3e0",
+      "turn": 11,
+      "step": 1,
+      "surfaceOp": "append",
+      "interrupted": false,
+      "text": "修复后滚动锚点自检通过。",
+      "textChars": 12,
+      "textSha256": "6a7ba9e0d9924967316179b6eb2f70c008197d62f04ecbd3ff90fa533acb6d50"
+    }
+  ],
+  "assistantTextSha256": "6a7ba9e0d9924967316179b6eb2f70c008197d62f04ecbd3ff90fa533acb6d50",
+  "assistantTextJoinedSha256": "6a7ba9e0d9924967316179b6eb2f70c008197d62f04ecbd3ff90fa533acb6d50",
+  "turnEndKind": "completed",
+  "turnEnd": {
+    "seq": 103,
+    "time": 1797590135123,
+    "timeIso": "2026-12-18T10:35:35.123Z",
+    "turn": 11,
+    "kind": "completed"
+  },
+  "elapsedMs": 578,
+  "observedAfterMs": 567,
+  "polls": 2,
+  "newEventCount": 8,
+  "newEventTypes": {
+    "agent/inbox/spliced": 2,
+    "assistant/message": 1,
+    "step/end": 1,
+    "step/start": 1,
+    "turn/end": 1,
+    "turn/start": 1,
+    "user/message": 1
+  },
+  "newEventSeqRange": [
+    96,
+    103
+  ],
+  "stateAfter": {
+    "cursor": 103,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "idle": true,
+  "eventReadback": {
+    "cursor": 103,
+    "recordCount": 104,
+    "hasMore": false
+  },
+  "error": null,
+  "notes": []
+}

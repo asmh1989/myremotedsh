@@ -1,0 +1,46 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-18 18:36:14
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Button Button [id:10] [top: 129, left: 12, width: 144, height: 144]
+- Text P0-04 只读工具会话 [id:13] [top: 152, left: 369, width: 438, height: 56]
+- Text %TEMP%\dsh-p0-test\native-p04\a\same-name [id:14] [top: 211, left: 222, width: 732, height: 39]
+- Button Button [id:15] [top: 129, left: 1020, width: 144, height: 144]
+- Button Button [id:17] [top: 129, left: 1164, width: 144, height: 144]
+- Text ‹ 返回会话列表 [id:26] [top: 324, left: 48, width: 282, height: 70]
+- Text 只读 · 实时流 [id:28] [top: 340, left: 1072, width: 200, height: 39]
+- Text 事件 27 · 用户 1 · 助手 1 · 工具 2 · 隐藏 23 [id:30] [top: 430, left: 48, width: 997, height: 39]
+- Text 第 1 页 · 38 ms [id:31] [top: 430, left: 1045, width: 227, height: 39]
+- Text Session ID：session-95f8fb94-6cb6-4481-9474-9761e75eac2e [id:32] [top: 505, left: 48, width: 1224, height: 35]
+- Text 实时连接 [id:36] [top: 582, left: 90, width: 132, height: 39]
+- Scroll [id:39] [top: 627, left: 48, width: 1224, height: 1319]
+  - Text 请用只读工具查看当前目录的 notes.txt，原样告诉我其中的 nonce，不要修改任何文件。 [id:43] [top: 458, left: 225, width: 1047, height: 210]
+  - Text 复制 [id:45] [top: 674, left: 1182, width: 90, height: 63]
+  - Row [id:47] [top: 779, left: 78, width: 1164, height: 109]
+    - Text ▸ [id:48] [top: 803, left: 78, width: 14, height: 61]
+    - Text 工具 · read [id:49] [top: 813, left: 110, width: 185, height: 42]
+    - Text 完成 [id:50] [top: 810, left: 313, width: 96, height: 47]
+    - Text 展开 [id:52] [top: 814, left: 1176, width: 66, height: 39]
+  - Row [id:54] [top: 930, left: 78, width: 1164, height: 109]
+    - Text ▸ [id:55] [top: 954, left: 78, width: 14, height: 61]
+    - Text 思考过程 [id:56] [top: 964, left: 110, width: 145, height: 42]
+    - Text · 220 字 [id:57] [top: 965, left: 273, width: 124, height: 39]
+    - Text 展开 [id:59] [top: 965, left: 1176, width: 66, height: 39]
+  - Text DSH [id:62] [top: 1081, left: 48, width: 75, height: 42]
+  - Text alpha-nonce-7f3a [id:64] [top: 1135, left: 48, width: 1224, height: 78]
+  - Text notes.txt 的原文是： [id:65] [top: 1243, left: 48, width: 1224, height: 79]
+  - Text code [id:68] [top: 1382, left: 87, width: 80, height: 45]
+  - Text 复制 [id:70] [top: 1361, left: 1143, width: 114, height: 87]
+  - Text P0-04 read-only fixture note: alpha-nonce-7f3a [id:72] [top: 1454, left: 51, width: 1149, height: 99]
+  - Text 未修改任何文件。 [id:73] [top: 1586, left: 48, width: 1224, height: 78]
+  - Text 复制 Markdown [id:75] [top: 1676, left: 48, width: 259, height: 63]
+  - Text 已到最早：共 1 页、27 条事件（隐藏 23 条控制/上下文事件）。 [id:76] [top: 1781, left: 48, width: 1224, height: 51]
+- Text 只读预览：实时流与 Markdown 已接入；发送与停止将在 P2-04 接入 [id:81] [top: 2003, left: 183, width: 1038, height: 88]
+

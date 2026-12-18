@@ -1,0 +1,121 @@
+{
+  "schema": "dsh-native-p05/prompt@1",
+  "generatedAt": "2026-12-18T10:34:49.204Z",
+  "origin": "http://2.0.1.2:3092",
+  "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+  "mode": "queue",
+  "requestId": "20244428-62c4-4729-9e8f-1cb7f9f2da14",
+  "text": "请用约 500 字分点说明 SQL SELECT 的基本用法，直接输出 Markdown：先给一个 sql 代码块（包含 SELECT * FROM t;），随后给 5 条有序列表，其中至少两条包含 2 * 3 = 6 或 2 ** 3 = 8 这样的字面表达式，并以一段粗体总结结尾。不要调用工具。",
+  "textLength": 150,
+  "textSha256": "c97bf7c8b0706be5849435ad551d8521732c25cd08b690066c4fd6a3220d40ee",
+  "baselineCursor": 87,
+  "baselineEventCount": 88,
+  "stateBefore": {
+    "cursor": 87,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "prompt": {
+    "rpcId": "74d7843c-c81e-42f9-af89-6e26b743fb08",
+    "httpStatus": 200,
+    "ok": true,
+    "accepted": true,
+    "value": {
+      "accepted": true
+    },
+    "ms": 18,
+    "error": null,
+    "request": {
+      "requestId": "20244428-62c4-4729-9e8f-1cb7f9f2da14",
+      "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+      "mode": "queue",
+      "content": [
+        {
+          "type": "text",
+          "text": "请用约 500 字分点说明 SQL SELECT 的基本用法，直接输出 Markdown：先给一个 sql 代码块（包含 SELECT * FROM t;），随后给 5 条有序列表，其中至少两条包含 2 * 3 = 6 或 2 ** 3 = 8 这样的字面表达式，并以一段粗体总结结尾。不要调用工具。"
+        }
+      ],
+      "clientTimeZone": "Asia/Shanghai"
+    },
+    "sentAt": "2026-12-18T10:34:43.971Z"
+  },
+  "promptRpcId": "74d7843c-c81e-42f9-af89-6e26b743fb08",
+  "accepted": true,
+  "waitComplete": true,
+  "completed": true,
+  "timedOut": false,
+  "attribution": "user/message.data.source.rpcId === requestId; turn/end after it",
+  "userMessageSeq": 92,
+  "userMessage": {
+    "seq": 92,
+    "time": 1797590084025,
+    "messageId": "8a171c2a-4179-46ed-b7e8-08ceb3bc3956",
+    "sourceKind": "user",
+    "sourceRpcId": "20244428-62c4-4729-9e8f-1cb7f9f2da14",
+    "text": "请用约 500 字分点说明 SQL SELECT 的基本用法，直接输出 Markdown：先给一个 sql 代码块（包含 SELECT * FROM t;），随后给 5 条有序列表，其中至少两条包含 2 * 3 = 6 或 2 ** 3 = 8 这样的字面表达式，并以一段粗体总结结尾。不要调用工具。",
+    "textChars": 150,
+    "textSha256": "c97bf7c8b0706be5849435ad551d8521732c25cd08b690066c4fd6a3220d40ee"
+  },
+  "assistantMessageSeq": 93,
+  "assistantMessageSeqs": [
+    93
+  ],
+  "assistantMessages": [
+    {
+      "seq": 93,
+      "time": 1797590088873,
+      "messageId": "4f340f62-6ea9-4a6b-ad8b-6c0bb80675f6",
+      "turn": 10,
+      "step": 1,
+      "surfaceOp": "append",
+      "interrupted": false,
+      "text": "```sql\nSELECT * FROM t;\n```\n\n1. **基本作用**：`SELECT` 用于从表中检索数据，`*` 表示返回所有列，`FROM t` 指定数据来源为表 t，查询结果以行集合的形式呈现。\n2. **指定列与别名**：将 `*` 换成具体列名可减少不必要的数据传输，用 `AS` 为列起别名能提升结果可读性；例如校验计算列时，可核对 `2 * 3 = 6` 这样的字面表达式。\n3. **筛选与排序**：`WHERE` 按条件过滤行，`ORDER BY` 对结果排序，二者常与 `SELECT` 搭配使用；注意 `WHERE` 作用于原始行，排序则在筛选之后进行。\n4. **聚合与分组**：`COUNT`、`SUM`、`AVG` 等聚合函数可汇总数据，`GROUP BY` 按列分组，`HAVING` 再对分组结果筛选；例如核对幂运算结果时，可核对 `2 ** 3 = 8`。\n5. **限制与去重**：`DISTINCT` 用于去除重复行，`LIMIT` 限制返回条数，分页时可配合 `OFFSET` 使用；同时应避免无条件的全表查询，必要时借助索引提升查询效率。\n\n**总结：SELECT 的核心是明确查询的列、数据来源、筛选条件、排序方式与返回数量，在实际使用中兼顾结果正确性与查询性能。**",
+      "textChars": 562,
+      "textSha256": "becb81eaa1c1cf79599257dcbfe7511bb86b0e15b1093dd7141fee223b797e98"
+    }
+  ],
+  "assistantTextSha256": "becb81eaa1c1cf79599257dcbfe7511bb86b0e15b1093dd7141fee223b797e98",
+  "assistantTextJoinedSha256": "becb81eaa1c1cf79599257dcbfe7511bb86b0e15b1093dd7141fee223b797e98",
+  "turnEndKind": "completed",
+  "turnEnd": {
+    "seq": 95,
+    "time": 1797590088874,
+    "timeIso": "2026-12-18T10:34:48.874Z",
+    "turn": 10,
+    "kind": "completed"
+  },
+  "elapsedMs": 5231,
+  "observedAfterMs": 5219,
+  "polls": 11,
+  "newEventCount": 8,
+  "newEventTypes": {
+    "agent/inbox/spliced": 2,
+    "assistant/message": 1,
+    "step/end": 1,
+    "step/start": 1,
+    "turn/end": 1,
+    "turn/start": 1,
+    "user/message": 1
+  },
+  "newEventSeqRange": [
+    88,
+    95
+  ],
+  "stateAfter": {
+    "cursor": 95,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "idle": true,
+  "eventReadback": {
+    "cursor": 95,
+    "recordCount": 96,
+    "hasMore": false
+  },
+  "error": null,
+  "notes": []
+}

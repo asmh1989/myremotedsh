@@ -1,0 +1,121 @@
+{
+  "schema": "dsh-native-p05/prompt@1",
+  "generatedAt": "2026-12-18T10:34:07.754Z",
+  "origin": "http://2.0.1.2:3092",
+  "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+  "mode": "queue",
+  "requestId": "5bc7c66f-5079-44a0-b6e2-de6ba65a5b66",
+  "text": "请先输出一个 sql 代码块，内容为 SELECT * FROM t; 然后在代码块后另起一段写一句约 60 字的中文说明，必须包含 2 * 3 = 6。直接输出，不要调用工具。",
+  "textLength": 89,
+  "textSha256": "33d65b94441cc76f3a9b87119c4819a04268dd32aea7bcec803a043b975c489f",
+  "baselineCursor": 78,
+  "baselineEventCount": 79,
+  "stateBefore": {
+    "cursor": 78,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "prompt": {
+    "rpcId": "0f3b6545-dd13-4783-89f5-0aeb93ef181c",
+    "httpStatus": 200,
+    "ok": true,
+    "accepted": true,
+    "value": {
+      "accepted": true
+    },
+    "ms": 17,
+    "error": null,
+    "request": {
+      "requestId": "5bc7c66f-5079-44a0-b6e2-de6ba65a5b66",
+      "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+      "mode": "queue",
+      "content": [
+        {
+          "type": "text",
+          "text": "请先输出一个 sql 代码块，内容为 SELECT * FROM t; 然后在代码块后另起一段写一句约 60 字的中文说明，必须包含 2 * 3 = 6。直接输出，不要调用工具。"
+        }
+      ],
+      "clientTimeZone": "Asia/Shanghai"
+    },
+    "sentAt": "2026-12-18T10:34:03.032Z"
+  },
+  "promptRpcId": "0f3b6545-dd13-4783-89f5-0aeb93ef181c",
+  "accepted": true,
+  "waitComplete": true,
+  "completed": true,
+  "timedOut": false,
+  "attribution": "user/message.data.source.rpcId === requestId; turn/end after it",
+  "userMessageSeq": 83,
+  "userMessage": {
+    "seq": 83,
+    "time": 1797590043086,
+    "messageId": "8611f1c1-d4a1-4eb9-8ddd-fdc0506637d5",
+    "sourceKind": "user",
+    "sourceRpcId": "5bc7c66f-5079-44a0-b6e2-de6ba65a5b66",
+    "text": "请先输出一个 sql 代码块，内容为 SELECT * FROM t; 然后在代码块后另起一段写一句约 60 字的中文说明，必须包含 2 * 3 = 6。直接输出，不要调用工具。",
+    "textChars": 89,
+    "textSha256": "33d65b94441cc76f3a9b87119c4819a04268dd32aea7bcec803a043b975c489f"
+  },
+  "assistantMessageSeq": 85,
+  "assistantMessageSeqs": [
+    85
+  ],
+  "assistantMessages": [
+    {
+      "seq": 85,
+      "time": 1797590047629,
+      "messageId": "6364993f-ed32-4692-a36d-c314571f693f",
+      "turn": 9,
+      "step": 1,
+      "surfaceOp": "append",
+      "interrupted": false,
+      "text": "```sql\nSELECT * FROM t;\n```\n\n该 SQL 语句用于查询表 t 的全部记录，不设置筛选条件也不进行排序；若要核对返回行数，可取 2 * 3 = 6 作为示例结果，以检查查询输出是否符合预期。",
+      "textChars": 108,
+      "textSha256": "9a2d02e630995f890097006c7e77e548732f80a6275898d5ce47aa30a5e7b8af"
+    }
+  ],
+  "assistantTextSha256": "9a2d02e630995f890097006c7e77e548732f80a6275898d5ce47aa30a5e7b8af",
+  "assistantTextJoinedSha256": "9a2d02e630995f890097006c7e77e548732f80a6275898d5ce47aa30a5e7b8af",
+  "turnEndKind": "completed",
+  "turnEnd": {
+    "seq": 87,
+    "time": 1797590047630,
+    "timeIso": "2026-12-18T10:34:07.630Z",
+    "turn": 9,
+    "kind": "completed"
+  },
+  "elapsedMs": 4722,
+  "observedAfterMs": 4709,
+  "polls": 10,
+  "newEventCount": 9,
+  "newEventTypes": {
+    "agent/inbox/spliced": 2,
+    "assistant/message": 1,
+    "step/end": 1,
+    "step/start": 1,
+    "turn/end": 1,
+    "turn/start": 1,
+    "user/message": 2
+  },
+  "newEventSeqRange": [
+    79,
+    87
+  ],
+  "stateAfter": {
+    "cursor": 87,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "idle": true,
+  "eventReadback": {
+    "cursor": 87,
+    "recordCount": 88,
+    "hasMore": false
+  },
+  "error": null,
+  "notes": []
+}

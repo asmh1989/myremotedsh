@@ -1,0 +1,54 @@
+== P2-01/02/03 evidence manifest (author evidence + red round-1 audit) ==
+generatedAt: 2026-12-18T18:42:01+08:00
+final HAP sha256: bd46c52e32d17a2e2854092c648e9e2aca75dae9e5af3ff4c3e0f1ae15a094af (3,019,911 B, mtime 2026-12-18 18:33:35.716 +08)
+note: author screenshots/prompts/ui dumps in this manifest are from the fix HAP bd46c52e; red-audit/* files were produced against HEAD 4b067ee / HAP 434669b8 in round 1 (see red-audit/review.md), before the fixes.
+note: manifest.txt is not listed in itself; leak-scan.cjs is the author scanner and leak-scan.txt its output.
+
+files: 47
+f7ef90a3b1246f595575a6a96cccd8e6b33becdd748df6676e78d75b953cd227       4383  build.txt
+aa885310c493cc1d750ca36196bb54337e5095d5ca93caa00aa728d76cd7cfe3     202433  final-01-list.jpeg
+b21c8c0d6f684bc9d49bc1dafc468ac767b147a2fddb17f56ac2ed3796c6f699     225020  final-02-conversation-bottom.jpeg
+c15a8a4785bdd59b40bd0333a808c74db01e450cd6d160bae5330a46f7efcfa6     239290  final-05-new-content-button.jpeg
+5cfa7f6ae5e9f038fb6acc1367d5883cb8445687413210db4d4d35937bea9ca4     149388  final-07-tool-session.jpeg
+25a9aee9a4e7edeb030cfa658919ae914f74faee389cf49f83c1805a7bc38ce1     151306  final-08-copy-toast.jpeg
+8c11e1551938cdb4f189d64cc44905e19531ddfc0e441d2bb357e0d38a7120d6     235451  final-14-static-up.jpeg
+cbea84b4cf4dc979e26f3d0768f2755697159a8b18bd82160f48d15598a3c633     237530  final-16-heading-quote.jpeg
+1b97f06e98d2ec5c3734bc2ddfe7f7219dc3d713ad728d93a4629ef02b8ed5d4     227572  fix-02-after-jump.jpeg
+64fe27d81d39d0249cf73c88b6e72d7b9b23ede28b6a9b95c4214264a1e29f9e     220140  fix-live-03.jpeg
+3f073666decb312963c516557892504debead308b1b0fb1f7bbb0fd788cdc2a6     196863  fix-live-05.jpeg
+23f8201b82aa19553685bed24cbe8ba24ec7336fb7ca5c2ada4505e7ba89cc5a     196610  fix-stream-03.jpeg
+a9ea2bf4ecfca2aa83d82ebfb3b33aa41699c11154e637cf1ff34bc74d70999b     329051  fix-stream-04.jpeg
+87b41111c6d867d4656e0f1cd0c9dc734499ae4503392e929fd5fa69ba810a9c        499  hap-facts.txt
+2e1b9c39bc6172bbd5348d3dc866747a22bddbb37efa83cfdae2c7129ebfaea1       5077  leak-scan.cjs
+bb239d95a744877fb4514a7aed339a3caef0268b1688f90e10d6b459569fc216       1754  leak-scan.txt
+5806ec13a0b0d8d2605e61f1ef2642145b745e993a0a4421850323634d6dbec3       3243  prompts/prompt-final-scroll.json
+169c6a525b211e2862dc37892bd40aa598303775088b4a1adcb5caa3eca13b26       6549  prompts/prompt-final-stream3.json
+a53a07a6338504f3380734219bb48dce989383cfaabe1b2bdf95cdb96969280d       3881  prompts/prompt-fix-literal-stars.json
+c3379f7bd6e591d4727c47645f8e5b855a6a8d8519587ec692cb81d967add4a6       3267  prompts/prompt-fix-scroll.json
+3db55d961c09c7b83e9e4e2b327cd926106d3ff4da037f247f48b9d830d9b1a5       5182  prompts/prompt-fix-stream-markdown.json
+195ee6a362552130b16b2b7a4a8d5a326515ce19cd34aeb952ba55a113391d69       6192  prompts/prompt-rich.json
+abdef0e232461e40fe9b29c33f852bf6099da2b3eeaa33186e7dbadfd4d50738      30348  README.md
+e2bc8fe88e9dd711a674eda2604c132e9678411d44de836b31d500d19a323e64       9329  red-audit/behavior-probes.mjs
+0099df2cae716a66e5a95e4051a2fe98f4f11d622b9173d2dd7057f85b3232a4       9015  red-audit/behavior-probes.txt
+e252447d40a8de1a4b4cc1261867998365a6aeff9f35c2176c5cdd335c4735f3       1877  red-audit/build-check-summary.txt
+1f4bfabae8c0879358207ac989622815cebdfdaa0f9e46f15258fdb25a0c610d       2966  red-audit/build-check.txt
+035c9e2e82eb844b7ca24bb1ed9b24b93a9279c0f64a9e3fa507f730822cd39d      39461  red-audit/consistency-checks.cjs
+4b0a86d518d14189fa9b67779258228165c3e02af93610cd7ecdd677d12006a7       9874  red-audit/consistency-checks.txt
+80ae1ba15cfe79fe34a0f118632853ba5904d48a8a0612e1469f14df52279ca9        550  red-audit/design-tests.txt
+32f54030bc89a2d499f07b05307bf425cb60b2ed7ff1ad2629254896db4e991c       1975  red-audit/device-facts.txt
+021d0bdb933181b52f4ece60beb3def23bc71adea993e7765d68adb0743b9fe5       2831  red-audit/independent-facts.json
+99a4c344cd660cac7fb23c5f9860f5b797ec097108416a92d8934ddcb942a3d0      18578  red-audit/leak-audit-p2.cjs
+01b7d7284f76afa7f4ff5d05a2b2a1d530046d32b16f176cc83f59ea7087bee0       2915  red-audit/leak-audit-p2.json
+8594dd7e8b546e52f806e28ee7cf404e2d8199843ddc78d6d5d71f2f74460d83       2828  red-audit/leak-audit-p2.txt
+e0f04676ecb32d32f926402f2f2d5b3035ad3ba246db795193f5c11f3eac636a      40230  red-audit/review.md
+a301f73f8224b5e2a433cf07046cf439c569ae10f0faa04c49409f07abb24ba7       5107  red-audit/runtime-session-facts.mjs
+c5a153c1d853ae6d027510e31bb8bc91eaef30c4fb5ec31f34b1e62b69112968       1820  red-audit/runtime-session-facts.txt
+f223f0626e605f18a762314ccd8c0679f0a08d2ba2f904a05442e703254bac22       7580  red-audit/unit-tests.txt
+44f4151fe270bcdd5736b80fcea73fca57e26315a76141dedd68ae429eb8b378      29987  ui/final-heading-quote.txt
+a0122a6a179d0731072d46e786d933b1d765a3ea71f2f060bc83e88df4bcb78f      29978  ui/final-table-task.txt
+713c487df0be317e46fc8c3ce5386d9b1e7ce75b2da97776d8b88804c217dbb9      25277  ui/footer-after-snapshot.txt
+8b269ff02813f03e8d46daa57edc920accb431ee561f7baae0dfc23c2703adf1      30191  ui/new-content-after-click.txt
+8e22713b4209c339ada8e9e13e00b98a5b0c915e8f15636aff8a92348ff397a6      30195  ui/new-content.txt
+d3e64e7e7ba9d8ec574253f9bf250d2db2d9001e1809ec654547f0062f41d5b2      25154  ui/older-click.txt
+3a26f409493d17a172762d06aee383c7f8776c3cf38d13ea434f56773b6d324a       3209  ui/tool-session.txt
+cc08aa6463179f0bcfeb89003ba7e92d4d703a3c6025cb97539e7faaff4f021d       7805  unit-tests.txt

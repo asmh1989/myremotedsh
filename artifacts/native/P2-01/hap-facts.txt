@@ -1,7 +1,7 @@
 HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
-sha256: 434669b8545336db6b0f919acaa0c6e6fb7f45c1fa1e5f5e496d3b0eae7d1792
-size_bytes: 3016703
-mtime: 2026-12-18 18:00:13.526 +08:00
-built: HarmonyOS 7 (API 26) debug unsigned (enableSignTask=false); final P2-01/02/03 read-only conversation slice
-unit_tests: 91 pass / 0 fail (node --test tests/unit/*.test.ts)
-notes: recompute after docs-only commits; HAP must not change
+sha256: bd46c52e32d17a2e2854092c648e9e2aca75dae9e5af3ff4c3e0f1ae15a094af
+size_bytes: 3019911
+mtime: 2026-12-18 18:33:35.716 +08:00
+built: HarmonyOS 7 (API 26) debug unsigned (enableSignTask=false); P2-01/02/03 read-only conversation slice, includes red round-1 must-fix changes
+unit_tests: 93 pass / 0 fail (node --test tests/unit/*.test.ts)
+notes: rebuild after MUST-01/02 fix; HAP must not change on docs-only commits

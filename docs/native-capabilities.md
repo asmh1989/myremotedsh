@@ -300,27 +300,36 @@
 
 ---
 
-## 9. P2-01/02/03 只读前置切片：原生对话阅读器（2026-12-18，待红队复核）
+## 9. P2-01/02/03 只读前置切片：原生对话阅读器（2026-12-18；首轮部分通过，修复后待二轮）
 
-> 用户新指示：参考 `https://github.com/ccch1mneyyy/dsh-Go` 的对话 UI，用**原生**做得和 DSH Web 原生一致，并支持实时流、Markdown 预览等。P1-01/02 收口后，lead 优先插入 P2-01/02/03 的**只读阅读器切片**；本节是该切片的实现/自测口径，**不改变 §4/§6/§7 的 P0 历史结论，不把 P2 勾为完成**，`docs/native-workspace.md` 的 P2-01..06 仍为 `[ ]`。红队复核与验收回填另记 `docs/native-acceptance.md`。证据：[artifacts/native/P2-01/README.md](../artifacts/native/P2-01/README.md)。
+> 用户新指示：参考 `https://github.com/ccch1mneyyy/dsh-Go` 的对话 UI，用**原生**做得和 DSH Web 原生一致，并支持实时流、Markdown 预览等。P1-01/02 收口后，lead 优先插入 P2-01/02/03 的**只读阅读器切片**；本节是该切片的实现/自测口径，**不改变 §4/§6/§7 的 P0 历史结论，不把 P2 勾为完成**，`docs/native-workspace.md` 的 P2-01..06 仍为 `[ ]`。红队复核与验收回填另记 `docs/native-acceptance.md`。证据：[artifacts/native/P2-01/README.md](../artifacts/native/P2-01/README.md)。**首轮 red 复核（HEAD `4b067ee` / HAP `434669b8`）= 部分通过（有保留，仅只读切片），MUST-01/02/03 见 §9.1；修复后 HAP `bd46c52e` 已提交，二轮待 red 复核；旧句若与 §9.1 冲突以 §9.1 为准。**
 
 **范围与事实**
 
 - 纯 ArkTS/ArkUI 原生实现；**无 WebView、无 JS 引擎执行模型输出、无远程图片抓取**；dsh-Go（AGPL-3.0，本地只读参考 commit `5f6509746f600c00c7ddf7c668c2f7d7fd012f75`）只借鉴交互与功能，不引入其 Flutter/Dart 代码；DSH Web 只作视觉/信息结构参考（右对齐用户气泡、助手裸 Markdown、折叠推理/工具、底部圆角只读输入区）。
-- 最终 HAP `434669b8545336db6b0f919acaa0c6e6fb7f45c1fa1e5f5e496d3b0eae7d1792`，3,016,703 B，18:00:13.526 +08，debug unsigned；已安装 `dsh_remote_api26`。单测 **91/91**（P1 基线 71 + 本轮 20）；构建 exit 0（新增警告仅 `getContext` 弃用/may-throw、`animateTo` 既有弃用；无错误）。
-- 新增：`core/markdown/markdown.ts`（纯 TS 解析/流式修补/轻量高亮）、`core/protocol/conversation.ts`（行模型/工具配对/流尾与 live 合并）、`components/MarkdownView.ets`、`components/ConversationView.ets`；接入 `workspace/NativeWorkspacePage.ets`，并**共享修复** `core/protocol/stream.ts`：`streamedReasoning` 与正文分离、`start`/snapshot 清两个尾（修复同连接多轮串尾）。P0-05/06 旧单测仍全过；P0 结论不变。
+- **修复后 HAP** `bd46c52e32d17a2e2854092c648e9e2aca75dae9e5af3ff4c3e0f1ae15a094af`，3,019,911 B，18:33:35.716 +08，debug unsigned；已安装 `dsh_remote_api26`。单测 **93/93**（P1 基线 71 + 首轮 20 + 修复 2）；构建 exit 0（`BUILD SUCCESSFUL in 8 s 94 ms`；新增警告仅 `getContext` 弃用/may-throw、`animateTo` 既有弃用；无错误）。**首轮 HAP** `434669b8…` / 3,016,703 B / 18:00:13.526 是 red 首轮受审构建，已被修复构建取代（仅历史的旧截图已删除）。
+- 新增：`core/markdown/markdown.ts`（纯 TS 解析/保守流式修补/轻量高亮）、`core/protocol/conversation.ts`（行模型/工具名 LIFO 近似配对/流尾与 live 合并）、`components/MarkdownView.ets`、`components/ConversationView.ets`；接入 `workspace/NativeWorkspacePage.ets`，并**共享修复** `core/protocol/stream.ts`：`streamedReasoning` 与正文分离、`start`/snapshot 清两个尾（修复同连接多轮串尾）。P0-05/06 旧单测仍全过；P0 结论不变。
 
 **已实现并设备实测（最终 HAP，深色 440×744vp，真实 Host `2.0.1.2:3092` + 真实模型）**
 
-- **P2-01（部分）**：从既有一页 `HistoryEntry[]` 建 `user / assistant / reasoning / tool / notice / error / unknown` 行；同 seq 文本合并；工具调用+结果按名称/callId 配对、孤儿结果独立卡、失败标记；未知/未来 entry 显式保留且不输出原始 JSON；live 记录与历史按 seq union 去重；流式 assistant 行与 reasoning 行分离，最终消息去重。测试会话 `session-cd93f221-697e-4115-b83d-986506a8bf80`（原空「新会话」，经 8 次真实 prompt 后「对话阅读器就绪」：8 用户/8 助手/79 事件）验证多轮历史与实时合并。
-- **P2-02（部分）**：段落、h1–h6、粗/斜/粗斜/删除线/行内代码、转义、引用、有序/无序/任务列表（只读 ☑/☐）、管道表格（表头/对齐/行内样式/独立横滚）、围栏代码（语言标签、自写轻量词法着色、独立横滚、复制 toast、>14 行折叠逻辑、未知语言/超长降级）、http(s) 链接（安全过滤后 `openLink`，失败复制）、图片→`图片：alt` 占位、分隔线；HTML 永不执行按文本。证据：`final-16-heading-quote.jpeg`（h2/h3/粗斜/行内代码/删除线/引用）、`final-14-static-up.jpeg`（任务列表/表格/ts 代码）、`final-03`/`final-06`（代码块高亮与长行横滚边界）、`final-08-copy-toast.jpeg`（「已复制代码」）、`final-07-tool-session.jpeg`（工具折叠卡 `read` 完成）、`final-15-static-up.jpeg`（长用户气泡换行）。工具展开曾在 P0-04 只读会话观察到参数/结果；因结果含本机用户路径，截图不落盘并在 README 披露。
-- **P2-03（部分）**：`session/follow` + `assistantStream:true`；`snapshot`→live；`assistant-stream` 正文/思考分流；45ms 合批，snapshot/error/end/close 立即 flush；完成/`turn/end` 清尾并最终解析；流式未闭合强调/反引号/链接修复、未闭合围栏保持代码到 EOF；真实 700 字 CAP/BASE 回复在最终 HAP 验证：思考阶段「思考过程 生成中 · 449 字」+ spinner（`final3-02.jpeg`），正文阶段 h2/加粗列表/光标（`final3-03.jpeg`），完成后高亮代码块且不再处于生成态（`final-06.jpeg`）；自动跟随全程**未误报**「有新内容」；用户上翻后发真实新消息：位置保持、出现「有新内容 · 回到底部」、点击回底（`final-05-new-content-button.jpeg`）；同一连接连续多轮不串尾；「加载更早消息」在单页夹具上安全到最早（`ui/older-click.txt`）。
+- **P2-01（部分）**：从既有一页 `HistoryEntry[]` 建 `user / assistant / reasoning / tool / notice / error / unknown` 行；同 seq 文本合并；工具调用+结果**按 speaker 工具名 LIFO 近似配对（callId 不参与 result 配对）**、孤儿结果独立卡、失败标记；未知/未来 entry 显式保留且不输出原始 JSON；live 记录与历史按 seq union 去重；流式 assistant 行与 reasoning 行分离，最终消息去重。测试会话 `session-cd93f221-697e-4115-b83d-986506a8bf80`（原空「新会话」，经 **11 次真实 prompt** 后「对话阅读器就绪」：**11 用户/11 助手/104 事件/隐藏 82**）验证多轮历史与实时合并；follow 合并后重算 `historyHasMore`/footer（单页 79/27/104 事件显示「已到最早」，无陈旧旧页按钮）。
+- **P2-02（部分）**：段落、h1–h6、粗/斜/粗斜/删除线/行内代码、转义、引用、有序/无序/任务列表（只读 ☑/☐）、管道表格（表头/对齐/行内样式/独立横滚/表头链接可点）、围栏代码（语言标签、自写轻量词法着色、独立横滚、复制 toast、>14 行折叠逻辑且流式不显示无效「收起」、未知语言/超长降级）、http(s) 链接（安全过滤后 `openLink`，失败复制）、图片→`图片：alt` 占位、分隔线；HTML 永不执行按文本。修复 HAP 证据：`final-16-heading-quote.jpeg`（h2/h3/粗斜/行内代码/删除线/引用）、`final-14-static-up.jpeg`（任务列表/表格/ts 代码）、`fix-stream-03.jpeg`（流式 sql 代码块）、`fix-stream-04.jpeg`（完成态字面 `*`/`2 * 3`/`2 ** 3` 与列表/粗体）、`fix-live-05.jpeg`、`final-08-copy-toast.jpeg`（「已复制代码」）、`final-07-tool-session.jpeg`（工具折叠卡 `read` 完成）。工具展开曾在首轮终端观察到参数/结果；因结果含本机用户路径未留截图/dump，修复 HAP 未重展，**不视为可独立复核证据**。
+- **P2-03（部分）**：`session/follow` + `assistantStream:true`；`snapshot`→live；`assistant-stream` 正文/思考分流；45ms 合批，snapshot/error/end/close 立即 flush；完成/`turn/end` 清尾并最终解析；**流式修补只补半截链接与未闭合反引号，先屏蔽围栏/行内代码；未闭合 `*`/`**`/`~~` 保持字面，不猜测补全**；未闭合围栏保持代码到 EOF。修复 HAP 真实流验证：思考阶段「生成中 · 497 字」+ spinner（`fix-live-03.jpeg`）；正文阶段思考 518 字 +「实时流 · 生成中」+ sql 代码块「生成中…」+ `SELECT * FROM t;`（`fix-stream-03.jpeg`）；完成后字面 `*`/`2 * 3 = 6`/`2 ** 3 = 8` 完整、无错误强调（`fix-stream-04.jpeg`、`fix-live-05.jpeg`）；所保留流式快照未见「有新内容」误报（无连续 scroll 日志，不断言全程）；用户上翻后发真实短消息：位置保持、出现「有新内容 · 回到底部」、点击回底（`final-05-new-content-button.jpeg`、`fix-02-after-jump.jpeg`、`ui/new-content*.txt`）；同一连接连续 11 轮不串尾。
 
 **未实现/未验证/不宣称（必须保留的缺口）**
 
-- **P2-01**：非完整 Block AST/turn 分层；文件变更、审批/提问交互、摘要、附件图片/文件、Todo/Plan/Goal/Jobs/子 Agent 等专门卡未做；工具无实时 running 中间态；同名并发工具仅按最近未配对同名近似；分页前插首个可见键/偏移锚点未恢复（仅不抢底）。
-- **P2-02**：无图片渲染/全屏/换行切换/行号；公式/Mermaid/HTML 预览延后；高亮非语法级；引用/列表嵌套语义简化；链接 `openLink`、>14 行折叠、表格横滚终点未设备实测；复制只验证 toast 未回读剪贴板；工具/推理无复制；浅色/宽折叠/字号/TalkBack 未测；新小文字动作触区约 25–40vp，未达 48vp 推荐值；旧页成功前插路径未在阅读器设备实测。
-- **P2-03**：无自动重连（仅 lost/error 的「重连」按钮，未注入实测）；无 FPS/帧耗时、Emoji/代理对/长 Diff、长会话压测；每次 flush 重建可见行模型/Markdown，未做尾块局部失效；无精确 scroll anchor；45ms 是起测窗口不是性能结论。
+- **P2-01**：非完整 Block AST/turn 分层；文件变更、审批/提问交互、摘要、附件图片/文件、Todo/Plan/Goal/Jobs/子 Agent 等专门卡未做；工具无实时 running 中间态；**同名并发工具仅按 speaker 工具名 LIFO 近似（callId 不参与），结果按调用序到达会互换**；分页前插首个可见键/偏移锚点未恢复；follow 快照一次给全量，**真多页前插成功路径/hidden-only 旧页未设备实测**。
+- **P2-02**：无图片渲染/全屏/换行切换/行号；公式/Mermaid/HTML 预览延后；高亮非语法级；引用/列表嵌套语义简化；链接 `openLink`、>14 行折叠、表格横滚终点未设备实测；复制只验证 toast 未回读剪贴板；工具/推理无复制；浅色/宽折叠/字号/TalkBack 未测；新小文字动作触区约 25–40vp，未达 48vp 推荐值。
+- **P2-03**：无自动重连（仅 lost/error 的「重连」按钮，未注入实测）；无 FPS/帧耗时、Emoji/代理对/长 Diff、长会话压测；每次 flush 重建可见行模型/Markdown，未做尾块局部失效；无精确 scroll anchor；45ms 是起测窗口不是性能结论；流式未闭合强调按字面显示（保守取舍）。
 - **P2-04 仍为只读占位**：手机端发送/停止/多行/草稿/键盘避让等未开始；本轮真实消息全部从电脑端 `tools/native-p05/prompt.mjs` 发出。dsh-Go 的再生成/分叉/版本/引用/编辑/语音/图片/审批提问等属后续 P2/P4/P6，不在本切片。
 
-**与 DSH Web / dsh-Go 的对照**：DSH Web 对话阅读/实时订阅/Markdown/工具折叠这一层，本切片用原生覆盖了主要阅读路径；DSH Web 的发送、停止、编辑重发、附件、交互审批/提问、任务面板、设置等仍未覆盖（P2-04/P2-05/P3+）。dsh-Go 的流式修补、跟随与新内容按钮、折叠推理/工具、代码/表格/任务列表已按原生能力重写；其更丰富的消息动作与移动输入体验未全部移植。**结论：只读对话 UI 达到可演示阶段（lead 自测）；P2-01/02/03 仍待红队独立复核，不标通过；P0 未完成、原生仍实验预览、不得默认切换。**
+**与 DSH Web / dsh-Go 的对照**：DSH Web 对话阅读/实时订阅/Markdown/工具折叠这一层，本切片用原生覆盖了主要阅读路径；DSH Web 的发送、停止、编辑重发、附件、交互审批/提问、任务面板、设置等仍未覆盖（P2-04/P2-05/P3+）。dsh-Go 的跟随与新内容按钮、折叠推理/工具、代码/表格/任务列表已按原生能力重写；其流式修补按更保守的原生口径实现；更丰富的消息动作与移动输入体验未全部移植。**结论：只读对话 UI 达到可演示阶段（lead 自测）；首轮 red = 部分通过（有保留），must-fix 修复后待二轮复核；不标通过；P0 未完成、原生仍实验预览、不得默认切换。**
+
+### 9.1 首轮红队复核与 must-fix 修复（2026-12-18 18:40；待二轮）
+
+- **首轮（HEAD `4b067ee`，HAP `434669b8…`）= 部分通过（有保留，仅只读切片）**：red 独立单测 91/91、design 5/5、增量 build 退出 0 且 HAP 未变、运行时 JSONL 79 事件/seq0..78、13 图逐张审阅、泄漏 0、consistency 107/107；发现 **P2-MUST-01**（流式修补对字面 `*`/`**`/反引号误补）、**P2-MUST-02**（follow 快照合并后旧页/footer 陈旧 + 旧页 no-op + hidden-only 误报）、**P2-MUST-03**（callId 配对文案失实；实际 speaker 工具名 LIFO）；OPEN-52 低项 10 条。详见 `artifacts/native/P2-01/red-audit/review.md`、`docs/native-acceptance.md` §4H、OPEN-49..53。
+- **MUST-01 修复**：`repairStreamingMarkdown` 屏蔽围栏代码块/行内代码后只补半截链接与未闭合反引号，不做 `*`/`**`/`_`/`~~` 全文奇偶补全；`parseInline` 不再对未闭合强调做投机样式（成对强调正常）；`markdown` 单测 11→12（字面 `2 * 3`、`int *p`、`SELECT *`、`2 ** 3`、`**kwargs`、星号列表、围栏后正文、未闭合围栏、成对强调、链接回归）。red PROBE 1–5 重跑已转正确；真流 `prompt-fix-literal-stars`/`prompt-fix-stream-markdown` 验证 `fix-live-05`、`fix-stream-03`、`fix-stream-04`。代价：流式中未闭合强调短暂按字面显示（已披露）。
+- **MUST-02 修复**：`flushConversationNow` 合并 follow 记录后用 `planOlderPage` 重算 `historyHasMore`（单页 79/27/104 事件 → 「已到最早」且无旧页按钮）；`ConversationView.onTick` 改由可见行变化或流式正文/思考变化驱动，hidden-only 不亮「有新内容」；新内容/回底 dump 已留存。**保留**：真多页前插成功路径、旧页锚点、hidden-only 旧页设备造例未实测（follow 快照一次给全量）；README/本节不再声称「旧页加载不抢锚点实测」。
+- **MUST-03 修复（改口径，未实现 callId 配对）**：README、本节、`native-workspace.md` 与代码注释统一为「按 speaker 工具名 LIFO 近似配对；callId 不参与 tool-result 配对；同名并发精确配对未实现」，与已知限制/测试一致并列入 P2-01 完整项。
+- **OPEN-52 低项**：L01 流式隐藏无效折叠标签；L02 表头链接；L04 尾去重按当轮 assistant 跨 notice（`conversation` 9→10 测）；L05 spanKey 含 href/image；L08 注释；L09 绝对措辞；L10 字数（prompt 约 700 字，实际回答 1,388 字符）；L06 新内容 dump 已留存（工具展开仍不可复核）；L07 新增 `manifest.txt` 并明列文件/哈希。保留：精确 callId、>14 行折叠、链接打开、真多页、重连、浅色/宽折叠/TalkBack/触区等缺口。
+- **当前状态**：修复 HAP `bd46c52e…`（18:33:35）/93 测/12 张同 HAP 截图/6 个 prompt JSON（11 次真实 prompt）；red 首轮产物与 `docs/native-acceptance.md` §4H 已提交留痕；**已请 red 二轮复核，结论未定；P2-01/02/03 完整仍未通过，workspace 六个 P2 框保持 `[ ]`，P2-04 仍只读占位，P0/P1 结论不变。**

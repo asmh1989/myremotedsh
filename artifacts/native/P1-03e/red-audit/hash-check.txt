@@ -1,0 +1,17 @@
+PASS P1-03e author manifest: 41 rows, 41/41 worktree bytes, bad=0/missing=0/uncovered=0 :: rows=41 bad=0 missing=0 uncovered=0
+PASS all 42 author files at HEAD equal worktree bytes (blob-identical) :: tracked=42 bad=0
+PASS P1-03a manifest 52/52, bad=0 :: rows=52 bad=0 missing=0 uncovered=0
+PASS P1-03c manifest 65/65, bad=0 :: rows=65 bad=0 missing=0 uncovered=0
+PASS P1-04b manifest 44/44, bad=0 :: rows=44 bad=0 missing=0 uncovered=0
+PASS P1-04c manifest 55/55, bad=0 :: rows=55 bad=0 missing=0 uncovered=0
+PASS P1-04d manifest 59/59, bad=0 :: rows=59 bad=0 missing=0 uncovered=0
+PASS P2-04 manifest 48/48, bad=0 :: rows=48 bad=0 missing=0 uncovered=0
+PASS P2-01 manifest 66/66, bad=0 :: rows=66 bad=0 missing=0 uncovered=0
+PASS P1-03d tree (incl. red-audit 17) unchanged since baseline 085aa8a
+PASS baseline..HEAD changed paths only P1-03e/docs/3 feat files (no historical/P1-03d evidence) :: changed=48 unexpected=0
+red-audit files now: 15 (evidence-check.mjs, evidence-check.txt, hash-check.mjs, hash-check.txt, host-check.mjs, host-device-check.txt, leak-audit.cjs, leak-audit.json, leak-audit.txt, logic-check.mjs, logic-check.txt, review.md, static-check.mjs, static-check.txt, unit-tests-red.txt)
+PASS red-audit exists and contains review/unit/logic/static/evidence/host/leak outputs (leak checked separately)
+git status (at hash-check time; red-audit untracked + acceptance red backfill in progress expected): "M docs/native-acceptance.md\n?? artifacts/native/P1-03e/red-audit/"
+PASS P1-03d closure manifest remains 81 rows (64+17) and hash-valid
+
+summary: checks=13 fails=0

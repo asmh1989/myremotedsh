@@ -1,0 +1,32 @@
+PASS HEAD is docs/evidence a64ad30 :: a64ad309b5d2
+PASS HEAD parent is feat 0a80201, feat parent is baseline 085aa8a
+PASS HEAD commit time 22:52:26 +08, feat 22:49:58 +08
+PASS feat is 3 files +813/-4, docs/evidence is 45 files +3029/-3
+PASS docs commit = 42 P1-03e dir files + 3 docs
+PASS feat changes exactly 3 expected source/test files
+PASS actual feat numstat: core 199, test 250, page +364/-4; total +813/-4 :: {"session-recent.ts":[199,0],"NativeWorkspacePage.ets":[364,4],"session-recent.test.ts":[250,0]}
+PASS page 5898 -> 6258 lines (+364/-4)
+PASS no change outside app/tests/artifacts P1-03e/docs since baseline
+PASS only feat/app tests and P1-03e/docs changed since baseline
+PASS HAP sha/size/mtime equal claim :: 3caa97a86310 3666636 2026-12-18T22:43:24.316Z
+PASS HAP is not in commit diff (ignored build output unchanged from baseline scope)
+PASS updateTime 1797605007576 -> 22:43:27.576 +08; delta 3.260 s :: 2026-12-18 22:43:27.576
+PASS README claims 188/188, 20 files, 13 new tests
+PASS README/device/hap/build agree final HAP sha/size/mtime and 3 builds/3 installs
+PASS build 1/2 hashes/sizes/times present in build/hap facts, disclosed superseded
+PASS no raw build logs retained; build.txt says from %TEMP% p103e-build logs
+PASS device/ui summary list 15 JPEG + 15 dumps
+PASS author evidence lists L1-L13 and states P1-03d MF-1 remains unfixed
+PASS P1 three boxes [ ] and P2 six boxes [ ] in workspace; no [x]; not complete
+PASS HAP-built source has no new default-native/Web change; README/capabilities say not default native / Web 未改
+PASS no default-native or web files were changed since baseline
+PASS acceptance author state still says 待 red in P1 row/§4P.5 (red backfill pending at static-check time)
+PASS author manifest = 41 entries, excludes manifest.txt; 42 files in P1-03e dir currently (with manifest, before red-audit) :: rows=41 dir=42
+PASS manifest header says 41 author + 0 red = 41 entries, pending red
+DOC-FINDING README §8 line 113 says page +368/−4; actual numstat is +364/−4 (README §0/§2/acceptance §4P.1 already say +364/−4).
+DOC-FINDING acceptance §4P.3 line 1356 says page +368/−4; actual is +364/−4 (total feat +813/−4).
+DOC-FINDING README §1.2 line 30 says P0-04 same-minute rows sort by sessionId asc; host-after shows all 24 updatedAt are unique (22:24:00.266, 22:23:58.245, 22:23:56.201, 22:23:49.960) and observed order follows updatedAt, not sessionId; actual tie-break is unit/synthetic only.
+DOC-FINDING README §1.6/§6 L5 (and acceptance §4P.2 line 1352) say shortSessionId is first 8 chars; session-create.ts:97-98 returns first 18 chars + ellipsis (device shows session-814ba92c-3…).
+DOC-FINDING recent rows use plain ForEach keyed only by sessionId without a revision salt; prior P1-03a README/acceptance observed ArkUI ForEach reuses children when key unchanged (projectRenderKey fix); same-key rename/refresh content-update path not device-tested in this slice.
+
+summary: checks=25 fails=0; docFindings=5

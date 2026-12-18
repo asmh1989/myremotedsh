@@ -1,16 +1,18 @@
 == P1-03e/04e recent session view (recency order + origin filter + stable-key local paging; flat local view) slice evidence manifest ==
-generatedAt: 2026-12-18T14:52:26.875Z (author state; red-audit not yet included; author 41 + red 0 = 41 entries)
-status: author self-test complete (2026-12-18 22:35-22:48 +08); red independent review pending; not complete; P1/P2 boxes unchecked.
+generatedAt: 2026-12-18T15:06:14.292Z (lead closure state after red task-30; red-audit 15 files included unchanged; author 41 + red 15 = 56 entries)
+status: red independent review complete (task-30, 2026-12-18 23:03 +08; conclusion 通过（有保留，仅切片）; unresolved must-fix 0; R-L1-R-L6 low items; lead closure 2026-12-18 23:06 +08; task-31 final lightweight review pending; not complete; P1/P2 boxes unchecked).
 scope: slice only - local 项目树/最近 view toggle; flat recent view sorted by session/list updatedAt desc (sessionId asc tie-break, Host pinnedSessionIds first); origin=subagent/side excluded on tree+recent (Web sessionVisible); local page size 10 with explicit load-more 10->20->24 and stable sessionId keys; local search/filter/archived-empty/no-match; no server-side pagination/search; no Host writes.
 builds: 3 successful builds (0 failed), 3 installs (one per build; builds 1-2 disclosed superseded UI iterations); evidence bound to build 3 only: HAP 3,666,636 B, mtime 2026-12-18 22:43:24.316 +08, sha256 3caa97a863100c11cd592b9cf408135c3369ddb66a503e16f58a648d3993d443; BUILD SUCCESSFUL in 10 s 945 ms, 33 tasks 17 executed/16 up-to-date; updateTime 1797605007576 = 22:43:27.576 +08; Mission #165 FOREGROUND.
-tests: 188 pass / 0 fail / 20 files (old 175 + new tests/unit/session-recent.test.ts 13); node --test tests/unit/*.test.ts; outputs in unit-tests.txt.
-host state: read-only after vs P1-03d host-before: 24 sessions JSON-identical, 2 projects B(0dc16202...,3) -> A(74bf1a10...,3) both same-name, ungrouped 18, archived [], pinned []; host-readonly-check.txt 13/13 PASS; this slice app write RPC = 0 (no workspace/* or session/* writes; device flow local-only; long-press menu opened then closed). Capture helper pairing may touch credentials ledger only, not session/workspace data.
-evidence: 15 unique 1320x2232 JPEG (final-01..final-15) + 15 readable UI dumps (ui-01..ui-15) + host-after.json + host-readonly-check.cjs/.txt + device-facts.txt + hap-facts.txt + build.txt + unit-tests.txt + ui-evidence-summary.txt + README.md + leak-scan.cjs/.txt + manifest.txt.
-pending/limits: origin filter and pinned ordering are unit/static only (device origin all empty, pinned []); blank rows all shown (11; app existing behavior, not Web current-blank-only); shortSessionId displayed in recent subtitle; local slice over all 24 loaded rows, no session/search or server paging; cwd-fallback/0-project recent path not device-tested; non-empty archived recent not device-tested (only archived-empty); recent row click-to-open history not tapped (long-press menu only); P1-03d MF-1 0-project create limitation remains unfixed; P1-03/04/05/P2-04 full items remain incomplete.
-authorship: 41 author files + 0 red-audit files = 41 entries
-files: 41
+tests: 188 pass / 0 fail / 20 files (old 175 + new tests/unit/session-recent.test.ts 13); node --test tests/unit/*.test.ts; outputs in unit-tests.txt; red independently re-ran 188/188 and logic 51/51, static 25/25, evidence 56/56, host 11/11.
+host state: read-only after vs P1-03d host-before: 24 sessions JSON-identical, 2 projects B(0dc16202...,3) -> A(74bf1a10...,3) both same-name, ungrouped 18, archived [], pinned []; host-readonly-check.txt 13/13 PASS; this slice app write RPC = 0 (no workspace/* or session/* writes; device flow local-only; long-press menu opened then closed). Red verified runtime session JSONL latest 21:32:42 and workspace.json 22:03:31 precede the slice window; only .credentials.yaml changed at 22:47:26 via read-only helper pairing. Capture helper pairing may touch credentials ledger only, not session/workspace data.
+evidence: 15 unique 1320x2232 JPEG (final-01..final-15) + 15 readable UI dumps (ui-01..ui-15) + host-after.json + host-readonly-check.cjs/.txt + device-facts.txt + hap-facts.txt + build.txt + unit-tests.txt + ui-evidence-summary.txt + README.md + leak-scan.cjs/.txt + red-audit/ 15 files + manifest.txt.
+red-audit (15, unchanged): review.md, unit-tests-red.txt, logic-check.mjs/.txt, static-check.mjs/.txt, evidence-check.mjs/.txt, host-check.mjs/host-device-check.txt, hash-check.mjs/.txt, leak-audit.cjs/.json/.txt; red leak final scan pass=true (1512 text / 547 known values / 0 hits, 0 high-risk, 0 new user-path, 0 screenshot); expected closure manifest 56 = 41 author + 15 red.
+pending/limits: R-L1 (ForEach keyed by sessionId without revision salt; same-key content update such as rename-from-recent/refresh/project rename not device-verified; static risk only, not reproduced, not counted as must-fix; disclosed as README L14, next slice fixes key/data source and re-verifies); R-L5 all-hidden-origin uses no-match card title + ineffective clear button (README L15); R-L6 ui-07 captures only first 2 of 4 P0-04 rows, 4/4 count visible (README L16); origin filter and pinned ordering are unit/static only (device origin all empty, pinned []); blank rows all shown (11; app existing behavior, not Web current-blank-only); shortSessionId is first 18 chars + ellipsis; local slice over all 24 loaded rows, no session/search or server paging; cwd-fallback/0-project recent path not device-tested; non-empty archived recent not device-tested; recent row click-to-open history not tapped; P1-03d MF-1 0-project create limitation remains unfixed; P1-03/04/05/P2-04 full items remain incomplete.
+line endings: manifest hashes are worktree bytes. 41 author files are blob-identical; red-audit 15 worktree files match the red delivery snapshot. Six red text outputs (evidence-check.txt, hash-check.txt, host-device-check.txt, logic-check.txt, static-check.txt, unit-tests-red.txt) were generated with CRLF and are normalized to LF in Git blobs by repo text/eol=lf; HEAD blob hashes for those 6 differ from manifest/red snapshot, which are authoritative for red delivery. No red worktree bytes were changed by lead.
+authorship: 41 author files + 15 red-audit files = 56 entries
+files: 56
 6b7a204c150a62824bf29672fca6f6b04ab622a6eae3301b81510690df9b7138     3336  build.txt
-a1eca6503571dc9b96f42e35e4f5d1e77eaf6f5029370252fc030bb76202ae0b     7445  device-facts.txt
+1ed744f827fb37b3368072d61bc62b30e03268788d97e2ddaaa5601ff4a11b05     7719  device-facts.txt
 89d2dc74c6eae25e656a2d0660524353b868123923e55d5424c9027eaf9ab7e3   197169  final-01-baseline-tree.jpeg
 31219ab990263c726b9a3facd1344c3402ddc6b6f93beaa68cf6c54e0bd82eb5   209357  final-02-recent-first-page.jpeg
 b206fcd1401e7517878324d3480bc0af034f8deda25612aa1e6a38edf2742e79   214357  final-03-recent-page10-bottom.jpeg
@@ -31,8 +33,23 @@ a7e4aedf5c3cd86925779267459f165ffadad3239d54658357b3eb9d30e7700b    11750  host-
 4119acdda22fa0d6ddacb3efd02f5190da9ea4330f9bfdc741f7ad7dbecb35de     4711  host-readonly-check.cjs
 e2d1fb1f2e93682cacbf9f3d6c2a3f7bc83ec3ee8a185134d98918553dfdaee2     1860  host-readonly-check.txt
 a95b7e6c9a11bf5982ae643781618f0af1015183ab2526b2d1da4da36653396c     7617  leak-scan.cjs
-cabcde93c4266c8133424f52201e75d1bcfe21ae71ad148ca6d9673941606dd1     2922  leak-scan.txt
-424262bbf4e9f40d4b0a61120613659151ae0449fc9f074b4a3588ed0d2db68f    22615  README.md
+f54acdbadd8d95297406286e0d43dc0fbbe063de75355f87e7174039043e6049     2922  leak-scan.txt
+a083800542a1b0a893e6ba8697a763926ae9d87beab365d7eb3ebeaaa2731d58    30844  README.md
+171745405406236d3a24e9384099804935913f48251fc659f20ce2a3218a6423     9442  red-audit/evidence-check.mjs
+642d0795975f5b6ea5b541a24c11fed5a3772d4edd7d58586bc4f4f11da810f4     3960  red-audit/evidence-check.txt
+c14cba03583a464183c067040a31605b6db42c9e785f137945ea6d345f1aca03     5133  red-audit/hash-check.mjs
+2d3f749841c6ff5cfb6cab4d66ec188d92c414d0e926ff83e2c30101e9c03223     1603  red-audit/hash-check.txt
+a919945b23678b93dd1a99256fdd2ce7ef7d76155a254a5b84d1f3377a774926     6048  red-audit/host-check.mjs
+8fb238a76fc63f3210c403cb9b8ef24ac6d524007fd31f2473e9bf279fe29759     2023  red-audit/host-device-check.txt
+fe13d655ad98a73d3d683b5ef6bb1fd3016c5cc0ad59533ccfe4c8bfb42e4db2    19528  red-audit/leak-audit.cjs
+835739bbacc6be7ffe02468ef06f9f2922a3da6317f79003dd893094b8317e9d     3033  red-audit/leak-audit.json
+6aca363e69283339036194b5087d1b165f3b11372af6a7cd33ae4780ba36065d     3076  red-audit/leak-audit.txt
+453ad1fd7271a36907358932c69583f2371c1b76d73cb893cfb47419af940e09    15681  red-audit/logic-check.mjs
+1f95b5a4d9bbc0fef84a8bd4036b3fa1ff1b78adedf979edd0282861ba0ffe17     3890  red-audit/logic-check.txt
+4de63b39486f0455736c06ca5796ed4896c0fe1ec7ea951e3907e77afd0b9f0d    16644  red-audit/review.md
+8a38583854e30427168526571669bddec129e070c79169c22b8b282d7529e620    10666  red-audit/static-check.mjs
+953414835c5d899155cfa08b51c9134ecf63445f328a04a31819fe93502a67be     3023  red-audit/static-check.txt
+8a247dfa57ffca37a40178a5cc7a42e5601e248ada758118d0defcd10f80a2d2    16289  red-audit/unit-tests-red.txt
 ef7fff2fc43efead156df72d83371650898614104fa48a3fda7b1f9d52f54702    15855  ui-01-baseline-tree.txt
 560d33566bafeabe3ee3a7fbec6ec48a25f2331177e72c04fee6dfc8e90f5a2b    15106  ui-02-recent-first-page.txt
 4590733781848e5729343078c2cc110eeb75e33c5aa891a1e9e83db7877f8443    16088  ui-03-recent-page10-bottom.txt
@@ -48,5 +65,5 @@ d1e4389f4e3ddee1c2ca0b36fc4a828bd445a726606cab10841b5af8c0508ddf    17010  ui-10
 04329a6637738e7dba74a905e569e29b87e81bdae76182f401010623efddd2aa    16966  ui-13-recent-row-menu.txt
 9e47e0f8638ce97ad92b4df0130b6e13a9352d995e76f0b9294e5397bb240146    15909  ui-14-tree-return.txt
 88af19edeef970d1b532427a47db274567086a1b388f50fe2b22cc4f7174ddf3    15140  ui-15-recent-reentry.txt
-1b769b3430173956232521dd8ac588c2ec4edcd2751d500f662780a1da86e8d0     4833  ui-evidence-summary.txt
+4f0fdafc3ce90f020dea94ed415447fad4f34776cbf479303fba9b2dbedc0118     5021  ui-evidence-summary.txt
 5ddb19ce3013626b2e2fa75e1317bf84887145af446390dc3dae9a16038a6e70    16089  unit-tests.txt

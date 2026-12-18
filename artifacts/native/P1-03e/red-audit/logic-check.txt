@@ -1,0 +1,53 @@
+PASS host-after is 24 unique sessions
+PASS all: total/matched 24, excluded 0, pinned 0
+PASS all: recent order is independent updatedAt desc + sessionId asc
+PASS all: first row is 22:43 fixture top (21:32), not test fixture assumptions :: session-814ba92c-329
+PASS all: page1 visibleRows 10, remaining 14, hasMore
+PASS all: 10 -> 20 -> 24 (visibleRows), stable prefixes
+PASS all: after 2nd load remaining 0/hasMore false; visibleLimit clamps to matched
+PASS all: paging state +10 gives state 30 but view clamps to 24, still hasMore false
+PASS host 24 updatedAt all unique -> device tie-break not exercised; only unit/synthetic :: unique=24/24
+PASS synthetic tie: updatedAt equal sorts sessionId ascending (a before b)
+PASS P0-04 search: matched 4 / total 24, visible 4, hasMore false
+PASS P0-04 rows equal independent sessionMatchesQuery set, ordered by recency
+PASS P0-04 4 rows: 9046/95f8/26d5/f7ef titles include 同名目录 B/只读工具会话/多轮会话/空对话
+PASS blank filter: matched 11/24, first page 10, remaining 1
+PASS blank filter load more: 11/11, hasMore false
+PASS no-such-xyz: matched 0, total 24, hasNoMatch true, emptyAll false
+PASS empty snapshot: emptyAll true, hasNoMatch false
+PASS running filter on host data: 0 matched, 24 total
+PASS origin: trim/lower subagent/side excluded; fork kept; counts :: p2,p1,p3,a,b,fork
+PASS origin: pinned hidden id ignored; pinnedCount=2; pin order preserved before recency
+PASS pinned respects search/filter match set (p2 not running dropped; p1/p3 pinned order) :: p1,p3
+PASS pure builder all-hidden: total 0/matched 0/excluded 2/emptyAll true/hasNoMatch false
+PASS page wrapper formula: all-hidden maps to hasNoMatch=true (documented origin explanation path; note title becomes 没有匹配的会话)
+PASS input array and rows are not mutated
+PASS tie break: updatedAt equal sorts a before b
+PASS pinned duplicate dedupe + missing ignore
+PASS normalizeRecentPageSize: NaN/0/neg fallback 10, floor 3.9=3, 1=1
+PASS clampRecentVisibleLimit grid invariants (page-min/ceiling) hold
+PASS data shrink below old limit: view tightens to 14; later grow with same state 30 reveals 24 (state not reset by refresh)
+PASS filterSidebarSessions drops 2 hidden, keeps 24 fresh rows
+PASS official tree on filtered pool: total 24, matched 24, no hidden rows
+PASS official tree on origin-filtered empty pool: total 0/matched 0 (tree applies filterSidebarSessions upstream)
+PASS cwd fallback builder on filtered pool: total 24, matched 24
+PASS recent rows all findable in tree groups (all/running/blank) -> owner group non-empty; fallback unused on host data :: missing=0
+PASS first recent row owner group is Host project same-name (context same as device menu)
+PASS page default sessionViewMode=tree, recentVisibleLimit=RECENT_PAGE_SIZE
+PASS page has no persistent storage for recent view state
+PASS reset: setSessionViewMode calls resetRecentPaging
+PASS reset: onSessionQueryChange calls resetRecentPaging
+PASS reset: setSessionFilter calls resetRecentPaging
+PASS reset: toggleArchivedView calls resetRecentPaging
+PASS reset: clearSessionFilters calls resetRecentPaging
+PASS loadMoreRecent: only if hasMore, adds exactly RECENT_PAGE_SIZE, no RPC
+PASS recent ForEach stable sessionId key and unique id prefix
+PASS paging ids exist: recent-paging, recent-load-more
+PASS recent row handlers share openHistory + openSessionMenu(ownerGroup)
+PASS RecentSessionList is conditional on recentViewActive; tree groups unchanged when recent
+PASS feat page diff adds no sdk.call/network/persistence calls
+PASS recent module has no RPC/network/fs/persistence imports
+PASS shortSessionId slices 18 chars (not 8) — README/acceptance "前 8 位" wording is inaccurate
+PASS device subtitle sample shows session-814ba92c-3… = first 18 chars + ellipsis :: session-814ba92c-3…
+
+summary: checks=51 fails=0

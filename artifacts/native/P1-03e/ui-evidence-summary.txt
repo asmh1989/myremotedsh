@@ -16,7 +16,7 @@ All captures are from the final build-3 HAP (`3caa97a8…`), 1320x2232 px, 440x7
 06  22:45:22  final-06-recent-all24-top.jpeg / ui-06-recent-all24-top.txt
     Scroll top after all loaded: summary `最近 · 共 24 个会话 · 已显示 24/24`; same first rows.
 07  22:45:30  final-07-recent-search-p0-04.jpeg / ui-07-recent-search-p0-04.txt
-    Search `P0-04` locally: `最近 · 匹配 4 / 24 · 已显示 4/4`; filter detail blank 1; 4 rows (同名目录 B / 只读工具会话 / 多轮会话（4 轮） / 空对话（未发消息）); paging reset to first page.
+    Search `P0-04` locally: `最近 · 匹配 4 / 24 · 已显示 4/4`; filter detail blank 1; viewport screenshot/dump capture only the first 2 rows (同名目录 B / 只读工具会话); remaining 2 (多轮会话（4 轮） / 空对话（未发消息）) are inferred from host-after 24 rows + local rule, not directly visible here (R-L6); all 24 updatedAt unique (no tie observed); paging reset to first page.
 08  22:45:34  final-08-recent-blank-top.jpeg / ui-08-recent-blank-top.txt
     Clear search + tap 空对话 filter: `最近 · 匹配 11 / 24 · 已显示 10/11 · 还有 1`; filter detail blank 11; blank rows across same-name/未分组.
 09  22:45:54  final-09-recent-blank-bottom.jpeg / ui-09-recent-blank-bottom.txt

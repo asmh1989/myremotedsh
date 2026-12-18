@@ -23,7 +23,7 @@ Device flow captured (15 JPEG + 15 readable dumps; all from build-3 HAP)
 04 22:44:22 tap load-more once + scroll bottom: `已显示 20 / 24 条 · 还有 4 条`; button = `加载更多（剩余 4）`; rows 11–20 include ungrouped and same-name project rows; last visible `P0-04 同名目录 B` with group label same-name.
 05 22:44:44 tap load-more again + scroll bottom: `已显示 24 / 24 条 · 已全部显示`; no load-more button; rows include P0-04 4 rows + 请求回复链路已通; total 24 rows visible across scroll.
 06 22:45:22 scroll top after all loaded: summary `最近 · 共 24 个会话 · 已显示 24/24`.
-07 22:45:30 search `P0-04` (focused search + `uitest uiInput text`, then keyEvent Back): `最近 · 匹配 4 / 24 · 已显示 4/4`; filter detail `视图：最近 · 状态筛选：全部 · 匹配中运行中 0 · 空对话 1 · 仅当前列表 · 已排除 subagent/side 0`; 4 rows = P0-04 同名目录 B / 只读工具会话 / 多轮会话（4 轮） / 空对话（未发消息）; page reset to first page.
+07 22:45:30 search `P0-04` (focused search + `uitest uiInput text`, then keyEvent Back): `最近 · 匹配 4 / 24 · 已显示 4/4`; filter detail `视图：最近 · 状态筛选：全部 · 匹配中运行中 0 · 空对话 1 · 仅当前列表 · 已排除 subagent/side 0`; summary shows 4 / 24 matched, 4/4 displayed; viewport screenshot/dump capture only the first 2 rows (P0-04 同名目录 B / 只读工具会话); the other 2 (多轮会话（4 轮） / 空对话（未发消息）) are identified from host-after data + local rule, not directly visible in this viewport (R-L6). All 24 updatedAt values are unique; no sessionId tie observed on device. Page reset to first page.
 08 22:45:34 clear search + tap 空对话 chip: `最近 · 匹配 11 / 24 · 已显示 10/11 · 还有 1`; filter detail blank 11; rows are blank rows across projects/un-grouped; clear button visible.
 09 22:45:54 scroll bottom after blank filter: `已显示 10 / 11 条 · 还有 1 条`; button `加载更多（剩余 1）`.
 10 22:46:09 tap load-more + scroll bottom: `已显示 11 / 11 条 · 已全部显示`; no load-more button; last blank row `P0-04 空对话（未发消息）`.

@@ -1,0 +1,58 @@
+PASS 15 expected JPEGs exactly, 15 expected dumps exactly :: jpeg=15 dump=15
+PASS 15 JPEG all 1320x2232, 15/15 byte-unique :: final-01:197169:89d2dc74c6 final-02:209357:31219ab990 final-03:214357:b206fcd140 final-04:214808:06ec379715 final-05:213760:36f3839599 final-06:208021:30bd6c3b42 final-07:209004:3e4734c04f final-08:216376:7235204216 final-09:206661:4f49c756d6 final-10:208866:9d7e93a6bb final-11:186921:a94cf3c731 final-12:190442:0fef43a073 final-13:151585:3a1ccd85d4 final-14:197192:b5cfd5004e final-15:209251:9c9894f325
+PASS JPEG sizes match ui-evidence-summary declared? (summary has no per-file sizes; README only count)
+PASS dump 01 has Generated header
+PASS ui-evidence-summary lists 22:43:35 for 01
+PASS dump 02 has Generated header
+PASS ui-evidence-summary lists 22:43:41 for 02
+PASS dump 03 has Generated header
+PASS ui-evidence-summary lists 22:44:01 for 03
+PASS dump 04 has Generated header
+PASS ui-evidence-summary lists 22:44:22 for 04
+PASS dump 05 has Generated header
+PASS ui-evidence-summary lists 22:44:44 for 05
+PASS dump 06 has Generated header
+PASS ui-evidence-summary lists 22:45:22 for 06
+PASS dump 07 has Generated header
+PASS ui-evidence-summary lists 22:45:30 for 07
+PASS dump 08 has Generated header
+PASS ui-evidence-summary lists 22:45:34 for 08
+PASS dump 09 has Generated header
+PASS ui-evidence-summary lists 22:45:54 for 09
+PASS dump 10 has Generated header
+PASS ui-evidence-summary lists 22:46:09 for 10
+PASS dump 11 has Generated header
+PASS ui-evidence-summary lists 22:46:55 for 11
+PASS dump 12 has Generated header
+PASS ui-evidence-summary lists 22:46:58 for 12
+PASS dump 13 has Generated header
+PASS ui-evidence-summary lists 22:47:07 for 13
+PASS dump 14 has Generated header
+PASS ui-evidence-summary lists 22:47:11 for 14
+PASS dump 15 has Generated header
+PASS ui-evidence-summary lists 22:47:14 for 15
+PASS dump Generated times strictly ascending :: 22:43:35,22:43:41,22:44:01,22:44:22,22:44:44,22:45:22,22:45:30,22:45:34,22:45:54,22:46:09,22:46:55,22:46:58,22:47:07,22:47:11,22:47:14
+PASS all dumps are readable converted text (not raw JSON); header says raw JSON not retained
+PASS dumps use non-zero-area converted layout and contain no credential-ish keys
+PASS ui-01 baseline: tree label + 24/Host2/ungrouped18 + 新项目 enabled
+PASS ui-02 recent first page: summary 10/24 还有14, recent card, pinned 0/excluded 0
+PASS ui-03 page10 bottom: 10/24 paging + load-more 14
+PASS ui-04 page20 bottom: 20/24 + load-more 4 + P0-04 同名目录 B
+PASS ui-05 all24 bottom: 24/24 已全部显示, no load-more, last rows P0-04 x4 + 请求回复链路已通
+PASS ui-06 all24 top: summary 24/24, no load-more
+PASS ui-07 search P0-04: 匹配4/24 已显示4/4, blank 1, search text P0-04, 4 match rows computed (2 visible in dump)
+PASS ui-08 blank filter: 匹配11/24 已显示10/11 还有1, blank 11
+PASS ui-09 blank bottom: 10/11 还有1 + load-more 1
+PASS ui-10 blank complete: 11/11 已全部显示, no load-more, last row P0-04 空对话
+PASS ui-11 no-match: no-such-xyz, 没有匹配的会话, 24 个会话, 清除搜索与筛选, no RPC
+PASS ui-12 archived empty: archived label, no-match message, 新项目 disabled, 清除
+PASS ui-13 row menu: owner same-name+cwd, short ID, rename/archive/cancel/close, corrected footer
+PASS ui-14 tree return: tree label + 24/2/18
+PASS ui-15 recent reentry: 10/24 还有 14 (paging reset)
+PASS all device dumps show excluded=0 and pinned=0 (origin/pin only unit/static)
+PASS host-after vs P1-03d host-before: sessions & workspace follow JSON identical
+PASS host-after 24/24 unique, 11 blank, 0 running, 2 projects B->A, 3+3, 18 ungrouped, archived/pinned []
+PASS host snapshots sanitized: no real user profile path, no owner token/cookie fields
+PASS host-after captured after P1-03d before, both before slice end (22:47:26 +08); helper-only credentials ledger note in host-after? not in JSON
+
+summary: checks=56 fails=0

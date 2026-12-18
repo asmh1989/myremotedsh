@@ -4,11 +4,11 @@ P2-04d device / manual test facts
 Device: hdc target 127.0.0.1:5555 (emulator); HarmonyOS 7.0.0.107 (SP8DEVC00E999R4P11) / API 26 toolchain; display 1320x2232 px = 440x744 vp; dark theme; single-column (<600 vp); app com.asmh1989.dshremote.
 App under test: P2-04d HAP 350adccb... (3,969,243 B, build 1 final); installed once 01:41:14.842-01:41:15.439; cold started twice (see hap-facts.txt).
 Sessions used: A = session-814ba92c-3295-46fd-9962-ac26d6ae1fa3 (title "P2-04C 模型选择通过", blank=false, preset standard/selectable=false after its turn; model High); B = session-a2962f22-26a1-48ed-9564-266919f1d270 (title null -> UI "新会话", blank=true, preset standard/selectable=true; model Low). Neither session's data was created/changed by this slice except the two B preset selections.
-Host state at start: 24 sessions; workspace group 3 sessions, empty(blank) 1; roster standard/chat/ptc/minimal/cordis with standard default; A standard locked; B standard selectable.
+Host state at start: 24 sessions (Host projects 2 + ungrouped 18; project group has 3 sessions, blank 1); workspace baseline items 2; roster standard/chat/ptc/minimal/cordis with standard default; A standard locked; B standard selectable.
 Device time window: 2026-12-19 01:41:25-01:43:00 +08 (captures); Host snapshots 01:41:10.604 / 01:41:46.841 / 01:43:06.169 +08.
 
 Test path (all taps via hdc shell uitest uiInput; each step captured with uitest dumpLayout + snapshot_display):
-1. Cold start -> list: 24 sessions, group 3, empty 1; A title present; B "新会话".
+1. Cold start -> list: 24 sessions (Host projects 2 + ungrouped 18; group 3 sessions / blank 1); A title present; B "新会话".
 2. Open B -> composer shows Preset "standard", model "vigo-dsv41-flash · Low"; events 5 / user 0 / assistant 0 / hidden 5.
 3. Tap preset row -> "Agent Preset" bottom sheet: current standard (会话记录; 可切换); lock line 可切换：会话尚未开始首轮; five Host options standard(默认,当前)/chat/ptc/minimal/cordis; roster has no display names (ids shown).
 4. Tap chat -> picker closes; chip "chat"; note "已切换：chat（Host 已确认；会话级）"; events 6/0/0/0/6. Host: B agentPreset "chat", asOfSeq 5, event seq5 agent-preset/selected {agentPreset:"chat"} at 01:41:38.721.
@@ -19,9 +19,9 @@ Test path (all taps via hdc shell uitest uiInput; each step captured with uitest
 9. Tap preset row -> picker current standard (会话记录; 已锁定); lock line 已锁定：会话已开始首轮（Host agent-preset/locked）; all four non-current rows show 锁定; only standard current.
 10. Tap locked chat row -> no effect: UI byte-identical to before (10/11 identical JPEG+XML); picker stays, current standard locked, no error; Host A stays events 23 / asOfSeq 22 and B stays events 7.
 11. System Back while picker open -> picker closes, A retained (byte-identical to step 8 screenshot); then 返回会话列表.
-12. Second cold start -> list: 24 sessions, group 3, empty 1, A title, B 新会话.
+12. Second cold start -> list: 24 sessions (Host projects 2 + ungrouped 18; group 3 sessions / blank 1), A title, B 新会话.
 13. Open B -> chip standard, model Low, events 7; open picker -> current standard (会话记录; 可切换), 5 options; system Back closes picker (byte-identical to B open); system Back again -> list.
-14. Open A -> chip standard · 已锁定; model High; events 23/1/1/0/21; open picker -> locked current standard; tap scrim at (660,400) -> picker closes, A retained (byte-identical to A open); 返回会话列表 -> final list: 24 / group 3 / empty 1 / A title / B 新会话.
+14. Open A -> chip standard · 已锁定; model High; events 23/1/1/0/21; open picker -> locked current standard; tap scrim at (660,400) -> picker closes, A retained (byte-identical to A open); 返回会话列表 -> final list: 24 (Host projects 2 + ungrouped 18; group 3 sessions / blank 1) / A title / B 新会话.
 
 Host writes caused by this device path: exactly 2 x agentPresets/select on B (chat, then standard). No session/prompt, stop, create, rename, archive, pin, model/selection, workspace write. Locked-row tap, Back, scrim close and all reads caused no additional Host events (A 23 unchanged; B 6->7 only from the two selections; Home stat diff only B log/projcache + credential store stat; see host-facts.txt).
 

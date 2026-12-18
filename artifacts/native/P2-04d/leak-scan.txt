@@ -1,12 +1,12 @@
 == P2-04d author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T17:46:14.693Z
+generatedAt: 2026-12-18T17:54:05.266Z
 text files scanned: 26 (P2-04d evidence + changed docs/sources/tests; excludes scanner output, manifest, XML dumps and red-audit)
 images in P2-04d: 21 JPEG; PNG in dir: 0; XML dumps: 21
 image bytes are not text-scanned; the retained JPEGs show mock/empty sessions plus the existing A session from P2-04c (prompt "请只回复：P2-04C 模型选择通过。" / reply "P2-04C 模型选择通过。"), Host preset ids, model id np/vigo-dsv41-flash and reasoning labels; no credentials/tokens.
 image dimensions all 1320x2232: true; unique image sha256: 17 of 21; expected no-change duplicate pairs: final-09-a-open-locked.jpeg = final-12-a-after-back-closed.jpeg; final-10-a-picker-locked.jpeg = final-11-a-locked-click-nochange.jpeg; final-14-b-after-coldstart.jpeg = final-16-b-after-back-closed.jpeg; final-18-a-after-coldstart.jpeg = final-20-a-after-scrim-close.jpeg
 docs/native-acceptance.md is not in the author scanner scope (it has pre-existing baseline lines); red should include it in the full repo scan.
 host-before/mid-chat/after.json are sanitized snapshot helper output: fixture cwd prefixes are %TEMP%; origin http://2.0.1.2:3092; session/workspace UUIDs are non-secret; no owner URL/token/cookie/credential; B events are empty-session setup + two agent-preset/selected events; A events are briefs only (no system/prompt text); app never reads the Host config/credential store.
-P2-04d home inventory is stat-only (relative name, size, mtimeMs): NO file content read, NO content hashes computed/committed for .credentials.yaml or any other home file. The .credentials.yaml stat change (59857 -> 60661 B; mtime 17:41:10.552Z -> 17:43:06.103Z) is disclosed and not attributed to P2-04d (Host background; see host-facts.txt).
+P2-04d home inventory is stat-only (relative name, size, mtimeMs): NO file content read, NO content hashes computed/committed for .credentials.yaml or any other home file. Dash-encoded cwd segments in sessions/--...--/ keys are replaced by the %ENC_CWD% placeholder (session UUIDs, file names, sizes and mtimes preserved); diff regenerated. The .credentials.yaml stat change (59857 -> 60661 B; mtime 17:41:10.552Z -> 17:43:06.103Z) is disclosed and not attributed to P2-04d (Host background; see host-facts.txt).
 red-audit/ is red's independent workspace and is excluded here; it will be included unchanged in the closure/final manifest.
 
 high-risk literal hits: 0
@@ -28,3 +28,4 @@ notes:
 - 1 build attempt (build 1 succeeded; no failed/intermediate build), 1 install, 2 cold starts for P2-04d. No captures discarded.
 - No raw RPC/mux frame transcript; device captures are hdc uitest dumps + snapshot_display JPEGs. App ledger: 2 x agentPresets/select on B (chat, standard); 0 x session/prompt, 0 x model/selection, 0 x stop/create/rename/archive/pin/workspace writes; no auto retry. A locked tap/Back/scrim produced zero Host events.
 - Host credential store stat changed during the slice; content not read/hashed in P2-04d (stat only). See host-facts.txt / README for disclosure; do not claim zero data change.
+- Red first-round MF-1 (2026-12-19 01:50): 49 newly added full dash-encoded Windows user/cwd paths in home-stat-before/after/diff (author scanner originally missed them because it did not mask dash encoding). Fix: home-stat keys/diff now use sessions/--%ENC_CWD%--/ placeholders, home-stat.cjs sanitizes at source, and this scanner now has a dash-encoded user-path mask; red must re-run its full-repo leak audit to confirm newPath=0.

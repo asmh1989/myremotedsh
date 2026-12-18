@@ -1,8 +1,8 @@
 # P2-04d — Composer Agent Preset 选择切片（实验预览；不勾 P2/P1-05）
 
-> **状态：作者自测完成（2026-12-19 01:40–01:44 +08；实验预览；仅切片；不勾 P2/P1-05）；red 独立复核 PENDING；lead 收口 / final record PENDING；不计完成。** 本切片在 P2-04c 模型与推理等级选择之上，按 Host 能力增加 **Agent Preset 选择**（P2-04 的「按能力增加模型、Preset、推理参数和排队」中的 **Preset** 部分）；**排队、附件/图片/语音、`@`、`/`、编辑/再生成/分叉/引用、多行/外键/IME 等未做**。**不是 P2-04 完整；不是 P1-05 完整；不默认 native；Web/dsh-Go 未改。**
+> **状态：作者修正（本提交；fix；仅 docs/evidence/manifest；无 app 源码/tests/HAP/设备/Host/21 捕获/red-audit 内容变更；fix SHA/stat 见 git log）；red 首轮 01:50 复核：must-fix 1（MF-1 仅 home-stat dash-encoded 路径卫生）+ F-2/F-3 low（无源码/HAP/设备/Host must-fix）→ 本提交已修；red 定向重核 PENDING；lead 收口 / final record PENDING；仅切片；不计完成。** 本切片在 P2-04c 模型与推理等级选择之上，按 Host 能力增加 **Agent Preset 选择**（P2-04 的「按能力增加模型、Preset、推理参数和排队」中的 **Preset** 部分）；**排队、附件/图片/语音、`@`、`/`、编辑/再生成/分叉/引用、多行/外键/IME 等未做**。**不是 P2-04 完整；不是 P1-05 完整；不默认 native；Web/dsh-Go 未改。**
 >
-> 基线 HEAD `5091f3a1dc41763dcbaf3c207adf802343cfdc73`（P2-04c final record，2026-12-19 01:36:13 +08）；feat `e4cff2c799e7b6c33c642deeb3f30a2660606338`（2026-12-19 01:45:31 +08；3 files +1176/−1；`feat(native): add Host-capability agent preset picker`；父 `5091f3a`）；本切片提交链见 §8（作者 docs/evidence 为本提交；red 复核后回填）。
+> 基线 HEAD `5091f3a1dc41763dcbaf3c207adf802343cfdc73`（P2-04c final record，2026-12-19 01:36:13 +08）；feat `e4cff2c799e7b6c33c642deeb3f30a2660606338`（2026-12-19 01:45:31 +08；3 files +1176/−1；`feat(native): add Host-capability agent preset picker`；父 `5091f3a`）；作者 docs/evidence `437a89de17eba3b346b9b93c80de19fb56aaf516`（01:46:26；70 files +4391）；本提交为作者修正（fix；SHA/stat 见 git log）；red-audit 10 文件原样纳入；本切片提交链见 §8。
 
 ## 1. 范围与结论口径
 
@@ -39,20 +39,20 @@
 
 设备 `127.0.0.1:5555`（emulator；HarmonyOS 7.0.0.107 (SP8DEVC00E999R4P11)；1320×2232 = 440×744 vp；深色单栏）。21 个捕获（01–21；`final-*.jpeg` + `ui-final-*.xml`，明细/哈希/时间见 `ui-evidence-summary.txt`）：
 
-1. 冷启动列表：24 会话 / 项目组 3 / 空对话 1；A 标题 `P2-04C 模型选择通过`；B `新会话`。
+1. 冷启动列表：24 会话（Host 项目 2 + 未分组 18；项目组内 3 会话 / 空对话 1）；A 标题 `P2-04C 模型选择通过`；B `新会话`。
 2. 打开 B：Preset `standard`；模型 chip `vigo-dsv41-flash · Low`；事件 5/0/0/0/5。
 3. 打开 Preset 弹层：`当前：standard（会话记录；可切换）`；`可切换：会话尚未开始首轮`；5 行 `standard`(默认/当前)、`chat`、`ptc`、`minimal`、`cordis`。
 4. 点 `chat`：弹层关闭；chip `chat`；`已切换：chat（Host 已确认；会话级）`；事件 6/0/0/0/6；Host seq5。
 5. 重开弹层：`当前：chat（会话记录；可切换）`；`standard` 可选、`chat` 当前。
 6. 点 `standard`：chip `standard`；`已切换：standard（Host 已确认；会话级）`；事件 7/0/0/0/7；Host seq6 恢复。
-7. 重开弹层：`当前：standard（会话记录；可切换）`；`chat` 可选；关闭后返回列表（24/3/空 1；A/B 标题不变）。
+7. 重开弹层：`当前：standard（会话记录；可切换）`；`chat` 可选；关闭后返回列表（24 会话：Host 项目 2 + 未分组 18；项目组内 3 会话/空 1；A/B 标题不变）。
 8. 打开 A（已开始首轮）：chip `standard · 已锁定`；模型 High；事件 23/1/1/0/21；既有思考/回复保留。
 9. 打开 A 弹层：`当前：standard（会话记录；已锁定）`；`已锁定：会话已开始首轮（Host agent-preset/locked）`；4 个非当前行均为「锁定」。
 10. 点击 A 的 `chat` 锁定行：**UI 字节级不变**（捕获 10 与 11 的 JPEG+XML sha256 相同）；弹层保持、无错误、无写入；Host A 23 事件不变。
 11. 系统 Back 关闭弹层，A 保留（捕获 12 与 09 字节相同）；再点「返回会话列表」。
-12. 第二次冷启动 → 列表：24/3/空 1；A 标题、B 新会话保持。
+12. 第二次冷启动 → 列表：24 会话（Host 项目 2 + 未分组 18；项目组内 3 会话/空 1）；A 标题、B 新会话保持。
 13. 打开 B：chip `standard`、Low、事件 7；弹层 `当前：standard（会话记录；可切换）`；系统 Back 关闭（捕获 16 与 14 字节相同）；再 Back 回列表。
-14. 打开 A：`standard · 已锁定`、High、事件 23/1/1/0/21；弹层锁定；点遮罩（660,400）关闭，A 保留（捕获 20 与 18 字节相同）；返回列表 → 最终 24/3/空 1。
+14. 打开 A：`standard · 已锁定`、High、事件 23/1/1/0/21；弹层锁定；点遮罩（660,400）关闭，A 保留（捕获 20 与 18 字节相同）；返回列表 → 最终 24 会话（Host 项目 2 + 未分组 18；项目组内 3 会话/空 1）。
 
 - 重复捕获：`09=12`（Back 关闭后回到 A 打开态）、`10=11`（锁定行点击无变化）、`14=16`（Back 关闭后回到 B 打开态）、`18=20`（遮罩关闭后回到 A 打开态）。保留为真实前后对照，**不冒充不同视觉状态**；21 JPEG 中 17 个唯一。
 - 捕获中包含 A 的既有测试对话（`请只回复：P2-04C 模型选择通过。` / `P2-04C 模型选择通过。`，属 P2-04c 证据）与 Host 模型 id；无凭据/令牌。证据文件：`ui-evidence-summary.txt`、`final-*.jpeg`、`ui-final-*.xml`、`ui-reader.mjs`、`capture.ps1`。
@@ -60,12 +60,12 @@
 ## 5. Host 事实与副作用（必须完整披露；详见 `host-facts.txt`、`host-diff.txt`、`home-stat-diff.txt`）
 
 - 快照：`host-before.json` 01:41:10.604 +08；`host-mid-chat.json` 01:41:46.841；`host-after.json` 01:43:06.169。只读调用：`session/list`、`workspace/follow` 基线、`session/projections`、`session/events`、`agentPresets/list`、`models/catalog`。A 事件只存摘要（briefs），B 事件完整（空会话 setup + 两条 preset 事件）；路径 `%TEMP%` 脱敏；无凭据/token/cookie/owner URL。
-- 会话：24→24；workspace baseline 2→2 且逐字节相等；archived `[]`、pinned `[]` 不变；其余 22 行不变。A 行完全不变；B 行**仅 `projectionsAsOfSeq` 4→6**，title null / blank true / updatedAt 1797521656169 不变。
+- 会话：24→24（UI 列表：Host 项目 2 + 未分组 18；项目组内 3 会话 / 空 1）；workspace baseline 2→2 且逐字节相等；archived `[]`、pinned `[]` 不变；其余 22 行不变。A 行完全不变；B 行**仅 `projectionsAsOfSeq` 4→6**，title null / blank true / updatedAt 1797521656169 不变。
 - A（已开始首轮；锁定）：before/mid/after 均 `asOfSeq=22`、`agentPreset="standard"`、`agentPresetSelectable=false`、events=23、modelSelection High；事件/投影/briefs 前后逐字节相同。**A 从未被 P2-04d 写入**（锁定点击、开合弹层、Back、遮罩均无事件）。
-- B（空白；可切换）：before `asOfSeq=4`、`standard`、`selectable=true`、events=5；mid `asOfSeq=5`、`chat`、events=6；after `asOfSeq=6`、`standard`、events=7。新增事件恰为：seq5 `agent-preset/selected {"agentPreset":"chat"}`（1797615698721 = 01:41:38.721 +08）与 seq6 `agent-preset/selected {"agentPreset":"standard"}`（1797615732150 = 01:41:52.150 +08）。B 模型选择（lastUsed null、next low）、`agentPresetSelectable=true`、blank=true、投影键集（25）均前后不变。
+- B（空白；可切换）：before `asOfSeq=4`、`standard`、`selectable=true`、events=5；mid `asOfSeq=5`、`chat`、events=6；after `asOfSeq=6`、`standard`、events=7。新增事件恰为：seq5 `agent-preset/selected {"agentPreset":"chat"}`（1797615698721 = 01:41:38.721 +08）与 seq6 `agent-preset/selected {"agentPreset":"standard"}`（1797615712150 = 01:41:52.150 +08）。B 模型选择（lastUsed null、next low）、`agentPresetSelectable=true`、blank=true、投影键集（25）均前后不变。
 - 目录/默认：roster 前后相同（standard 默认；chat/ptc/minimal/cordis）；`catalog.default` 仍为 `np/vigo-dsv41-flash/low`、`failures []`；**未改全局默认/Preset roster，未新建/重命名/归档/置顶/删除/发送/停止/选模型**。
 - App UI 写 RPC 仅 **2 次 `agentPresets/select`**（均在 B：chat → standard；时间见上）；无 `session/prompt`、`session/selectModel`、stop/create/rename/archive/pin/workspace 写；无自动重试。设备捕获时间晚于对应 Host 事件（例如捕获 04 于 01:41:41.460，事件 01:41:38.721），**捕获时间≠点击时间**。
-- 家目录 **仅 stat 清单**（57 文件→57；不含内容读取、不算哈希；`home-stat.cjs` / `home-stat-*.json`）：恰好 3 个文件变化：
+- 家目录 **仅 stat 清单**（57 文件→57；不含内容读取、不算哈希；`home-stat.cjs` / `home-stat-*.json`；清单键/diff 中 dash-encoded cwd 路径段已替换为 `%ENC_CWD%` 占位，保留 session UUID/文件名/size/mtime；red 首轮 MF-1 修复）：恰好 3 个文件变化：
   1. B 会话日志 `session.v4.jsonl.zstd` 556→749 B（+193 B），mtime 01:41:52.352（与两条事件追加一致）；
   2. B `session_projcache` 3614→3614 B（同大小），mtime 01:41:57.159（日志后约 5.0 s 落盘）；
   3. `.credentials.yaml` **59857→60661 B（+804）**，mtime 01:41:10.552→01:43:06.103 +08。
@@ -87,13 +87,20 @@
 
 ## 7. 红队独立复核
 
-**PENDING**：等待 red-verifier 只读复核（对象：本切片 author commit / HAP `350adccb…` / 21 捕获 / Host 快照 / 单测）。作者接受的红队发现待回填；作者声明无 must-fix 结论，待 red 确认。任务板：author task 与 red review task 待建/更新；本文件、caps §23、acceptance §4V 在红队后按实际修正。
+- **red 首轮（2026-12-19 01:50 +08；red-verifier；task-42；只读；对象 HEAD `437a89d` / feat `e4cff2c` / HAP `350adccb…`；未 commit/build/设备/写 Host）**：**must-fix 1 项（MF-1，仅证据/文档路径卫生；无源码/HAP/设备/Host must-fix）+ F-2/F-3 low → 首轮暂不通过；修正后重核可 `通过（有保留，仅切片）`。** 独立数字：单测 238/238（24 文件）、focused 14/14、logic 4/4、checks 8/8；manifest 66 rows/67 files；HAP `350adccb…`/3,969,243 B/01:40:30.811；Host 24→24、workspace 2→2 相等、仅 B asOfSeq 4→6、A 23 events/22 asOfSeq 不变、B 5→6→7；home stat 57→57 恰 3 变化；red leak 1741 repo text/53 P2 text/80 P2 scope、10 known runtime secret 值 0 命中、high-risk 0/0、new path 49（即 MF-1）。详见 `red-audit/review.md`、`leak-audit.txt`、`checks.txt`、`logic-check.txt`。
+- **MF-1（已修，仅证据/文档；不重建 HAP）**：新增 `home-stat-before.json`（24）、`home-stat-after.json`（24）、`home-stat-diff.txt`（1）共 49 处完整 dash-encoded Windows 用户目录/cwd 路径；作者首版 leak-scan 只 mask 反斜杠/JSON 转义/正斜杠、未覆盖 dash 编码 → 漏报。修复：3 文件路径段改 `sessions/--%ENC_CWD%--/` 占位（保留 session UUID/文件名/size/mtime；diff 重生成）；`home-stat.cjs` 源头脱敏；`leak-scan.cjs` 增 dash-encoded mask，重跑 26 text/0 high-risk/1 baseline（此前 49 处漏报如实记录）；manifest 重算 76 rows/77 files。**red 定向重核 PENDING**（确认 newPath=0）。
+- **F-2（low，已修）**：列表口径改为「24 会话 = Host 项目 2 + 未分组 18；项目组 3 会话/空 1」（README/device/ui summary/host-facts）；workspace 仍 2→2。
+- **F-3（low，已修）**：seq6 epoch 改 `1797615712150`（= 01:41:52.150；原 `1797615732150` 为整数 typo）。
+- **R-L1（red low，保留/已披露）**：成功路径沿用选前 `selectable`，不立即重读 projections；并发首轮锁定可能短暂 stale 至下次打开弹层；D-L4/D-L5 已披露、未注入，非阻塞。
+- **D-L1–D-L10 全部被 red 接受为保留限制**（stat-only 局限与 `.credentials.yaml` 不归因口径接受）。
+- **作者修正（本提交；fix；仅 docs/evidence/manifest；无 app 源码/tests/HAP/设备/Host/21 捕获/red-audit 内容变更）**：`red-audit` 10 文件原样纳入；manifest 76 rows/77 files = 66 author + 10 red + manifest；red 重核后由 lead 收口/final record 再回填最终计数与提交链。
 
 ## 8. 提交链与证据清单
 
 - 基线：`5091f3a1dc41763dcbaf3c207adf802343cfdc73`（P2-04c final record，2026-12-19 01:36:13 +08）。
 - feat：`e4cff2c799e7b6c33c642deeb3f30a2660606338`（2026-12-19 01:45:31 +08；**3 files +1176/−1**；`composer-preset.ts`、`NativeWorkspacePage.ets`、`composer-preset.test.ts`；父 `5091f3a`）。
-- 作者 docs/evidence：**本提交**（README、`artifacts/native/P2-04d/` 全量 author 证据、`docs/native-acceptance.md`/`native-capabilities.md`/`native-workspace.md` 回填、manifest、作者 leak 复跑；SHA/stat 见 git log）。
-- red 复核 / 修正 / 重核 / lead 收口 / final record：**PENDING**；提交后将在此回填 SHA/stat/时间/manifest 计数，不修改 P2-04c 及更早历史。
-- 证据目录：作者证据 **66 文件** + `manifest.txt`（**manifest 66 rows / 67 files**；red-audit 未生成，复核后重算）：`README.md`、`build.txt`、`hap-facts.txt`、`device-facts.txt`、`ui-evidence-summary.txt`、`host-before.json`、`host-mid-chat.json`、`host-after.json`、`host-capture.mjs`、`hostdiff.cjs`、`host-diff.txt`、`host-facts.txt`、`home-stat.cjs`、`home-stat-before.json`、`home-stat-after.json`、`home-stat-diff.cjs`、`home-stat-diff.txt`、`agent-preset-contract.txt`、`unit-tests.txt`、`composer-preset-focused.txt`、`leak-scan.cjs`、`leak-scan.txt`、`final-01..21.jpeg`、`ui-final-01..21.xml`、`ui-reader.mjs`、`capture.ps1`、`manifest.txt`。
+- 作者 docs/evidence：`437a89de17eba3b346b9b93c80de19fb56aaf516`（2026-12-19 01:46:26 +08；70 files +4391；父 feat `e4cff2c`；red 首轮对象）。
+- 作者修正（**本提交**；fix；SHA/stat 见 git log；仅 docs/evidence/manifest；无 app 源码/tests/HAP/设备/Host/21 捕获/red-audit 内容变更）：MF-1（home-stat 路径→`%ENC_CWD%` 占位/diff 重生成；home-stat.cjs 源头脱敏；leak-scan 增 dash mask 并重跑 26/0/1）、F-2（列表口径）、F-3（epoch）已修；red-audit 10 文件原样纳入；**manifest 76 rows / 77 files = 66 author + 10 red + manifest**；red 定向重核 PENDING。
+- red 定向重核 / lead 收口 / final record：**PENDING**；重核后在此回填 SHA/stat/时间/manifest 计数，不修改 P2-04c 及更早历史。
+- 证据目录：作者证据 **66 文件** + red-audit **10 文件** + `manifest.txt`（**manifest 76 rows / 77 files = 66 author + 10 red + manifest**；red-audit 原样纳入）：`README.md`、`build.txt`、`hap-facts.txt`、`device-facts.txt`、`ui-evidence-summary.txt`、`host-before.json`、`host-mid-chat.json`、`host-after.json`、`host-capture.mjs`、`hostdiff.cjs`、`host-diff.txt`、`host-facts.txt`、`home-stat.cjs`、`home-stat-before.json`、`home-stat-after.json`、`home-stat-diff.cjs`、`home-stat-diff.txt`、`agent-preset-contract.txt`、`unit-tests.txt`、`composer-preset-focused.txt`、`leak-scan.cjs`、`leak-scan.txt`、`final-01..21.jpeg`、`ui-final-01..21.xml`、`ui-reader.mjs`、`capture.ps1`、`manifest.txt`。
 - 兼容性/范围提醒：P2 六框与 P1-05 框保持 `[ ]`；不默认 native；Web 未改；后续 slice 继续处理排队/附件/P1-05 回归等。

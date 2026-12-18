@@ -1,0 +1,8 @@
+== red-verifier P2-04d independent helper/contract/static logic check ==
+generatedAt: 2026-12-18T17:50:19.286Z
+results: 4 total, 4 pass, 0 fail
+PASS real roster: 5 rows in Host order, standard default, only id/order/isDefault published; parser keeps all 5 and adds empty optional strings
+PASS real projections: A standard/locked, B standard/selectable; hidden projection fields parsed; null recorded falls back to default
+PASS select wire shape: buildSelectPresetArgs(B, chat) = {agentId: B, agentPreset: "chat"}; response parser only accepts non-empty string; Host descriptor confirmed agentId/agentPreset
+PASS page static: exactly one agentPresets/select call site; one agentPresets/list; no new credential read; no new selectModel/prompt; single-flight & token/session guards present; no auto-retry loop
+note: helper behavior exercised against real host-before roster/projections and real host-after; all status/disabled assertions use the same functions the page calls. Author unit suite independently rerun: 238/238 (24 files), focused 14/14.

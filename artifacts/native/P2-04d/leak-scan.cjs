@@ -30,6 +30,10 @@ const masks = [
   ['local-user-profile-path', /[A-Za-z]:\\Users\\[^\\\s"`]+\\/g],
   ['local-user-profile-path-json-escaped', /C:\\\\Users\\\\[^\\\\\s"`]+\\\\/g],
   ['local-user-profile-path-forward', /[A-Za-z]:\/Users\/[^/\s"`]+\//g],
+  // Dash-encoded cwd directory names under sessions/--C-Users-<user>-AppData-...--/.
+  // Added after red MF-1 found these in the first home-stat inventory; the
+  // retained inventory now uses sessions/--%ENC_CWD%--/ placeholders.
+  ['dash-encoded-user-profile-path', /C-Users-[A-Za-z0-9._-]+-AppData-/g],
   ['appdata-path', /AppData\\Local\\/g],
   ['sk-key', /\bsk-[A-Za-z0-9_-]{16,}/g],
   ['bearer-token', /\bBearer\s+[A-Za-z0-9._~+\/-]{16,}/g],
@@ -105,7 +109,7 @@ lines.push('image bytes are not text-scanned; the retained JPEGs show mock/empty
 lines.push('image dimensions all 1320x2232: ' + allImages1320x2232 + '; unique image sha256: ' + imageHashes.size + ' of ' + images.length + '; expected no-change duplicate pairs: ' + (dups.length ? dups.map((g) => g.join(' = ')).join('; ') : 'none'));
 lines.push('docs/native-acceptance.md is not in the author scanner scope (it has pre-existing baseline lines); red should include it in the full repo scan.');
 lines.push('host-before/mid-chat/after.json are sanitized snapshot helper output: fixture cwd prefixes are %TEMP%; origin http://2.0.1.2:3092; session/workspace UUIDs are non-secret; no owner URL/token/cookie/credential; B events are empty-session setup + two agent-preset/selected events; A events are briefs only (no system/prompt text); app never reads the Host config/credential store.');
-lines.push('P2-04d home inventory is stat-only (relative name, size, mtimeMs): NO file content read, NO content hashes computed/committed for .credentials.yaml or any other home file. The .credentials.yaml stat change (59857 -> 60661 B; mtime 17:41:10.552Z -> 17:43:06.103Z) is disclosed and not attributed to P2-04d (Host background; see host-facts.txt).');
+lines.push('P2-04d home inventory is stat-only (relative name, size, mtimeMs): NO file content read, NO content hashes computed/committed for .credentials.yaml or any other home file. Dash-encoded cwd segments in sessions/--...--/ keys are replaced by the %ENC_CWD% placeholder (session UUIDs, file names, sizes and mtimes preserved); diff regenerated. The .credentials.yaml stat change (59857 -> 60661 B; mtime 17:41:10.552Z -> 17:43:06.103Z) is disclosed and not attributed to P2-04d (Host background; see host-facts.txt).');
 lines.push('red-audit/ is red\'s independent workspace and is excluded here; it will be included unchanged in the closure/final manifest.');
 lines.push('');
 lines.push('high-risk literal hits: ' + hits.length);
@@ -123,6 +127,7 @@ lines.push('- Origin http://2.0.1.2:3092, 127.0.0.1:5555, session UUIDs, workspa
 lines.push('- 1 build attempt (build 1 succeeded; no failed/intermediate build), 1 install, 2 cold starts for P2-04d. No captures discarded.');
 lines.push('- No raw RPC/mux frame transcript; device captures are hdc uitest dumps + snapshot_display JPEGs. App ledger: 2 x agentPresets/select on B (chat, standard); 0 x session/prompt, 0 x model/selection, 0 x stop/create/rename/archive/pin/workspace writes; no auto retry. A locked tap/Back/scrim produced zero Host events.');
 lines.push('- Host credential store stat changed during the slice; content not read/hashed in P2-04d (stat only). See host-facts.txt / README for disclosure; do not claim zero data change.');
+lines.push('- Red first-round MF-1 (2026-12-19 01:50): 49 newly added full dash-encoded Windows user/cwd paths in home-stat-before/after/diff (author scanner originally missed them because it did not mask dash encoding). Fix: home-stat keys/diff now use sessions/--%ENC_CWD%--/ placeholders, home-stat.cjs sanitizes at source, and this scanner now has a dash-encoded user-path mask; red must re-run its full-repo leak audit to confirm newPath=0.');
 const out = lines.join('\n') + '\n';
 fs.writeFileSync(OUT, out, 'utf8');
 process.stdout.write(out);

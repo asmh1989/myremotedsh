@@ -21,7 +21,7 @@ A (locked, turn-started; control):
 B (blank, selectable; 2 explicit selections):
 - before: asOfSeq=4, agentPreset="standard", agentPresetSelectable=true, events=5 (seq0 permission/preset, seq1 sandbox/mode, seq2 approval/policy, seq3 session/end-seed, seq4 model/selection low); modelSelection {lastUsed:null,next:low}.
 - mid-chat: asOfSeq=5, agentPreset="chat", agentPresetSelectable=true, events=6; NEW seq5 agent-preset/selected {"agentPreset":"chat"} time 1797615698721 = 2026-12-18T17:41:38.721Z = 01:41:38.721 +08.
-- after: asOfSeq=6, agentPreset="standard", agentPresetSelectable=true, events=7; NEW seq6 agent-preset/selected {"agentPreset":"standard"} time 1797615732150 = 2026-12-18T17:41:52.150Z = 01:41:52.150 +08.
+- after: asOfSeq=6, agentPreset="standard", agentPresetSelectable=true, events=7; NEW seq6 agent-preset/selected {"agentPreset":"standard"} time 1797615712150 = 2026-12-18T17:41:52.150Z = 01:41:52.150 +08.
 - B event types before -> after: permission/preset,sandbox/mode,approval/policy,session/end-seed,model/selection -> + agent-preset/selected + agent-preset/selected. B UI counts: 5/0/0/0/5 -> 6/0/0/0/6 -> 7/0/0/0/7.
 - B modelSelection unchanged (lastUsed null, next low); model not changed by P2-04d; catalog default low; failures [].
 - B sessionListMetadata blank=true before and after; projection key set unchanged (25 keys).
@@ -31,13 +31,14 @@ B (blank, selectable; 2 explicit selections):
 Device-side write ledger (App UI only): exactly 2 x agentPresets/select on B: chat (01:41:38.721 Host event; capture 04 at 01:41:41.460; tap is earlier than capture), then standard (01:41:52.150; capture 06 at 01:41:54.909). 0 x session/prompt; 0 x session/selectModel; 0 x stop/create/rename/archive/pin/workspace writes. No auto-retry.
 Reads by App UI: agentPresets/list and session/projections on each open/picker open; no models/catalog calls added by P2-04d (existing P2-04c code still reads models/catalog + session/projections for model row; host snapshot catalog unchanged).
 
-Home data tree (stat-only inventory, 57 files before -> 57 after; NO file content read, NO hashes computed in P2-04d; see home-stat.cjs / home-stat-before/after.json):
+- UI list at start/final: 24 sessions = Host 项目 2 + 未分组 18; project group 3 sessions / blank 1; workspaceFollowBaseline items 2 (projects).
+Home data tree (stat-only inventory, 57 files before -> 57 after; NO file content read, NO hashes computed in P2-04d; see home-stat.cjs / home-stat-before/after.json; dash-encoded cwd segments in session keys are replaced by `%ENC_CWD%` placeholder — session UUID/file names/size/mtime preserved; diff regenerated):
 - Changed (3):
   1) sessions/.../session-a2962f22-.../session.v4.jsonl.zstd: 556 -> 749 B; mtime 2026-12-18T16:59:55.882Z -> 17:41:52.352Z (01:41:52.352 +08; consistent with B's two appended agent-preset/selected events; +193 B).
   2) storages/session_projcache/sessions/session-a2962f22-....json: 3614 -> 3614 B (same size); mtime 17:00:00.687Z -> 17:41:57.159Z (01:41:57.159 +08; ~5.0 s after B log write; projcache write-back delay).
   3) .credentials.yaml: 59857 -> 60661 B (+804); mtime 17:41:10.552Z -> 17:43:06.103Z (01:41:10.552 -> 01:43:06.103 +08). STAT ONLY: content was never read/printed/parsed/hashed/copied by P2-04d author, and no credential value or hash is committed. The app never reads this store (same code fact as P2-04c MF-2; P2-04d adds no credential code). This stat change is NOT attributed to P2-04d: it occurred within the wall-clock window while only the two B preset selections were performed, and the store has been observed growing independently across earlier slices (P2-04c author after 58249 B; red stat 58651 B at ~01:17; P2-04d before stat 59857 B; after 60661 B). It is most consistent with Host background credential-store maintenance (P2-04c F-3); content/cause not inspected. Do not claim zero data change or that credentials changed due to model/preset.
 - All other 54 files' size+mtime unchanged: A session log/projcache, other sessions, workspace.json, profiles/web/cordis.yml, cordis.patch.yml, package.json, startup log, cua_permissions storage, etc.
-- `home-stat-before/after.json` contain only relative file name, size, mtimeMs; no content/hash. `home-stat-diff.txt` lists changed names/sizes/mtimes.
+- `home-stat-before/after.json` contain only relative file name, size, mtimeMs; no content/hash. `home-stat-diff.txt` lists changed names/sizes/mtimes. Dash-encoded cwd segments use the `%ENC_CWD%` placeholder; raw dash-encoded Windows user paths are not retained (red first-round MF-1 fix).
 
 Disclosure / limits:
 - Host snapshot is not a full raw RPC transcript; it is helper-captured read-only state. A events are briefs (no full prompt/system content); B events full (empty-session setup + two preset events).

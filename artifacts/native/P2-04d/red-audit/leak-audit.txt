@@ -1,0 +1,37 @@
+== red-verifier P2-04d independent leak / evidence-hygiene scan ==
+generatedAt: 2026-12-18T17:51:57.357Z
+scope: all repo text files for known-secret literals; P2-04d scope text (evidence + red-audit + XML dumps + files changed since 5091f3a) for high-risk patterns and user-path disclosure; P2-04d screenshots for known-secret/path byte literals; baseline for NEW classification = pre-P2-04d 5091f3a.
+credential-store handling: NO `.credentials.yaml` content was read by this red scan (runtime and user-profile stores skipped); known-secret set is limited to TEMP cookie/owner-url/token candidates + owner-url files + env. High-risk regex scan is independent.
+repo text files scanned: 1741 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes P0/P1/P2 evidence and red-audit)
+P2-04d text files scanned: 53 (incl. red-audit + 20 XML dumps; excludes this scanner's own three outputs)
+P2-04d scope text files: 80 (P2-04d + 73 changed paths since baseline, deduped)
+P2-04d screenshots: 21 (final-01-coldstart-list.jpeg, final-02-b-open-standard.jpeg, final-03-b-picker-standard.jpeg, final-04-b-selected-chat.jpeg, final-05-b-picker-chat-current.jpeg, final-06-b-selected-standard.jpeg, final-07-b-picker-standard-again.jpeg, final-08-list-after-b-preset.jpeg, final-09-a-open-locked.jpeg, final-10-a-picker-locked.jpeg, final-11-a-locked-click-nochange.jpeg, final-12-a-after-back-closed.jpeg, final-13-coldstart-list2.jpeg, final-14-b-after-coldstart.jpeg, final-15-b-picker-after-coldstart.jpeg, final-16-b-after-back-closed.jpeg, final-17-list-after-b-back.jpeg, final-18-a-after-coldstart.jpeg, final-19-a-picker-after-coldstart.jpeg, final-20-a-after-scrim-close.jpeg, final-21-final-list.jpeg)
+runtime dirs discovered: 5 (dsh-native-p04, dsh-native-p04-backup-p103h, dsh-native-p04-empty, dsh-remote-e2e, dsh-remote-e2e-401)
+p07-cookie.txt loaded as secret source: true (value never printed)
+TEMP query-token/cookie candidate literals harvested (values never printed): 4
+distinct known secret values loaded: 10 {"owner-token":4,"anonymous-user-id":3,"p07-node-owner-cookie":1,"temp-cookie-literal":1,"temp-cookie-header":1}
+known-secret source limitation: `.credentials.yaml` (all stores) not loaded; previous P2-04b red scan loaded runtime credential scalars, this P2-04d red scan intentionally does not.
+known-secret literal hits in repo text files: 0
+known-secret byte literal hits in P2-04d screenshots: 0
+full-user-path byte literal hits in P2-04d screenshots: 0
+P2-04d scope high-risk pattern matches: 0 (baseline pre-existing=0, NEW=0; scanned 80 text files)
+P2-04d scope full user-path occurrences (path disclosure, NOT secrets): 5 files; rule totals {"dash-encoded-user-path":50,"windows-user-root-generic":12,"literal-user-path":9}
+  new (not present in baseline 5091f3a) path occurrences: 49
+  TESTPATH artifacts/native/P2-04d/home-stat-after.json x24 baseline x0 new x24 lines=[30,34,38,42,46,50,54,58,62,66,70,74,78,82,86,90,94,98,102,106,110,114,118,122] {"dash-encoded-user-path":24}
+  TESTPATH artifacts/native/P2-04d/home-stat-before.json x24 baseline x0 new x24 lines=[30,34,38,42,46,50,54,58,62,66,70,74,78,82,86,90,94,98,102,106,110,114,118,122] {"dash-encoded-user-path":24}
+  TESTPATH artifacts/native/P2-04d/home-stat-diff.txt x1 baseline x0 new x1 lines=[2] {"dash-encoded-user-path":1}
+  TESTPATH docs/native-acceptance.md x21 baseline x21 new x0 lines=[189,190,338,397,425,456,507,1586,1588,1676,1728,1745] {"windows-user-root-generic":11,"literal-user-path":9,"dash-encoded-user-path":1}
+  TESTPATH docs/native-capabilities.md x1 baseline x1 new x0 lines=[230] {"windows-user-root-generic":1}
+P2-04d scope 40+ hex literals: 423 in 11 files (expected: HAP/file SHA-256 in facts/ledger; no known secret matched separately; no credential hash committed)
+P2-04d screenshots unique sha256: 17/21
+duplicate P2-04d screenshot groups (cross-evidence): 4
+  DUP artifacts/native/P2-04d/final-09-a-open-locked.jpeg | artifacts/native/P2-04d/final-12-a-after-back-closed.jpeg
+  DUP artifacts/native/P2-04d/final-10-a-picker-locked.jpeg | artifacts/native/P2-04d/final-11-a-locked-click-nochange.jpeg
+  DUP artifacts/native/P2-04d/final-14-b-after-coldstart.jpeg | artifacts/native/P2-04d/final-16-b-after-back-closed.jpeg
+  DUP artifacts/native/P2-04d/final-18-a-after-coldstart.jpeg | artifacts/native/P2-04d/final-20-a-after-scrim-close.jpeg
+RESULT: pass=false | known-secret-hits=0 | high-risk baseline=0 new=0 | new-path=49 | screenshot-secret=0 screenshot-path=0 | unique=17/21
+notes:
+- Known-secret hits target full literal secret values only, never printed. No `.credentials.yaml` content was loaded by red (see limitation line above).
+- High-risk baseline hits are pre-existing P0/P1 evidence (e.g. cookie function-signature text / redacted placeholders). No NEW high-risk literal and no new full user path in P2-04d scope.
+- Screenshots are 20 unique final-01..20 JPEG; known-secret/path byte literal checks are supplemental to manual visual review.
+- Author evidence `leak-scan.txt` claims 0 high-risk + 1 baseline over 18 text files, excluding acceptance; red scan covers P2-04d + red-audit + docs/acceptance and XML dumps.

@@ -1,19 +1,21 @@
 == P2-04d/P1-05e composer agent preset picker: Host agentPresets/list + session/projections + agentPresets/select (experimental preview) evidence manifest ==
-generatedAt: 2026-12-18T17:46:21.617Z (AUTHOR SELF-TEST + DOCS/EVIDENCE state 2026-12-19 01:46 +08; feat e4cff2c 01:45:31; red independent review PENDING; closure/final record PENDING)
-status: AUTHOR SELF-TEST + DOCS/EVIDENCE (THIS commit = author docs/evidence; feat e4cff2c799e7b6c33c642deeb3f30a2660606338, 2026-12-19 01:45:31 +08, 3 files +1176/-1, parent 5091f3a; baseline 5091f3a1dc41763dcbaf3c207adf802343cfdc73 = P2-04c final record 01:36:13; HAP 350adccb518e409e44d3dc85c96e130b7358872f40d84fba8c2931b7dd847950 / 3,969,243 B / 01:40:30.811; 1 build, 1 install, 2 cold starts; 238/238 unit tests in 24 files; focused composer-preset 14/14; 21 JPEG + 21 XML dumps all 1320x2232 (17 unique; 4 expected no-change pairs); Host writes: 2 x agentPresets/select on B (chat then standard; seq5 01:41:38.721 / seq6 01:41:52.150; B asOfSeq 4->6; events 5->6->7); A locked standard/no write (23 events/22 asOfSeq unchanged); 24->24 sessions, workspace equal, roster/default unchanged; home stat-only 3 changes incl .credentials.yaml 59857->60661 B (stat only, not read/hashed/attributed); D-L1-D-L10 retained; red review PENDING; NOT P2-04 complete; NOT P1-05 complete; P2/P1-05 boxes unchecked; native experimental preview, not default native; Web unchanged).
+generatedAt: 2026-12-18T17:54:13.969Z (AUTHOR FIX state 2026-12-19 01:55 +08; THIS commit = author fix after red first round; red recheck PENDING; closure/final record PENDING)
+status: AUTHOR FIX AFTER RED FIRST ROUND (THIS commit = fix; docs/evidence/manifest-only plus home-stat sanitization and red-audit inclusion; no app source/tests/HAP/device/Host/21 captures/red-audit content change; fix SHA/stat via git log; parent 437a89de17eba3b346b9b93c80de19fb56aaf516 author docs/evidence 01:46:26 +08 70 files +4391; feat e4cff2c799e7b6c33c642deeb3f30a2660606338 01:45:31 3 files +1176/-1; baseline 5091f3a1dc41763dcbaf3c207adf802343cfdc73 P2-04c final record 01:36:13; red first round 01:50 must-fix 1 (MF-1: 49 newly added full dash-encoded Windows user/cwd paths in home-stat-before/after/diff; evidence/doc hygiene only, no source/HAP/device/Host must-fix) + F-2/F-3 low -> fixed in THIS commit: home-stat keys/diff use sessions/--%ENC_CWD%--/ placeholders (session UUID/file names/size/mtime preserved; diff regenerated), home-stat.cjs sanitizes at source, leak-scan.cjs adds dash-encoded user-path mask and reruns 26 text / 0 high-risk / 1 pre-existing baseline (initial miss of 49 recorded), F-2 list wording = 24 sessions (Host projects 2 + ungrouped 18; group 3 sessions / blank 1), F-3 seq6 epoch 1797615712150 = 01:41:52.150; red-audit 10 files included unchanged; manifest 76 rows / 77 files = 66 author + 10 red-audit + manifest itself; HAP 350adccb518e409e44d3dc85c96e130b7358872f40d84fba8c2931b7dd847950 / 3,969,243 B / 01:40:30.811 unchanged; 1 build/1 install/2 cold starts; 238/238 unit in 24 files, focused 14/14; 21 JPEG + 21 XML all 1320x2232 (17 unique; 4 expected no-change pairs); Host writes 2 x agentPresets/select on B (chat seq5 1797615698721=01:41:38.721; standard seq6 1797615712150=01:41:52.150; B asOfSeq 4->6; events 5->6->7); A locked standard zero write (23 events/22 asOfSeq unchanged); 24->24, workspace equal, roster/default unchanged; home stat-only 57->57, 3 changes incl .credentials.yaml 59857->60661 B (stat only, not read/hashed/not attributed); D-L1-D-L10 accepted by red; R-L1 retained; red recheck PENDING; NOT P2-04 complete; NOT P1-05 complete; P2/P1-05 boxes unchecked; native experimental preview, not default native; Web unchanged).
 baseline: 5091f3a1dc41763dcbaf3c207adf802343cfdc73 (P2-04c final record, 2026-12-19 01:36:13 +08).
-feat commit: e4cff2c799e7b6c33c642deeb3f30a2660606338 (2026-12-19 01:45:31 +08; 3 files +1176/-1; composer-preset.ts new, NativeWorkspacePage.ets edits, composer-preset.test.ts new; parent 5091f3a).
-author docs/evidence commit: THIS commit (docs/evidence/manifest-only; no app source/tests/HAP/device/Host/21 captures changes; SHA/stat via git log; red independent review PENDING).
-author leak scan: 26 text files, 0 high-risk hits, 1 pre-existing baseline (see leak-scan.txt); image checks: 21 JPEG/21 XML all 1320x2232, 17 unique, expected duplicate pairs 09=12, 10=11, 14=16, 18=20; author home inventory stat-only (57 files before/after; no content read/hash).
-scope: only Agent Preset selection (agentPresets/list read; session/projections agentPreset/agentPresetSelectable read; agentPresets/select {agentId, agentPreset} write). Preset row + Agent Preset bottom sheet; locked/unknown read-only; single-flight, no auto retry; failure/uncertain re-read projections; only committed id applied; Back/close/scrim. NOT queue, attachments, @, /, edit/regenerate/fork/quote, multi-line/external keyboard/IME, model re-selection; P2-04/P1-05 remain incomplete.
-files: 66 (author evidence files; excludes manifest.txt itself and red-audit)
+feat: e4cff2c799e7b6c33c642deeb3f30a2660606338 (2026-12-19 01:45:31 +08; 3 files +1176/-1; composer-preset.ts new; NativeWorkspacePage.ets; composer-preset.test.ts new).
+author docs/evidence: 437a89de17eba3b346b9b93c80de19fb56aaf516 (2026-12-19 01:46:26 +08; 70 files +4391; red first-round object; manifest at that time 66 rows/67 files = 66 author + manifest).
+red first round: 2026-12-19 01:50 +08; red-verifier task-42; read-only; object HEAD 437a89d / feat e4cff2c / HAP 350adccb...; must-fix 1 (MF-1 path hygiene only) + F-2/F-3 low -> not passed; red recheck required after fix; D-L1-D-L10 accepted; R-L1 retained; red independent: 238/238, focused 14/14, logic 4/4, checks 8/8; red leak 1741 repo text / 53 P2 text / 80 P2 scope; 10 known runtime secret values 0 hits; high-risk 0/0; new path 49 (MF-1).
+fix commit: THIS commit (2026-12-19 01:55 +08; author fix after red first round; docs/evidence/manifest-only + home-stat sanitization + red-audit inclusion; SHA/stat via git log; no app source/tests/HAP/device/Host/21 captures/red-audit content change); fixes: MF-1 home-stat dash-encoded cwd -> %ENC_CWD% placeholder/diff regen/home-stat.cjs source sanitize/leak-scan dash mask + rerun (26 text/0 high-risk/1 baseline; initial miss recorded); F-2 wording; F-3 epoch 1797615712150; red-audit 10 files unchanged; manifest 76 rows/77 files = 66 author + 10 red + manifest; red recheck PENDING.
+author leak scan (after fix): 26 text files, 0 high-risk literal hits, 1 pre-existing baseline; dash-encoded user-path mask included; image checks: 21 JPEG/21 XML all 1320x2232, 17 unique, expected duplicate pairs 09=12, 10=11, 14=16, 18=20; home inventory stat-only 57 files before/after (no content read/hash; dash path placeholder).
+evidence files: 76 (66 author evidence + 10 red-audit files; excludes manifest.txt itself); manifest total with itself 77 files.
+scope: only Agent Preset selection. NOT queue, attachments, @, /, edit/regenerate/fork/quote, multi-line/external keyboard/IME, model re-selection; P2-04/P1-05 remain incomplete; boxes [ ].
 
-c01c6c11c9711dabf6477ae9bdeff926eade134c1da59d650aae05e1200b5238     18939  README.md
+2bc8581852b5da0ec8cb0c0663a30d360bccd03e666257751b886ea4e001b208     22371  README.md
 4cc9a45faef603fe7242a9d4d3014f544f456bbf48708dac69c1f11280e9781b      3373  agent-preset-contract.txt
 dc3574a7af2479710823a3703d348d47a95c5d2c287f0102abfe90c4d616d0f1      3062  build.txt
 a612b9743e50e9ffcc169b7854f66265154daca6221dee1adb514280fa5f7142       535  capture.ps1
 40aab6b805240d278fc7d74a69f6d4b0e73e189ed4cc9df4ab85f30759f34d39      1475  composer-preset-focused.txt
-fe2f867490633422b83e1e9227532eae7b3e69c83b33cbd8e4e61afd9dab4f6b      5191  device-facts.txt
+18ae483b258f058108f3c47d69e5f1b7515bc68ade01291f59e03a1e75078967      5374  device-facts.txt
 67b2bdd40a05ba10f1583b200d5e140ce8076fcfe846fd84b3ec50b38ce6631c    200145  final-01-coldstart-list.jpeg
 b577560715e6650d42ff930f7e2f0b4612555757480c7923b47f95a8a76b7e2c    117852  final-02-b-open-standard.jpeg
 8d8a276775c2576380b399d9689dde7f76d463166d2afe0c9122612ca0716f6d    148964  final-03-b-picker-standard.jpeg
@@ -36,21 +38,31 @@ b02c486e07e882a8a87b55f148b3233c3a94c1edb7e4a97c2cd8f7bf86e36b14    139103  fina
 c99700bc78efdc9210b1b98bc7c5cfb1afb05d102eca1259b25627b39a185c5f    138585  final-20-a-after-scrim-close.jpeg
 aa78a1f1e4bafb3576cb447fd7a9d1c73e16252de65dd4f8500147095f78554c    200367  final-21-final-list.jpeg
 39878be84f6761b650887e1844ef88a75b5a2ed78adb2861c9ded64105a77a40      1510  hap-facts.txt
-17423b392b68edeb4f97732c71937f4cc3902b4f0306226fd8c549449ba5ad7f      9294  home-stat-after.json
-aae73db0173c4713ea7f52ebcf981b8451cb71292773142fdd5487ab41eddae5      9294  home-stat-before.json
-4c9ea44eb5528b0e04be693dd33780990744b78c16209641e497f728356a7b12       598  home-stat-diff.cjs
-8de8cc6780cba25f96b420a2fcc79612f4efb04b8feaa09ecc9aa3e6535b2845       530  home-stat-diff.txt
-eca1fc518a175661443a5cb456a6453a55e1c678c3a020924a3e2816b331bd96       525  home-stat.cjs
+691a1ca870cd8d88bbece7d30c6c69a6bb3339af044cc692d5c9c489939391c6      7951  home-stat-after.json
+61dc4c73da9017db44ca9fa10cbfa4eddf1a17499165fd1c5a94fd922abdeb62      7951  home-stat-before.json
+de06b5ff1b42671fd848bae2d19376b4940eaf3f4ab9e2a58f3f4440b25f6b7d       683  home-stat-diff.cjs
+7ad58760e07e19a5602070a9031a81c93af8076e26525182974da2cb23f378e8       474  home-stat-diff.txt
+d92d769b4bf4e2e49404ba3ea3bdf3e927532e446d367e31d01dd8395a0407c9       601  home-stat.cjs
 f31ab68d0c53cefd5f3b593e770ac0d25184ca753de9c8f608a0a18e2140d9d8     25631  host-after.json
 29e6db109f6e1ab5ef1d84bc5c03d72a9f3882f60fadff55fefa5d0ddf69e052     24903  host-before.json
 9d99fb5c7325d9ba96a03f523fa1c5b959122cb1d0cef8de5d48179bc4c7fba9      4980  host-capture.mjs
 1e5ce7eca48b85c5a7b1d226d7f43979071612459eab2d23265327c62648d08c      4049  host-diff.txt
-9a5bf2d8ab8cc4d418274bb09009406a1c11111d306f40426b551584e17554b8      6609  host-facts.txt
+401d98c074de4f6075c9172936e34bad94a77d4cd35d4268991c1313c58d6c09      7049  host-facts.txt
 492e10a996b8c7b1801799d23e00b915eb0bba7ba9fb321e6a3ccf93eb92fa3e     25261  host-mid-chat.json
 42ec3224eed84a902809c3a1842d6bfb374609efee42fbbca44d9c9fb2270741      4295  hostdiff.cjs
-2811ec6dd6ecf03aa9e92be6a5310f111709d5f815b5b45789372c2381bcbaf1      8676  leak-scan.cjs
-4b60ac68aab724fdbf5ae431e767ab88fbb2c3c0db1f1d7e7f4595903a715c92      3502  leak-scan.txt
-a0e2659d6d0008b750dfcb97d52eaf186a69efe30670aba331629e7240923094      7492  ui-evidence-summary.txt
+f7115d4b719584a89ef6ac5109ba1f4a089c17d271a5c28676ca5a7c01452a35      9602  leak-scan.cjs
+56ca594f8707c41262c679ae082fcc50dc02473623b4dc60fda8a490a62011e9      4105  leak-scan.txt
+594c364f317dec39bc1a3672a5e92f9ea690a1b36d30efaf64e216d09d4813dd     24636  red-audit/checks.mjs
+740b159c5b4448767abddeefb7c3b59ed2b78f0ebfa83ab25fb9803010036bd6      4241  red-audit/checks.txt
+7b81adebc86da9f43203454d706c651453e5160e4baf14fb41e938af6ef334fb      1474  red-audit/composer-preset-focused-red.txt
+0653431756a66e817f94e46c0ab66577a55316dae51ba40108d41ae0164c633f     18270  red-audit/leak-audit.cjs
+31ce121901f350389b2269aec6a062398c8e567da464b5bb3d13582c78fa9fad       892  red-audit/leak-audit.json
+f973f4f84b708c25a124c7cee41ba6f78dc3f492f00c4de0806bd35e9313051b      5165  red-audit/leak-audit.txt
+396415e9bf1f1fcbe16ebb655d18d0bf7f228b6eecbb6f3c7db6bab6aa909ce2      7771  red-audit/logic-check.mjs
+79f80a24ef6555f82757de7d0058978570ac35da06796c6ba5aadcd8a648fcce      1048  red-audit/logic-check.txt
+e860a70efeb105545e45c9a32f87d1e747eed654764ae1b7b25884ef8318829c     20056  red-audit/review.md
+7f34be683236821538699edeef9b79c21c7ce8c37e71f2e9052f136434a02955     20972  red-audit/unit-tests-red.txt
+baf1331e8b9220f97d1224df7fe489a54ff61d13bba8ade27c4523fb3a3f2566      7723  ui-evidence-summary.txt
 8e54b9c3e7d1bd93f653d21476fca0d0fdb3f6ee8b6a90f9514d9910e3fcbf4d     85072  ui-final-01-coldstart-list.xml
 01533333d5bf762b6c6dd59607d060edbc8f729c31d2ed6ffc0a5c97f9d4077d     58837  ui-final-02-b-open-standard.xml
 6ea0c713a702b603703aa736c6dcaf01ba5d66576026cb9b9c44c9bafcbb99ad     84778  ui-final-03-b-picker-standard.xml

@@ -1,0 +1,24 @@
+P1-03g UI evidence summary (8 JPEG + 8 readable dumps; single new-HAP flow)
+========================================================================
+All captures: 1320x2232 JPEG from hdc snapshot_display; readable dumps converted from uitest dumpLayout raw JSON (raw XML not committed); 8/8 JPEG bytes unique; device 440x744vp dark single-column, 1320x2232px.
+Every final capture is on new HAP 86060794... after one build/install (updateTime 23:28:26.216 +08; Mission #183); no pre-fix/old-HAP final images in this slice.
+
+final-01-coldstart-project-tree.jpeg / ui-final-01-coldstart-project-tree.txt
+  23:28:35. Cold start after install -> project tree: 共 24 个会话 · Host 项目 2 个 · 未分组 18; 刷新于 12-18 23:28 · 39 ms; 项目树/最近 tabs; no overlay.
+final-02-drawer-connection-entry.jpeg / ui-final-02-drawer-connection-entry.txt
+  23:28:37. Tap top-bar menu (84,201) -> drawer: 原生工作台 · 预览 / 原生链路已连通 / 2.0.1.2:3092; connection card now contains 连接详情 button id=connection-detail-open at [72,667][282,811] (height 144px >= 48vp) with helper text 状态、刷新与项目基线.
+final-03-detail-opened.jpeg / ui-final-03-detail-opened.txt
+  23:28:42. Tap 连接详情 (177,739) -> drawer closes; bottom sheet opens: Host 地址 http://2.0.1.2:3092; Authority 2.0.1.2:3092; 连接状态 已连通; 只读链路可用 · 连接代次 #1; 会话：已加载 24 条; 刷新于 12-18 23:28 · 39 ms · 列表版本 #1; Host 项目基线已就绪; Host 项目 2 个 · Host 置顶 0 个 · 已归档 0 个 · 树版本 #2; 只读 footnote; 刷新会话列表（只读） enabled; 设置与关于 enabled; 关闭 button id=connection-detail-close.
+final-04-detail-after-refresh.jpeg / ui-final-04-detail-after-refresh.txt
+  23:28:47. Tap 刷新会话列表（只读） (480,2013) -> sheet stays open; background main header 刷新于 12-18 23:28 · 40 ms; sheet: 会话：已加载 24 条; 刷新于 12-18 23:28 · 40 ms · 列表版本 #1 -> #2; Host 项目 2 个 · Host 置顶 0 个 · 已归档 0 个 · 树版本 #2; no error. Only existing read-only session/list; Host before/after identical.
+final-05-settings-from-detail.jpeg / ui-final-05-settings-from-detail.txt
+  23:28:52. Tap 设置与关于 (1101,2013) -> connection sheet closes; existing settings sheet opens: 设置与关于 / 工作台模式 原生工作台（实验预览 · 数据链路自检） / 外观 / 减少动效; no setting toggled.
+final-06-settings-closed-project-tree.jpeg / ui-final-06-settings-closed-project-tree.txt
+  23:28:58. Tap settings close (1194,432) -> project tree visible (共 24 个会话 · Host 项目 2 个 · 未分组 18; main header 刷新于 12-18 23:28 · 40 ms); no connection sheet; drawer closed.
+final-07-detail-reopened.jpeg / ui-final-07-detail-reopened.txt
+  23:29:02. Reopen drawer (84,201) -> 连接详情 (177,739) -> sheet still shows in-page updated state: 连接代次 #1; 会话：已加载 24 条; 刷新于 12-18 23:28 · 40 ms · 列表版本 #2; Host 项目 2 / Host 置顶 0 / 已归档 0 / 树版本 #2. Reopen alone did not reset or make an extra request.
+final-08-detail-closed-clean.jpeg / ui-final-08-detail-closed-clean.txt
+  23:29:16. Tap connection-detail-close (1190,949) -> clean project tree (共 24 个会话 · Host 项目 2 个 · 未分组 18); no sheet/scrim or drawer; main header refresh 12-18 23:28 · 40 ms; Mission #183 FOREGROUND.
+
+Host evidence: host-before.json (23:28:03.503 +08) and host-after.json (23:29:19.110 +08) are sanitized by the existing capture helper (%TEMP% cwd placeholders, origin public); 24 sessions and workspace baseline are byte-equivalent logically; added/removed/changed 0; see host-diff.json/.txt.
+No raw RPC/mux frames; write ledger is "no writes invoked" (read-only slice). The 2 top-bar/menu taps and sheet button taps are observed via readable dumps and the listVersion/elapsed change; no hidden write is claimed to be excluded beyond before/after equality.

@@ -1,0 +1,17 @@
+P1-03g build record (from hvigor stdout/stderr in %TEMP%\p103g-build1.log; raw log not committed)
+=============================================================================================================
+
+Environment: D:\git\myremotedsh\scripts\env\activate.ps1 (HarmonyOS 7 / API 26 toolchain)
+Workdir: D:\git\myremotedsh\app
+Command: hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+
+Build 1 - final (single build for this slice)
+- exit 0; BUILD SUCCESSFUL in 10 s 933 ms; 33 tasks in total: 17 executed, 16 up-to-date.
+- HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap; 3,720,163 B; mtime 2026-12-18 23:28:21.133 +08; sha256 86060794272f05aa6e1c44bc40bdd4dcc4903b497962f0b3e60da3b4f335c6c8.
+- Installed once: hdc -t 127.0.0.1:5555 install -r <HAP> -> install bundle successfully; bm dump updateTime 1797607706216 = 2026-12-18 23:28:26.216 +08; installTime 1797582584917 (unchanged 2026-12-18 16:29:44.917 +08); firstInstallTime 1797501348643 (unchanged 2026-12-17 17:55:48.643 +08).
+- Cold start after install: aa force-stop + aa start -a EntryAbility -b com.asmh1989.dshremote; Mission #183; aa dump -l shows state #FOREGROUND / app state #FOREGROUND.
+- Warnings: only the pre-existing set - PairingApi.ets 34/35; MarkdownView.ets 128/148; ConversationView.ets 301; NativeWorkspacePage.ets 617/626 (previously 612/621; shifted +5 by the new import/state lines in feat a47a875); Index.ets 94/184; No signingConfig for product default. No ERROR/FAILED.
+
+Source under test: baseline ccbd7cd5aa6ac1deb8dc4472aa6ab56562477134 -> feat a47a875f714be035139d12318fe22aafabd78dd0 ('feat(native): add read-only host connection details sheet'; 23:30:53 +08; 3 files, +607: core/connection/connection-detail.ts +171, workspace/NativeWorkspacePage.ets +290, tests/unit/connection-detail.test.ts +146).
+Tests (separate log %TEMP%\p103g-unit.log, raw not committed): node --test tests/unit/*.test.ts -> exit 0; tests 200 / pass 200 / fail 0; 21 test files (prior P1-03f 192 pass / 20 files + 8 new connection-detail tests).
+No prior-HAP regression run in this slice: the baseline P1-03f HAP ce05d6e7... was only observed at 23:28:01 +08 before install (recent 10/24, refresh 23:14); all final-01..08 captures are on the new HAP 86060794... after one install. This is not an A/B comparison.

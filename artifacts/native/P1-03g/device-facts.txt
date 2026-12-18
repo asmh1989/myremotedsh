@@ -1,0 +1,20 @@
+P1-03g device facts (read-only connection details sheet + settings entry)
+==========================================================================
+Device: dsh_remote_api26 (127.0.0.1:5555), HarmonyOS 7.0.0 / API 26, 1320x2232 px, 440x744 vp, dark single-column; no rotation/light/large-font run in this slice.
+Host: http://2.0.1.2:3092; 24 sessions, 2 Host workspaces (+18 ungrouped), archived [], pinned [] before and after. Host-before 23:28:03.503 +08 (before install); Host-after 23:29:19.110 +08 (after closing the sheet).
+App: single build (10 s 933 ms) / single install (updateTime 23:28:26.216 +08); Mission #183 FOREGROUND; cold start 23:28:31 +08.
+
+Flow captured (final-01..08; all on new HAP 86060794...):
+1. 23:28:35 final-01 cold start -> project tree: 共 24 个会话 · Host 项目 2 个 · 未分组 18; 刷新于 12-18 23:28 · 39 ms; 项目树/最近 tabs; no overlay. (P1-03f HAP baseline at 23:28:01 was recent 10/24 with refresh 23:14; not a final capture.)
+2. 23:28:37 final-02 tap top-bar menu (84,201) -> drawer: 原生工作台 · 预览 / 原生链路已连通 / 2.0.1.2:3092; new 连接详情 button id=connection-detail-open at [72,667][282,811] alongside 原生 badge; no navigation change.
+3. 23:28:42 final-03 tap 连接详情 (177,739) -> drawer closes and bottom sheet opens over project tree: Host 地址 http://2.0.1.2:3092; Authority 2.0.1.2:3092; 连接状态 已连通; 只读链路可用 · 连接代次 #1; 会话：已加载 24 条; 刷新于 12-18 23:28 · 39 ms · 列表版本 #1; Host 项目基线已就绪; Host 项目 2 个 · Host 置顶 0 个 · 已归档 0 个 · 树版本 #2; 只读 footnote; 刷新会话列表（只读） enabled; 设置与关于 enabled.
+4. 23:28:47 final-04 tap 刷新会话列表（只读） (480,2013) -> existing session/list read only; sheet remains open; 会话：已加载 24 条; 刷新于 12-18 23:28 · 40 ms · 列表版本 #1 -> #2; project block unchanged (Host 项目 2 / Host 置顶 0 / 已归档 0 / 树版本 #2); no error; Host unchanged.
+5. 23:28:52 final-05 tap 设置与关于 (1101,2013) -> connection sheet closes and existing settings sheet opens: 设置与关于 / 工作台模式 原生工作台（实验预览 · 数据链路自检） / 外观 / 减少动效; no mode/appearance toggle performed.
+6. 23:28:58 final-06 tap settings close (1194,432) -> returns to project tree (共 24 个会话 · Host 项目 2 个 · 未分组 18; 刷新于 12-18 23:28 · 40 ms on main header; project tree/最近 tabs); no connection sheet.
+7. 23:29:02 final-07 reopen drawer (84,201) -> 连接详情 (177,739) -> sheet shows the updated in-page state: 连接代次 #1; 会话：已加载 24 条; 刷新于 12-18 23:28 · 40 ms · 列表版本 #2; Host 项目 2 / 置顶 0 / 已归档 0 / 树版本 #2. Shows no reload/reset was needed and no extra RPC fired by reopening.
+8. 23:29:16 final-08 tap connection-detail-close (1190,949) -> clean project tree (共 24 个会话 · Host 项目 2 个 · 未分组 18); drawer closed; no sheet/scrim overlay left.
+
+Host / scope:
+- Host before vs after: 24 -> 24 sessions; sessionsEqual=true; workspaceEqual=true; added=0 removed=0 changed=0; write Rpc calls observed 0. Only RPC sent by the author is the existing read-only session/list refresh (list version #1 -> #2; elapsed 39 -> 40 ms). No session/rename, archive, workspace admin or other write RPC; no Host restart/reinstall.
+- Pure helper unit tests cover phase labels, loading/error flags, refresh enablement, ws follow states, zero-project note, clock/version formatting, origin sanitization (userinfo/query/fragments stripped) and no-mutation/stable data; 8 new tests, 200 total pass.
+- Not covered by device: disconnected/forbidden/network errors or retry; settings toggle; orientation/light/large-font; right-rail connection-detail entry (only rendered when fixed shell has right rail; not visible at 440vp); scrim-tap close and settings-close paths are code paths only except header/settings close; 0-project state; this is not full P1-03/P1-05 and does not fix P1-03d MF-1 (0-project new-project entry) or P1-03d/P1-04 manual ordering.

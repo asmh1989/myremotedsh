@@ -501,3 +501,19 @@
 **未实现 / 未验证**：仅设备验证「重命名成功 → 最近行标题同键刷新」；刷新改 updatedAt/blank/running、项目改名影响 owner label、archived/pinned 翻转、快速连续重命名等仅 key 组合单测/静态，未设备注入；树分组既有 `projectRenderKey` 未重测；非 P1-05 完整（未做旋转/折叠/浅色/大字体/A-B 快切 20 次/草稿与锚点/后台任务/多窗口尺寸/断线/拒绝访问）；仅 1 会话/成功路径；错误/拒绝/回读失败/重试未设备注入（沿用 P1-04c 披露）；旧/新 HAP 为两次安装顺序对照非同一进程 A/B；未做 P1-03 主机标识/连接详情/设置/项目置顶/会话手动排序；未做 P1-04 待处理/未读/删除确认/服务端分页/搜索；**P1-03d MF-1（0 项目入口）仍未修**；P2-04 完整未做。
 
 **red 独立复核与收口**：red-verifier 23:21 独立复核（task-32，只读；对象 HEAD `f267118` / feat `826105d`）→ **通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭（按原缺陷定义）**；独立 192/192 单测、recent 17/17、逻辑 30/30、静态 16/16、证据 26/26、Host 8/8、15 JPEG 逐张 + 15 dump、red leak 终扫 pass=true；作者 manifest 43/43、44 作者文件 blob=worktree；历史 52/65/44/55/59/48/66 + P1-03e 56 全绿；N-L1（README §9 作者数 41→43、§7 分工）与 N-L2（无 raw 帧/raw JSON/旧 HAP 不在盘、1 build/1 install 作者记录披露）已在 lead 收口修正/补充；N-L3（裸控制分隔符/owner 重建/全局重建；低，不阻断，后续加固）记录；red task-33 终稿轻量只读复核（23:25 +08；只读、未写文件；对象 HEAD `ff6faf5`）维持通过（有保留，仅切片；未决 must-fix 0；R-L1 关闭；无新增 must-fix）；N-L4（acceptance P1 行残留旧句“red 独立复核待做”）doc-only 已在终稿记录删除；lead 收口 23:23:24（收口提交 `ff6faf50f0958d6b37c1f7a22bd27687ef1c4490`；23 files +1237/−27；red-audit 16 原样纳入；manifest **59=43+16**；无代码/HAP/设备/Host 变更）；final record 23:26；R-L1 历史口径见 P1-03e README §6 L14/§7（当时未修历史，本切片已关闭）。
+
+## 19. P1-03g/05b（P1-03/P1-05 只读切片）「连接详情弹层 + 设置入口」（2026-12-18 23:28–23:31 lead 自测；待 red 独立复核；不计完成）
+
+**范围**：新增只读连接详情底部弹层（侧栏连接卡 `connection-detail-open` 48vp 入口 / 右栏 `connection-detail-rail-open`），展示脱敏 Host 地址/Authority、连接阶段与代次、会话列表刷新时间/耗时/版本、Host 项目基线状态与计数；「刷新会话列表（只读）」复用既有 `loadSessions()`（只读 `session/list`），「设置与关于」关闭弹层并调用既有 `onOpenSettings()`。**不是 P1-03/P1-05 完整交付**；P1 三框/P2 六框 `[ ]`；不默认 native、Web 未改；P1-03d MF-1 仍未修。
+
+**实现（3 files +607）**：新 `core/connection/connection-detail.ts` +171（`buildConnectionDetail` / `sanitizeOriginForDisplay` / `formatConnectionClock` + 类型；不联网/不读凭据；origin/authority 去 userinfo/query/fragment；非 ready 或加载中刷新禁用；listError 只驱动标志/提示）；`NativeWorkspacePage.ets` +290（`connectionDetailOpen`、open 先关抽屉/close/refresh/settings 委托、`ConnectionDetailRow`/`ConnectionDetailOverlay`、侧栏/右栏入口、根 Stack 条件渲染）；`tests/unit/connection-detail.test.ts` +146（8 项）。feat `a47a875f714be035139d12318fe22aafabd78dd0`（23:30:53 +08；构建早于仅测试文本的 amend：`SECRET_MARKER` 夹具，应用代码/HAP 未变；amend 后重跑 200/200）。
+
+**构建 / 测试 / 设备**：基线 `ccbd7cd`；**1 构建 / 1 安装** — `BUILD SUCCESSFUL in 10 s 933 ms`；33 tasks：17 executed / 16 up-to-date；warning 仅既有集（NativeWorkspacePage 617/626 平移 +5；PairingApi/MarkdownView/ConversationView/Index/No signingConfig）；新 HAP `86060794…`/3,720,163 B/23:28:21.133；updateTime 23:28:26.216；installTime/firstInstallTime 未变；Mission #183 FOREGROUND；**200/200 单测**（21 文件；旧 192/20 + 8 新）；**8 JPEG + 8 dump**（`final-01..08`，23:28:35–23:29:16；1320×2232；8/8 唯一）。
+
+**已实现并设备实测（只读流程）**：冷启动项目树 24/2/18（final-01）→ 菜单抽屉显示连接详情入口（final-02）→ 点连接详情：Host 地址 `http://2.0.1.2:3092`、Authority `2.0.1.2:3092`、已连通、`只读链路可用 · 连接代次 #1`、已加载 24 条、`刷新于 12-18 23:28 · 39 ms · 列表版本 #1`、Host 项目基线已就绪、Host 项目 2/置顶 0/已归档 0/树版本 #2（final-03）→ 点只读刷新：弹层留在原地、列表版本 #2、40 ms、项目块不变（final-04）→ 点设置与关于：既有设置弹层打开（final-05）→ 关设置回项目树（final-06）→ 重开弹层仍 #2/40 ms（final-07）→ 关闭回干净项目树（final-08）。
+
+**Host / 写台账**：before 23:28:03.503 +08 vs after 23:29:19.110 +08：24→24；sessionsEqual=true；workspaceEqual=true；added/removed/changed 0；**0 写 RPC**（唯一 RPC 为既有只读 `session/list`，listVersion #1→#2；39→40 ms）；无 Host 停/重启/重装；无 raw RPC/mux 帧。作者 leak **0 高风险 + 1 既有 P0-06 baseline**；8 JPEG 目视；host 快照已脱敏。
+
+**未验证 / 保留限制**：仅 440vp 深色单栏/单 Host/24 会话/2 项目；非 P1-03/P1-05 完整（无旋转/浅色/大字体/A-B 20x/键盘/多窗口/后台恢复/草稿锚点等）；未设备注入非 ready 阶段、listError、wsFollow connecting/error/off、0 项目、0 会话、非零置顶/归档计数；右栏入口 440vp 不可见（仅静态）；遮罩点击关闭仅静态；设置仅打开未切换；旧 HAP 仅基线观察非 A/B；构建早于仅测试文本 amend；P1-03d MF-1 仍未修；P1 三框/P2 六框 `[ ]`；不计完成。
+
+**red 独立复核**：待做（§4R.4）；结论/数字与 lead 收口/终稿待回填。

@@ -1,0 +1,17 @@
+P1-03g unit test record (node --test tests/unit/*.test.ts)
+=============================================================
+Run at 2026-12-18 23:31 +08; exit 0; full output captured in %TEMP%\p103g-unit.log (not committed).
+Result: tests 200 / pass 200 / fail 0 / cancelled 0 / skipped 0 / todo 0; 21 test files (prior P1-03f 192 pass / 20 files + 8 new connection-detail tests).
+Focused: node --test tests/unit/connection-detail.test.ts -> tests 8 / pass 8 / fail 0.
+New tests (tests/unit/connection-detail.test.ts):
+- connection detail: sanitizes userinfo/query/fragment and keeps scheme+host+path
+- connection detail: ready/loaded state exposes status, counts, freshness and can refresh
+- connection detail: loading disables refresh, error is flagged, and refresh is re-enabled after loading
+- connection detail: non-ready phases map to clear labels and keep refresh disabled
+- connection detail: workspace follow states and zero-project note are explicit
+- connection detail: not-yet-loaded list and zero timestamp are explicit
+- connection detail: origin sanitization prevents password/token/code echo into the view
+- connection detail: does not mutate input and returns stable plain data
+New pure helper: app/entry/src/main/ets/core/connection/connection-detail.ts (buildConnectionDetail, sanitizeOriginForDisplay, formatConnectionClock; ConnectionDetailInput/View); page builds the view from current state only.
+New page UI: app/entry/src/main/ets/workspace/NativeWorkspacePage.ets (connectionDetailOpen state; ConnectionDetailOverlay/ConnectionDetailRow builders; open/close/refresh/settings delegation; sidebar entry id connection-detail-open; right-rail entry id connection-detail-rail-open; sheet ids connection-detail-close/origin/authority/status/list/project/refresh/settings/footnote).
+Refresh reuses existing loadSessions() (read-only session/list); settings delegates to onOpenSettings(); no new endpoint, no write, no auto-retry.

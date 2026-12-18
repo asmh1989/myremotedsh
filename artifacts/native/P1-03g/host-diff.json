@@ -1,0 +1,15 @@
+{
+  "schema": "p1-03g-host-diff-v1",
+  "generatedAt": "2026-12-18T15:30:12.887Z",
+  "beforeCapturedAt": "2026-12-18T15:28:03.503Z",
+  "afterCapturedAt": "2026-12-18T15:29:19.110Z",
+  "sessionsBefore": 24,
+  "sessionsAfter": 24,
+  "sessionsEqual": true,
+  "workspaceEqual": true,
+  "added": [],
+  "removed": [],
+  "changed": [],
+  "writeRpcCallsObserved": 0,
+  "note": "P1-03g is a read-only connection-details slice: open sheet, existing session/list refresh, open/close settings, reopen sheet, close sheet. The only RPC sent by the author is the existing read-only session/list refresh (listVersion #1 -> #2; elapsed 39 -> 40 ms). No session/rename, archive, workspace admin or other write RPC was invoked; before/after Host snapshots are identical for sessions and workspaceFollowBaseline (24 sessions, 2 workspaces)."
+}

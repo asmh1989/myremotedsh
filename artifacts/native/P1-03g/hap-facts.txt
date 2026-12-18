@@ -1,0 +1,10 @@
+P1-03g HAP / device binding
+================================
+Previous HAP (P1-03f final; baseline observed before this slice, not changed): sha256 ce05d6e70f89cdcb36933ac8bba27d49c63f0d7ccbf17e882eb8af16221cf641; 3,669,608 B; mtime 2026-12-18 23:13:28.451 +08; updateTime 1797606813851 = 23:13:33.851 +08; Mission #178 at P1-03f close.
+
+Final HAP (P1-03g build 1):
+- sha256 86060794272f05aa6e1c44bc40bdd4dcc4903b497962f0b3e60da3b4f335c6c8; 3,720,163 B; mtime 2026-12-18 23:28:21.133 +08.
+- Installed once at updateTime 1797607706216 = 23:28:26.216 +08; Mission #183 FOREGROUND; cold start 23:28:31 +08 (aa force-stop + aa start).
+- Evidence final-01..08 / ui-final-01..08 captured 23:28:35-23:29:16 +08 on this HAP (after install; no old-HAP final captures).
+
+Device: dsh_remote_api26 (127.0.0.1:5555), HarmonyOS 7.0.0 / API 26 (emulator 7.0.0.107), 1320x2232 px, 440x744 vp, dark single-column. Host: http://2.0.1.2:3092 (existing profile; not restarted, not reinstalled, no Host writes).

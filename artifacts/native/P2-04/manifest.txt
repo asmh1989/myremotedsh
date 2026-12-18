@@ -1,0 +1,43 @@
+== P2-04a Composer slice evidence manifest (lead self-test; red audit pending) ==
+generatedAt: 2026-12-18T19:27:00+08:00 (lead evidence/README/docs finalized; text files LF-normalized to match committed blobs; before red independent review)
+final HAP: sha256 2421d8b5064b3a4a99668622f1b93bdb929f55cdb9ea29878036fc172949c666 (3,081,200 B, mtime 2026-12-18 19:16:20.850 +08); device updateTime 1797592587402 = 19:16:27.402 +08; 10 screenshots (final-01..final-10) + ui-final-*.txt + runtime-session-facts from this HAP.
+exceptions/timeline: two superseded intermediate builds (4ed93fa8..., 19:05:14; 730a1f0d..., 19:10:32) had their screenshots/UI dumps removed before retention; their 5 prompts remain in the Host test session (seq108/117/125/133/141) and runtime facts reflect 162 events. No red-audit files exist yet; red review will be added separately and manifest regenerated after review/closure.
+scope: manifest.txt is not listed in itself; it includes every retained file under artifacts/native/P2-04 at this generation (leak-scan.cjs/leak-scan.txt excluded from the author leak scan; manifest excluded from itself).
+
+files: 36
+03694bc1fb3203df5e4d9409c3e9bb85c6e3d2f17660bfc0485d1e1d37b0e300       4312  build.txt
+581e0c0c890079cbcbffba1ba7d1e550f910558c7fbdac419dfc4dd1557ff8b0       2177  device-facts.txt
+79364c1093a93d5a297ffd419fb6ef636a4772e5e7229f5adce82e95d600a3b1     185299  final-01-composer.jpeg
+1ec316912a0f5c0b1e6fc44f2269fed5b9529032305c3dfabe26f088ef53e08e     156016  final-02-keyboard.jpeg
+b2f56c2d2b7bd5941a5569fff07b9485fb56c5472e5fe41aa55681c3059456c6     173505  final-03-draftA-grow.jpeg
+e94825f20bf60745a68c5c1ee6bf91b2a31eeaee90e19e90fbfcbeaedb311197     293330  final-04-draftB.jpeg
+cf810cffeeaa1687e7f043dbb8e4aceb5acb3e6816a3fe037329124aa9e00453     191874  final-05-draftA-restored.jpeg
+3f507bfac72192c110b688f7919bc1514be42ede70138009531a6fffdd9121ed     172333  final-06-send-complete.jpeg
+9fd2f33f7a08c943f777205fe21e450cf87ac0629d09b7e3000f5d81878d83e6     188945  final-07-stop-streaming.jpeg
+34382cfd2791dee2503016719bfca79cc6db597d904689479b8203096e98637f     187331  final-08-stop-confirmed.jpeg
+4af59c0e09a1cdaa109fa8d3783a1ac76b1c1b8162e09aaf22bad10a9030f6df     212373  final-09-offline-error.jpeg
+670c083f5d0a4f41024661a8376e5c9e9df292984e2f02fe9acc989897921df0     221103  final-10-offline-after-restore.jpeg
+e361e146462eb788f6ff1af7d442660074b324f803418913e1c0201d98ffea59       1044  hap-facts.txt
+745aa94850a4a7a3b155346562bcbcd814691eda1eca26d3a93a2b14d5d1311a       5523  leak-scan.cjs
+9ab20b370b4626ddca24f031af1dbc433ae842ee63395d966f243fb482a000c7       1882  leak-scan.txt
+6d87a0afb2e354f2c0d00d1fbb3a87f2644ad86b910b7de8d108f2cf1615615d      23387  README.md
+21ae110f334d552967f461672c155f410748b51322767306c8d40a7b0b324cb3       6524  runtime-session-facts.mjs
+b58437eb1c71e22226b5f743e69871bfb6471ea627d8ee772de7667e2b71e20d       6443  runtime-session-facts.txt
+2892b9529f99e10344c8888178a72122198db0b69116d30a8b65db22b0955b97      38974  ui-final-airplane-on.txt
+f3e18bdff6c1ed045b42e9bf938e4959be732d527c4d6540d156133aa09d600d      37561  ui-final-draftA-restored.txt
+e848f523522073d285656c901550c430f84934456c8121d38d92d05c8d041da3      37550  ui-final-draftA.txt
+205c06a76cd8f1ac24b81fb0ee70c6e0a8594d565bf3e6a8c830b82f9c37e1fa      11449  ui-final-draftB.txt
+c0df3d06edba274407801ec17b9eeb7c60f82d2fea41f9f168d88a621e805baa      37329  ui-final-initial.txt
+0e1612abc9a3a4c751260f9d69f2a3178ed3f06782d4033d37306f017f63782a      39232  ui-final-offline-1.txt
+0e1612abc9a3a4c751260f9d69f2a3178ed3f06782d4033d37306f017f63782a      39232  ui-final-offline-error.txt
+230eed5ab48a75b1840dcd44fec8ea5b8db1dce18566fe5a1ac3563c4f0d0059      39232  ui-final-offline-restored-pre.txt
+7de9bc7434d07878c09d9ad8a8c41ac6d2842b01a0f39f01bfb06a862a21df3b      39151  ui-final-offline-restored.txt
+003b0dd875c27c0455bb1283a4d1f5c7add3ec31fddfe209ac256b14bf4e5653      38974  ui-final-offline-typed.txt
+a1458a4380c132b18020b1ff757e5175cf9a2e23ddf33379b51054dd6c434481      37762  ui-final-send-1.txt
+2b62717240cc1998134f7011ba567cbf01da360305f3c2ac498eed849e62e1d7      37762  ui-final-send-complete.txt
+79fd25ff905f5b62ffd647012267d069278a58409f70a7b18fec187df145fb4b      37564  ui-final-send-typed.txt
+bc365cedda3acaef9a53012ba1eb12118a3ab1d0658c81f3a4d7900138e8b8ce      38843  ui-final-stop-after-1.txt
+324d657ac97ed120048996de7aff3b99bf9e0f741219e5edbe4c84cd18773f4b      38843  ui-final-stop-confirmed.txt
+fc5bbd16f5746dad3a56a6ec126ee77382e957b3d3f22dec7f21fcc6a9988fe9      39060  ui-final-stop-run-1.txt
+d61ee437cb91985f04ca100631517ef53fb4a7c748b8d80139ce050a06b339b1      38183  ui-final-stop-typed.txt
+9d9177fd0d2c38390af4dffd2b225cd31f4da722ce0af26e31d2ba1772f5754d       8450  unit-tests.txt

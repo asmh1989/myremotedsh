@@ -1,0 +1,17 @@
+== P2-04a device facts (lead, 2026-12-18 19:19 +08; queries read-only, device UI was used by lead for evidence) ==
+time: 2026-12-18 19:19:07 +0800 (device clock 2026-12-18 19:19:07 +0800)
+--- hdc list targets
+127.0.0.1:5555 (dsh_remote_api26, HarmonyOS 7.0.0(26.0.0) / API 26)
+--- bm dump decoded (hdc -t 127.0.0.1:5555 shell "bm dump -n com.asmh1989.dshremote", filtered)
+versionName=0.1.0 versionCode=1000000 debug=true
+firstInstallTime=1797501348643 -> 2026-12-17 17:55:48.643 +08
+installTime=1797582584917 -> 2026-12-18 16:29:44.917 +08 (install -r keeps first/install baseline)
+updateTime=1797592587402 -> 2026-12-18 19:16:27.402 +08 (6.552 s after the final HAP mtime 2026-12-18 19:16:20.850 +08)
+--- screen / UI
+screenshots: 1320x2232 JPEG (hdc snapshot_display); phone window 440x744 vp at density 3 (same as P2-01 layer; density retained from earlier device facts, not re-emitted by the current hidumper arg)
+--- notes
+- The P2-01 audited HAP bd46c52e... is no longer installed: the device was updated for P2-04a at 19:16:27.402. P2-01 evidence/seal and its 12 screenshots remain historical and are not modified; its README now carries a superseding device-state note.
+- final-01..final-10 screenshots and ui-final-*.txt dumps are from HAP 2421d8b5... during 19:16-19:18. runtime-session-facts.txt was captured at 19:19 (after the last device RPC; no further prompts were sent).
+- Airplane mode was toggled via the system control centre ON around 19:18:18 and OFF around 19:18:31; with it ON, `ifconfig eth0` showed no inet and /proc/net/route showed no default route; after OFF, inet 10.0.2.15 and default route returned; the app's follow stream was restored by tapping 「重连」.
+- The offline send test did not execute on the Host: runtime JSONL has zero human user/messages containing the offline draft text, and the visible counts stayed 162/18/15/0/123 before/after offline send + restore + reconnect.
+- Evidence run used only test strings; no owner URL/token/cookie/pairing code/full deviceId was written to P2-04 evidence. The app header cwd `%TEMP%\dsh-p0-test\native-p04\a\same-name` is the seeded test workspace from P2-01 and is intentionally retained.

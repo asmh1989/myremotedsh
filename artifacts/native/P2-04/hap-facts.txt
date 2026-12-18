@@ -1,0 +1,8 @@
+HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+sha256: 2421d8b5064b3a4a99668622f1b93bdb929f55cdb9ea29878036fc172949c666
+size_bytes: 3081200
+mtime: 2026-12-18 19:16:20.850 +08:00
+built: HarmonyOS 7 (API 26) debug unsigned (enableSignTask=false); P2-04a native text composer slice: send / stop / in-process per-session drafts / offline preserve / rpcId reconcile / multiline growth / keyboard resize, plus session-scoped RPC callbacks and accepted-awaiting-follow send guard
+unit_tests: 102 pass / 0 fail (node --test tests/unit/*.test.ts)
+device: installed on dsh_remote_api26 (127.0.0.1:5555) 2026-12-18 19:16:27.402 +08 (updateTime=1797592587402; see device-facts.txt)
+notes: this is the only HAP used for the retained P2-04 final-01..final-10 screenshots and ui-final-*.txt dumps (captured 19:16-19:18). Earlier P2-04 iteration builds and the P2-01 audited HAP bd46c52e... are historical and were overwritten on the device by this HAP. P2-04 complete is NOT done; P2-01 seal is unchanged; P0/P1 history is unchanged.

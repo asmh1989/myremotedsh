@@ -1,5 +1,5 @@
 == P1-03c author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T13:51:19.941Z
+generatedAt: 2026-12-18T13:54:27.311Z
 text files scanned: 42 (P1-03c evidence + changed docs/sources + prior README follow-up notes; excludes scanner output and manifest)
 images in P1-03c: 18 (final-01-official-tree-baseline.jpeg, final-02-project-a-and-ungrouped.jpeg, final-03-search-query-keyboard.jpeg, final-04-search-ungrouped-result.jpeg, final-05-project-a-pinned-local.jpeg, final-06-project-order-restored.jpeg, final-07-menu-ungrouped-row.jpeg, final-08-archive-confirm.jpeg, final-09-post-archive-midscroll.jpeg, final-10-archive-success-counts.jpeg, final-11-archived-view-ungrouped.jpeg, final-12-archived-restore-menu.jpeg, final-13-restore-confirm.jpeg, final-14-restore-success.jpeg, final-15-create-in-host-project-b.jpeg, final-16-cold-restart-persisted.jpeg, final-17-blank-filter-counts.jpeg, final-18-project-b-collapsed-local.jpeg)
 image bytes are not text-scanned; the 18 retained JPEGs were reviewed by the author: fixture session titles/paths, session UUIDs, %TEMP% cwd, archived target row, Host project names, and localhost/2.0.1.2 origins only.

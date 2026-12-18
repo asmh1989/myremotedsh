@@ -1,6 +1,6 @@
 # P1-03c — Host 官方项目树 + 未分组会话 + 按项目 `workspaceId` 新建归属（单切片）
 
-> **状态：lead 自测完成 → red 独立复核通过（有保留，仅切片；未决 must-fix 0 项）→ lead 收口（2026-12-18 21:52 +08）。** 本切片只覆盖 P1-03 的「官方项目树/成员顺序/未分组会话/同名项目/展开折叠与本机置顶/按项目新建归属」子集；**不是 P1-03 完整交付，P1-03/04/05 完整仍未通过，P1 三框 `[ ]`、P2 六框 `[ ]`；原生仍实验预览、不默认切 native；Web 未改。** 基线 HEAD `bd513723750623063ed6cc16f0b5087fe8f5a085`（P1-04d 终稿；worktree clean）；最终 HAP `737c3006…` / 3,439,366 B / 21:29:28.857 +08；设备/证据见 §2/§4；red 结果见 §7，收口见 §8。
+> **状态：lead 自测完成 → red 独立复核通过（有保留，仅切片；未决 must-fix 0 项）→ lead 收口（2026-12-18 21:51 +08；收口提交 `fcdeca9c363ac8fb0f0b9fd5932bbd78b0f15477`）→ red 终稿轻量复核维持通过（task-27）。** 本切片只覆盖 P1-03 的「官方项目树/成员顺序/未分组会话/同名项目/展开折叠与本机置顶/按项目新建归属」子集；**不是 P1-03 完整交付，P1-03/04/05 完整仍未通过，P1 三框 `[ ]`、P2 六框 `[ ]`；原生仍实验预览、不默认切 native；Web 未改。** 基线 HEAD `bd513723750623063ed6cc16f0b5087fe8f5a085`（P1-04d 终稿；worktree clean）；最终 HAP `737c3006…` / 3,439,366 B / 21:29:28.857 +08；设备/证据见 §2/§4；red 结果见 §7，收口见 §8。
 
 ## 0. 结论
 
@@ -150,13 +150,13 @@
 - **披露充分性独立裁定：充分**：设备写 3 次（archive 21:31:40.238 / unarchive 21:32:29.906 / create 21:32:41.353），无预检写、无自动重试、无未披露写；新建不可回滚 23→24 已披露；无归档中间 Host 快照、无原始 upsert 帧、pinned 非空仅单测、origin 未过滤、成员等待无超时等均判披露充分/可接受。
 - **低项（不阻断，详 `review.md` §4 / acceptance §4N.5）**：R-L1 无归档中间 Host 快照；R-L2 hilog 无 `membership verified` 行、无原始 upsert 帧；R-L3 pinned 非空仅单测；R-L4 origin 未过滤；**R-L5 空标题 helper 回退在页面路径不可达（已在本 README §1.2/§5/§6 L7 澄清）**；R-L6 计数口径；R-L7 ui-09/ui-19/时间/`ui-17` 视口；R-L8 成员等待无超时（已在 L9 补注）；R-L9 旧组头/未分组文案；R-L10 1 构建/1 安装；R-L11 原路径只读未入库；R-L12 文档微项。
 - **产物**：`red-audit/` **16 文件** = review.md、unit-tests-red.txt、hash/static/logic/runtime/evidence 各 mjs+txt（10）、leak-audit.cjs/.json/.txt（3）、host-device-check.txt；已由 lead 收口原样纳入（未改 red 文件），P1-03c manifest 收口 **65 entries = 49 作者 + 16 red-audit**。red 未改源码/测试/README/manifest/作者证据/HAP。
-- **终稿轻量只读复核**：见 §8（收口提交后由 red 只读核；结果记录于此/§8）。
+- **终稿轻量只读复核（red task-27，2026-12-18 21:54 +08；对象 HEAD `fcdeca9c363ac8fb0f0b9fd5932bbd78b0f15477`；未写任何文件、worktree clean）**：**维持通过（有保留，仅切片）；无新增 must-fix。** 核 `fcdeca9` 24 files +1508/−30、manifest **65/65 = 49 作者 + 16 red-audit**、red 16 文件原样未改、历史目录/P2-01/18 图 19 dump/快照封存、低项加注（R-L5/L3/L9/ui-17/未点顶栏刷新）准确；只读 fresh Host 24、HAP 仍 `737c3006…`。低项 N-L1 收口时间 21:52→21:51:26 已在本 final record 统一；N-L2 收口 SHA/终稿结论已回填；N-L3 `red-audit/leak-audit.cjs:339` EOF 空行保留 red 原样（仅空白、不阻断）。
 
 ## 8. 收口记录
 
-**2026-12-18 21:52 +08 收口（lead；仅 docs/README/证据文本/leak-scan/manifest/red-audit 原样纳入；无代码/HAP/设备/Host 变更）。** 结论保持 **通过（有保留，仅切片）；未决 must-fix 0 项**；P1-03/04/05 完整仍未通过，P1 三框 `[ ]`、P2 六框 `[ ]`。
+**2026-12-18 21:51 +08 收口（lead；仅 docs/README/证据文本/leak-scan/manifest/red-audit 原样纳入；无代码/HAP/设备/Host 变更）。** 结论保持 **通过（有保留，仅切片）；未决 must-fix 0 项**；P1-03/04/05 完整仍未通过，P1 三框 `[ ]`、P2 六框 `[ ]`。
 
-- 提交链：基线 `bd51372`（P1-04d 终稿）→ feat `3f5fdbd`（6 files +736/−17）→ 交付 docs `668cd66`（68 files，含 P1-03c 作者 49 文件 + manifest、5 个历史目录 README/leak-scan/manifest 后续状态、docs 三份、P1-03c README 等）→ 收口提交 `见后续记录` → final record `见后续记录`。
+- 提交链：基线 `bd51372`（P1-04d 终稿）→ feat `3f5fdbd`（6 files +736/−17）→ 交付 docs `668cd66`（68 files，含 P1-03c 作者 49 文件 + manifest、5 个历史目录 README/leak-scan/manifest 后续状态、docs 三份、P1-03c README 等）→ 收口提交 **`fcdeca9c363ac8fb0f0b9fd5932bbd78b0f15477`**（`docs(native): close P1 project tree review and sync evidence`，21:51:26 +08；24 files +1508/−30）→ final record（仅 docs/README/manifest/leak-scan 回填收口 SHA 与 task-27 结果；提交见 `git log`）。
 - 收口改动：`README.md`（状态/§0 red 摘要/§1.2 空标题注/§2 去除未做刷新措辞/§5 R-L5 注/§6 L3/L7/L9/L10 + red 低项处置/§7/§8）；`device-facts.txt`（去除 refresh 措辞并注明未点顶栏刷新）；`ui-evidence-summary.txt`（步骤 17 视口注）；`red-audit/` **16 文件原样纳入**（不改 red 结论）；`leak-scan.cjs/.txt` 重跑（作者范围，red-audit 由 red 独立全仓覆盖）；`manifest.txt` 重算 **65 = 49 作者 + 16 red-audit**；`docs/native-acceptance.md` §4N.6/§4N 标题/top 收口/§8、`docs/native-capabilities.md` §15、`docs/native-workspace.md` P1-03c 注状态回填。
 - 未改：源码/测试/HAP/设备/Host/18 图/19 dump/Host 快照/red-audit 文件内容/历史 P1-03a 52/52、P1-04b 44/44、P1-04c 55/55、P1-04d 59/59、P2-04 48/48、P2-01 66/66；历史目录自 `668cd66` 后未再改；red-audit 未改字节。
-- 收口提交：`<待回填>`（`docs(native): close P1 project tree review and sync evidence`）；final record 提交见后续记录。
+- 收口提交：`fcdeca9c363ac8fb0f0b9fd5932bbd78b0f15477`（`docs(native): close P1 project tree review and sync evidence`；21:51:26 +08）；其后 red task-27 只读终稿轻量复核维持通过、无新增 must-fix（N-L1/N-L2 已由 final record 回填，N-L3 的 red EOF 空行原样保留）；final record 提交见 `git log`。

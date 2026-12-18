@@ -1,0 +1,29 @@
+P2-04b build record (source: hvigor stdout/stderr in %TEMP%\p204b-build{1,2,3,4}.log; raw logs not committed)
+===========================================================================================================
+
+Environment: D:\git\myremotedsh\scripts\env\activate.ps1 (HarmonyOS 7 / API 26 toolchain)
+Workdir: D:\git\myremotedsh\app
+Command: hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+
+Baseline: HEAD 313ae485cde02a7623aed18c60ce57f2c4d10758 (P1-03h final record, 2026-12-19 00:17:00 +08; worktree clean).
+
+Build / design attempts (all before final install; pre-commit iteration; only build 4 is final):
+- build 1: exit 0; BUILD SUCCESSFUL in 11 s 171 ms; 33 tasks (17 executed, 16 up-to-date); HAP 3,742,525 B, sha256 9e912bd9...; SUPERSEDED before install (new getContext deprecation warning from draft-store init in page) -> moved init out.
+- build 2: exit 1; BUILD FAILED in 10 s 131 ms; CompileArkTS: duplicate identifier 'draftStore' (prop + private field) -> removed duplicate; no HAP.
+- build 3: exit 0; BUILD SUCCESSFUL in 11 s 389 ms; HAP 3,742,722 B, sha256 72373a3f... / mtime 00:20:44.558; INSTALLED as an intermediate experiment at updateTime 1797610854346 = 00:20:54.346 +08 (cold start 00:20:56.425; Mission #189); SUPERSEDED because it stored drafts in plain Preferences without the documented user-choice/protected-storage/cleanup contract. Never committed; its plaintext test drafts remain only in the unused Preferences store `dsh_remote_composer_drafts` on this emulator (final code never reads it). Its captures are discarded and not in evidence.
+- build 4: FINAL; exit 0; BUILD SUCCESSFUL in 11 s 144 ms; 33 tasks in total: 17 executed, 16 up-to-date; no ERROR/FAILED.
+  HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap; 3,767,421 B; mtime 2026-12-19 00:26:37.729 +08; sha256 b861d5875a07d506f5cfaf3ef42ee0e69225780758a54ebe3c9171bf72be41da.
+  Warnings (9, all pre-existing set; NO new warning): PairingApi.ets 34/35; MarkdownView.ets 128/148; ConversationView.ets 301; NativeWorkspacePage.ets 751/760 (animateTo; previously 619/628 at P1-03h); Index.ets 95/187 (getContext; previously 94/184).
+- Installed: final build 4 installed once: hdc -t 127.0.0.1:5555 install -r <HAP>, completed 2026-12-19 00:26:45.348 +08 (0.69 s); bm dump updateTime 1797611204388 = 00:26:44.388 +08; installTime 1797582584917 and firstInstallTime 1797501348643 unchanged.
+- Cold start after final install: aa force-stop + aa start -a EntryAbility -b com.asmh1989.dshremote at 00:26:46.670 +08; Mission #194 FOREGROUND; app state #FOREGROUND. Additional force-stop/cold starts at 00:27:33.844 and 00:28:05.787 (restore and post-clear checks).
+- Previous HAP at slice start (P1-03h final, bd393e05... / 3,722,204 B / 23:49:33.354) was replaced; not retained, no A/B. Two installs happened in this slice (intermediate build 3 experiment, then final build 4); only build 4 is evidence/final.
+
+Code diff (to be committed as feat):
+- app/entry/src/main/ets/core/composer/composer-drafts.ts (new pure TS): versioned bounded serialization/parser, UTF-8 byte budget 800, max 20 drafts, newest-win, login-scoped alias helper; no runtime imports.
+- app/entry/src/main/ets/services/ComposerDraftStore.ets (new): Asset Store Kit (hardware-backed protected asset) save/load/clear, alias login-scoped, 800-byte secret; no Preferences, no credentials.
+- app/entry/src/main/ets/services/AppPreferences.ets: StoredState.saveDraftsLocal boolean (default false); only the opt-in flag is in Preferences, never draft text.
+- app/entry/src/main/ets/pages/Index.ets: saveDraftsLocal state loaded/persisted with prefs; passed to native page + setter callback.
+- app/entry/src/main/ets/workspace/NativeWorkspacePage.ets: page-owned ComposerDraftStore; footer "本机保存" Toggle (default off), "清除" entry; load on opt-in; debounced save (250 ms) + flush on back/clear/disappear; clear removes asset + in-memory map; async load token; footer text; comments.
+- tests/unit/composer-drafts.test.ts (new, 8 tests): byte length, key scoping/caps, roundtrip/order/newlines, blank/duplicate/oversized, byte budget newest-win, count cap 20, malformed/old-version fail-closed, duplicate/over-budget parse.
+No Host/dsh-Go source, no dependency, no WebView, no new endpoint or RPC.
+Tests: node --test tests/unit/*.test.ts -> exit 0; tests 212 / pass 212 / fail 0; 22 test files (prior P1-03h 204/21 + 8 new tests in composer-drafts). Focused composer.test.ts + composer-drafts.test.ts -> 17/17.

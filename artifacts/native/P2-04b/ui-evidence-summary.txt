@@ -1,0 +1,26 @@
+P2-04b UI evidence summary (18 JPEG + 18 hdc uitest dumps; final-01..14, final-16..19; final-15 duplicate of final-13 removed; final HAP b861d587...; 1320x2232 px / 440x744 vp)
+====================================================================================================================================================
+Author viewed key JPEGs (03/04/09/11) and read all 18 dumps; red should view all 18 JPEGs. All timestamps are device captures 2026-12-19 +08. Evidence text is sanitized: cwd shown as %TEMP%\dsh-p0-test\native-p04\b\same-name. Only ASCII test drafts DRAFT-A-persist-01 / DRAFT-B-persist-02 / DRAFT-OFF-no-persist are used.
+
+| # | file stem | time | key dump facts |
+|---|-----------|------|----------------|
+| 01 | final-01-coldstart-tree | 00:26:51 | list 24 sessions: Host 项目 2 个 + 未分组会话 18 个; 刷新于 12-19 00:26 · 58 ms; first empty row session-814ba92c...; second session-a2962f22...; both 空对话 冷会话 |
+| 02 | final-02-a-empty | 00:26:57 | history A session-814ba92c...; 事件 4 · 用户 0 · 助手 0 · 隐藏 4; 此会话还没有消息; composer empty; 发送 disabled; no footer (saving OFF default) |
+| 03 | final-03-a-typed-saving-off | 00:27:02 | TextArea DRAFT-A-persist-01 focused; 发送 enabled/clickable; footer 18 字 · 草稿仅本次运行（未开启本机保存）; Toggle 本机保存 checked=false [1122,1096][1242,1168]; no 清除 |
+| 04 | final-04-a-saving-on | 00:27:11 | Toggle checked=true; footer 已开启：草稿将加密保存到本机; 清除 clickable [846,1095][960,1170]; draft A remains; 发送 enabled |
+| 05 | final-05-a-reopen-saved | 00:27:15 | back + reopen A: TextArea DRAFT-A-persist-01; footer 18 字 · 已加密保存本机（超长/超量仅本次运行）; 清除; Toggle on; 发送 enabled |
+| 06 | final-06-b-open-saving-on | 00:27:23 | B session-a2962f22...; empty; footer 本机保存已开启 · 草稿将按会话加密保存; Toggle on; 清除; A draft did not leak; 发送 disabled |
+| 07 | final-07-b-typed-saved | 00:27:31 | TextArea DRAFT-B-persist-02 focused; footer 18 字 · 已加密保存本机（超长/超量仅本次运行）; 清除; 发送 enabled |
+| 08 | final-08-after-restart-tree | 00:27:38 | after force-stop 00:27:33.844 + cold start: list 24/2/18; 刷新于 12-19 00:27 · 36 ms; both rows 空对话 冷会话 (cached before open) |
+| 09 | final-09-a-restored | 00:27:45 | open A after restart: TextArea DRAFT-A-persist-01 (not focused) [48,1862][1067,2006]; footer 18 字 · 已加密保存本机…; Toggle checked=true; 清除; 发送 enabled/clickable; events 4 / 用户 0 / 助手 0 |
+| 10 | final-10-b-restored | 00:27:49 | open B after restart: TextArea DRAFT-B-persist-02; footer 18 字 · 已加密保存本机…; Toggle on; 清除; 发送 enabled; events 4 / 用户 0 / 助手 0 |
+| 11 | final-11-b-cleared | 00:27:56 | tap 清除 (900,2075): B TextArea empty placeholder; 发送 disabled (enabled=false); footer 已清除本机保存的草稿; 清除 visible; Toggle still on |
+| 12 | final-12-a-empty-after-clear | 00:28:01 | back + open A: empty; footer 本机保存已开启 · 草稿将按会话加密保存; 发送 disabled => clear-all affected both sessions |
+| 13 | final-13-a-empty-after-restart | 00:28:12 | after force-stop 00:28:05.787 + cold start: open A still empty; Toggle on; 发送 disabled => cleared asset stays cleared |
+| 14 | final-14-final-list | 00:28:15 | list 24/2/18; 刷新于 12-19 00:28 · 14 ms; both rows warm (空对话 only) |
+| 16 | final-16-a-saving-off | 00:29:03 | opened A (saving was on), tapped Toggle off at 1182,2074: A empty; footer gone; composer placeholder; 发送 disabled => off state |
+| 17 | final-17-off-typed | 00:29:08 | typed DRAFT-OFF-no-persist (20 chars) while saving OFF: TextArea focused; 发送 enabled; footer 20 字 · 草稿仅本次运行（未开启本机保存）; Toggle checked=false; no 清除 |
+| 18 | final-18-off-after-restart-empty | 00:29:20 | after force-stop 00:29:14.522 + cold start: open A -> TextArea empty placeholder; 发送 disabled (enabled=false); footer/Toggle absent => draft typed while OFF is NOT restored |
+| 19 | final-19-final-list-off | 00:29:23 | FINAL state: list 24/2/18; 刷新于 12-19 00:29 · 31 ms; saving preference OFF; no stored drafts; no messages; Mission #194 FOREGROUND |
+
+Runtime badge observation (disclosed, not a draft bug): opening an empty session changes its Host summary to agentAvailable:true / projectionsKind:sequenced and the row loses its 冷会话 badge while warm (final-04/05/11/12/14); after cold start rows show 冷会话 again until opened (final-08/09/10). This matches host-diff.json and is Host runtime projection behavior, not a human/assistant message.

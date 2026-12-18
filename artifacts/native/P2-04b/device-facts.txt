@@ -1,0 +1,46 @@
+P2-04b device facts (cross-process per-session composer drafts; opt-in, protected, clearable)
+===========================================================================================================
+Device: dsh_remote_api26 (127.0.0.1:5555), HarmonyOS 7.0.0 / API 26, 1320x2232 px, 440x744 vp, dark single-column; no rotation/light/large-font/TalkBack/A-B run in this slice.
+App: build 4 final HAP b861d587... / 3,767,421 B / 00:26:37.729; installed at 00:26:45.348 (bm updateTime 00:26:44.388); cold start 00:26:46.670; Mission #194 FOREGROUND. Later force-stop/cold starts: 00:27:33.844, 00:28:05.787, 00:29:14.522. Previous P1-03h HAP bd393e05... replaced; an intermediate build 3 experiment (72373a3f...) was installed at 00:20:54 and replaced by build 4 (see build.txt / hap-facts.txt).
+Device clock samples: 00:26..00:29 +08 on 2026-12-19 (not to be confused with author timestamps of discarded pre-final captures).
+
+Design contract (docs/native-workspace.md "安全和存储"): 草稿默认会话内存隔离；跨启动保存只在用户显式开启后进行，写入受保护存储，并提供清理入口。
+- User choice: composer footer Toggle "本机保存" (default OFF; checked=false captured in final-03 and final-17). The choice is persisted as `StoredState.saveDraftsLocal` (default false) in AppPreferences; draft text is never in Preferences. Off: no load/no save; turning it off also calls asset remove.
+- Protected storage: Asset Store Kit (hardware-backed, app-private, DEVICE_FIRST_UNLOCKED), alias `composer_drafts_v1_<safe loginTag>`; secret value is the bounded JSON envelope. No credentials/PIN; test strings only.
+- Bounded: serialized UTF-8 payload <= 800 bytes, <= 20 drafts, newest win; blank/oversized/over-budget drafts stay in memory only this run (footer says 超长/超量仅本次运行). Malformed/old-version payload fails closed to no drafts; no migration from old version.
+- Cleanup: footer "清除" (visible when saving is on) clears the Asset Store asset, all in-memory drafts and the current composer text; toggle off also clears the asset. No "clear all" in Settings; entry is the composer footer, only visible when saving is on or a draft/turn is present. After cleanup the enabled footer shows "已清除本机保存的草稿"; the toggle stays ON until the user turns it off.
+- Accepted-send clearing: code flushes the asset after accepted/reconcile clear; NOT device-exercised in this slice because no send was performed.
+
+Flow captured (18 JPEG + 18 dumps: final-01..14, final-16..19; final-15 was a byte-identical duplicate of final-13 and was removed; all on build 4 HAP; all JPEG 1320x2232, 18/18 sha distinct):
+1. 00:26:51 final-01 cold start -> original tree: Host 2 + ungrouped 18 (workspace/follow); 24 sessions; 刷新于 12-19 00:26 · 58 ms; both empty-session rows 空对话 + 冷会话.
+2. 00:26:57 final-02 open first 新会话 row -> history session-814ba92c-3295-46fd-9962-ac26d6ae1fa3 (empty: 事件 4 · 用户 0 · 助手 0 · 隐藏 4); composer empty; 发送 disabled; no footer (saving off, no draft).
+3. 00:27:02 final-03 type DRAFT-A-persist-01 (18 chars) with saving OFF -> TextArea focused; 发送 enabled/clickable [1091,920][1272,1064]; footer "18 字 · 草稿仅本次运行（未开启本机保存）"; Toggle 本机保存 checked=false [1122,1096][1242,1168]; no 清除 entry.
+4. 00:27:11 final-04 tap Toggle (1182,1132) -> checked=true; footer "已开启：草稿将加密保存到本机"; 清除 appears clickable [846,1095][960,1170]; draft A remains in composer. Asset save is debounced 250 ms; backToList flushes.
+5. 00:27:15 final-05 back + reopen first row -> draft A still there; footer "18 字 · 已加密保存本机（超长/超量仅本次运行）"; Toggle on; 清除 visible; 发送 enabled.
+6. 00:27:23 final-06 back + open second 新会话 row -> session-a2962f22-26a1-48ed-9564-266919f1d270; empty; footer "本机保存已开启 · 草稿将按会话加密保存"; saving still on; no draft leak from A.
+7. 00:27:31 final-07 type DRAFT-B-persist-02 (18 chars) -> TextArea focused; footer "18 字 · 已加密保存本机（超长/超量仅本次运行）"; 发送 enabled; Toggle on.
+8. 00:27:33.844 aa force-stop + cold start; 00:27:38 final-08 cold-start tree: 24 sessions / Host 2 / ungrouped 18; 刷新于 12-19 00:27 · 36 ms; both rows again 冷会话 (cached until opened).
+9. 00:27:45 final-09 open first row after restart -> session-814ba92c-...; TextArea text=DRAFT-A-persist-01 (not focused; keyboard hidden) [48,1862][1067,2006]; 发送 enabled/clickable; footer "18 字 · 已加密保存本机…"; Toggle checked=true; 清除 visible. Restored after process death from Asset Store (only after opt-in preference true).
+10. 00:27:49 final-10 back + open second row -> session-a2962f22-...; TextArea text=DRAFT-B-persist-02; footer "18 字 · 已加密保存本机…"; Toggle on. Per-session isolation preserved across restart.
+11. 00:27:56 final-11 tap 清除 (900,2075) while B active -> B TextArea empty (placeholder 发送消息给 DSH…); 发送 disabled (Button enabled=false); footer "已清除本机保存的草稿"; 清除 visible; Toggle still on. Applies to asset + in-memory map + current text.
+12. 00:28:01 final-12 back + open first row -> A also empty; footer "本机保存已开启 · 草稿将按会话加密保存"; 发送 disabled. => clear-all affected both sessions, not only B.
+13. 00:28:05.787 aa force-stop + start; 00:28:12 final-13 open first row -> still empty after cold start; footer "本机保存已开启 · 草稿将按会话加密保存"; 发送 disabled. => cleared asset stays cleared after process death.
+14. 00:28:15 final-14 back -> final list at that step: 24 / 2 / 18; 刷新于 12-19 00:28 · 14 ms.
+16. 00:29:03 final-16 (after 00:29:00 opening A with saving on and tapping Toggle off at 1182,2074) -> A empty; saving off; footer gone (condition draft>0 || running || saving-on); composer placeholder; 发送 disabled. Toggle-off clears the asset (code path; off-state UI captured).
+17. 00:29:08 final-17 type DRAFT-OFF-no-persist (20 chars) while saving OFF -> TextArea focused; 发送 enabled; footer "20 字 · 草稿仅本次运行（未开启本机保存）"; 本机保存 Toggle checked=false; no 清除 entry.
+18. 00:29:14.522 aa force-stop + start; 00:29:20 final-18 open first row after restart -> TextArea empty (placeholder), 发送 disabled (enabled=false), footer absent, Toggle absent. => draft typed while OFF is NOT restored (default/off path verified across process death).
+19. 00:29:23 final-19 back -> FINAL state: list 24 sessions / Host 2 / ungrouped 18; 刷新于 12-19 00:29 · 31 ms; saving preference OFF; no stored drafts; no messages sent; App left here (Mission #194 FOREGROUND).
+
+Host side effects (host-diff.json/.txt; before 2026-12-18T16:20:54.515Z (00:20:54.515 +08) / after 2026-12-18T16:29:31.956Z (local 00:29:31 +08)):
+- 24->24 sessions, 2->2 projects; workspaceEqual=true; archived []->[], pinned []->[]; authorReportedWriteRpcCalls=0 (author ledger, not a snapshot field): no app-issued send/stop/create/rename/archive/workspace write and no session/prompt/session/cancel call in this slice.
+- sessionsEqual=false; changed 2/24 only runtime-derived fields: A agentAvailable false->true, projectionsKind cached->sequenced, projectionsAsOfSeq 2->3; B agentAvailable false->true, projectionsKind cached->sequenced. stableSessionsEqualIgnoringRuntimeProjections=true.
+- Persisted data vs pre-P1-03h 61-file backup: home/sessions 24 files diff 1 — A session.v4.jsonl.zstd 351->431 B, 4->5 records, appended Host meta event {"type":"session/end-seed","seq":3,"time":1797610874183} (00:21:14.183; no human/assistant message); home/storages 26 files diff 1 — A session_projcache json refreshed at 00:21:14; B cache mtime touched but content same; home/profiles 4 files diff 0; workspace.json sha256 e0a8fc9e... unchanged. Visible list badge for opened rows changed from 空对话+冷会话 to 空对话 only while warm (final-04/07/11/14), and reverted to 冷会话 after cold start before opening (final-08).
+- Both A and B remain empty (事件 4 / 用户 0 / 助手 0); no human or assistant message was added.
+
+Not done / not verified:
+- No send / no stop / no retry / no create / no rename / no archive / no workspace write; accepted-send clearing of the draft is code-only here (not device-exercised); existing P2-04a send/stop tests were not re-run.
+- No multi-line send, no external keyboard, no real Chinese IME composition, no failure injection; drafts/footers tested with ASCII test strings injected via hdc uitest uiInput text.
+- No test of enabling saving with a pre-existing asset from an earlier login, no re-pair/login-switch device test (login-scoped alias only unit-tested); no multi-instance/race test beyond load-token guard; no toggle-off + force-stop with an already-saved draft (toggle-off clear asset UI state captured; persistence of that clear not tested after process death); no cleanup entry when saving is off (by design, only current-run memory; process exit clears).
+- Asset Store availability: device is HarmonyOS 7 API 26; Asset Store failure paths (unavailable/unsupported) return in-memory-only; not fault-injected on device.
+- No light/rotation/largefont/TalkBack/wide test; no A/B old-HAP captures; no 0-session/empty-list regression (list 24 sessions only).
+- Unused Preferences store `dsh_remote_composer_drafts` from the superseded, never-committed build 3 experiment still exists on this emulator and may contain DRAFT-A/B test strings; final code never reads or writes it. No credentials are stored there.

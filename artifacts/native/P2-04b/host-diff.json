@@ -1,0 +1,64 @@
+{
+  "schema": "dsh-native-p2-04b/host-diff@1",
+  "before": {
+    "capturedAt": "2026-12-18T16:20:54.515Z",
+    "count": 24,
+    "projects": 2,
+    "archived": 0,
+    "pinned": 0
+  },
+  "after": {
+    "capturedAt": "2026-12-18T16:29:31.956Z",
+    "count": 24,
+    "projects": 2,
+    "archived": 0,
+    "pinned": 0
+  },
+  "sessionsEqual": false,
+  "stableSessionsEqualIgnoringRuntimeProjections": true,
+  "sessionDiff": {
+    "added": 0,
+    "removed": 0,
+    "changed": 2,
+    "details": [
+      {
+        "sessionId": "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+        "fields": [
+          {
+            "field": "agentAvailable",
+            "before": false,
+            "after": true
+          },
+          {
+            "field": "projectionsKind",
+            "before": "cached",
+            "after": "sequenced"
+          },
+          {
+            "field": "projectionsAsOfSeq",
+            "before": 2,
+            "after": 3
+          }
+        ]
+      },
+      {
+        "sessionId": "session-a2962f22-26a1-48ed-9564-266919f1d270",
+        "fields": [
+          {
+            "field": "agentAvailable",
+            "before": false,
+            "after": true
+          },
+          {
+            "field": "projectionsKind",
+            "before": "cached",
+            "after": "sequenced"
+          }
+        ]
+      }
+    ]
+  },
+  "workspaceEqual": true,
+  "authorReportedWriteRpcCalls": 0,
+  "authorLedgerNote": "No app-issued write RPC was performed (no send/stop/create/rename/archive/workspace write); local drafts only. Author ledger is not a snapshot field. Opening the two empty sessions caused Host-side lifecycle writes: session/end-seed meta append + projection cache refresh for session A, runtime summary projection refresh for A and B."
+}

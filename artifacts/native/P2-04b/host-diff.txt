@@ -1,0 +1,71 @@
+P2-04b host diff (author; before 2026-12-19 00:20:54.515 +08 / after 00:29:25 +08; same original runtime on 2.0.1.2:3092; 24 sessions / 2 projects)
+============================================================================================================
+Author ledger / caveat: no app-issued write RPC (no send/stop/create/rename/archive/workspace write) was performed; drafts lived only in app-local memory and (after explicit opt-in) Asset Store Kit. The Host itself appended a session/end-seed meta event and refreshed projection cache for opened session A, and refreshed runtime projection summaries for A and B; persisted data diffs vs the pre-P1-03h backup are shown below. No human or assistant message was added; workspace/archived/pinned equal.
+
+{
+ "before": {
+  "capturedAt": "2026-12-18T16:20:54.515Z",
+  "count": 24,
+  "projects": 2,
+  "archived": 0,
+  "pinned": 0
+ },
+ "after": {
+  "capturedAt": "2026-12-18T16:29:31.956Z",
+  "count": 24,
+  "projects": 2,
+  "archived": 0,
+  "pinned": 0
+ },
+ "sessionsEqual": false,
+ "stableEqual": true,
+ "sessionDiff": {
+  "added": 0,
+  "removed": 0,
+  "changed": 2
+ },
+ "workspaceEqual": true,
+ "details": [
+  {
+   "sessionId": "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+   "fields": [
+    {
+     "field": "agentAvailable",
+     "before": false,
+     "after": true
+    },
+    {
+     "field": "projectionsKind",
+     "before": "cached",
+     "after": "sequenced"
+    },
+    {
+     "field": "projectionsAsOfSeq",
+     "before": 2,
+     "after": 3
+    }
+   ]
+  },
+  {
+   "sessionId": "session-a2962f22-26a1-48ed-9564-266919f1d270",
+   "fields": [
+    {
+     "field": "agentAvailable",
+     "before": false,
+     "after": true
+    },
+    {
+     "field": "projectionsKind",
+     "before": "cached",
+     "after": "sequenced"
+    }
+   ]
+  }
+ ]
+}
+home/sessions backup 24 runtime 24 diff 1 [
+  'session-814ba92c-3295-46fd-9962-ac26d6ae1fa3/session.v4.jsonl.zstd'
+]
+home/storages backup 26 runtime 26 diff 1 [ 'sessions/session-814ba92c-3295-46fd-9962-ac26d6ae1fa3.json' ]
+home/profiles backup 4 runtime 4 diff 0 []
+sessionA log backup 351 B 4 records -> now 431 B 5 records; appended [{"type":"session/end-seed","seq":3,"time":1797610874183,"dataKeys":[]}]

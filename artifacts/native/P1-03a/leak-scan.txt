@@ -1,5 +1,5 @@
 == P1-03a author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T11:53:07.225Z
+generatedAt: 2026-12-18T11:57:09.508Z
 text files scanned: 27 (P1-03a evidence + changed docs/sources; excludes scanner output and manifest)
 images in P1-03a: 13 (final-01-grouped-initial.jpeg, final-02-search-keyboard.jpeg, final-02b-search-p0-05.jpeg, final-02c-search-fallback-label.jpeg, final-03-no-match.jpeg, final-04-filter-blank.jpeg, final-05-filter-running-empty.jpeg, final-06-collapsed-a.jpeg, final-07-pinned-b.jpeg, final-08-refresh-keeps-prefs.jpeg, final-09-open-history-from-group.jpeg, final-10-back-list-keeps-state.jpeg, final-11-restored-default.jpeg)
 image bytes are not text-scanned; all 13 retained screenshots were manually reviewed: only fixture session titles/paths, truncated session UUIDs, the seeded %TEMP% cwd, test search strings (P0-05, 新会话, zzz-no-such) and localhost/2.0.1.2 origin; no owner URL/token/cookie/pairing code/full deviceId/local user-profile path.
@@ -20,4 +20,5 @@ notes:
 - No known runtime secret values (owner token/cookie/pairing code/deviceId) were loaded for this author scan; red should repeat its full repo scan against live runtime credentials.
 - `unit-tests.txt` contains the words "cookie"/"secret"/"token" only in test names/identifiers; no credential value.
 - Origin http://2.0.1.2:3092, session UUIDs, request rpcIds and HAP sha256 are intentionally retained.
+- `host-list-snapshot.json` is a sanitized copy: all 22 cwd prefixes were replaced with %TEMP%; the raw --list output containing the local user path is not retained. This scanner also checks JSON-escaped user paths (C:\\Users\\...).
 - Removed before retention: all screenshots and UI dumps from the three superseded intermediate P1-03a builds (7e78d8b9... 19:39:31/install 19:39:38; d71661ea... 19:40:35/install 19:40:38; 4b2f451c... 19:46:38/install 19:46:43); only final HAP c3f2a3c4... evidence remains.

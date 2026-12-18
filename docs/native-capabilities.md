@@ -386,6 +386,6 @@
 - 未做分页/稳定键懒加载（本轮 22 条一次全量加载）、待处理/未读、远端 `session/search`/旧响应令牌（本地同步搜索无异步响应）；`listToken` 仅保护既有列表重载；未做 `session/search` 与 `session/control` 投影。
 - 仅 440×744vp 深色手机；未测 360/460/600–839/940/1024/1200/1280vp、宽折叠/三栏、旋转、系统/应用大字体、浅色、TalkBack/焦点顺序、长列表滚动位置；44/48vp 为设计值未仪器测触区/对比度；`ForEach` 组 key 含视图修订（为正确刷新），不是可复用的纯稳定键，后续懒加载需 `LazyForEach`/`@Observed`。
 - 查询/筛选/偏好仅页面 `@State`，重启清空未单独截图；实测刷新与打开返回保留置顶/收起；未单独实测带查询/筛选时刷新/打开返回；未测中文输入法候选/composition（搜索用 `uitest uiInput text` 直接注入 `P0-05`、`新会话`、`zzz-no-such`）、超长查询/粘贴/防抖；未注入真实空列表、RPC 失败/断网、401/403/超时、`session/list` 形状异常；running>0、无项目组、非 `%TEMP%` 长路径/非 Temp cwd 缩写仅单测或未造例。
-- 证据：13 张最终 HAP 截图 + 12 份 UI dump + `host-list-snapshot.json`（22 会话/2 cwd/9 blank/0 running）+ `runtime-readback.txt`（仍 **162/18/15/0/123**、seq 0..161 连续、18 human rpcId 全 distinct/count=1、无新 Host 写入；离线草稿不在 JSONL）；作者 `leak-scan.txt` 与 `manifest.txt` 见本目录；P2-04a README 只追加 P1-03a 起设备已换装说明（其 10 图/17 dump/runtime/red-audit 封存未改，manifest/leak-scan 仅因此重算）。
+- 证据：13 张最终 HAP 截图 + 12 份 UI dump + `host-list-snapshot.json`（22 会话/2 cwd/9 blank/0 running；脱敏副本：22 个 cwd 前缀 → `%TEMP%`，原始 `--list` 输出不保留）+ `runtime-readback.txt`（仍 **162/18/15/0/123**、seq 0..161 连续、18 human rpcId 全 distinct/count=1、无新 Host 写入；离线草稿不在 JSONL）；作者 `leak-scan.txt` 与 `manifest.txt` 见本目录；P2-04a README 只追加 P1-03a 起设备已换装说明（其 10 图/17 dump/runtime/red-audit 封存未改，manifest/leak-scan 仅因此重算）。
 
 **red 独立复核**：待 red-verifier（只读；不改 HAP/设备/证据）；产物写入 `artifacts/native/P1-03a/red-audit/` 与 `docs/native-acceptance.md` §4J。**低项/保留项见 P1-03a README §5；P1-03/04/05 完整未通过、三框仍 `[ ]`。**

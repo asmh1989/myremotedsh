@@ -14,7 +14,10 @@ const files = [];
 function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) walk(p);
+    // red-audit is red's independent workspace (covered by red's full-repo
+    // scan and listed in the closure manifest, but not part of this author
+    // scanner's text scope).
+    if (e.isDirectory()) { if (e.name !== 'red-audit') walk(p); }
     else if (e.isFile() && EXT.has(path.extname(e.name).toLowerCase()) && !SELF.has(e.name)) files.push(p);
   }
 }
@@ -30,6 +33,7 @@ for (const rel of [
 
 const masks = [
   ['local-user-profile-path', /[A-Za-z]:\\Users\\[^\\\s"`]+\\/g],
+  ['local-user-profile-path-json-escaped', /C:\\\\Users\\\\[^\\\\\s"`]+\\\\/g],
   ['appdata-path', /AppData\\Local\\/g],
   ['sk-key', /\bsk-[A-Za-z0-9_-]{16,}/g],
   ['bearer-token', /\bBearer\s+[A-Za-z0-9._~+\/-]{16,}/g],
@@ -88,6 +92,7 @@ lines.push('notes:');
 lines.push('- No known runtime secret values (owner token/cookie/pairing code/deviceId) were loaded for this author scan; red should repeat its full repo scan against live runtime credentials.');
 lines.push('- `unit-tests.txt` contains the words "cookie"/"secret"/"token" only in test names/identifiers; no credential value.');
 lines.push('- Origin http://2.0.1.2:3092, session UUIDs, request rpcIds and HAP sha256 are intentionally retained.');
+lines.push('- `host-list-snapshot.json` is a sanitized copy: all 22 cwd prefixes were replaced with %TEMP%; the raw --list output containing the local user path is not retained. This scanner also checks JSON-escaped user paths (C:\\\\Users\\\\...).');
 lines.push('- Removed before retention: all screenshots and UI dumps from the three superseded intermediate P1-03a builds (7e78d8b9... 19:39:31/install 19:39:38; d71661ea... 19:40:35/install 19:40:38; 4b2f451c... 19:46:38/install 19:46:43); only final HAP c3f2a3c4... evidence remains.');
 const out = lines.join('\n') + '\n';
 fs.writeFileSync(OUT, out, 'utf8');

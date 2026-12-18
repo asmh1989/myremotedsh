@@ -23,12 +23,11 @@
 - 单测：`node --test tests/unit/*.test.ts` → **115 pass / 0 fail**（旧 102 + 新 `session-browser.test.ts` **13**；`unit-tests.txt`）。未重跑 build 于 red 阶段前的说明见 §7。
 - **中间构建披露（三个被废弃的候选 HAP；保留证据全部来自最终 `c3f2a3c4…`）**：
   1. **`7e78d8b9…`** / 3,147,592 B / 19:39:31.072 / build 8 s 419，安装 updateTime 19:39:38.395。设备实测搜索 `P0-05`：顶部 `匹配 2 / 22` 正确，但项目组仍显示旧 `匹配 20 个会话` 与全部 20 行——**ArkUI `ForEach` 只按 key 比较，cwd 组 key 不变时子项未刷新**。修复为 `projectRenderKey(group)`（见 §3），中间构建截图/dump 删除。
-  2. **`d71661ea…`** / 3,148,809 B / 19:40:35.651 / build 8 s 403，安装 updateTime 19:40:38.026。lead 自审（red 独立复核亦同时发现）**同名判定 bug**：`nameCounts` 按会话条数而非 distinct cwd 项目组计数，单一项目多会话会被误标「同名」；当前 Host 为 A/B 两个同名项目（20+2 会话）所以界面显示碰巧正确，但逻辑错误、原 11 测未覆盖。修复：按 distinct cwd group 计数，新增「单项目多会话不标同名 / 同名按 distinct cwd 组计数」测试（共 12 测），重建最终 `c3f2a3c4…`，**13 图 + 12 dump 全部重采**；该中间构建证据删除、不保留。
+  2. **`d71661ea…`** / 3,148,809 B / 19:40:35.651 / build 8 s 403，安装 updateTime 19:40:38.026。lead 自审（red 独立复核亦同时发现）**同名判定 bug**：`nameCounts` 按会话条数而非 distinct cwd 项目组计数，单一项目多会话会被误标「同名」；当前 Host 为 A/B 两个同名项目（20+2 会话）所以界面显示碰巧正确，但逻辑错误、原 11 测未覆盖。修复：按 distinct cwd group 计数，新增「单项目多会话不标同名 / 同名按 distinct cwd 组计数」测试（共 12 测）；随后由候选 `4b2f451c…` 替换（12 测；该候选曾重采 12 图/11 dump）；该中间构建证据删除、不保留。
   3. **`4b2f451c…`** / 3,148,987 B / 19:46:38.875 / build 5 s 998，安装 updateTime 19:46:43.373。red 独立复核发现两项：测试 fixture 硬编码真实用户目录路径（hygiene，建议修）与 `sessionMatchesQuery` 只匹配原始 `title`、不匹配界面兜底标题（低项）。lead 一并修复：测试 fixture 改合成 `C:\fixtures\...`；搜索改用 `sessionTitleOf(item)`（`新会话` / `（无标题）` 可搜），新增 1 测（共 13）；重建最终 `c3f2a3c4…`，全部 13 图 + 12 dump 重采；该中间构建证据删除、不保留。
   - 三次候选构建期间均未向 Host 发送 prompt/cancel/create/rename/archive/pin RPC；Host 会话历史未变。最终 HAP 的 `final-*`、`ui-*` 均在 19:49–19:50 重采。
-  - 三次候选构建期间均未向 Host 发送 prompt/cancel/create/rename/archive/pin RPC；Host 会话历史未变。最终 HAP 的 `final-*`、`ui-*` 均在 19:49–19:50 重采。
 
-## 3. 源码改动（未提交；相对 HEAD `9eb92e4`）
+## 3. 源码改动（已提交：feat `7e271b5` + fix `8d0896e`；相对 `9eb92e4`）
 
 | 文件 | 改动 |
 |---|---|
@@ -54,7 +53,7 @@
 | `final-09-open-history-from-group.jpeg`、`ui-09-open-history.txt` | 从置顶 B 组点 `P0-04 同名目录 B` 行 → 历史页：标题 `P0-04 同名目录 B`、cwd `%TEMP%\…\b\same-name`、`事件 22 · 用户 1 · 助手 1 · 工具 0 · 隐藏 20`、`实时连接`、`实时流 · 可发送`、Composer 输入条与发送按钮可见。**未发送任何消息**。 |
 | `final-10-back-list-keeps-state.jpeg`、`ui-10-back-list.txt` | 点 `‹ 返回会话列表` → 列表 `刷新于 12-18 19:50 · 11 ms`；B 仍 `已置顶` 第一且展开，A 仍收起；状态保持。 |
 | `final-11-restored-default.jpeg`、`ui-11-restored-default.txt` | 取消置顶并展开 A 后恢复默认：`共 22 个会话 · 2 个项目`；A（a 路径）第一展开，B（b 路径）在后展开；无 `已置顶`/折叠残留。设备最终停在该默认分组列表。 |
-| `host-list-snapshot.json`（`tools/native-p05/reference.mjs --list` 只读输出） | 22 个会话、2 个不同 cwd、blank=9、running=0；两 cwd 分别为 `…\native-p04\a\same-name`（20）与 `…\native-p04\b\same-name`（2）；全部为 P0-04/P0-05/P2-04 夹具，无新建会话。 |
+| `host-list-snapshot.json`（`tools/native-p05/reference.mjs --list` 只读输出） | 22 个会话、2 个不同 cwd、blank=9、running=0；两 cwd 分别为 `…\native-p04\a\same-name`（20）与 `…\native-p04\b\same-name`（2）；全部为 P0-04/P0-05/P2-04 夹具，无新建会话。**snapshot 为脱敏副本：22 个 `cwd` 前缀已替换为 `%TEMP%`（不含本机用户名/用户目录）；带本机路径的原始 `--list` 输出不保留、未入库。** |
 | `runtime-readback.txt`（`runtime-readback.mjs`，只读解码同一 Host JSONL） | 仍 **162 events / 18 human / 15 assistant / hidden 123**，seq 0..161 连续，59 frames/163 行；`human user/message` 与 `turn/end` 与 P2-04a 收口一致；离线草稿不在 JSONL。与 P2-04a 快照一致，证明本切片只有 list 读/UI 操作，无 Host 写入。 |
 
 `ui-evidence-summary.txt` 是 12 份 UI dump 的关键行摘录（完整 dump 同目录 `ui-*.txt`）；`final-02` 含系统软键盘（`uitest` 注入 ASCII `P0-05`），`final-02b`/`final-02c` 与其余图为收起键盘后；`final-02c` 的 `新会话` 为 `uitest uiInput text` 直接注入中文（非输入法候选）。截图均为 1320×2232 JPEG（hdc `snapshot_display`），窗口 440×744vp @3x。
@@ -67,18 +66,19 @@
 4. **状态覆盖**：加载/列表失败/空列表/无匹配/清除/刷新有实现，其中设备只实证无匹配（文本与筛选各一）、清除、刷新；真实空列表、RPC 失败/断网、401/403/拒绝访问、超时未在本切片设备注入（复用既有 listError/auth 路径，未改）；`暂无会话` 卡片保留但未重测；无 `session/list` 返回形状异常的新造例。
 5. **偏好与保留**：展开/置顶/查询/筛选都在页面 `@State`，仅本次运行；**未持久化到磁盘、重启清空未单独截图**；实测刷新与“打开历史再返回”保留置顶+收起；未单独实测“带搜索/筛选时刷新或打开返回仍保留”（代码未重置，但未截图，不写成已测）。搜索框在键盘弹起时列表只露出顶部（`final-02`），可收起键盘查看结果；未做输入法中文候选/composition（搜索用 `uitest uiInput text` 直接注入 `P0-05`、`新会话`、`zzz-no-such`，不走中文输入法候选）、未测超长查询/粘贴、无防抖（本地同步）。
 6. **视图/可访问性**：仅 440×744vp 深色手机窗口；未测 360/460/600–839/940/1024/1200/1280vp、宽折叠、三栏、旋转、系统/应用大字体、浅色、TalkBack/焦点顺序；44vp 按钮/48vp 输入/清除为设计值，dump 可见但未仪器测触区/对比度；项目组 key 采用视图修订签名（为正确刷新），不是纯稳定键；长列表滚动位置/回顶未测。
-7. **数据与隐私**：`host-list-snapshot.json` 与截图保留夹具标题、完整/截断 session UUID、`%TEMP%\dsh-p0-test\native-p04\{a,b}\same-name` 路径、`http://2.0.1.2:3092` origin；无 owner URL/token/cookie/pairing code/完整 deviceId/本机用户目录（缩写只对位于用户 Temp 目录的 cwd 生效；其他 cwd 会原样显示，未造例）。证据未运行真实凭据扫描以外的新 secret 源；red 请按全仓口径独立复扫。 单测 fixture 使用合成 `C:\fixtures\...` 路径（不含真实用户名/用户目录）；red 全仓扫描确认旧真实路径字样已移除。
+7. **数据与隐私**：`host-list-snapshot.json` 为**脱敏副本**（22 个 `cwd` 均以 `%TEMP%\dsh-p0-test\native-p04\{a,b}\same-name` 展示；原始 `--list` 输出不保留），与截图保留夹具标题、完整/截断 session UUID、`%TEMP%` 缩写路径、`http://2.0.1.2:3092` origin；无 owner URL/token/cookie/pairing code/完整 deviceId/本机用户目录（缩写只对位于用户 Temp 目录的 cwd 生效；其他 cwd 会原样显示，未造例）。证据未运行真实凭据扫描以外的新 secret 源；red 请按全仓口径独立复扫。 单测 fixture 使用合成 `C:\fixtures\...` 路径（不含真实用户名/用户目录）；red 全仓扫描确认旧真实路径字样已移除。
 
 ## 6. 证据卫生与清单
 
 - 作者文本/脚本/证据（README、build、device/hap facts、host snapshot、runtime 脚本/输出、unit-tests、ui-evidence-summary、leak-scan 等）+ 12 份 `ui-*.txt` dump + 13 张 `final-*.jpeg` 截图 → 见 `manifest.txt`（不含自身；收口时包含 red-audit）。
+- **host-list-snapshot.json 为脱敏副本**：`reference.mjs --list` 原始输出里 22 个 `cwd` 带本机用户目录；已把 22 个 `cwd` 前缀全部替换为 `%TEMP%`（无用户名/用户目录），**带本机路径的原始 `--list` 输出不保留、未入库**；本目录文本经作者扫描 0 新高。作者 `leak-scan.cjs` 已增设 JSON 转义 user-path 掩码（`C:\\Users\\...` 形式），red 仍按全仓口径独立复扫。
 - 作者 `leak-scan.cjs`（不加载真实凭据；全仓 red 请另行加载）：扫描本目录文本 + 本次改动 docs/sources（`docs/native-capabilities.md`、`docs/native-workspace.md`、`artifacts/native/P2-04/README.md`、`session-browser.ts`、`NativeWorkspacePage.ets`、`session-browser.test.ts`）；`docs/native-acceptance.md` 有既有 P0 baseline 行不在作者扫描范围。结果见 `leak-scan.txt`；期望 0 新高风险，既有 P0-06 基线 1。
 - 13 张最终 HAP 截图逐张人工审阅：仅夹具标题/路径、截断 session UUID、测试查询串、种子 `%TEMP%` cwd、`2.0.1.2:3092`；无凭据/完整 deviceId/本机用户路径。三次中间构建 `7e78d8b9…`、`d71661ea…`、`4b2f451c…` 的截图/dump 已删除、不保留（见 §2）。
 - P2-04a 的 README 顶部已追加「P1-03a 起设备已换装 `c3f2a3c4…`」说明；P2-04a 的 10 图/17 dump/runtime/red-audit 未改，`manifest.txt`/`leak-scan.txt` 仅因该说明重算。P2-01 封存与 manifest 不变。
 
 ## 7. 待 red 独立复核
 
-- 只读复核：复跑 `node --test tests/unit/*.test.ts`（期望 **115/115**，新增 13 测）；审 `session-browser.ts` / `session-browser.test.ts` / `NativeWorkspacePage.ets` 的 SessionsScreen、搜索/筛选/置顶/折叠、`projectRenderKey` 修复、状态文案与无障碍；检查是否过度宣称 P1-03/04/05、是否误写 `workspace/follow`/待处理未读/懒加载；检查 `final-01..11` 与 `ui-*.txt`、`host-list-snapshot.json`、`runtime-readback.txt`、`hap-facts.txt`、`device-facts.txt`、`build.txt`、`unit-tests.txt`、manifest/leak-scan。
+- 只读复核：复跑 `node --test tests/unit/*.test.ts`（期望 **115/115**，新增 13 测）；审 `session-browser.ts` / `session-browser.test.ts` / `NativeWorkspacePage.ets` 的 SessionsScreen、搜索/筛选/置顶/折叠、`projectRenderKey` 修复、状态文案与无障碍；检查是否过度宣称 P1-03/04/05、是否误写 `workspace/follow`/待处理未读/懒加载；检查 `final-01..11`（13 图，含 `02b`/`02c`）与 `ui-*.txt`（12 份，含 `ui-02c`）、`host-list-snapshot.json`、`runtime-readback.txt`、`hap-facts.txt`、`device-facts.txt`、`build.txt`、`unit-tests.txt`、manifest/leak-scan。
 - 复核设备/宿主现状（只读）：`hdc` 只读 `bm dump`（期望 updateTime 1797594556064）/`aa dump -l`（#124 FOREGROUND）；可只读解码 `%TEMP%\dsh-native-p04` JSONL，**不要打印 cwd/owner URL/token/cookie/pairing code/完整 deviceId**。**请勿操作模拟器 UI、发 prompt、停/启 Host、重装 HAP**；设备当前停在默认分组列表，Host 仍为 22 会话、runtime 162/18/15/0/123 快照；只读不会改变。
 - 已披露的已知低项/未测见 §5；若发现 must-fix 请指出文件/行/复现/阈值并停在“待修”；否则请把红队结论/保留项写入本目录 `red-audit/` 与 `docs/native-acceptance.md`（新增 P1-03a/04a/05a 状态行与 §4J），保留「P1-03/04/05 完整未通过、P1 三框 `[ ]`；P0/P1-01/P1-02/P2-01/02/03/P2-04a 历史未改；P2 六框 `[ ]`」。不要修改作者 README/manifest/leak-scan/app/tests/其它证据；不要 commit。
 

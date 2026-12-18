@@ -29,12 +29,14 @@ export interface StoredState {
   readonly themeMode: string;
   /** P1-01 accessibility: zero transitions; state changes stay immediate. */
   readonly reduceMotion: boolean;
+  /** P2-04b: explicit opt-in to protected local composer-draft saving. */
+  readonly saveDraftsLocal: boolean;
 }
 
 export function emptyStoredState(): StoredState {
   return {
     recent: [], lastOrigin: '', lastAuthority: '', autoReconnect: true,
-    workspaceMode: 'web', loginTag: '', themeMode: 'system', reduceMotion: false,
+    workspaceMode: 'web', loginTag: '', themeMode: 'system', reduceMotion: false, saveDraftsLocal: false,
   };
 }
 
@@ -107,6 +109,7 @@ export class AppPreferences {
       loginTag: typeof parsed.loginTag === 'string' && parsed.loginTag.length <= 64 ? parsed.loginTag : '',
       themeMode: themeMode,
       reduceMotion: typeof parsed.reduceMotion === 'boolean' ? parsed.reduceMotion : false,
+      saveDraftsLocal: typeof parsed.saveDraftsLocal === 'boolean' ? parsed.saveDraftsLocal : false,
     };
   }
 }

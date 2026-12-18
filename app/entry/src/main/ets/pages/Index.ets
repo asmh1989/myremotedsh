@@ -72,6 +72,7 @@ struct Index {
   @State autoReconnect: boolean = true;
   @State themeMode: ThemeMode = 'system';
   @State reduceMotion: boolean = false;
+  @State saveDraftsLocal: boolean = false;
   @State showSettings: boolean = false;
   @State showHelp: boolean = false;
   private nativeBack: NativeBackController = new NativeBackController();
@@ -104,6 +105,7 @@ struct Index {
     this.loginTag = state.loginTag;
     this.themeMode = parseThemeMode(state.themeMode);
     this.reduceMotion = state.reduceMotion;
+    this.saveDraftsLocal = state.saveDraftsLocal;
     this.applyThemeMode(this.themeMode);
     if (state.lastAuthority.length > 0) {
       this.serverInput = state.lastAuthority;
@@ -172,6 +174,7 @@ struct Index {
       loginTag: this.loginTag,
       themeMode: this.themeMode,
       reduceMotion: this.reduceMotion,
+      saveDraftsLocal: this.saveDraftsLocal,
     });
   }
 
@@ -700,6 +703,11 @@ struct Index {
           authority: this.workspaceAuthority,
           origin: this.workspaceOrigin,
           loginTag: this.loginTag,
+          draftsSaveLocal: this.saveDraftsLocal,
+          onSetDraftsSaveLocal: (value: boolean) => {
+            this.saveDraftsLocal = value;
+            this.persist();
+          },
           generation: this.connectionGeneration,
           reduceMotion: this.reduceMotion,
           safeTop: this.safeTop,

@@ -78,6 +78,7 @@ import {
   setSessionDraft,
   userMessageHasRpcId,
 } from '../core/composer/composer';
+import { ComposerDraftStore } from '../services/ComposerDraftStore';
 import {
   SessionBrowserGroup,
   SessionBrowserView,
@@ -207,11 +208,14 @@ export struct NativeWorkspacePage {
   @Prop safeTop: number = 0;
   @Prop safeBottom: number = 0;
   backController: NativeBackController = new NativeBackController();
+  // P2-04b: explicit opt-in stored in app preferences; off by default.
+  @Prop draftsSaveLocal: boolean = false;
 
   onBack: () => void = () => {};
   onOpenSettings: () => void = () => {};
   onNeedPair: () => void = () => {};
   onSwitchToWeb: () => void = () => {};
+  onSetDraftsSaveLocal: (value: boolean) => void = (value: boolean) => {};
 
   @State phase: string = 'idle';
   @State message: string = '';
@@ -390,7 +394,12 @@ export struct NativeWorkspacePage {
   @State composerCancelAccepted: boolean = false;
   @State composerStopNote: string = '';
   @State composerStopError: string = '';
+  @State draftSaveEnabled: boolean = false;
+  @State draftSaveNote: string = '';
   private composerDrafts: SessionDraft[] = [];
+  private draftStore: ComposerDraftStore = new ComposerDraftStore();
+  private draftSaveTimer: number = -1;
+  private draftLoadToken: number = 0;
   private convMux: NativeMuxClient | null = null;
   private convFollowId: string = '';
   private convFollow: FollowStreamState = createFollowState();
@@ -415,10 +424,133 @@ export struct NativeWorkspacePage {
   aboutToAppear(): void {
     this.sdk = new NativeSessionSdk(this.origin);
     this.backController.setHandler(() => this.handleNativeBack());
+    this.draftSaveEnabled = this.draftsSaveLocal;
+    if (this.draftSaveEnabled) {
+      this.loadPersistedComposerDrafts();
+    }
     this.runProbe('none');
   }
 
+  private loadPersistedComposerDrafts(): void {
+    if (!this.draftSaveEnabled) {
+      return;
+    }
+    const token: number = this.draftLoadToken + 1;
+    this.draftLoadToken = token;
+    this.draftStore.load(this.loginTag).then((loaded: SessionDraft[]) => {
+      if (this.disposed || !this.draftSaveEnabled || token !== this.draftLoadToken) {
+        return;
+      }
+      // Overlay in-memory drafts (if any) on top of restored ones.
+      let merged: SessionDraft[] = [];
+      for (let i = 0; i < loaded.length; i++) {
+        merged = setSessionDraft(merged, loaded[i].sessionId, loaded[i].text);
+      }
+      for (let i = 0; i < this.composerDrafts.length; i++) {
+        merged = setSessionDraft(merged, this.composerDrafts[i].sessionId, this.composerDrafts[i].text);
+      }
+      this.composerDrafts = merged;
+      if (this.screen === 'history' && this.historySessionId.length > 0 && this.composerDraft.length === 0) {
+        const restored: string = getSessionDraft(this.composerDrafts, this.historySessionId);
+        if (restored.length > 0) {
+          this.composerDraft = restored;
+        }
+      }
+      // Persist the merged map (covers a draft typed while the opt-in loaded).
+      this.schedulePersistedDrafts();
+    }).catch((error: Object) => {
+      hilog.warn(DOMAIN, TAG, 'load composer drafts failed: %{public}s', JSON.stringify(error));
+    });
+  }
+
+  private clearDraftSaveTimer(): void {
+    if (this.draftSaveTimer !== -1) {
+      clearTimeout(this.draftSaveTimer);
+      this.draftSaveTimer = -1;
+    }
+  }
+
+  private schedulePersistedDrafts(): void {
+    if (!this.draftSaveEnabled) {
+      return;
+    }
+    this.clearDraftSaveTimer();
+    this.draftSaveTimer = setTimeout(() => {
+      this.draftSaveTimer = -1;
+      this.flushPersistedDrafts();
+    }, 250);
+  }
+
+  private flushPersistedDrafts(): void {
+    this.clearDraftSaveTimer();
+    if (!this.draftSaveEnabled) {
+      return;
+    }
+    const snapshot: SessionDraft[] = this.composerDrafts.slice();
+    this.draftStore.save(this.loginTag, snapshot).then((ok: boolean) => {
+      if (this.disposed) {
+        return;
+      }
+      if (!ok && this.draftSaveEnabled) {
+        this.draftSaveNote = '本机保存失败：当前文字仅本次运行保留';
+      }
+    }).catch((error: Object) => {
+      hilog.warn(DOMAIN, TAG, 'save composer drafts failed: %{public}s', JSON.stringify(error));
+    });
+  }
+
+  private onToggleDraftSave(isOn: boolean): void {
+    if (isOn === this.draftSaveEnabled) {
+      return;
+    }
+    this.draftSaveEnabled = isOn;
+    this.onSetDraftsSaveLocal(isOn);
+    if (isOn) {
+      this.draftSaveNote = '已开启：草稿将加密保存到本机';
+      this.loadPersistedComposerDrafts();
+    } else {
+      this.clearDraftSaveTimer();
+      this.draftLoadToken += 1;
+      this.draftSaveNote = '已关闭并清除本机保存的草稿';
+      this.draftStore.clear(this.loginTag).catch((error: Object) => {
+        hilog.warn(DOMAIN, TAG, 'clear composer drafts failed: %{public}s', JSON.stringify(error));
+      });
+    }
+  }
+
+  private clearSavedDrafts(): void {
+    this.clearDraftSaveTimer();
+    this.draftLoadToken += 1;
+    this.composerDrafts = [];
+    this.composerDraft = '';
+    if (this.composerPhase === 'failed' || this.composerPhase === 'uncertain') {
+      this.composerPhase = 'idle';
+      this.composerError = '';
+    }
+    this.draftSaveNote = '已清除本机保存的草稿';
+    this.draftStore.clear(this.loginTag).catch((error: Object) => {
+      hilog.warn(DOMAIN, TAG, 'clear composer drafts failed: %{public}s', JSON.stringify(error));
+    });
+  }
+
+  private draftFooterText(): string {
+    if (this.draftSaveNote.length > 0) {
+      return this.draftSaveNote;
+    }
+    if (this.composerDraft.length > 0) {
+      return this.draftSaveEnabled
+        ? `${this.composerDraft.length} 字 · 已加密保存本机（超长/超量仅本次运行）`
+        : `${this.composerDraft.length} 字 · 草稿仅本次运行（未开启本机保存）`;
+    }
+    if (this.draftSaveEnabled) {
+      return '本机保存已开启 · 草稿将按会话加密保存';
+    }
+    return '可用输入法换行；发送后请等待回复或停止本轮';
+  }
+
   aboutToDisappear(): void {
+    this.flushPersistedDrafts();
+    this.clearDraftSaveTimer();
     this.backController.setHandler(null);
     this.stopConversationFollow();
     this.stopWorkspaceFollow();
@@ -2991,10 +3123,11 @@ export struct NativeWorkspacePage {
   }
 
   private openHistory(item: SessionSummary): void {
-    // Drafts are per session and live in this page instance. The map is
-    // updated on every edit, so returning to the list and opening another
-    // session never clears or crosses drafts.
+    // Drafts are per session. P2-04b: the map is updated on every edit and
+    // saved to app-local preferences (login-scoped, bounded); opening another
+    // session never clears or crosses drafts within or across app restarts.
     this.composerDraft = getSessionDraft(this.composerDrafts, item.sessionId);
+    this.draftSaveNote = '';
     this.composerPhase = 'idle';
     this.composerError = '';
     this.composerSentText = '';
@@ -3015,6 +3148,7 @@ export struct NativeWorkspacePage {
   private backToList(): void {
     if (this.historySessionId.length > 0) {
       this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, this.composerDraft);
+      this.flushPersistedDrafts();
     }
     this.stopConversationFollow();
     this.historyToken += 1;
@@ -3127,6 +3261,7 @@ export struct NativeWorkspacePage {
     if (this.composerDraft === this.composerSentText && this.historySessionId.length > 0) {
       this.composerDraft = '';
       this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, '');
+      this.flushPersistedDrafts();
     }
   }
 
@@ -3160,8 +3295,10 @@ export struct NativeWorkspacePage {
       return;
     }
     this.composerDraft = value;
+    this.draftSaveNote = '';
     if (this.historySessionId.length > 0) {
       this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, value);
+      this.schedulePersistedDrafts();
     }
     if (this.composerPhase === 'failed' || this.composerPhase === 'uncertain') {
       if (value !== this.composerSentText) {
@@ -3221,6 +3358,7 @@ export struct NativeWorkspacePage {
         // already navigated elsewhere; never touch another session's draft.
         if (getSessionDraft(this.composerDrafts, sessionId) === text) {
           this.composerDrafts = setSessionDraft(this.composerDrafts, sessionId, '');
+          this.flushPersistedDrafts();
         }
         if (sameSession) {
           this.composerPhase = 'accepted';
@@ -5158,18 +5296,41 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .alignItems(VerticalAlign.Bottom)
-      if (this.composerDraft.length > 0 || this.composerTurnRunning) {
-        Row() {
-          Text(this.composerDraft.length > 0
-            ? `${this.composerDraft.length} 字 · 草稿按会话保留（本次运行内）`
-            : '可用输入法换行；发送后请等待回复或停止本轮')
+      if (this.composerDraft.length > 0 || this.composerTurnRunning || this.draftSaveEnabled) {
+        Row({ space: 6 }) {
+          Text(this.draftFooterText())
             .fontSize(TYPE_MICRO.size)
             .fontColor($r('app.color.text_tertiary'))
             .layoutWeight(1)
-            .maxLines(1)
+            .maxLines(2)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
+          if (this.draftSaveEnabled) {
+            Text('清除')
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.brand_text'))
+              .padding({ left: 8, right: 8, top: 6, bottom: 6 })
+              .accessibilityText('清除本机保存的草稿')
+              .onClick(() => {
+                this.clearSavedDrafts();
+              })
+          }
+          Row({ space: 2 }) {
+            Text('本机保存')
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.text_tertiary'))
+            Toggle({ type: ToggleType.Switch, isOn: this.draftSaveEnabled })
+              .selectedColor($r('app.color.brand'))
+              .width(40)
+              .height(24)
+              .accessibilityText('本机保存草稿（加密，可清除）')
+              .onChange((isOn: boolean) => {
+                this.onToggleDraftSave(isOn);
+              })
+          }
+          .alignItems(VerticalAlign.Center)
         }
         .width('100%')
+        .alignItems(VerticalAlign.Center)
         .padding({ left: 8, right: 8 })
       }
     }

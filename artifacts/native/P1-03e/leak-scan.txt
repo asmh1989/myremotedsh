@@ -1,5 +1,5 @@
 == P1-03e/04e author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T15:06:14.189Z
+generatedAt: 2026-12-18T15:09:16.253Z
 text files scanned: 30 (P1-03e evidence + changed docs/sources/tests; excludes scanner output and manifest)
 images in P1-03e: 15 JPEG (final-01-baseline-tree.jpeg, final-02-recent-first-page.jpeg, final-03-recent-page10-bottom.jpeg, final-04-recent-page20-bottom.jpeg, final-05-recent-all24-bottom.jpeg, final-06-recent-all24-top.jpeg, final-07-recent-search-p0-04.jpeg, final-08-recent-blank-top.jpeg, final-09-recent-blank-bottom.jpeg, final-10-recent-blank-complete.jpeg, final-11-recent-no-match.jpeg, final-12-recent-archived-empty.jpeg, final-13-recent-row-menu.jpeg, final-14-tree-return.jpeg, final-15-recent-reentry.jpeg); PNG in dir: 0
 image bytes are not text-scanned; the 15 retained JPEGs were reviewed by the author: fixture session titles, project labels (same-name / 未分组会话), %TEMP% cwd placeholder, recent view labels, search text P0-04/no-such-xyz, 已归档 0, long-press session menu; no user profile path, token, cookie, pairing code or full deviceId appears.

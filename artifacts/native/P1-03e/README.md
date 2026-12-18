@@ -1,6 +1,6 @@
 # P1-03e/04e — 「最近会话」本机视图：最近更新排序 + origin 过滤 + 稳定键本机分页（单切片）
 
-> **状态：red 独立复核（2026-12-18 23:03 +08，red-verifier，只读）通过（有保留，仅切片；未决 must-fix 0；R-L1–R-L6 低项/保留项）→ lead 收口完成（2026-12-18 23:06 +08；§4P.6）；red task-31 终稿轻量复核待做；不计完成。**
+> **状态：red 独立复核（2026-12-18 23:03 +08，red-verifier，只读）通过（有保留，仅切片；未决 must-fix 0；R-L1–R-L6 低项/保留项）→ lead 收口完成（2026-12-18 23:06 +08；§4P.6；收口提交 `fae260ce…`）→ red task-31 终稿轻量只读复核（23:08 +08）维持通过（有保留，仅切片；未决 must-fix 0；无新增 must-fix；N-L1/N-L2 doc-only 已在本终稿记录修正）→ final record 2026-12-18 23:09 +08；不计完成。**
 
 ## 0. 结论（lead 自测 + red 独立复核 + lead 收口；通过（有保留，仅切片））
 
@@ -119,9 +119,11 @@
   - **R-L3（doc/证据口径）**：P0-04 4 行设备顺序由 `updatedAt` 决定（22:24:00.266 / 22:23:58.245 / 22:23:56.201 / 22:23:49.960，24 行 updatedAt 全唯一）；`sessionId` 升序 tie-break 仅单测/合成，设备未触发（已改 README §1.2/capabilities §17）。
   - **R-L4（doc-only）**：`shortSessionId` 为前 **18** 字符 + `…`（`session-create.ts:97–98`），非前 8 位（已改 README §1.6/L5、验收 §4P.2、capabilities §17）。
   - **R-L5（静态 UX，未设备）**：全 hidden-origin 时页面走「没有匹配的会话」卡片 + 正确 origin 解释 + 无效清除按钮；解释文案正确、无设备 hidden 行；采纳为 L15（收口明示，不修代码）。
-  - **R-L6（证据粒度）**：ui-07 截图/dump 仅捕获 P0-04 搜索的前 2 行；后 2 行身份由 `host-after` + 本机规则确定，4/4 计数可见；采纳为 L16（已改 README §0/§1.5、device-facts、ui-evidence-summary、验收 §4P.2）。
+  - **R-L6（证据粒度）**：ui-07 截图/dump 仅捕获 P0-04 搜索的前 2 行；后 2 行身份由 `host-after` + 本机规则确定，4/4 计数可见；采纳为 L16（已改 README §0/§6 L16、device-facts、ui-evidence-summary、验收 §4P.2）。
 - **披露裁定**：作者 L1–L13 总体充分（含 3 构建/3 安装为作者记录、无原始 hvigor 日志/旧 HAP、red 未操作设备，按披露接受）；保留限制 = L1–L13 + L14–L16；P1-03d MF-1/R-L13–R-L17 未修；P1-03/04/05 与 P2-04 完整未做；仅切片、不计完成。
 - **red-audit 15 文件（原样纳入收口）**：`review.md`、`unit-tests-red.txt`、`logic-check.mjs/.txt`、`static-check.mjs/.txt`、`evidence-check.mjs/.txt`、`host-check.mjs`/`host-device-check.txt`、`hash-check.mjs/.txt`、`leak-audit.cjs/.json/.txt`。
+- **red task-31 终稿轻量只读复核（2026-12-18 23:08 +08；只读、未写任何文件；对象 HEAD `fae260cefe18497d68e9677af0071fd0da77af2b`）**：**维持通过（有保留，仅切片）；未决 must-fix 0；无新增 must-fix；可进 final record**。核收口提交 **23 files +1445/−48**，范围仅 P1-03e 文本/red-audit + docs 三份；无源码/tests/HAP/设备/Host/Web/历史证据改动；closure manifest **56=41+15**、worktree 56/56、41 作者 blob=worktree、red 15 与 red 交付快照逐字节一致（6 个 red 文本仅 CRLF→LF 规范化；与 README §9/§4P.6/manifest 披露吻合）；历史 52/65/44/55/59/48 + P2-01 66 全绿；R-L1–R-L6 处置/披露、作者 leak-scan（0 高风险 + 1 既有 baseline）、P1/P2 框 `[ ]` 均核通过；`git diff --check` clean。
+- **N-L1/N-L2（doc-only 新 low，已在本终稿记录修正；red-audit/作者证据字节/代码未改）**：**N-L1**：README §7 R-L6 与 acceptance §4P.6 R-L6 原写“已改 README §0/§1.5”；实际 R-L6 说明在 README §0 与 §6 L16（§1.5 仅 L15 all-hidden）→ 两处引用已改为 `README §0/§6 L16`；**N-L2**：收口态占位（task-31 待做、收口 SHA/时间“附近/见 git log”）→ 本终稿回填 task-31 维持通过、收口提交 `fae260cefe18497d68e9677af0071fd0da77af2b` / 23:06:14 +08 / 23 files +1445/−48，manifest 状态更新为 final record；entries 仍 56。
 
 ## 8. 提交链与收口
 
@@ -129,9 +131,9 @@
 - feat：`0a80201bee3cb8d49e1bca6824ea5ef826feab28`（22:49:58 +08；3 files +813/−4：session-recent.ts 199、session-recent.test.ts 250、NativeWorkspacePage.ets +364/−4）。
 - docs/evidence：`a64ad309b5d24ce6d307e1d8dcde9d77edd14a58`（22:52:26 +08；45 files +3029/−3：42 个 P1-03e 文件含 manifest 41 rows + docs 3）；author manifest **41/41**、历史清单全绿。
 - red 独立复核（task-30，23:03 +08；对象 HEAD `a64ad30`；只读）：通过（有保留，仅切片）；未决 must-fix 0；red-audit 15 文件 + acceptance red 回填；未改作者证据/源码/manifest，未 commit。
-- lead 收口（本提交；`docs(native): close P1-03e recent view review and sync evidence`；SHA/时间见 git log）：README §0/§6/§7/§8、docs §4P.6/§0/P1 行/§8 收口；修正 R-L2–R-L4/R-L6 文档口径，新增 L14–L16（R-L1/R-L5/R-L6）；red-audit 15 文件原样纳入；重跑作者 leak-scan（0 高风险 + 1 既有 P0-06 baseline）与 manifest **56 = 41 作者 + 15 red-audit**；无源码/测试/HAP/设备/Host 变更。
-- red task-31 终稿轻量只读复核：待做（收口提交后）；随后 lead 终稿记录（回填收口 SHA/时间、task-31 结果与 doc-only 修正，刷新 manifest 仍 56）。
-- 最终 HEAD 以 git log 为准（final record 行只记录此前提交，不写自身 SHA）。
+- lead 收口：`fae260cefe18497d68e9677af0071fd0da77af2b`（`docs(native): close P1-03e recent view review and sync evidence`，23:06:14 +08；23 files +1445/−48；父 `a64ad30`）：README §0/§6/§7/§8、docs §4P.6/§0/P1 行/§8 收口；修正 R-L2–R-L4/R-L6 文档口径，新增 L14–L16（R-L1/R-L5/R-L6）；red-audit 15 文件原样纳入；重跑作者 leak-scan（0 高风险 + 1 既有 P0-06 baseline）与 manifest **56 = 41 作者 + 15 red-audit**；无源码/测试/HAP/设备/Host 变更。
+- red task-31 终稿轻量只读复核（23:08 +08；只读、未写文件；对象 HEAD `fae260c`）：维持通过（有保留，仅切片）；未决 must-fix 0；无新增 must-fix；N-L1/N-L2 doc-only 已在本终稿记录修正。
+- 终稿记录（2026-12-18 23:09 +08；本提交）：回填收口 SHA `fae260ce…`/23:06:14/23 files +1445/−48、task-31 结果与 N-L1/N-L2 文档修正；manifest 重算仍 56=41+15（red 15 未改；作者文本哈希更新）；无源码/测试/HAP/设备/Host 变更；P1 三框/P2 六框 `[ ]`；最终 HEAD 以 git log 为准（其后仅记录本行，SHA 见 git log）。
 
 ## 9. 复现与验证命令
 

@@ -80,6 +80,23 @@ import {
 } from '../core/composer/composer';
 import { ComposerDraftStore } from '../services/ComposerDraftStore';
 import {
+  ModelCatalog,
+  ModelSelectArgs,
+  ModelSelectOption,
+  ModelSelectionView,
+  SessionProjectionsArgs,
+  activeModelOptionKey,
+  buildSelectModelArgs,
+  effectiveModelChoice,
+  emptyModelCatalog,
+  emptyModelSelection,
+  modelChoiceLabel,
+  modelSelectOptions,
+  parseModelCatalog,
+  parseModelSelectionProjection,
+  parseSelectModelValue,
+} from '../core/composer/composer-model';
+import {
   SessionBrowserGroup,
   SessionBrowserView,
   buildSessionBrowser,
@@ -396,6 +413,22 @@ export struct NativeWorkspacePage {
   @State composerStopError: string = '';
   @State draftSaveEnabled: boolean = false;
   @State draftSaveNote: string = '';
+  // P2-04c: Host-capability model + reasoning picker (models/catalog / selectModel).
+  @State modelPickerOpen: boolean = false;
+  @State modelCatalog: ModelCatalog = emptyModelCatalog();
+  @State modelCatalogLoaded: boolean = false;
+  @State modelCatalogLoading: boolean = false;
+  @State modelCatalogError: string = '';
+  @State modelChoiceLabel: string = '选择模型';
+  @State modelActiveKey: string = '';
+  @State modelRecorded: boolean = false;
+  @State modelReadState: string = 'idle';
+  @State modelSelectingKey: string = '';
+  @State modelSelectError: string = '';
+  @State modelNote: string = '';
+  private modelView: ModelSelectionView = emptyModelSelection();
+  private modelSelectionToken: number = 0;
+  private modelCatalogToken: number = 0;
   private composerDrafts: SessionDraft[] = [];
   private draftStore: ComposerDraftStore = new ComposerDraftStore();
   private draftSaveTimer: number = -1;
@@ -551,6 +584,9 @@ export struct NativeWorkspacePage {
   aboutToDisappear(): void {
     this.flushPersistedDrafts();
     this.clearDraftSaveTimer();
+    this.modelPickerOpen = false;
+    this.modelSelectionToken += 1;
+    this.modelCatalogToken += 1;
     this.backController.setHandler(null);
     this.stopConversationFollow();
     this.stopWorkspaceFollow();
@@ -789,6 +825,10 @@ export struct NativeWorkspacePage {
     }
     if (this.showStream) {
       this.showStream = false;
+      return true;
+    }
+    if (this.modelPickerOpen) {
+      this.closeModelPicker();
       return true;
     }
     if (this.drawerOpen) {
@@ -3122,6 +3162,201 @@ export struct NativeWorkspacePage {
     this.scheduleConversationFlush();
   }
 
+  // P2-04c: model + reasoning selection is session-level. The catalog and the
+  // current projection are read-only; only session/selectModel is a write and
+  // it is sent once per tap (never auto-retried). A failed/uncertain outcome
+  // re-reads session/projections so the UI shows what the Host actually holds.
+  private applyModelState(): void {
+    const active = effectiveModelChoice(this.modelView, this.modelCatalog);
+    if (this.modelReadState === 'ok') {
+      this.modelChoiceLabel = modelChoiceLabel(active, this.modelCatalog);
+    } else {
+      this.modelChoiceLabel = '选择模型';
+    }
+    this.modelActiveKey = activeModelOptionKey(this.modelCatalog, this.modelView);
+    this.modelRecorded = this.modelView.next !== null || this.modelView.lastUsed !== null;
+  }
+
+  private modelChipText(): string {
+    if (this.modelReadState === 'loading') {
+      return '正在读取模型…';
+    }
+    if (this.modelReadState === 'failed') {
+      return '模型状态读取失败 · 点此重读';
+    }
+    if (!this.modelCatalogLoaded && this.modelCatalogError.length > 0 && this.modelChoiceLabel === '选择模型') {
+      return '模型目录不可用 · 点此重试';
+    }
+    return this.modelChoiceLabel;
+  }
+
+  private ensureModelCatalog(force: boolean = false): void {
+    if (this.modelCatalogLoading) {
+      return;
+    }
+    if (this.modelCatalogLoaded && !force) {
+      this.applyModelState();
+      return;
+    }
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null) {
+      this.modelCatalogError = '尚未连接 Host';
+      return;
+    }
+    this.modelCatalogLoading = true;
+    this.modelCatalogError = '';
+    this.modelCatalogToken += 1;
+    const token: number = this.modelCatalogToken;
+    const catalogArgs: Object = new Object();
+    sdk.call('models/catalog', catalogArgs, 10000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.modelCatalogToken) {
+        return;
+      }
+      this.modelCatalogLoading = false;
+      if (!outcome.ok) {
+        this.modelCatalogError = outcome.businessError !== null
+          ? 'Host 拒绝（' + outcome.businessError.code + '）'
+          : (outcome.message.length > 0 ? outcome.message : '读取失败');
+        return;
+      }
+      const catalog: ModelCatalog | null = parseModelCatalog(outcome.value);
+      if (catalog === null) {
+        this.modelCatalogError = '模型目录响应不符合协议';
+        return;
+      }
+      this.modelCatalog = catalog;
+      this.modelCatalogLoaded = true;
+      this.modelCatalogError = '';
+      this.applyModelState();
+    }).catch((error: Object) => {
+      if (this.disposed || token !== this.modelCatalogToken) {
+        return;
+      }
+      this.modelCatalogLoading = false;
+      this.modelCatalogError = '模型目录调用异常（未自动重试）';
+    });
+  }
+
+  private refreshModelSelection(sessionId: string): void {
+    this.modelSelectionToken += 1;
+    const token: number = this.modelSelectionToken;
+    if (sessionId.length === 0) {
+      return;
+    }
+    this.modelReadState = 'loading';
+    this.modelView = emptyModelSelection();
+    this.applyModelState();
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null) {
+      this.modelReadState = 'failed';
+      this.applyModelState();
+      return;
+    }
+    const args: SessionProjectionsArgs = { request: { sessionId: sessionId } };
+    sdk.call('session/projections', args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.modelSelectionToken || this.historySessionId !== sessionId) {
+        return;
+      }
+      if (!outcome.ok) {
+        this.modelReadState = 'failed';
+        this.applyModelState();
+        return;
+      }
+      this.modelView = parseModelSelectionProjection(outcome.value);
+      this.modelReadState = 'ok';
+      this.applyModelState();
+    }).catch((error: Object) => {
+      if (this.disposed || token !== this.modelSelectionToken || this.historySessionId !== sessionId) {
+        return;
+      }
+      this.modelReadState = 'failed';
+      this.applyModelState();
+    });
+  }
+
+  private openModelPicker(): void {
+    if (this.screen !== 'history' || this.historySessionId.length === 0) {
+      return;
+    }
+    this.modelPickerOpen = true;
+    this.modelSelectError = '';
+    this.modelNote = '';
+    this.ensureModelCatalog(false);
+    this.refreshModelSelection(this.historySessionId);
+  }
+
+  private closeModelPicker(): void {
+    this.modelPickerOpen = false;
+    this.modelSelectError = '';
+  }
+
+  private retryModelPickerReads(): void {
+    if (this.modelCatalogError.length > 0 || !this.modelCatalogLoaded) {
+      this.ensureModelCatalog(true);
+    }
+    if (this.historySessionId.length > 0) {
+      this.refreshModelSelection(this.historySessionId);
+    }
+  }
+
+  private selectModelOption(option: ModelSelectOption): void {
+    if (this.modelSelectingKey.length > 0) {
+      return;
+    }
+    const sessionId: string = this.historySessionId;
+    const args: ModelSelectArgs | null = buildSelectModelArgs(sessionId, option);
+    if (args === null) {
+      this.modelSelectError = '无效的模型选择参数；未发送请求。';
+      return;
+    }
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null) {
+      this.modelSelectError = '尚未连接 Host，无法切换模型。';
+      return;
+    }
+    this.modelSelectingKey = option.key;
+    // Invalidate any in-flight projection read: the accepted selection below
+    // is newer than that read and must not be overwritten by its late reply.
+    this.modelSelectionToken += 1;
+    this.modelSelectError = '';
+    this.modelNote = '';
+    sdk.call('session/selectModel', args, 15000).then((outcome: RpcCallOutcome) => {
+      this.modelSelectingKey = '';
+      if (this.disposed || sessionId !== this.historySessionId) {
+        return;
+      }
+      if (outcome.ok) {
+        const selected = parseSelectModelValue(outcome.value);
+        if (selected !== null) {
+          this.modelView = { lastUsed: this.modelView.lastUsed, next: selected };
+          this.modelReadState = 'ok';
+          this.applyModelState();
+          this.modelNote = '已切换：' + modelChoiceLabel(selected, this.modelCatalog) + '（Host 已确认；会话级）';
+          this.modelSelectError = '';
+          this.modelPickerOpen = false;
+          return;
+        }
+        this.modelSelectError = 'Host 回执缺少有效 selected，切换未确认；已重读会话模型状态（不自动重试）。';
+        this.refreshModelSelection(sessionId);
+        return;
+      }
+      if (outcome.businessError !== null) {
+        this.modelSelectError = '切换被 Host 拒绝（' + outcome.businessError.code + '）；当前选择未改变，不自动重试。';
+        this.refreshModelSelection(sessionId);
+        return;
+      }
+      this.modelSelectError = '切换结果未知（' + outcome.message + '）；未自动重试。请用「重读模型状态」确认 Host 是否已应用。';
+      this.refreshModelSelection(sessionId);
+    }).catch((error: Object) => {
+      this.modelSelectingKey = '';
+      if (this.disposed || sessionId !== this.historySessionId) {
+        return;
+      }
+      this.modelSelectError = '切换调用异常，结果未知；未自动重试。请用「重读模型状态」确认 Host 是否已应用。';
+      this.refreshModelSelection(sessionId);
+    });
+  }
+
   private openHistory(item: SessionSummary): void {
     // Drafts are per session. P2-04b: the map is updated on every edit and
     // saved to app-local preferences (login-scoped, bounded); opening another
@@ -3137,6 +3372,20 @@ export struct NativeWorkspacePage {
     this.composerCancelAccepted = false;
     this.composerStopNote = '';
     this.composerStopError = '';
+    this.modelPickerOpen = false;
+    this.modelSelectError = '';
+    this.modelSelectingKey = '';
+    this.modelNote = '';
+    this.modelView = emptyModelSelection();
+    this.modelReadState = 'loading';
+    this.modelChoiceLabel = '选择模型';
+    this.modelActiveKey = '';
+    this.modelRecorded = false;
+    // Re-read the catalog on every open: session/selectModel also asks the Host
+    // to save the choice as the default, so an unrecorded session's effective
+    // default (and the catalog) may have changed since the cached copy.
+    this.ensureModelCatalog(true);
+    this.refreshModelSelection(item.sessionId);
     this.historyToken += 1;
     this.historySessionId = item.sessionId;
     this.historyTitle = this.displayTitle(item);
@@ -3150,6 +3399,11 @@ export struct NativeWorkspacePage {
       this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, this.composerDraft);
       this.flushPersistedDrafts();
     }
+    this.modelPickerOpen = false;
+    this.modelSelectError = '';
+    this.modelNote = '';
+    this.modelSelectionToken += 1;
+    this.modelReadState = 'idle';
     this.stopConversationFollow();
     this.historyToken += 1;
     this.historyLoading = false;
@@ -5150,7 +5404,7 @@ export struct NativeWorkspacePage {
             this.closeDrawer();
             this.onBack();
           })
-          Text('原生预览 · 文本发送/停止已接入；附件、模型选择等待后续')
+          Text('原生预览 · 文本发送/停止、模型与推理等级已接入；附件、Preset、排队等待后续')
             .fontSize(TYPE_MICRO.size)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
@@ -5238,6 +5492,42 @@ export struct NativeWorkspacePage {
         .width('100%')
         .padding({ left: 8, right: 8 })
         .alignItems(VerticalAlign.Top)
+      }
+      if (this.screen === 'history' && this.historySessionId.length > 0) {
+        Row({ space: 6 }) {
+          Text('模型')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+          Text(this.modelChipText())
+            .id('composer-model-chip')
+            .fontSize(TYPE_MICRO.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+          Text('更改')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.brand_text'))
+        }
+        .width('100%')
+        .height(32)
+        .padding({ left: 8, right: 8 })
+        .alignItems(VerticalAlign.Center)
+        .accessibilityText('选择模型与推理等级：' + this.modelChipText())
+        .onClick(() => {
+          this.openModelPicker();
+        })
+        if (this.modelNote.length > 0) {
+          Text(this.modelNote)
+            .id('composer-model-note')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.brand_text'))
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .width('100%')
+            .padding({ left: 8, right: 8 })
+        }
       }
       Row({ space: 8 }) {
         TextArea({ text: this.composerDraft, placeholder: '发送消息给 DSH…' })
@@ -6613,6 +6903,223 @@ export struct NativeWorkspacePage {
     this.loadSessions();
   }
 
+  private modelPickerOptions(): ModelSelectOption[] {
+    return modelSelectOptions(this.modelCatalog);
+  }
+
+  @Builder
+  ModelPickerOverlay() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor($r('app.color.scrim'))
+        .onClick(() => {
+          this.closeModelPicker();
+        })
+        .accessibilityText('关闭模型选择')
+
+      Column({ space: 8 }) {
+        Row({ space: 8 }) {
+          Column({ space: 2 }) {
+            Text('模型与推理等级')
+              .fontSize(17)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('app.color.text_primary'))
+            Text('由 Host models/catalog 提供；按会话选择，Host 可能同时保存为默认')
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.text_tertiary'))
+              .lineHeight(16)
+              .maxLines(2)
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+          Text('关闭')
+            .id('model-picker-close')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .height(48)
+            .padding({ left: 12, right: 12 })
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.brand_border') })
+            .accessibilityText('关闭模型选择')
+            .onClick(() => {
+              this.closeModelPicker();
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        if (this.modelCatalogLoading) {
+          Text('正在读取模型目录…')
+            .fontSize(TYPE_CAPTION.size)
+            .fontColor($r('app.color.text_secondary'))
+            .width('100%')
+        } else if (this.modelCatalogError.length > 0) {
+          Text('模型目录读取失败：' + this.modelCatalogError)
+            .fontSize(TYPE_CAPTION.size)
+            .fontColor($r('app.color.error'))
+            .lineHeight(19)
+            .width('100%')
+          Button('重试读取模型目录')
+            .id('model-catalog-retry')
+            .fontSize(13)
+            .height(40)
+            .backgroundColor($r('app.color.input_bg'))
+            .fontColor($r('app.color.text_primary'))
+            .onClick(() => {
+              this.retryModelPickerReads();
+            })
+        }
+
+        if (this.modelReadState === 'loading') {
+          Text('正在读取当前会话的模型选择…')
+            .id('model-read-loading')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+        } else if (this.modelReadState === 'failed') {
+          Row({ space: 8 }) {
+            Text('当前会话模型状态读取失败；仍可尝试选择（Host 会校验）。')
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(17)
+              .layoutWeight(1)
+            Text('重读')
+              .id('model-state-retry')
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.brand_text'))
+              .padding({ left: 8, right: 8, top: 6, bottom: 6 })
+              .accessibilityText('重读当前会话模型状态')
+              .onClick(() => {
+                this.retryModelPickerReads();
+              })
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+        } else if (this.modelReadState === 'ok') {
+          Text('当前：' + this.modelChoiceLabel + (this.modelRecorded ? '（会话记录）' : '（默认/未记录）'))
+            .id('model-current-line')
+            .fontSize(TYPE_CAPTION.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+
+        if (this.modelSelectError.length > 0) {
+          Text(this.modelSelectError)
+            .id('model-select-error')
+            .fontSize(TYPE_CAPTION.size)
+            .fontColor($r('app.color.error'))
+            .lineHeight(19)
+            .width('100%')
+            .padding(10)
+            .backgroundColor($r('app.color.error_bg'))
+            .borderRadius(10)
+            .border({ width: 1, color: $r('app.color.error_border') })
+        }
+
+        if (this.modelCatalogLoaded) {
+          if (this.modelPickerOptions().length === 0) {
+            Text('Host 模型目录为空；没有可选项，当前选择保持不变。')
+              .id('model-options-empty')
+              .fontSize(TYPE_CAPTION.size)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(19)
+              .width('100%')
+          } else {
+            Scroll() {
+              Column({ space: 6 }) {
+                ForEach(this.modelPickerOptions(), (option: ModelSelectOption, index: number) => {
+                  Row({ space: 8 }) {
+                    Column({ space: 2 }) {
+                      Text(option.label)
+                        .fontSize(14)
+                        .fontWeight(this.modelReadState === 'ok' && this.modelActiveKey === option.key
+                          ? FontWeight.Bold : FontWeight.Medium)
+                        .fontColor($r('app.color.text_primary'))
+                        .maxLines(1)
+                        .textOverflow({ overflow: TextOverflow.Ellipsis })
+                      Text(option.reasoningEffort.length === 0
+                        ? '不指定推理等级（使用 Host 适配器默认）'
+                        : 'reasoningEffort = ' + option.reasoningEffort)
+                        .fontSize(TYPE_MICRO.size)
+                        .fontColor($r('app.color.text_tertiary'))
+                        .maxLines(1)
+                        .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    }
+                    .layoutWeight(1)
+                    .alignItems(HorizontalAlign.Start)
+                    if (this.modelSelectingKey === option.key) {
+                      Text('提交中…')
+                        .fontSize(TYPE_MICRO.size)
+                        .fontColor($r('app.color.brand_text'))
+                    } else if (this.modelReadState === 'ok' && this.modelActiveKey === option.key) {
+                      Text('当前')
+                        .fontSize(TYPE_MICRO.size)
+                        .fontColor($r('app.color.on_brand_tint'))
+                        .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                        .backgroundColor($r('app.color.brand_tint'))
+                        .borderRadius(999)
+                    }
+                  }
+                  .id('model-option-' + index)
+                  .width('100%')
+                  .padding({ left: 12, right: 12, top: 10, bottom: 10 })
+                  .backgroundColor($r('app.color.input_bg'))
+                  .borderRadius(12)
+                  .border({
+                    width: 1,
+                    color: this.modelReadState === 'ok' && this.modelActiveKey === option.key
+                      ? $r('app.color.brand_border') : $r('app.color.border'),
+                  })
+                  .opacity(this.modelSelectingKey.length > 0 && this.modelSelectingKey !== option.key ? 0.5 : 1)
+                  .alignItems(VerticalAlign.Center)
+                  .onClick(() => {
+                    this.selectModelOption(option);
+                  })
+                  .accessibilityText('选择 ' + option.label)
+                }, (option: ModelSelectOption) => option.key)
+              }
+              .width('100%')
+            }
+            .width('100%')
+            .constraintSize({ maxHeight: 330 })
+            .scrollBar(BarState.Auto)
+            .edgeEffect(EdgeEffect.Spring)
+          }
+        }
+
+        if (this.modelSelectingKey.length > 0) {
+          Text('正在提交一次 session/selectModel（不自动重试）…')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+        }
+
+        Text('仅显示 Host 目录中的模型与推理等级；不读取/不展示 API Key 或凭据。选择失败不会自动重试。')
+          .fontSize(TYPE_MICRO.size)
+          .fontColor($r('app.color.text_tertiary'))
+          .lineHeight(16)
+          .width('100%')
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 16, bottom: 16 })
+      .backgroundColor($r('app.color.card'))
+      .borderRadius(20)
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(HorizontalAlign.Start)
+      .accessibilityGroup(true)
+    }
+    .width('100%')
+    .height('100%')
+  }
+
   private openSettingsFromConnectionDetail(): void {
     this.connectionDetailOpen = false;
     this.closeDrawer();
@@ -6728,6 +7235,9 @@ export struct NativeWorkspacePage {
       }
       if (this.connectionDetailOpen) {
         this.ConnectionDetailOverlay()
+      }
+      if (this.modelPickerOpen) {
+        this.ModelPickerOverlay()
       }
     }
     .width('100%')

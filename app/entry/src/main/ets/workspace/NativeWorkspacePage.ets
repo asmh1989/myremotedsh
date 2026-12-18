@@ -97,6 +97,7 @@ import {
   RecentBrowserView,
   buildRecentBrowser,
   filterSidebarSessions,
+  recentRowRenderKey,
 } from '../core/sessions/session-recent';
 import {
   SessionCreateArgs,
@@ -979,6 +980,23 @@ export struct NativeWorkspacePage {
       collapsed: false,
       pinned: false,
     };
+  }
+
+  /**
+   * P1-03f (R-L1): rebuild a recent row whenever its rendered content or its
+   * owner/archived/pinned context changes, even when sessionId is unchanged
+   * (ForEach diffs by key alone; see projectRenderKey for the tree groups).
+   */
+  private recentRowKey(item: SessionSummary): string {
+    const owner: SessionBrowserGroup = this.recentOwnerGroup(item);
+    return recentRowRenderKey(
+      item,
+      this.listVersion,
+      this.wsTreeRev,
+      `${owner.name}\u0002${owner.cwd}`,
+      this.archivedIds.includes(item.sessionId),
+      this.wsPinnedIds.includes(item.sessionId),
+    );
   }
 
   private recentPagingText(): string {
@@ -4738,7 +4756,7 @@ export struct NativeWorkspacePage {
             })
         )
         .accessibilityText(`最近会话 ${sessionTitleOf(item)}，${this.archivedIds.includes(item.sessionId) ? '已归档' : (item.running ? '运行中' : (item.blank ? '空对话' : (item.agentAvailable ? '可继续' : '冷会话')))}，项目 ${this.recentOwnerGroup(item).name}，会话 ${item.sessionId}，更新 ${this.formatClock(item.updatedAt)}；点按查看对话并发送文本，长按打开${this.archivedIds.includes(item.sessionId) ? '恢复' : '重命名/归档'}等会话操作`)
-      }, (item: SessionSummary) => item.sessionId)
+      }, (item: SessionSummary) => this.recentRowKey(item))
       Row({ space: 8 }) {
         Text(this.recentPagingText())
           .id('recent-paging')

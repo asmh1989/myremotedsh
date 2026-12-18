@@ -8,6 +8,7 @@ import {
   filterSidebarSessions,
   isSidebarHiddenOrigin,
   normalizeRecentPageSize,
+  recentRowRenderKey,
 } from '../../app/entry/src/main/ets/core/sessions/session-recent.ts';
 import type { SessionSummary } from '../../app/entry/src/main/ets/core/protocol/session.ts';
 
@@ -247,4 +248,64 @@ test('recent: repeated calls are deterministic and independent of input order', 
   assert.deepEqual(a.rows.map((row) => row.sessionId),
     ['session-03', 'session-11', 'session-10', 'session-09', 'session-08', 'session-07',
       'session-06', 'session-05', 'session-04', 'session-02', 'session-01', 'session-00']);
+});
+
+test('recent: row render key is deterministic and includes the session id', () => {
+  const row = summary({ sessionId: 'session-a', title: 'Alpha', updatedAt: 1234, blank: true });
+  const owner = 'same-name\u0002D:\\work\\a\\same-name';
+  const a = recentRowRenderKey(row, 3, 2, owner, false, false);
+  const b = recentRowRenderKey(row, 3, 2, owner, false, false);
+  assert.equal(a, b);
+  assert.ok(a.includes('session-a'));
+  assert.notEqual(a, recentRowRenderKey(summary({ sessionId: 'session-b', title: 'Alpha', updatedAt: 1234, blank: true }), 3, 2, owner, false, false));
+});
+
+test('recent: row render key changes with list/tree revisions for the same session', () => {
+  const row = summary({ sessionId: 'session-a', title: 'Alpha', updatedAt: 1234 });
+  const owner = 'same-name\u0002D:\\work\\a\\same-name';
+  const base = recentRowRenderKey(row, 3, 2, owner, false, false);
+  // A session/list refresh (listVersion) or workspace/follow baseline (wsTreeRev)
+  // must rebuild the row even though sessionId is unchanged (R-L1).
+  assert.notEqual(base, recentRowRenderKey(row, 4, 2, owner, false, false));
+  assert.notEqual(base, recentRowRenderKey(row, 3, 3, owner, false, false));
+  assert.notEqual(recentRowRenderKey(row, 4, 3, owner, false, false), recentRowRenderKey(row, 4, 2, owner, false, false));
+});
+
+test('recent: row render key covers every rendered content field', () => {
+  const baseRow = summary({ sessionId: 'session-a', title: 'Alpha', updatedAt: 1234, cwd: 'D:\\work\\a', blank: true });
+  const owner = 'same-name\u0002D:\\work\\a\\same-name';
+  const base = recentRowRenderKey(baseRow, 3, 2, owner, false, false);
+  const changed: SessionSummary[] = [
+    summary({ ...baseRow, title: 'Renamed' }),
+    summary({ ...baseRow, updatedAt: 1235 }),
+    summary({ ...baseRow, lastPromptAt: 1200 }),
+    summary({ ...baseRow, cwd: 'D:\\work\\b' }),
+    summary({ ...baseRow, blank: false }),
+    summary({ ...baseRow, running: true }),
+    summary({ ...baseRow, agentAvailable: false }),
+    summary({ ...baseRow, origin: 'fork' }),
+    summary({ ...baseRow, parentSessionId: 'session-parent' }),
+  ];
+  for (const row of changed) {
+    assert.notEqual(base, recentRowRenderKey(row, 3, 2, owner, false, false));
+  }
+  assert.notEqual(base, recentRowRenderKey(baseRow, 3, 2, 'same-name\u0002D:\\work\\b\\same-name', false, false));
+  assert.notEqual(base, recentRowRenderKey(baseRow, 3, 2, owner, true, false));
+  assert.notEqual(base, recentRowRenderKey(baseRow, 3, 2, owner, false, true));
+  assert.notEqual(recentRowRenderKey(baseRow, 3, 2, owner, true, false), recentRowRenderKey(baseRow, 3, 2, owner, false, true));
+});
+
+test('recent: row render key distinguishes same-session rename and owner rename scenarios', () => {
+  const before = summary({ sessionId: 'session-0eedc011', title: 'P1-04c 重命名核对', updatedAt: 2000, blank: true });
+  const afterRename = summary({ ...before, title: 'R-L1-check' });
+  const ownerA = 'same-name\u0002%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name';
+  const ownerRenamed = 'P1-03f 项目核对\u0002%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name';
+  assert.notEqual(
+    recentRowRenderKey(before, 7, 2, ownerA, false, false),
+    recentRowRenderKey(afterRename, 7, 2, ownerA, false, false),
+  );
+  assert.notEqual(
+    recentRowRenderKey(before, 7, 2, ownerA, false, false),
+    recentRowRenderKey(before, 7, 3, ownerRenamed, false, false),
+  );
 });

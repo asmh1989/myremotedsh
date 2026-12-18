@@ -197,3 +197,39 @@ export function buildRecentBrowser(
     emptyAll: eligible.length === 0,
   };
 }
+
+/**
+ * P1-03f (R-L1): ArkUI ForEach diffs only by key. The recent list is flat and
+ * previously keyed by sessionId alone, so a same-id content change (rename
+ * from a recent row, a refresh changing title/updatedAt/blank/running, or a
+ * project rename changing the owner label) could keep stale row children.
+ * Include both view revisions and every rendered row input in the key. Pure
+ * and deterministic; no RPC, Host write or persistence happens here.
+ */
+export function recentRowRenderKey(
+  item: SessionSummary,
+  listVersion: number,
+  wsTreeRev: number,
+  ownerLabel: string,
+  archived: boolean,
+  pinned: boolean,
+): string {
+  const fields: string[] = [
+    item.sessionId,
+    String(listVersion),
+    String(wsTreeRev),
+    item.title,
+    item.cwd,
+    String(item.updatedAt),
+    item.lastPromptAt === null ? '' : String(item.lastPromptAt),
+    item.origin,
+    item.parentSessionId,
+    item.running ? 'running' : 'idle',
+    item.blank ? 'blank' : 'content',
+    item.agentAvailable ? 'agent' : 'cold',
+    archived ? 'archived' : 'active',
+    pinned ? 'pinned' : 'unpinned',
+    ownerLabel,
+  ];
+  return 'recent-row:' + fields.join('\u001f');
+}

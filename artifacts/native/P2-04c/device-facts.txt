@@ -1,0 +1,41 @@
+P2-04c device facts (Composer 模型与推理等级选择：models/catalog + session/projections + session/selectModel)
+=================================================================================================================
+Device: dsh_remote_api26 (127.0.0.1:5555), HarmonyOS 7.0.0 / API 26, 1320x2232 px, 440x744 vp, dark single-column.
+App: final build 3 HAP bc15422abb36d2ce75fcbbc7d4baa15202ffc6db8ed5dbe3ffe82f37a9f0c4f7 / 3,870,127 B / 00:59:35.123 +08;
+installed at 00:59:38.192-00:59:38.714 (bm updateTime 1797613177877 = 00:59:37.877); cold start 00:59:39.335; Mission #194 FOREGROUND.
+Host: original runtime at http://2.0.1.2:3092 (not stopped/restarted). Device clock 2026-12-19 00:59..01:01 +08; capture times are author host clock +08.
+20 screenshots final-01..20.jpeg + 20 dumps ui-final-01..20.xml (all final-01..20 from final HAP build 3; 20/20 JPEG 1320x2232, 20/20 distinct sha256).
+All flow below is from final build 3 unless explicitly marked as build 2 intermediate.
+
+Scope delivered: 按 Host 能力增加模型与推理等级选择. Composer above the input has a `模型 <model> · <effort>` chip (tap row/更改). Tap opens a bottom-sheet picker from `models/catalog`; each row is one selection (默认 = omit reasoningEffort, or one effort). Current selection = pending `next` > `lastUsed` > catalog default. Choosing a row sends exactly one `session/selectModel` (never auto-retried). The picker subtitle explicitly says the Host may also save the selection as its default. No Preset / queue / attachments / @ / / / external keyboard / IME are in this slice.
+
+Initial Host state at final build 3 start (inherited from build 2 intermediate, see host-facts):
+- catalog.default = { np, vigo-dsv41-flash, reasoningEffort: high }; A projections.modelSelection.next = High (recorded by build 2 intermediate at 00:58:38); B unrecorded (next/lastUsed null).
+
+Final build 3 flow captured:
+1. 00:59:44 final-01: cold-start list; 24 sessions / Host 2 projects / ungrouped 18; 刷新于 12-19 00:59 · 47 ms; same-name project 3 sessions / 空对话 2; rows 1-2 新会话, row 3 P0-04 同名目录 B.
+2. 00:59:50 final-02: open second row B (session-a2962f22-26a1-48ed-9564-266919f1d270); 事件 4 / 用户 0 / 助手 0 / 隐藏 4; chip "vigo-dsv41-flash · High". Because openHistory now re-reads models/catalog, B shows the actual current default High (not a cached Low).
+3. 00:59:53 final-03: open picker on B; 当前：vigo-dsv41-flash · High（默认/未记录）; rows: 默认, Low, Medium, High(当前), Xhigh, Max; subtitle discloses Host may save default; footer says only Host catalog entries are shown and no API key/credential is read/displayed; selection is not auto-retried.
+4. 00:59:59 final-04: tap Low (option 1 / reasoningEffort=low); only one session/selectModel; accepted; picker closes; 事件 5 / 用户 0 / 助手 0 / 隐藏 5; chip "vigo-dsv41-flash · Low"; note "已切换：vigo-dsv41-flash · Low（Host 已确认；会话级）". Host: B projections next=Low; catalog.default back to Low (default restored to its pre-slice value).
+5. 01:00:07 final-05: back to list; 24 / 2 / 18; 刷新于 01:00 · 30 ms; 空对话 2.
+6. 01:00:11 final-06: reopen B; 事件 5; chip "vigo-dsv41-flash · Low" (recorded selection survives navigation).
+7. 01:00:14 final-07: picker on B; 当前：vigo-dsv41-flash · Low（会话记录）; Low row marked 当前.
+8. 01:00:23 final-08: open first row A (session-814ba92c-3295-46fd-9962-ac26d6ae1fa3); 事件 5; chip "vigo-dsv41-flash · High" while Host catalog default is Low -> A's recorded High is independent of the global default.
+9. 01:00:26 final-09: picker on A; 当前：vigo-dsv41-flash · High（会话记录）; High row 当前.
+10. 01:00:33 final-10: force-stop 01:00:28.865 + cold start; list 24 / 2 / 18; 刷新于 01:00 · 52 ms; 空对话 2.
+11. 01:00:37 final-11: open B after cold start; 事件 5; chip Low.
+12. 01:00:40 final-12: picker on B; 当前 Low（会话记录）.
+13. 01:00:48 final-13: open A after cold start; 事件 5; chip High.
+14. 01:00:51 final-14: picker on A; 当前 High（会话记录）.
+15. 01:01:04 final-15: A composer focused, system keyboard open; typed 请只回复：P2-04C 模型选择通过。 (19 chars; TextArea text+focused; input grows; chip High remains visible above the input; footer "19 字 · 草稿仅本次运行（未开启本机保存）"; 本机保存 Toggle OFF; 发送 enabled).
+16. 01:01:08.748: tap 发送 once. 01:01:15 final-16 (reply already complete, no in-flight/stop state captured): events 23 / 用户 1 / 助手 1 / 工具 0 / 隐藏 21; user bubble text; assistant reasoning collapsible "思考过程 · 105 字"; assistant reply "P2-04C 模型选择通过。"; chip High; input empty; 发送 disabled. Host verified: `model/selection` seq 4 = High; `request/header` config = { provider: np, model: vigo-dsv41-flash, reasoningEffort: high }, adapterDefaults { maxTokens: true }; `assistant/message` seq 19; `turn/end` seq 21 { turn: 1, reason: { kind: completed } }; projections lastUsed High, next High.
+17. 01:01:29 final-17: back to list; 24 / 2 / 18; 刷新于 01:01 · 31 ms; same-name 空对话 1; A row title "P2-04C 模型选择通过".
+18. 01:01:34 final-18: force-stop 01:01:29.945 + cold start; list 24 / 2 / 18; 刷新于 01:01 · 33 ms; A row titled; B row 新会话 空对话; 空对话 1.
+19. 01:01:41 final-19: open A after second cold start; title; events 23 / 1 / 1 / 0 / 21; user bubble + reasoning + assistant reply restored; chip High; input empty; 发送 disabled.
+20. 01:01:44 final-20: final list; 24 / 2 / 18; 刷新于 01:01 · 32 ms; 空对话 1; A titled; no draft, saving OFF, no send in flight. Final app state left on this list screen. B remains 新会话/空对话 with Low recorded; A has the single test exchange and High recorded; Host default model Low (same as slice start).
+
+What was NOT device-verified / not done (see README §6):
+- Preset, queue/pending UI, attachments/images/voice, @ file refs, / commands, regenerate/edit/fork/quote; external keyboard, real IME composition, rotation/light/large font/TalkBack, A/B fast switch.
+- Failure branches only unit/code-tested, not device-injected: selectModel business rejection, timeout/uncertain reply, malformed `selected`, catalog failure/empty groups, session/projections read failure, double-tap/single-flight, session switch during in-flight select, late projection reply. No stop was tapped; no send/stop/create/rename/archive via UI in build 3 except the one prompt above; no draft was saved (saving OFF throughout; no clear/toggle).
+- Only one provider/group/model exists in the real Host catalog (np / vigo-dsv41-flash, efforts default+low..max). Multiple groups/models and scrolling to the clipped Max row were not device-exercised.
+- Model High prompt/reply completed in under 7 s; no streaming or stop state was captured for this slice.

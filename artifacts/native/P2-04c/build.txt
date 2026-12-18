@@ -1,0 +1,25 @@
+P2-04c build record (source: hvigor stdout/stderr in %TEMP%\p204c-build{1,2,3}.log; raw logs not committed)
+=========================================================================================================
+
+Environment: D:\git\myremotedsh\scripts\env\activate.ps1 (HarmonyOS 7 / API 26 toolchain)
+Workdir: D:\git\myremotedsh\app
+Command: hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+Baseline: HEAD 103eaf426c6763452defb5dd33b46403006dd138 (P2-04b final record, 2026-12-19 00:53:35 +08; worktree clean).
+
+Build attempts (all before commit; only build 3 is final):
+- build 1 (log 00:57:38.830): exit 1; BUILD FAILED in 10 s 592 ms; ArkTS CompileArkTS errors: 3 x `arkts-no-untyped-obj-literals` in NativeWorkspacePage.ets (empty `{}` for models/catalog, `{ request: { sessionId } }` for session/projections) + task error = COMPILE RESULT:FAIL {ERROR:4 WARN:10}. Fix: `new Object()` for the empty catalog args, typed `SessionProjectionsArgs` interface imported from composer-model. No HAP produced.
+- build 2 (log 00:57:56.639): exit 0; BUILD SUCCESSFUL in 11 s 723 ms; 33 tasks (17 executed, 16 up-to-date); HAP 3,870,088 B / sha256 ad11931b8c9947876f4672b4c360b97f59891041e54a0d9db33dc26c2e7a9d7f / mtime 00:57:56.607 +08. INSTALLED as intermediate at 00:58:09.524-00:58:10.172 (bm updateTime 1797613089254 = 00:58:09.254; cold start 00:58:10.862). Used only for the first A High selection (00:58:38; 7 test captures, all DISCARDED). While testing B after the default became High, the cached catalog default remained Low, so B would show a stale default. Fix in build 3: `ensureModelCatalog(true)` on every openHistory (fresh Host default read; also refresh picker on open).
+- build 3 FINAL (log 00:59:35.154): exit 0; BUILD SUCCESSFUL in 11 s 522 ms; 33 tasks in total: 17 executed, 16 up-to-date; no ERROR/FAILED.
+  HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap; 3,870,127 B; mtime 2026-12-19 00:59:35.123 +08; sha256 bc15422abb36d2ce75fcbbc7d4baa15202ffc6db8ed5dbe3ffe82f37a9f0c4f7.
+  Warnings: the same 9 pre-existing ArkTS warnings (PairingApi.ets 34/35; MarkdownView.ets 128/148; ConversationView.ets 301; NativeWorkspacePage.ets 787/796; Index.ets 95/187) + existing No signingConfig warning. No new warning/ERROR.
+  Installed: final build 3 installed once at host 00:59:38.192-00:59:38.714 (0.52 s); bm updateTime 1797613177877 = device 00:59:37.877 +08.
+  Cold start after final install: aa force-stop + aa start -a EntryAbility -b com.asmh1989.dshremote at 00:59:39.335 +08; Mission #194 FOREGROUND; app state #FOREGROUND.
+- Installs in slice: 2 (build 2 intermediate replaced by build 3 final; build 2 HAP/screenshots not kept). Final installed HAP is build 3 bc15422a...
+- Previous HAP at slice start: P2-04b final b861d587... / 3,767,421 B / 00:26:37.729 (not retained; replaced).
+
+Code diff (to be committed as feat):
+- app/entry/src/main/ets/core/composer/composer-model.ts (new pure TS, 16 exported functions/constants/helpers): parseModelCatalog, parseModelChoice, parseModelSelectionProjection, effectiveModelChoice, modelSelectOptions, activeModelOptionKey, modelChoiceLabel, buildSelectModelArgs, parseSelectModelValue, findModelOption, option-key helpers, SessionProjectionsArgs type. No transport/storage/credential code.
+- app/entry/src/main/ets/workspace/NativeWorkspacePage.ets: Composer model row/chip + picker bottom sheet overlay; models/catalog + session/projections read-only calls; single-flight session/selectModel call; stale-response guards (session id + tokens, invalidating an in-flight projection read when a selection starts); failure/uncertain paths re-read projections instead of retrying; back/scrim closes picker; drawer footer text updated.
+- tests/unit/composer-model.test.ts (new): 12 tests (focused 12/12; total suite 224/224 in 23 files).
+
+Not changed: Host runtime/server, dsh-Go, Web, P0/P1/P2-01/P2-02/P2-03/P2-04a/P2-04b source, red-audit 16 files of P2-04b, earlier artifacts, docs design rules, P2/P1-05 boxes.

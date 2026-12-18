@@ -1,0 +1,27 @@
+P2-04c UI evidence summary (final HAP bc15422a... / 3,870,127 B / 00:59:35.123; installed 00:59:38; cold start 00:59:39.335; Mission #194 FOREGROUND)
+20 JPEG (all 1320x2232, 20/20 unique sha256) + 20 XML dumps (ui-final-*.xml) captured 2026-12-19 00:59:44..01:01:44 +08.
+Device: dsh_remote_api26 (127.0.0.1:5555), HarmonyOS 7 / API 26, 440x744 vp, dark single-column.
+Host: original runtime http://2.0.1.2:3092 (no restart/stop). App process on final HAP; no send/stop/create/rename/archive was issued by build3 except the one A prompt described below.
+Open A = session-814ba92c-3295-46fd-9962-ac26d6ae1fa3 ("新会话", first row); open B = session-a2962f22-26a1-48ed-9564-266919f1d270 ("新会话", second row).
+At final-01 Host catalog default = High (set by build2 intermediate A selection; A recorded High; B unrecorded). At final-04 B selects Low -> Host default restored Low.
+
+final-01-coldstart-list (00:59:44.247): list after final install+cold start; 24 sessions / Host 2 projects / ungrouped 18; "刷新于 12-19 00:59 · 47 ms"; project same-name has 3 sessions, 空对话 2; first two rows 新会话, third P0-04 同名目录 B.
+final-02-b-open-default-high (00:59:50.048): open second row B; Session ID session-a2962f22...; 事件 4 / 用户 0 / 助手 0 / 隐藏 4; chip "vigo-dsv41-flash · High" (fresh models/catalog default High, B has no recorded selection).
+final-03-b-picker-default-high (00:59:53.168): model picker on B; 当前：vigo-dsv41-flash · High（默认/未记录）; options 0=默认,1=Low,2=Medium,3=High(当前),4=Xhigh,5=Max; catalog from Host.
+final-04-b-selected-low (00:59:59.085): tap option-1 Low on B; picker closes; events 5 / 用户 0 / 助手 0 / 隐藏 5; chip "vigo-dsv41-flash · Low"; note "已切换：vigo-dsv41-flash · Low（Host 已确认；会话级）". Host catalog.default back to Low; B projections next=Low.
+final-05-list-after-b-low (01:00:07.484): list after B Low; 24 / 2 / 18; 刷新于 01:00 · 30 ms; 空对话 2.
+final-06-b-reopen-low (01:00:11.084): back + reopen B; events 5; chip "vigo-dsv41-flash · Low" (recorded Low survives navigation).
+final-07-b-picker-recorded-low (01:00:14.284): picker on B; 当前：vigo-dsv41-flash · Low（会话记录）; row option-1 Low marked 当前.
+final-08-a-open-high-vs-default-low (01:00:23.130): back + open A; events 5; chip "vigo-dsv41-flash · High" while Host catalog default is Low -> per-session record independent of default.
+final-09-a-picker-recorded-high (01:00:26.265): picker on A; 当前：vigo-dsv41-flash · High（会话记录）; row option-3 High marked 当前.
+final-10-coldstart-list (01:00:33.611): force-stop at 01:00:28.865 + cold start; list 24 / 2 / 18; 刷新于 01:00 · 52 ms; 空对话 2.
+final-11-b-after-coldstart-low (01:00:37.149): open B after cold start; events 5; chip "vigo-dsv41-flash · Low".
+final-12-b-picker-after-coldstart (01:00:40.307): B picker after cold start; 当前：vigo-dsv41-flash · Low（会话记录）.
+final-13-a-after-coldstart-high (01:00:48.798): open A after cold start; events 5; chip "vigo-dsv41-flash · High".
+final-14-a-picker-after-coldstart (01:00:51.946): A picker after cold start; 当前：vigo-dsv41-flash · High（会话记录）; High row 当前.
+final-15-a-high-prompt-typed (01:01:04.656): A (High) composer focused + system keyboard open; TextArea text = 请只回复：P2-04C 模型选择通过。 (19 chars, focused); chip "vigo-dsv41-flash · High" remains visible above input; footer "19 字 · 草稿仅本次运行（未开启本机保存）"; Toggle 本机保存 OFF (unchecked); 发送 enabled.
+final-16-send-stream-or-done (01:01:15.579; send tapped 01:01:08.748): events 23 / 用户 1 / 助手 1 / 工具 0 / 隐藏 21; user bubble "请只回复：P2-04C 模型选择通过。"; assistant reasoning collapsible "思考过程 · 105 字"; assistant reply "P2-04C 模型选择通过。"; chip "vigo-dsv41-flash · High"; input empty, 发送 disabled.
+final-17-list-after-reply (01:01:29.888): back to list; 24 / 2 / 18; 刷新于 01:01 · 31 ms; same-name 空对话 1; A row title "P2-04C 模型选择通过".
+final-18-list-after-coldstart2 (01:01:34.618): force-stop 01:01:29.945 + cold start; list 24 / 2 / 18; 刷新于 01:01 · 33 ms; A row "P2-04C 模型选择通过"; B row 新会话 空对话; 空对话 1.
+final-19-a-after-reply-coldstart (01:01:41.046): open A after second cold start; title P2-04C 模型选择通过; events 23 / 用户 1 / 助手 1 / 隐藏 21; both messages restored; chip "vigo-dsv41-flash · High"; input empty; 发送 disabled.
+final-20-final-list (01:01:44.312): final state list; 24 / 2 / 18; 刷新于 01:01 · 32 ms; 空对话 1; A titled P2-04C 模型选择通过; no draft, no send in flight.

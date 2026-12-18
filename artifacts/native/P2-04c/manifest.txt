@@ -1,0 +1,70 @@
+== P2-04c/P1-05e composer model + reasoning picker: Host models/catalog + session/projections + session/selectModel (experimental preview) evidence manifest ==
+generatedAt: 2026-12-18T17:05:13.820Z (AUTHOR DELIVERY state 2026-12-19 01:09 +08; baseline 103eaf4; feat 7273ad1; red independent review PENDING; lead closure PENDING; N-L1-N-L9 retained; not complete)
+status: AUTHOR DELIVERY 2026-12-19 01:09 +08; baseline HEAD 103eaf426c6763452defb5dd33b46403006dd138 (P2-04b final record); feat 7273ad116f701556eb863e30ee6d0744d0281494 (01:03:32 +08; 3 files +1198/-1); final HAP bc15422abb36d2ce75fcbbc7d4baa15202ffc6db8ed5dbe3ffe82f37a9f0c4f7 / 3,870,127 B / 00:59:35.123; 224/224 unit tests (23 files); 20 JPEG + 20 dump; red independent review pending; lead closure pending; N-L1-N-L9 non-must-fix dispositions/retained; NOT P2-04 complete; NOT P1-05 complete; P2/P1-05 boxes unchecked; native experimental preview, not default native; Web unchanged.
+baseline: 103eaf426c6763452defb5dd33b46403006dd138 (P2-04b final record, 2026-12-19 00:53:35 +08; worktree clean at start).
+feat: 7273ad116f701556eb863e30ee6d0744d0281494 (feat(native): add Host-capability model and reasoning picker; 2026-12-19 01:03:32 +08; parent 103eaf4; 3 files +1198/-1: core/composer/composer-model.ts 484 new, workspace/NativeWorkspacePage.ets +511/-1, tests/unit/composer-model.test.ts 203 new).
+scope: P2-04 model + reasoningEffort sub-slice only (Host-capability picker). NOT Preset/queue/attachments/images/voice/@//edit/regenerate/fork/quote; NOT P2-04 complete; NOT P1-05 complete; not default native; Web unchanged; docs design rules unchanged.
+tests: node --test tests/unit/*.test.ts -> exit 0; 224 pass / 0 fail / 23 files (212/22 before + 12 new composer-model tests); focused composer-model.test.ts -> 12/12; see unit-tests.txt and composer-model-focused.txt.
+build: 3 attempts, 2 installs, only build 3 final/evidence. build1 FAILED ArkTS CompileArkTS (3 untyped object literals + task error; 10s592ms) no HAP; build2 success 11s723ms HAP ad11931b8c9947876f4672b4c360b97f59891041e54a0d9db33dc26c2e7a9d7f/3,870,088 B/00:57:56.607 installed 00:58:09.524-00:58:10.172 (updateTime 00:58:09.254; cold start 00:58:10.862) used ONLY for A first High selection + 7 discarded captures (stale cached catalog default bug); build3 FINAL success 11s522ms 33 tasks (17 executed/16 up-to-date) HAP bc15422abb36d2ce75fcbbc7d4baa15202ffc6db8ed5dbe3ffe82f37a9f0c4f7/3,870,127 B/00:59:35.123; same 9 pre-existing ArkTS warnings + existing No signingConfig warning; no new warning/error.
+install/device: final build3 installed once via hdc -t 127.0.0.1:5555 install -r at host 00:59:38.192-00:59:38.714 (-0.52s); bm dump updateTime 1797613177877 = 00:59:37.877 +08; cold start 00:59:39.335; Mission #194 FOREGROUND. Device dsh_remote_api26, HarmonyOS 7.0.0/API 26, 1320x2232 px / 440x744 vp, dark single-column. Build2 HAP/screenshots not kept.
+ui evidence: 20 JPEG + 20 raw hdc uitest dumps final-01..20 (all from final build3; 00:59:44-01:01:44 +08; all JPEG 1320x2232, 20/20 sha distinct). final-01 cold list; final-02/03 B shows default High + picker default/not recorded; final-04 B selects Low (events 4->5; chip Low; Host confirmed note; default High->Low restored); final-06/07 B Low recorded; final-08/09 A High recorded while default Low; final-10..14 cold start B Low/A High persisted; final-15 A High prompt typed 19 chars with keyboard open, chip/footer/Toggle OFF visible; final-16 reply complete events 23/1/1/0/21, reasoning 105 chars, reply P2-04C 模型选择通过。 chip High; final-17/18 list A title P2-04C 模型选择通过, blank count 2->1; final-19 cold-start A messages+High persisted; final-20 final list 24/2/18, no draft, no send.
+host runtime: original %TEMP%\dsh-native-p04 on http://2.0.1.2:3092 NOT stopped/restarted/swapped. host-before.json captured 2026-12-18T16:58:09.319Z (00:58:09.319 +08); host-after.json 2026-12-18T17:01:50.511Z (01:01:50.511 +08). Snapshots contain only sanitized session/list rows + workspace/follow baseline; no credentials/tokens/cookies.
+host writes: exactly 2 session/selectModel + 1 session/prompt via app UI (no stop/create/rename/archive/pin/workspace write/attachment). build2 intermediate: A High (A model/selection seq4; A log 431->557 B; A projcache 3550->3615; catalog default High; Host config/credential store 56641->57043 B; profile patch 1462->1463 B). build3 final: B Low (B log 431->556 B; projcache 3550->3614; default High->Low restored; profile patch back to 1462 B); A prompt/reply (A log 557->26435 B; projcache 3615->28798 B; 23 events / 1 user / 1 assistant; request/header seq15 config reasoningEffort=high, adapterDefaults maxTokens:true; turn/end seq21 completed; A title null->P2-04C 模型选择通过, blank true->false, projectionsAsOfSeq 3->22, updatedAt 1797600761919->1797613269095; B asOfSeq 3->4). Host config/credential store final 58249 B (content NOT read/copied/hashed; includes credential material). sessions 24->24; workspaces 2->2; workspaceEqual true; archived/pinned []; sessionsEqual false; other 22 rows identical. A lastUsed=next=High; B lastUsed=null,next=Low; catalog.default Low final (same as start). Do NOT claim zero Host writes/unchanged; do NOT attribute build2 A High/default High to final HAP.
+leak: author leak-scan.cjs scope = P2-04c text evidence (README/summaries/host snapshots/host-diff/build/unit/hap/leak scanner excluded/self excluded) + docs/native-capabilities.md + docs/native-workspace.md + composer-model.ts + NativeWorkspacePage.ets + composer-model.test.ts; 18 text files; high-risk literal hits 0; pre-existing baseline 1 (P0-06 disclosure line in capabilities, not introduced by P2-04c); 20 JPEG not text-scanned (20 unique, 1320x2232, 20 dumps); docs/native-acceptance.md excluded from author scan (red full-repo scan should include it). No live secret values loaded for author scan.
+limits: N-L1 failure copy references retry button only shown when projections read failed (auto re-read is performed; error paths not device-injected); N-L2 cached catalog.default until next openHistory (selected session unaffected); N-L3 Max row partially clipped at 440vp (scroll/Max selection not device-tested), single provider/model only; N-L4 failure/race branches not device-injected; N-L5 scope gaps (Preset, queue, attachments, @, /, multiline send, stop/streaming/transient states, external keyboard, real IME, rotation/light/large font/TalkBack, A-B fast switch); N-L6 build2 intermediate HAP/captures discarded, all final captures build3; N-L7 Host default side effect/config store change disclosed; N-L8 streaming/stop state not captured (High reply completed in 5-7 s); N-L9 accessibilityText code-only, no TalkBack test. Not P2-04/P1-05 complete; boxes [ ].
+files: 55
+62be1c9899c50f7510c82c5025b18907a204e8b20690db3f8dc44455f0f581f9      4071  build.txt
+850299b5c91f1ba157e866d2060fb3b230dc71739d02eeef5ef379f096aab9ff      1343  composer-model-focused.txt
+76397f0507c0f9ff0b6a6a31662cad76f72ab184fee83f9ecb19fa1aeb2f5032      6901  device-facts.txt
+bfc1d4be2edb87b312aef6471988e2253b9d769089da45e106609134685a15e1    196368  final-01-coldstart-list.jpeg
+dc737e9da1151beb2caae1915bcbf8a8bc32b7e393b5c02b378be63b5977ca87    114741  final-02-b-open-default-high.jpeg
+37f68fae107eed751801a7684f7fdfcfbbb27534c045e744e6f66420399d44af    178590  final-03-b-picker-default-high.jpeg
+ed25ccb5498c56dfc2ecdf9e25fb7e3fbbe4156ce3f93b8786ee886e07fc093d    123249  final-04-b-selected-low.jpeg
+c665edc77475c4360fadb073b190a03c0c39e4717a91c0d5f02cd955e191925a    196332  final-05-list-after-b-low.jpeg
+a14220aa484c7b3dc735d2333a0b08811e29894113db9cf9691fd65e2a6e7c90    114541  final-06-b-reopen-low.jpeg
+e3f78346cc63618b7f43e0547f0382ef188a22afe6ac64bab2b739259f8a2ebf    178245  final-07-b-picker-recorded-low.jpeg
+abdcfd116a335d12455d453af6266dec28d4608cf9bfff399cc8653ba238b2ff    114718  final-08-a-open-high-vs-default-low.jpeg
+2db1256a801173edd433cf0ae644e2e9e99a528c834908a600327e05e792a6b1    177907  final-09-a-picker-recorded-high.jpeg
+b7be1c71bda2cb1ada940dde7d69f5df4fb2ab6f3593e82b2a28a3c91b63a9b4    196276  final-10-coldstart-list.jpeg
+059d97d8de27e1370137eb3f781a9ce024119cc5c5c13da05a290fb660b3f9ae    114570  final-11-b-after-coldstart-low.jpeg
+d466d7f0fb0f78b78f4b3db938066fd6b66b06c5f4f916f74feda6e596726923    178410  final-12-b-picker-after-coldstart.jpeg
+6a872d6a01f3e1371cfd38ddab2bf2ccc505130cfa98562b50ac012d2fea0c16    114713  final-13-a-after-coldstart-high.jpeg
+a6a38e4418dd17962932803785b467a28e666ae52485162024ce04f343135632    177975  final-14-a-picker-after-coldstart.jpeg
+16dd199a6cdc397cf5c7c4949f7ac1802fde2f48f3069eb77baa3b673140c9e0    193577  final-15-a-high-prompt-typed.jpeg
+54c4639b772663666481d51d21a17fa0b11541aad03ffd93ff2995c8648d6950    130282  final-16-send-stream-or-done.jpeg
+dac329bcd690099c43c8c6dea5307b65556ef13caf44041a4665295698afaebb    200195  final-17-list-after-reply.jpeg
+d99e4174a5dd200be038d5311e7e513276a988673492ae5a3b28da0d0fbb59a5    200281  final-18-list-after-coldstart2.jpeg
+681d072f89e356737bdc3d8ab381ed47a5fcbb3dfd7e2f6d2b97ad624ab9e258    134948  final-19-a-after-reply-coldstart.jpeg
+b83edcb3fbb73c44fd589b5b4e309f41430a259c2030e55f086add23a73de030    200248  final-20-final-list.jpeg
+490991975e7f38f9a39d0ed78bf5904ab6252fb0fd715af104240692f80536a9      1433  hap-facts.txt
+037460304a961d6b7ea5c22ba1311e8d2aa8186314533e94c9db34113bcb053b     11767  host-after.json
+d70ae5e96ee46c3446f93b8533570bc161b0fe0738e702b01e3fe32e78350c03     11742  host-before.json
+76b36b0f8489e4e75b387f659536c49ce2c935425850c8c6cce2b526b48ffd1c      3550  host-diff.cjs
+9951030c6120b87b2e478d526cacb51664bb4793ba90a3d4c72090f51033d2b9      2527  host-diff.json
+619dc0c1bca55bc5c553ed0978abe45079a357c810381f581fc13a6e3183e766      6686  host-facts.txt
+042000a548797fa53d46515e75d6bb9687c8c657e0d2d8a70928dce4145ee555      7967  leak-scan.cjs
+2c5f64177dbb0435215b11be8baaa100b6318fc8e0bc34878d7569e6b69e7c75      3393  leak-scan.txt
+4373ca8e2b34c7a3a8935db3aef969ddfd79f5b8d4cad3a49775c67cb452255d     22085  README.md
+a538ea4c054dfaabcf2d1ba390ecfa25aa10f72a6f4fcfaf67fbe61a4626ba95      4733  ui-evidence-summary.txt
+a908dba76467b6fdc9285664606a5fc79ce917a4b7faf91895a7240ae77c2568     85056  ui-final-01-coldstart-list.xml
+a72bf70b98d049184c2dd274647a814f38d117042cd1db648dde83e577938181     56150  ui-final-02-b-open-default-high.xml
+7fb1e646d7ae398fac45322c9b05bbb32624fec69c721cde40b9de6406e7ae92     81842  ui-final-03-b-picker-default-high.xml
+2e45d1ab2d0eac1fcc481d5bf2fd18022e6fa013f96d594ae632a9189fecfa0a     56961  ui-final-04-b-selected-low.xml
+b956bc68f9400c7a0a7a4c1b25b74ec0a8e4d3fe281dbb02c562ba6aac6caa1d     85148  ui-final-05-list-after-b-low.xml
+95e3e8203d372aaf74e71b4603ce60fd5f261b897d7bd5bb21e92031e1d95199     56192  ui-final-06-b-reopen-low.xml
+26ea572d81c94c2f7b185e1c86ab3913d774dccc2ebe236e9128cd30ec646307     81943  ui-final-07-b-picker-recorded-low.xml
+e2367fea6d370b911c4c21ccc33576e4d487d2a5fd465b39bd18317e745f5634     56194  ui-final-08-a-open-high-vs-default-low.xml
+6483ae9b49568e05d42e25be8e8ed5d10706d5436578a60a5b089c6c77a3b550     81948  ui-final-09-a-picker-recorded-high.xml
+a93e99226775a713752a0f56bc2e9aefe892b2440a08043f0b0a29942f0659f9     85056  ui-final-10-coldstart-list.xml
+3aed7e220d4ce62c3e7c99c14d47845521f525009ea1e726b7f84fa6505134c3     56148  ui-final-11-b-after-coldstart-low.xml
+4241cdad2ee61c6e33e2a6fb7356f631bf01e550e5504d7d2b91c03207377179     81825  ui-final-12-b-picker-after-coldstart.xml
+613b1f63e0949e40df2e9fb24bb0b14d7797e74ab7d7dd54e324600a97527ae1     56194  ui-final-13-a-after-coldstart-high.xml
+a5ea6777a6989998f2f3f1a5f5719cf182a9226d4346383b4c398aca961c4993     81948  ui-final-14-a-picker-after-coldstart.xml
+ed8d70460c3f0cb509546421adbb205e27e4f0c58f23d13575ae62179c412cd6     83365  ui-final-15-a-high-prompt-typed.xml
+9d73ae98a991e0b827aee4f0e803a085fdd6f4091b99965c2e7e95bfdf534741     72725  ui-final-16-send-stream-or-done.xml
+891eff6e9e8cffa6ca07d4e50d3ddc903739579946a6b9a80033ec001bd1904f     85195  ui-final-17-list-after-reply.xml
+f643d2161f1ab827a3d4982aed6cbfb0fb06471fb69ff36c4232e113b7354794     85072  ui-final-18-list-after-coldstart2.xml
+bf0cca27c452d779ae12d5705dba5009c9da9c89b3093f7b485f93269ed8b5e1     72670  ui-final-19-a-after-reply-coldstart.xml
+c5fe4271f79a4965c0995445f11907b1fc0f9180f1208733049353786592f640     85162  ui-final-20-final-list.xml
+cfe53c1061df16c254df72fc5482937f869c5b12debff4b17e2416f3133ef32e      1024  ui-reader.mjs
+4732dc463aa4e97d87f421b0ff42c5a4bc4052cac0de82f211af051e6280d3f3     19587  unit-tests.txt

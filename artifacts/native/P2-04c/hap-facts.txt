@@ -1,0 +1,17 @@
+P2-04c final HAP facts
+======================
+Final HAP (build 3): app/entry/build/default/outputs/default/entry-default-unsigned.hap
+  sha256: bc15422abb36d2ce75fcbbc7d4baa15202ffc6db8ed5dbe3ffe82f37a9f0c4f7
+  bytes:  3870127
+  mtime:  2026-12-19 00:59:35.123 +08
+  build:  BUILD SUCCESSFUL in 11 s 522 ms (33 tasks: 17 executed, 16 up-to-date; same 9 pre-existing ArkTS warnings; no new warning/error)
+  install: hdc -t 127.0.0.1:5555 install -r <HAP>, host 00:59:38.192-00:59:38.714 (+08); bm dump updateTime 1797613177877 = device 2026-12-19 00:59:37.877 +08
+  cold start: aa force-stop + aa start -a EntryAbility -b com.asmh1989.dshremote at 00:59:39.335 (+08)
+  Mission #194 FOREGROUND; app state #FOREGROUND. Device: dsh_remote_api26, HarmonyOS 7.0.0 / API 26, 1320x2232 px / 440x744 vp, dark single-column.
+
+Intermediate HAP (build 2; NOT final, replaced; no artifacts committed):
+  sha256: ad11931b8c9947876f4672b4c360b97f59891041e54a0d9db33dc26c2e7a9d7f
+  bytes:  3870088; mtime 2026-12-19 00:57:56.607 +08; installed 00:58:09.524-00:58:10.172; updateTime 1797613089254 = 00:58:09.254; cold start 00:58:10.862.
+  Used only to set A to High (00:58:38) and for 7 discarded captures (00:58:19-00:59:08). All committed final-01..20 captures are from build 3 final (00:59:44-01:01:44).
+
+Previous slice HAP (replaced): b861d5875a07d506f5cfaf3ef42ee0e69225780758a54ebe3c9171bf72be41da / 3,767,421 B / 00:26:37.729 (P2-04b final).

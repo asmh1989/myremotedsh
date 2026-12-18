@@ -7,7 +7,7 @@ Final HAP (only build, build 1):
 - size: 4,022,268 B
 - mtime: 2026-12-19 02:05:34.492 +08
 - build: exit 0, BUILD SUCCESSFUL in 12 s 180 ms (02:05:21.615-02:05:34.623 +08); 33 tasks, 17 executed / 16 up-to-date; 9 pre-existing warnings + No signingConfig; no ERROR.
-- HAP was not rebuilt/reinstalled after any device capture; hash/size/mtime unchanged through final record (rechecked 02:09 +08).
+- HAP was not rebuilt/reinstalled after any device capture; hash/size/mtime unchanged through author fix (rechecked 02:09 +08 and after post-evidence cleanup).
 
 Install (1 in slice):
 - command: hdc install -r <final HAP>; exit 0; "install bundle successfully"
@@ -17,10 +17,10 @@ Install (1 in slice):
 Cold start (1 in slice):
 - 02:05:56.805 +08: aa force-stop com.asmh1989.dshremote; aa start -a EntryAbility -b com.asmh1989.dshremote ("force stop process successfully", "start ability successfully").
 - aa dump after start: Mission ID #210 (com.asmh1989.dshremote), app state #FOREGROUND; foreground confirmed again at 02:09 +08.
-- First capture 01-coldstart-list at 02:06:07.409 +08 shows the session list; no second cold start was performed in this slice.
+- First capture 01-coldstart-list JPEG mtime 02:06:07.319 +08 (capture log 02:06:07.409) shows the session list; no second cold start was performed in this slice.
 - Previous P2-04d final HAP (350adccb..., 3,969,243 B, 01:40:30.811) was the installed HAP at slice start; replaced once by this final HAP.
 
 Capture/Host timing:
-- Device captures: 11 JPEG + 11 XML, 02:06:07.409-02:08:14.701 +08 (mtime of each final file; snapshot content time may precede mtime by ~0.1-0.45 s).
+- Device captures: 11 JPEG + 11 XML, JPEG mtimes 02:06:07.319-02:08:14.632 +08 (capture logs 02:06:07.409-02:08:14.701; per-capture mtimes in ui-evidence-summary.txt; snapshot content time may precede mtime by ~0.1-0.45 s).
 - Host snapshots: 02:05:49.358 / 02:07:02.573 / 02:07:32.651 / 02:07:37.961 / 02:08:11.239 +08 (before / mid / remove-queued / remove-after / after).
-- No captures or Host snapshots were taken after the final list capture and host-after snapshot.
+- No evidence captures or Host snapshots were taken after the final list capture and host-after snapshot. Post-evidence local cleanup (02:21:52.328-02:22:02.106 +08; Toggle 本机保存 OFF; local drafts cleared) used two quick layout dumps only (not evidence captures, no Host snapshot); see device-facts.txt.

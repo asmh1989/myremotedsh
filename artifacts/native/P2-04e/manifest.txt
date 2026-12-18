@@ -1,19 +1,21 @@
 == P2-04e/P1-05e composer run-time queue: session/prompt mode=queue + session/state + session/updateQueue remove (experimental preview) evidence manifest ==
-generatedAt: 2026-12-18T18:13:05.908Z (AUTHOR SELF-TEST + DOCS/EVIDENCE state 2026-12-19 02:13 +08; feat a63004d 02:11:22; red independent review PENDING; closure/final record PENDING)
-status: AUTHOR SELF-TEST + DOCS/EVIDENCE (THIS commit = author docs/evidence; feat a63004da1171bcd3b79a4706958327c8b52ba399, 2026-12-19 02:11:22 +08, 3 files +770/-9, parent 38b1c21; baseline 38b1c21e3a1b2b284f91a8edfdc56fbfcc50cfff = P2-04d final record 02:01:50; HAP 6bc6cf49674cfd8380d14ddb91ed08e5a470fd737fb5ce00e5a6e8d352ebd171 / 4,022,268 B / 02:05:34.492; 1 build, 1 install, 1 cold start; 252/252 unit tests in 25 files; focused composer-queue 14/14; 11 JPEG + 11 XML dumps all 1320x2232 (11/11 unique, no duplicates); Host writes: 3 x session/prompt all mode=queue (prompt #1 rpc df0c4daf-..., queued prompt #2 rpc 04a43e74-..., prompt #3 rpc a3496f5d-...) + 1 x session/updateQueue remove (item 5c723f9d-..., seq45->seq53 outcome canceled); 0 session/cancel/steer/edit/selectModel/agentPresets/select/create/rename/archive/pin/workspace writes; B auto turn 2 consumed queued prompt #2 once (seq29->34->36 rpc 04a43e74-...->37 text "P2-04E 排队成功。"->39 completed); removed prompt #4 never became user/message and no turn 4; B changes: title null->"撰写《排队》中文文章" (Host auto title seq19/21), blank true->false, agentPresetSelectable true->false, modelSelection lastUsed null->Low, asOfSeq 6->63, events 7->64, log 749->94129 B, projcache 3614->30252 B; A unchanged in all 5 snapshots (events 23, asOfSeq 22); 24->24 sessions, workspace baseline equal, roster/default unchanged; home stat-only 3 changes incl .credentials.yaml 61063->62671 B (stat only, not read/hashed/not attributed; not zero-write); Q-L1-Q-L10 retained; red review PENDING; NOT P2-04 complete; NOT P1-05 complete; P2/P1-05 boxes unchecked; native experimental preview, not default native; Web unchanged).
+generatedAt: 2026-12-18T18:25:03.833Z (AUTHOR FIX state 2026-12-19 02:26 +08; author docs/evidence 32d0312 02:13:08; red first round 02:19 must-fix 2; author fix THIS commit; red recheck/closure/final PENDING)
+status: AUTHOR FIX (THIS commit = author fix; docs/evidence/manifest-only plus inclusion of red-audit first-round 10 files unchanged; no app source/tests/HAP/device/Host/11 captures/red-audit content change; fix SHA/stat via git log; red recheck PENDING; closure/final PENDING; only a slice; NOT complete). Red first round 02:19 (HEAD 32d0312 / feat a63004d / HAP 6bc6cf49... unchanged) verdict: not passed yet, must-fix 2: MF-1 stale tap 02:06:38.406 did NOT send but hit P2-04b 本机保存 Toggle (opt-in OFF->ON, saveDraftsLocal persisted true, ON-period drafts #1-#4 had encrypted-save eligibility, final capture 10 still ON/清除 not tapped; author did not read Asset Store); MF-2 remove late response only disposed/session guard (no screen/visit-token/removingId; backToList keeps historySessionId while reset clears removing/token; same-session reopen late receipt not dropped = R-L2 untested low; refreshComposerQueue has token/session/screen/disposed four guards; sendComposer queue receipt only disposed/same-session = R-L4; unauthorized/forbidden returns without re-read = R-L3; otherCount-only hides queue strip = R-L1), plus D-1 timing. Author fix: MF-1 fully disclosed in README/device-facts/ui-evidence-summary/host-facts/caps §24/workspace/acceptance §4W; post-evidence cleanup 02:21:52.328 reopened B, 02:21:59.790 Toggle OFF (center 1182,2074), 02:22:02.106 quick dump showed no 本机保存/Toggle/清除 (blank+idle+OFF hides footer; onToggleDraftSave(false) -> onSetDraftsSaveLocal(false), clearDraftSaveTimer, draftLoadToken+=1, draftStore.clear(loginTag)); no new capture/restart/Host write; MF-2 doc-only correction (HAP kept, no rebuild); D-1 capture 01/11 JPEG mtimes .319/.632 (logs .409/.701); R-L1/R-L3 noted. HAP 6bc6cf49674cfd8380d14ddb91ed08e5a470fd737fb5ce00e5a6e8d352ebd171 / 4,022,268 B / 02:05:34.492; 1 build, 1 install, 1 cold start; 252/252 unit tests in 25 files; focused composer-queue 14/14; 11 JPEG + 11 XML all 1320x2232 (11/11 unique, no duplicates); Host writes: 3 x session/prompt all mode=queue (prompt #1 rpc df0c4daf-..., queued prompt #2 rpc 04a43e74-..., prompt #3 rpc a3496f5d-...) + 1 x session/updateQueue remove (item 5c723f9d-..., seq45->seq53 outcome canceled); 0 session/cancel/steer/edit/selectModel/agentPresets/select/create/rename/archive/pin/workspace writes; B auto turn 2 consumed queued prompt #2 once (seq29->34->36 rpc 04a43e74-...->37 text "P2-04E 排队成功。"->39 completed); removed prompt #4 never became user/message and no turn 4; B changes: title null->"撰写《排队》中文文章" (Host auto title seq19/21), blank true->false, agentPresetSelectable true->false, modelSelection lastUsed null->Low, asOfSeq 6->63, events 7->64, log 749->94129 B, projcache 3614->30252 B; A unchanged in all 5 snapshots (events 23, asOfSeq 22); 24->24 sessions, workspace baseline equal, roster/default unchanged; home stat-only 3 changes incl .credentials.yaml 61063->62671 B (stat only, not read/hashed/not attributed; not zero-write); Q-L1-Q-L10 + R-L1-R-L4 retained; NOT P2-04 complete; NOT P1-05 complete; P2/P1-05 boxes unchecked; native experimental preview, not default native; Web unchanged).
 baseline: 38b1c21e3a1b2b284f91a8edfdc56fbfcc50cfff (P2-04d final record, 2026-12-19 02:01:50 +08).
 feat commit: a63004da1171bcd3b79a4706958327c8b52ba399 (2026-12-19 02:11:22 +08; 3 files +770/-9; composer-queue.ts new, NativeWorkspacePage.ets edits, composer-queue.test.ts new; parent 38b1c21).
-author docs/evidence commit: THIS commit (docs/evidence/manifest-only; no app source/tests/HAP/device/Host/11 captures changes; SHA/stat via git log; red independent review PENDING).
-author leak scan: 28 text files, 0 high-risk hits, 1 pre-existing baseline (see leak-scan.txt); image checks: 11 JPEG/11 XML all 1320x2232, 11/11 unique, no duplicates; author home inventory stat-only (57 files before/after; no content read/hash); captures 01-11; 1 temp pre-send capture excluded and disclosed.
-scope: Composer run-time queue only (session/prompt mode=queue; session/state read; session/updateQueue kind=remove). 停止 retained; 排队 button when running with non-empty draft; queue strip with queued/steering label, preview, remove; context/malformed hidden and counted; strict accepted receipt; single-flight non-optimistic remove; token/session/screen/disposed guards; no auto retry; no continuous polling. NOT steer/edit, attachments, images/voice, @, /, multi-line/external keyboard/IME, edit/regenerate/fork/quote, stop-with-pending-queue; NOT P2-04 complete; NOT P1-05 complete.
-files: 48 (author evidence files; excludes manifest.txt itself and red-audit)
+author docs/evidence commit: 32d0312143f114c27d1e1a60a53f24745e13e780 (2026-12-19 02:13:08 +08; 52 files +34795; 48 author evidence + manifest + 3 docs; parent feat a63004d; red first-round object).
+author fix commit: THIS commit (docs/evidence/manifest-only + red-audit first-round 10 files unchanged; no app source/tests/HAP/device/Host/11 captures changes; SHA/stat via git log; red recheck object).
+red-audit first round: 10 files unchanged (review.md, checks.mjs/.txt, logic-check.mjs/.txt, leak-audit.cjs/.json/.txt, unit-tests-red.txt, composer-queue-focused-red.txt); red first-round leak pass=true (see red-audit/leak-audit.json).
+author leak scan: 28 text files, 0 high-risk hits, 1 pre-existing baseline (see leak-scan.txt; excludes red-audit, manifest, XML dumps, scanner output); image checks: 11 JPEG/11 XML all 1320x2232, 11/11 unique, no duplicates; author home inventory stat-only (57 files before/after; no content read/hash); captures 01-11; 1 temp pre-send capture excluded and disclosed.
+scope: Composer run-time queue only (session/prompt mode=queue; session/state read; session/updateQueue kind=remove). 停止 retained; 排队 button when running with non-empty draft; queue strip with queued/steering label, preview, remove; context/malformed hidden and counted except otherCount-only state hides strip (R-L1); strict accepted receipt; single-flight non-optimistic remove; refreshComposerQueue has token/session/screen/disposed guards, remove receipt only disposed/session (R-L2), send queue receipt only disposed/session (R-L4), remove unauthorized/forbidden no re-read (R-L3); no auto retry; no continuous polling. Local non-Host side effect MF-1 disclosed and cleaned after evidence. NOT steer/edit, attachments, images/voice, @, /, multi-line/external keyboard/IME, edit/regenerate/fork/quote, stop-with-pending-queue; NOT P2-04 complete; NOT P1-05 complete.
+files: 58 rows / 59 files = 48 author + 10 red-audit + manifest.txt (excludes manifest itself; no _ temp files)
 
-b949528a807ec3b03ca99eaf58fd09441e6b053344235ffd2fa0b9dd8ffb85b8     27124  README.md
+f9e6510273ad184f8efecbed02bb77cb08d10a42c8518f9788ffe804618a6ec6     35519  README.md
 20e89ff13979f8649501de02a0ed0cadcffc3afcba9f2f9247ad40d922ec1839      3260  build.txt
 79570e901ff7cb97735427cda9614f9d0e48c6b06f309f071dc5c60b4e1deeb5       535  capture.ps1
-61b38703c2de493e55fdfb65dc057a76066a611bb5ba8744e0c481f8d66c13c3      5462  composer-queue-contract.txt
+d03277fcf2c53087970e8e1df1ae23996fb4bb6a87da2381a08acaa2b06a77fd      6511  composer-queue-contract.txt
 654f902fac9f0b6076ab1475339568cbe3e2ab5a3fcc8f6f315f4847db3d0464      1470  composer-queue-focused.txt
-cc9c4ccaa00bb2bcb201dc5e07e3ac78c101cd35ee28bef790301f798b578c16      9848  device-facts.txt
+c81d6afd5c342c28b195c1c702c498538b09756bd0975698f2c07ed381596bf6     13242  device-facts.txt
 943eb01f354889c4eb0d081000b73ff856fe847e843c62eecc925f5c215ded9a    200513  final-01-coldstart-list.jpeg
 ec6c5e8ee061413ad332a65246f39e9156cc5858964cc27e5e7305dbce70371d    117707  final-02-b-open.jpeg
 1e19e970df889957e71877235067cb7a75fc784247aeb69be0707bf206c1c41b    204992  final-03-first-typed-keyboard.jpeg
@@ -25,7 +27,7 @@ b0206bc4184fed9ea2c971c11d4df2ddc7609bdd00bff6c775e31494b7dce59c    156260  fina
 0f76fd8bcb685a3978665182a28165712ca059f201710afff9e27babbc8f32a9    148343  final-09-remove-running.jpeg
 0e2c1f633f4cd703dbb8db8cc4a41191902b29030742a79bec23ceb90e7849a9    262595  final-10-after-removal-done.jpeg
 63cf452a35f3dcd3a592e2fc6a13e20350f5d7d2198db512da261d03b4814732    201870  final-11-final-list.jpeg
-a52d9b2780840c13d8b4cacacc48f134a472d6ba8803b0e6d8a222d2df57cb84      1885  hap-facts.txt
+b59ed29633c8b643dcae72521b0352945572e28b1deb83e919f28a6ad3222e8e      2237  hap-facts.txt
 9e8c641c7ecf3953acf8f5889f3e2e494cd8ca39fc6a5ef4941f2bfe76d44b98      7953  home-stat-after.json
 2e113db147d772310772cab067fe8a38295944ff2d4bd53887a40de0a561e744      7950  home-stat-before.json
 de06b5ff1b42671fd848bae2d19376b4940eaf3f4ab9e2a58f3f4440b25f6b7d       683  home-stat-diff.cjs
@@ -35,14 +37,24 @@ a9b5ebdee15e07a1ef9196d656faddad9b70d3669621b50ff8a649aa680cc31a    510240  host
 2136009422a7113c6492bb61270bfc8fc3aa6d04ffe05efdeaa4ccbf8677e120     25932  host-before.json
 9258479762894e549a7c8d93db52a49af451d9b4a8f3fa41fc7959e7a1e8d6a0      5393  host-capture.mjs
 4112fd26fe18990aec2af40a0ec88457ea422c7d5f88d8d31629f227e6d72224     10874  host-diff.txt
-16b39f10b7cb54767ccd36a86a0ccac0c59fc8427447a1c1980999f2aeb22e17      8570  host-facts.txt
+bd60c11bdfd7e2e5aa3bc7222a3918a14f6173a1c282fc6b0a492c1a3345d5d1     10491  host-facts.txt
 e2f9b3fbefdc571ea225f7423a27d6e9415c644c1efd1d7025331f50d0908db1    262725  host-mid.json
 0640a14e5be8f022d99ba20f452ca5905d2894085217d68343ee6f85d7c47ec8    371974  host-remove-after.json
 58dfd56f92844427809989939e6fe48004e94089b17c64653e0e99d5aa28ce8f    371766  host-remove-queued.json
 830ae49c8d9b064d993422014983524101396438dc2c926562dbb7ae3efdde6d      9467  hostdiff.cjs
-287deab48079e603cb391d8f0abc1b42738d366ef4c323ea84fd5dacf7a7c6b3      9645  leak-scan.cjs
-ed2cb751d6e57e3ecd785e403eeeb5f2fe66ea7022691ef5410269443aba02a7      3859  leak-scan.txt
-92679c52b5a7ff1f460cdbd78de0aef4f489b7d36f0deaf4e82eedd2305b6302      6714  ui-evidence-summary.txt
+179193129370137f488f441b63f5a63c0f649f0b390441dd6a0b9b1dbdf3a358      9854  leak-scan.cjs
+83f5bba53edc8f92919c512739735d71f74d975dd231d5b3c9b40f94bd0533f0      4068  leak-scan.txt
+7d7d1f34959038eb2f4a6bc060958c06f0a5d874a1edef71842e32c92790bf44     21594  red-audit/checks.mjs
+8b55b83d124d9e27dd8cfc46874d08604cf451329815362bea505aea3ab193ee      3527  red-audit/checks.txt
+4957253e370008248405b4c6123a29815d1c00894ffb0e6fab5380cf5fe8ae25      1471  red-audit/composer-queue-focused-red.txt
+fdec0bcb8ec9a5323eedf44a1facfda0321b7e59f56208c079e1be63b92beaa8     18786  red-audit/leak-audit.cjs
+fffe190969eb7b8dfe815f0d1e00bc2c3a6bc57840d497d370db192899cfc5a5       889  red-audit/leak-audit.json
+c008e6afb2c68f51fd504635f6dce53090e514522e3f1bfaf6f9a3f04ed919a5      3905  red-audit/leak-audit.txt
+52535155c2afb028713fc8453f96845eeb94706c6aee9cda237ed897d434b5fd     18449  red-audit/logic-check.mjs
+92326061e721afb573c4165f91710f2a293e5873f022672d6b6b676b5c22500a      4309  red-audit/logic-check.txt
+1015105df6590425b28e2e9c60cebc1153ebf93dead969a3d08dadc5d51a69f8     29075  red-audit/review.md
+0a57765147eaf54268d8604a0533997cc70609c7bb055228ddcc5c7ac73cd7d6     22338  red-audit/unit-tests-red.txt
+087d9315e6a392a85e406b76260c3fc5f6047d27dd83a7d85563bc3a83684471      8377  ui-evidence-summary.txt
 9af1e4f9543ad70c4a09a0e4a67634d35483a2d6af39933b2edd2ee28c7462a3     85072  ui-final-01-coldstart-list.xml
 00619251e832c93e139f1401a2ee257cebd9c95aae180c6ab50c6cd80f324f04     58837  ui-final-02-b-open.xml
 1ba1bf67ee76ffb81de850cb1e63729fa438762a839fba8a5dec48785f338862     86658  ui-final-03-first-typed-keyboard.xml

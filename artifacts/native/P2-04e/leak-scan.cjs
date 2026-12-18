@@ -127,7 +127,7 @@ lines.push('- Origin http://2.0.1.2:3092, 127.0.0.1:5555, session UUIDs, workspa
 lines.push('- 1 build attempt (build 1 succeeded; no failed/intermediate build), 1 install, 1 cold start for P2-04e. 11 evidence captures; one temp pre-send screenshot excluded and disclosed (not a running state).');
 lines.push('- No raw RPC/mux frame transcript; device captures are hdc uitest dumps + snapshot_display JPEGs. App ledger: 3 x session/prompt (all mode=queue: prompt #1, queued prompt #2, prompt #3), 1 x session/updateQueue remove (prompt #4); 0 session/cancel/steer/edit/model/preset/workspace writes. Host auto-ran turn 2 from queued prompt #2 and auto-generated the title; removed prompt #4 never became a user/message.');
 lines.push('- Host credential store stat changed during the slice; content not read/hashed in P2-04e (stat only). See host-facts.txt / README for disclosure; do not claim zero data write: B log/projcache changed and B title/blank/preset-selectable/model-lastUsed changed as Host effects.');
-lines.push('- Red first-round review is pending at author submission; author leak scan is not a substitute for the red full-repo scan.');
+lines.push('- Author fix state: red first-round review (02:19) had must-fix 2 (MF-1 undisclosed local draft-save opt-in side effect; MF-2 remove late-response guard claim); this scan was rerun after author fixes (docs/evidence only; HAP/source unchanged). Author leak scan excludes red-audit and is not a substitute for the red full-repo scan.');
 const out = lines.join('\n') + '\n';
 fs.writeFileSync(OUT, out, 'utf8');
 process.stdout.write(out);

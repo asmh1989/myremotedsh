@@ -78,6 +78,15 @@ import {
   setSessionDraft,
   userMessageHasRpcId,
 } from '../core/composer/composer';
+import {
+  SessionBrowserGroup,
+  SessionBrowserView,
+  buildSessionBrowser,
+  normalizeStatusFilter,
+  sessionStatusFilterLabel,
+  sessionTitleOf,
+  toggleKey,
+} from '../core/sessions/session-browser';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteNative';
@@ -169,6 +178,11 @@ export struct NativeWorkspacePage {
   @State listElapsedMs: number = 0;
   @State listFetchedAt: number = 0;
   @State listVersion: number = 0;
+  // P1-03a/04a/05a: local-only list workbench preferences and query.
+  @State sessionQuery: string = '';
+  @State sessionFilter: string = 'all';
+  @State collapsedProjects: string[] = [];
+  @State pinnedProjects: string[] = [];
 
   // P0-04 read-only history (session/events)
   @State historySessionId: string = '';
@@ -679,6 +693,58 @@ export struct NativeWorkspacePage {
       this.listError = '加载会话时出现未预期的异常，已停止。';
       hilog.warn(DOMAIN, TAG, 'native list rejected');
     });
+  }
+
+  // -------------------------------------------------------------------------
+  // P1-03a/04a/05a: local session-list workbench (cwd grouping fallback)
+  // -------------------------------------------------------------------------
+
+  private sessionBrowser(): SessionBrowserView {
+    return buildSessionBrowser(
+      this.sessions,
+      this.sessionQuery,
+      this.sessionFilter,
+      this.collapsedProjects,
+      this.pinnedProjects,
+    );
+  }
+
+  private onSessionQueryChange(value: string): void {
+    this.sessionQuery = value;
+  }
+
+  private setSessionFilter(next: string): void {
+    this.sessionFilter = normalizeStatusFilter(next);
+  }
+
+  private clearSessionFilters(): void {
+    this.sessionQuery = '';
+    this.sessionFilter = 'all';
+  }
+
+  private toggleProjectCollapsed(key: string): void {
+    this.collapsedProjects = toggleKey(this.collapsedProjects, key);
+  }
+
+  private toggleProjectPinned(key: string): void {
+    this.pinnedProjects = toggleKey(this.pinnedProjects, key);
+  }
+
+  private activeFilterLabel(): string {
+    return sessionStatusFilterLabel(normalizeStatusFilter(this.sessionFilter));
+  }
+
+  /**
+   * ArkUI ForEach diffs by key alone: a project key that stays the same while
+   * its matched rows change would keep stale children (observed on device when
+   * a search kept the same cwd group). Include the view revision + local
+   * preference bits so the group subtree is rebuilt whenever its content can
+   * change; session rows inside it still use their stable sessionId as key.
+   */
+  private projectRenderKey(group: SessionBrowserGroup): string {
+    const browser: SessionBrowserView = this.sessionBrowser();
+    return `${this.listVersion}|${browser.query}|${this.sessionFilter}|${group.key}|`
+      + `${group.collapsed ? 'c' : 'e'}|${group.pinned ? 'p' : 'n'}|${group.matchedCount}|${group.sessions.length}`;
   }
 
   // ---------------------------------------------------------------------------
@@ -1879,7 +1945,7 @@ export struct NativeWorkspacePage {
 
   @Builder
   SessionsScreen() {
-    Column({ space: 8 }) {
+    Column({ space: 10 }) {
       Row() {
         Column({ space: 4 }) {
           Row({ space: 8 }) {
@@ -1894,9 +1960,15 @@ export struct NativeWorkspacePage {
               .padding({ left: 8, right: 8, top: 3, bottom: 3 })
               .backgroundColor($r('app.color.brand_tint'))
               .borderRadius(999)
+            Text('本机列表')
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.text_tertiary'))
+              .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+              .backgroundColor($r('app.color.input_bg'))
+              .borderRadius(999)
           }
           .alignItems(VerticalAlign.Center)
-          Text('来自电脑端 session/list · 点选会话查看对话（可发送文本）')
+          Text('按目录分组（cwd 本机降级）· 搜索/筛选仅作用于当前已加载列表')
             .fontSize(TYPE_CAPTION.size)
             .fontColor($r('app.color.text_tertiary'))
             .lineHeight(TYPE_CAPTION.lineHeight)
@@ -1906,6 +1978,55 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .alignItems(VerticalAlign.Top)
+
+      Row({ space: 8 }) {
+        TextInput({ text: this.sessionQuery, placeholder: '搜索标题 / 目录 / 会话 ID' })
+          .id('session-search')
+          .fontSize(14)
+          .fontColor($r('app.color.text_primary'))
+          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor($r('app.color.input_bg'))
+          .borderRadius(12)
+          .border({ width: 1, color: $r('app.color.border') })
+          .height(48)
+          .layoutWeight(1)
+          .onChange((value: string) => {
+            this.onSessionQueryChange(value);
+          })
+        if (this.sessionQuery.length > 0 || this.sessionFilter !== 'all') {
+          Text('清除')
+            .id('session-clear')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .height(48)
+            .width(56)
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.brand_border') })
+            .accessibilityText('清除会话搜索与筛选')
+            .onClick(() => {
+              this.clearSessionFilters();
+            })
+        }
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      Row({ space: 8 }) {
+        this.SessionFilterChip('all', '全部')
+        this.SessionFilterChip('running', '运行中')
+        this.SessionFilterChip('blank', '空对话')
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      Text('搜索范围：标题 / 目录 / 会话 ID，仅本机当前已加载列表；不调用 session/search、不搜索消息正文。')
+        .fontSize(TYPE_MICRO.size)
+        .fontColor($r('app.color.text_tertiary'))
+        .lineHeight(16)
+        .width('100%')
 
       if (this.listLoading) {
         Column() {
@@ -1929,7 +2050,7 @@ export struct NativeWorkspacePage {
             .fontColor($r('app.color.text_secondary'))
             .lineHeight(20)
             .width('100%')
-          this.SecondaryButton('重试（只读）', () => {
+          this.SecondaryButton('重试（重新读取 session/list）', () => {
             this.loadSessions();
           })
         }
@@ -1945,11 +2066,14 @@ export struct NativeWorkspacePage {
             .fontSize(16)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
-          Text('电脑端这个账号下还没有可见的会话。可以在电脑端新建会话后，点右上角刷新。')
+          Text('电脑端这个账号下还没有可见的会话。可以在电脑端新建会话后点右上角刷新，或点下面的按钮重试。')
             .fontSize(13)
             .fontColor($r('app.color.text_secondary'))
             .lineHeight(20)
             .width('100%')
+          this.SecondaryButton('刷新会话列表', () => {
+            this.loadSessions();
+          })
         }
         .width('100%')
         .padding(18)
@@ -1957,9 +2081,39 @@ export struct NativeWorkspacePage {
         .borderRadius(16)
         .border({ width: 1, color: $r('app.color.border') })
         .alignItems(HorizontalAlign.Start)
+      } else if (this.listLoaded && this.sessionBrowser().hasNoMatch) {
+        Column({ space: 8 }) {
+          Text('没有匹配的会话')
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+          Text(this.sessionQuery.trim().length > 0
+            ? `没有符合“${this.sessionQuery.trim()}”${this.sessionFilter !== 'all' ? ' 且状态为“' + this.activeFilterLabel() + '”' : ''} 的会话；搜索/筛选仅作用于当前已加载的 ${this.sessions.length} 个会话。`
+            : `当前状态筛选“${this.activeFilterLabel()}”下没有会话；筛选仅作用于当前已加载的 ${this.sessions.length} 个会话。`)
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(20)
+            .width('100%')
+          Text('不会请求远端搜索，也不会搜索消息正文；清空后返回当前完整列表。')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+            .lineHeight(16)
+            .width('100%')
+          this.SecondaryButton('清除搜索与筛选', () => {
+            this.clearSessionFilters();
+          })
+        }
+        .width('100%')
+        .padding(16)
+        .backgroundColor($r('app.color.card'))
+        .borderRadius(16)
+        .border({ width: 1, color: $r('app.color.border') })
+        .alignItems(HorizontalAlign.Start)
       } else if (this.listLoaded) {
         Row() {
-          Text(`共 ${this.sessions.length} 个会话 · 按更新排序`)
+          Text(this.sessionBrowser().hasSearchOrFilter
+            ? `匹配 ${this.sessionBrowser().matched} / ${this.sessionBrowser().total} · ${this.sessionBrowser().groupCount} 个项目`
+            : `共 ${this.sessionBrowser().total} 个会话 · ${this.sessionBrowser().groupCount} 个项目`)
             .fontSize(TYPE_CAPTION.size)
             .fontColor($r('app.color.text_secondary'))
             .layoutWeight(1)
@@ -1970,79 +2124,178 @@ export struct NativeWorkspacePage {
         .width('100%')
         .alignItems(VerticalAlign.Center)
 
-        ForEach(this.sessions, (item: SessionSummary) => {
-          Column({ space: 6 }) {
-            Row({ space: 6 }) {
-              Text(this.displayTitle(item))
-                .fontSize(15)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.text_primary'))
-                .maxLines(1)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .layoutWeight(1)
-              if (item.running) {
-                Text('运行中')
-                  .fontSize(10)
-                  .fontColor($r('app.color.warning'))
-                  .padding({ left: 6, right: 6, top: 3, bottom: 3 })
-                  .backgroundColor($r('app.color.warning_bg'))
-                  .borderRadius(6)
-              }
-              if (item.blank) {
-                Text('空对话')
-                  .fontSize(10)
-                  .fontColor($r('app.color.brand_text'))
-                  .padding({ left: 6, right: 6, top: 3, bottom: 3 })
-                  .backgroundColor($r('app.color.brand_tint'))
-                  .borderRadius(6)
-              }
-              if (!item.agentAvailable) {
-                Text('冷会话')
-                  .fontSize(10)
+        if (this.sessionBrowser().hasSearchOrFilter) {
+          Text(`状态筛选：${this.activeFilterLabel()} · 匹配中运行中 ${this.sessionBrowser().running} · 空对话 ${this.sessionBrowser().blank} · 仅当前列表`)
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+            .lineHeight(16)
+            .width('100%')
+        }
+
+        ForEach(this.sessionBrowser().groups, (group: SessionBrowserGroup) => {
+          Column({ space: 8 }) {
+            Row({ space: 8 }) {
+              Column({ space: 3 }) {
+                Row({ space: 6 }) {
+                  Text(group.name)
+                    .fontSize(15)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor($r('app.color.text_primary'))
+                    .maxLines(1)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  if (group.duplicateName) {
+                    Text('同名 · 按路径区分')
+                      .fontSize(9)
+                      .fontColor($r('app.color.warning'))
+                      .padding({ left: 5, right: 5, top: 2, bottom: 2 })
+                      .backgroundColor($r('app.color.warning_bg'))
+                      .borderRadius(6)
+                  }
+                  if (group.isNoProject) {
+                    Text('无项目')
+                      .fontSize(9)
+                      .fontColor($r('app.color.text_tertiary'))
+                      .padding({ left: 5, right: 5, top: 2, bottom: 2 })
+                      .backgroundColor($r('app.color.input_bg'))
+                      .borderRadius(6)
+                  }
+                }
+                .width('100%')
+                .alignItems(VerticalAlign.Center)
+                Text(group.displayPath)
+                  .fontSize(11)
+                  .fontColor($r('app.color.text_secondary'))
+                  .lineHeight(16)
+                  .width('100%')
+                  .maxLines(2)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                Text(`${this.sessionBrowser().hasSearchOrFilter ? '匹配' : '共'} ${group.matchedCount} 个会话${group.runningCount > 0 ? ' · 运行中 ' + group.runningCount : ''}${group.blankCount > 0 ? ' · 空对话 ' + group.blankCount : ''}${group.pinned ? ' · 已置顶' : ''}`)
+                  .fontSize(TYPE_MICRO.size)
                   .fontColor($r('app.color.text_tertiary'))
-                  .padding({ left: 6, right: 6, top: 3, bottom: 3 })
-                  .backgroundColor($r('app.color.input_bg'))
-                  .borderRadius(6)
+                  .lineHeight(16)
+                  .width('100%')
               }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Start)
+
+              Text(group.pinned ? '已置顶' : '置顶')
+                .fontSize(11)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(group.pinned ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
+                .height(44)
+                .width(54)
+                .textAlign(TextAlign.Center)
+                .backgroundColor(group.pinned ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
+                .borderRadius(12)
+                .border({ width: 1, color: group.pinned ? $r('app.color.brand_border') : $r('app.color.border') })
+                .accessibilityText(`${group.pinned ? '取消置顶' : '本机置顶'}项目 ${group.name}`)
+                .onClick(() => {
+                  this.toggleProjectPinned(group.key);
+                })
+
+              Text(group.collapsed ? '展开' : '收起')
+                .fontSize(11)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.text_secondary'))
+                .height(44)
+                .width(54)
+                .textAlign(TextAlign.Center)
+                .backgroundColor($r('app.color.input_bg'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.border') })
+                .accessibilityText(`${group.collapsed ? '展开' : '收起'}项目 ${group.name}`)
+                .onClick(() => {
+                  this.toggleProjectCollapsed(group.key);
+                })
             }
             .width('100%')
             .alignItems(VerticalAlign.Center)
 
-            Text(this.displayCwd(item.cwd))
-              .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
-              .lineHeight(18)
-              .width('100%')
+            if (!group.collapsed) {
+              ForEach(group.sessions, (item: SessionSummary) => {
+                Row({ space: 6 }) {
+                  Column({ space: 5 }) {
+                    Row({ space: 6 }) {
+                      Text(sessionTitleOf(item))
+                        .fontSize(14)
+                        .fontWeight(FontWeight.Medium)
+                        .fontColor($r('app.color.text_primary'))
+                        .maxLines(1)
+                        .textOverflow({ overflow: TextOverflow.Ellipsis })
+                        .layoutWeight(1)
+                      if (item.running) {
+                        Text('运行中')
+                          .fontSize(10)
+                          .fontColor($r('app.color.warning'))
+                          .padding({ left: 6, right: 6, top: 3, bottom: 3 })
+                          .backgroundColor($r('app.color.warning_bg'))
+                          .borderRadius(6)
+                      }
+                      if (item.blank) {
+                        Text('空对话')
+                          .fontSize(10)
+                          .fontColor($r('app.color.brand_text'))
+                          .padding({ left: 6, right: 6, top: 3, bottom: 3 })
+                          .backgroundColor($r('app.color.brand_tint'))
+                          .borderRadius(6)
+                      }
+                      if (!item.agentAvailable) {
+                        Text('冷会话')
+                          .fontSize(10)
+                          .fontColor($r('app.color.text_tertiary'))
+                          .padding({ left: 6, right: 6, top: 3, bottom: 3 })
+                          .backgroundColor($r('app.color.input_bg'))
+                          .borderRadius(6)
+                      }
+                    }
+                    .width('100%')
+                    .alignItems(VerticalAlign.Center)
 
-            Row() {
-              Text(`更新 ${this.formatClock(item.updatedAt)}`)
-                .fontSize(11)
-                .fontColor($r('app.color.text_tertiary'))
-              Text(` · ${item.sessionId}`)
-                .fontSize(11)
-                .fontColor($r('app.color.text_tertiary'))
-                .maxLines(1)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .layoutWeight(1)
+                    Row() {
+                      Text(`更新 ${this.formatClock(item.updatedAt)}`)
+                        .fontSize(11)
+                        .fontColor($r('app.color.text_tertiary'))
+                      Text(` · ${item.sessionId}`)
+                        .fontSize(11)
+                        .fontColor($r('app.color.text_tertiary'))
+                        .maxLines(1)
+                        .textOverflow({ overflow: TextOverflow.Ellipsis })
+                        .layoutWeight(1)
+                    }
+                    .width('100%')
+                    .alignItems(VerticalAlign.Center)
+                  }
+                  .layoutWeight(1)
+                  .alignItems(HorizontalAlign.Start)
+
+                  Text('›')
+                    .fontSize(18)
+                    .fontColor($r('app.color.text_tertiary'))
+                }
+                .width('100%')
+                .padding({ left: 12, right: 10, top: 10, bottom: 10 })
+                .backgroundColor($r('app.color.bg_base'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.border') })
+                .onClick(() => {
+                  this.openHistory(item);
+                })
+                .accessibilityText(`会话 ${sessionTitleOf(item)}，${item.running ? '运行中' : (item.blank ? '空对话' : (item.agentAvailable ? '可继续' : '冷会话'))}，项目 ${group.name}，点按查看对话并发送文本`)
+              }, (item: SessionSummary) => item.sessionId)
             }
-            .width('100%')
-            .alignItems(VerticalAlign.Center)
           }
           .width('100%')
-          .padding(16)
+          .padding(12)
           .backgroundColor($r('app.color.card'))
           .borderRadius(SHELL.cardRadius)
           .border({ width: 1, color: $r('app.color.border') })
           .alignItems(HorizontalAlign.Start)
-          .onClick(() => {
-            this.openHistory(item);
-          })
-        .accessibilityText(`会话 ${this.displayTitle(item)}，${item.running ? '运行中' : (item.blank ? '空对话' : '冷会话')}，点按查看对话并发送文本`)
-        }, (item: SessionSummary) => `${this.listVersion}-${item.sessionId}`)
+        }, (group: SessionBrowserGroup) => this.projectRenderKey(group))
 
-      Text('点一个会话查看对话与对账信息（session/events + follow）。')
+        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）；点会话查看对话并发送文本。未接 workspace/follow 官方项目语义；新建/重命名/归档/删除、待处理/未读与分页懒加载为后续 P1-03/04 完整项。')
           .fontSize(11)
           .fontColor($r('app.color.text_tertiary'))
+          .lineHeight(16)
           .width('100%')
       }
     }
@@ -2050,6 +2303,24 @@ export struct NativeWorkspacePage {
     .alignItems(HorizontalAlign.Start)
   }
 
+  @Builder
+  SessionFilterChip(value: string, label: string) {
+    Text(label)
+      .id('session-filter-' + value)
+      .fontSize(12)
+      .fontWeight(this.sessionFilter === value ? FontWeight.Medium : FontWeight.Regular)
+      .fontColor(this.sessionFilter === value ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
+      .height(44)
+      .padding({ left: 14, right: 14 })
+      .textAlign(TextAlign.Center)
+      .backgroundColor(this.sessionFilter === value ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
+      .borderRadius(22)
+      .border({ width: 1, color: this.sessionFilter === value ? $r('app.color.brand_border') : $r('app.color.border') })
+      .accessibilityText(`筛选 ${label}${this.sessionFilter === value ? '，已选中' : ''}`)
+      .onClick(() => {
+        this.setSessionFilter(value);
+      })
+  }
   // ---------------------------------------------------------------------------
   // P1-02 adaptive shell components
   // ---------------------------------------------------------------------------

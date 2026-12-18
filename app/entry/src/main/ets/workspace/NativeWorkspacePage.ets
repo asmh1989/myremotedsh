@@ -100,6 +100,10 @@ import {
   recentRowRenderKey,
 } from '../core/sessions/session-recent';
 import {
+  ConnectionDetailView,
+  buildConnectionDetail,
+} from '../core/connection/connection-detail';
+import {
   SessionCreateArgs,
   buildSessionCreateArgs,
   buildWorkspaceSessionCreateArgs,
@@ -322,6 +326,7 @@ export struct NativeWorkspacePage {
   @State projectMenuOpen: boolean = false;
   @State projectMenuWorkspaceId: string = '';
   @State projectAdminOpen: boolean = false;
+  @State connectionDetailOpen: boolean = false;
   @State projectAdminOp: string = 'create';
   @State projectAdminBusy: boolean = false;
   @State projectAdminPhase: string = 'idle';
@@ -4916,6 +4921,31 @@ export struct NativeWorkspacePage {
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .width('100%')
+            Row({ space: 8 }) {
+              Text('连接详情')
+                .id('connection-detail-open')
+                .fontSize(TYPE_MICRO.size)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.brand_text'))
+                .height(48)
+                .padding({ left: 12, right: 12 })
+                .textAlign(TextAlign.Center)
+                .backgroundColor($r('app.color.brand_tint'))
+                .borderRadius(999)
+                .border({ width: 1, color: $r('app.color.brand_border') })
+                .accessibilityText('打开连接详情（只读，展示当前连接与最近刷新信息）')
+                .onClick(() => {
+                  this.openConnectionDetail();
+                })
+              Text('状态、刷新与项目基线')
+                .fontSize(TYPE_MICRO.size)
+                .fontColor($r('app.color.text_tertiary'))
+                .layoutWeight(1)
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
           }
           .width('100%')
           .padding(12)
@@ -5235,6 +5265,21 @@ export struct NativeWorkspacePage {
         .fontSize(TYPE_CAPTION_SM.size)
         .fontColor($r('app.color.text_secondary'))
         .width('100%')
+      Text('连接详情')
+        .id('connection-detail-rail-open')
+        .fontSize(TYPE_CAPTION_SM.size)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.brand_text'))
+        .height(48)
+        .padding({ left: 12, right: 12 })
+        .textAlign(TextAlign.Center)
+        .backgroundColor($r('app.color.brand_tint'))
+        .borderRadius(12)
+        .border({ width: 1, color: $r('app.color.brand_border') })
+        .accessibilityText('打开连接详情（只读）')
+        .onClick(() => {
+          this.openConnectionDetail();
+        })
       Text('Cookie 只在受保护凭据存储与传输层使用；不进入页面状态或日志。')
         .fontSize(TYPE_MICRO.size)
         .fontColor($r('app.color.text_tertiary'))
@@ -5864,6 +5909,197 @@ export struct NativeWorkspacePage {
   }
 
   @Builder
+  ConnectionDetailRow(id: string, label: string, value: string) {
+    Row({ space: 8 }) {
+      Text(label)
+        .fontSize(TYPE_MICRO.size)
+        .fontColor($r('app.color.text_tertiary'))
+        .width(76)
+      Text(value)
+        .id(id)
+        .fontSize(12)
+        .fontColor($r('app.color.text_primary'))
+        .layoutWeight(1)
+        .maxLines(2)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Top)
+  }
+
+  @Builder
+  ConnectionDetailOverlay() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor($r('app.color.scrim'))
+        .onClick(() => {
+          this.closeConnectionDetail();
+        })
+        .accessibilityText('关闭连接详情')
+
+      Column({ space: 8 }) {
+        Row({ space: 8 }) {
+          Text('连接详情')
+            .fontSize(17)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+            .layoutWeight(1)
+          Text('只读')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.on_brand_tint'))
+            .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(999)
+          Text('关闭')
+            .id('connection-detail-close')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .height(48)
+            .padding({ left: 12, right: 12 })
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.brand_border') })
+            .accessibilityText('关闭连接详情')
+            .onClick(() => {
+              this.closeConnectionDetail();
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Column({ space: 6 }) {
+          this.ConnectionDetailRow('connection-detail-origin', 'Host 地址', this.connectionDetail().originText)
+          this.ConnectionDetailRow('connection-detail-authority', 'Authority', this.connectionDetail().authorityText)
+          this.ConnectionDetailRow('connection-detail-status', '连接状态', this.connectionDetail().statusLabel)
+          Text(this.connectionDetail().statusDetail)
+            .id('connection-detail-status-detail')
+            .fontSize(11)
+            .fontColor($r('app.color.text_tertiary'))
+            .lineHeight(16)
+            .width('100%')
+        }
+        .width('100%')
+        .padding(12)
+        .backgroundColor($r('app.color.input_bg'))
+        .borderRadius(12)
+        .alignItems(HorizontalAlign.Start)
+
+        Column({ space: 4 }) {
+          Text(this.connectionDetail().listLabel)
+            .id('connection-detail-list')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+          Text(this.connectionDetail().listDetail)
+            .id('connection-detail-list-detail')
+            .fontSize(11)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(16)
+            .width('100%')
+          if (this.connectionDetail().hasListError) {
+            Text('上次刷新失败；可点下方只读刷新重试，不自动重试。')
+              .id('connection-detail-list-error')
+              .fontSize(11)
+              .fontColor($r('app.color.error'))
+              .lineHeight(16)
+              .width('100%')
+          }
+        }
+        .width('100%')
+        .padding(12)
+        .backgroundColor($r('app.color.input_bg'))
+        .borderRadius(12)
+        .alignItems(HorizontalAlign.Start)
+
+        Column({ space: 4 }) {
+          Text(this.connectionDetail().projectLabel)
+            .id('connection-detail-project')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+          Text(this.connectionDetail().projectDetail)
+            .id('connection-detail-project-detail')
+            .fontSize(11)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(16)
+            .width('100%')
+          if (this.connectionDetail().projectNote.length > 0) {
+            Text(this.connectionDetail().projectNote)
+              .id('connection-detail-project-note')
+              .fontSize(11)
+              .fontColor($r('app.color.text_tertiary'))
+              .lineHeight(16)
+              .width('100%')
+          }
+        }
+        .width('100%')
+        .padding(12)
+        .backgroundColor($r('app.color.input_bg'))
+        .borderRadius(12)
+        .alignItems(HorizontalAlign.Start)
+
+        Text(this.connectionDetail().footNote)
+          .id('connection-detail-footnote')
+          .fontSize(11)
+          .fontColor($r('app.color.text_tertiary'))
+          .lineHeight(16)
+          .width('100%')
+
+        Row({ space: 8 }) {
+          Text(this.connectionDetail().refreshLabel)
+            .id('connection-detail-refresh')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .height(48)
+            .layoutWeight(1)
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.brand_border') })
+            .opacity(this.connectionDetail().canRefresh ? 1 : 0.45)
+            .enabled(this.connectionDetail().canRefresh)
+            .accessibilityText(this.connectionDetail().refreshLabel)
+            .onClick(() => {
+              this.refreshFromConnectionDetail();
+            })
+          Text('设置与关于')
+            .id('connection-detail-settings')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_secondary'))
+            .height(48)
+            .width(112)
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.input_bg'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.border') })
+            .accessibilityText('打开设置与关于')
+            .onClick(() => {
+              this.openSettingsFromConnectionDetail();
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 14, bottom: 20 + this.safeBottom })
+      .backgroundColor($r('app.color.card'))
+      .borderRadius({ topLeft: 20, topRight: 20 })
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  @Builder
   ArchiveDialogOverlay() {
     Stack({ alignContent: Alignment.Bottom }) {
       Column()
@@ -6157,6 +6393,57 @@ export struct NativeWorkspacePage {
     .alignItems(HorizontalAlign.Start)
   }
 
+  // -------------------------------------------------------------------------
+  // P1-03g: read-only connection details sheet. All values come from current
+  // page state; open/close/refresh reuse existing read-only loads, and settings
+  // delegates to the existing app settings sheet. No new RPC/write is added.
+  // -------------------------------------------------------------------------
+  private connectionDetail(): ConnectionDetailView {
+    return buildConnectionDetail({
+      origin: this.origin,
+      authority: this.authority,
+      phase: this.phase,
+      generation: this.generation,
+      listLoaded: this.listLoaded,
+      listLoading: this.listLoading,
+      listError: this.listError,
+      sessionCount: this.sessions.length,
+      listFetchedAt: this.listFetchedAt,
+      listElapsedMs: this.listElapsedMs,
+      listVersion: this.listVersion,
+      wsFollowState: this.wsFollowState,
+      projectCount: this.wsItems.length,
+      archivedCount: this.archivedIds.length,
+      pinnedCount: this.wsPinnedIds.length,
+      wsTreeRev: this.wsTreeRev,
+    });
+  }
+
+  private openConnectionDetail(): void {
+    if (this.connectionDetailOpen) {
+      return;
+    }
+    this.closeDrawer();
+    this.connectionDetailOpen = true;
+  }
+
+  private closeConnectionDetail(): void {
+    this.connectionDetailOpen = false;
+  }
+
+  private refreshFromConnectionDetail(): void {
+    if (!this.connectionDetail().canRefresh) {
+      return;
+    }
+    this.loadSessions();
+  }
+
+  private openSettingsFromConnectionDetail(): void {
+    this.connectionDetailOpen = false;
+    this.closeDrawer();
+    this.onOpenSettings();
+  }
+
   build() {
     Stack() {
       if (this.showRecovery) {
@@ -6263,6 +6550,9 @@ export struct NativeWorkspacePage {
       }
       if (this.projectAdminOpen) {
         this.ProjectAdminDialogOverlay()
+      }
+      if (this.connectionDetailOpen) {
+        this.ConnectionDetailOverlay()
       }
     }
     .width('100%')

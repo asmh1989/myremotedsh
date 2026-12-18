@@ -25,8 +25,8 @@ function clipForDisplay(value: string, max: number): string {
  *
  * Reads HistoryEntry rows from P0-04's validated session/events extraction
  * plus the live assistant-stream tail from session/follow. Markdown is parsed
- * and drawn with ArkUI primitives (no WebView). The composer remains the
- * read-only placeholder until P2-04.
+ * and drawn with ArkUI primitives (no WebView). The P2-04a composer lives in
+ * NativeWorkspacePage; this view still only renders the conversation window.
  */
 @Component
 export struct ConversationView {

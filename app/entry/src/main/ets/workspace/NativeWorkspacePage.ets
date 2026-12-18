@@ -1,3 +1,4 @@
+import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { AmbientBackground } from '../components/AmbientBackground';
 import { StreamProbeView } from '../views/StreamProbeView';
@@ -60,6 +61,23 @@ import {
   hasFixedSidebar,
   resolveShellLayout,
 } from '../core/design/shell-layout';
+import {
+  ComposerCancelArgs,
+  ComposerPromptArgs,
+  ComposerSendPhase,
+  SessionDraft,
+  buildCancelArgs,
+  buildPromptArgs,
+  canSendDraft,
+  classifyPromptOutcome,
+  composerHeightVp,
+  getSessionDraft,
+  isAcceptedValue,
+  isTurnRunningFromRecords,
+  latestTurnEndKind,
+  setSessionDraft,
+  userMessageHasRpcId,
+} from '../core/composer/composer';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteNative';
@@ -180,6 +198,18 @@ export struct NativeWorkspacePage {
   @State convStreamingText: string = '';
   @State convStreamingReasoning: string = '';
   @State convTick: number = 0;
+  // P2-04a: native text composer (send / stop / per-session drafts).
+  @State composerDraft: string = '';
+  @State composerPhase: string = 'idle';
+  @State composerError: string = '';
+  @State composerSentText: string = '';
+  @State composerRequestId: string = '';
+  @State composerTurnRunning: boolean = false;
+  @State composerStopping: boolean = false;
+  @State composerCancelAccepted: boolean = false;
+  @State composerStopNote: string = '';
+  @State composerStopError: string = '';
+  private composerDrafts: SessionDraft[] = [];
   private convMux: NativeMuxClient | null = null;
   private convFollowId: string = '';
   private convFollow: FollowStreamState = createFollowState();
@@ -671,6 +701,9 @@ export struct NativeWorkspacePage {
     this.convStreaming = false;
     this.convStreamingText = '';
     this.convStreamingReasoning = '';
+    this.composerTurnRunning = false;
+    this.composerStopping = false;
+    this.composerCancelAccepted = false;
     this.convMergedFirstSeq = -1;
     this.convMergedLastSeq = -1;
     this.convMergedCount = -1;
@@ -830,6 +863,7 @@ export struct NativeWorkspacePage {
     this.convStreamingReasoning = this.convFollow.streamedReasoning;
     this.convStreaming = this.convStreamingPlain;
     this.convTick += 1;
+    this.refreshComposerAfterRecords();
   }
 
   private handleConversationFrame(frame: MuxServerFrame, token: number): void {
@@ -904,6 +938,19 @@ export struct NativeWorkspacePage {
   }
 
   private openHistory(item: SessionSummary): void {
+    // Drafts are per session and live in this page instance. The map is
+    // updated on every edit, so returning to the list and opening another
+    // session never clears or crosses drafts.
+    this.composerDraft = getSessionDraft(this.composerDrafts, item.sessionId);
+    this.composerPhase = 'idle';
+    this.composerError = '';
+    this.composerSentText = '';
+    this.composerRequestId = '';
+    this.composerTurnRunning = false;
+    this.composerStopping = false;
+    this.composerCancelAccepted = false;
+    this.composerStopNote = '';
+    this.composerStopError = '';
     this.historyToken += 1;
     this.historySessionId = item.sessionId;
     this.historyTitle = this.displayTitle(item);
@@ -913,6 +960,9 @@ export struct NativeWorkspacePage {
   }
 
   private backToList(): void {
+    if (this.historySessionId.length > 0) {
+      this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, this.composerDraft);
+    }
     this.stopConversationFollow();
     this.historyToken += 1;
     this.historyLoading = false;
@@ -939,6 +989,7 @@ export struct NativeWorkspacePage {
     this.historyErrorCount = view.counts.errors;
     this.historyHiddenCount = view.counts.hiddenEvents;
     this.historyVersion += 1;
+    this.refreshComposerAfterRecords();
   }
 
   private applyHistoryFailure(outcome: RpcCallOutcome): void {
@@ -955,6 +1006,289 @@ export struct NativeWorkspacePage {
     }
     this.historyErrorKind = code.length > 0 ? code : 'transport';
     this.historyError = outcome.message.length > 0 ? outcome.message : '读取会话历史失败。';
+  }
+
+  // ---------------------------------------------------------------------------
+  // P2-04a: native text composer — send / stop / drafts / reconciliation
+  // ---------------------------------------------------------------------------
+
+  private refreshComposerAfterRecords(): void {
+    const running: boolean = this.convStreamingPlain || isTurnRunningFromRecords(this.historyRecords);
+    this.composerTurnRunning = running;
+    this.settleComposerStopIfTurnEnded();
+    this.reconcileComposerFromRecords();
+  }
+
+  /**
+   * Stop is confirmed only by a Host turn/end. A cancel RPC accepted:true is
+   * just a receipt; while waiting the button stays disabled, and on turn/end
+   * we report whether the newest turn ended aborted or otherwise.
+   */
+  private settleComposerStopIfTurnEnded(): void {
+    if (!this.composerCancelAccepted || this.composerTurnRunning) {
+      return;
+    }
+    this.composerCancelAccepted = false;
+    this.composerStopping = false;
+    const kind: string = latestTurnEndKind(this.historyRecords);
+    this.composerStopNote = kind === 'aborted'
+      ? '本轮已停止（Host turn/end: aborted）。'
+      : '本轮已结束（Host turn/end: ' + (kind.length > 0 ? kind : '未知原因') + '）。';
+  }
+
+  /**
+   * A prompt RPC whose outcome was uncertain (timeout / transport / malformed
+   * receipt) is never retried automatically. The live follow window is the
+   * source of truth: if a human user/message carrying our requestId appears,
+   * the Host did persist it, so we confirm and clear the preserved draft.
+   */
+  private reconcileComposerFromRecords(): void {
+    if (this.composerRequestId.length === 0) {
+      return;
+    }
+    if (this.composerPhase === 'accepted') {
+      // The prompt RPC said accepted:true. Keep further sends blocked until
+      // the Host user/message carrying this rpcId is in the live/history
+      // window, so the user cannot start a second prompt in the gap before
+      // composerTurnRunning flips on.
+      if (userMessageHasRpcId(this.historyRecords, this.composerRequestId)) {
+        this.composerPhase = 'idle';
+        this.composerRequestId = '';
+      }
+      return;
+    }
+    if (this.composerPhase !== 'failed' && this.composerPhase !== 'uncertain') {
+      return;
+    }
+    if (!userMessageHasRpcId(this.historyRecords, this.composerRequestId)) {
+      return;
+    }
+    this.composerPhase = 'idle';
+    this.composerRequestId = '';
+    this.composerError = '';
+    this.composerStopError = '';
+    this.composerStopNote = '已回读确认：消息已受理（未重复发送）。';
+    if (this.composerDraft === this.composerSentText && this.historySessionId.length > 0) {
+      this.composerDraft = '';
+      this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, '');
+    }
+  }
+
+  private composerFailureDetail(outcome: RpcCallOutcome): string {
+    let detail: string = '';
+    if (outcome.businessError !== null) {
+      detail = outcome.businessError.code;
+    } else if (outcome.message.length > 0) {
+      detail = outcome.message;
+    } else if (outcome.status > 0) {
+      detail = 'HTTP ' + outcome.status;
+    } else {
+      detail = outcome.phase;
+    }
+    // Transport messages may already end with sentence punctuation; the
+    // caller adds its own full stop, so avoid "状态。。".
+    while (detail.length > 0) {
+      const last: string = detail.charAt(detail.length - 1);
+      if (last === '。' || last === '.') {
+        detail = detail.substring(0, detail.length - 1);
+      } else {
+        break;
+      }
+    }
+    return detail.length > 0 ? detail : '未知错误';
+  }
+
+  private onComposerChange(value: string): void {
+    // TextArea may echo its mounted text; do not clear restored drafts/errors.
+    if (value === this.composerDraft) {
+      return;
+    }
+    this.composerDraft = value;
+    if (this.historySessionId.length > 0) {
+      this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, value);
+    }
+    if (this.composerPhase === 'failed' || this.composerPhase === 'uncertain') {
+      if (value !== this.composerSentText) {
+        // The user deliberately changed the preserved text; it is now a new
+        // draft and may be sent again manually.
+        this.composerPhase = 'idle';
+        this.composerError = '';
+      }
+    }
+    if (this.composerStopError.length > 0) {
+      this.composerStopError = '';
+    }
+    if (this.composerStopNote.length > 0) {
+      this.composerStopNote = '';
+    }
+  }
+
+  private canSendComposer(): boolean {
+    return canSendDraft(this.composerDraft, this.composerPhase as ComposerSendPhase, this.composerSentText);
+  }
+
+  private sendComposer(): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed) {
+      return;
+    }
+    if (!this.canSendComposer() || this.composerTurnRunning) {
+      return;
+    }
+    const sessionId: string = this.historySessionId;
+    if (sessionId.length === 0) {
+      return;
+    }
+    const text: string = this.composerDraft;
+    const requestId: string = util.generateRandomUUID(false);
+    const args: ComposerPromptArgs = buildPromptArgs(requestId, sessionId, text);
+    this.composerPhase = 'posting';
+    this.composerError = '';
+    this.composerStopError = '';
+    this.composerStopNote = '';
+    this.composerRequestId = requestId;
+    this.composerSentText = text;
+    hilog.info(DOMAIN, TAG, 'native composer prompt: session=%{public}s chars=%{public}d requestId=%{public}s',
+      sessionId, text.length, requestId);
+    // One POST, never retried automatically. The draft is cleared only on a
+    // strict accepted:true (or after rpcId reconciliation below).
+    sdk.call('session/prompt', args, 20000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed) {
+        return;
+      }
+      const accepted: boolean = isAcceptedValue(outcome.value);
+      const decision = classifyPromptOutcome(
+        outcome.ok, outcome.businessError !== null, outcome.phase, accepted);
+      const sameSession: boolean = this.historySessionId === sessionId;
+      if (decision.phase === 'accepted') {
+        // Clear the originating session's stored draft even if the user has
+        // already navigated elsewhere; never touch another session's draft.
+        if (getSessionDraft(this.composerDrafts, sessionId) === text) {
+          this.composerDrafts = setSessionDraft(this.composerDrafts, sessionId, '');
+        }
+        if (sameSession) {
+          this.composerPhase = 'accepted';
+          this.composerRequestId = requestId;
+          this.composerSentText = text;
+          this.composerError = '';
+          if (this.composerDraft === text) {
+            this.composerDraft = '';
+          }
+          this.refreshComposerAfterRecords();
+        }
+        return;
+      }
+      // A late failure from session A must never paint session B's composer.
+      // The originating draft stays in composerDrafts and is restored when A
+      // is reopened; this edge (switching sessions while the send is in
+      // flight) does not replay the error banner into the new session.
+      if (!sameSession) {
+        return;
+      }
+      this.composerPhase = decision.phase;
+      const detail: string = this.composerFailureDetail(outcome);
+      if (decision.phase === 'failed') {
+        this.composerError = '发送失败：' + detail + '。原文已保留，可修改后重试。';
+      } else {
+        this.composerError = '发送结果未知：' + detail
+          + '。原文已保留，不会自动重发；可查看实时流确认，确认前请勿重复发送同一内容。';
+      }
+      if (decision.phase === 'failed' && (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden')) {
+        this.handleAuthOutcome(outcome);
+        return;
+      }
+      this.reconcileComposerFromRecords();
+    }).catch(() => {
+      if (this.disposed) {
+        return;
+      }
+      if (this.historySessionId !== sessionId) {
+        return;
+      }
+      this.composerPhase = 'uncertain';
+      this.composerError = '发送结果未知：RPC 异常（回执不确定）。原文已保留，不会自动重发；'
+        + '可查看实时流确认，确认前请勿重复发送同一内容。';
+      this.reconcileComposerFromRecords();
+    });
+  }
+
+  private stopComposerTurn(): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed || this.historySessionId.length === 0) {
+      return;
+    }
+    if (!this.composerTurnRunning || this.composerStopping || this.composerCancelAccepted) {
+      return;
+    }
+    const sessionId: string = this.historySessionId;
+    const args: ComposerCancelArgs = buildCancelArgs(sessionId);
+    this.composerStopping = true;
+    this.composerStopError = '';
+    this.composerStopNote = '正在请求停止本轮…';
+    hilog.info(DOMAIN, TAG, 'native composer cancel: session=%{public}s', sessionId);
+    // session/cancel accepted:true only means the Host accepted the request;
+    // stop is confirmed by the next turn/end event in the follow window.
+    sdk.call('session/cancel', args, 10000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || this.historySessionId !== sessionId) {
+        return;
+      }
+      this.composerStopping = false;
+      if (!outcome.ok) {
+        if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+          this.handleAuthOutcome(outcome);
+          return;
+        }
+        this.composerStopNote = '';
+        this.composerStopError = '停止失败：' + this.composerFailureDetail(outcome)
+          + '。本轮可能仍在运行，可稍后重试。';
+        return;
+      }
+      if (!isAcceptedValue(outcome.value)) {
+        this.composerStopNote = '';
+        this.composerStopError = '停止回执异常（缺少 accepted:true）。停止未确认，本轮可能仍在运行。';
+        return;
+      }
+      this.composerCancelAccepted = true;
+      this.composerStopNote = '停止已受理，等待本轮结束…';
+      this.settleComposerStopIfTurnEnded();
+    }).catch(() => {
+      if (this.disposed || this.historySessionId !== sessionId) {
+        return;
+      }
+      this.composerStopping = false;
+      this.composerStopNote = '';
+      this.composerStopError = '停止结果未知：RPC 异常（回执不确定）。本轮可能仍在运行，可查看实时流或稍后重试。';
+    });
+  }
+
+  private composerInputHeight(): number {
+    return composerHeightVp(this.composerDraft);
+  }
+
+  private composerStatusText(): string {
+    if (this.composerError.length > 0) {
+      return this.composerError;
+    }
+    if (this.composerStopError.length > 0) {
+      return this.composerStopError;
+    }
+    if (this.composerStopNote.length > 0) {
+      return this.composerStopNote;
+    }
+    if (this.composerPhase === 'posting') {
+      return '正在发送…（只提交一次，不会自动重发）';
+    }
+    if (this.composerPhase === 'accepted') {
+      return '已受理，等待 Host 开始本轮…';
+    }
+    if (this.composerTurnRunning) {
+      return 'DSH 正在回复 · 可停止';
+    }
+    return '';
+  }
+
+  private composerStatusIsError(): boolean {
+    return this.composerError.length > 0 || this.composerStopError.length > 0;
   }
 
   /** First history page: no throughSeq/beforeSeq; cursor becomes the fixed cut. */
@@ -1414,7 +1748,7 @@ export struct NativeWorkspacePage {
       }
 
       if (this.phase === 'ready') {
-        this.SecondaryButton('查看会话列表（只读）', () => {
+        this.SecondaryButton('查看会话列表', () => {
           this.screen = 'list';
           this.loadSessions();
         })
@@ -1553,7 +1887,7 @@ export struct NativeWorkspacePage {
               .fontSize(TYPE_H2.size)
               .fontWeight(FontWeight.Bold)
               .fontColor($r('app.color.text_primary'))
-            Text('只读')
+            Text('原生')
               .fontSize(TYPE_MICRO.size)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.on_brand_tint'))
@@ -1562,7 +1896,7 @@ export struct NativeWorkspacePage {
               .borderRadius(999)
           }
           .alignItems(VerticalAlign.Center)
-          Text('来自电脑端 session/list · 点选会话查看只读历史')
+          Text('来自电脑端 session/list · 点选会话查看对话（可发送文本）')
             .fontSize(TYPE_CAPTION.size)
             .fontColor($r('app.color.text_tertiary'))
             .lineHeight(TYPE_CAPTION.lineHeight)
@@ -1703,10 +2037,10 @@ export struct NativeWorkspacePage {
           .onClick(() => {
             this.openHistory(item);
           })
-          .accessibilityText(`会话 ${this.displayTitle(item)}，${item.running ? '运行中' : (item.blank ? '空对话' : '冷会话')}，点按查看只读历史`)
+        .accessibilityText(`会话 ${this.displayTitle(item)}，${item.running ? '运行中' : (item.blank ? '空对话' : '冷会话')}，点按查看对话并发送文本`)
         }, (item: SessionSummary) => `${this.listVersion}-${item.sessionId}`)
 
-        Text('点一个会话查看只读历史（session/events）。')
+      Text('点一个会话查看对话与对账信息（session/events + follow）。')
           .fontSize(11)
           .fontColor($r('app.color.text_tertiary'))
           .width('100%')
@@ -1821,7 +2155,7 @@ export struct NativeWorkspacePage {
                 .fontWeight(FontWeight.Medium)
                 .fontColor(this.phaseColor())
               Blank()
-              Text('只读')
+              Text('原生')
                 .fontSize(TYPE_MICRO.size)
                 .fontColor($r('app.color.text_tertiary'))
             }
@@ -1848,7 +2182,7 @@ export struct NativeWorkspacePage {
             .width('100%')
             .padding({ left: 8, top: 10, bottom: 2 })
 
-          this.NavRow('sessions', '会话', $r('app.media.ic_desktop'), '会话列表（只读）', () => {
+        this.NavRow('sessions', '会话', $r('app.media.ic_desktop'), '会话列表（查看、发送与停止）', () => {
             this.showScreen('list');
           })
           this.NavRow('check', '链路自检', $r('app.media.ic_shield'), '原生数据链路自检', () => {
@@ -1886,7 +2220,7 @@ export struct NativeWorkspacePage {
             this.closeDrawer();
             this.onBack();
           })
-          Text('只读预览 · 原生写入在 P2 接入')
+          Text('原生预览 · 文本发送/停止已接入；附件、模型选择等待后续')
             .fontSize(TYPE_MICRO.size)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
@@ -1960,25 +2294,92 @@ export struct NativeWorkspacePage {
 
   @Builder
   ComposerBar() {
-    Column() {
-      Row({ space: 10 }) {
-        Image($r('app.media.ic_lock'))
-          .width(18)
-          .height(18)
-          .opacity(0.7)
-        Text('只读预览：实时流与 Markdown 已接入；发送与停止将在 P2-04 接入')
-          .fontSize(TYPE_CAPTION.size)
-          .fontColor($r('app.color.text_tertiary'))
+    Column({ space: 6 }) {
+      if (this.composerStatusText().length > 0) {
+        Row() {
+          Text(this.composerStatusText())
+            .fontSize(TYPE_MICRO.size)
+            .fontColor(this.composerStatusIsError() ? $r('app.color.error') : $r('app.color.text_secondary'))
+            .lineHeight(17)
+            .width('100%')
+            .maxLines(3)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .width('100%')
+        .padding({ left: 8, right: 8 })
+        .alignItems(VerticalAlign.Top)
+      }
+      Row({ space: 8 }) {
+        TextArea({ text: this.composerDraft, placeholder: '发送消息给 DSH…' })
+          .fontSize(15)
+          .fontColor($r('app.color.text_primary'))
+          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor($r('app.color.input_bg'))
+          .padding({ left: 14, right: 14, top: 11, bottom: 11 })
           .layoutWeight(1)
-          .maxLines(2)
+          .height(this.composerInputHeight())
+          .constraintSize({ minHeight: TOUCH.primary, maxHeight: 132 })
+          .enabled(this.composerPhase !== 'posting')
+          .borderRadius(SHELL.composerRadius)
+          .border({ width: 1, color: $r('app.color.border') })
+          .onChange((value: string) => {
+            this.onComposerChange(value);
+          })
+        if (this.composerTurnRunning) {
+          Button({ type: ButtonType.Capsule, stateEffect: true }) {
+            Text(this.composerStopping || this.composerCancelAccepted ? '停止中…' : '停止')
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.error'))
+              .maxLines(1)
+          }
+          .height(TOUCH.primary)
+          .padding({ left: 14, right: 14 })
+          .backgroundColor($r('app.color.error_bg'))
+          .border({ width: 1, color: $r('app.color.error_border') })
+          .enabled(!this.composerStopping && !this.composerCancelAccepted)
+          .accessibilityText(this.composerStopping || this.composerCancelAccepted ? '正在停止本轮' : '停止本轮')
+          .onClick(() => {
+            this.stopComposerTurn();
+          })
+        } else {
+          Button({ type: ButtonType.Capsule, stateEffect: true }) {
+            Text(this.composerPhase === 'posting' ? '发送中' : '发送')
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(this.canSendComposer() ? $r('app.color.on_brand') : $r('app.color.text_tertiary'))
+              .maxLines(1)
+          }
+          .height(TOUCH.primary)
+          .padding({ left: 14, right: 14 })
+          .backgroundColor(this.canSendComposer() ? $r('app.color.brand') : $r('app.color.input_bg'))
+          .border({
+            width: 1,
+            color: this.canSendComposer() ? $r('app.color.brand') : $r('app.color.border'),
+          })
+          .enabled(this.canSendComposer())
+          .accessibilityText(this.composerPhase === 'posting' ? '正在发送消息' : '发送消息')
+          .onClick(() => {
+            this.sendComposer();
+          })
+        }
       }
       .width('100%')
-      .constraintSize({ minHeight: TOUCH.primary })
-      .padding({ left: 16, right: 16, top: 10, bottom: 10 })
-      .backgroundColor($r('app.color.input_bg'))
-      .borderRadius(SHELL.composerRadius)
-      .border({ width: 1, color: $r('app.color.border') })
-      .alignItems(VerticalAlign.Center)
+      .alignItems(VerticalAlign.Bottom)
+      if (this.composerDraft.length > 0 || this.composerTurnRunning) {
+        Row() {
+          Text(this.composerDraft.length > 0
+            ? `${this.composerDraft.length} 字 · 草稿按会话保留（本次运行内）`
+            : '可用输入法换行；发送后请等待回复或停止本轮')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+            .layoutWeight(1)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .width('100%')
+        .padding({ left: 8, right: 8 })
+      }
     }
     .width('100%')
     .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 8, bottom: 8 })
@@ -2032,7 +2433,7 @@ export struct NativeWorkspacePage {
             .fontSize(TYPE_MICRO.size)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
-          Text('只读历史 · session/events')
+        Text('对话 · session/events + follow')
             .fontSize(TYPE_MICRO.size)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
@@ -2048,7 +2449,7 @@ export struct NativeWorkspacePage {
             .fontSize(TYPE_SUBTITLE.size)
             .fontColor($r('app.color.text_secondary'))
             .width('100%')
-          Text('从左侧列表点选会话，即可查看只读历史与对账信息。')
+        Text('从左侧列表点选会话，即可查看对话、发送文本并停止本轮。')
             .fontSize(TYPE_CAPTION_SM.size)
             .fontColor($r('app.color.text_tertiary'))
             .lineHeight(18)
@@ -2191,7 +2592,7 @@ export struct NativeWorkspacePage {
             this.backToList();
           })
         Blank()
-        Text('只读 · 实时流')
+        Text('实时流 · 可发送')
           .fontSize(11)
           .fontColor($r('app.color.text_tertiary'))
       }

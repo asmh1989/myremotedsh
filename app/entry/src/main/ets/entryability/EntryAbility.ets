@@ -1,6 +1,6 @@
 import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { window } from '@kit.ArkUI';
+import { KeyboardAvoidMode, window } from '@kit.ArkUI';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemote';
@@ -44,6 +44,14 @@ export default class EntryAbility extends UIAbility {
       }
       hilog.info(DOMAIN, TAG, 'loadContent succeeded');
       this.refreshSafeAreas();
+      try {
+        // P2-04a: keep the composer above the soft keyboard by resizing the
+        // page instead of panning the full-screen shell (and its top bar) up.
+        windowStage.getMainWindowSync().getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
+        hilog.info(DOMAIN, TAG, 'keyboard avoid mode set to RESIZE');
+      } catch (error) {
+        hilog.warn(DOMAIN, TAG, 'keyboard avoid mode setup skipped: %{public}s', JSON.stringify(error));
+      }
     });
   }
 

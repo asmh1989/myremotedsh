@@ -1,0 +1,31 @@
+✔ conversation: user and assistant rows keep order and merge same-seq text blocks (1.8852ms)
+✔ conversation: tool call and result are paired into one card (0.2457ms)
+✔ conversation: multiple tools pair by name; failed and orphan results stay explicit (0.3712ms)
+✔ conversation: error, notice, unknown and future kinds remain visible (0.1982ms)
+✔ conversation: streaming tail appends, then disappears when final assistant text arrives (0.2171ms)
+✔ conversation: streaming tail dedupes the committed answer of this turn behind a notice (0.1815ms)
+✔ conversation: empty stream does not add a ghost row (0.0905ms)
+✔ conversation: live reasoning tail stays separate from assistant text (0.1454ms)
+✔ conversation: keys are deterministic and plain-text export keeps tool details (0.3336ms)
+✔ conversation: live records merge with loaded window by seq and live copy wins (0.3262ms)
+✔ P2-05a: tool results pair by exact toolCallId even when same-name calls finish out of order (0.1665ms)
+✔ P2-05a: an explicit unmatched toolCallId stays an orphan result and never falls back to a same-name pending call (0.1474ms)
+✔ P2-05a: tool states are explicit: running while streaming, canceled after aborted notice, unknown when idle/interrupted, error on error result (0.1807ms)
+✔ P2-05a MF-1: real turnRunning marks pending tools running when text streaming is false, and page wires composerTurnRunning into ConversationView (1.5743ms)
+✔ P2-05b: consecutive same-name tool cards group into an expandable summary while non-tool rows stay unchanged (0.5142ms)
+✔ parseSessionEventsPage accepts the locked page shape and normalizes records (0.9994ms)
+✔ parseSessionEventsPage rejects malformed pages instead of guessing (1.1727ms)
+✔ extractHistoryView filters context user messages and renders user/assistant/tool/error entries (1.3765ms)
+✔ extractHistoryView degrades unknown blocks safely and reports tool errors (0.2883ms)
+✔ extractHistoryView handles replacement events and null data without throwing (0.1478ms)
+✔ planOlderPage stops on no-more, empty window, seq 0 or invalid page size (0.1242ms)
+✔ mergeOlderRecords prepends a valid older page and rejects overlap/reorder (0.3122ms)
+✔ client paging loop covers all events exactly once for every page size (0.5719ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.5181

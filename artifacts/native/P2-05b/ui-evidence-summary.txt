@@ -1,0 +1,30 @@
+== P2-05b UI evidence summary (read-only; existing session B history; build2 FINAL HAP f34676a6… / 4,067,229 B / 03:41:47.280 +08) ==
+
+device: HarmonyOS emulator dsh_remote_api26; 1320x2232; app com.asmh1989.dshremote.
+5 captures, 5 JPEG + 5 XML, all from build2 final HAP; all JPEG 1320x2232, 5/5 unique sha256; no PNG. Build1 captures (03:41:17/21) not retained as final evidence; build2 recaptures below.
+
+01-coldstart-list (XML 03:41:54.584 +08; JPEG 03:41:55.042)
+- cold start list after build2 install: 共 24 个会话 · Host 项目 2 个 · 未分组 18; 刷新于 12-19 03:41 · 124 ms; B row 撰写《排队》中文文章 @645,1953; P2-04C 模型选择通过 row present; no modal/Toggle/draft/queue.
+- XML 84,411 B sha256 9371e207cc9c954f…; JPEG 202,001 B sha256 1e915770a4e8cd58….
+
+02-b-open (XML 03:41:57.548 +08; JPEG 03:41:58.002)
+- tapped B row (645,1953): header 撰写《排队》中文文章 / %TEMP%\dsh-p0-test\native-p04\b\same-name; 实时流 · 可发送; 事件 119 · 用户 7 · 助手 5 · 工具 14 · 隐藏 86; 第 1 页 · 67 ms; 实时连接; Session ID session-a2962f22-26a1-48ed-9564-266919f1d270.
+- bottom: a 思考过程 row (展开) at y809; then **group summary `工具 · pwsh ×2`** @235,966 with badge **完成 2** @438,966 and 展开 @1209,966; then user bubble 请只回复：P2-04F 最终注入成功。 and reply P2-04F 最终注入成功。. No separate second pwsh card at this level; no `已调用`.
+- XML 84,992 B sha256 1fc78a253b2cb8aa…; JPEG 146,351 B sha256 76f4e88e856cc324….
+
+03-group-expanded (XML 03:42:02.294 +08; JPEG 03:42:02.750)
+- tapped group summary (250,966): summary shows 收起; expanded children in original order: `工具 · pwsh` @233,1105 + 完成 + 展开; 思考过程 @207,1238 + 展开; `工具 · pwsh` @233,1371 + 完成 + 展开; parent 思考过程 @183,809 still above; user bubble below. B events 119 unchanged.
+- XML 96,205 B sha256 c165e39f7e801f75…; JPEG 145,322 B sha256 35b4130deb7c39a1….
+
+04-card-expanded (XML 03:42:07.275 +08; JPEG 03:42:07.760)
+- tapped first child card (250,1105): child now 收起, shows `调用 ID call_324881207fca483c9d8081e4` @108,1212 / 参数 @108,1275; group still expanded with summary 收起; second child and reasoning remain below; callId matches Host baseline tool/call seq99 & tool/result seq102 (isError false). No result text in viewport (long args).
+- XML 94,535 B sha256 635ab2a1e2214e92…; JPEG 202,432 B sha256 2249e3c7e5188a72….
+
+05-final-list (XML 03:42:10.177 +08; JPEG 03:42:10.652)
+- tapped back (189,359): list 共 24 个会话 · Host 项目 2 个 · 未分组 18; 刷新于 12-19 03:42 · 53 ms; B title 撰写《排队》中文文章 unchanged. No prompt sent; no queue/toggle/draft.
+- XML 84,535 B sha256 de272134c87f5ccf…; JPEG 201,934 B sha256 5efbf8bc2b69bb9b….
+
+notes:
+- Tap times not logged; XML/JPEG mtimes are after each ordered action (open B → 02; tap summary → 03; tap child → 04; back → 05). Do not infer exact tap timestamps.
+- No credentials/tokens/pairing code in captures; expected strings only (titles, session id, callId call_324881207fca483c9d8081e4, model vigo-dsv41-flash, preset standard, %TEMP% placeholder).
+- Device covers B two bottom pwsh cards folded across one 思考过程 row, all success (`完成 2`); mixed error/canceled/unknown/running group summaries are unit-test evidence only.

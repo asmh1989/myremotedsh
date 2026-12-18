@@ -1,0 +1,14 @@
+== P2-05b build facts (2 builds; build1 author-refined/superseded; build2 FINAL; 2026-12-19 +08) ==
+
+toolchain: . .\scripts\env\activate.ps1 (HarmonyOS 7 / API 26; DevEco SDK D:\HarmonyOS\command-line-tools\sdk)
+command (run in app/): hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+
+build1 (author refinement; NOT final): 03:40:56.048–03:41:08.652; BUILD SUCCESSFUL in 11 s 819 ms; CompileArkTS 8 s 664 ms; 33 tasks (17 executed, 16 up-to-date); 9 pre-existing warnings + No signingConfig; no ERROR; HAP 821ac2ccdaf1442788dfbaa9f7d4670a0f7b49a48a5777ddf98ed4f2ee547a71 / 4,066,683 B / 03:41:08.509. Installed 03:41:12.082–03:41:12.716 (updateTime 1797622871835 = 03:41:11.835); coldstart 03:41:13.010–03:41:13.542 (Mission #227); only list/B-open captured 03:41:17/21 (not retained). Why refined: build1 grouped only strictly adjacent same-name tools; B's two bottom pwsh cards have a 思考过程 row between, so no group appeared on device. Author changed rule to fold intermediate reasoning rows into the run; built build2; no Host write in build1 flow (read-only open). build1 HAP/captures superseded.
+
+build2 (FINAL): 03:41:36.807–03:41:47.434; BUILD SUCCESSFUL in 9 s 712 ms; CompileArkTS 6 s 475 ms; 33 tasks (17 executed, 16 up-to-date); 9 pre-existing ArkTS warnings + No signingConfig; no ERROR.
+warnings: PairingApi.ets:34:36, 35:25; MarkdownView.ets:128:43, 148:23; ConversationView.ets:317:43; NativeWorkspacePage.ets:858:5, 867:5; Index.ets:95:23, 187:23 (ConversationView 304→317 from +grouping helpers/imports; other 8 unchanged).
+HAP: f34676a660c06fdee50993481f5ddcdf81757c0bcb974cc9351d401cbb0f0386 / 4,067,229 B / 03:41:47.280.
+install2: 03:41:50.816–03:41:51.364; updateTime 1797622910497 = 03:41:50.497; firstInstallTime 1797501348643 unchanged.
+coldstart2: 03:41:51.590–03:41:52.049; Mission ID #228.
+All final captures (01–05) retaken from build2 at 03:41:54.584–03:42:10.652; no rebuild/reinstall after; build2 HAP unchanged.
+Total lifecycle: 2 builds / 2 installs / 2 cold starts.

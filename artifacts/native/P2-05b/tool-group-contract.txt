@@ -1,0 +1,33 @@
+== P2-05b/P2-05 连续同类工具调用摘要合并（可展开；实验预览；不勾 P2-05；不勾 P2-05a 完成）==
+
+slice: P2-05b (pull-forward of P2-05 "合并同类摘要但可展开"). Slice only; NOT P2-05 completion. No Host write, no prompt, no new device write; device evidence reuses existing session B history (events 119) read-only; no Host snapshot/pairing.
+
+1) pure grouping (app/entry/src/main/ets/core/protocol/conversation.ts)
+- new exported interface `ConversationToolGroup { key; name; count; summary; items: ConversationItem[] }`.
+- new exported `groupConversationItems(items: ConversationItem[]): ConversationToolGroup[]` — a view-only grouping; `buildConversation` and `ConversationModel` are unchanged (toolCount/items/keys/plain text unchanged).
+- rule: starting at a tool item, collect a run of same-name tool items; intermediate `reasoning` rows are allowed inside the run (folded with the group and re-rendered in order when expanded); any other kind (assistant/user/notice/error/unknown) or a different tool name breaks the run; trailing reasoning is never swallowed (trimmed back to last tool). A run with >=2 tool items becomes a group; otherwise the tool stays a single row.
+- group.count = number of tool items (not reasoning rows); group.items = original items in order (tools + folded reasoning); group.name = tool name; group.key = `toolgroup-<name>-<firstSeq>-<toolCount>-<runLength>-<running,error,canceled,unknown,success counts>`; state changes change the group key so the summary row rebuilds (running→success etc). Single/non-tool groups: key = original item.key exactly, count=1, items=[item], name=tool name or ''.
+- group.summary = state counts of the tool items in a fixed order: 运行中 N · 失败 N · 已取消 N · 未知 N · 完成 N (only non-zero parts shown; e.g. `完成 2`, `失败 1 · 完成 1`). Built from ConversationTool.state (P2-05a) so success/error/canceled/unknown/running are counted truthfully; no state is invented.
+
+2) ConversationView.ets UI
+- ConversationView imports `ConversationToolGroup`, `groupConversationItems`; new private `groups()` = `groupConversationItems(this.model().items)`; main ForEach now iterates groups and uses `group.key` as ForEach key.
+- if group.count>1: render new `ToolGroupRow({ group })`; else `ConversationRow({ item: group.items[0] })` (single/non-tool rows keep original key and rendering).
+- new `@Component struct ToolGroupRow` (after ConversationRow; before parseFor): collapsed by default (`@State expanded: boolean = false`); header row `▸/▾ + 工具 · <name> ×<count> + <summary> + 展开/收起`; whole header click toggles; when expanded renders `Column` of `ConversationRow({ item })` for each group.items in original order (tools and folded reasoning), with their own args/result/state/callId expand behaviour unchanged; child ForEach key = original item.key. No new RPC or state mutation.
+- not changed: ConversationRow (except no changes at all in this slice), streaming/tail/live/auto-follow, markdown, composer, tool state/pairing logic, P2-05a callId/state UI; no new file; no new dependency.
+- Behavior notes: collapsed group hides folded reasoning (shown again on expand); expanding a child tool card keeps its own local `@State expanded`; if a child state changes, its key changes (P2-05a) and its card rebuilds; group expanded state is local to ToolGroupRow and its key includes state counts, so a group state change collapses the group (same accepted R-L1 family as P2-05a; static captures unaffected). No persistence of expanded state across navigation/relaunch.
+
+3) tests
+- conversation.test.ts +1 P2-05b test (total now 260/260, 25 files; focused 23/23): consecutive same-name success+error cards group (count 2, summary `失败 1 · 完成 1`, items order/args/results/callIds preserved, group key prefix, non-tool/single keys identical to item keys); all-success pair → `完成 2`; different tool names and assistant separator break runs; reasoning between same-name tools is folded (count 2, items length 3, middle kind reasoning, summary `未知 2`); trailing reasoning is not swallowed (groups counts [2,1], trailing single key = item key); empty input → [].
+- existing conversation/history tests unchanged and pass; full 260/260.
+
+4) device evidence (build2 FINAL; read-only B existing history)
+- B bottom now shows a folded `工具 · pwsh ×2` summary with `完成 2` and `展开` (grouping across the intervening 思考过程 row), instead of two separate cards; tapping summary expands: summary becomes `收起`, children appear in original order (tool pwsh `完成`, 思考过程, tool pwsh `完成`); tapping first child expands it and shows `调用 ID call_324881207fca483c9d8081e4` + 参数; back returns to list. B events 119/用户 7/助手 5/工具 14/隐藏 86 unchanged. No Host write/prompt/Toggle/draft; A untouched; home stat-only 57/57 identical to P2-04f baseline (0 changed); no new Host snapshot/pairing.
+- 5 captures from build2: 01 list, 02 B open (group summary), 03 group expanded, 04 first child expanded (callId), 05 final list. 5 JPEG + 5 XML all 1320x2232, 5/5 unique.
+
+5) limitations (full P2-05 NOT complete)
+- Only consecutive/near-consecutive same-name tools within a run are grouped; a different tool name or any non-reasoning row breaks the run; mixed tool names are not merged into a cross-name summary.
+- Grouping is consecutive-order only (not global per turn); no per-tool timing/duration, no "run again", no merge of result payloads, no group-level copy-all; no summary for single tool. Folded reasoning is hidden until expand (by design; disclosed).
+- State aggregation shows counts, not a single color-coded group state; group summary badge is neutral. Group expanded state is lost when group state changes (key includes state counts) and not persisted across navigation; child card expanded state same local behavior as P2-05a (R-L1 accepted).
+- Device evidence covers B's two bottom `pwsh` tool cards with reasoning between, all success (`完成 2`); mixed error/canceled/unknown/running group summaries are unit-tested only; no live pending/error/canceled device group (no Host writes/failure injection). No new prompt; no new Host snapshot (reuse P2-04f/host-after.json baseline).
+- 2 builds / 2 installs / 2 cold starts total; build1 (adjacency-only grouping) did not trigger on B because of intervening reasoning, so author refined to fold reasoning and built build2; build1 captures not retained as final evidence; build1/both coldstarts disclosed. No build1 Host writes (only UI open/read); build1 01/02 captures at 03:41:17/21 discarded; final captures from build2 at 03:41:54–03:42:10.
+- P2-05 full still missing: question single/multi/text/skip, Agent approval (actual target/scope/risk/options, no default consent), grouped summary beyond same-name runs, durations/retry/cancel tool; P2-05 not checked. P2-04 full not complete.

@@ -1,18 +1,19 @@
-# P1-02 自适应壳 — 交付记录（lead 自测 + 首轮红队 MUST-01 修复；待二轮复核）
+# P1-02 自适应壳 — 交付记录（lead 自测 + 首轮 MUST-01 修复；二轮红队复核：部分通过（有保留））
 
 - **编号**：P1-02（`docs/native-workspace.md` §5，自适应壳）
 - **首轮实现/证据提交**：feat `26f1ac30266e5b6404de2470f10176124f65ce51`（与 P1-01 同提交）；docs/evidence `06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d`。
-- **修复提交**：本轮 `fix(native): ...`（**P1-02-MUST-01**：侧栏中段+底部统一放入 `Scroll`，品牌区固定，消除 940×665vp 与「设置与关于」的重叠；`shell-layout.ts` 去除不可达回退分支、补 720/1024/1280 断言；`SettingsSheet` 外观 48vp 等 P1-01 一并修；提交后 SHA 由 lead docs 回填）。
+- **修复提交**：`3ce864e5a7224c707c82449a11d9fc7bed06dd83`（`fix(native): resolve P1-01 evidence and P1-02 sidebar overlap must-fix`；**P1-02-MUST-01**：侧栏中段+底部统一放入 `Scroll`，品牌区固定，消除 940×665vp 与「设置与关于」的重叠；`shell-layout.ts` 去除不可达回退分支、补 720/1024/1280 断言；`SettingsSheet` 外观 48vp 等 P1-01 一并修）；其后的 docs/审计提交见 `git log`。
 - **最终 HAP（修复后）**：`sha256 596a7ace516727fbb0a4451f0822c798022a67e64f2153607a421c083e4054b9`；**2,725,156 B**；`2026-12-18 17:20:18.222 +08:00`；未签名 debug；见 `hap-facts.txt`、`build.txt`。
-- **首轮红队结论**：部分通过（有保留），阻断项 OPEN-40（MUST-01 侧栏重叠）已在本轮修复并重拍/重 dump；**二轮复核见 `docs/native-acceptance.md`**。workspace P1-02 保持 `[ ]`（P0 未收口；不默认 native）。
+- **红队结论**：首轮 **部分通过（有保留）**；阻断项 OPEN-40（MUST-01 侧栏重叠）已在修复提交修并重拍/重 dump；**二轮仍为部分通过（有保留）**（`docs/native-acceptance.md` §4G.2；独立复算 42/42、unit 71/71、design 5/5、build HAP 未变、泄漏 0 命中）：**OPEN-40 已独立复核关闭**，OPEN-44/45 低项关闭，无新增阻断 must-fix；但 **OPEN-41（600–839/≥1200/右栏未设备实测）与 OPEN-42（输入区只读占位/无键盘避让）是 P1-02 字面要求的实质缺口**，lead 接受为永久披露例外、P1-05/P2-04 再补，**P1-02 不升级为通过**。workspace P1-02 保持 `[ ]`（P0 未收口；不默认 native）。
 - **回退**：`git revert` 首轮 feat + 本轮 fix；P0 原有自检入口保留（从抽屉/侧栏「P0 自检入口」进入），P0 证据/历史提交不变。
 
 ## 1. 环境
 
 - Host：隔离实例 `http://2.0.1.2:3092`（2.0.1.3 已失效，重新配对用 2.0.1.2；凭据不进证据）。
 - 手机：`dsh_remote_api26`，1320×2232 px / density 480 → **440×744 vp**（单栏抽屉）。
-- 宽折叠（临时验证实例，已停止、保留配置）：`dsh_p1_widefold`（Pura X Max；展开 2584×1828 px / density 440 → **940×665 vp**；折叠 1264×1848 px → **460×672 vp**）。本轮修复后重新启动、安装最终 HAP、重新配对状态保留（native / light）。
+- 宽折叠（临时验证实例，保留配置）：`dsh_p1_widefold`（Pura X Max；展开 2584×1828 px / density 440 → **940×665 vp**；折叠 1264×1848 px → **460×672 vp**）。本轮修复后重新启动、安装最终 HAP、重新配对状态保留（native / light）；**二轮复核期间运行中**（red 已只读确认 density 2.75 / EXPAND / 2584×1828），收尾后停止。
 - 未下载 tablet/2-in-1 镜像；**没有 ≥1200vp 设备窗口**。
+- **时序 INFO（red 二轮指出）**：设备 `updateTime`（手机 17:20:15.662 / 宽折叠 17:20:14.740）早于最终 HAP mtime（17:20:18.222）约 2.5s——同源增量重建 HAP 字节未变（sha `596a7ace…` / 2,725,156 B），设备安装的是同字节产物；不是“先安装后构建/装旧 HAP”。
 
 ## 2. 实现内容
 
@@ -73,7 +74,7 @@
 | 手机 440vp | 最终 HAP：列表 → 抽屉 → 历史 → Back | 单栏列表、抽屉、历史只读+底部占位、Back 顺序正确；截图 01–04、08；ui dumps |
 | 宽折叠 940vp | 重启 `dsh_p1_widefold` → 安装最终 HAP → 展开列表 | 固定左栏 280vp；侧栏滚动无重叠；点击恢复入口成功；`screenshots/05`、`09`；`ui/widefold-*` |
 | 折叠 460vp ↔ 展开 940vp | `-foldedState close/open`（同一会话） | 布局切换、「刷新于 17:20 · 77 ms」保持不变；`ui/widefold-*.txt`、截图 05/06/07 |
-| 键盘焦点/激活 | Tab 2049 / Enter 2054（Scroll 恢复后） | 冷启动 Tab→菜单；Enter 开抽屉；5 Tab→「链路自检」焦点环；Enter→链路自检；`screenshots/06/07/08`、`ui/keyboard-enter-check.txt` |
+| 键盘焦点/激活 | Tab 2049 / Enter 2054（Scroll 恢复后） | 冷启动 Tab→菜单；Enter 开抽屉；5 Tab→「链路自检」焦点环；Enter→链路自检；焦点图见 `../P1-01/screenshots/06-keyboard-focus-topbar.jpeg`、`07-keyboard-focus-drawer-check-item.jpeg`、`08-keyboard-enter-opens-drawer.jpeg`；本目录 `screenshots/08-phone-440vp-drawer-focus-after-scroll.jpeg` 是恢复 Scroll 后抽屉焦点环（实时流自检）；dump：`ui/keyboard-enter-check.txt`（= P1-01 `ui/keyboard-enter-activates-check.txt`） |
 | Back | 见 §2.1 | 抽屉、历史、自检→列表、列表→离开确认、继续使用后回列表、历史+抽屉组合 全部实测 |
 | 侧栏几何自检 | `node artifacts/native/P1-02/sidebar-overlap-check.cjs ui/widefold-open-940vp.txt ui/widefold-unfolded-940vp.txt` | 0 相交；recovery→settings 46px；exit 0；`ui/widefold-overlap-check.txt` |
 
@@ -88,6 +89,7 @@
 7. 单 Host/单模型/单用户夹具；两模拟器均未签名 debug HAP；宽折叠模拟器凭据独立保存在该实例。
 8. **返回顺序**：覆盖栏优先于历史详情，与规范字面相反（lead 接受并永久披露，§2.1）；P1-05 再评估规范对齐。
 9. P0 状态不变：P0 未收口、原生不默认；P1 仍实验预览。P1-02 在 workspace 保持 `[ ]`。
+10. 首轮 OPEN-45 的初值偏差披露（同样适用于新壳设置）：减少动效 Toggle 平台视觉 36×20vp、设置行非整行 48vp 点击区（仅 Toggle 可点）；P0 历史正文 14fp/加载更早 44vp 未重排。冷启动后 Toggle 开由 05 截图视觉 + 05b + 时间链证明（dump 无 checked 字段）；`combo` 与 `after-continue` 为后态 dump（无点击 trace）——red 二轮已作为低证据形式注记，不阻断。
 
 ## 5. 证据索引（均来自最终修复 HAP，另有说明除外）
 

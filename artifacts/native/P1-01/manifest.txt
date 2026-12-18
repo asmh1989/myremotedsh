@@ -1,7 +1,7 @@
 518dbbb991f15c523fb4271f886e29d450c8855718c8fdb31de78bb0e611a489  2618  build.txt
 8a1cac7814c3bbf1c30376701ecdb9402935fd3fe8a9a37d2ba43de6e2d6aac9  551  design-tests.txt
 0c8b84ff62b89c3a6c3f03c58befafb95e0efe7f5b75993e5d7b55dd66ba53b8  383  hap-facts.txt
-e572b980a993dad828e78d25ec934bb8eb78e81bb39ad7bae19ac0edfef93982  12851  README.md
+bec5cc510f82f537bb7f03231c38efe3b6f5dd28372c4691cafc206dd951b406  13715  README.md
 4219bab41bf0aaa3991490f872723b05ec9263d40a57c830fcc03a6b0eee4ab0  211937  screenshots/01-shell-list-light.jpeg
 ea3269a8fd2ccfae6d1810e99d5ddae1b894d283f11d5fb0a431ce5ab8e2a136  175919  screenshots/02-settings-light-motion-on.jpeg
 7f5680e36e7f0d936564709cf4923f75d01408bd0fc42df481fc008bd3238c07  168204  screenshots/03-settings-dark-motion-on.jpeg

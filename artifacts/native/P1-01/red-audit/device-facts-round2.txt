@@ -1,0 +1,85 @@
+== red-verifier P1 round-2 read-only device facts ==
+ranAt: 2026-12-18T17:26:31.5992898+08:00
+commands: hdc list targets; hdc -t 127.0.0.1:5555|5557 shell "hidumper -s DisplayManagerService -a -a"; hdc ... "bm dump -n com.asmh1989.dshremote" (filtered read-only)
+
+--- targets
+127.0.0.1:5555
+127.0.0.1:5557
+--- DisplayManagerService 127.0.0.1:5555
+PhysicalFoldStatus:           UNKNOWN
+VirtualWidth:                 440
+VirtualHeight:                744
+Density:                      3
+DensityInCurResolution:       3
+PhyWidth:                     72
+PhyHeight:                    156
+PhyBounds<L,T,W,H>:           0, 0, 1320, 2232,
+Width:                        1320
+Height:                       2232
+Density:                      3
+DensityInCurResolution:       3
+PhyWidth:                     72
+PhyHeight:                    156
+PhyBounds<L,T,W,H>:           0, 0, 1320, 2232,
+--- bm dump 127.0.0.1:5555 (filtered)
+"appProvisionType": "debug",
+"versionCode": 0,
+"versionName": ""
+"versionCode": 0,
+"versionName": ""
+"versionCode": 0,
+"versionName": ""
+"appSignType": "none",
+"minCompatibleVersionCode": 1000000,
+"versionCode": 1000000,
+"versionName": "0.1.0"
+"firstInstallTime": 1797501348643,
+"hapPath": "/data/app/el1/bundle/public/com.asmh1989.dshremote/entry.hap",
+"hapPath": "/data/app/el1/bundle/public/com.asmh1989.dshremote/entry.hap",
+"versionCode": 1000000,
+"installTime": 1797582584917,
+"minCompatibleVersionCode": 1000000,
+"updateTime": 1797585615662,
+"firstInstallTime": 1797501348643,
+"installTime": 1797582584917,
+--- DisplayManagerService 127.0.0.1:5557
+[12-18 17:18:08.350]: screenId: 0 rotation: 270 width: 2584 height: 1828 type: UNSPECIFIED
+[12-18 17:18:20.614]: screenId: 0 rotation: 270 width: 2584 height: 1828 type: UNSPECIFIED
+[12-18 17:20:30.132]: screenId: 0 rotation: 0 width: 1264 height: 1848 type: UNSPECIFIED
+[12-18 17:20:35.506]: screenId: 0 rotation: 270 width: 2584 height: 1828 type: UNSPECIFIED
+PhysicalFoldStatus:           EXPAND
+VirtualWidth:                 664
+VirtualHeight:                939
+Density:                      2.75
+DensityInCurResolution:       2.75
+PhyWidth:                     116
+PhyHeight:                    162
+PhyBounds<L,T,W,H>:           0, 0, 1828, 2584,
+Width:                        2584
+Height:                       1828
+Density:                      2.75
+DensityInCurResolution:       2.75
+PhyWidth:                     116
+PhyHeight:                    162
+PhyBounds<L,T,W,H>:           0, 0, 1828, 2584,
+--- bm dump 127.0.0.1:5557 (filtered)
+"appProvisionType": "debug",
+"versionCode": 0,
+"versionName": ""
+"versionCode": 0,
+"versionName": ""
+"versionCode": 0,
+"versionName": ""
+"appSignType": "none",
+"minCompatibleVersionCode": 1000000,
+"versionCode": 1000000,
+"versionName": "0.1.0"
+"firstInstallTime": 1797583146688,
+"hapPath": "/data/app/el1/bundle/public/com.asmh1989.dshremote/entry.hap",
+"hapPath": "/data/app/el1/bundle/public/com.asmh1989.dshremote/entry.hap",
+"versionCode": 1000000,
+"installTime": 1797583146688,
+"minCompatibleVersionCode": 1000000,
+"updateTime": 1797585614740,
+"firstInstallTime": 1797583146688,
+"installTime": 1797583146688,

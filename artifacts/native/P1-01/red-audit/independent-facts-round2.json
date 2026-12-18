@@ -1,0 +1,255 @@
+{
+  "commits": {
+    "head": "900723a464b5aec2d6b5cc8ae0cc5c23c245019b",
+    "fix": "3ce864e5a7224c707c82449a11d9fc7bed06dd83",
+    "docs": "900723a464b5aec2d6b5cc8ae0cc5c23c245019b",
+    "feat": "26f1ac30266e5b6404de2470f10176124f65ce51",
+    "fixParent": "06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d",
+    "docsParent": "3ce864e5a7224c707c82449a11d9fc7bed06dd83",
+    "fixStat": "72 files changed, 3625 insertions(+), 745 deletions(-)",
+    "docsStat": "1 file changed, 82 insertions(+), 3 deletions(-)",
+    "fixFileCount": 72,
+    "trackedDirtyAll": [
+      "M docs/native-acceptance.md"
+    ],
+    "trackedDirty": []
+  },
+  "hap": {
+    "sha256": "596a7ace516727fbb0a4451f0822c798022a67e64f2153607a421c083e4054b9",
+    "size": 2725156,
+    "mtime": "2026-12-18T09:20:18.223Z"
+  },
+  "build": {
+    "seconds": 2.98,
+    "unchanged": true,
+    "tasks": "15 executed, 18 up-to-date"
+  },
+  "manifest": {
+    "entries": 18,
+    "ok": 18,
+    "bad": [],
+    "extras": []
+  },
+  "screenshots": {
+    "01-shell-list-light.jpeg": {
+      "size": 211937,
+      "sha256": "4219bab41bf0aaa3991490f872723b05ec9263d40a57c830fcc03a6b0eee4ab0",
+      "height": 2232,
+      "width": 1320
+    },
+    "02-settings-light-motion-on.jpeg": {
+      "size": 175919,
+      "sha256": "ea3269a8fd2ccfae6d1810e99d5ddae1b894d283f11d5fb0a431ce5ab8e2a136",
+      "height": 2232,
+      "width": 1320
+    },
+    "03-settings-dark-motion-on.jpeg": {
+      "size": 168204,
+      "sha256": "7f5680e36e7f0d936564709cf4923f75d01408bd0fc42df481fc008bd3238c07",
+      "height": 2232,
+      "width": 1320
+    },
+    "04-shell-list-dark.jpeg": {
+      "size": 200296,
+      "sha256": "4f4530e11205a4bfe5a1351ca7372af8556a82cc1d58ade8f4ca31de2ed6481f",
+      "height": 2232,
+      "width": 1320
+    },
+    "05-cold-restart-dark-motion-on.jpeg": {
+      "size": 169276,
+      "sha256": "2e56e585062798e331192a2bbad4acce505c5d2946845198cae751c88500782d",
+      "height": 2232,
+      "width": 1320
+    },
+    "05b-cold-restart-list-dark.jpeg": {
+      "size": 200163,
+      "sha256": "706dc070effcb212f3811bad73fb994f1818dbde81e3003d41b6510a824bceb4",
+      "height": 2232,
+      "width": 1320
+    },
+    "06-keyboard-focus-topbar.jpeg": {
+      "size": 202828,
+      "sha256": "6f7070741dd92d8287f692e0abc15fea55b38425c01acbae3acf4fdc6e8f6a01",
+      "height": 2232,
+      "width": 1320
+    },
+    "07-keyboard-focus-drawer-check-item.jpeg": {
+      "size": 123228,
+      "sha256": "d2bb56caf7bedbb87fa82c0ec39451cdf04ef4aa5ccb48040f8447a75bb169d6",
+      "height": 2232,
+      "width": 1320
+    },
+    "08-keyboard-enter-opens-drawer.jpeg": {
+      "size": 119552,
+      "sha256": "d57e7a649ea9b614704c9a09ce960a8577e81d748fce560a05bd1a4aa7167f91",
+      "height": 2232,
+      "width": 1320
+    }
+  },
+  "duplicateGroups": [
+    {
+      "sha256": "518dbbb991f15c523fb4271f886e29d450c8855718c8fdb31de78bb0e611a489",
+      "files": [
+        "artifacts/native/P1-01/build.txt",
+        "artifacts/native/P1-02/build.txt"
+      ]
+    },
+    {
+      "sha256": "0c8b84ff62b89c3a6c3f03c58befafb95e0efe7f5b75993e5d7b55dd66ba53b8",
+      "files": [
+        "artifacts/native/P1-01/hap-facts.txt",
+        "artifacts/native/P1-02/hap-facts.txt"
+      ]
+    },
+    {
+      "sha256": "03b6ca1bb37a625f30e8af71acbfbcb0d36e6a3421e03bc1f3ad5286526fa624",
+      "files": [
+        "artifacts/native/P1-01/unit-tests.txt",
+        "artifacts/native/P1-02/unit-tests.txt"
+      ]
+    },
+    {
+      "sha256": "4219bab41bf0aaa3991490f872723b05ec9263d40a57c830fcc03a6b0eee4ab0",
+      "files": [
+        "artifacts/native/P1-01/screenshots/01-shell-list-light.jpeg",
+        "artifacts/native/P1-02/screenshots/01-phone-440vp-single-light.jpeg"
+      ]
+    },
+    {
+      "sha256": "4f4530e11205a4bfe5a1351ca7372af8556a82cc1d58ade8f4ca31de2ed6481f",
+      "files": [
+        "artifacts/native/P1-01/screenshots/04-shell-list-dark.jpeg",
+        "artifacts/native/P1-02/screenshots/04-phone-440vp-single-dark.jpeg"
+      ]
+    },
+    {
+      "sha256": "895df767428f7ee15725a5b69e7cf54897a5bb360392e4da6b6b33c5e4d7e59a",
+      "files": [
+        "artifacts/native/P1-01/ui/keyboard-enter-activates-check.txt",
+        "artifacts/native/P1-02/ui/keyboard-enter-check.txt"
+      ]
+    },
+    {
+      "sha256": "9eb49f2883c33e58ff2f08f2f77d914f513522b061b95d276f459751a75792e2",
+      "files": [
+        "artifacts/native/P1-02/screenshots/05-widefold-940vp-fixed-sidebar.jpeg",
+        "artifacts/native/P1-02/screenshots/07-widefold-940vp-unfolded-same-fetch.jpeg"
+      ]
+    }
+  ],
+  "coldStart": {
+    "coldGenerated": "2026-12-18 17:21:54",
+    "darkGenerated": "2026-12-18 17:21:06",
+    "lightGenerated": "2026-12-18 17:21:18",
+    "kbdGenerated": "2026-12-18 17:21:50",
+    "hasCheckBackground": true,
+    "hasDarkText": true,
+    "hasReduceText": true,
+    "toggleCheckedFieldInDump": false
+  },
+  "appearance": {
+    "coldAppearance": {
+      "top": 819,
+      "left": 1025,
+      "width": 196,
+      "height": 144
+    },
+    "coldToggle": {
+      "top": 1065,
+      "left": 1107,
+      "width": 108,
+      "height": 60
+    },
+    "darkAppearance": {
+      "top": 819,
+      "left": 1025,
+      "width": 196,
+      "height": 144
+    },
+    "darkToggle": {
+      "top": 1065,
+      "left": 1107,
+      "width": 108,
+      "height": 60
+    },
+    "lightAppearance": {
+      "top": 819,
+      "left": 1025,
+      "width": 196,
+      "height": 144
+    },
+    "lightToggle": {
+      "top": 1065,
+      "left": 1107,
+      "width": 108,
+      "height": 60
+    }
+  },
+  "navRows": 7,
+  "contrast": {
+    "light textPrimary/bg": 14.8,
+    "light textSecondary/bg": 5.73,
+    "light textTertiary/bg": 4.93,
+    "light brandText/bg": 4.99,
+    "light onBrand/brand": 4.88,
+    "light error/bg": 5.93,
+    "light warning/bg": 5.74,
+    "light onBrandTint/brandTint": 6.78,
+    "dark textPrimary/bg": 17.92,
+    "dark textSecondary/bg": 10.15,
+    "dark textTertiary/bg": 6.85,
+    "dark brandText/bg": 12.94,
+    "dark onBrand/brand": 7.88,
+    "dark error/bg": 9.14,
+    "dark warning/bg": 13.67,
+    "dark onBrandTint/brandTint": 11
+  },
+  "paletteResourceMismatch": [],
+  "viewport": {
+    "scrollTop": 421,
+    "scrollHeight": 1331,
+    "scrollBottom": 1752,
+    "settingsBottom": 1726,
+    "leaveTop": 1743
+  },
+  "docs": {
+    "p1TitlePending": true,
+    "p2TitlePending": true,
+    "p2WidefoldStopped": true,
+    "p1WidefoldStopped": true,
+    "capabilitiesPending": true,
+    "workspacePending": true
+  },
+  "generatedAt": "2026-12-18T09:34:36.880Z",
+  "checks": {
+    "total": 38,
+    "ok": 38,
+    "fail": 0
+  },
+  "findings": [
+    {
+      "id": "P1-01-R2-LOW-01",
+      "severity": "LOW (docs sync, non-blocking)",
+      "title": "P1-01 README §4 #7 says 设置与关于/离开/脚注 all below initial viewport, but P1-02 dump shows 设置与关于 fully inside (bottom 1726 <= viewport 1752) and README says initial visible to 设置与关于; stale \"待二轮复核\"/\"宽折叠已停止\" also remains",
+      "evidence": "P1-01 README line 14/78 vs P1-02 UI dump Scroll top421 h1331 -> bottom1752, settings button 1594..1726; P1-02 README line 50/85 says initial visible to 设置与关于. Lead to fix in round-2 docs commit."
+    },
+    {
+      "id": "P1-01-R2-INFO-01",
+      "severity": "INFO (evidence form)",
+      "title": "Cold-restart dump has no Toggle checked/isOn field; reduce-motion-on after restart is evidenced visually by the distinct 05 screenshot (dark + toggle on, check-screen background) plus 05b/dump timestamps, not by a machine-readable dump state",
+      "evidence": "settings-after-cold-restart.txt 17:21:54: Text 深色/减少动效, Toggle id130 (no state); 05 sha 2e56e585… vs 03 7f5680e3…; 05b sha 706dc070…; keyboard-enter check dump 17:21:50"
+    },
+    {
+      "id": "P1-01-R2-INFO-02",
+      "severity": "INFO (timeline note)",
+      "title": "Device updateTime is 2.56s/3.48s earlier than final HAP mtime: phone 17:20:15.662, widefold 17:20:14.740 vs HAP 17:20:18.222; consistent with identical-source rebuild refreshing HAP mtime after install (lead stated same source; round-2 independent build reproduced identical sha/size/mtime)",
+      "evidence": "bm dump updateTime 1797585615662/1797585614740; decoded 17:20:15.662/17:20:14.740; red device-facts-round2.txt; build-check-round2.txt HAP unchanged"
+    },
+    {
+      "id": "P1-01-R2-LOW-02",
+      "severity": "LOW (accepted residual deviations, disclosed)",
+      "title": "Remaining design-initial deviations disclosed and accepted: reduce-motion Toggle 36×20vp and row not whole-row clickable; P0 history body 14fp / 加载更早消息 44vp; TalkBack/system dark/reduce-motion instrumentation/P0 old pages untested",
+      "evidence": "dumps appearance 196×144 vs Toggle 108×60; SettingsSheet rows 326–343 no onClick; NativeWorkspacePage 1983–1989, 2026–2027; README §2.4/§4; lead message disclosures"
+    }
+  ]
+}

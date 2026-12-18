@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-12-18T09:34:40.036Z",
+  "scannedRepoTextFiles": 1078,
+  "p1TextFiles": 60,
+  "p1ScreenshotFiles": 18,
+  "runtimeDirs": [
+    "dsh-native-p04",
+    "dsh-remote-e2e",
+    "dsh-remote-e2e-401"
+  ],
+  "knownSecrets": 338,
+  "knownSecretKinds": {
+    "owner-token": 3,
+    "credential-secret": 9,
+    "cookie-fingerprint-key": 161,
+    "deviceId": 159,
+    "generic-credential-scalar": 2,
+    "anonymous-user-id": 3,
+    "p07-node-owner-cookie": 1
+  },
+  "knownSecretHits": 0,
+  "screenshotSecretHits": 0,
+  "highRiskMatches": 0,
+  "pathRuleTotals": {},
+  "p1FilesWithFullUserPath": [],
+  "hex40Literals": 176,
+  "hex40Files": [
+    "artifacts\\native\\P1-01\\hap-facts.txt",
+    "artifacts\\native\\P1-01\\manifest.txt",
+    "artifacts\\native\\P1-01\\README.md",
+    "artifacts\\native\\P1-01\\red-audit\\build-check-round2.txt",
+    "artifacts\\native\\P1-01\\red-audit\\build-check.txt",
+    "artifacts\\native\\P1-01\\red-audit\\consistency-checks-round2.cjs",
+    "artifacts\\native\\P1-01\\red-audit\\consistency-checks-round2.txt",
+    "artifacts\\native\\P1-01\\red-audit\\consistency-checks.cjs",
+    "artifacts\\native\\P1-01\\red-audit\\consistency-checks.txt",
+    "artifacts\\native\\P1-01\\red-audit\\independent-facts-round2.json",
+    "artifacts\\native\\P1-01\\red-audit\\independent-facts.json",
+    "artifacts\\native\\P1-01\\red-audit\\leak-audit-p1-round2.json",
+    "artifacts\\native\\P1-01\\red-audit\\leak-audit-p1.json",
+    "artifacts\\native\\P1-01\\red-audit\\review-round2.md",
+    "artifacts\\native\\P1-01\\red-audit\\review.md",
+    "artifacts\\native\\P1-02\\hap-facts.txt",
+    "artifacts\\native\\P1-02\\manifest.txt",
+    "artifacts\\native\\P1-02\\README.md",
+    "artifacts\\native\\P1-02\\red-audit\\consistency-checks-round2.cjs",
+    "artifacts\\native\\P1-02\\red-audit\\consistency-checks-round2.txt",
+    "artifacts\\native\\P1-02\\red-audit\\consistency-checks.cjs",
+    "artifacts\\native\\P1-02\\red-audit\\consistency-checks.txt",
+    "artifacts\\native\\P1-02\\red-audit\\independent-facts-round2.json",
+    "artifacts\\native\\P1-02\\red-audit\\independent-facts.json",
+    "artifacts\\native\\P1-02\\red-audit\\review-round2.md",
+    "artifacts\\native\\P1-02\\red-audit\\review.md"
+  ],
+  "duplicateScreenshotGroups": [
+    {
+      "sha256": "4219bab41bf0aaa3991490f872723b05ec9263d40a57c830fcc03a6b0eee4ab0",
+      "files": [
+        "artifacts\\native\\P1-01\\screenshots\\01-shell-list-light.jpeg",
+        "artifacts\\native\\P1-02\\screenshots\\01-phone-440vp-single-light.jpeg"
+      ]
+    },
+    {
+      "sha256": "4f4530e11205a4bfe5a1351ca7372af8556a82cc1d58ade8f4ca31de2ed6481f",
+      "files": [
+        "artifacts\\native\\P1-01\\screenshots\\04-shell-list-dark.jpeg",
+        "artifacts\\native\\P1-02\\screenshots\\04-phone-440vp-single-dark.jpeg"
+      ]
+    },
+    {
+      "sha256": "9eb49f2883c33e58ff2f08f2f77d914f513522b061b95d276f459751a75792e2",
+      "files": [
+        "artifacts\\native\\P1-02\\screenshots\\05-widefold-940vp-fixed-sidebar.jpeg",
+        "artifacts\\native\\P1-02\\screenshots\\07-widefold-940vp-unfolded-same-fetch.jpeg"
+      ]
+    }
+  ],
+  "pass": true
+}

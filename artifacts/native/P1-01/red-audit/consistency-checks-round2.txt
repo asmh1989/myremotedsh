@@ -1,0 +1,52 @@
+== red-verifier independent P1-01 ROUND-2 consistency / fix checks ==
+generatedAt: 2026-12-18T09:34:36.548Z
+scope: fix 3ce864e^=06b4b48, docs 900723a, final HAP 596a7ace, P1-01 round-2 evidence (distinct cold restart, 48vp appearance, 7 nav, TOUCH comment, residuals), manifests/leak/build
+
+checks: 38 ok: 38 FAIL: 0
+
+ok   HEAD is 900723a464b5aec2d6b5cc8ae0cc5c23c245019b :: 900723a464b5aec2d6b5cc8ae0cc5c23c245019b
+ok   fix 3ce864e parent 06b4b48; docs 900723a parent 3ce864e
+ok   fix commit is 72 files +3625/-745 :: 72 files changed, 3625 insertions(+), 745 deletions(-)
+ok   docs 900723a is 1 file +82/-3 :: 1 file changed, 82 insertions(+), 3 deletions(-)
+ok   no tracked modifications outside red-owned docs/native-acceptance.md (untracked red-audit allowed) :: []
+ok   final HAP sha256 596a7ace…e4054b9 :: 596a7ace516727fbb0a4451f0822c798022a67e64f2153607a421c083e4054b9
+ok   final HAP size 2,725,156 B and mtime 2026-12-18 17:20:18.222 +08 :: 2026-12-18T09:20:18.223Z
+ok   P1-01 hap-facts and README record final HAP sha/size/mtime
+ok   author build.txt BUILD SUCCESSFUL, 15 executed/18 up-to-date :: tasks in total: 15 executed, 18 up-to-date
+ok   independent round-2 unit tests: 71 tests, 71 pass, 0 fail
+ok   independent round-2 design tests: 5 tests, 5 pass, 0 fail
+ok   author unit-tests.txt 71 pass / design-tests.txt 5 pass match red round-2
+ok   independent round-2 build exit 0, HAP unchanged: True, 15 executed/18 up-to-date
+ok   independent round-2 build before/after sha both 596a7ace…
+ok   independent build wall time is modest (<= 10s) and not a clean-room tautology :: 2.98
+ok   P1-01 round-2 manifest 18 entries all sha/size match :: {"n":18,"ok":18,"bad":[]}
+ok   P1-01 no unlisted non-red-audit evidence file :: []
+ok   P1-01 has 9 screenshots, all 1320x2232 px :: ["01-shell-list-light.jpeg","02-settings-light-motion-on.jpeg","03-settings-dark-motion-on.jpeg","04-shell-list-dark.jpeg","05-cold-restart-dark-motion-on.jpeg","05b-cold-restart-list-dark.jpeg","06-keyboard-focus-topbar.jpeg","07-keyboard-focus-drawer-check-item.jpeg","08-keyboard-enter-opens-drawe
+ok   cold-restart 05 is a distinct capture from 03 (different sha256 and bytes) :: {"s03":"7f5680e36e7f","s05":"2e56e5850627"}
+ok   05b cold-restart list exists and is distinct from 04 dark list :: {"s05b":"706dc070effc"}
+ok   P1-01 round-2: 7 byte-identical groups; 03!=05 so old reuse removed; P1-02 05==07 is the only screenshot duplicate :: [["artifacts/native/P1-01/build.txt","artifacts/native/P1-02/build.txt"],["artifacts/native/P1-01/hap-facts.txt","artifacts/native/P1-02/hap-facts.txt"],["artifacts/native/P1-01/unit-tests.txt","artifacts/native/P1-02/unit-tests.txt"],["artifacts/native/P1-01/screenshots/01-shell-list-light.jpeg","a
+ok   cold-restart dump generated 17:21:54 after settings-dark 17:21:06 and keyboard-enter-check 17:21:50
+ok   cold-restart dump has check-screen background + 深色 + 减少动效 + appearance 48vp button id:117
+ok   cold-restart dump Toggle state is not machine-readable (screenshot 05 is the visual evidence for Toggle on)
+ok   appearance Button is 196x144px = 65.3x48vp in all three settings dumps :: {"coldAppearance":{"top":819,"left":1025,"width":196,"height":144},"coldToggle":{"top":1065,"left":1107,"width":108,"height":60},"darkAppearance":{"top":819,"left":1025,"width":196,"height":144},"darkToggle":{"top":1065,"left":1107,"width":108,"height":60},"lightAppearance":{"top":819,"left":1025,"w
+ok   reduce-motion Toggle is still platform 108x60px = 36x20vp (not 48vp)
+ok   SettingsSheet appearance trailing height is 48 (was 44)
+ok   theme TOUCH comment now states Toggle 36x20 and non-whole-row hit target; old self-contradictory 48/44 comment gone
+ok   reduce-motion row has no row-level onClick (only Toggle itself) and Toggle has accessibilityText
+ok   residual typography P0 history body 14fp + 加载更早消息 44vp still present and READMEs disclose it
+ok   P1-01 README and capabilities disclose Toggle 36x20vp and non-whole-row hit target
+ok   source has 7 NavRow items; P1-01 README says 7 and no longer says 8
+ok   P1-02 shell-layout is attributed to P1-02 in P1-01 README, not listed as a P1-01 implementation file
+ok   16 README contrast pairs still recompute >= 4.5 :: {"light textPrimary/bg":14.8,"light textSecondary/bg":5.73,"light textTertiary/bg":4.93,"light brandText/bg":4.99,"light onBrand/brand":4.88,"light error/bg":5.93,"light warning/bg":5.74,"light onBrandTint/brandTint":6.78,"dark textPrimary/bg":17.92,"dark textSecondary/bg":10.15,"dark textTertiary/b
+ok   10 extra card/inputBg pairs still recompute >= 4.5
+ok   26 palette values still equal base/dark color.json resources :: []
+ok   tokens: TOUCH primary 48/min44/topBar56; MOTION 180; motionMs(180,true)=0; nextThemeMode cycle; TYPE_BODY 16/TYPE_CODE 14
+ok   docs still pending round-2 sync are recorded as finding (capabilities/workspace/README pending wording)
+
+ROUND-2 FINDINGS (reported to lead; not failures):
+  P1-01-R2-LOW-01 [LOW (docs sync, non-blocking)] P1-01 README §4 #7 says 设置与关于/离开/脚注 all below initial viewport, but P1-02 dump shows 设置与关于 fully inside (bottom 1726 <= viewport 1752) and README says initial visible to 设置与关于; stale "待二轮复核"/"宽折叠已停止" also remains :: P1-01 README line 14/78 vs P1-02 UI dump Scroll top421 h1331 -> bottom1752, settings button 1594..1726; P1-02 README line 50/85 says initial visible to 设置与关于. Lead to fix in round-2 docs commit.
+  P1-01-R2-INFO-01 [INFO (evidence form)] Cold-restart dump has no Toggle checked/isOn field; reduce-motion-on after restart is evidenced visually by the distinct 05 screenshot (dark + toggle on, check-screen background) plus 05b/dump timestamps, not by a machine-readable dump state :: settings-after-cold-restart.txt 17:21:54: Text 深色/减少动效, Toggle id130 (no state); 05 sha 2e56e585… vs 03 7f5680e3…; 05b sha 706dc070…; keyboard-enter check dump 17:21:50
+  P1-01-R2-INFO-02 [INFO (timeline note)] Device updateTime is 2.56s/3.48s earlier than final HAP mtime: phone 17:20:15.662, widefold 17:20:14.740 vs HAP 17:20:18.222; consistent with identical-source rebuild refreshing HAP mtime after install (lead stated same source; round-2 independent build reproduced identical sha/size/mtime) :: bm dump updateTime 1797585615662/1797585614740; decoded 17:20:15.662/17:20:14.740; red device-facts-round2.txt; build-check-round2.txt HAP unchanged
+  P1-01-R2-LOW-02 [LOW (accepted residual deviations, disclosed)] Remaining design-initial deviations disclosed and accepted: reduce-motion Toggle 36×20vp and row not whole-row clickable; P0 history body 14fp / 加载更早消息 44vp; TalkBack/system dark/reduce-motion instrumentation/P0 old pages untested :: dumps appearance 196×144 vs Toggle 108×60; SettingsSheet rows 326–343 no onClick; NativeWorkspacePage 1983–1989, 2026–2027; README §2.4/§4; lead message disclosures
+
+PASS: true

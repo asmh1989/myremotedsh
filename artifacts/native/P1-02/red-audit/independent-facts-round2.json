@@ -1,0 +1,386 @@
+{
+  "commits": {
+    "head": "900723a464b5aec2d6b5cc8ae0cc5c23c245019b",
+    "fix": "3ce864e5a7224c707c82449a11d9fc7bed06dd83",
+    "docs": "900723a464b5aec2d6b5cc8ae0cc5c23c245019b",
+    "fixParent": "06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d",
+    "fixStat": "72 files changed, 3625 insertions(+), 745 deletions(-)",
+    "trackedDirtyAll": [
+      "M docs/native-acceptance.md"
+    ],
+    "trackedDirty": []
+  },
+  "hap": {
+    "sha256": "596a7ace516727fbb0a4451f0822c798022a67e64f2153607a421c083e4054b9",
+    "size": 2725156,
+    "mtime": "2026-12-18T09:20:18.223Z"
+  },
+  "manifest": {
+    "entries": 28,
+    "ok": 28,
+    "bad": [],
+    "extras": []
+  },
+  "screenshots": {
+    "01-phone-440vp-single-light.jpeg": {
+      "size": 211937,
+      "sha256": "4219bab41bf0aaa3991490f872723b05ec9263d40a57c830fcc03a6b0eee4ab0",
+      "height": 2232,
+      "width": 1320
+    },
+    "02-phone-440vp-drawer-dark.jpeg": {
+      "size": 116961,
+      "sha256": "1964031101b60762659e0c01c0ca54265671ab814fb7aff819a8151c7857b3b1",
+      "height": 2232,
+      "width": 1320
+    },
+    "03-phone-440vp-history-light.jpeg": {
+      "size": 260817,
+      "sha256": "37f01aa565d285d090b11bbf5ef59995f21e170fe691aa0c77cd30c1dfedf792",
+      "height": 2232,
+      "width": 1320
+    },
+    "04-phone-440vp-single-dark.jpeg": {
+      "size": 200296,
+      "sha256": "4f4530e11205a4bfe5a1351ca7372af8556a82cc1d58ade8f4ca31de2ed6481f",
+      "height": 2232,
+      "width": 1320
+    },
+    "05-widefold-940vp-fixed-sidebar.jpeg": {
+      "size": 244496,
+      "sha256": "9eb49f2883c33e58ff2f08f2f77d914f513522b061b95d276f459751a75792e2",
+      "height": 1828,
+      "width": 2584
+    },
+    "06-widefold-460vp-single-drawer.jpeg": {
+      "size": 161942,
+      "sha256": "8b09aaaebc8fca5ce5c529b9549821e933a2281473db758591e48bf26a654241",
+      "height": 1848,
+      "width": 1264
+    },
+    "07-widefold-940vp-unfolded-same-fetch.jpeg": {
+      "size": 244496,
+      "sha256": "9eb49f2883c33e58ff2f08f2f77d914f513522b061b95d276f459751a75792e2",
+      "height": 1828,
+      "width": 2584
+    },
+    "08-phone-440vp-drawer-focus-after-scroll.jpeg": {
+      "size": 126101,
+      "sha256": "dec6b2ea45247d615ff9344dcc6ec6689d4d48ee51150f563c129a7082618124",
+      "height": 2232,
+      "width": 1320
+    },
+    "09-widefold-940vp-recovery-reachable.jpeg": {
+      "size": 229641,
+      "sha256": "c770330a61b4ff72a7ddc6bd63596cbe1607b001f4fda23aec6968095e6d2879",
+      "height": 1828,
+      "width": 2584
+    }
+  },
+  "generated": {
+    "widefold-open-940vp": "2026-12-18 17:20:24",
+    "widefold-folded-460vp": "2026-12-18 17:20:35",
+    "widefold-unfolded-940vp": "2026-12-18 17:20:41",
+    "widefold-recovery-click": "2026-12-18 17:20:44",
+    "widefold-back-list": "2026-12-18 17:21:03",
+    "combo-history-drawer-back": "2026-12-18 17:22:16",
+    "after-continue-list": "2026-12-18 17:22:02",
+    "phone-list": "2026-12-18 17:23:30",
+    "back-from-drawer-list": "2026-12-18 17:23:55",
+    "back-from-history-list": "2026-12-18 17:24:00",
+    "back-from-list-leave-dialog": "2026-12-18 17:21:59",
+    "check-back-to-list": "2026-12-18 17:21:57",
+    "keyboard-enter-check": "2026-12-18 17:21:50"
+  },
+  "sidebar": {
+    "open": {
+      "buttons": [
+        "会话",
+        "链路自检",
+        "实时流自检",
+        "会话运行自检",
+        "恢复与注入自检",
+        "设置与关于",
+        "离开工作台"
+      ],
+      "count": 7,
+      "texts": 15,
+      "scroll": {
+        "id": 28,
+        "top": 421,
+        "height": 1331,
+        "bottom": 1752
+      }
+    },
+    "unfolded": {
+      "count": 7,
+      "texts": 15,
+      "scroll": {
+        "id": 28,
+        "top": 421,
+        "height": 1331,
+        "bottom": 1752
+      }
+    }
+  },
+  "overlaps": {
+    "open": {
+      "bb": [],
+      "tt": [],
+      "btBad": []
+    },
+    "unfolded": {
+      "bb": [],
+      "tt": [],
+      "btBad": []
+    }
+  },
+  "geometry": {
+    "recovery": {
+      "kind": "Button",
+      "label": "恢复与注入自检",
+      "id": 56,
+      "top": 1416,
+      "left": 33,
+      "width": 704,
+      "height": 132
+    },
+    "settings": {
+      "kind": "Button",
+      "label": "设置与关于",
+      "id": 61,
+      "top": 1594,
+      "left": 33,
+      "width": 704,
+      "height": 132
+    },
+    "leave": {
+      "kind": "Button",
+      "label": "离开工作台",
+      "id": 65,
+      "top": 1743,
+      "left": 33,
+      "width": 704,
+      "height": 132
+    },
+    "scroll": {
+      "id": 28,
+      "top": 421,
+      "height": 1331,
+      "bottom": 1752
+    },
+    "gap": 46,
+    "settingsFullyInViewport": true,
+    "leaveFullyInViewport": false
+  },
+  "sourceSidebar": {
+    "hasScroll": true,
+    "hasLayoutWeight": true,
+    "hasScrollBarOff": true,
+    "navRows": 7
+  },
+  "testedWidths": [
+    "440",
+    "360",
+    "599",
+    "600",
+    "839",
+    "720",
+    "840",
+    "1199",
+    "1024",
+    "1200",
+    "1280",
+    "1600",
+    "bad"
+  ],
+  "layoutTable": {
+    "0": {
+      "mode": "single",
+      "sidebar": "drawer",
+      "showRightRail": false,
+      "sidebarWidth": 280,
+      "rightRailWidth": 0,
+      "contentWidth": 0
+    },
+    "360": {
+      "mode": "single",
+      "sidebar": "drawer",
+      "showRightRail": false,
+      "sidebarWidth": 295,
+      "rightRailWidth": 0,
+      "contentWidth": 360
+    },
+    "440": {
+      "mode": "single",
+      "sidebar": "drawer",
+      "showRightRail": false,
+      "sidebarWidth": 320,
+      "rightRailWidth": 0,
+      "contentWidth": 440
+    },
+    "460": {
+      "mode": "single",
+      "sidebar": "drawer",
+      "showRightRail": false,
+      "sidebarWidth": 320,
+      "rightRailWidth": 0,
+      "contentWidth": 460
+    },
+    "599": {
+      "mode": "single",
+      "sidebar": "drawer",
+      "showRightRail": false,
+      "sidebarWidth": 320,
+      "rightRailWidth": 0,
+      "contentWidth": 599
+    },
+    "600": {
+      "mode": "overlay",
+      "sidebar": "overlay",
+      "showRightRail": false,
+      "sidebarWidth": 280,
+      "rightRailWidth": 0,
+      "contentWidth": 600
+    },
+    "720": {
+      "mode": "overlay",
+      "sidebar": "overlay",
+      "showRightRail": false,
+      "sidebarWidth": 280,
+      "rightRailWidth": 0,
+      "contentWidth": 720
+    },
+    "839": {
+      "mode": "overlay",
+      "sidebar": "overlay",
+      "showRightRail": false,
+      "sidebarWidth": 280,
+      "rightRailWidth": 0,
+      "contentWidth": 839
+    },
+    "840": {
+      "mode": "sidebar",
+      "sidebar": "fixed",
+      "showRightRail": false,
+      "sidebarWidth": 280,
+      "rightRailWidth": 0,
+      "contentWidth": 560
+    },
+    "940": {
+      "mode": "sidebar",
+      "sidebar": "fixed",
+      "showRightRail": false,
+      "sidebarWidth": 280,
+      "rightRailWidth": 0,
+      "contentWidth": 660
+    },
+    "1024": {
+      "mode": "sidebar",
+      "sidebar": "fixed",
+      "showRightRail": false,
+      "sidebarWidth": 280,
+      "rightRailWidth": 0,
+      "contentWidth": 744
+    },
+    "1199": {
+      "mode": "sidebar",
+      "sidebar": "fixed",
+      "showRightRail": false,
+      "sidebarWidth": 280,
+      "rightRailWidth": 0,
+      "contentWidth": 919
+    },
+    "1200": {
+      "mode": "three-pane",
+      "sidebar": "fixed",
+      "showRightRail": true,
+      "sidebarWidth": 280,
+      "rightRailWidth": 340,
+      "contentWidth": 580
+    },
+    "1280": {
+      "mode": "three-pane",
+      "sidebar": "fixed",
+      "showRightRail": true,
+      "sidebarWidth": 280,
+      "rightRailWidth": 340,
+      "contentWidth": 660
+    },
+    "1600": {
+      "mode": "three-pane",
+      "sidebar": "fixed",
+      "showRightRail": true,
+      "sidebarWidth": 280,
+      "rightRailWidth": 340,
+      "contentWidth": 980
+    },
+    "2560": {
+      "mode": "three-pane",
+      "sidebar": "fixed",
+      "showRightRail": true,
+      "sidebarWidth": 280,
+      "rightRailWidth": 340,
+      "contentWidth": 1940
+    },
+    "4000": {
+      "mode": "three-pane",
+      "sidebar": "fixed",
+      "showRightRail": true,
+      "sidebarWidth": 280,
+      "rightRailWidth": 340,
+      "contentWidth": 3380
+    }
+  },
+  "gaps": {
+    "deviceWidths": [
+      "440x744",
+      "460x672",
+      "940x665"
+    ],
+    "hasOverlayDeviceDump": false,
+    "hasThreePaneDeviceDump": false,
+    "rightRailVisible": false,
+    "composerReadOnly": true,
+    "specLiteralOrder": "详情→覆盖栏",
+    "actualOrder": "抽屉→历史详情"
+  },
+  "docs": {
+    "capabilitiesPending": true,
+    "workspacePending": true,
+    "readmePending": true,
+    "p1ReadmePending": true
+  },
+  "generatedAt": "2026-12-18T09:34:37.273Z",
+  "checks": {
+    "total": 42,
+    "ok": 42,
+    "fail": 0
+  },
+  "findings": [
+    {
+      "id": "P1-02-R2-LOW-01",
+      "severity": "LOW (docs nits, non-blocking)",
+      "title": "P1-02 README §3 table cites \"screenshots/06/07/08\" for focus-ring/Enter evidence, but its own 06/07 are widefold 460/940 images and its 08 is focus on 实时流自检 (not 链路自检); the 链路自检 focus ring is in P1-01/07. It also still says widefold \"已停止\" although lead restarted it for round-2 read-only fact check.",
+      "evidence": "P1-02 README lines 14, 76, 102; own screenshots 06/07/08 vs P1-01 07; hidumper 5557 reports EXPAND now"
+    },
+    {
+      "id": "P1-02-R2-LOW-02",
+      "severity": "LOW (evidence form, pre-state not captured)",
+      "title": "combo-history-drawer-back and after-continue-list are post-action dumps only: they prove history-without-drawer / list-without-dialog and timestamps (17:22:16 / 17:22:02) plus the prior dialog dump (17:21:59), but there is no dump showing the drawer actually open on history before Back or a click trace for 继续使用; combined with source order and lead test sequence, acceptable as device-test evidence with an evidence-form caveat.",
+      "evidence": "ui/combo-history-drawer-back.txt (history page only), ui/after-continue-list.txt vs ui/back-from-list-leave-dialog.txt, no pre-state combo screenshot/dump"
+    },
+    {
+      "id": "P1-02-R2-INFO-01",
+      "severity": "INFO (timeline note)",
+      "title": "Both emulators updateTime precede final HAP mtime: phone 17:20:15.662, widefold 17:20:14.740 vs HAP 17:20:18.222; explainable by identical-source incremental rebuild refreshing HAP mtime 2.5s after install; round-2 build from same tree produced same sha/size/mtime",
+      "evidence": "uiautomator bm dump (read-only) updateTime 1797585615662 / 1797585614740; decoded 17:20:15.662 / 17:20:14.740; build-check-round2.txt"
+    },
+    {
+      "id": "P1-02-R2-LOW-03",
+      "severity": "LOW (docs sync, non-blocking)",
+      "title": "capabilities §8/workspace P1 note still say 二轮复核待回填 and READMEs title \"待二轮复核\"; P1-01 README §4 #7 says 设置与关于 below initial viewport although P1-02 dump/README show it fully visible (bottom 1726 <= viewport 1752). Lead to fix in round-2 docs commit.",
+      "evidence": "docs/native-capabilities.md line 275; docs/native-workspace.md line 101; P1-01 README 78; P1-02 README 50/85; actual dump Scroll 421..1752"
+    }
+  ]
+}

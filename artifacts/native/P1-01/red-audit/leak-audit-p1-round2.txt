@@ -1,0 +1,20 @@
+== red-verifier independent P1-01/P1-02 leak / evidence-hygiene scan ==
+generatedAt: 2026-12-18T09:34:39.325Z
+scope: all repo text files for known-secret literals; P1-01/P1-02 evidence + red-audit text files for high-risk patterns and path disclosure; P1 screenshots also checked for known-secret byte literals
+repo text files scanned: 1078 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes P0/P1 evidence and red-audit)
+P1 text files scanned: 60 (P1-01 + P1-02, incl. red-audit; README/dumps/manifests)
+P1 screenshots: 18 files (binary; known-secret byte literal test + visual review)
+runtime dirs discovered: 3 (dsh-native-p04, dsh-remote-e2e, dsh-remote-e2e-401)
+p07-cookie.txt loaded as secret source: true (value never printed)
+P1-temp query-token/cookie candidates harvested (values never printed): 0
+distinct known secret values loaded: 338 {"owner-token":3,"credential-secret":9,"cookie-fingerprint-key":161,"deviceId":159,"generic-credential-scalar":2,"anonymous-user-id":3,"p07-node-owner-cookie":1}
+known-secret literal hits in repo text files: 0
+known-secret byte literal hits in P1 screenshots: 0
+P1 high-risk pattern matches: 0 (scanned 60 P1 text files incl. red-audit)
+P1 full user-path occurrences (path disclosure, NOT secrets): 0 files; rule totals {}
+P1 40+ hex literals: 176 in 26 files (expected: HAP/file SHA-256 in manifests/facts; no known secret matched separately)
+byte-identical screenshot groups across P1 dirs: 3
+  DUP 4219bab41bf0 artifacts\native\P1-01\screenshots\01-shell-list-light.jpeg | artifacts\native\P1-02\screenshots\01-phone-440vp-single-light.jpeg
+  DUP 4f4530e11205 artifacts\native\P1-01\screenshots\04-shell-list-dark.jpeg | artifacts\native\P1-02\screenshots\04-phone-440vp-single-dark.jpeg
+  DUP 9eb49f2883c3 artifacts\native\P1-02\screenshots\05-widefold-940vp-fixed-sidebar.jpeg | artifacts\native\P1-02\screenshots\07-widefold-940vp-unfolded-same-fetch.jpeg
+pass: true

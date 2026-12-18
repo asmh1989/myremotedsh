@@ -1,18 +1,19 @@
-# P1-01 主题和框架 — 交付记录（lead 自测 + 首轮红队 must-fix 修复；待二轮复核）
+# P1-01 主题和框架 — 交付记录（lead 自测 + 首轮 must-fix 修复；二轮红队复核：通过（有保留））
 
 - **编号**：P1-01（`docs/native-workspace.md` §5，主题和框架）
 - **首轮实现/证据提交**：feat `26f1ac30266e5b6404de2470f10176124f65ce51`（P1-01 与 P1-02 同一 HAP 交付）；docs/evidence `06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d`。
-- **修复提交**：本轮 `fix(native): ...` 提交（改 `SettingsSheet` 外观胶囊 44→48vp、`theme.ts` TOUCH 注释、`shell-layout.ts` 死分支/注释、`design.test.ts` 720/1024/1280 断言、`NativeWorkspacePage` 侧栏滚动；提交后 SHA 由 lead docs 回填）。
+- **修复提交**：`3ce864e5a7224c707c82449a11d9fc7bed06dd83`（`fix(native): resolve P1-01 evidence and P1-02 sidebar overlap must-fix`；改 `SettingsSheet` 外观胶囊 44→48vp、`theme.ts` TOUCH 注释、`shell-layout.ts` 死分支/注释、`design.test.ts` 720/1024/1280 断言、`NativeWorkspacePage` 侧栏滚动）；其后的 docs/审计提交见 `git log`。
 - **最终 HAP（修复后）**：`sha256 596a7ace516727fbb0a4451f0822c798022a67e64f2153607a421c083e4054b9`；**2,725,156 B**；`2026-12-18 17:20:18.222 +08:00`；HarmonyOS 7 (API 26) **未签名 debug**（`enableSignTask=false`）。见 `hap-facts.txt`、`build.txt`。
-- **首轮红队结论**：通过（有保留），OPEN-45 证据/文档 must-fix 已在本轮修复；**二轮复核见 `docs/native-acceptance.md`**。P1-01 在 `docs/native-workspace.md` 保持 `[ ]`（P0 前置未收口；P1 仅实验预览，原生不设为默认）。
+- **红队结论**：首轮 **通过（有保留）**，OPEN-45 证据/文档 must-fix 已在修复提交逐项修；**二轮通过（有保留）**（`docs/native-acceptance.md` §4F.2；独立复算 38/38、unit 71/71、design 5/5、build HAP 未变、泄漏 0 命中）；无阻断 must-fix，OPEN-45 已关闭；OPEN-46 保留（TalkBack/系统深色/减少动效仪器测/P0 旧页）继续永久披露。P1-01 在 `docs/native-workspace.md` 保持 `[ ]`（P0 前置未收口；P1 仅实验预览，原生不设为默认）。
 - **回退**：`git revert` 首轮 feat + 修复提交；P0 历史提交与 P0 验收口径未触碰。
 
 ## 1. 环境与连接
 
 - Host：隔离实例 `http://2.0.1.2:3092`，runtime `%TEMP%\dsh-native-p04`（本机 Host IP 在 16:29 左右由 2.0.1.3 变为 2.0.1.2；旧 IP 不再可用，已用新 IP 重新配对）。owner URL / 配对码 / Cookie 不写入任何证据或日志。
 - 手机模拟器：`dsh_remote_api26`（Pura X View，1320×2232 px，density 480 → **440×744 vp**，`<600` 单栏抽屉）。最终 HAP 为深色 + 减少动效开，处于会话列表（用户可见）。
-- 额外宽屏模拟器（P1-02 用）：`dsh_p1_widefold`（Pura X Max；展开 2584×1828 px / density 440 → **940×665 vp**；折叠 1264×1848 px → **460×672 vp**）。本轮修复后重启、重装、重拍；截取证据后停止，实例保留供后续 P1-05。
+- 额外宽屏模拟器（P1-02 用）：`dsh_p1_widefold`（Pura X Max；展开 2584×1828 px / density 440 → **940×665 vp**；折叠 1264×1848 px → **460×672 vp**）。本轮修复后重启、重装、重拍；**二轮复核期间运行中**（red 已只读确认 density 2.75 / EXPAND），收尾后停止，实例保留供后续 P1-05。
 - 设备已配对（origin `2.0.1.2:3092`），`workspaceMode=native`，`autoReconnect` 开；卸载/重装测试期间未泄露凭据。
+- **时序 INFO（red 二轮指出）**：设备 `updateTime`（手机 17:20:15.662 / 宽折叠 17:20:14.740）早于最终 HAP mtime（17:20:18.222）约 2.5s——17:20:11 与 17:20:18 的 HAP 为同源增量重建且字节未变（sha `596a7ace…` / 2,725,156 B），装上的就是同字节产物；不是“先安装后改代码”或“装旧 HAP”。
 
 ## 2. 实现内容（最终代码以 `git show` 为准）
 
@@ -75,7 +76,7 @@
 4. 减少动效只作用于新壳抽屉 `animateTo` 时长；未做动画时长/帧率仪器测量；P0 既有页面无动效。
 5. `SettingsSheet` 与既有自检页仍使用旧样式/部分旧颜色引用；P1-01 主要覆盖设计 token、设置与原生壳；并非全应用视觉重写。历史正文 14fp / 加载更早 44vp 属 P0 遗留（见 §2.4）。
 6. 设置页中「工作台模式」原说明仍写「数据链路自检」等 P0 文案（未在 P1-01 改写，以免动 P0 验收证据）；后续 P1-03/04 统一。
-7. P1-02 修复后的侧栏在 940×665vp 为**整栏滚动**：品牌区固定；「设置与关于」「离开工作台」及脚注在初始视口之下（需滚动/Tab 可达）；详见 `../P1-02/README.md`。≥1200vp 三栏、600–839vp overlay 仍未设备实测。
+7. P1-02 修复后的侧栏在 940×665vp 为**整栏滚动**：品牌区固定；「设置与关于」初始完整可见，**「离开工作台」及脚注在初始视口之下**（需滚动/Tab 可达）；详见 `../P1-02/README.md`。≥1200vp 三栏、600–839vp overlay 仍未设备实测。
 
 ## 5. 证据索引（均来自最终修复 HAP，另有说明除外）
 
@@ -99,4 +100,4 @@
 ## 6. 回退与下一编号
 
 - 回退：`git revert` 首轮 feat `26f1ac3` + 本轮 fix；设置偏好可回默认 `system` / `false`。上一稳定 P0-07 基线为 `4fde509`（未改历史）。
-- 下一编号：**P1-02 自适应壳**（见 `../P1-02/README.md`；二轮复核后按结论回填），之后 P1-03 项目树。
+- 下一编号：**P1-02 自适应壳**（见 `../P1-02/README.md`；二轮为部分通过（有保留），lead 已决定披露例外），之后 P1-03 项目树。

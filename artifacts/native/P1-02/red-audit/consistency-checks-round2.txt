@@ -1,0 +1,59 @@
+== red-verifier independent P1-02 ROUND-2 consistency / fix checks ==
+generatedAt: 2026-12-18T09:34:36.926Z
+scope: fix 3ce864e + docs 900723a, final HAP 596a7ace, 940/460 dumps/screenshots, Scroll/no-overlap/recovery click/back/combo/continue, 720/1024/1280 tests, dead-branch removal, lead decisions, remaining gaps
+
+checks: 42 ok: 42 FAIL: 0
+
+ok   HEAD is 900723a464b5aec2d6b5cc8ae0cc5c23c245019b :: 900723a464b5aec2d6b5cc8ae0cc5c23c245019b
+ok   fix 3ce864e parent 06b4b48; docs 900723a parent 3ce864e
+ok   fix commit is 72 files +3625/-745; docs 900723a 1 file +82/-3
+ok   no tracked modifications outside red-owned docs/native-acceptance.md (untracked red-audit allowed) :: []
+ok   final HAP 596a7ace… / 2,725,156 B / 17:20:18.222 +08 :: 2026-12-18T09:20:18.223Z
+ok   README + hap-facts record final HAP sha/size/mtime
+ok   author build.txt BUILD SUCCESSFUL + 15 executed/18 up-to-date
+ok   red round-2 independent main-repo build exit 0, HAP unchanged, 15 executed/18 up-to-date, before/after sha 596a7ace
+ok   round-2 tests: unit 71/71 pass, design 5/5 pass, 0 fail
+ok   P1-02 round-2 manifest 28 entries all match; no unlisted evidence file :: {"n":28,"ok":28,"bad":[],"extras":[]}
+ok   P1-02 has 9 expected screenshots; 6 phone 1320x2232, widefold 05/07/09 2584x1828, folded 06 1264x1848
+ok   fixed 05 is no longer the old 249,924 B image; 07 is byte-identical to 05 and README discloses 同字节
+ok   dump timeline matches round-2 flow (open 17:20:24 → folded :35 → unfolded :41 → recovery click :44 → back :21:03; combo 17:22:16; phone list 17:23:30)
+ok   sidebar open/unfolded: 7 Button + 15 Text + Scroll viewport [421,1752]
+ok   sidebar Button labels are the 7 expected items (8-item wording gone)
+ok   independent sidebar overlap audit: 0 button-button, 0 text-text, 0 button-vs-nonchild-text in both open and unfolded :: {"open":{"bb":[],"tt":[],"btBad":[]},"unfolded":{"bb":[],"tt":[],"btBad":[]}}
+ok   recovery 1416..1548 vs settings 1594..1726: 46px gap; old 114px overlap gone; settings top moved 1398→1594
+ok   scroll viewport [421,1752]: 设置与关于 fully visible initially; 离开工作台/脚注 not fully visible (scroll/Disclosure)
+ok   open vs unfolded dumps differ only in Generated (same layout/fetch, no new fetch)
+ok   open/folded/unfolded all show 22 sessions and 刷新于 12-18 17:20 · 77 ms
+ok   open vs folded differs substantially (layout switched 940→460) while fetch stays same
+ok   author sidebar-overlap-check.cjs reruns exit 0: 0 overlaps and 46px gap :: FILE D:\git\myremotedsh\artifacts\native\P1-02\ui\widefold-open-940vp.txt
+  sidebar nodes: 7 buttons, 15 texts
+  button/button or text/text overlaps in sidebar: 0
+  recovery: id=56 top=1416 bottom=154
+ok   ShellSidebar source: single Scroll wraps 工作台/P0/设置/离开/脚注; brand row fixed outside; layoutWeight(1)+scrollBar Off; 7 NavRow
+ok   onShellAreaChange still only updates shellWidth/drawer (no loadSessions/new SDK); NativeSessionSdk has one constructor site
+ok   handleNativeBack source order: P0 overlays → drawer → history → check → false (modal priority)
+ok   composer is still read-only placeholder (no TextInput/TextArea/Input in page) and README discloses P2-04
+ok   design.test.ts now asserts 720, 1024, 1280 in addition to old widths (13 exprs incl bad loop) :: ["440","360","599","600","839","720","840","1199","1024","1200","1280","1600","bad"]
+ok   shell-layout.ts dead w>=1200 drop-right/overlay-fallback branches removed
+ok   resolveShellLayout round-2: 720 overlay(280,720); 1024 sidebar(744,no rail); 1200 three-pane(580,rail); 1280 three-pane(660,rail); 1600 three-pane(980,rail)
+ok   w>=1200: showRightRail always true and contentWidth>=580 for 1200..4000 (no unreachable fallback)
+ok   boundaries 599/600, 839/840, 1199/1200 switch modes correctly
+ok   after-continue-list 17:22:02 is list without leave dialog; only Generated differs from leave-dialog 17:21:59 apart from dialog nodes; same 17:21·22ms fetch
+ok   phone-list vs back-from-drawer-list differ only Generated (drawer close does not refetch)
+ok   back-from-history-list 17:24:00 refetches (17:23·23 vs drawer’s 17:23·24) and is list; matches backToList semantics
+ok   combo-history-drawer-back: history page with ‹ 返回会话列表 and no drawer/dialog
+ok   widefold recovery click: P0-07 title in dump at 17:20:44; back-list at 17:21:03 is 22-session list with same 17:20·77ms
+ok   keyboard-enter-check is 链路自检 page (原生数据链路自检) and byte-identical to P1-01 keyboard dump
+ok   check-back-to-list 17:21:57 is list; back-from-drawer has no leave dialog
+ok   lead decisions recorded in README + capabilities + workspace: OPEN-41/42 exceptions, OPEN-43 modal priority, P2-04
+ok   OPEN-41 GAP remains true: no device dump at 600–839 or ≥1200, right rail never rendered (only 440/460/940 device dumps)
+ok   OPEN-42 GAP remains true: composer is placeholder only, no input/keyboard avoidance; README explicitly says not implemented/claimed
+ok   P1-02 still cannot claim full pass: GAP-01/02 disclosures retained in README §4
+
+ROUND-2 FINDINGS (reported to lead; not failures):
+  P1-02-R2-LOW-01 [LOW (docs nits, non-blocking)] P1-02 README §3 table cites "screenshots/06/07/08" for focus-ring/Enter evidence, but its own 06/07 are widefold 460/940 images and its 08 is focus on 实时流自检 (not 链路自检); the 链路自检 focus ring is in P1-01/07. It also still says widefold "已停止" although lead restarted it for round-2 read-only fact check. :: P1-02 README lines 14, 76, 102; own screenshots 06/07/08 vs P1-01 07; hidumper 5557 reports EXPAND now
+  P1-02-R2-LOW-02 [LOW (evidence form, pre-state not captured)] combo-history-drawer-back and after-continue-list are post-action dumps only: they prove history-without-drawer / list-without-dialog and timestamps (17:22:16 / 17:22:02) plus the prior dialog dump (17:21:59), but there is no dump showing the drawer actually open on history before Back or a click trace for 继续使用; combined with source order and lead test sequence, acceptable as device-test evidence with an evidence-form caveat. :: ui/combo-history-drawer-back.txt (history page only), ui/after-continue-list.txt vs ui/back-from-list-leave-dialog.txt, no pre-state combo screenshot/dump
+  P1-02-R2-INFO-01 [INFO (timeline note)] Both emulators updateTime precede final HAP mtime: phone 17:20:15.662, widefold 17:20:14.740 vs HAP 17:20:18.222; explainable by identical-source incremental rebuild refreshing HAP mtime 2.5s after install; round-2 build from same tree produced same sha/size/mtime :: uiautomator bm dump (read-only) updateTime 1797585615662 / 1797585614740; decoded 17:20:15.662 / 17:20:14.740; build-check-round2.txt
+  P1-02-R2-LOW-03 [LOW (docs sync, non-blocking)] capabilities §8/workspace P1 note still say 二轮复核待回填 and READMEs title "待二轮复核"; P1-01 README §4 #7 says 设置与关于 below initial viewport although P1-02 dump/README show it fully visible (bottom 1726 <= viewport 1752). Lead to fix in round-2 docs commit. :: docs/native-capabilities.md line 275; docs/native-workspace.md line 101; P1-01 README 78; P1-02 README 50/85; actual dump Scroll 421..1752
+
+PASS: true

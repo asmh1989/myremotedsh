@@ -1,0 +1,28 @@
+P1-03c final HAP facts (lead author record; captured 2026-12-18 21:29 +08)
+================================================================================
+path: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+size: 3,439,366 bytes
+mtime: 2026-12-18 21:29:28.857 +08 (author record from Get-Item; final JPEG/dir mtime is conversion time)
+sha256: 737c3006ff1adc7f809a24f8b71b0486a687e77b42314bbdc0baf0d75f6621c9
+
+builds in this slice: 1 (one successful build; no failed/abandoned build, no rejected HAP)
+build log: build.txt
+  - cwd D:\git\myremotedsh\app
+  - ohpm install --all (0s 31ms)
+  - hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+  - BUILD SUCCESSFUL in 10 s 50 ms; 33 tasks in total: 17 executed, 16 up-to-date
+  - warnings are the same known pre-existing ArkTS warning set (PairingApi createRandom/generateRandomSync x2,
+    MarkdownView x2, ConversationView x1, NativeWorkspacePage animateTo x2, Index x2); no new module is named
+    and no new warning was introduced by the P1-03c edits (existing NativeWorkspacePage line numbers shifted).
+
+device install (one install, no reinstall after evidence):
+  - hdc -t 127.0.0.1:5555 install -r <HAP> -> "install bundle successfully"
+  - bm dump -n com.asmh1989.dshremote:
+      firstInstallTime 1797501348643
+      installTime      1797582584917 (unchanged from P1-04d)
+      updateTime       1797600584546 = 2026-12-18 21:29:44.546 +08
+  - launch: aa force-stop com.asmh1989.dshremote; aa start -a EntryAbility -b com.asmh1989.dshremote
+  - after final cold restart: aa dump -l -> Mission ID #137, state #FOREGROUND, app state #FOREGROUND
+
+device: dsh_remote_api26 / 127.0.0.1:5555 / HarmonyOS 7.0.0 / API 26 / 1320x2232 px / 440x744 vp / dark single column
+host: http://2.0.1.2:3092 ; runtime %TEMP%\dsh-native-p04 ; DSH 0.3.0-rc.3 ; no Host restart or reinstall this slice

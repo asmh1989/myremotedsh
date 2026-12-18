@@ -1,0 +1,94 @@
+P1-03c UI evidence summary (lead author record; 18 JPEG + 19 dump, 2026-12-18 21:29:53–21:34:36 +08)
+=========================================================================================================
+Screenshots: final-01..18-*.jpeg (1320x2232, converted from raw screenCap PNGs at ~21:35; JPEG mtime is
+conversion time, not capture time). Dumps: ui-01..18-*.txt (same stage; each header Generated has the
+capture time, second precision) plus ui-19-expanded-restored.txt (dump-only after expanding B; no JPEG).
+The dump text converter is P1-04d's ui-dump.cjs (same output format; raw JSON not retained). All images
+were taken on the final HAP 737c3006… after one install; only force-stop/start cold restart at ~21:33:03.
+Stage times below are the dump Generated/console capture times (+08).
+
+Step  Time      Files                                              Observed (from JPEG + dump)
+----  --------  -------------------------------------------------  ----------------------------------------------------------------
+01    21:29:53  final-01-official-tree-baseline.jpeg / ui-01-…     Official tree baseline after install+launch: header 项目树：Host 项目 2 个 +
+                                                               未分组会话 18 个（workspace/follow）; summary 共 23 个会话 · Host 项目 2 个 · 未分组 18;
+                                                               已归档 0; 归档状态 workspace/follow 已连通 · 已归档 0; B first (共 2 · 空对话 1)
+                                                               with 同名·按路径区分 + Host 项目 badge, rows 新会话 then P0-04 同名目录 B; A below
+                                                               (共 3 · 空对话 1); no banner/menu; search empty; 全部 selected.
+02    21:30:15  final-02-project-a-and-ungrouped.jpeg / ui-02-…   Scroll down (no write): A group (same-name, path a, 共 3 · 空对话 1) rows
+                                                               P0-04 只读工具会话 / P0-04 多轮会话（4 轮）/ P0-04 空对话（未发消息）; below it
+                                                               未分组会话 [未分组] 未加入任何 Host 项目 · 按最近更新, 共 18 个会话 · 空对话 8,
+                                                               rows start P1-04c 重命名核对 (session-0eedc011…) then 对话阅读器就绪; ungrouped
+                                                               header has 置顶/收起 but NO 新建.
+03    21:30:48  final-03-search-query-keyboard.jpeg / ui-03-…    Search field value=重命名核对 (keyboard open): header 项目树：Host 项目 0 个 +
+                                                               未分组会话 1 个; 匹配 1 / 23 · Host 项目 0 个 · 未分组 1; 清除 visible; result row not fully
+                                                               visible due to keyboard (only summary/label verified in this frame).
+04    21:30:56  final-04-search-ungrouped-result.jpeg / ui-04-…  Back dismisses keyboard: 匹配 1 / 23; 状态筛选：全部 · 匹配中运行中 0 · 空对话 1 ·
+                                                               仅当前列表 · 分组：Host 项目 + 未分组; only group 未分组会话 [未分组] 匹配 1 个会话 ·
+                                                               空对话 1, row P1-04c 重命名核对. Search is local; no session/search.
+05    21:31:04  final-05-project-a-pinned-local.jpeg / ui-05-…   Tap 清除 then local 置顶 on A (first row after clear was A's 置顶 at
+                                                               (966,2072)): A moves first with 已置顶 (共 3 个会话 · 空对话 1 · 已置顶; button
+                                                               reads 已置顶); B second; header still Host 项目 2 + 未分组 18; summary 23/2/18.
+                                                               Local preference only (no Host write; does not touch pinnedSessionIds).
+06    21:31:10  final-06-project-order-restored.jpeg / ui-06-…   Tap 已置顶 on A -> A unpinned; B first, A second (Host items order restored);
+                                                               23/2/18; B 共 2/空对话 1; no 已置顶 label; same counts as 01 (layout differs
+                                                               only by scroll/top state). Confirms local pin toggles UI order, not Host.
+07    21:31:30  final-07-menu-ungrouped-row.jpeg / ui-07-…       Scroll to ungrouped target, long-press row (660,1950): 会话操作 sheet title,
+                                                               target P1-04c 重命名核对, origin 未分组会话 · %TEMP%\dsh-p0-test\native-p04\a\same-name,
+                                                               actions 重命名会话 / 归档会话 / 取消; no RPC.
+08    21:31:36  final-08-archive-confirm.jpeg / ui-08-…          Tap 归档会话: dialog 归档会话; explains only archivedSessionIds changes,
+                                                               deletes nothing, hidden by default, restorable; one RPC + fresh baseline,
+                                                               no auto retry; 确认归档 / 取消; full Session ID session-0eedc011-2f71-421d-
+                                                               880d-a47817f1bb04. No RPC until confirm.
+09    21:31:45  final-09-post-archive-midscroll.jpeg / ui-09-…   After 确认归档 (W1) the list is mid-scroll: B (2/1), A (3/1), top of
+                                                               未分组会话 visible; banner buttons are above viewport; summary/banner text not
+                                                               readable in this frame. Kept as sequence evidence only; counts/banner are
+                                                               proven by ui-10 after scrolling to top. (Not a separate success claim.)
+10    21:32:06  final-10-archive-success-counts.jpeg / ui-10-…   Scrolled top: 已归档 1 selected; banner 会话已归档 / 已归档并回读：P1-04c
+                                                               重命名核对（archived 1 项 · 159 ms） + 查看已归档/关闭; 归档状态 … 已归档 1;
+                                                               header Host 项目 2 + 未分组 17; 共 22 个活跃会话 · 已归档 1 · Host 项目 2 个 ·
+                                                               未分组 17; target absent from default active rows.
+11    21:32:12  final-11-archived-view-ungrouped.jpeg / ui-11-…  Tap 查看已归档: 已归档 1 selected; header Host 项目 0 + 未分组 1;
+                                                               已归档 1 个会话 · Host 项目 0 个 · 未分组 1; 视图：已归档 · 匹配中运行中 0 · 空对话 1 ·
+                                                               仅当前列表 · 分组：Host 项目 + 未分组; only 未分组会话 group (1/空对话 1)
+                                                               with row P1-04c 重命名核对; no Host project groups/新建.
+12    21:32:20  final-12-archived-restore-menu.jpeg / ui-12-…   Long-press archived row: 会话操作; origin 未分组会话 · %TEMP%\…\a\same-name;
+                                                               menu only 恢复会话 + 取消 (no rename/archive); restore wording one
+                                                               workspace/unarchiveSession + fresh baseline, no auto retry. No write.
+13    21:32:25  final-13-restore-confirm.jpeg / ui-13-…          Tap 恢复会话: dialog 恢复会话; removes from archived set, deletes nothing;
+                                                               one RPC + fresh baseline; 确认恢复 / 取消; full Session ID. No write yet.
+14    21:32:35  final-14-restore-success.jpeg / ui-14-…          Confirm restore (W2): banner 会话已恢复 / 已恢复并回读：P1-04c 重命名核对
+                                                               （archived 0 项 · 38 ms） + 查看全部会话/关闭; 已归档 0; header Host 项目 2 +
+                                                               未分组 18; 共 23 个会话 · Host 项目 2 个 · 未分组 18; auto back to default
+                                                               list; target back in ungrouped (not on screen in this frame).
+15    21:32:46  final-15-create-in-host-project-b.jpeg / ui-15-… Tap 关闭 then 新建 in B (first same-name group, path b) (W3): banner
+                                                               会话已新建 / 已新建并回读：新会话 · 项目 same-name · cwd %TEMP%\dsh-p0-test\
+                                                               native-p04\b\same-name · Host 项目成员已回读（103 ms） + 打开新会话/关闭;
+                                                               summary 共 24 个会话 · Host 项目 2 个 · 未分组 18; B 共 3 个会话 · 空对话 2;
+                                                               new 新会话 row first under B (session-814ba92c-3295-46fd-9962-…).
+16    21:33:09  final-16-cold-restart-persisted.jpeg / ui-16-…   After aa force-stop/start: no banner; header Host 项目 2 + 未分组 18;
+                                                               共 24 个会话 · Host 项目 2 个 · 未分组 18; B first (共 3 · 空对话 2) with
+                                                               new 新会话 first, old 新会话 (a296…) second; 已归档 0; 刷新于 21:33 · 34 ms;
+                                                               workspace/follow 已连通. Cold-start baseline confirms membership persists.
+17    21:34:22  final-17-blank-filter-counts.jpeg / ui-17-…      Tap 空对话: header Host 项目 2 + 未分组 8; 匹配 11 / 24 · Host 项目 2 个 ·
+                                                               未分组 8; 状态筛选：空对话 · 匹配中运行中 0 · 空对话 11 · 仅当前列表 ·
+                                                               分组：Host 项目 + 未分组; B 匹配 2 个会话 · 空对话 2 (rows new + a296);
+                                                               A group follows; no match suppression beyond filter.
+18    21:34:29  final-18-project-b-collapsed-local.jpeg / ui-18-… Tap 全部 then local 收起 on B: 共 24 / Host 项目 2 / 未分组 18; B header
+                                                               only (same-name, path b, 共 3 · 空对话 2, button 展开), B rows hidden;
+                                                               A visible next (共 3 · 空对话 1); ungrouped below. Local preference only.
+19    21:34:36  ui-19-expanded-restored.txt (dump-only)          Tap 展开 on B: B rows restored (new 新会话 first at top 1525, second at 1722;
+                                                               B 共 3 · 空对话 2; button 收起 back); 共 24 / Host 项目 2 / 未分组 18. No
+                                                               JPEG was captured for this final restored state; 16 is the screenshot of the
+                                                               same restored expanded layout before the filter/collapse experiments.
+
+Notes / evidence limits
+-----------------------
+- 18 JPEG + 19 dump (ui-19 dump-only). All screenshots are 1320x2232; final JPEGs are converted/copied
+  after capture, so their filesystem mtime is conversion time; stage times are in each ui-*.txt Generated.
+- 09 is a mid-scroll post-archive frame; it does not by itself show the banner/summary—use 10/11 + hilog.
+- No intermediate Host raw snapshot exists while archived (see device-facts.txt); archive intermediate
+  is evidenced by ui-10/11 + hilog lines; final Host snapshot confirms archived [] and restored counts.
+- No non-empty pinnedSessionIds state existed on device (always []); pin-first session ordering is
+  pure-unit-tested only. Local project pin (05/06) is NOT Host pinSession and does not change pinnedSessionIds.
+- No device injection of errors, ws follow failure, empty items, unknown/duplicate member ids, non-empty
+  pins, origin=subagent/side rows, project CRUD, session pin/unpin, or project/session manual drag order.

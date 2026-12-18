@@ -1,0 +1,165 @@
+{
+  "schema": "dsh-native-p1-03c/host-create-readback@1",
+  "sanitized": true,
+  "note": "Before = read-only snapshot before install. After = read-only snapshot after one user-triggered session/create {workspaceId} in Host project B (new session session-814ba92c-3295-46fd-9962-ac26d6ae1fa3). No session was deleted; rc.3 has no session/delete.",
+  "origin": "http://2.0.1.2:3092",
+  "captureTimesUtc": {
+    "before": "2026-12-18T13:29:42.641Z",
+    "after": "2026-12-18T13:32:53.637Z"
+  },
+  "counts": {
+    "before": 23,
+    "after": 24,
+    "added": 1,
+    "removed": 0
+  },
+  "addedSessionIds": [
+    "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3"
+  ],
+  "removedSessionIds": [],
+  "changedExistingSessionIds": [],
+  "addedRows": [
+    {
+      "sessionId": "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+      "title": null,
+      "cwd": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+      "blank": true,
+      "running": false,
+      "agentAvailable": true,
+      "formatStatus": "current",
+      "projectionsKind": "sequenced",
+      "projectionsAsOfSeq": 2,
+      "updatedAt": 1797600761919,
+      "updatedAtIso": "2026-12-18T13:32:41.919Z"
+    }
+  ],
+  "newSession": {
+    "sessionId": "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+    "title": null,
+    "cwd": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+    "blank": true,
+    "running": false,
+    "agentAvailable": true,
+    "updatedAt": 1797600761919,
+    "updatedAtIso": "2026-12-18T13:32:41.919Z"
+  },
+  "workspaceCounts": {
+    "before": [
+      {
+        "title": "same-name",
+        "sessionIds": 2
+      },
+      {
+        "title": "same-name",
+        "sessionIds": 3
+      }
+    ],
+    "after": [
+      {
+        "title": "same-name",
+        "sessionIds": 3
+      },
+      {
+        "title": "same-name",
+        "sessionIds": 3
+      }
+    ]
+  },
+  "workspaceGroups": {
+    "before": [
+      {
+        "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+        "sessionCount": 2,
+        "sessionIds": [
+          "session-a2962f22-26a1-48ed-9564-266919f1d270",
+          "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+        ],
+        "firstTitle": null
+      },
+      {
+        "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+        "sessionCount": 3,
+        "sessionIds": [
+          "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+        ],
+        "firstTitle": "P0-04 只读工具会话"
+      }
+    ],
+    "after": [
+      {
+        "workspaceId": "0dc16202-9c2b-4968-8b92-f829ab296e62",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\b\\same-name",
+        "sessionCount": 3,
+        "sessionIds": [
+          "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+          "session-a2962f22-26a1-48ed-9564-266919f1d270",
+          "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+        ],
+        "firstTitle": null
+      },
+      {
+        "workspaceId": "74bf1a10-0c11-4a26-9ed1-4f6b95305bac",
+        "title": "same-name",
+        "path": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name",
+        "sessionCount": 3,
+        "sessionIds": [
+          "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+          "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+          "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+        ],
+        "firstTitle": "P0-04 只读工具会话"
+      }
+    ]
+  },
+  "workspaceItemsIdenticalExceptFirstProjectMembership": {
+    "projectB": {
+      "beforeSessionIds": [
+        "session-a2962f22-26a1-48ed-9564-266919f1d270",
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+      ],
+      "afterSessionIds": [
+        "session-814ba92c-3295-46fd-9962-ac26d6ae1fa3",
+        "session-a2962f22-26a1-48ed-9564-266919f1d270",
+        "session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6"
+      ],
+      "newSessionPrepended": true,
+      "previousMembersKeptInOrder": true
+    },
+    "projectA": {
+      "beforeSessionIds": [
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+      ],
+      "afterSessionIds": [
+        "session-95f8fb94-6cb6-4481-9474-9761e75eac2e",
+        "session-26d59014-0e2b-4762-b20a-7cff453f774e",
+        "session-f7ef31a0-fd60-4921-a804-143f96f95688"
+      ],
+      "unchanged": true
+    }
+  },
+  "archivedSessionIds": {
+    "before": [],
+    "after": [],
+    "unchanged": true
+  },
+  "pinnedSessionIds": {
+    "before": [],
+    "after": [],
+    "unchanged": true
+  },
+  "ungroupedSets": {
+    "beforeCount": 18,
+    "afterCount": 18,
+    "identical": true,
+    "addedNewSessionUngrouped": false
+  }
+}

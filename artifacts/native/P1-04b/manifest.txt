@@ -1,5 +1,5 @@
 == P1-03b/04b cwd new-session slice evidence manifest (lead self-test + red independent review; closed; slice only) ==
-generatedAt: 2026-12-18T21:09:06.277+08:00 (P1-04d follow-up ONLY: README later-state note appended; author leak-scan recomputed; manifest hashes refreshed; historical screenshots/dumps/JSONL/red-audit/red conclusions unchanged)
+generatedAt: 2026-12-18T21:37:24.068+08:00 (P1-03c follow-up ONLY: README later-state note appended; author leak-scan recomputed; manifest hashes refreshed; historical screenshots/dumps/JSONL/red-audit/red conclusions unchanged)
 status (at P1-04b review, historical): red-verifier 2026-12-18 20:20 +08 => PASS WITH RESERVATIONS (slice only); no outstanding must-fix, on object HEAD 5ad1e4dd58ad70745fd42653b3fe61d18d5bd714 (feat d895311d + docs 5ad1e4d; baseline 1958104) / final HAP 21bd2af263ef9bdbab9cc87b4ba98f903232079d4344c0e842a693f7b3f435fd (3,192,926 B, mtime 2026-12-18 20:08:26.540 +08); device updateTime 1797595708834 = 20:08:28.834 +08; Mission #129 FOREGROUND; 7 screenshots + 7 ui-*.txt dumps; 122/122 unit tests; red review: red-audit/review.md; acceptance: docs/native-acceptance.md SS4K.6/SS4K.7. P1-03/04/05 full items NOT passed; P1 boxes remain [ ]; P2 boxes [ ]; P0/P1-01/P1-02/P2-01/02/03/P2-04a history unchanged.
 scope: slice only (P1-03 cwd create+readback / P1-04 new session, cwd fallback). leak-scan.cjs/leak-scan.txt are the author scanner (excludes red-audit); red did the full-repo scan: 1,261 texts / 419 known runtime values / 0 hits; high-risk 0; new user-path 0; 7 images secret/path 0/0. author scan final at P1-04b closure: 26 texts, 0 new high-risk, 1 pre-existing P0-06 baseline (unchanged by P1-04c closure follow-up).
 host state at P1-04b closure (historical, 20:08 +08): 23 sessions / 2 projects (A 21 / blank 9, B 2 / blank 1, 0 running); one new blank session session-0eedc011-2f71-421d-880d-a47817f1bb04 (Host title null, UI fallback 新会话; 3 hidden init events, 0 messages). Host list before 22 / after 23; added 1, existing changed 0, removed 0. P2-04a main session runtime unchanged 162/18/15/0/123. workspace.json unchanged (official workspace members a 3 / b 2; new session not joined to workspace/follow membership).
@@ -10,7 +10,7 @@ low items at closure (P1-04b): L1 device-facts timeline now uses actual dump Gen
 limits: errors / uncertain receipt / missing id / cwd mismatch / readback failure / no-project guard / double-tap are code+unit only, not device-injected; rename, archive/restore, delete, long-press menu, pending/unread, lazy loading and workspace/follow were not implemented by P1-04b (rename + a rename-only long-press menu later added by P1-04c slice only); only 440vp dark single-column successful path was device-tested.
 
 files: 44
-7eb0834105e6a33e6646b15e23693cf3f2e7f121b643f58cfd3af46c7df5ae44      24596  README.md
+f3a8ba2d5e336dde532c590ecfc93d3c474a0a5354031d5f3e5cbd94ecf4a979      25391  README.md
 ae62e50a9d4e8cf8805a60d71c36eb82c0ab65bc998a4ff413be9ae4d3f2f5c9       4312  build.txt
 6b777e0bad2bdb789b3b4325aaa151707e55ec9912dc8027901e8f96937d9824       4939  device-facts.txt
 dd6b883acddd9f32b2af2c6fbdb58bea9ec59e8749111d60bf7f81169f16da55     196478  final-01-before-create.jpeg
@@ -26,7 +26,7 @@ dba87c2451019e06a915e0c2ddfc09c7ed3ba098b71a346761536cc9df70a20a      10307  hos
 883682ae9589fa9e7ed1bcdb0d443ce06e665717fc90ccfc484ed856d3dbd2aa       9884  host-list-before.json
 3e9ed8f34441619879da0d62333a123fb890b6ecab50827269ab288f5d5dd200       3024  host-readback.txt
 0e5867adb96da4e180d3bc2edb0fd2321bb52443ef1008f4e1eff40bf6dec14e       6107  leak-scan.cjs
-6d966f83765f3e49fc07ce3de97d0d48d5e6d8040c9727b4f8b34580e39cc1d0       2122  leak-scan.txt
+0137d89852033478b4170066537c6d53aec2d244c7f89f4ab45b914332a3d1f5       2122  leak-scan.txt
 de569fde0e025627e36fd24c38cdaeefa5e5bba78ef404c496233653084b05f5      12007  red-audit/evidence-check.mjs
 6f70b5658db9a59bd8432f01f8f2b54e1842274bdc3bc4ff83e5de63c5a1388c       2833  red-audit/evidence-check.txt
 fa90795d98e1e450edca6ad6696dcb2c61965ae7dae90f4110b1aae22f96bbbf      10568  red-audit/hash-check.mjs

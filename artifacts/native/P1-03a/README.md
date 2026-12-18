@@ -92,3 +92,5 @@
 - 关联：`docs/native-workspace.md` 插入进展（P1-03a/04a/05a）、`docs/native-capabilities.md` §11、`docs/native-acceptance.md` §4J（red 结论 §4J.6、收口 §4J.7）、[`red-audit/review.md`](red-audit/review.md)、`artifacts/native/P2-04/README.md`（P2-04a 封存 + 后续设备状态）。
 
 > **后续状态（P1-04d，2026-12-18 21:08 +08；仅补充，不改本切片结论/历史证据）**：P1-03a 之后的新建（P1-04b）、重命名（P1-04c）、归档/恢复与 `workspace/follow` baseline（P1-04d，见 ../P1-04d/README.md）已依次接入；当前设备/本地 HAP 为 P1-04d `98d7a7ba…`/3,398,419 B/21:01:37.329；Host 仍 23 会话 / 2 项目（A 21/9、B 2/1 仅 Host 快照），P2-04a 主会话 162/18/15/0/123 未变；本切片 22 会话快照/13 图等为历史。P1-03/04/05 完整仍未通过、三框/P2 六框仍 `[ ]`；官方项目树/成员、待处理/未读、分页懒加载、删除确认仍未做。
+
+> **后续状态（P1-03c，2026-12-18 21:38 +08；仅补充，不改本切片 19:49–19:50 证据/结论）**：P1-03c 在此之后接入了 Host 官方项目树/未分组会话/按项目 workspaceId 新建归属（见 [rtifacts/native/P1-03c/README.md](../P1-03c/README.md)）；本切片 cwd 分组现在仅在 workspace/follow 未 ready 或 items 为空时作为降级路径，P1-03a 的历史 cwd 偏好/搜索/筛选证据保持封存。当前设备/本地 HAP 为 P1-03c 737c3006…/3,439,366 B/21:29:28.857；Host 24 会话/2 项目（B 3、A 3、未分组 18）、archived []、pinned []（P1-03c 一次新建新增 session-814ba92c…，不可回滚；P1-04d 历史 23 会话快照仍为历史）。P1-03c 仍仅切片，P1-03/04/05 完整仍未通过、P1 三框/P2 六框仍 [ ]；项目 CRUD/排序/远端 pin/待处理未读/删除确认等仍未做。

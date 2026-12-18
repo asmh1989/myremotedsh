@@ -1,0 +1,123 @@
+P1-03c device facts / time / write ledger (lead author record, 2026-12-18 21:29–21:34 +08)
+================================================================================================
+All clock times are Asia/Shanghai (+08) unless marked UTC. Screenshot/dump stage times are the
+author console capture timestamps; each ui-*.txt "Generated" is second-precision. The JPEG files in
+this directory were converted/copied after capture (directory mtime later than capture); final JPEG
+mtime is NOT capture time. HAP mtime and bm updateTime above are OS millisecond facts. Host snapshot
+capturedAt values come from the JSON (UTC; converted here to +08). Raw uitest dumpLayout JSON files
+and the raw PNG captures were not retained; only the converted ui-*.txt dumps and JPEGs are in repo.
+
+Device / binding
+----------------
+- device: dsh_remote_api26 / 127.0.0.1:5555 / HarmonyOS 7.0.0 / API 26 / 1320x2232 px / 440x744 vp /
+  dark single-column phone layout.
+- app bundle: com.asmh1989.dshremote ; ability EntryAbility.
+- HAP: 3,439,366 B / mtime 2026-12-18 21:29:28.857 / SHA-256 737c3006ff1adc7f809a24f8b71b0486a687e77b42314bbdc0baf0d75f6621c9.
+- install (once): updateTime 1797600584546 = 21:29:44.546 ; installTime 1797582584917 unchanged ;
+  firstInstallTime 1797501348643. No reinstall after evidence started.
+- Host: real http://2.0.1.2:3092 ; runtime %TEMP%\dsh-native-p04 ; no Host stop/start/reinstall.
+- cold restart: aa force-stop + aa start at ~21:33:03 ; after restart Mission #137 state #FOREGROUND.
+- credentials/cookies/owner URL/pairing code were never printed or written to repo; Host snapshots
+  sanitized every user-profile prefix to %TEMP%.
+
+Host snapshots (sanitized; raw captures stayed in %TEMP%)
+----------------------------------------------------------
+- host-list-before.json : capturedAt 2026-12-18T13:29:42.641Z = 21:29:42.641 +08 ; 23 sessions ;
+  workspace items B(2 members: session-a2962f22…, session-9046f7db…), A(3 members: session-95f8fb94…,
+  session-26d59014…, session-f7ef31a0…); archivedSessionIds []; pinnedSessionIds []; ungrouped 18.
+- host-list-after.json  : capturedAt 2026-12-18T13:32:53.637Z = 21:32:53.637 +08 ; 24 sessions ;
+  B(3 members: session-814ba92c… prepended, then a2962f22…, 9046f7db…), A(3 members unchanged);
+  archivedSessionIds []; pinnedSessionIds []; ungrouped 18 (same 18 ids as before).
+- host-create-readback.json : computed from the two snapshots above. Added 1, removed 0,
+  changedExistingSessionIds []; every existing row JSON-byte-identical; new session is NOT ungrouped
+  (it is B's first member); archived/pinned unchanged; A ids unchanged; B old members kept in order.
+- Note: NO intermediate raw Host snapshot was captured while the target was archived. The archive
+  intermediate state is evidenced by device UI dumps (ui-10 archived 1 / 22 active / 17 ungrouped;
+  ui-11 archived view ungrouped 1), hilog "workspace follow ready: items=2 archived=1" and
+  "archive verified: desired=true archivedCount=1", then by the restore dumps/hilog and the final
+  Host snapshot archived []. This is disclosed as a limitation; do not imply a host-list-archived.json.
+
+New session created by the one device session/create {workspaceId} write
+-----------------------------------------------------------------------
+- sessionId: session-814ba92c-3295-46fd-9962-ac26d6ae1fa3
+- title: null (UI renders 新会话), blank: true, running: false, agentAvailable: true
+- cwd: %TEMP%\dsh-p0-test\native-p04\b\same-name
+- updatedAt: 1797600761919 ; updatedAtIso: 2026-12-18T13:32:41.919Z (= 21:32:41.919 +08)
+- projectionsAsOfSeq: 2, formatStatus: current (from host-list-after.json)
+- project B workspaceId: 0dc16202-9c2b-4968-8b92-f829ab296e62
+- project A workspaceId: 74bf1a10-0c11-4a26-9ed1-4f6b95305bac
+- origin: before 23 rows all empty; after 24 rows all empty/undefined (current fixture contains no
+  subagent/side rows; helper does not filter origin — see README limits).
+
+Write ledger (all writes were explicit user taps; once each; no automatic retry; no optimistic success)
+----------------------------------------------------------------------------------------------------
+Total device writes = 3 : one archive + one unarchive + one session/create. No preflight writes in
+this slice. Local search / project pin / project collapse / filter / refresh / cold restart are local
+reads/preferences, not Host writes. No workspace/* write other than archive/unarchive; no pinSession/
+unpinSession; no rename/delete; no session/search; no create workspace/delete workspace.
+  W1 archive    : 21:31:40 +08 (hilog workspace follow ready archived=1, archive verified desired=true at
+                  21:31:40.238) — 确认归档 tap -> one workspace/archiveSession {request:{sessionId:
+                  session-0eedc011-2f71-421d-880d-a47817f1bb04}} + reopen workspace/follow for a fresh
+                  baseline. UI banner archived 1 项 · 159 ms (ui-10, 21:32:06). Target is an ungrouped
+                  non-member blank session (P1-04c 重命名核对). No session/message deletion.
+  W2 unarchive  : 21:32:29 +08 (hilog workspace follow ready archived=0, archive verified desired=false at
+                  21:32:29.906) — 确认恢复 tap -> one workspace/unarchiveSession {request:{sessionId:
+                  same target}} + fresh baseline. UI banner archived 0 项 · 38 ms (ui-14, 21:32:35);
+                  archived view auto-returned to default list.
+  W3 create     : 21:32:41 +08 (hilog create verified cwd matched; list count=24 at 21:32:41.353) —
+                  tap 新建 on Host project B (first same-name group, path b) -> one session/create
+                  {request:{workspaceId: 0dc16202-9c2b-4968-8b92-f829ab296e62}} (no cwd field, no
+                  idempotency key, no retry). UI banner: 已新建并回读：新会话 · 项目 same-name · cwd
+                  %TEMP%\dsh-p0-test\native-p04\b\same-name · Host 项目成员已回读（103 ms） (ui-15,
+                  21:32:46). session/list readback verified cwd; membership indication came from the
+                  workspace/follow state containing the new id under B. Host after snapshot confirms
+                  the new row and B's prepended sessionIds. No raw mux frame log was saved; the
+                  pure helper's upsert path is unit-tested and the visible banner reads Host 项目成员已回读.
+- W1/W2/W3 are reflected in device writes; P1-04d historical evidence and 23-session baseline remain
+  historical. Final current Host state is 24 sessions (B 3 / A 3 / ungrouped 18), archived [], pinned [].
+- Device did NOT execute: pinSession / unpinSession / workspace/rename / workspace/create / workspace/delete /
+  insertBefore / archiveAllSessions / session/rename / session/delete (rc.3 has no session/delete).
+- Device DID perform read-only session/list probes, workspace/follow initial baseline + upsert(s) +
+  fresh baselines after archive/unarchive, cold-start baseline. Search and local preferences are local.
+
+Timeline (author console record; second-level unless ms given)
+---------------------------------------------------------------
+21:29:28.857  HAP built (size/hash above); only build this slice.
+21:29:42.641  host-list-before captured (23 sessions, B2/A3, ungrouped 18, archived []).
+21:29:44.546  HAP installed (bm updateTime 1797600584546).
+21:29:46.480  hilog probe ready head=200 count=23; 21:29:46.541 list loaded count=23 elapsedMs=61;
+              21:29:46.807 workspace follow ready items=2 archived=0.
+21:29:53      final-01 screenshot/dump: official tree baseline 23 / Host 项目 2 / 未分组 18.
+21:30:15      final-02: scroll to A project group (3 rows) and 未分组会话 header (18, 8 blank), target first.
+21:30:48      final-03: search 重命名核对 typed; keyboard shown; header Host 项目 0 + 未分组 1; 匹配 1/23.
+21:30:56      final-04: keyboard dismissed; 未分组会话 one row P1-04c 重命名核对; 匹配 1/23.
+21:31:04      final-05: after 清除 and local 置顶 on A; A first with 已置顶; Host order B→A no longer default.
+21:31:10      final-06: local unpin A; B first, A second (Host item order restored); 23/2/18.
+21:31:30      final-07: long-press ungrouped target row; menu shows 未分组会话 · %TEMP%…\a\same-name,
+              重命名会话 / 归档会话 / 取消.
+21:31:36      final-08: archive confirm dialog (no RPC yet); only one archive + fresh baseline promised.
+21:31:40.238  W1 hilog: workspace follow ready archived=1; archive verified desired=true archivedCount=1.
+21:31:45      final-09: immediate post-archive mid-scroll view (B2/A3, 未分组 header partly visible;
+              banner text above viewport). No banner/summary claim from this frame alone.
+21:32:06      final-10: scrolled top; 已归档 1; banner 已归档并回读 archived 1 项 · 159 ms; summary
+              共 22 个活跃会话 · 已归档 1 · Host 项目 2 个 · 未分组 17.
+21:32:12      final-11: 查看已归档; 已归档 1 个会话 · Host 项目 0 个 · 未分组 1; 未分组会话 one row target.
+21:32:20      final-12: long-press archived row; menu only 恢复会话 + 取消 (with 未分组会话 origin).
+21:32:25      final-13: restore confirm dialog (no RPC yet).
+21:32:29.906  W2 hilog: workspace follow ready archived=0; archive verified desired=false archivedCount=0.
+21:32:35      final-14: 已恢复并回读 archived 0 项 · 38 ms; back to default list 23 / Host 项目 2 / 未分组 18;
+              已归档 0.
+21:32:41.353  W3 hilog: create verified cwd matched; list count=24.
+21:32:46      final-15: 已新建并回读 新会话 · 项目 same-name · Host 项目成员已回读（103 ms）; 共 24;
+              B 共 3 个会话 · 空对话 2; new 新会话 row first under B.
+21:32:53.637  host-list-after captured (24 sessions, B3/A3, ungrouped 18 unchanged, archived/pinned []).
+21:33:03.546  hilog cold-start process: workspace follow ready items=2 archived=0 (list loaded count=24 at 21:33:03.543).
+21:33:09      final-16: after force-stop/start; 24 / Host 项目 2 / 未分组 18; B first with 3 rows (new session
+              first, plus a296/9046); refresh 21:33 · 34 ms; no banner.
+21:34:22      final-17: 空对话 filter selected; 匹配 11/24 · Host 项目 2 个 · 未分组 8; B 匹配 2 个会话 · 空对话 2.
+21:34:29      final-18: 全部 filter restored; local 收起 on B; B header only with 展开; B summary still 共 3/空对话 2;
+              A (3) now directly below; ungrouped 18 (not all visible).
+21:34:36      ui-19 dump-only (no JPEG): after local 展开 on B restored; 共 24 / Host 项目 2 / 未分组 18;
+              B 共 3 · 空对话 2; new 新会话 first; expand button back to 收起.
+21:34:36+     Final current Host state is the after snapshot above; app left on default list with all filters
+              cleared, B/A expanded, B unpinned (local prefs not persisted across restart).

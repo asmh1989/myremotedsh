@@ -1,0 +1,12 @@
+12-18 21:29:46.480 22215 22215 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=23
+12-18 21:29:46.541 22215 22215 I A0d5a0/DshRemoteNative: native list loaded: count=23 elapsedMs=61
+12-18 21:29:46.807 22215 22215 I A0d5a0/DshRemoteNative: native workspace follow ready: items=2 archived=0
+12-18 21:31:40.238 22215 22215 I A0d5a0/DshRemoteNative: native workspace follow ready: items=2 archived=1
+12-18 21:31:40.238 22215 22215 I A0d5a0/DshRemoteNative: native archive verified: desired=true archivedCount=1
+12-18 21:32:29.906 22215 22215 I A0d5a0/DshRemoteNative: native workspace follow ready: items=2 archived=0
+12-18 21:32:29.906 22215 22215 I A0d5a0/DshRemoteNative: native archive verified: desired=false archivedCount=0
+12-18 21:32:41.353 22215 22215 I A0d5a0/DshRemoteNative: native create verified: cwd matched; list count=24
+12-18 21:32:41.353 22215 22215 I A0d5a0/DshRemoteNative: native list loaded: count=24 elapsedMs=30
+12-18 21:33:03.509 23074 23074 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=24
+12-18 21:33:03.543 23074 23074 I A0d5a0/DshRemoteNative: native list loaded: count=24 elapsedMs=34
+12-18 21:33:03.546 23074 23074 I A0d5a0/DshRemoteNative: native workspace follow ready: items=2 archived=0

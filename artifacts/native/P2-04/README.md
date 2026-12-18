@@ -119,3 +119,5 @@
 - 相关说明：`docs/native-capabilities.md` §10、`docs/native-workspace.md` 插入进展（P2-04a）、`docs/native-acceptance.md` §4I（lead 自测 + §4I.6 red 独立复核）、`artifacts/native/P2-01/README.md` 顶部后续设备状态说明。
 
 > **后续状态（P1-04d，2026-12-18 21:08 +08；仅补充，不改本切片 P2-04a 结论/历史证据）**：P2-04a 之后设备/local HAP 先后为 P1-03a/P1-04b/P1-04c，现为 P1-04d `98d7a7ba…`/3,398,419 B/21:01:37.329；P2-04a 主会话 `session-cd93f221…` 仍 162/18/15/0/123，JSONL mtime 19:18:03.828 未变；Host 23 会话/2 项目（A 21/9、B 2/1 仅 Host），P1-04c 新会话被归档后恢复（archived `[]`、workspace.json sha `ae59e6da…`）。P2 六框仍 `[ ]`、P2-04 完整未通过；引用见 ../P1-04d/README.md。
+
+> **后续状态（P1-03c，2026-12-18 21:38 +08；仅补充，不改本切片 P2-04a 结论/历史证据）**：P2-04a 之后设备/local HAP 现为 P1-03c 737c3006…/3,439,366 B/21:29:28.857；Host 24 会话/2 项目（B 3、A 3、未分组 18）、archived []、pinned []（P1-03c 一次 session/create {workspaceId} 新增 session-814ba92c…，不可回滚；P1-04d 历史 23 会话快照仍为历史）。P1-03c 未对 P2-04a 主会话 session-cd93f221… 执行任何写，也未在本次直接重读其 JSONL；P2-04a 原文 162/18/15/0/123、mtime 19:18:03.828 等为历史记录。P1-03c 仍仅切片，P1-03/04/05 完整仍未通过、P1 三框/P2 六框仍 [ ]。

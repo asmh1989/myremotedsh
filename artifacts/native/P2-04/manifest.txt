@@ -1,5 +1,5 @@
 == P2-04a Composer slice evidence manifest (lead evidence + red independent review; closed; device superseded note) ==
-generatedAt: 2026-12-18T21:09:06.277+08:00 (P1-04d follow-up ONLY: README later-state note appended; author leak-scan recomputed; manifest hashes refreshed; historical screenshots/dumps/JSONL/red-audit/red conclusions unchanged)
+generatedAt: 2026-12-18T21:37:24.068+08:00 (P1-03c follow-up ONLY: README later-state note appended; author leak-scan recomputed; manifest hashes refreshed; historical screenshots/dumps/JSONL/red-audit/red conclusions unchanged)
 final HAP at P2-04a review: sha256 2421d8b5064b3a4a99668622f1b93bdb929f55cdb9ea29878036fc172949c666 (3,081,200 B, mtime 2026-12-18 19:16:20.850 +08); device updateTime 1797592587402 = 19:16:27.402 +08; 10 screenshots (final-01..final-10) + 17 ui-final-*.txt + runtime-session-facts from this HAP.
 device superseded: P2-04a HAP 2421d8b5... is superseded by P1-03a c3f2a3c4... (19:49), then P1-04b 21bd2af2... (20:08), and since 20:30:59.052 +08 the device and local HAP are P1-04c HAP 86b647dc4cb71d75004dd0ac6a6cdca4a70a190b3c2276b7cab3b17643893369 (3,281,324 B, mtime 20:30:40.544; Mission #130). P2-04a sealed evidence/red review unchanged; P2-04a main session runtime remains 162/18/15/0/123; Host remains 23 sessions / 2 projects (A 21/blank 9, B 2/blank 1, 0 running) and the P1-04b new session is now renamed P1-04c 重命名核对 (4 hidden events). See README top note and ../P1-04c/.
 red review: red-verifier 2026-12-18 19:31 +08 => pass with reservations (slice only); no must-fix; red-audit/ added by red and included below (12 files; red own hash-check.txt recorded the 36 author files at review time). L1-L4 closure handled in README / docs; author text files are LF; red-audit untouched (5 files contain CRLF), so their listed sha/size are the current worktree bytes; committed blobs follow .gitattributes eol=lf.
@@ -7,7 +7,7 @@ exceptions/timeline: two superseded intermediate builds (4ed93fa8..., 19:05:14; 
 scope: manifest.txt is not listed in itself; includes every retained file under artifacts/native/P2-04 at this closure (author files + 12 red-audit files). leak-scan.cjs/leak-scan.txt are the author scanner; manifest excluded from itself; red files not modified by lead.
 
 files: 48
-224ac97c78a99c7426953a5f7a56d93fca7c81f67c6f88890ad72f0bf9dad5fc      30084  README.md
+9628696e7bd1ce10c4350fa6084ea9a5b65541543af1af495c81651088cb8a29      30762  README.md
 03694bc1fb3203df5e4d9409c3e9bb85c6e3d2f17660bfc0485d1e1d37b0e300       4312  build.txt
 581e0c0c890079cbcbffba1ba7d1e550f910558c7fbdac419dfc4dd1557ff8b0       2177  device-facts.txt
 79364c1093a93d5a297ffd419fb6ef636a4772e5e7229f5adce82e95d600a3b1     185299  final-01-composer.jpeg
@@ -22,7 +22,7 @@ cf810cffeeaa1687e7f043dbb8e4aceb5acb3e6816a3fe037329124aa9e00453     191874  fin
 670c083f5d0a4f41024661a8376e5c9e9df292984e2f02fe9acc989897921df0     221103  final-10-offline-after-restore.jpeg
 e361e146462eb788f6ff1af7d442660074b324f803418913e1c0201d98ffea59       1044  hap-facts.txt
 745aa94850a4a7a3b155346562bcbcd814691eda1eca26d3a93a2b14d5d1311a       5523  leak-scan.cjs
-7a198a879886683110f2fd59bc56052d1d7f0f54c6d967faa335a890aefc604a       1882  leak-scan.txt
+bb9709f87cd0ab526469955b5862c0949e878b040c29e88f958223ad3a9517a8       1882  leak-scan.txt
 b6f6567d2b2616acbd7d249ef552aa875ce322aa1867e56e88f32a2864ae9ead       1289  red-audit/device-check.txt
 1a317421b671c003600398f24f3317fa55789263bdaea9c6a7118d9eb12ee304       4766  red-audit/hash-check.mjs
 edaf3df2fe38b6565d4cd3c8be32b2c72568e97a83eb6588989b6da5cfa6d457       1507  red-audit/hash-check.txt

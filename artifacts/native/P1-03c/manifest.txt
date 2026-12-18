@@ -1,0 +1,63 @@
+== P1-03c official Host project tree + ungrouped sessions + workspaceId create membership slice evidence manifest ==
+generatedAt: 2026-12-18T21:38:19.367+08:00 (author delivery before red review; red-audit not yet included)
+status: lead self-test complete, awaiting red independent review; baseline HEAD bd513723750623063ed6cc16f0b5087fe8f5a085 (P1-04d closure); final HAP 737c3006ff1adc7f809a24f8b71b0486a687e77b42314bbdc0baf0d75f6621c9 (3,439,366 B, mtime 2026-12-18 21:29:28.857 +08, device updateTime 1797600584546 = 21:29:44.546).
+scope: slice only (P1-03 official Host project tree/ungrouped/sessionIds order/pinned-session ordering helper/same-name/local prefs + workspaceId project create membership; regression archive/restore under official tree). NOT P1-03/04/05 complete; P1 three boxes [ ], P2 six boxes [ ]; project CRUD/order/recent/settings/connection details/session search/pagination/unread/delete confirmation (no session/delete in rc.3)/remote pin not done.
+builds: 1 (single successful build; BUILD SUCCESSFUL in 10 s 50 ms; 33 tasks 17 executed/16 up-to-date); no failed/rejected HAP; installs: 1; cold restart -> Mission #137 FOREGROUND.
+host state: before 23 sessions / 2 projects (B 2, A 3, ungrouped 18) archived [] pinned []; after 24 sessions / 2 projects (B 3, A 3, ungrouped 18) archived [] pinned []; added 1 (session-814ba92c-3295-46fd-9962-ac26d6ae1fa3, title null/blank true/running false, cwd %TEMP%\dsh-p0-test\native-p04\b\same-name, updatedAt 1797600761919), removed 0, changedExistingSessionIds []; B sessionIds prepended [814b, a296, 9046], A unchanged, ungrouped id set unchanged; no intermediate raw Host snapshot while archived (disclosed; archive intermediate evidenced by ui-10/11 + hilog + final archived []).
+writes: device = one workspace/archiveSession + one workspace/unarchiveSession + one session/create {request:{workspaceId}} (each behind one explicit tap/confirm; no auto retry); no pre-device write probe; no pinSession/unpinSession/rename/delete/workspace-write; session/create is irreversible (rc.3 has no session/delete) so current Host is 24 sessions and historical P1-04d 23-session snapshots remain historical.
+membership readback: create banner says Host 项目成员已回读（103 ms）; membership came from workspace/follow state containing the new id under project B; no raw mux upsert frame log was retained (disclosed); Host after snapshot and cold-start baseline confirm the new membership.
+pinnedSessionIds ordering: implemented in pure helper and unit-tested only; device pinnedSessionIds was [] throughout; pinSession/unpinSession UI not wired. Local project pin/collapse are local in-memory preferences and not Host writes.
+sanitization: host-list-before.json and host-list-after.json are sanitized copies (23/24 rows); every cwd user-profile prefix replaced with %TEMP%; raw captures and raw uitest dumpLayout JSON are not retained. 18 JPEGs (1320x2232) + 19 ui-*.txt dumps (ui-19 dump-only) retained; JPEG mtime is conversion time, stage times are in ui-*.txt Generated/device-facts.
+author files: 49; red-audit files: 0 (pending red independent review); manifest.txt is not listed in itself; rows are SHA-256 + decimal bytes + two spaces + relative path from worktree bytes.
+limits: errors/rejections/ws failure/empty items/reconnect transient/unknown or duplicate members/non-empty pins/origin=subagent|side/archived intermediate Host snapshot not device-injected or not captured; only 440vp dark single-column emulator and one Host; P1-03/04/05 remain incomplete.
+
+files: 49
+00d85f757faadf8b2bf9e59df7ac20fde48ec12665d9683c5f6e402914551f1b      36101  README.md
+07f3428cb941b598e2e7c5e81c483dbaffb65904141950b697de68dede87f1e8       3970  build.txt
+521a2d45e3f6f26675cb96f4ccc3be9f8a6b4653436fa6d8a687b7a03297c061      10944  device-facts.txt
+2a357d1afea5c56adfdc3d9b06c0c90262a78f3786604452b6a4debaaed09c1c     220673  final-01-official-tree-baseline.jpeg
+687e3e007209072fd0df581065cfe6223650c2d85eac627eab9763d7720c7e37     199000  final-02-project-a-and-ungrouped.jpeg
+c9207b1ac0583a05fcf56d18eeebda624d9937033410fcae031e8fc55ed3a9b5     203579  final-03-search-query-keyboard.jpeg
+5fa8d90a6eb8747c630e91865de9be97f370f43eec97d5a6325f30d184ad02ba     276239  final-04-search-ungrouped-result.jpeg
+e943f9f193e67ed701c339c163bdb00e0594a925d0f070281d84e95f41834ada     223775  final-05-project-a-pinned-local.jpeg
+c2cbd2d7f60e5276e342a5c5945cfa9290c6d90e007fe5636c1b15d7ff0e81a2     220729  final-06-project-order-restored.jpeg
+7a423b4562c7a9c7512430d2b73ba2af5e19553ad0e26df54f2595af157bffce     150224  final-07-menu-ungrouped-row.jpeg
+9290e38cf6cacb8a6d8125c552883274631fbbda940a006e19500ae950baa927     171459  final-08-archive-confirm.jpeg
+5371d4f2dc3de87aa9763043ac3992a04b65eb9b1e9520e8396177245c92da24     194168  final-09-post-archive-midscroll.jpeg
+bfdcc9d61b989ced12451a07a9470c588495831f03e082b5cb54fe528c7f9184     206218  final-10-archive-success-counts.jpeg
+a6ef053f6825ffaebbb4310a49216e3ea3d14dab54c8af13f4f21d5f1d1d4b31     278938  final-11-archived-view-ungrouped.jpeg
+31f4ae20de447699cf1a0e451ae670c3309e035afbbd7dbf341a84d474481569     150096  final-12-archived-restore-menu.jpeg
+7afd94448e2c3d646f32ee68ee8a81386e59f88c1b7cb2526c336acf593b867d     178422  final-13-restore-confirm.jpeg
+359c12a90c4d4b3fcf6d2863d03e0d0630f11814e6cf676a45be8fbb0b0912f4     213390  final-14-restore-success.jpeg
+bb3b7f0a7de00276c50a6f1d670c3ec567e306e34233aa13f6e3887bbc84a4fa     221281  final-15-create-in-host-project-b.jpeg
+84f110830234259739ba5b8b2963b8b10908ab8a6c2bb681020be18bc605d781     214541  final-16-cold-restart-persisted.jpeg
+b97e173222efedd95424fab4788c6642c6dcd8840a53eb4f715bcde797597102     224296  final-17-blank-filter-counts.jpeg
+6fd6003bf8dd137a9430c69a37e87cbfe2c8280b7d03da19579b1c2a18b34d62     224302  final-18-project-b-collapsed-local.jpeg
+aacf7fda6f835213efcf907e214636cd6cbd34a88298667063c3f68303ed12c4       1923  hap-facts.txt
+f193dee3fd9720727bf09281f0ffa1788f7b96f92a10736a9aa8936932e2c44c       1292  hilog-key-lines.txt
+4ec4469162a3e1f823ecbff1abbd54914330edc354ac0d8df32605b05f094c54       4915  host-create-readback.json
+2b88e1fd7570c4225e62f1eb38fa77ad401521642dbdec9d34a70e4abf647418      11750  host-list-after.json
+212a476c1a716f88a70f80ec4eafd0eadf4e8f7238d66b7b994fea8a88d3332c      11269  host-list-before.json
+a45a6ea3b4e40cb43f7d565f5fe7fe8a846ab5c7d16922ed7c51664015402697       6078  leak-scan.cjs
+e1f17b2ab4cfcab6ceb3f7d278de502a7a64c17b6be832377b01fc9d380961ed       2445  leak-scan.txt
+062d32bafef2b09038a719ca83961eb9a322778422a5afa44b93392f29c1aa8e       9094  ui-01-official-tree-baseline.txt
+e902ec1fa7adc7b9fc9282f3d4c78ceec15c4eecd53fac1df915ddc7e2cf7369      10030  ui-02-project-a-and-ungrouped.txt
+01b6830b8a3d9c04f2d2982cb5bf56f0d878fedb61fe9bc98fd22fb69a20ee7e       8985  ui-03-search-query-keyboard.txt
+03d820d9ede91e3bc94ba2fd64f2eff50152dbaac2282c1a3439562e31da5759       8734  ui-04-search-ungrouped-result.txt
+355d4c59b4c778e1604595c4999b6133bcc56494a7d82d77adbae0885341716f       9016  ui-05-project-a-pinned-local.txt
+c1eccd4c63008d7da89ef1ba076598f834dde2664cd66c594768e23f91e13701       9104  ui-06-project-order-restored.txt
+159f7e92fdeebd4bfcb7d97e3ca166ec7887967b966afc592a1e1777c6f3fa35      11243  ui-07-menu-ungrouped-row.txt
+9bb22a032ac5317a4f6a5dc3879d957b755ee46ee3e11599d5c2897a10ee0ef9      11172  ui-08-archive-confirm.txt
+a7e4a09243a1d29e7fb735f4814cb5baf925ed7ca9d776180c62aeb21055e7e6       9970  ui-09-post-archive-midscroll.txt
+ddb1adec5539ce7a7cc269926fd26c96098a0751a5ef2488eaafa45af4707827       8415  ui-10-archive-success-counts.txt
+61f815169389fd0a7ac050d7730459c822c21e78b8b1ff0012cb0b66f49ff338       8730  ui-11-archived-view-ungrouped.txt
+8004fc211e4ce1c859f3559109099e3b80202e1689035b18ac54cfec13891643       9653  ui-12-archived-restore-menu.txt
+94513b2dd313baeb0af0748c2175d73bc75ad98e634c1214b58c5bfd9d92f884       9726  ui-13-restore-confirm.txt
+6049e4c4c32a6e3c574ea894b0c9be0f47c134289c600b03a03a0396c4a84d19       8470  ui-14-restore-success.txt
+456e5ceb5b04ebc41d8286551e49bf429397a09960ad15bf20973a17d94e7c53       8224  ui-15-create-in-host-project-b.txt
+2cee7ad084abfc3324d42f525544ee0c7ba84a92795e0203a6cb50876c990d1f       8918  ui-16-cold-restart-persisted.txt
+bccbfde6f78937c1bf853e367a673feaa06f1ea0d0d382471b94c0d6bbdb78a9       9212  ui-17-blank-filter-counts.txt
+28364b1457953f96bb74ea6c63e07443a3028f093737f0fc10d6597f635abe93       9049  ui-18-project-b-collapsed-local.txt
+7e80fa54f035193b1d67407f2cd6fd541b9950feda4386273e51b725b6720198       8952  ui-19-expanded-restored.txt
+119cb190371e561f066eda0a7b54f35e4851e52c477624f7dbae1eccdc844913      12507  ui-evidence-summary.txt
+7a85bf7eaa931c18bff35422d16187d145777862c79b89adfda55a6ffbc599c2      13578  unit-tests.txt

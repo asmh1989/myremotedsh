@@ -1,5 +1,5 @@
 == P2-04a author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T11:43:41.773Z
+generatedAt: 2026-12-18T11:53:07.280Z
 text files scanned: 44 (P2-04 evidence + changed docs/sources; excludes scanner output and manifest)
 images in P2-04: 10 (final-01-composer.jpeg, final-02-keyboard.jpeg, final-03-draftA-grow.jpeg, final-04-draftB.jpeg, final-05-draftA-restored.jpeg, final-06-send-complete.jpeg, final-07-stop-streaming.jpeg, final-08-stop-confirmed.jpeg, final-09-offline-error.jpeg, final-10-offline-after-restore.jpeg)
 image bytes are not text-scanned; all 10 retained screenshots were manually reviewed: only test prompt/draft text, the seeded %TEMP% cwd, session UUID and localhost/2.0.1.2 origin; no owner URL/token/cookie/pairing code/full deviceId/local user-profile path.

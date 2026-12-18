@@ -2,7 +2,7 @@ Scenario simulation success.
 Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
 # Widget Tree Analysis
 
-- **Generated**: 2026-12-18 19:40:46
+- **Generated**: 2026-12-18 19:49:23
 - **Mode**: Interactive Only
 
 ---
@@ -25,7 +25,7 @@ Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/ana
   - Text 空对话 [id:36] [top: 667, left: 458, width: 199, height: 132]
   - Text 搜索范围：标题 / 目录 / 会话 ID，仅本机当前已加载列表；不调用 session/search、不搜索消息正文。 [id:37] [top: 829, left: 48, width: 1224, height: 96]
   - Text 共 22 个会话 · 2 个项目 [id:39] [top: 955, left: 48, width: 808, height: 44]
-  - Text 刷新于 12-18 19:40 · 28 ms [id:40] [top: 958, left: 856, width: 416, height: 39]
+  - Text 刷新于 12-18 19:49 · 70 ms [id:40] [top: 958, left: 856, width: 416, height: 39]
   - Text same-name [id:44] [top: 1068, left: 87, width: 251, height: 53]
   - Text 同名 · 按路径区分 [id:45] [top: 1073, left: 356, width: 248, height: 44]
   - Text %TEMP%\dsh-p0-test\native-p04\a\same-name [id:46] [top: 1130, left: 87, width: 774, height: 48]
@@ -170,11 +170,10 @@ Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/ana
     - Text 更新 12-17 23:34 [id:252] [top: 5563, left: 126, width: 259, height: 39]
     - Text  · session-a2962f22-26a1-48ed-9564-266919f1d270 [id:253] [top: 5563, left: 385, width: 779, height: 39]
     - Text › [id:254] [top: 5517, left: 1182, width: 18, height: 63]
-  - Row [id:255] [top: 5659, left: 87, width: 1146, height: 173]
-    - Text P0-04 同名目录 B [id:258] [top: 5694, left: 126, width: 894, height: 49]
-    - Text 冷会话 [id:259] [top: 5692, left: 1038, width: 126, height: 53]
-    - Text 更新 12-17 22:24 [id:261] [top: 5760, left: 126, width: 259, height: 39]
-    - Text  · session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6 [id:262] [top: 5760, left: 385, width: 779, height: 39]
-    - Text › [id:263] [top: 5714, left: 1182, width: 18, height: 63]
-  - Text 展开/收起与置顶为本机偏好（仅本次运行，不写远端）；点会话查看对话并发送文本。未接 workspace/follow 官方项目语义；新建/重命名/归档/删除、待处理/未读与分页懒加载为后续 P1-03/04 完整项。 [id:264] [top: 5901, left: 48, width: 1224, height: 144]
+  - Row [id:255] [top: 5659, left: 87, width: 1146, height: 169]
+    - Text P0-04 同名目录 B [id:258] [top: 5692, left: 126, width: 1038, height: 49]
+    - Text 更新 12-17 22:24 [id:260] [top: 5756, left: 126, width: 259, height: 39]
+    - Text  · session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6 [id:261] [top: 5756, left: 385, width: 779, height: 39]
+    - Text › [id:262] [top: 5712, left: 1182, width: 18, height: 63]
+  - Text 展开/收起与置顶为本机偏好（仅本次运行，不写远端）；点会话查看对话并发送文本。未接 workspace/follow 官方项目语义；新建/重命名/归档/删除、待处理/未读与分页懒加载为后续 P1-03/04 完整项。 [id:263] [top: 5897, left: 48, width: 1224, height: 144]
 

@@ -1,9 +1,9 @@
 HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
-sha256: d71661eaeb3dcfa4fc14e6ebe0a123025c59b4cb42b9a76f88677b8444598649
-size_bytes: 3148809
-mtime: 2026-12-18 19:40:35.651 +08:00
-built: HarmonyOS 7 (API 26) debug unsigned (enableSignTask=false); P1-03a/04a/05a native session-list workbench slice: local cwd project grouping, duplicate-name path labels, local search, running/blank filters, local expand + pin, loading/empty/no-match/error states
-build_log: artifacts/native/P1-03a/build.txt -> BUILD SUCCESSFUL in 8 s 403 ms; ArkTS warnings are pre-existing only (PairingApi, MarkdownView, ConversationView, old NativeWorkspacePage animateTo lines, Index)
-unit_tests: 113 pass / 0 fail (node --test tests/unit/*.test.ts; old 102 + session-browser 11)
-device: installed on dsh_remote_api26 (127.0.0.1:5555) 2026-12-18 19:40:38.026 +08 (updateTime=1797594038026; see device-facts.txt)
-notes: this is the only HAP used for the retained P1-03a final-*.jpeg screenshots and ui-*.txt dumps (captured 19:40-19:42). One superseded iteration HAP 7e78d8b9... (3,147,592 B, 19:39:31.072; installed 19:39:38.395) was replaced after an on-device search test exposed stale ArkUI ForEach group rendering; all its screenshots/dumps were deleted before retention. The HAP is not claimed byte-reproducible; it was not rebuilt for red review.
+sha256: c3f2a3c4ea29e9823082ea486764daef2ca5f1b6fad92c287928dc57372e0d56
+size_bytes: 3149022
+mtime: 2026-12-18 19:49:11.701 +08:00
+built: HarmonyOS 7 (API 26) debug unsigned (enableSignTask=false); P1-03a/04a/05a native session-list workbench slice: local cwd project grouping, duplicate-name path labels (counted by distinct cwd groups), local search incl. rendered fallback title labels, running/blank filters, local expand + pin, loading/empty/no-match/error states
+build_log: artifacts/native/P1-03a/build.txt -> BUILD SUCCESSFUL in 6 s 086 ms; ArkTS warnings are pre-existing only (PairingApi, MarkdownView, ConversationView, old NativeWorkspacePage animateTo lines, Index)
+unit_tests: 115 pass / 0 fail (node --test tests/unit/*.test.ts; old 102 + session-browser 13; fixtures use synthetic C:\fixtures\... paths, no real user name)
+device: installed on dsh_remote_api26 (127.0.0.1:5555) 2026-12-18 19:49:16.064 +08 (updateTime=1797594556064; see device-facts.txt)
+notes: this is the only HAP used for the retained P1-03a final-*.jpeg screenshots (13: final-01..11 incl. 02b, 02c) and ui-*.txt dumps (12) captured 19:49-19:50. Three superseded iteration HAPs were replaced and all their screenshots/dumps deleted before retention: (1) 7e78d8b9... / 3,147,592 B / 19:39:31.072 / installed 19:39:38.395 - ArkUI ForEach group key did not refresh on search; (2) d71661ea... / 3,148,809 B / 19:40:35.651 / installed 19:40:38.026 - duplicateName counted sessions instead of distinct cwd groups; (3) 4b2f451c... / 3,148,987 B / 19:46:38.875 / installed 19:46:43.373 - search matched only raw title, not rendered fallback labels 新会话/（无标题）. The HAP is not claimed byte-reproducible; it was not rebuilt for red review.

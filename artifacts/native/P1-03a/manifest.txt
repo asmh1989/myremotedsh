@@ -1,41 +1,43 @@
 == P1-03a/04a/05a session-list workbench evidence manifest (lead self-test; red audit pending) ==
-generatedAt: 2026-12-18T19:45:26+08:00 (lead evidence/docs finalized; before red independent review; author text files LF-normalized)
-final HAP: sha256 d71661eaeb3dcfa4fc14e6ebe0a123025c59b4cb42b9a76f88677b8444598649 (3,148,809 B, mtime 2026-12-18 19:40:35.651 +08); device updateTime 1797594038026 = 19:40:38.026 +08; 12 screenshots (final-01..final-11 incl. final-02b) + 11 ui-*.txt dumps + host-list-snapshot.json + runtime-readback.txt from this HAP.
-scope: manifest.txt not listed in itself; includes every retained file under artifacts/native/P1-03a at this generation (evidence + scripts + README + leak-scan; manifest excluded from leak scan, 34 files). Red audit pending; red-audit/ files will be added by red and manifest regenerated at closure.
-intermediate build: superseded candidate 7e78d8b9... (3,147,592 B, 19:39:31.072; installed 19:39:38.395) had all screenshots/dumps removed; only final d71661ea... evidence retained. Device currently on P1-03a HAP (P2-04a HAP 2421d8b5... superseded; its evidence frozen). P2-04a README/manifest/leak-scan got a device-state note only (outside this manifest scope).
+generatedAt: 2026-12-18T19:53:07+08:00 (lead evidence/docs finalized after three iteration fixes; before red independent review; author text files LF-normalized)
+final HAP: sha256 c3f2a3c4ea29e9823082ea486764daef2ca5f1b6fad92c287928dc57372e0d56 (3,149,022 B, mtime 2026-12-18 19:49:11.701 +08); device updateTime 1797594556064 = 19:49:16.064 +08; 13 screenshots (final-01..11 incl. 02b, 02c) + 12 ui-*.txt dumps (incl. ui-02c) + host-list-snapshot.json + runtime-readback.txt from this HAP.
+scope: manifest.txt not listed in itself; includes every retained file under artifacts/native/P1-03a at this generation (evidence + scripts + README + leak-scan; manifest excluded from leak scan; 36 files). Red audit pending; red-audit/ files will be added by red and manifest regenerated at closure.
+intermediate builds: three superseded candidates all removed (screenshots/dumps deleted): 7e78d8b9... (ForEach group key stale), d71661ea... (duplicateName counted sessions not distinct cwd groups), 4b2f451c... (test fixture real user path + search missed fallback title labels). Only final c3f2a3c4... evidence retained. Device currently on P1-03a final HAP (P2-04a HAP 2421d8b5... superseded; its evidence frozen). P2-04a README/manifest/leak-scan got a device-state note only (outside this manifest scope).
 
-files: 34
-e7e215f59a71523d71f46a465fd22b9d3c76a7562ec0aeb77c57aa5a54e4060e       4312  build.txt
-d4dbebfc0649e005197fe014b88b6a21ca0eb731230ca3551d6c5a0b450124e4       2596  device-facts.txt
-fc8d1f5f0cc6250d8663fe3b8d45f026b194afdb45344eb5b3178142a4e03591     197277  final-01-grouped-initial.jpeg
-f51cf2b305b1d00bcc905d4b4188e65865aeee30c53a10c14eb5b9ca28d33952     177893  final-02-search-keyboard.jpeg
-97dfb25ebedd0b2d0ce2fcff62120ae4fecbd170c68acbbaa5110ab82aac2307     190986  final-02b-search-p0-05.jpeg
-17ff49498e6a4d55aa5e2f52a0601a0320613d2f4de7b7165cf48740b32c6885     139037  final-03-no-match.jpeg
-e23e1bb0e6c5c45cd3dfed9646dc01ffd7b3f886015b92906b1318cece5388e0     187455  final-04-filter-blank.jpeg
-7b33dd601523640482b9480462a163e909c0270572ecf26ae342e3c224f16924     142201  final-05-filter-running-empty.jpeg
-a3e02b2ad72447907560b793a1940d92a528a80b93ae4461274ba30a0bb69d77     201352  final-06-collapsed-a.jpeg
-2f00b20eaf36aec0b36742f4f5b3150f32967e34efcbb6c01424cfe7b8badba6     203485  final-07-pinned-b.jpeg
-bfbcafa5602f8e1545aec2d7b2a0de773f83386f71ba51cc19138e77705e3fbe     203283  final-08-refresh-keeps-prefs.jpeg
-38fc850598ef24d388b6a0cf0a6d07a5b542f183a632fa66df37d165f18c7483     116225  final-09-open-history-from-group.jpeg
-bd0a892ef952bd040d2f20240fa1fdfaf9fe13bf0a6491d7e6d2a37c168fb261     203843  final-10-back-list-keeps-state.jpeg
-131423e108724d27226437a2f7266622a58b034894d224baec24ffafb18b7231     197259  final-11-restored-default.jpeg
-b3167be64c115e2a3612e630635ece3897a68a29fa301414c986c5011e07f911       1349  hap-facts.txt
+files: 36
+e78b0c8cea5938a47b8fb5be631fb309d26ae89ed0a12c6d36c44d6092512171       4311  build.txt
+3fb80e58e3dd2eac49da32eff8070ea314808d15966324281ee91aec62a013c4       2970  device-facts.txt
+909a10c36ab65ee8e798dffbb46b0f7de24bb4313bdba671b8b9a3b2f8718943     197252  final-01-grouped-initial.jpeg
+185bd62c39acb8e927b3c226ba3fc585810c52d3b367a7bceca5cf03ac8de43b     177849  final-02-search-keyboard.jpeg
+2c40c647ff003060146d1a81401e6ac9043936cf4e9aa99f1c0a31474584dcea     190855  final-02b-search-p0-05.jpeg
+e72891d04ef8d6e047d0e8eefaf5b3095f4de91eacd39ad388c7088588e65c84     183329  final-02c-search-fallback-label.jpeg
+7269315fe2a203b17394dbeae31fe136a688998f3833ba74e0112d6f7eb20e4d     139173  final-03-no-match.jpeg
+87b146d51548d5a81ed4e39276ad1d460924616667f6520ccbdfa41b9ec5823f     187302  final-04-filter-blank.jpeg
+5d06fc1a0470bfa89313640f6d938f8ee8f43ebf85cba8f7a3354089dd0943d6     142287  final-05-filter-running-empty.jpeg
+e0a301a63c4032929476869e1b86739f72146e7f0b964097b5387ea556ba1785     201727  final-06-collapsed-a.jpeg
+99d320e1953c99d5925abae2ee00c06d6ab940de344abafa6ca1152407283052     203848  final-07-pinned-b.jpeg
+572dcf2442168716c6e6365a30f21c98968b957877bf0bf236b5fad93504f368     203825  final-08-refresh-keeps-prefs.jpeg
+6690028a87dde3245319ff48e29ff0af51024c667acaf34c96c129657d0b80bb     116236  final-09-open-history-from-group.jpeg
+5c7f44f6e994eec9c96683d2e20fbd11c95ed44b9c5a753f87255923ce7c7f3e     203646  final-10-back-list-keeps-state.jpeg
+49c7f620fd117801adf18089f4358b5e3abb93049ef203b2838017d474ac9ee7     197107  final-11-restored-default.jpeg
+db14d3ff7989b31c748e2421057b39c637800e815a063ee76d91a4c0f2f9edd1       1803  hap-facts.txt
 f4bd5d87ae2df5b29ed97ea161bd1f2dd409476066d95c74be8e0cfcd4f7c05e       8184  host-list-snapshot.json
-14ac4f6d2bb6ca9bc53710440120d040475fd83d2d3f91d1c6d65c4d363b0287       5542  leak-scan.cjs
-2bc848637afd2d7fe98bf319b8c71f65721ede826124ed9a794ad148d8f26b44       2078  leak-scan.txt
-a90e0b5e59acbc2d243f971acb5d4f686dc3921d56e46c4377351712b1230508      20951  README.md
+10c2a3bf64e68a2c30ca96bea5431921b79a7dcde7e9ff091f385a28b2020d60       5588  leak-scan.cjs
+cdbba6b53025d43ef9c1f23d2e24df42ffcee16633302a1e847cf7f4c020fc01       2162  leak-scan.txt
+8e5cb5264f1b42384caa5071958228c07b8489f2bac3ff345fa750084c181853      23678  README.md
 63cac60d7ae58993ec15fdf822f75ffcf66879e196eca33006e64241d6b58466       6567  runtime-readback.mjs
-448fd72010c1ecfc23568af24b275a34e5c80c76212eaf30fa45940683dc8cc9       6414  runtime-readback.txt
-903e06d2c7ea70110e667b57d5f66540890d63a8c8a86e90759bc8836ebccbf0      14548  ui-01-initial.txt
-f05c65b299489f439926e64f4328ec0d0236ab104d7cd8ad8ab4a68a5a5b6326       3591  ui-02-search-p0-05.txt
-d53b8c61a9193c6850b2329e858bbd135a2c21d88ad66d90dbaddacd3aa3a3c7       2057  ui-03-no-match.txt
-9235b8822ea1c47ceaa21a1f45f8486989082e3adba6f33c9c2e05c02539ee65       8387  ui-04-filter-blank.txt
-abb9e10b1f9d61606ee0227069b1be1e55f8da494d06c15efe6dce172102778c       2062  ui-05-filter-running.txt
-41ea60185070aaa6a4a948a2a09cea7c44ca4800e575f34b778d4896d4d7757f       4098  ui-06-collapsed-a.txt
-5ff3c09bdac6854b9d7abf32b4f29f746792f674bc56bc8db7dd5ea85350dfda       4114  ui-07-pinned-b.txt
-de2174e1b61fcad9dbe6e745ecbe2cfcae30cf58724d8b650287df46be9da090       4114  ui-08-refresh-keeps-prefs.txt
-df4849afdb8ee491f6c6a930d611f7bec53634e3022f7b7ceacea07c954799d9       2192  ui-09-open-history.txt
-f6ec4b0e89633424a679c18cd8788985925998c1f0b94949562b189d09e7975d       4038  ui-10-back-list.txt
-2049e1e938abb6c143ebb366eab0b97778fab0f6e370e1136ea60056e67b9d77      14471  ui-11-restored-default.txt
-9e95c59d29243595ad86d88fbbfbb28b9dd128d01eeaaabc759a2f91f2abe8d1      14668  ui-evidence-summary.txt
-93c8b16e3c878f02c288892cc73d4410b852e4b756dcf900adf1f49cf7cbd7a6       9494  unit-tests.txt
+4a1671dba17fbb09c0aba48eabb298e8d0219b343769d1fce45e24d1d70fe7cf       6414  runtime-readback.txt
+2cd987b3ed6530274f763e015afa40d0a814752ceab944877580e42e434f8173      14471  ui-01-initial.txt
+4725abd69e092034d0acfe7f5e0e49e76817ad39b4fffe689aeb093aa13db2a4       3591  ui-02-search-p0-05.txt
+a8ee7eb5e6bf2d303491e61a6048d649f8cfe88855096e5ecc5f39a693b38fe9       7785  ui-02c-search-fallback-label.txt
+ba993a7dd03f02953711536e4aea9b19b255e913974d81f14b105b3f6c700f17       2057  ui-03-no-match.txt
+8f201039d8b58ef35904e9910e75e3c6c424c4b2d8397be34cd734f94ebd2b1e       8387  ui-04-filter-blank.txt
+9254e247ffb9476b17de440db62770ea8aaaa824d30d94ced13ea593639b9be9       2062  ui-05-filter-running.txt
+bd644ab7777600934d94455ddf4612be3d79b7d7ff0acdcd1624ea9dd727119a       4022  ui-06-collapsed-a.txt
+1c198d4003e34ecc9f1dba242ef03584869414c34887592f7107f18a78638835       4038  ui-07-pinned-b.txt
+aeb1948db837c82f0998566c6ce25c3e7b7b01d068ea1b976b39c4b0e048c374       4038  ui-08-refresh-keeps-prefs.txt
+28d3928f2b23ba3dc0a1973342431c729275290ce24ad5d24ddeb6c69d921a38       2192  ui-09-open-history.txt
+6ae599b3cc3fe6ca3fd455aa193b0ac6f5819eb10021a29f527a0430c916ecaf       4038  ui-10-back-list.txt
+af1e18ee249e6f271fe8aaa995564a1195a9fa193f6a320c28a1267bf0b59b69      14471  ui-11-restored-default.txt
+920a0b41bcb48a52fe7acea53cc27b21576abad5897f02673cdfc9dce1734b26      16698  ui-evidence-summary.txt
+2db930542477d2d66bef2486847b0658baee23e0920e2edab2ef89e4ebeba832       9665  unit-tests.txt

@@ -1,5 +1,5 @@
 [build] ohpm install --all  (cwd=D:\git\myremotedsh\app)
-[32minstall completed in 0s 35ms[39m
+[32minstall completed in 0s 37ms[39m
 [build] hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
 > hvigor [32mUP-TO-DATE :entry:default@PreBuild...  [39m
 > hvigor [32mFinished :entry:default@CreateModuleInfo... after 1 ms [39m
@@ -13,7 +13,7 @@
 > hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms [39m
 > hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 1 ms [39m
 > hvigor [32mUP-TO-DATE :entry:default@MakePackInfo...  [39m
-> hvigor [32mFinished :entry:default@SyscapTransform... after 7 ms [39m
+> hvigor [32mFinished :entry:default@SyscapTransform... after 8 ms [39m
 > hvigor [32mUP-TO-DATE :entry:default@ProcessProfile...  [39m
 > hvigor [32mUP-TO-DATE :entry:default@ProcessRouterMap...  [39m
 > hvigor [32mUP-TO-DATE :entry:default@ProcessShareConfig...  [39m
@@ -54,19 +54,19 @@ WARN: ArkTS:WARN File: D:/git/myremotedsh/app/entry/src/main/ets/pages/Index.ets
  'getContext' has been deprecated.
 
 
-> hvigor [32mFinished :entry:default@CompileArkTS... after 5 s 249 ms [39m
+> hvigor [32mFinished :entry:default@CompileArkTS... after 2 s 835 ms [39m
 > hvigor [32mUP-TO-DATE :entry:default@GeneratePkgModuleJson...  [39m
 > hvigor [32mFinished :entry:default@ProcessCompiledResources... after 1 ms [39m
-> hvigor [32mFinished :entry:default@PackageHap... after 381 ms [39m
+> hvigor [32mFinished :entry:default@PackageHap... after 420 ms [39m
 > hvigor [32mFinished :entry:default@PackingCheck... after 8 ms [39m
 > hvigor WARN: No signingConfig found for product default
 > hvigor [32mFinished :entry:default@SignHap... after 1 ms [39m
 > hvigor [32mFinished :entry:default@CollectDebugSymbol... after 1 ms [39m
 > hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
-> hvigor [32mBUILD SUCCESSFUL in 8 s 403 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 6 s 86 ms [39m
 
 33 tasks in total: 17 executed, 16 up-to-date
 
 [build] BUILD SUCCESSFUL
-  HAP: D:\git\myremotedsh\app\entry\build\default\outputs\default\entry-default-unsigned.hap  (3,148,809 bytes, 2026/12/18 19:40:35)
+  HAP: D:\git\myremotedsh\app\entry\build\default\outputs\default\entry-default-unsigned.hap  (3,149,022 bytes, 2026/12/18 19:49:11)
 D:\git\myremotedsh\app\entry\build\default\outputs\default\entry-default-unsigned.hap

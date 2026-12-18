@@ -2,7 +2,7 @@ Scenario simulation success.
 Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
 # Widget Tree Analysis
 
-- **Generated**: 2026-12-18 19:42:03
+- **Generated**: 2026-12-18 19:50:26
 - **Mode**: Interactive Only
 
 ---
@@ -17,7 +17,7 @@ Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/ana
 - Text ‹ 返回会话列表 [id:26] [top: 324, left: 48, width: 282, height: 70]
 - Text 实时流 · 可发送 [id:28] [top: 340, left: 1039, width: 233, height: 39]
 - Text 事件 22 · 用户 1 · 助手 1 · 工具 0 · 隐藏 20 [id:30] [top: 430, left: 48, width: 997, height: 39]
-- Text 第 1 页 · 34 ms [id:31] [top: 430, left: 1045, width: 227, height: 39]
+- Text 第 1 页 · 27 ms [id:31] [top: 430, left: 1045, width: 227, height: 39]
 - Text Session ID：session-9046f7db-bea7-4964-b8bd-5ef75e0a55e6 [id:32] [top: 505, left: 48, width: 1224, height: 35]
 - Text 实时连接 [id:36] [top: 582, left: 90, width: 132, height: 39]
 - Text 请只回复：乙目录 [id:43] [top: 895, left: 803, width: 469, height: 135]

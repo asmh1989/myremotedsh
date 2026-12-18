@@ -2,7 +2,7 @@ Scenario simulation success.
 Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
 # Widget Tree Analysis
 
-- **Generated**: 2026-12-18 19:42:12
+- **Generated**: 2026-12-18 19:50:29
 - **Mode**: Interactive Only
 
 ---
@@ -25,7 +25,7 @@ Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/ana
   - Text 空对话 [id:38] [top: 667, left: 458, width: 199, height: 132]
   - Text 搜索范围：标题 / 目录 / 会话 ID，仅本机当前已加载列表；不调用 session/search、不搜索消息正文。 [id:39] [top: 829, left: 48, width: 1224, height: 96]
   - Text 共 22 个会话 · 2 个项目 [id:41] [top: 955, left: 48, width: 808, height: 44]
-  - Text 刷新于 12-18 19:42 · 23 ms [id:42] [top: 958, left: 856, width: 416, height: 39]
+  - Text 刷新于 12-18 19:50 · 11 ms [id:42] [top: 958, left: 856, width: 416, height: 39]
   - Text same-name [id:47] [top: 1068, left: 87, width: 251, height: 53]
   - Text 同名 · 按路径区分 [id:48] [top: 1073, left: 356, width: 248, height: 44]
   - Text %TEMP%\dsh-p0-test\native-p04\b\same-name [id:49] [top: 1130, left: 87, width: 774, height: 48]

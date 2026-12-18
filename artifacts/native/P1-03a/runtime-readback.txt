@@ -1,5 +1,5 @@
 == P1-03a author runtime readback (read-only snapshot; same Host test session) ==
-capturedAt: 2026-12-18T11:42:50.465Z
+capturedAt: 2026-12-18T11:51:26.051Z
 access: read-only decode of isolated Host JSONL in %TEMP%; no Host RPC, no credentials, no UI/device input
 location: %TEMP%\dsh-native-p04\home\sessions\<cwd-key>\<sessionId>\session.v4.jsonl.zstd (cwd not printed)
 header: type=session version=4 sessionId=session-cd93f221-697e-4115-b83d-986506a8bf80 (cwd not printed)

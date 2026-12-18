@@ -2,7 +2,7 @@ Scenario simulation success.
 Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
 # Widget Tree Analysis
 
-- **Generated**: 2026-12-18 19:41:09
+- **Generated**: 2026-12-18 19:49:55
 - **Mode**: Interactive Only
 
 ---

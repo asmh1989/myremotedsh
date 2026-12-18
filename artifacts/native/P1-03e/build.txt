@@ -1,0 +1,28 @@
+P1-03e build record (from hvigor stdout/stderr captured in %TEMP%\p103e-build{1,2,3}.log; raw logs not committed)
+=============================================================================================================
+
+Environment: D:\git\myremotedsh\scripts\env\activate.ps1 (HarmonyOS 7 / API 26 toolchain)
+Workdir: D:\git\myremotedsh\app
+Command: hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+
+Build 1 — success, installed for UI iteration, superseded
+- BUILD SUCCESSFUL in 11 s 60 ms; 33 tasks in total: 17 executed, 16 up-to-date.
+- HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap; 3,668,351 B; mtime 2026-12-18 22:35:59.306 +08; sha256 182efd7e9483b57619b86f95b4541eee437e29f5f969fd2129b4ea8d635be989.
+- Installed once: updateTime 1797604573791 = 2026-12-18 22:36:13.791 +08; Mission #155 FOREGROUND.
+- Superseded: recent row subtitle had separate group/session-id Text nodes and could render only an ellipsis in some rows on device; replaced with one compact subtitle using shortSessionId. No evidence from this build is retained.
+
+Build 2 — success, installed for UI iteration, superseded
+- BUILD SUCCESSFUL in 10 s 950 ms; 33 tasks in total: 17 executed, 16 up-to-date.
+- HAP: 3,666,405 B; mtime 2026-12-18 22:38:51.217 +08; sha256 3ad1590f5c645651989159bd0389270c8757fefdc7cbc7413adfcc54f37b931e.
+- Installed once: updateTime 1797604733307 = 2026-12-18 22:38:53.307 +08; Mission #156 FOREGROUND.
+- Superseded: long-press session menu footer still said "分页懒加载仍为后续 P1-04 完整项" (stale after local paging) and project-tree footnote did not yet mention origin exclusion; both corrected before final build. No evidence from this build is retained.
+
+Build 3 — final, installed; ALL evidence in this directory is bound to this HAP
+- BUILD SUCCESSFUL in 10 s 945 ms; 33 tasks in total: 17 executed, 16 up-to-date.
+- HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap; 3,666,636 B; mtime 2026-12-18 22:43:24.316 +08; sha256 3caa97a863100c11cd592b9cf408135c3369ddb66a503e16f58a648d3993d443.
+- Installed once: `hdc install -r`; updateTime 1797605007576 = 2026-12-18 22:43:27.576 +08; installTime 1797582584917 unchanged; firstInstallTime 1797501348643 unchanged; HAP mtime -> updateTime delta 3.260 s.
+- Cold start after install: `aa start -a EntryAbility -b com.asmh1989.dshremote`; Mission #165 FOREGROUND; first evidence dump 22:43:35 +08.
+- Warnings observed (all existing set, no new duplicate-accessibility-id warnings): PairingApi.ets:34/35, MarkdownView.ets:128/148, ConversationView.ets:301, NativeWorkspacePage.ets:611/620 (shifted line numbers; previously 603/612), Index.ets:94/184, `No signingConfig found for product default`.
+- Totals for this slice: 3 successful builds, 0 failed builds, 3 installs (one per build; builds 1–2 are disclosed superseded UI iterations; final evidence only from build 3). No older HAP files were kept; only the final HAP above exists at the build output path.
+
+Source at build 3: new core/sessions/session-recent.ts + tests/unit/session-recent.test.ts; NativeWorkspacePage.ets recent view state/helpers/builders, origin filter on tree/recent, toggle chips, local load-more, summary/empty texts, footnotes; docs/evidence separate commits.

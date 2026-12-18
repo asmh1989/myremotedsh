@@ -1,0 +1,37 @@
+P1-03e/04e recent session view — UI evidence summary (15 JPEG + 15 readable dumps; build-3 HAP)
+================================================================================================
+
+All captures are from the final build-3 HAP (`3caa97a8…`), 1320x2232 px, 440x744 vp, dark single-column emulator, Mission #165 FOREGROUND. Times are capture log times (+08, second-level; dump Generated values mirror them). JPEG mtimes are copy times, not capture instants. Raw dump JSON was converted to readable ui-*.txt (visible non-zero-area nodes); raw JSON not retained. Each screenshot is unique 1320x2232.
+
+01  22:43:35  final-01-baseline-tree.jpeg / ui-01-baseline-tree.txt
+    Final HAP cold start baseline: 项目树 selected; 24 sessions / Host projects 2 / ungrouped 18; B → A groups; 新项目 enabled; 已归档 0; toggle chips 项目树/最近 visible.
+02  22:43:41  final-02-recent-first-page.jpeg / ui-02-recent-first-page.txt
+    Tap 最近: header 最近视图; summary `最近 · 共 24 个会话 · 已显示 10/24 · 还有 14`; card 最近会话/最近更新/本机排序; note pinned 0/excluded 0/每页 10; first 10 rows recency order (21:32, 20:08, …); compact subtitle `更新 … · same-name · session-814ba92c-3…`.
+03  22:44:01  final-03-recent-page10-bottom.jpeg / ui-03-recent-page10-bottom.txt
+    Scroll bottom of page 1: `recent-paging` = `已显示 10 / 24 条 · 还有 14 条`; `recent-load-more` = `加载更多（剩余 14）`; explanatory note visible.
+04  22:44:22  final-04-recent-page20-bottom.jpeg / ui-04-recent-page20-bottom.txt
+    Tap load-more once (one explicit tap) + scroll bottom: `已显示 20 / 24 条 · 还有 4 条`; `加载更多（剩余 4）`; rows 11–20 include ungrouped and same-name project rows.
+05  22:44:44  final-05-recent-all24-bottom.jpeg / ui-05-recent-all24-bottom.txt
+    Tap load-more again + scroll bottom: `已显示 24 / 24 条 · 已全部显示`; load-more button gone; final rows include P0-04 four rows + 请求回复链路已通.
+06  22:45:22  final-06-recent-all24-top.jpeg / ui-06-recent-all24-top.txt
+    Scroll top after all loaded: summary `最近 · 共 24 个会话 · 已显示 24/24`; same first rows.
+07  22:45:30  final-07-recent-search-p0-04.jpeg / ui-07-recent-search-p0-04.txt
+    Search `P0-04` locally: `最近 · 匹配 4 / 24 · 已显示 4/4`; filter detail blank 1; 4 rows (同名目录 B / 只读工具会话 / 多轮会话（4 轮） / 空对话（未发消息）); paging reset to first page.
+08  22:45:34  final-08-recent-blank-top.jpeg / ui-08-recent-blank-top.txt
+    Clear search + tap 空对话 filter: `最近 · 匹配 11 / 24 · 已显示 10/11 · 还有 1`; filter detail blank 11; blank rows across same-name/未分组.
+09  22:45:54  final-09-recent-blank-bottom.jpeg / ui-09-recent-blank-bottom.txt
+    Scroll bottom: `recent-paging` = `已显示 10 / 11 条 · 还有 1 条`; `recent-load-more` = `加载更多（剩余 1）`.
+10  22:46:09  final-10-recent-blank-complete.jpeg / ui-10-recent-blank-complete.txt
+    Tap load-more + scroll bottom: `已显示 11 / 11 条 · 已全部显示`; load-more button gone; last row P0-04 空对话（未发消息）.
+11  22:46:55  final-11-recent-no-match.jpeg / ui-11-recent-no-match.txt
+    Search `no-such-xyz`: no-match card 没有匹配的会话; message `最近视图中没有符合“no-such-xyz” 的会话；… 已排除 subagent/side 0 个。`; 清除搜索与筛选 button.
+12  22:46:58  final-12-recent-archived-empty.jpeg / ui-12-recent-archived-empty.txt
+    Clear filters + 已归档 0: archived empty state; 新项目 disabled; `最近视图（已归档）…`; no-match `当前没有可显示的已归档会话（已排除 subagent/side 0 个）；…`.
+13  22:47:07  final-13-recent-row-menu.jpeg / ui-13-recent-row-menu.txt
+    Clear archived + long-press first recent row (新会话): shared 会话操作 sheet shows owner group same-name + %TEMP% cwd, Session ID short, 重命名会话 / 归档会话 / 取消; corrected footer mentions local per-page 10 paging; closed via 关闭, no action selected → 0 writes.
+14  22:47:11  final-14-tree-return.jpeg / ui-14-tree-return.txt
+    Tap 项目树: original tree restored; 24 sessions / Host projects 2 / ungrouped 18; B→A; Host 项目 badge.
+15  22:47:14  final-15-recent-reentry.jpeg / ui-15-recent-reentry.txt
+    Tap 最近 again: local page reset to `已显示 10/24 · 还有 14` (summary `最近 · 共 24 个会话 · 已显示 10/24 · 还有 14`).
+
+Not device-visible in this fixture (disclosed): any origin=subagent/side row (all 24 have origin=''; excluded 0); Host pinnedSessionIds non-empty (pinned []); non-empty archived set (0). Origin, pin ordering and archived plumbing are unit/static only. All blank rows (11) are shown by design in this app (not Web current-blank-only).

@@ -1,0 +1,45 @@
+// P1-03e read-only Host state comparison: P1-03d host-before (22:00:41 +08) vs P1-03e host-after (22:48 +08).
+// No credentials are read or printed; both snapshots are sanitized (cwd prefixes -> %TEMP%).
+const fs = require('fs');
+const path = require('path');
+const root = process.cwd();
+const before = JSON.parse(fs.readFileSync(path.join(root, 'artifacts/native/P1-03d/host-before.json'), 'utf8'));
+const after = JSON.parse(fs.readFileSync(path.join(root, 'artifacts/native/P1-03e/host-after.json'), 'utf8'));
+const checks = [];
+function check(name, pass, detail) { checks.push({ name, pass: !!pass, detail: detail || '' }); }
+const bs = JSON.stringify(before.sessions);
+const as = JSON.stringify(after.sessions);
+check('session/list count is 24', after.count === 24 && after.sessions.length === 24, 'count=' + after.count + ' rows=' + after.sessions.length);
+check('all 24 session rows identical before vs after', bs === as, 'sha256-like JSON equality=' + (bs === as));
+check('24 unique session ids', new Set(after.sessions.map((s) => s.sessionId)).size === 24, 'unique=' + new Set(after.sessions.map((s) => s.sessionId)).size);
+check('11 blank rows preserved', after.sessions.filter((s) => s.blank).length === 11, 'blank=' + after.sessions.filter((s) => s.blank).length);
+check('running count 0 preserved', after.sessions.filter((s) => s.running).length === 0, 'running=' + after.sessions.filter((s) => s.running).length);
+const ba = before.workspaceFollowBaseline;
+const aa = after.workspaceFollowBaseline;
+check('workspace/follow baseline JSON identical', JSON.stringify(ba) === JSON.stringify(aa), 'items=' + aa.items.length);
+check('2 Host projects B -> A preserved', aa.items.length === 2 && aa.items[0].workspaceId === ba.items[0].workspaceId && aa.items[1].workspaceId === ba.items[1].workspaceId && aa.items[0].workspaceId !== aa.items[1].workspaceId, 'ids=' + aa.items.map((x) => x.workspaceId.slice(0, 8)).join(' -> '));
+check('project members 3 + 3 preserved', aa.items[0].sessionIds.length === 3 && aa.items[1].sessionIds.length === 3, aa.items.map((x) => x.sessionIds.length).join('+'));
+check('project titles both same-name preserved', aa.items.every((x) => x.title === 'same-name'), aa.items.map((x) => x.title).join(', '));
+check('archivedSessionIds [] preserved', aa.archivedSessionIds.length === 0, JSON.stringify(aa.archivedSessionIds));
+check('pinnedSessionIds [] preserved', aa.pinnedSessionIds.length === 0, JSON.stringify(aa.pinnedSessionIds));
+const memberIds = new Set(aa.items.flatMap((x) => x.sessionIds));
+const ungrouped = after.sessions.filter((s) => !memberIds.has(s.sessionId)).length;
+check('ungrouped count 18 preserved', ungrouped === 18, 'ungrouped=' + ungrouped);
+check('after snapshot captured later than before (same Host state)', before.capturedAt === '2026-12-18T14:00:41.697Z' && after.capturedAt > before.capturedAt && after.capturedAt.startsWith('2026-12-18T14:47'), before.capturedAt + ' -> ' + after.capturedAt);
+const pass = checks.every((c) => c.pass);
+const lines = [];
+lines.push('P1-03e read-only Host check (before = P1-03d host-before.json; after = P1-03e host-after.json)');
+lines.push('beforeCapturedAt=' + before.capturedAt + ' afterCapturedAt=' + after.capturedAt);
+lines.push('origin=' + after.origin + ' count=' + after.count + ' workspaceItems=' + aa.items.length);
+lines.push('');
+for (const c of checks) lines.push((c.pass ? 'PASS ' : 'FAIL ') + c.name + (c.detail ? ' [' + c.detail + ']' : ''));
+lines.push('allChecksPass=' + pass + ' (' + checks.filter((c) => c.pass).length + '/' + checks.length + ')');
+lines.push('');
+lines.push('notes:');
+lines.push('- Device flow in P1-03e is local-only: view toggle, scroll, local load-more, local search/filter/archived-empty view, long-press menu open/cancel. No workspace/* or session/* write RPC was sent by the UI; no project menu action, rename, archive, send, or create was invoked.');
+lines.push('- The host-after capture reuses the read-only helper that pairs to the Host to read session/list and workspace/follow; as in P1-03d, official pairing can append to the credentials ledger (not session/workspace data). No session JSONL, project registry, archive set, or pin set changed.');
+lines.push('- The Host process was not stopped, restarted, or reinstalled; runtime %TEMP%\\dsh-native-p04 unchanged.');
+lines.push('- P1-03d host-before is the last sanctioned baseline (24 sessions / 2 projects B -> A / ungrouped 18 / archived [] / pinned []); after == before exactly for sessions and workspace baseline.');
+fs.writeFileSync(path.join(root, 'artifacts/native/P1-03e/host-readonly-check.txt'), lines.join('\n') + '\n', 'utf8');
+console.log(lines.join('\n'));
+process.exitCode = pass ? 0 : 1;

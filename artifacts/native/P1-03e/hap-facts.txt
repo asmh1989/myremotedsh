@@ -1,0 +1,10 @@
+P1-03e HAP facts (final installed HAP; build 3 of 3)
+HAP path: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+size: 3666636 bytes
+mtime: 2026-12-18 22:43:24.316 +08:00
+sha256: 3caa97a863100c11cd592b9cf408135c3369ddb66a503e16f58a648d3993d443
+build: 3 successful hvigor builds; builds 1 (3,668,351 B, 22:35:59.306, sha 182efd7e9483b57619b86f95b4541eee437e29f5f969fd2129b4ea8d635be989) and 2 (3,666,405 B, 22:38:51.217, sha 3ad1590f5c645651989159bd0389270c8757fefdc7cbc7413adfcc54f37b931e) were installed for UI iteration and are superseded; final evidence only from build 3
+build final: BUILD SUCCESSFUL in 10 s 945 ms; 33 tasks: 17 executed, 16 up-to-date; existing warning set only (no new duplicate-id warning); build command in build.txt
+installed: 3 installs total (one per build; disclosed); final build-3 install updateTime 1797605007576 (2026-12-18 22:43:27.576 +08); installTime 1797582584917 unchanged; firstInstallTime 1797501348643 unchanged; HAP mtime -> updateTime delta 3.260 s
+device: dsh_remote_api26 (127.0.0.1:5555), HarmonyOS 7.0.0 / API 26 (emulator 7.0.0.107), 1320x2232 px, 440x744 vp, dark single-column; Mission #165 FOREGROUND after cold start (evidence 22:43:35–22:47:14 +08)
+prior HAP: P1-03d HAP was 3,604,230 B / mtime 22:00:29.221 / sha cc36d5ee...; it was replaced on device by this slice's HAP. P1-03d evidence remains historical and was not modified.

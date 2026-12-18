@@ -1,0 +1,37 @@
+P1-03e/04e recent session view — device, Host, and read-only interaction facts
+=================================================================================
+
+Device / environment
+- Emulator: dsh_remote_api26 at 127.0.0.1:5555; HarmonyOS 7.0.0 / API 26 (emulator 7.0.0.107); render/physical resolution 1320x2232 px; 440x744 vp; dark single-column phone layout.
+- Host: real local Host http://2.0.1.2:3092; runtime %TEMP%\dsh-native-p04. Host was not stopped, restarted, or reinstalled in this slice. No Host write RPC was issued by the app during this slice.
+- App: com.asmh1989.dshremote. Final HAP: 3,666,636 B, mtime 2026-12-18 22:43:24.316 +08, sha256 3caa97a863100c11cd592b9cf408135c3369ddb66a503e16f58a648d3993d443 (see hap-facts.txt).
+- Install: 3 builds each installed once (disclosed: builds 1–2 superseded UI iterations); final install `hdc install -r` of build 3 → updateTime 1797605007576 = 2026-12-18 22:43:27.576 +08; installTime 1797582584917 unchanged; firstInstallTime 1797501348643 unchanged; HAP mtime -> updateTime delta 3.260 s.
+- Cold start after final install: `aa start -a EntryAbility -b com.asmh1989.dshremote`; Mission #165 FOREGROUND; first dump 22:43:35 +08.
+- Capture method: `hdc shell uitest dumpLayout -p ...` + `hdc file recv`; `hdc shell snapshot_display -f ...jpeg` + `hdc file recv`; interactions via `hdc shell uitest uiInput click/longClick/swipe/text/keyEvent` (CUA Emulator access was unavailable/denied this round; hdc CLI used instead).
+
+Host state (read-only proof)
+- before reference: artifacts/native/P1-03d/host-before.json capturedAt 2026-12-18T14:00:41.697Z = 22:00:41.697 +08: 24 sessions; 2 Host projects B(0dc16202…, same-name, 3 members) → A(74bf1a10…, same-name, 3 members); archivedSessionIds=[]; pinnedSessionIds=[]; ungrouped 18.
+- after: artifacts/native/P1-03e/host-after.json capturedAt 2026-12-18T14:47:26.799Z = 22:47:26.799 +08: 24 sessions; same 2 projects B → A, same titles, same 3+3 member ids; archived []; pinned []; ungrouped 18; all 24 session rows JSON-identical to before; archived 0; running 0; blank 11.
+- host-readonly-check.txt: allChecksPass=true (13/13); produced by host-readonly-check.cjs comparing before/after.
+- The after snapshot was captured by the read-only helper (session/list + workspace/follow); as in P1-03d, official pairing may append to the credentials ledger, not session/workspace data. No session JSONL, project registry, archive set, or pin set changed. The Host process and runtime were not touched otherwise.
+- Explicit write ledger for this slice: **0 app RPC writes** (no workspace/*, no session/create, no session/rename, no session/prompt, no archive/unarchive, no pin/unpin). Interactions were local-only: view toggle, scroll, local load-more, local search/filter, archived-empty view, long-press session menu open then close/cancel. The long-press menu was opened and closed without selecting rename/archive.
+
+Device flow captured (15 JPEG + 15 readable dumps; all from build-3 HAP)
+01 22:43:35 baseline after final install/cold start: 项目树 selected; 24 sessions / Host projects 2 / ungrouped 18; B → A; toggle chips 项目树/最近 visible; 新项目 enabled; 已归档 0.
+02 22:43:41 tap 最近 → recent view top: 最近视图 label; summary `最近 · 共 24 个会话 · 已显示 10/24 · 还有 14`; card header 最近会话/最近更新/本机排序; subtitle compact `更新 12-18 21:32 · same-name · session-814ba92c-3…`; first rows recency 21:32, 20:08, …; all 24 loaded locally (refresh 22:43 · 19 ms).
+03 22:44:01 scroll bottom page 1: `已显示 10 / 24 条 · 还有 14 条`; button `recent-load-more` = `加载更多（剩余 14）`; note visible.
+04 22:44:22 tap load-more once + scroll bottom: `已显示 20 / 24 条 · 还有 4 条`; button = `加载更多（剩余 4）`; rows 11–20 include ungrouped and same-name project rows; last visible `P0-04 同名目录 B` with group label same-name.
+05 22:44:44 tap load-more again + scroll bottom: `已显示 24 / 24 条 · 已全部显示`; no load-more button; rows include P0-04 4 rows + 请求回复链路已通; total 24 rows visible across scroll.
+06 22:45:22 scroll top after all loaded: summary `最近 · 共 24 个会话 · 已显示 24/24`.
+07 22:45:30 search `P0-04` (focused search + `uitest uiInput text`, then keyEvent Back): `最近 · 匹配 4 / 24 · 已显示 4/4`; filter detail `视图：最近 · 状态筛选：全部 · 匹配中运行中 0 · 空对话 1 · 仅当前列表 · 已排除 subagent/side 0`; 4 rows = P0-04 同名目录 B / 只读工具会话 / 多轮会话（4 轮） / 空对话（未发消息）; page reset to first page.
+08 22:45:34 clear search + tap 空对话 chip: `最近 · 匹配 11 / 24 · 已显示 10/11 · 还有 1`; filter detail blank 11; rows are blank rows across projects/un-grouped; clear button visible.
+09 22:45:54 scroll bottom after blank filter: `已显示 10 / 11 条 · 还有 1 条`; button `加载更多（剩余 1）`.
+10 22:46:09 tap load-more + scroll bottom: `已显示 11 / 11 条 · 已全部显示`; no load-more button; last blank row `P0-04 空对话（未发消息）`.
+11 22:46:55 search `no-such-xyz` (after clearing blank filter): no-match card `没有匹配的会话`; message `最近视图中没有符合“no-such-xyz” 的会话；搜索/筛选仅作用于当前已加载的 24 个会话，已排除 subagent/side 0 个。`; button `清除搜索与筛选`.
+12 22:46:58 tap 清除搜索与筛选 then tap 已归档 0: recent archived empty state; 新项目 disabled; label `最近视图（已归档）…`; `没有匹配的会话` + `当前没有可显示的已归档会话（已排除 subagent/side 0 个）；归档状态来自 workspace/follow 基线，归档不会删除会话或消息。`
+13 22:47:07 clear archived view; long-press first recent row (新会话, session-814ba92c-3…): shared session action sheet shows title 新会话; `same-name · %TEMP%\dsh-p0-test\native-p04\b\same-name`; `Session ID：session-814ba92c-3…`; 重命名会话 / 归档会话 / 取消; footer corrected (`待处理/未读、服务端分页/搜索仍为后续 P1-04 完整项（最近视图已提供本机每页 10 条分页）`). Closed via session-menu-close 关闭; no action selected, no write.
+14 22:47:11 tap 项目树: back to tree view; group-mode label project tree; `共 24 个会话 · Host 项目 2 个 · 未分组 18`; Host 项目 badge/groups restored.
+15 22:47:14 tap 最近 again: re-entry resets local page to `已显示 10/24 · 还有 14` (summary `最近 · 共 24 个会话 · 已显示 10/24 · 还有 14`).
+- No device rows with origin=subagent/side exist in the 24-session fixture (all origin ''); origin exclusion is covered by 4 unit tests + static review, not by a device row. Pinned ordering is covered by unit tests (Host pinnedSessionIds=[] on device; note says pinned 0). Blank rows are all shown (11 rows; app's existing list behaviour, not Web current-blank-only). These are disclosed limits, not passed claims.
+- No reading/conversation open, no send, no rename/archive/create/delete was performed on device in this slice; recent row click opens history but was not tapped (long-press only, cancelled).
+- UI timings (`19 ms`, `60 ms`) are UI Date.now list-read elapsed, not RPC durations; dump `Generated` times in ui-*.txt are capture log times (second-level +08); JPEG file sizes/mtimes are copy times, not capture instants.

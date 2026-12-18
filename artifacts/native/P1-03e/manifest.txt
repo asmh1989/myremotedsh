@@ -1,0 +1,52 @@
+== P1-03e/04e recent session view (recency order + origin filter + stable-key local paging; flat local view) slice evidence manifest ==
+generatedAt: 2026-12-18T14:52:26.875Z (author state; red-audit not yet included; author 41 + red 0 = 41 entries)
+status: author self-test complete (2026-12-18 22:35-22:48 +08); red independent review pending; not complete; P1/P2 boxes unchecked.
+scope: slice only - local 项目树/最近 view toggle; flat recent view sorted by session/list updatedAt desc (sessionId asc tie-break, Host pinnedSessionIds first); origin=subagent/side excluded on tree+recent (Web sessionVisible); local page size 10 with explicit load-more 10->20->24 and stable sessionId keys; local search/filter/archived-empty/no-match; no server-side pagination/search; no Host writes.
+builds: 3 successful builds (0 failed), 3 installs (one per build; builds 1-2 disclosed superseded UI iterations); evidence bound to build 3 only: HAP 3,666,636 B, mtime 2026-12-18 22:43:24.316 +08, sha256 3caa97a863100c11cd592b9cf408135c3369ddb66a503e16f58a648d3993d443; BUILD SUCCESSFUL in 10 s 945 ms, 33 tasks 17 executed/16 up-to-date; updateTime 1797605007576 = 22:43:27.576 +08; Mission #165 FOREGROUND.
+tests: 188 pass / 0 fail / 20 files (old 175 + new tests/unit/session-recent.test.ts 13); node --test tests/unit/*.test.ts; outputs in unit-tests.txt.
+host state: read-only after vs P1-03d host-before: 24 sessions JSON-identical, 2 projects B(0dc16202...,3) -> A(74bf1a10...,3) both same-name, ungrouped 18, archived [], pinned []; host-readonly-check.txt 13/13 PASS; this slice app write RPC = 0 (no workspace/* or session/* writes; device flow local-only; long-press menu opened then closed). Capture helper pairing may touch credentials ledger only, not session/workspace data.
+evidence: 15 unique 1320x2232 JPEG (final-01..final-15) + 15 readable UI dumps (ui-01..ui-15) + host-after.json + host-readonly-check.cjs/.txt + device-facts.txt + hap-facts.txt + build.txt + unit-tests.txt + ui-evidence-summary.txt + README.md + leak-scan.cjs/.txt + manifest.txt.
+pending/limits: origin filter and pinned ordering are unit/static only (device origin all empty, pinned []); blank rows all shown (11; app existing behavior, not Web current-blank-only); shortSessionId displayed in recent subtitle; local slice over all 24 loaded rows, no session/search or server paging; cwd-fallback/0-project recent path not device-tested; non-empty archived recent not device-tested (only archived-empty); recent row click-to-open history not tapped (long-press menu only); P1-03d MF-1 0-project create limitation remains unfixed; P1-03/04/05/P2-04 full items remain incomplete.
+authorship: 41 author files + 0 red-audit files = 41 entries
+files: 41
+6b7a204c150a62824bf29672fca6f6b04ab622a6eae3301b81510690df9b7138     3336  build.txt
+a1eca6503571dc9b96f42e35e4f5d1e77eaf6f5029370252fc030bb76202ae0b     7445  device-facts.txt
+89d2dc74c6eae25e656a2d0660524353b868123923e55d5424c9027eaf9ab7e3   197169  final-01-baseline-tree.jpeg
+31219ab990263c726b9a3facd1344c3402ddc6b6f93beaa68cf6c54e0bd82eb5   209357  final-02-recent-first-page.jpeg
+b206fcd1401e7517878324d3480bc0af034f8deda25612aa1e6a38edf2742e79   214357  final-03-recent-page10-bottom.jpeg
+06ec3797154d2256d1cd1d418808e58397d26bea942876929d81746e19846ff1   214808  final-04-recent-page20-bottom.jpeg
+36f3839599e10c48bb01e91ef219ef31f3a3a4e55bf5e484df9208c5f79f9536   213760  final-05-recent-all24-bottom.jpeg
+30bd6c3b423e926ec40607b334cf7782d6d82b4933b8d6c2eeec7b16e1a35927   208021  final-06-recent-all24-top.jpeg
+3e4734c04fb83141d86e6b182332e6bdd05ac57b32468ede6b9562d788b598a5   209004  final-07-recent-search-p0-04.jpeg
+7235204216ce780d50acad3c79463b83161ad13623d6ea7ee097ee64c74e26f6   216376  final-08-recent-blank-top.jpeg
+4f49c756d611cef450992c2f2288b63e6c4b73bb32f5d6cc64dc456463522b61   206661  final-09-recent-blank-bottom.jpeg
+9d7e93a6bb3e340683f872c22a56be996328278568890692e00ca22bae62b46c   208866  final-10-recent-blank-complete.jpeg
+a94cf3c7314313a646b1becee42ff8530138261c2849712b39450f077cb04696   186921  final-11-recent-no-match.jpeg
+0fef43a073b99a3a5c3b344d31ca6e5e38b99a8828fc7c432952fd766dfff016   190442  final-12-recent-archived-empty.jpeg
+3a1ccd85d461983a7e31a5afae1fdb7ef08fcc92fe2eda35cb91aeeffd9c17a3   151585  final-13-recent-row-menu.jpeg
+b5cfd5004e10a9f3d07d131bd7401ef21211b637efa77b4d50e685c89b434fed   197192  final-14-tree-return.jpeg
+9c9894f325deae778da20ea991c742160148b2e4c5aa38c9611e6788653dc583   209251  final-15-recent-reentry.jpeg
+c3dfc967bf7fbc4bb8a25f9047af787679e6dfa263bc88039527f26cce8f515a     1405  hap-facts.txt
+a7e4aedf5c3cd86925779267459f165ffadad3239d54658357b3eb9d30e7700b    11750  host-after.json
+4119acdda22fa0d6ddacb3efd02f5190da9ea4330f9bfdc741f7ad7dbecb35de     4711  host-readonly-check.cjs
+e2d1fb1f2e93682cacbf9f3d6c2a3f7bc83ec3ee8a185134d98918553dfdaee2     1860  host-readonly-check.txt
+a95b7e6c9a11bf5982ae643781618f0af1015183ab2526b2d1da4da36653396c     7617  leak-scan.cjs
+cabcde93c4266c8133424f52201e75d1bcfe21ae71ad148ca6d9673941606dd1     2922  leak-scan.txt
+424262bbf4e9f40d4b0a61120613659151ae0449fc9f074b4a3588ed0d2db68f    22615  README.md
+ef7fff2fc43efead156df72d83371650898614104fa48a3fda7b1f9d52f54702    15855  ui-01-baseline-tree.txt
+560d33566bafeabe3ee3a7fbec6ec48a25f2331177e72c04fee6dfc8e90f5a2b    15106  ui-02-recent-first-page.txt
+4590733781848e5729343078c2cc110eeb75e33c5aa891a1e9e83db7877f8443    16088  ui-03-recent-page10-bottom.txt
+d2a2358a35d33836671012b7c8b62ebe3e07d23a17c613b420d071ddd74facce    16016  ui-04-recent-page20-bottom.txt
+1f8139174edb8960e790fcba0b1b150ad00adcd4fb1a49b14e7a93f31e39e064    16153  ui-05-recent-all24-bottom.txt
+97c6148e9a3269abccc4312005a3b67e12da3845cddbeb0c4a8a1012c06ea41f    15093  ui-06-recent-all24-top.txt
+ac3463030c3857ed9d6075c7c800170b92ebc21c4c845327b022ba8cbef6aae8    14554  ui-07-recent-search-p0-04.txt
+24bfd0dfd3649962ed098d325565ffb2b7478f48f4805c5681d9d654f06486ea    14809  ui-08-recent-blank-top.txt
+0c37bf997e36c8414a4c079a41577e4bb504ef4615c46fed783e4803356dc3b7    16649  ui-09-recent-blank-bottom.txt
+d1e4389f4e3ddee1c2ca0b36fc4a828bd445a726606cab10841b5af8c0508ddf    17010  ui-10-recent-blank-complete.txt
+87d565e7f70d9c8188f73d1c327e6bad26112f0dde53b26f6862450c0e1163e3    12476  ui-11-recent-no-match.txt
+75fcf1729fb4275e90fc7eb85f575cff6ca2451c586d1329a1ddba3ba1ac31a9    12488  ui-12-recent-archived-empty.txt
+04329a6637738e7dba74a905e569e29b87e81bdae76182f401010623efddd2aa    16966  ui-13-recent-row-menu.txt
+9e47e0f8638ce97ad92b4df0130b6e13a9352d995e76f0b9294e5397bb240146    15909  ui-14-tree-return.txt
+88af19edeef970d1b532427a47db274567086a1b388f50fe2b22cc4f7174ddf3    15140  ui-15-recent-reentry.txt
+1b769b3430173956232521dd8ac588c2ec4edcd2751d500f662780a1da86e8d0     4833  ui-evidence-summary.txt
+5ddb19ce3013626b2e2fa75e1317bf84887145af446390dc3dae9a16038a6e70    16089  unit-tests.txt

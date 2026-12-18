@@ -1,0 +1,24 @@
+P1-03e read-only Host check (before = P1-03d host-before.json; after = P1-03e host-after.json)
+beforeCapturedAt=2026-12-18T14:00:41.697Z afterCapturedAt=2026-12-18T14:47:26.799Z
+origin=http://2.0.1.2:3092 count=24 workspaceItems=2
+
+PASS session/list count is 24 [count=24 rows=24]
+PASS all 24 session rows identical before vs after [sha256-like JSON equality=true]
+PASS 24 unique session ids [unique=24]
+PASS 11 blank rows preserved [blank=11]
+PASS running count 0 preserved [running=0]
+PASS workspace/follow baseline JSON identical [items=2]
+PASS 2 Host projects B -> A preserved [ids=0dc16202 -> 74bf1a10]
+PASS project members 3 + 3 preserved [3+3]
+PASS project titles both same-name preserved [same-name, same-name]
+PASS archivedSessionIds [] preserved [[]]
+PASS pinnedSessionIds [] preserved [[]]
+PASS ungrouped count 18 preserved [ungrouped=18]
+PASS after snapshot captured later than before (same Host state) [2026-12-18T14:00:41.697Z -> 2026-12-18T14:47:26.799Z]
+allChecksPass=true (13/13)
+
+notes:
+- Device flow in P1-03e is local-only: view toggle, scroll, local load-more, local search/filter/archived-empty view, long-press menu open/cancel. No workspace/* or session/* write RPC was sent by the UI; no project menu action, rename, archive, send, or create was invoked.
+- The host-after capture reuses the read-only helper that pairs to the Host to read session/list and workspace/follow; as in P1-03d, official pairing can append to the credentials ledger (not session/workspace data). No session JSONL, project registry, archive set, or pin set changed.
+- The Host process was not stopped, restarted, or reinstalled; runtime %TEMP%\dsh-native-p04 unchanged.
+- P1-03d host-before is the last sanctioned baseline (24 sessions / 2 projects B -> A / ungrouped 18 / archived [] / pinned []); after == before exactly for sessions and workspace baseline.

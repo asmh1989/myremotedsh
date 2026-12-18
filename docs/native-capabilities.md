@@ -290,10 +290,11 @@
 - **返回顺序（最终 HAP 实测）**：抽屉开→Back 仅关抽屉；历史/自检→Back 回列表；列表无覆盖→Back 到「离开 DSH？」确认；点「继续使用」回列表（`ui/after-continue-list.txt`）；历史页上开抽屉→Back 只关抽屉仍历史（`ui/combo-history-drawer-back.txt`）。**lead 对 SPEC-01 决定（接受并永久披露）**：实现为覆盖栏（抽屉）优先于历史详情，与规范字面「详情→覆盖栏」相反，属有意模态优先；不改代码、P1-05 再评估规范对齐。设置 Sheet 由 Index 先处理；三个 P0 overlay 的系统 Back 仅代码路径、未实测。
 - **lead 对 GAP 决定（接受为披露例外，不宣称完整通过）**：**≥1200vp 三栏/右栏与 600–839vp overlay 未设备实测**（仅单测；`ShellRightRail` 未实际显示）；底部输入区仅只读占位、发送/键盘避让属 P2-04；侧栏整栏滚动（940×665 初始可见到「设置与关于」；「离开工作台」/脚注在首屏下，可滚动/Tab 到达）；未做 P1-03/04；大字体/真实横屏/读屏未测；单 Host/单模型/未签名 debug/模拟器。`07` 与 `05` 截图同字节（同状态重截），独立证据是 `ui/widefold-unfolded-940vp.txt`。P1-02 工作项保持 `[ ]`。
 
-**二轮复核结论（已落盘）**：P1-01 通过（有保留）；P1-02 **部分通过（有保留）**（不因 lead 例外而升级为通过）。二轮 red 独立复核：P1-01 38/38、P1-02 42/42（0 FAIL）；unit 71/71、design 5/5；主仓增量 build exit0/2.98s（15 executed/18 up-to-date）/HAP 未变；manifest 18/18 + 28/28；泄漏 1,078 文本/338 值/0 命中、P1 文本 60/高风险 0/截图密钥 0/主路径 0。侧栏 7 Button/15 Text 三类相交全 0；恢复 1416–1548、设置 1594–1726（gap 46px）、离开 1743–1875；设置完整在初始视口 421–1752 内，离开/脚注首屏下；三态 22 会话 + 17:20·77ms 同 fetch；恢复→P0-07→Back、05/06/07 重拍、09 新增。二轮 red 指出并已在本轮 docs 修正的低项（OPEN-48）：P1-01 README 设置可见范围、P1-02 README 焦点截图索引、二轮/停止文案、设备 updateTime 早于 HAP mtime 约 2.5s 的同源重建 INFO、冷启动 Toggle 仅视觉+时间链与 combo/after-continue 仅后态 dump 的如实措辞。**OPEN-46 继续保留**；**OPEN-47 由本轮提交回填关闭**；**OPEN-48 已修关闭（待 red 最后确认）**。
+**二轮复核结论（已落盘）**：P1-01 通过（有保留）；P1-02 **部分通过（有保留）**（不因 lead 例外而升级为通过）。二轮 red 独立复核：P1-01 38/38、P1-02 42/42（0 FAIL）；unit 71/71、design 5/5；主仓增量 build exit0/2.98s（15 executed/18 up-to-date）/HAP 未变；manifest 18/18 + 28/28；泄漏 1,078 文本/338 值/0 命中、P1 文本 60/高风险 0/截图密钥 0/主路径 0。侧栏 7 Button/15 Text 三类相交全 0；恢复 1416–1548、设置 1594–1726（gap 46px）、离开 1743–1875；设置完整在初始视口 421–1752 内，离开/脚注首屏下；三态 22 会话 + 17:20·77ms 同 fetch；恢复→P0-07→Back、05/06/07 重拍、09 新增。二轮 red 指出并已在本轮 docs 修正的低项（OPEN-48）：P1-01 README 设置可见范围、P1-02 README 焦点截图索引、二轮/停止文案、设备 updateTime 早于 HAP mtime 约 2.5s 的同源重建 INFO、冷启动 Toggle 仅视觉+时间链与 combo/after-continue 仅后态 dump 的如实措辞。**OPEN-46 继续保留**；**OPEN-47 已关闭**（最终 docs 收口提交见 `git log`；red 已在 `docs/native-acceptance.md` 最终回填）；**OPEN-48 已修并 red 17:36 确认关闭**。
 
 **下一编号**：P1-03 项目树（尚未开始）。**P0 仍未完成、不得把原生设为默认**；P1 仍为实验预览，设置可切回官方 Web。
 
 ---
 
 *来源与签署：lead 整合；P0-01 盘点：web-inventory；P0-02 合同：contract-scout + wire-prober；P0-03 平台：platform-spike；P0-04 夹具/Host 真相：p04-fixtures，Web 对照：p04-web；P0-05 mock：p05-mock，真实 Host 参考/prompt 助手：p05-wire；红队：red-verifier。任何状态如需升级，必须补落盘证据并同步更新本表与 native-acceptance。*
+

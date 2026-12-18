@@ -1,0 +1,26 @@
+== red-verifier P2-04c lead-closure final lightweight read-only check ==
+generatedAt: 2026-12-18T17:34:01.909Z
+closure HEAD: 97abb8b124c4ba447e1face36c07dad5f6eab41f (2026-12-19T01:31:59+08:00)
+fix parent: 5afa9dd85b06595b110c8af7548b9ae96daa0cdc; author: 3553b9fa2ca4eb2ae15b552ad4f29ba90b98b6ee; feat: 7273ad116f701556eb863e30ee6d0744d0281494; baseline: 103eaf426c6763452defb5dd33b46403006dd138
+checks: 8 total, 8 pass, 0 fail
+PASS closure HEAD 97abb8b: parent 5afa9dd, 01:31:59 +08, subject, 11 files +163/−89, only docs/evidence/manifest + red-audit post-fix includes; app/tests/HAP/images zero diff
+PASS worktree: no tracked modifications at check time; only untracked closure-check.mjs/.txt (this check); git diff --check clean
+PASS closure manifest 74 rows / 75 HEAD files = 56 author + 18 red-audit + manifest itself; header files: 74; no dup/missing/extra; every row sha256+size matches worktree and HEAD blob; 75/75 HEAD blobs == worktree
+PASS closure tree: 20 JPEG + 20 XML; all 55 non-JPEG files LF / 0 CR (incl. manifest, docs, red-audit); 20/20 JPEG unique; historical manifests valid
+PASS red-audit 18 files at closure = delivered state: recheck.txt generatedAt 17:30:38.758Z / 9/9 / MF closed; review final; leak final; all 18 covered by manifest and HEAD blobs == worktree
+PASS P2 row anchor == §4U heading GitHub-style slug; P2 five/six boxes [ ]; design rule line unchanged; docs baseline deletions only §0 overview
+PASS closure docs consistent: README/acceptance/caps/workspace/ledger/manifest all say lead closure, red-audit 18, manifest 74 rows/75 files, final record pending, P2/P1 not complete, no default native, Web unchanged
+PASS author leak closure claim: 19 text files / 0 high-risk / 1 pre-existing baseline; red leak final pass=true; no new secret/path claim
+findings: 1
+FINDING D-1 [doc-only must-fix, known; lead to correct in final record] - Closure docs state closure time 01:34 +08, but actual closure commit 97abb8b is 2026-12-19 01:31:59 +08.
+  occurrences: docs/native-acceptance.md:78,82,1886,2004; artifacts/native/P2-04c/README.md:3,105,115; artifacts/native/P2-04c/manifest.txt:2,3,10 (total 10); actual commit time: 2026-12-19T01:31:59+08:00. Lead will correct all closure-time occurrences to 01:31:59 +08 and backfill closure SHA/stat in final record (closure docs currently say “本提交/SHA/stat 见 git log”; closure SHA present in docs: []; 01:31:59 present in docs: []). No source/HAP/device/red-audit content issue.
+NOTE closure commit: 97abb8b124c4ba447e1face36c07dad5f6eab41f 2026-12-19T01:31:59+08:00 docs(native): close P2-04c model and reasoning picker slice
+NOTE HEAD files=75 (56 author + 18 red-audit + manifest)
+NOTE history manifests valid: 15 dirs
+NOTE recheck.txt retained pre-closure historical notes (manifest now covers all 18 red files; residues expected).
+NOTE P2 anchor slug: 4u-p2-04cp1-05e-composer-模型与推理等级选择modelscatalog--sessionselectmodel实验预览不勾-p2p1-05作者自测-00560104red-首轮-0122-条件性通过有保留仅切片2-doc-only-mf作者修正-0128mf-1mf-2n-l10n-l11red-终稿轻量重核-0129-通过有保留仅切片mf-1mf-2-已关闭未决-must-fix-0lead-收口本提交red-audit-18-原样纳入manifest-74-rows75-files待-final-record不计完成
+NOTE closure time actual 2026-12-19T01:31:59+08:00; docs 01:34 occurrences=10 in 3 files; closure SHA 97abb8b in docs=0; 01:31:59 in docs=0
+NOTE expected after red final adds closure-check.mjs/.txt: red-audit 20, total files 77, final manifest expected 76 rows/77 files (56 author + 20 red + manifest); lead final record must recalc.
+NOTE known doc-only D-1 plus final-record backfill (closure SHA/stat + correct date) are pending; no code/HAP/source/device/red-audit must-fix.
+verdict: CLOSURE CHECKED, PASS structurally; known doc-only timing finding D-1 to be corrected in final record; no code/HAP/source/device/red-audit must-fix; final pass after lead final record fix/backfill.
+note: red then adds closure-check.mjs/.txt and updates review/acceptance final notes; final record must recalc manifest (expected 76 rows/77 files = 56 author + 20 red + manifest).

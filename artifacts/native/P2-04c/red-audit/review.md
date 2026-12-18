@@ -1,9 +1,9 @@
 # P2-04c / P1-05e Composer 模型与推理等级选择切片 — red 独立复核
 
-**日期**：2026-12-19 01:22 +08 首轮；**01:29 +08 终稿轻量重核**（Asia/Shanghai）。
+**日期**：2026-12-19 01:22 +08 首轮；**01:29 +08 终稿轻量重核**；**01:33 +08 lead closure 最终轻量只读检查**（Asia/Shanghai）。
 **复核者**：red-verifier（只读作者源码/证据/设备 dump/JPEG/Host 快照与运行时；未 build/install/操作设备/写 Host/commit）。
-**对象**：首轮 HEAD `3553b9fa2ca4eb2ae15b552ad4f29ba90b98b6ee`（作者 docs/evidence，01:05:13 +08）；fix/终稿对象 HEAD `5afa9dd85b06595b110c8af7548b9ae96daa0cdc`（01:28:15 +08；`docs(native): fix P2-04c review findings and downgrade failures diagnostics`；35 files +2812/−364；父 `3553b9f`）；feat `7273ad116f701556eb863e30ee6d0744d0281494`（01:03:32 +08；3 files +1198/−1；父 `103eaf4`）；基线 `103eaf426c6763452defb5dd33b46403006dd138`。
-**最终 HAP**：`bc15422abb36d2ce75fcbbc7d4baa15202ffc6db8ed5dbe3ffe82f37a9f0c4f7` / 3,870,127 B / mtime 2026-12-19 00:59:35.123 +08（build3；首轮与终稿均未变）。
+**对象**：首轮 HEAD `3553b9fa2ca4eb2ae15b552ad4f29ba90b98b6ee`（作者 docs/evidence，01:05:13 +08）；fix/终稿对象 HEAD `5afa9dd85b06595b110c8af7548b9ae96daa0cdc`（01:28:15 +08；`docs(native): fix P2-04c review findings and downgrade failures diagnostics`；35 files +2812/−364；父 `3553b9f`）；**lead 收口 HEAD `97abb8b124c4ba447e1face36c07dad5f6eab41f`**（2026-12-19 01:31:59 +08；`docs(native): close P2-04c model and reasoning picker slice`；11 files +163/−89；父 `5afa9dd`；docs/evidence/manifest + red-audit post-fix include；app/HAP/images unchanged）；feat `7273ad116f701556eb863e30ee6d0744d0281494`（01:03:32 +08；3 files +1198/−1；父 `103eaf4`）；基线 `103eaf426c6763452defb5dd33b46403006dd138`。
+**最终 HAP**：`bc15422abb36d2ce75fcbbc7d4baa15202ffc6db8ed5dbe3ffe82f37a9f0c4f7` / 3,870,127 B / mtime 2026-12-19 00:59:35.123 +08（build3；首轮、fix、lead 收口均未变）。
 **写入范围**：仅 `artifacts/native/P2-04c/red-audit/` 与 `docs/native-acceptance.md` red notes（top/§4U.4/heading/P2 row/§0/§8）；未改作者证据/manifest/源码/tests/HAP/设备/Host；未读取任何 `.credentials.yaml` 内容（仅 stat / 作者 TEMP 清单元数据）。
 
 ## 结论（终稿轻量重核后）
@@ -12,6 +12,7 @@
 
 - **首轮（3553b9f，01:22）**：条件性通过（有保留，仅切片）：代码/设备/Host/构建独立复核通过；**2 项 doc-only must-fix** — **MF-1** B 5 事件被写成「仅 model/selection」；**MF-2** `.credentials.yaml`「未读取/未复制/未哈希」声明与作者 TEMP 清单实际 read+sha256 不符；无源码/HAP/设备 must-fix；`failures` 按 lead 决定为 N-L10 doc/test-only 降级。
 - **作者 fix commit `5afa9dd`（01:28:15；35 files +2812/−364）**：docs/evidence/tests/red-audit + `build2-mid-state.txt`；**app 源码/HAP/20 JPEG/20 XML 零变更**（`git diff 3553b9f..5afa9dd -- app` 空；HAP `bc15422a…`/3,870,127 B/00:59:35.123 未变）；MF-1/MF-2 全量修正；N-L10 docs+tests（真实 failure 对象数组忽略→0；旧 2.9/-3 移除；test-only）；N-L11 文档精度修正；`build2-mid-state.txt` 仅大小/时间（无凭据 hash）；unit/focused/host-diff/leak/manifest 重生成。
+- **lead closure 最终轻量只读检查（01:33；`closure-check.mjs` 8/8 pass；对象 `97abb8b`，commit 01:31:59）**：closure manifest **74 rows / 75 files**（56 author + 18 red-audit + manifest）全部 sha+size 与 HEAD blob=worktree；55/55 非 JPEG LF/0 CR；red-audit **18 文件原样**；P2 anchor/六框/设计规则/closure docs/author leak 19-0-1 全绿；app/tests/HAP/20 捕获自 `5afa9dd` 零变更；**无源码/HAP/设备/red-audit must-fix**。唯一已知 **doc-only D-1（待 lead final record 修正）**：closure 文档时间写为 01:34 +08（10 处：acceptance 4/README 3/manifest 3），实际 `97abb8b` = **01:31:59 +08**，且 closure SHA/stat 待回填；修正后 final pass。
 - **终稿轻量重核（01:29；`recheck.mjs` 9/9 pass）**：测试重跑 **224/224**（23 文件）与 focused **12/12**；MF-1/MF-2 **已关闭**；N-L10 **docs/tests 接受**；N-L11 低项文案已修正；fix commit manifest **73 rows / 74 files**（56 author + 17 red-audit）；red 修改 review/recheck 并新增 `recheck.txt` 后，closure manifest 由 lead 重算（预计 **74 rows / 75 files** = 56 author + 18 red-audit + manifest）。red 重核发现 P2 row anchor 的 `-013x` 与 heading `01:28` 不一致，已随 P2 row 的 red 收口更新修正为正确 GitHub-style slug（doc-only，无剩余 must-fix）。
 
 ## 独立验证计数（均为 red 自跑/自读，不依赖作者结论）
@@ -27,6 +28,7 @@
 | docs/scope | **10/10 checks + 8 doc findings** | 只新增章节+唯一 §0 行替换；设计规则原行未改；P2 六/P1 五框 `[ ]`；锚点/链接/范围/归因/N-L；`static-check.txt` |
 | red leak（终稿重跑） | **pass=true** | 1702 repo text files；52 P2-04c text（含红队与 20 XML）；78 P2 scope；20 图；0 known-secret hit；0 high-risk（baseline/new 皆 0）；0 new user path（baseline path 2 文件 22 处，均 pre-existing）；截图 secret/path 0/0；20/20 unique；未读取 `.credentials.yaml`；`leak-audit.txt/.json` |
 | 20 JPEG 目视 | **20/20** | final-01..20 逐张 viewed；与 dump/README 一致（Max 裁切、当前 High、Low 注记、回复/思考、空对话 2→1 等） |
+| lead closure 检查（`97abb8b`） | **8/8 + 1 doc-only D-1** | closure manifest 74 rows/75 files；18 red-audit intact；anchor/boxes/design/docs/leak 全绿；app/HAP/images 零变更；D-1 = closure 时间 01:34→实际 01:31:59（10 处）+ SHA/stat 待 final record；`closure-check.txt` |
 
 ## MF-1 — B 事件措辞（doc-only；fix `5afa9dd` 已关闭）
 
@@ -92,11 +94,11 @@
 - 设备/UX：真实 B unrecorded High → 选 Low → 成功注记/事件 5；重开 B Low（会话记录）；A High 在默认 Low 时独立；两次冷启动保持；A 19 字发送、思考 105 字折叠、回复/标题/空对话 2→1；最终列表 24/2/18、空对话 1、无草稿/发送；chip/模型行在键盘弹起下可见、Toggle OFF；与 20 dump/20 JPEG 一致。
 - 范围/文档：docs 仅新增 P2-04c 章节与唯一 §0 行替换；设计规则原行未改；P2 六/P1 五框 `[ ]`；非 P2-04/P1-05 完整、不默认 native、Web 未改；15 个历史 manifest 目录全绿；作者 manifest 55 rows/56 files 独立 sha/size/blob 全等；HAP 未变。
 
-## red-audit 文件（终稿）
+## red-audit 文件（lead closure 后）
 
-**18 files** in `artifacts/native/P2-04c/red-audit/`：`unit-tests-red.txt`、`composer-model-focused-red.txt`、`logic-check.mjs/.txt`、`evidence-check.mjs/.txt`、`host-check.mjs/.txt`、`hash-check.mjs/.txt`、`static-check.mjs/.txt`、`leak-audit.cjs/.json/.txt`、`review.md`、`recheck.mjs/.txt`。fix commit `5afa9dd` 纳入当时 17 文件（无 `recheck.txt`）；red 终稿更新 `review.md`/`recheck.mjs`/`recheck.txt`/`leak-audit.*` 后，由 lead closure 重算 manifest。
+**20 files** in `artifacts/native/P2-04c/red-audit/`：`unit-tests-red.txt`、`composer-model-focused-red.txt`、`logic-check.mjs/.txt`、`evidence-check.mjs/.txt`、`host-check.mjs/.txt`、`hash-check.mjs/.txt`、`static-check.mjs/.txt`、`leak-audit.cjs/.json/.txt`、`review.md`、`recheck.mjs/.txt`、`closure-check.mjs/.txt`。lead closure `97abb8b` 纳入当时 **18** 文件（含 `recheck.txt`；`recheck.mjs`/`review.md`/`leak-audit.*` 为 red 终稿）；red closure 检查后新增 `closure-check.mjs/.txt` 并更新 `review.md`/acceptance red notes → **20** 文件，lead final record 需重算。
 
-**时点快照说明**：`hash-check.txt`/`static-check.txt` 是作者 HEAD `3553b9f` 的时点快照（55 rows/56 files；static findings 为作者稿状态），**不用于 closure manifest**。`recheck.txt` 为 fix `5afa9dd` 后 red 轻量重核记录（9/9 pass；224/224、focused 12/12）；closure 前 manifest 由 lead 重算（fix: 73 rows/74 files；red 终稿后预计 74 rows/75 files = 56 author + 18 red + manifest）。
+**时点快照说明**：`hash-check.txt`/`static-check.txt` 是作者 HEAD `3553b9f` 的时点快照（55 rows/56 files；static findings 为作者稿状态），**不用于 closure manifest**。`recheck.txt` 为 fix `5afa9dd` 后 red 轻量重核记录（17:30:38.758Z；9/9 pass；224/224、focused 12/12；其「未纳入 manifest」注记为收口前历史，不改写）。closure manifest（`97abb8b`）：**74 rows / 75 files = 56 author + 18 red + manifest**；red 新增 `closure-check.mjs/.txt` 并更新 review/notes 后，final record 需重算至 **76 rows / 77 files = 56 author + 20 red + manifest**。
 
 
 ## 终稿轻量重核（fix `5afa9dd`）明细
@@ -110,6 +112,13 @@
 - **Host/归因未变**：fix commit 无 app/Host/设备/20 捕获变更；A/B log、projcache、快照 diff、2 selectModel+1 prompt、build2/build3 归因与首轮一致；当前 `.credentials.yaml` stat 58651 B/17:08:00.578Z 为作者 after 快照后漂移（未读内容、不归因；见 N-L7）。
 - **Author leak**：fix 后作者 leak-scan 覆盖 19 text files（+build2-mid-state），high-risk 0、baseline 1（P0-06 预存路径行）；red leak 终稿重跑 1702 repo text / 52 P2 text / 78 scope / 20 图 / 0 known-secret / 0 high-risk / 0 new path / 截图 0/0 / 20/20 unique，pass=true（未读取 `.credentials.yaml` 内容；known-secret 集 10 个仅 TEMP/owner-url/env 候选）。
 - **Anchor 修正**：fix commit 的 P2 row link 为 `...01:28...` 的 slug 但误写为 `...013x...`；red 在 P2 row red 收口更新时改为与新 heading slug 一致；`recheck` anchor check 通过。仅 doc。
+
+## lead closure 最终轻量只读检查（`97abb8b`）
+
+- **对象/提交**：`97abb8b124c4ba447e1face36c07dad5f6eab41f`（2026-12-19T01:31:59+08:00；`docs(native): close P2-04c model and reasoning picker slice`；父 `5afa9dd`；**11 files +163/−89**）；仅 docs/evidence/manifest + red-audit post-fix includes；`git diff 5afa9dd..HEAD -- app tests` 空、`*.jpeg`/`*.xml` 空；HAP `bc15422a…`/3,870,127 B/00:59:35.123 未变。
+- **`closure-check.mjs` 8/8 pass**（`closure-check.txt`；generatedAt `2026-12-18T17:34:01.909Z`）：(1) commit chain/01:31:59/subject/stats/11-file diff names/immutability；(2) worktree clean/no tracked diff；(3) **74 rows / 75 HEAD files = 56 author + 18 red + manifest**；header `files: 74`；无重/漏/多；74/74 sha+size、75/75 HEAD blob=worktree；(4) 20 JPEG+20 XML、**55/55 非 JPEG LF/0 CR**、20/20 unique、15 历史 manifest 全绿；(5) red-audit **18 文件原样**（`recheck.txt` 17:30:38.758Z/9/9/MF closed；`review.md` final；`leak-audit.txt` pass=true；manifest 全覆盖）；(6) **P2 anchor slug == §4U heading**、P2 六/P1 五框 `[ ]`、设计规则原行未变、docs baseline 仅 §0 替换；(7) closure docs 一致（README/acceptance top/§4U.5/caps §22/workspace/ledger/manifest 均 lead 收口、red-audit 18、74 rows/75 files、final record pending、不计完成、不默认 native、Web 未改）；(8) author leak **19 text / 0 high-risk / 1 pre-existing baseline**、red leak 终稿 pass=true。
+- **已知 doc-only finding D-1（lead final record 修正）**：closure 文档把收口时间写为 **01:34 +08**，实际 commit `97abb8b` = **2026-12-19 01:31:59 +08**；共 **10 处**：`docs/native-acceptance.md` 78/82/1886/2004；`artifacts/native/P2-04c/README.md` 3/105/115；`artifacts/native/P2-04c/manifest.txt` 2/3/10（closure HEAD 行号）。closure SHA/stat 亦尚未写入 docs（当前「本提交/SHA/stat 见 git log」），同待 final record 回填。**无源码/HAP/设备/red-audit must-fix；D-1/backfill 修正后 final pass。**
+- **red 收尾新增**：`closure-check.mjs`/`closure-check.txt` 与 `review.md`/acceptance red notes 更新 → red-audit **20 文件**（closure commit 时 18）；final record 需由 lead 重算 manifest 至 **76 rows / 77 files**（56 author + 20 red + manifest）；`recheck.txt` 保留收口前历史注记，不改写。
 
 ## 复核限制
 

@@ -1,5 +1,5 @@
 == P2-04c author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T17:31:32.743Z
+generatedAt: 2026-12-18T17:35:54.917Z
 text files scanned: 19 (P2-04c evidence + changed docs/sources/tests; excludes scanner output, manifest, XML dumps and red-audit)
 images in P2-04c: 20 JPEG (final-01-coldstart-list.jpeg, final-02-b-open-default-high.jpeg, final-03-b-picker-default-high.jpeg, final-04-b-selected-low.jpeg, final-05-list-after-b-low.jpeg, final-06-b-reopen-low.jpeg, final-07-b-picker-recorded-low.jpeg, final-08-a-open-high-vs-default-low.jpeg, final-09-a-picker-recorded-high.jpeg, final-10-coldstart-list.jpeg, final-11-b-after-coldstart-low.jpeg, final-12-b-picker-after-coldstart.jpeg, final-13-a-after-coldstart-high.jpeg, final-14-a-picker-after-coldstart.jpeg, final-15-a-high-prompt-typed.jpeg, final-16-send-stream-or-done.jpeg, final-17-list-after-reply.jpeg, final-18-list-after-coldstart2.jpeg, final-19-a-after-reply-coldstart.jpeg, final-20-final-list.jpeg); PNG in dir: 0; XML dumps: 20
 image bytes are not text-scanned; the 20 retained JPEGs contain only mock/empty-session UI, Host model ids np/vigo-dsv41-flash, reasoning labels, one ASCII+Chinese prompt "请只回复：P2-04C 模型选择通过。" and reply "P2-04C 模型选择通过。"; no credentials/tokens.

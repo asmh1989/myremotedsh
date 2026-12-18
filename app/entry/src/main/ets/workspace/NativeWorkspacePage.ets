@@ -97,6 +97,26 @@ import {
   parseSelectModelValue,
 } from '../core/composer/composer-model';
 import {
+  PresetRoster,
+  PresetSelectArgs,
+  PresetSelectOption,
+  PresetStateView,
+  buildSelectPresetArgs,
+  effectivePresetId,
+  emptyPresetRoster,
+  emptyPresetState,
+  findPresetRow,
+  parsePresetRoster,
+  parsePresetStateProjection,
+  parseSelectPresetValue,
+  presetLabel,
+  presetLockText,
+  presetOptionDisabled,
+  presetRowDetail,
+  presetSelectOptions,
+  presetStateValueText,
+} from '../core/composer/composer-preset';
+import {
   SessionBrowserGroup,
   SessionBrowserView,
   buildSessionBrowser,
@@ -429,6 +449,24 @@ export struct NativeWorkspacePage {
   private modelView: ModelSelectionView = emptyModelSelection();
   private modelSelectionToken: number = 0;
   private modelCatalogToken: number = 0;
+  // P2-04d: Host-capability Agent Preset picker (agentPresets/list + select).
+  @State presetPickerOpen: boolean = false;
+  @State presetRoster: PresetRoster = emptyPresetRoster();
+  @State presetLoaded: boolean = false;
+  @State presetLoading: boolean = false;
+  @State presetError: string = '';
+  @State presetLabel: string = '选择 Preset';
+  @State presetCurrent: string = '';
+  @State presetSelectable: boolean = false;
+  @State presetSelectableKnown: boolean = false;
+  @State presetReadState: string = 'idle';
+  @State presetSelectingId: string = '';
+  @State presetSelectError: string = '';
+  @State presetNote: string = '';
+  private presetView: PresetStateView = emptyPresetState();
+  private presetStateToken: number = 0;
+  private presetRosterToken: number = 0;
+  private presetSelectionToken: number = 0;
   private composerDrafts: SessionDraft[] = [];
   private draftStore: ComposerDraftStore = new ComposerDraftStore();
   private draftSaveTimer: number = -1;
@@ -587,6 +625,10 @@ export struct NativeWorkspacePage {
     this.modelPickerOpen = false;
     this.modelSelectionToken += 1;
     this.modelCatalogToken += 1;
+    this.presetPickerOpen = false;
+    this.presetSelectionToken += 1;
+    this.presetStateToken += 1;
+    this.presetRosterToken += 1;
     this.backController.setHandler(null);
     this.stopConversationFollow();
     this.stopWorkspaceFollow();
@@ -825,6 +867,10 @@ export struct NativeWorkspacePage {
     }
     if (this.showStream) {
       this.showStream = false;
+      return true;
+    }
+    if (this.presetPickerOpen) {
+      this.closePresetPicker();
       return true;
     }
     if (this.modelPickerOpen) {
@@ -3357,6 +3403,268 @@ export struct NativeWorkspacePage {
     });
   }
 
+  // P2-04d: Agent Preset is session-level and Host-locked once the first turn
+  // starts. Roster + projection reads are read-only; agentPresets/select is
+  // the only write, sent once per explicit tap (never auto-retried). A preset
+  // is applied only when the Host returns that exact committed id.
+  private applyPresetState(): void {
+    const active: string = effectivePresetId(this.presetView, this.presetRoster);
+    if (this.presetReadState === 'ok') {
+      this.presetLabel = presetLabel(active, this.presetRoster);
+      this.presetCurrent = active;
+    } else {
+      this.presetLabel = '选择 Preset';
+      this.presetCurrent = '';
+    }
+    this.presetSelectable = this.presetView.selectable;
+    this.presetSelectableKnown = this.presetView.known;
+  }
+
+  private presetChipText(): string {
+    if (this.presetReadState === 'loading') {
+      return '正在读取 Preset…';
+    }
+    if (this.presetReadState === 'failed') {
+      return 'Preset 状态读取失败 · 点此重读';
+    }
+    if (!this.presetLoaded && this.presetError.length > 0 && this.presetLabel === '选择 Preset') {
+      return 'Preset 目录不可用 · 点此重试';
+    }
+    if (this.presetReadState === 'ok') {
+      if (!this.presetSelectableKnown) {
+        return this.presetLabel + ' · 仅查看';
+      }
+      if (!this.presetSelectable) {
+        return this.presetLabel + ' · 已锁定';
+      }
+    }
+    return this.presetLabel;
+  }
+
+  private ensurePresetRoster(force: boolean = false): void {
+    if (this.presetLoading) {
+      return;
+    }
+    if (this.presetLoaded && !force) {
+      this.applyPresetState();
+      return;
+    }
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null) {
+      this.presetError = '尚未连接 Host';
+      return;
+    }
+    this.presetLoading = true;
+    this.presetError = '';
+    this.presetRosterToken += 1;
+    const token: number = this.presetRosterToken;
+    const rosterArgs: Object = new Object();
+    sdk.call('agentPresets/list', rosterArgs, 10000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.presetRosterToken) {
+        return;
+      }
+      this.presetLoading = false;
+      if (!outcome.ok) {
+        this.presetError = outcome.businessError !== null
+          ? 'Host 拒绝（' + outcome.businessError.code + '）'
+          : (outcome.message.length > 0 ? outcome.message : '读取失败');
+        return;
+      }
+      const roster: PresetRoster | null = parsePresetRoster(outcome.value);
+      if (roster === null) {
+        this.presetError = 'Preset 目录响应不符合协议';
+        return;
+      }
+      this.presetRoster = roster;
+      this.presetLoaded = true;
+      this.presetError = '';
+      this.applyPresetState();
+    }).catch((error: Object) => {
+      if (this.disposed || token !== this.presetRosterToken) {
+        return;
+      }
+      this.presetLoading = false;
+      this.presetError = 'Preset 目录调用异常（未自动重试）';
+    });
+  }
+
+  private refreshPresetState(sessionId: string): void {
+    this.presetStateToken += 1;
+    const token: number = this.presetStateToken;
+    if (sessionId.length === 0) {
+      return;
+    }
+    this.presetReadState = 'loading';
+    this.presetView = emptyPresetState();
+    this.applyPresetState();
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null) {
+      this.presetReadState = 'failed';
+      this.applyPresetState();
+      return;
+    }
+    const args: SessionProjectionsArgs = { request: { sessionId: sessionId } };
+    sdk.call('session/projections', args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.presetStateToken || this.historySessionId !== sessionId) {
+        return;
+      }
+      if (!outcome.ok) {
+        this.presetView = emptyPresetState();
+        this.presetReadState = 'failed';
+        this.applyPresetState();
+        return;
+      }
+      const view: PresetStateView = parsePresetStateProjection(outcome.value);
+      this.presetView = view;
+      this.presetReadState = view.known ? 'ok' : 'failed';
+      this.applyPresetState();
+    }).catch((error: Object) => {
+      if (this.disposed || token !== this.presetStateToken || this.historySessionId !== sessionId) {
+        return;
+      }
+      this.presetView = emptyPresetState();
+      this.presetReadState = 'failed';
+      this.applyPresetState();
+    });
+  }
+
+  private openPresetPicker(): void {
+    if (this.historySessionId.length === 0) {
+      return;
+    }
+    this.presetPickerOpen = true;
+    this.presetSelectError = '';
+    this.presetNote = '';
+    // Refresh both reads on every open so the lock state and roster are current.
+    this.ensurePresetRoster(true);
+    this.refreshPresetState(this.historySessionId);
+  }
+
+  private closePresetPicker(): void {
+    this.presetPickerOpen = false;
+    this.presetSelectError = '';
+  }
+
+  private retryPresetPickerReads(): void {
+    this.ensurePresetRoster(true);
+    if (this.historySessionId.length > 0) {
+      this.refreshPresetState(this.historySessionId);
+    }
+  }
+
+  private presetPickerOptions(): PresetSelectOption[] {
+    return presetSelectOptions(this.presetRoster, this.presetView);
+  }
+
+  private presetRowDetailFor(option: PresetSelectOption): string {
+    const row = findPresetRow(this.presetRoster, option.id);
+    return row !== null ? presetRowDetail(row) : option.id;
+  }
+
+  private presetOptionRowDisabled(option: PresetSelectOption): boolean {
+    if (this.presetSelectingId.length > 0 || this.presetReadState !== 'ok') {
+      return true;
+    }
+    return presetOptionDisabled(this.presetView, option);
+  }
+
+  private presetPickerBusy(): boolean {
+    return this.presetLoading || this.presetReadState === 'loading'
+      || (!this.presetLoaded && this.presetError.length === 0);
+  }
+
+  private presetPickerFailed(): boolean {
+    if (this.presetLoading || this.presetReadState === 'loading') {
+      return false;
+    }
+    return this.presetError.length > 0 || this.presetReadState === 'failed';
+  }
+
+  private presetPickerFailureText(): string {
+    let text: string = '';
+    if (this.presetReadState === 'failed') {
+      text = 'Preset 状态读取失败';
+    }
+    if (this.presetError.length > 0) {
+      text = text.length > 0 ? text + '；' + this.presetError : this.presetError;
+    }
+    return text.length > 0 ? text : 'Preset 读取失败';
+  }
+
+  private selectPresetOption(option: PresetSelectOption): void {
+    if (this.presetSelectingId.length > 0) {
+      return;
+    }
+    if (this.presetReadState !== 'ok' || !this.presetSelectableKnown || !this.presetSelectable) {
+      return;
+    }
+    if (option.broken.length > 0 || option.isCurrent) {
+      return;
+    }
+    const sessionId: string = this.historySessionId;
+    const args: PresetSelectArgs | null = buildSelectPresetArgs(sessionId, option.id);
+    if (args === null) {
+      this.presetSelectError = '无效的 Preset 选择参数；未发送请求。';
+      return;
+    }
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null) {
+      this.presetSelectError = '尚未连接 Host，无法切换 Preset。';
+      return;
+    }
+    this.presetSelectingId = option.id;
+    this.presetSelectionToken += 1;
+    const token: number = this.presetSelectionToken;
+    // Invalidate any in-flight preset projection read; the accepted selection
+    // below is newer than that read and must not be overwritten by its reply.
+    this.presetStateToken += 1;
+    this.presetSelectError = '';
+    this.presetNote = '';
+    sdk.call('agentPresets/select', args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.presetSelectionToken || sessionId !== this.historySessionId) {
+        return;
+      }
+      if (this.presetSelectingId !== option.id) {
+        return;
+      }
+      this.presetSelectingId = '';
+      if (!outcome.ok) {
+        this.presetSelectError = outcome.businessError !== null
+          ? 'Host 拒绝（' + outcome.businessError.code + '）；未自动重试'
+          : (outcome.message.length > 0 ? outcome.message + '（未自动重试）' : '切换失败（未自动重试）');
+        this.refreshPresetState(sessionId);
+        return;
+      }
+      const committed: string | null = parseSelectPresetValue(outcome.value);
+      if (committed === null) {
+        this.presetSelectError = 'Preset 选择回执不符合协议；未自动重试';
+        this.refreshPresetState(sessionId);
+        return;
+      }
+      if (committed !== option.id) {
+        this.presetSelectError = 'Host 返回的 Preset 与请求不一致（' + committed + '）；未自动重试';
+        this.refreshPresetState(sessionId);
+        return;
+      }
+      this.presetView = { recorded: committed, selectable: this.presetView.selectable, known: this.presetView.known };
+      this.presetReadState = 'ok';
+      this.applyPresetState();
+      this.presetNote = '已切换：' + presetLabel(committed, this.presetRoster) + '（Host 已确认；会话级）';
+      this.presetSelectError = '';
+      this.presetPickerOpen = false;
+    }).catch((error: Object) => {
+      if (this.disposed || token !== this.presetSelectionToken || sessionId !== this.historySessionId) {
+        return;
+      }
+      if (this.presetSelectingId !== option.id) {
+        return;
+      }
+      this.presetSelectingId = '';
+      this.presetSelectError = 'Preset 选择调用异常（未自动重试）；正在重读 Preset 状态…';
+      this.refreshPresetState(sessionId);
+    });
+  }
+
   private openHistory(item: SessionSummary): void {
     // Drafts are per session. P2-04b: the map is updated on every edit and
     // saved to app-local preferences (login-scoped, bounded); opening another
@@ -3381,11 +3689,27 @@ export struct NativeWorkspacePage {
     this.modelChoiceLabel = '选择模型';
     this.modelActiveKey = '';
     this.modelRecorded = false;
+    this.presetPickerOpen = false;
+    this.presetSelectError = '';
+    this.presetSelectingId = '';
+    this.presetNote = '';
+    this.presetView = emptyPresetState();
+    this.presetReadState = 'loading';
+    this.presetLabel = '选择 Preset';
+    this.presetCurrent = '';
+    this.presetSelectable = false;
+    this.presetSelectableKnown = false;
+    this.presetSelectionToken += 1;
     // Re-read the catalog on every open: session/selectModel also asks the Host
     // to save the choice as the default, so an unrecorded session's effective
     // default (and the catalog) may have changed since the cached copy.
     this.ensureModelCatalog(true);
     this.refreshModelSelection(item.sessionId);
+    // Re-read the preset roster and the per-session preset projection on every
+    // open: the session may have started while we were away (locking the
+    // preset), and the deployment roster can change between opens.
+    this.ensurePresetRoster(true);
+    this.refreshPresetState(item.sessionId);
     this.historyToken += 1;
     this.historySessionId = item.sessionId;
     this.historyTitle = this.displayTitle(item);
@@ -3404,6 +3728,18 @@ export struct NativeWorkspacePage {
     this.modelNote = '';
     this.modelSelectionToken += 1;
     this.modelReadState = 'idle';
+    this.presetPickerOpen = false;
+    this.presetSelectError = '';
+    this.presetSelectingId = '';
+    this.presetNote = '';
+    this.presetView = emptyPresetState();
+    this.presetReadState = 'idle';
+    this.presetLabel = '选择 Preset';
+    this.presetCurrent = '';
+    this.presetSelectable = false;
+    this.presetSelectableKnown = false;
+    this.presetSelectionToken += 1;
+    this.presetStateToken += 1;
     this.stopConversationFollow();
     this.historyToken += 1;
     this.historyLoading = false;
@@ -5404,7 +5740,7 @@ export struct NativeWorkspacePage {
             this.closeDrawer();
             this.onBack();
           })
-          Text('原生预览 · 文本发送/停止、模型与推理等级已接入；附件、Preset、排队等待后续')
+        Text('原生预览 · 文本发送/停止、模型与推理等级、Agent Preset 已接入；附件、排队等待后续')
             .fontSize(TYPE_MICRO.size)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
@@ -5494,6 +5830,41 @@ export struct NativeWorkspacePage {
         .alignItems(VerticalAlign.Top)
       }
       if (this.screen === 'history' && this.historySessionId.length > 0) {
+        Row({ space: 6 }) {
+          Text('Preset')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+          Text(this.presetChipText())
+            .id('composer-preset-chip')
+            .fontSize(TYPE_MICRO.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+          Text('更改')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.brand_text'))
+        }
+        .id('composer-preset-row')
+        .width('100%')
+        .height(32)
+        .padding({ left: 8, right: 8 })
+        .alignItems(VerticalAlign.Center)
+        .accessibilityText('选择 Agent Preset：' + this.presetChipText())
+        .onClick(() => {
+          this.openPresetPicker();
+        })
+        if (this.presetNote.length > 0) {
+          Text(this.presetNote)
+            .id('composer-preset-note')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.brand_text'))
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .width('100%')
+            .padding({ left: 8, right: 8 })
+        }
         Row({ space: 6 }) {
           Text('模型')
             .fontSize(TYPE_MICRO.size)
@@ -7126,6 +7497,211 @@ export struct NativeWorkspacePage {
     this.onOpenSettings();
   }
 
+  @Builder
+  PresetPickerOverlay() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor($r('app.color.scrim'))
+        .onClick(() => {
+          this.closePresetPicker();
+        })
+        .accessibilityText('关闭 Preset 选择')
+
+      Column({ space: 8 }) {
+        Row({ space: 8 }) {
+          Column({ space: 2 }) {
+            Text('Agent Preset')
+              .fontSize(17)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('app.color.text_primary'))
+            Text('由 Host agentPresets/list 提供；仅会话尚未开始首轮时可切换')
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.text_tertiary'))
+              .lineHeight(16)
+              .maxLines(2)
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+          Text('关闭')
+            .id('preset-picker-close')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .height(48)
+            .padding({ left: 12, right: 12 })
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.brand_border') })
+            .accessibilityText('关闭 Preset 选择')
+            .onClick(() => {
+              this.closePresetPicker();
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        if (this.presetPickerBusy()) {
+          Text('正在读取 Host Preset 目录与当前会话状态…')
+            .id('preset-read-loading')
+            .fontSize(TYPE_CAPTION.size)
+            .fontColor($r('app.color.text_secondary'))
+            .width('100%')
+        } else if (this.presetPickerFailed()) {
+          Text(this.presetPickerFailureText())
+            .id('preset-read-error')
+            .fontSize(TYPE_CAPTION.size)
+            .fontColor($r('app.color.error'))
+            .lineHeight(19)
+            .width('100%')
+          Button('重读 Preset 目录与状态')
+            .id('preset-picker-retry')
+            .fontSize(13)
+            .height(40)
+            .backgroundColor($r('app.color.input_bg'))
+            .fontColor($r('app.color.text_primary'))
+            .onClick(() => {
+              this.retryPresetPickerReads();
+            })
+        } else {
+          Text('当前：' + presetStateValueText(this.presetView, this.presetRoster))
+            .id('preset-current-line')
+            .fontSize(TYPE_CAPTION.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text(presetLockText(this.presetView))
+            .id('preset-lock-line')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor(this.presetSelectable ? $r('app.color.text_tertiary') : $r('app.color.text_secondary'))
+            .lineHeight(17)
+            .width('100%')
+        }
+
+        if (this.presetSelectError.length > 0) {
+          Text(this.presetSelectError)
+            .id('preset-select-error')
+            .fontSize(TYPE_CAPTION.size)
+            .fontColor($r('app.color.error'))
+            .lineHeight(19)
+            .width('100%')
+            .padding(10)
+            .backgroundColor($r('app.color.error_bg'))
+            .borderRadius(10)
+            .border({ width: 1, color: $r('app.color.error_border') })
+        }
+
+        if (!this.presetPickerBusy() && !this.presetPickerFailed()) {
+          if (this.presetPickerOptions().length === 0) {
+            Text('Host Preset 目录为空；没有可选项，当前 Preset 保持不变。')
+              .id('preset-options-empty')
+              .fontSize(TYPE_CAPTION.size)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(19)
+              .width('100%')
+          } else {
+            Scroll() {
+              Column({ space: 6 }) {
+                ForEach(this.presetPickerOptions(), (option: PresetSelectOption, index: number) => {
+                  Row({ space: 8 }) {
+                    Column({ space: 2 }) {
+                      Text(option.label)
+                        .fontSize(14)
+                        .fontWeight(option.isCurrent ? FontWeight.Bold : FontWeight.Medium)
+                        .fontColor($r('app.color.text_primary'))
+                        .maxLines(1)
+                        .textOverflow({ overflow: TextOverflow.Ellipsis })
+                      Text(this.presetRowDetailFor(option))
+                        .fontSize(TYPE_MICRO.size)
+                        .fontColor($r('app.color.text_tertiary'))
+                        .maxLines(1)
+                        .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    }
+                    .layoutWeight(1)
+                    .alignItems(HorizontalAlign.Start)
+                    if (this.presetSelectingId === option.id) {
+                      Text('提交中…')
+                        .fontSize(TYPE_MICRO.size)
+                        .fontColor($r('app.color.brand_text'))
+                    } else if (option.isCurrent) {
+                      Text('当前')
+                        .fontSize(TYPE_MICRO.size)
+                        .fontColor($r('app.color.on_brand_tint'))
+                        .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                        .backgroundColor($r('app.color.brand_tint'))
+                        .borderRadius(999)
+                    } else if (option.broken.length > 0) {
+                      Text('不可用')
+                        .fontSize(TYPE_MICRO.size)
+                        .fontColor($r('app.color.error'))
+                    } else if (!this.presetSelectable || !this.presetSelectableKnown) {
+                      Text('锁定')
+                        .fontSize(TYPE_MICRO.size)
+                        .fontColor($r('app.color.text_tertiary'))
+                    } else {
+                      Text('选择')
+                        .fontSize(TYPE_MICRO.size)
+                        .fontColor($r('app.color.brand_text'))
+                    }
+                  }
+                  .id('preset-option-' + option.id)
+                  .width('100%')
+                  .padding({ left: 12, right: 12, top: 10, bottom: 10 })
+                  .backgroundColor($r('app.color.input_bg'))
+                  .borderRadius(12)
+                  .border({
+                    width: 1,
+                    color: option.isCurrent ? $r('app.color.brand_border') : $r('app.color.border'),
+                  })
+                  .opacity(this.presetOptionRowDisabled(option) ? 0.55 : 1)
+                  .alignItems(VerticalAlign.Center)
+                  .onClick(() => {
+                    this.selectPresetOption(option);
+                  })
+                  .accessibilityText(this.presetOptionRowDisabled(option)
+                    ? '不可选择 Preset ' + option.label
+                    : '选择 Preset ' + option.label)
+                }, (option: PresetSelectOption) => option.id)
+              }
+              .width('100%')
+            }
+            .width('100%')
+            .constraintSize({ maxHeight: 330 })
+            .scrollBar(BarState.Auto)
+            .edgeEffect(EdgeEffect.Spring)
+          }
+        }
+
+        if (this.presetSelectingId.length > 0) {
+          Text('正在提交一次 agentPresets/select（不自动重试）…')
+            .id('preset-submitting')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+        }
+
+        Text('仅显示 Host Preset 目录；本机实测仅返回 id/顺序/默认（无显示名）。不读取/不展示凭据；失败不会自动重试，Host 锁定后仅可查看。')
+          .fontSize(TYPE_MICRO.size)
+          .fontColor($r('app.color.text_tertiary'))
+          .lineHeight(16)
+          .width('100%')
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 16, bottom: 16 })
+      .backgroundColor($r('app.color.card'))
+      .borderRadius(20)
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(HorizontalAlign.Start)
+      .accessibilityGroup(true)
+    }
+    .width('100%')
+    .height('100%')
+  }
+
   build() {
     Stack() {
       if (this.showRecovery) {
@@ -7238,6 +7814,9 @@ export struct NativeWorkspacePage {
       }
       if (this.modelPickerOpen) {
         this.ModelPickerOverlay()
+      }
+      if (this.presetPickerOpen) {
+        this.PresetPickerOverlay()
       }
     }
     .width('100%')

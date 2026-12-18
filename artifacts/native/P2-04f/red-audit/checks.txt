@@ -1,0 +1,147 @@
+== P2-04f red-verifier independent checks (read-only; author HEAD d79231d) ==
+generatedAt: 2026-12-18T18:55:09.316Z
+object: HEAD d79231d487c63ccc317e438367efeb43fed7cf46 (author docs/evidence) / feat 3cbd67c6863fa518e049d0a30412dc74b5f4f853 / baseline 71baeeb422e0d1719b0aa31c365876728a51b609
+scope: chain/scope, manifest 39/40, HAP, 4 Host snapshots/events, home-stat, 7+7 captures, static source/helper probes, author docs/checkboxes, independent test logs.
+note: docs checks read HEAD blobs (author state); red acceptance notes/red-audit are not part of author manifest yet.
+
+
+== object, chain & scope ==
+PASS HEAD is author docs/evidence commit d79231d
+PASS HEAD parent is feat 3cbd67c
+PASS feat parent is baseline 71baeeb
+PASS feat diff is 3 files +188/-6 :: 3 files changed, 188 insertions(+), 6 deletions(-)
+PASS author diff is 43 files +63431/-0 :: 43 files changed, 63431 insertions(+)
+PASS feat scope exact 3 names
+PASS total diff 46 files (40 P2-04f + 3 docs + 3 app/test) :: 46
+PASS no P2-04e / earlier evidence or HAP changed in slice
+PASS author diff has 40 new P2-04f files + 3 docs
+PASS P2-04e host-after still exists and is baseline source
+
+== manifest, hashes, LF & images ==
+PASS manifest 39 rows / 40 files incl manifest :: 39/40
+PASS manifest names == author files, no dup/missing
+PASS manifest header says 39 rows / 40 files
+PASS 39/39 sha256 + size, 39/39 HEAD blob == manifest
+PASS 40/40 worktree == HEAD blob (incl manifest)
+PASS 33 text files LF / 0 CR :: 33 CR=
+PASS 7 JPEG / 7 XML, each set 7 unique, no cross-set dup
+PASS all 7 JPEG 1320x2232 :: [{"h":2232,"w":1320},{"h":2232,"w":1320},{"h":2232,"w":1320},{"h":2232,"w":1320},{"h":2232,"w":1320},{"h":2232,"w":1320},{"h":2232,"w":1320}]
+PASS no build1 capture / temp / PNG / underscore files in P2-04f
+PASS manifest generatedAt 18:44:54.233Z = 02:44:54 +08, state 02:44
+PASS manifest says author-state / red pending / slice only
+
+== final HAP build2 ==
+PASS HAP sha256 ff12eb36...
+PASS HAP 4,035,235 B :: 4035235
+PASS HAP mtime 02:40:08.282 +08 :: 2026-12-19T02:40:08.282+08:00
+PASS HAP is zip (PK)
+PASS HAP contains all P2-04f strings/error codes
+
+== Host snapshots, A/B, queue states & event contract ==
+PASS capturedAt exact
+PASS host-before byte-identical P2-04e/host-after.json
+PASS 24 sessions in all four; workspace/roster/catalog equal
+PASS A row identical all four
+PASS A detail identical all four
+PASS B row: only asOfSeq/updatedAt/updatedAtIso change 63->118, 02:07:18.566->02:41:06.007
+PASS B title/preset/modelSelection unchanged
+PASS B events 64->92->101->119; cursor 63->91->100->118
+PASS before/build1/after idle queue []; queued running=true queue 1 exact
+PASS queued snapshot has exact item/rpc/text, running true, pendingInput []
+PASS seq105 next-turn canceled removed 1 inserted []
+PASS seq106 next-step inserted same id/rpc
+PASS seq113 next-step consumed removed 1 => seq114 step3 => seq115 same rpc user/message once
+PASS seq116 assistant reply; seq118 turn/end turn 5 completed
+PASS final rpc 222... occurs only in splice seq97/106 + user/message seq115
+PASS no turn 6; turns start [1..5], end [1..5] all completed; final turn is 5
+PASS build1: seq78/79 same id/rpc, seq88 once in turn 4 step 3, seq91 completed
+PASS human user/messages 3->5->6->7; 4 new prompts (rpc list)
+PASS only 2 next-step inserts (both steer same id/rpc), only 2 canceled; no extra user inserts
+PASS only 4 human-prompt next-turn inserts (64/70/92/97); no post-97 prompt insert
+PASS 7 assistant/message-before? baseline 6; final 12 and +3 build1/+3 final
+PASS host-queued has B events 101 & running true; after idle & 119
+
+== home-stat & side effects ==
+PASS 57 keys before/after, same key set
+PASS exactly 3 changed keys :: .credentials.yaml,session.v4.jsonl.zstd,session-a2962f22-26a1-48ed-9564-266919f1d270.json
+PASS B log/projcache sizes+mtime; credentials stat 62671->64279 mtime
+PASS A log/projcache unchanged
+PASS 24 %ENC_CWD% placeholders; no raw dash-encoded cwd key
+PASS home-stat diff text documents 3 changes
+PASS credential delta 1608 B = 3 * 536 (3 new snapshots); observed arithmetic only
+
+== UI captures: counts, steer row semantics, Toggle OFF ==
+PASS ui-final-02-b-open.xml event/user/tool/hidden line
+PASS ui-final-02-b-open.xml Toggle presence & OFF state
+PASS ui-final-02-b-open.xml 本机保存 row presence matches Toggle
+PASS ui-final-03-first-running.xml event/user/tool/hidden line
+PASS ui-final-03-first-running.xml Toggle presence & OFF state
+PASS ui-final-03-first-running.xml 本机保存 row presence matches Toggle
+PASS ui-final-04-queue-pending.xml event/user/tool/hidden line
+PASS ui-final-04-queue-pending.xml Toggle presence & OFF state
+PASS ui-final-04-queue-pending.xml 本机保存 row presence matches Toggle
+PASS ui-final-05-steer-pending.xml event/user/tool/hidden line
+PASS ui-final-05-steer-pending.xml Toggle presence & OFF state
+PASS ui-final-05-steer-pending.xml 本机保存 row presence matches Toggle
+PASS ui-final-06-after-steer-done.xml event/user/tool/hidden line
+PASS ui-final-06-after-steer-done.xml Toggle presence & OFF state
+PASS ui-final-06-after-steer-done.xml 本机保存 row presence matches Toggle
+PASS 04: 排队中 + 待处理队列 1 条 + note + exact steer id + 提前注入 + 移除
+PASS 05: row 注入当前轮 + note + only 移除; no steer id/control; standalone 提前注入 absent
+PASS 05 vs 04: same item id/row + preview, placement changed
+PASS 06: reply + prompt #2 bubble, no queue/note/toggle, idle 发送
+PASS 02: build1 result visible (提前注入成功), idle, no queue/toggle/draft rows
+PASS 01/07: 24 sessions, B title, refresh timestamps
+PASS 14 capture mtimes match README/device-facts table
+
+== source static checks & helper probes ==
+PASS composer-queue exports 16 -> 19 (+3 helpers; 3 constants, 4 interfaces unchanged)
+PASS buildQueueSteerArgs exact shape + trims
+PASS buildQueueSteerArgs rejects empty/blank/overlong ids
+PASS parseQueueSteerAccepted strict {accepted:true} only
+PASS canSteer only running && placement queued
+PASS steerQueuedItem block found and calls sdk.call exactly once: session/updateQueue
+PASS steer token increments at start; all late guards include token+session+screen+disposed (then & catch)
+PASS steer maps steer-unavailable + queue-item-not-found and no retry loop
+PASS reset clears steeringId and increments steer token
+PASS shared busy includes removingId + steeringId; both handlers guard busy
+PASS ForEach key includes id:placement:rpcId:text
+PASS queue row steer gate: placement queued && composerTurnRunning; steering row no steer button
+PASS canSteerQueueItem and buildQueueSteerArgs used in handler/UI
+PASS tests include +3 P2-04f cases and 17 total
+
+== author docs state (HEAD), checkboxes & hygiene ==
+PASS acceptance has P2-04f row + §4X + top note + ledger row (HEAD)
+PASS acceptance author state says red pending / not complete (HEAD)
+PASS README has Q-L1..Q-L8, build1/key, Host events, no overclaim pass
+PASS caps §25 + workspace P2-04f note exist (HEAD)
+PASS P2 six boxes + P1-05 remain [ ] and unchanged from baseline
+PASS docs changes are pure additions (0 deletions); 22+11+2 lines :: 22	0	docs/native-acceptance.md
+11	0	docs/native-capabilities.md
+2	0	docs/native-workspace.md
+PASS author caps §25 ends without trailing newline (hygiene only)
+PASS git diff --check only 3 new blank-line-at-EOF warnings :: artifacts/native/P2-04f/capture.ps1:9: new blank line at EOF. | artifacts/native/P2-04f/host-capture.mjs:44: new blank line at EOF. | artifacts/native/P2-04f/hostdiff.cjs:53: new blank line at EOF.
+PASS no CR in changed docs (HEAD)
+PASS author state does not check P2/P1-05; all P2-04f author notes are pending
+
+== independent test logs ==
+PASS independent unit log: 255 tests / 255 pass / 0 fail
+PASS independent focused log: 17 tests / 17 pass / 0 fail
+PASS 25 unit test files present
+PASS author unit/focused evidence counts match independent run
+PASS author focused log contains 3 P2-04f tests
+
+== host snapshot helper disclosure observation ==
+PASS host-capture imports/calls pairRemote; pairRemote runs official pairing request/decide/status flow (code facts)
+PASS 3 new host snapshots (build1-after/queued/after) each call host-capture => 3 new pairings; host-before copied; credential +1608 = 3x536
+
+== soft observations (not hard failures) ==
+- steer-wait-wording: host-facts says "0.45 s after steer tap capture 05 shows ..." and device-facts says "wait 0.45 s"; actual XML mtime is +1465.712890625 ms and JPEG +1956.00634765625 ms after tap log 02:40:59.313. 0.45 s is likely the wait before dump/recv, not capture time; table mtimes (00.778/01.269) are exact; doc wording low only, state/order unaffected.
+- empty-id-helper: canSteerQueueItem(id="", queued, running=true) === true; parser excludes empty ids and page buildQueueSteerArgs rejects them; unit test asserts true; helper-only edge, no page route
+- error-cleared-by-refresh: steer failures set composerQueueError then immediately call refreshComposerQueue, whose success path sets composerQueueError=""; specific unavailable/not-found text is transient and then cleared. Error paths not device-injected; inherited remove pattern; low UX, not core/device/evidence
+- caps-eof-newline: docs/native-capabilities.md §25 new final line has no trailing LF (last byte 0x82, UTF-8 "。"); baseline had LF; doc-only hygiene
+- diff-check-eof-blank: git diff --check exits 2: new blank line at EOF in capture.ps1, host-capture.mjs, hostdiff.cjs (newline-only, scripts valid; no CR)
+- host-capture-pairing-disclosure: host-capture.mjs calls pairRemote for each of 3 new snapshots; pairRemote performs official pairing (request/owner approve/status) which issues a new dsh-remote cookie; Host remote-credentials saves it via credentials.modifyRecord -> .credentials.yaml. Credential delta 1608 B = 3x536 B; mtime 02:41:22.232 aligns with host-after 02:41:22.298. Author docs call snapshots read-only and say credentials stat-only/not attributed, without disclosing this helper-caused credential-store write. Recommend doc-only disclosure (likely inherited from P2-04e; does not change queue/Host session events or app write ledger).
+
+CHECKS: 108 total, 108 pass, 0 fail; SOFT: 6
+RESULT: PASS

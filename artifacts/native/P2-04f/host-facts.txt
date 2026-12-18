@@ -1,5 +1,5 @@
-P2-04f Host facts (read-only GET snapshots; no raw RPC/mux transcript captured)
-==============================================================================
+P2-04f Host facts (snapshot reads are read-only for session/inbox/workspace business data; snapshot helper performs official pairing; no raw RPC/mux transcript captured)
+================================================================================================================================================================
 
 Snapshots in this directory:
 - host-before.json — byte-identical copy of P2-04e/host-after.json, captured 2026-12-19 02:08:11.239 +08 (P2-04e final state; before any P2-04f Host write); B events 64, cursor 63, running=false, queue=[]; title 撰写《排队》中文文章; users 3, assistants 3, tools 6.
@@ -40,12 +40,13 @@ Write/event ledger (whole slice; derived from snapshots; app RPC transcript not 
 
 Side effects / data change:
 - B log: 94,129 -> 174,503 B (mtime 02:41:06.332 +08); B projcache: 30,252 -> 30,916 B (mtime 02:41:06.335).
-- .credentials.yaml: 62,671 -> 64,279 B, mtime 02:08:11.186 -> 02:41:22.232 +08. STAT ONLY; not read, not hashed, not parsed, not attributed. Do not claim zero write.
+- .credentials.yaml: 62,671 -> 64,279 B, mtime 02:08:11.186 -> 02:41:22.232 +08. STAT ONLY; not read, not hashed, not parsed. **Helper pairing disclosure (red R-L1; doc-only fix in lead closure)**: `host-capture.mjs` calls `pairRemote` (official pairing request / owner approval / status) each time it runs; 3 new snapshots (`host-build1-after.json`, `host-queued.json`, `host-after.json`) => 3 pairings; `host-before.json` was copied from P2-04e/host-after.json => 0 pairing. The +1608 B = 3 x 536 B and mtime 02:41:22.232 (immediately before host-after capturedAt 02:41:22.298) are consistent with 3 remote-credential journal entries written by the helper's official pairing. "read-only" refers only to session/inbox/workspace business reads; the helper pairing is a write path, not app UI. App/device write ledger unchanged (4 prompts + 2 steer); no credential content was read/hashed/parsed and the 3 entries are not independently byte-attributed. Do not claim zero write.
 - home-stat: 57 -> 57 files; changed 3 (B log, B projcache, .credentials.yaml); other 54 unchanged (including A).
 - No title change (title stayed 撰写《排队》中文文章); no blank/agentPresetSelectable change in this slice (both unchanged; the title/blank/preset selectable changes were P2-04e); modelSelection unchanged.
 - Workspace/follow, presets, catalog unchanged. No HAP/source read of credential store.
 
 Not captured / limits:
-- No raw RPC/mux transcript; app write ledger is inferred from Host events and UI captures. 0.45 s after steer tap capture 05 shows 注入当前轮; a Host state snapshot while steering pending was not captured (host-queued before; host-after after; splice events + capture 05 bridge it).
-- Error paths (steer-unavailable, queue-item-not-found), timeout/RPC exception, malformed accepted, tapping remove on a steering item, turn ending between render and tap: not device-tested; handled in code by error mapping/re-read/no retry.
+- No raw RPC/mux transcript; app write ledger is inferred from Host events and UI captures. Capture 05 XML mtime 02:41:00.778 is +1465.7 ms after steer tap log 02:40:59.313 (JPEG 02:41:01.269 = +1956.0 ms); the script's `Start-Sleep -Milliseconds 450` is a wait parameter before dump/recv, not the capture time (D-1 corrected). Capture 05 shows 注入当前轮; a Host state snapshot while steering pending was not captured (host-queued before; host-after after; splice events + capture 05 bridge it).
+- Error paths (steer-unavailable, queue-item-not-found), timeout/RPC exception, malformed accepted, tapping remove on a steering item, turn ending between render and tap: not device-tested; handled in code by error mapping/re-read/no retry. **R-L2 wording correction**: the explicit error copy is set immediately before `refreshComposerQueue`, and a successful state read clears `composerQueueError`; the explicit copy is therefore transient and may be overwritten by a read-failure message. No Host state is changed and no retry occurs; the error copy was not observed on device. A later slice should preserve the error until the next user action.
+- **R-L3 (helper-only)**: `canSteerQueueItem` returns true for a queued item with an empty id (unit-tested), but `parseComposerQueueState` excludes empty-id rows into otherCount and the page's `buildQueueSteerArgs` rejects empty ids with 排队项无效, so there is no UI-reachable path that sends an empty-id steer; accepted as low, not changed in this slice (would require a new HAP).
 - A read-only probe with a wrong HTTP envelope (not app code) returned gateway/bad-request; it did not mutate Host and is not in evidence. The discarded build1 test writes remain in Host history and are disclosed.

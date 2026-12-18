@@ -1,22 +1,26 @@
 == P2-04f/P1-05e composer queue steer: session/updateQueue {kind:"steer"} (experimental preview) evidence manifest ==
-generatedAt: 2026-12-18T18:44:54.233Z (AUTHOR EVIDENCE state 2026-12-19 02:44 +08; red independent review PENDING)
-status: AUTHOR EVIDENCE ONLY — slice only; red independent review PENDING; not passed/not complete; P2-04/P1-05 remain unchecked; no default native switch.
+generatedAt: 2026-12-18T18:57:38.429Z (LEAD CLOSURE state 2026-12-19 02:57 +08; red closure check PENDING)
+status: LEAD CLOSURE — slice only; red independent review 02:54 PASS WITH RESERVATIONS (slice only; 0 unresolved must-fix; R-L1–R-L3/D-1/D-2 low; Q-L1–Q-L8 accepted); red closure check PENDING; not complete; P2-04/P1-05 remain unchecked; no default native switch.
 baseline: 71baeeb422e0d1719b0aa31c365876728a51b609 (P2-04e final record, 2026-12-19 02:36:02 +08; clean worktree).
-feat commit / author docs+evidence commit: see git log (manifest generated before those commits; SHA/stat via git log; author evidence object).
-final HAP: ff12eb36cf68e6ee9da4f22199536b3db36e4d7e5a7af315276665701239f4fc / 4,035,235 B / 2026-12-19 02:40:08.282 +08 (build2; 9 pre-existing warnings + No signingConfig; no ERROR; unchanged through all final captures).
+feat commit: 3cbd67c6863fa518e049d0a30412dc74b5f4f853 (2026-12-19 02:44:57 +08; 3 files +188/-6; composer-queue.ts, NativeWorkspacePage.ets, composer-queue.test.ts; parent 71baeeb).
+author docs/evidence commit: d79231d487c63ccc317e438367efeb43fed7cf46 (2026-12-19 02:44:59 +08; 43 files +63431; 40 P2-04f files + 3 docs; parent 3cbd67c; red review object).
+lead closure commit: THIS commit (docs/evidence/manifest + red-audit 8 files + R-L1/R-L2/D-1/D-2 doc-only fixes; no app source/tests/HAP/device/Host/7 captures/red-audit content changes; SHA/stat via git log; manifest 47 rows / 48 files).
+final HAP: ff12eb36cf68e6ee9da4f22199536b3db36e4d7e5a7af315276665701239f4fc / 4,035,235 B / 2026-12-19 02:40:08.282 +08 (build2; 9 pre-existing warnings + No signingConfig; no ERROR; unchanged through all final captures and closure).
 discarded build1: cd3c834f9c3747207065931f8b95f4f04a42f2829e4ae95ba22afdd6089acff3 / 4,035,017 B / 02:38:00.396 +08; stale ForEach key bug found on device (queued->steering row did not re-render); fixed with key id+placement+rpcId+text; build1 HAP and temp captures not evidence; build1 Host turn 4 writes RETAINED and disclosed (host-build1-after.json; capture 02).
 lifecycle: 2 builds, 2 installs, 2 cold starts; all 7 JPEG + 7 XML from build2; build2 never rebuilt/reinstalled after captures.
 scope: queued + running item only -> 提前注入 -> session/updateQueue {kind:"steer"} -> next-turn removed (canceled) + next-step inserted same id/rpc -> consumed once in the SAME turn step; no prompt mode=steer; no new prompt; no edit/batch/stop interaction. build1 test + final-HAP test ledger: 4 x session/prompt all mode=queue + 2 x updateQueue steer; 0 remove in this slice; 0 cancel/edit/selectModel/preset/workspace writes; no automatic retry.
-Host snapshots: host-before.json = byte-identical P2-04e/host-after.json (02:08:11.239 +08; B events 64); host-build1-after.json 02:39:08.926 (events 92; turn 4 done); host-queued.json 02:40:52.383 (events 101; running=true; queue item 7f17b3a7-... placement=queued); host-after.json 02:41:22.298 (events 119; idle; queue=[]). A row+detail identical all four; workspace/follow/roster/catalog unchanged; B title/preset/modelSelection unchanged; B events 64->92->101->119; log 94,129->174,503 B; projcache 30,252->30,916 B; .credentials.yaml 62,671->64,279 B stat only (not read/hashed/attributed); home-stat 57->57 changed 3.
-author leak scan: 27 text files, 0 high-risk hits, 1 pre-existing baseline (see leak-scan.txt; excludes red-audit, manifest, XML dumps, scanner output); images: 7 JPEG/7 XML all 1320x2232, 7/7 unique, no duplicates.
-files: 39 rows / 40 files = 39 author + 0 red-audit + manifest.txt (excludes manifest itself; no _ temp files)
+Host snapshots: host-before.json = byte-identical P2-04e/host-after.json (02:08:11.239 +08; B events 64); host-build1-after.json 02:39:08.926 (events 92; turn 4 done); host-queued.json 02:40:52.383 (events 101; running=true; queue item 7f17b3a7-... placement=queued); host-after.json 02:41:22.298 (events 119; idle; queue=[]). A row+detail identical all four; workspace/follow/roster/catalog unchanged; B title/preset/modelSelection unchanged; B events 64->92->101->119; log 94,129->174,503 B; projcache 30,252->30,916 B.
+R-L1 closure disclosure: host-capture.mjs calls official pairRemote per new snapshot; 3 new snapshots => 3 pairings (host-before copied => 0); .credentials.yaml 62,671->64,279 B = +1608 B = 3 x 536 B, mtime 02:41:22.232 (just before host-after capturedAt 02:41:22.298), consistent with 3 remote-credential journal entries; session/inbox/workspace reads are read-only, helper pairing is a write path, not app/device UI; app/device ledger unchanged; content not read/hashed/parsed; not byte-attributed; do not claim zero write. R-L2: explicit steer error copy is set then cleared by successful state re-read (transient; may be overwritten by read-failure); no Host state change, no retry, not observed on device. R-L3: canSteerQueueItem empty-id helper true; parser excludes, page rejects; no UI reachable; accepted; Q-L9. D-1: capture 05 XML +1465.7 ms / JPEG +1956.0 ms after tap log; 0.45 s was sleep. D-2: script EOF blank lines + capabilities trailing LF fixed; git diff --check clean.
+author leak scan (rerun at closure): 27 text files, 0 high-risk hits, 1 pre-existing baseline (see leak-scan.txt; excludes red-audit, manifest, XML dumps, scanner output); images: 7 JPEG/7 XML all 1320x2232, 7/7 unique, no duplicates.
+red-audit: 8 files content unchanged = review.md, checks.mjs, checks.txt, leak-audit.cjs, leak-audit.json, leak-audit.txt, unit-tests-red.txt, composer-queue-focused-red.txt; two red logs (unit-tests-red.txt, composer-queue-focused-red.txt) CRLF->LF normalized at lead intake (line endings only; text content unchanged); red verdict PASS WITH RESERVATIONS (slice only), 0 unresolved must-fix; checks 108/108 (0 fail, 6 soft); independent tests 255/255 (25 files), focused 17/17; full-repo leak pass=true.
+files: 47 rows / 48 files = 39 author + 8 red-audit + manifest.txt (excludes manifest itself; no _ temp files)
 
-8c6b8068be65b554cdff6c0dbfc97cfa85f074ea0ec341148e3cba42b3d25710     15192  README.md
+2c48bea1cad0b8be581536beeb933a46967e12cc16e64c08053d0d5c6ef2fd71     20240  README.md
 46ff84ec6f8c81dc6353630548690ee1aeba18c485b6713b7971ba9066166b0b      4129  build.txt
-96869cbf6d4f9f40826e9ddfa57d8d9c3f60b8d10ede1d3985e066bf092dc5cb       536  capture.ps1
+c51e09ceaf9c6a25eeeb66c2e53e7852687f2e7bdf3a7182ee93e2bee8e3d50d       535  capture.ps1
 68554bd7a1b345afaa5a85d53604541ad9c63ac4e6efd9c6cbdbfdd5cf8b6ff9      1768  composer-queue-focused.txt
 ddbabca76d503b43f52c0df33375331230af400400fd2e959c2be1d9324576fc      5496  composer-steer-contract.txt
-65039bd7cc3292151d195372842c08bfb3e324a96443c53cc81048b12b697a88      8522  device-facts.txt
+e0ba7168d2f3f846d19c7703e711b182c90fbd517c327aa310cc1a6818875831      9814  device-facts.txt
 8f5d3738462c224840061cb70f58ae7da8d770141677514e376002aeba9e929d    201964  final-01-coldstart-list.jpeg
 9b2ed12fadc19d9a5ca3418d763197f55bbf35e9c2aaf3476e81234b3e36fe1d    148857  final-02-b-open.jpeg
 a9ddb1066c513727dd42ba368954927292e717dc2ed80d0e3a079f8a4d072a48    176876  final-03-first-running.jpeg
@@ -27,19 +31,27 @@ a9ddb1066c513727dd42ba368954927292e717dc2ed80d0e3a079f8a4d072a48    176876  fina
 05d3212bf879382d62229842a3d900445017d13a0dc1f81bd4ec33f34613aef9      2572  hap-facts.txt
 dd8e2d6f0cb805f4d8efd8bcf7cb56532f3f837f3274d99a5b7d45f136d16049      7954  home-stat-after.json
 9e8c641c7ecf3953acf8f5889f3e2e494cd8ca39fc6a5ef4941f2bfe76d44b98      7953  home-stat-before.json
-de06b5ff1b42671fd848bae2d19376b4940eaf3f4ab9e2a58f3f4440b25f6b7d       683  home-stat-diff.cjs
-ecc12ab96fce56aad89ab6bfef64ee0d3c42eaa62b9492340d0f0b2e8b5e304d       481  home-stat-diff.txt
+b1a494034d13ac76cd306e2bd21381904b845248da19f1c5aadf988fd5309b0f      1192  home-stat-diff.cjs
+3915c24208251960ffc82d5a460782fd94f6db6c8244dc6cd5bdd30e9aa29c1d       974  home-stat-diff.txt
 d92d769b4bf4e2e49404ba3ea3bdf3e927532e446d367e31d01dd8395a0407c9       601  home-stat.cjs
 54b7bec3a0c142084fdb1d677c5910eb72fc633d0fe4b5076b9cddd190f70227    927962  host-after.json
 a9b5ebdee15e07a1ef9196d656faddad9b70d3669621b50ff8a649aa680cc31a    510240  host-before.json
 65ac0ad55204e63006ec786be50dda9aee4080416ec821218b3e5cc6216bfde3    698186  host-build1-after.json
-91ce812c46922ca2d56fa1077173a64e2fa7b5e0995b7dc805e3689b283106dc      5394  host-capture.mjs
+024f5293200c65b512a2923aed22f2f6e03afd6d3f951741052c9a3528e0e2f9      5393  host-capture.mjs
 67c4d69100e4229dfe94c0485a8f6e79f9b580d9a12da0cfa9c9d85f81d7fdf7     13007  host-diff.txt
-137fb6558e82f26a6e8873582b40a747b5b23efc0d08ef3fcff393150be46a1a      7448  host-facts.txt
+6b0abbce8459e51c19d33d02d880be0888ae0a09e699d777d338b8c69a6d63c4      9439  host-facts.txt
 c3d9c0a09365fe01bca4c76ad159c65aee2b9e5c03cba3f256c60fee9f507ee2    820976  host-queued.json
-51eefb1867aff0232761cb96ca19dfe9e88f76642e00566e81cb1bb6b953ca44      7806  hostdiff.cjs
-1f43a3c331cda6846b9b7fd40bd33b5d8ae0e67688617f3e45f406e6b3ba71f1     10200  leak-scan.cjs
-1ab5a46e90dadcfc93855072ad251c8cfe968a87b44217b0f64accc5f9f90fa8      4436  leak-scan.txt
+1e6151e3fe56e7afa87cdc270b0676a4b52eb54eeea789aca6c8acdfb14b58e5      7805  hostdiff.cjs
+4a6deac8445fa5909b6670d1fa703896e974ee1a30fefe255266137b1971ce9e     11261  leak-scan.cjs
+68ebb06f9b04436f07dfb6d1f0dc1318ff74647749f487bc8180656324d97259      5496  leak-scan.txt
+d9d406e1e482caff9bea833f8728caaf8b377f72aa0e69072a989b8144e5cb23     40795  red-audit/checks.mjs
+3afafa4bcaa769b32e0b038e5fb161f59228de31f2372481d7e2adbc2e00ecb6     10178  red-audit/checks.txt
+7e46f4086df2aa3b6cbbd04ea2e20134c3ba8a152c108e16446c5c87592706d7      1769  red-audit/composer-queue-focused-red.txt
+00f3d5203823295b6e27b88f1a36458cf4f61fa6ce0e172acdce7d3c2686c92f     18802  red-audit/leak-audit.cjs
+1f7b9b0d69ea5fe80d57beec82724e8ce46f33e7e445d1d151e7f61ece8f9196       887  red-audit/leak-audit.json
+8350f381e28d3da555f5f9c9bc3bf66a491017c2924cc9fec685554ee12770fa      3778  red-audit/leak-audit.txt
+01bcc3c16150b0014f169f92c157de4f761735f75718f47dea65febff0b280ce     26698  red-audit/review.md
+dc70909e5dde7c106af48b33755e7c16fe95e477ed2101b9069bd099a30c7f96     22631  red-audit/unit-tests-red.txt
 4e88872fcc93b2cd0c82a0d6d8a00e65edd8d1b9bab53ffc2ad10c00d6f83356      4063  ui-evidence-summary.txt
 6953d52633a532ce4f798c574064f0010198d0e124389f42baca009b46063954     84409  ui-final-01-coldstart-list.xml
 afe1f1922e0a09039a05289725b1e1c993b58bc3df4ac82831744a9be54bf268     86015  ui-final-02-b-open.xml

@@ -2,3 +2,4 @@ CHANGED .credentials.yaml size 62671 -> 64279 mtime 2026-12-18T18:08:11.186Z -> 
 CHANGED sessions/--%ENC_CWD%--/session-a2962f22-26a1-48ed-9564-266919f1d270/session.v4.jsonl.zstd size 94129 -> 174503 mtime 2026-12-18T18:07:48.894Z -> 2026-12-18T18:41:06.332Z
 CHANGED storages/session_projcache/sessions/session-a2962f22-26a1-48ed-9564-266919f1d270.json size 30252 -> 30916 mtime 2026-12-18T18:07:48.898Z -> 2026-12-18T18:41:06.335Z
 files 57 -> 57 changed 3
+NOTE (R-L1, lead closure doc-only): .credentials.yaml +1608 B = 3 x 536 B, mtime 02:41:22.232 immediately before host-after capturedAt 02:41:22.298, is consistent with 3 remote-credential journal entries written by host-capture.mjs official pairRemote calls for the 3 new snapshots (host-build1-after/queued/after; host-before was a copy, 0 pairing). Session/inbox/workspace reads are read-only; pairing is a helper write path, not app/device UI. Content not read/hashed; not byte-attributed.

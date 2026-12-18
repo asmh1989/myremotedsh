@@ -50,4 +50,3 @@ p('Final HAP queue: host-queued 02:40:52.383 running=true events=101 queue=[7f17
 p('Host credential store .credentials.yaml stat changed (62,671 -> 64,279 B; mtime 02:08:11.186 -> 02:41:22.232 +08): stat only, not read/hashed/parsed/attributed; do not claim zero writes. home-stat 57->57 files; only 3 changed (B log 94,129->174,503 B mtime 02:41:06.332; B projcache 30,252->30,916 B mtime 02:41:06.335; .credentials.yaml); other 54 unchanged.');
 p('TOTAL across build1+final tests: B events 64 -> 92 -> 101 -> 119; B log 94,129 -> 174,503 B; B projcache 30,252 -> 30,916 B; title unchanged 撰写《排队》中文文章; A unchanged; workspace/roster/catalog unchanged.');
 fs.writeFileSync(path.join(dir,'host-diff.txt'),out.join('\n')+'\n','utf8'); console.log('wrote host-diff.txt lines='+out.length);
-

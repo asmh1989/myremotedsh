@@ -1,0 +1,29 @@
+== red-verifier P2-04f independent leak / evidence-hygiene scan (author state) ==
+generatedAt: 2026-12-18T18:55:30.968Z
+scope: all repo text files for known-secret literals; P2-04f scope text (evidence + red-audit + XML dumps + files changed since 71baeeb) for high-risk patterns and user-path disclosure; P2-04f screenshots for known-secret/path byte literals; baseline for NEW classification = pre-P2-04f 71baeeb.
+credential-store handling: NO `.credentials.yaml` content was read by this red scan (runtime and user-profile stores skipped); known-secret set is limited to TEMP cookie/owner-url/token candidates + owner-url files + env. High-risk regex scan is independent.
+repo text files scanned: 1828 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes P0/P1/P2 evidence and red-audit)
+P2-04f text files scanned: 38 (incl. red-audit + 7 XML dumps; excludes this scanner's own three outputs)
+P2-04f scope text files: 51 (P2-04f + 46 changed paths since baseline, deduped)
+P2-04f screenshots: 7 (final-01-coldstart-list.jpeg, final-02-b-open.jpeg, final-03-first-running.jpeg, final-04-queue-pending.jpeg, final-05-steer-pending.jpeg, final-06-after-steer-done.jpeg, final-07-final-list.jpeg)
+runtime dirs discovered: 5 (dsh-native-p04, dsh-native-p04-backup-p103h, dsh-native-p04-empty, dsh-remote-e2e, dsh-remote-e2e-401)
+p07-cookie.txt loaded as secret source: true (value never printed)
+TEMP query-token/cookie candidate literals harvested (values never printed): 4
+distinct known secret values loaded: 10 {"owner-token":4,"anonymous-user-id":3,"p07-node-owner-cookie":1,"temp-cookie-literal":1,"temp-cookie-header":1}
+known-secret source limitation: `.credentials.yaml` (all stores) not loaded; previous P2-04b red scan loaded runtime credential scalars, this P2-04f red scan intentionally does not.
+known-secret literal hits in repo text files: 0
+known-secret byte literal hits in P2-04f screenshots: 0
+full-user-path byte literal hits in P2-04f screenshots: 0
+P2-04f scope high-risk pattern matches: 0 (baseline pre-existing=0, NEW=0; scanned 51 text files)
+P2-04f scope full user-path occurrences (path disclosure, NOT secrets): 2 files; rule totals {"windows-user-root-generic":12,"literal-user-path":9,"dash-encoded-user-path":1}
+  new (not present in baseline 71baeeb) path occurrences: 0
+  TESTPATH docs/native-acceptance.md x21 baseline x21 new x0 lines=[213,214,362,421,449,480,531,1610,1612,1700,1752,1769] {"windows-user-root-generic":11,"literal-user-path":9,"dash-encoded-user-path":1}
+  TESTPATH docs/native-capabilities.md x1 baseline x1 new x0 lines=[230] {"windows-user-root-generic":1}
+P2-04f scope 40+ hex literals: 407 in 11 files (expected: HAP/file SHA-256 in facts/ledger; no known secret matched separately; no credential hash committed)
+P2-04f screenshots unique sha256: 7/7
+RESULT: pass=true | known-secret-hits=0 | high-risk baseline=0 new=0 | new-path=0 | screenshot-secret=0 screenshot-path=0 | unique=7/7 | expectedDupPairs=0 | uniqueAccepted=true
+notes:
+- Known-secret hits target full literal secret values only, never printed. No `.credentials.yaml` content was loaded by red (see limitation line above).
+- High-risk baseline hits are pre-existing P0/P1 evidence (e.g. cookie function-signature text / redacted placeholders). No NEW high-risk literal and no new full user path in P2-04f scope.
+- Screenshots are 7 JPEG / 7 unique / 0 expected duplicate pairs (author P2-04f: all 7 unique, no duplicates); known-secret/path byte literal checks are supplemental to visual review (red viewed 04/05).
+- Author P2-04f state: leak-scan.txt 27 text / 0 high-risk / 1 baseline (author scanner excludes docs/native-acceptance.md); red includes acceptance + red-audit + 7 XML dumps; host snapshots sanitized; home-stat uses %ENC_CWD%.

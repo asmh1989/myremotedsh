@@ -4,7 +4,7 @@
 
 - 切片：在 P2-04e 的运行中排队基础上，为**当前轮仍在运行且 `placement === "queued"`** 的待处理项提供「提前注入」动作，调用 `session/updateQueue {request:{sessionId,itemId,action:{kind:"steer"}}}`，把该项从 `next-turn` 移入 `next-step`（`注入当前轮`），在当前轮的下一个模型步骤内生效；**不** 新发 `session/prompt`，**不** 使用 prompt `mode:"steer"`，**不** 做 edit/批量/停止交互。
 - 这是 P2-04 的子切片，不是 P2-04 完整验收；P2-04 / P1-05 / P2-05 / P2-06 复选框保持 `[ ]`，不声明 native。P2-04e 的完整/其他子切片结论不变。
-- 状态：作者自测与证据已完成（author commit 后进入 red 独立复核；本 README 在 red 结论前为 author state）。**red 未通过前不宣称切片通过/完成。**
+- 状态：red 独立复核 02:54 通过（有保留，仅切片；未决 must-fix 0；R-L1–R-L3/D-1/D-2 low；Q-L1–Q-L8 接受）；lead 收口（closure）纳入 red-audit 8 文件并完成 R-L1/R-L2/D-1/D-2 doc-only 披露/措辞/换行修正（无源码/tests/HAP/设备/Host 变更）；red closure check 待做；**仅切片、不计完成**。
 
 ## 2. 设计与数据流
 
@@ -44,33 +44,41 @@
 
 ## 5. Host 事实与副作用（必须完整披露；详见 `host-facts.txt`、`host-diff.txt`、`home-stat-diff.txt`）
 
-- 快照：`host-before.json` = P2-04e/host-after.json 的逐字节副本（02:08:11.239 +08；B events 64，users 3，assistants 3，tools 6，idle）；`host-build1-after.json`（02:39:08.926；build1 test 后 B events 92，turn 4 完成）；`host-queued.json`（02:40:52.383；B events 101，running=true，queue=[7f17b3a7-… placement=queued rpc=22200dc6-…]）；`host-after.json`（02:41:22.298；B events 119，idle，queue=[]）。
+- 快照：`host-before.json` = P2-04e/host-after.json 的逐字节副本（02:08:11.239 +08；B events 64，users 3，assistants 3，tools 6，idle）；`host-build1-after.json`（02:39:08.926；build1 test 后 B events 92，turn 4 完成）；`host-queued.json`（02:40:52.383；B events 101，running=true，queue=[7f17b3a7-… placement=queued rpc=22200dc6-…]）；`host-after.json`（02:41:22.298；B events 119，idle，queue=[]）。**配对写入披露（R-L1；doc-only 收口修正）**：`host-capture.mjs` 每次运行调用 `pairRemote` 做官方配对；3 个新快照（host-build1-after / host-queued / host-after）→ 3 次 pairing；`host-before` 是副本 → 0 次。`.credentials.yaml` +1608 B = 3×536 B、mtime 02:41:22.232（紧邻 host-after capturedAt 02:41:22.298）与 3 条 remote-credential journal 写入一致。**"read-only" 仅指 session/inbox/workspace 业务读取；helper 配对是写入路径，不是 app UI 操作**；app/设备写入账本不变（4 prompt + 2 steer）；未读/未哈希/未解析凭据内容，3 条 journal 未逐字节归因。
 - **最终 HAP turn 5**：prompt #1 《窗》 rpc `e8f2b8b2-…`（seq92/96，02:40:33.902/930）；prompt #2 rpc `22200dc6-…` 入 next-turn（seq97，02:40:45.242）；steer 使 next-turn `removedCount:1, inserted:[], outcome:"canceled"`（seq105，02:40:59.268）+ next-step insert 同 id/rpc（seq106，02:40:59.269）；step 3：next-step 消费 `removedCount:1`（seq113，02:41:05.995）→ step/start（seq114）→ user/message 同 rpc 仅一次（seq115，02:41:06.007）→ assistant `P2-04F 最终注入成功。`（seq116，02:41:06.328）→ step/end → turn/end `{turn:5, completed}`（seq118，02:41:06.329）。**同一 turn 内、同 rpc 仅一次 user/message、无 turn 6、无重复。**
 - **build1 test turn 4**（已披露）：prompt #1 《灯》 rpc `fa577c3e-…`（seq64/68，02:38:42）；prompt #2 rpc `c0fe66d6-…` 入 next-turn（seq70，02:38:54.524）；steer seq78 remove canceled + seq79 next-step insert（02:39:00.383/384）；step 3 seq88 user/message 同 rpc 一次（02:39:07.384）+ seq89 reply；turn/end `{turn:4, completed}` seq91 02:39:07.626。
 - 写入账本（整切片，事件推断；无原始 RPC transcript）：4 × `session/prompt`（全 mode=queue：build1 `fa577c3e…`、`c0fe66d6…`；最终 `e8f2b8b2…`、`22200dc6…`）；2 × `session/updateQueue {kind:"steer"}`（build1 item `31191803-…`、最终 item `7f17b3a7-…`）；**0 × updateQueue remove**；0 × session/cancel；0 × prompt mode=steer；0 × edit；0 × selectModel / agentPresets/select / session/create/rename/archive/pin/workspace；无自动重试。每次 steer 都不是新 prompt：不产生新 turn，steered prompt 在同 turn 后一步成为唯一一条 user/message。
 - A 未打开/未写入：A row + A detail（briefs 23，cursor 22）四快照全等。B 标题保持 `撰写《排队》中文文章`；`agentPreset standard`、`agentPresetSelectable false`、`modelSelection vigo-dsv41-flash/low` 不变；`projectionsAsOfSeq 63→118`；`updatedAt 02:07:18.566→02:41:06.007`。workspaceFollowBaseline、presetRoster、catalogDefault 前后全等；24 会话不变。B events 64→92→101→119。
-- 副作用：B log 94,129→174,503 B（mtime 02:41:06.332）；B projcache 30,252→30,916 B（mtime 02:41:06.335）；`.credentials.yaml` 62,671→64,279 B（mtime 02:08:11.186→02:41:22.232）**仅 stat，未读/未哈希/未解析/不归因**；home-stat 57→57 文件，changed 3，其余 54 不变（含 A）。不宣称零写入。
+- 副作用：B log 94,129→174,503 B（mtime 02:41:06.332）；B projcache 30,252→30,916 B（mtime 02:41:06.335）；`.credentials.yaml` 62,671→64,279 B（mtime 02:08:11.186→02:41:22.232）**仅 stat，未读/未哈希/未解析**；其中 +1608 B = 3×536 B 与 host-capture helper 的 3 次官方配对写入 3 条 remote-credential journal 一致（见上；非 app/设备操作；不作逐字节归因）；home-stat 57→57 文件，changed 3，其余 54 不变（含 A）。不宣称零写入。
 - 最终 UI 状态：B 已 idle，queue 空，Toggle OFF；app 停在会话列表（capture 07）。Host 3092 未重启；未新拍 Host 之外的写入。
 
-## 6. 限制 / 未验证 / 保留项（author Q-L；red R-L 待复核补充）
+## 6. 限制 / 未验证 / 保留项（author Q-L + red R-L；red 02:54 接受 Q-L1–Q-L8、R-L1–R-L3 为 low/保留）
 
 - **Q-L1**：build1 因 ForEach key 仅 item.id，在 steer 后同一 id 从 queued→steering 时行不重渲染（仍 `排队中`+`提前注入`）；build2 将 key 改为含 placement/rpcId/text 后修复，capture 05 证明 `注入当前轮`+仅 `移除`。build1 的 Host 写入（turn 4）真实存在并保留披露；build1 HAP 与临时截图不作为证据；最终证据全部来自 build2。
 - **Q-L2**：只验证了一个最终-HAP steer（另有一次 build1 同类）；未做多次/多个排队项/并发点击/批量/编辑/steering 项移除/停止交互；无故障注入或超时/异常路径设备实测。
-- **Q-L3**：未在 steering pending 的约 6 s 窗口内拍到 Host `session/state` 快照（`host-queued` 在前、`host-after` 在后，中间由 seq105/106/113/115 事件与 capture 05 证明）；`session/steer-unavailable` 与 `session/queue-item-not-found` 的 UI 文案映射仅代码审查，未设备触发。
+- **Q-L3**：未在 steering pending 的约 6 s 窗口内拍到 Host `session/state` 快照（`host-queued` 在前、`host-after` 在后，中间由 seq105/106/113/115 事件与 capture 05 证明）；`session/steer-unavailable` 与 `session/queue-item-not-found` 的 UI 文案映射仅代码审查，未设备触发。**R-L2 修正措辞**：错误文案设置后立即 `refreshComposerQueue`，成功路径会清空 `composerQueueError`，故明确文案仅瞬时存在、可能被读失败文案覆盖；不改变 Host 状态、不重试；设备未观察到错误条；后续可改为保留至下次用户动作。
 - **Q-L4**：按钮仅在 `placement==='queued' && composerTurnRunning` 时显示；若在渲染与点击之间本轮结束，`canSteerQueueItem` 拒绝并报错重读，但此竞态未设备实测。
 - **Q-L5**：steering 行仍显示 `移除`（Host remove 同样支持 next-step）；未设备实测移除 steering 项。P2-04e 的 remove 迟到回执守卫（仅 disposed/session，R-L2 low）**未在本切片修复**；本切片新增的 steer 回调使用 steerToken + session/screen/disposed 守卫，并共享 busy 单飞。
 - **Q-L6**：`注入中…` 瞬时态未入证据（RPC 很快）；`注入当前轮` 行已验证。
 - **Q-L7**：P2-04e 的其他保留项 R-L1（空 items/otherCount 行不可达）、R-L3（remove auth 分支不回读）、R-L4（sendComposer queue 回执仅 disposed/同会话）、R-L5（P2-04e 清理为作者自述）仍按 P2-04e final 记录保留，本切片未改其行为；P2-04f 新 HAP 包含 P2-04e 已有功能，但 P2-04e 历史证据仍对应其受审 HAP `6bc6cf49…`。
-- **Q-L8**：无原始 RPC/mux transcript；写入账本由 Host 事件/快照与 UI 操作推导。测试仅覆盖纯 helper（17 focused / 255 total），无页面单测；无设备自动化回归脚本入库。`.credentials.yaml` 仅 stat；build1 一次只读探针用错 HTTP envelope 返回 gateway/bad-request（非 app 代码、未改动 Host、不入证据）。
+- **Q-L8**：无原始 RPC/mux transcript；写入账本由 Host 事件/快照与 UI 操作推导。测试仅覆盖纯 helper（17 focused / 255 total），无页面单测；无设备自动化回归脚本入库。`.credentials.yaml` 仅 stat；其 +1608 B 已按 R-L1 补充为与 host-capture 3 次官方配对 journal 一致（非 app/设备操作；未读内容）；build1 一次只读探针用错 HTTP envelope 返回 gateway/bad-request（非 app 代码、未改动 Host、不入证据）。
+- **Q-L9（red R-L3 low，接受不改）**：`canSteerQueueItem` 对 queued+空 id 返回 true（单测断言 true）；但 `parseComposerQueueState` 把空 id 行排除到 otherCount，页面 `buildQueueSteerArgs` 拒绝空 id 并报 `排队项无效`，无页面可达路径；改它需新 HAP，故保留为 helper 合同限制。
 
-## 7. 红队独立复核（待填）
+## 7. 红队独立复核 + lead 收口
 
-- 状态：**PENDING**（author commit 后创建 team task，由 red-verifier 只读复核；red 可读源码/HAP/设备/Host，仅写 `artifacts/native/P2-04f/red-audit/` 与 acceptance red notes）。
-- 待 red 独立核验要点：源码/build2 HAP 一致性；ForEach key 修复；steer 合同与 Host 事件；build1 写入披露；无越界操作；leak scan 全仓；证据可复现性与坐标；保留项。
+- **red 独立复核（2026-12-19 02:54 +08；task-48；只读；对象 HEAD `d79231d` / feat `3cbd67c` / 基线 `71baeeb` / HAP `ff12eb36…`；red-audit 8 文件未 commit）**：**通过（有保留，仅切片）；未决 must-fix 0；R-L1–R-L3/D-1/D-2 low；Q-L1–Q-L8 接受；P2/P1-05 框 `[ ]`；不计完成；待 lead closure/final**。
+  - 独立核验：`checks.mjs` 108/108 pass（0 fail，6 soft）；单测 255/255（25 文件）、focused 17/17；全仓 leak（含 acceptance+red-audit+7 XML）pass=true，known-secret 0、high-risk baseline/new 0、new full-path 0、截图 secret/path 0、7/7 unique；链/范围/manifest 39 rows/40 files、HAP 未变、只读设备 updateTime 02:40:10.629 / Mission #220；ForEach key、capture 04→05、build1 TEMP stale-row 反例、Host seq105/106→113→115→116→118、无 turn 6、build1 turn 4 保留披露、A 四快照全等/B 仅 asOfSeq+updatedAt 变、events 64→92→101→119、home-stat changed 3 均复核。
+  - **R-L1（low，证据披露；lead 收口 doc-only 已补）**：host-capture helper 使用官方 `pairRemote`；3 新快照 → 3 次 pairing；`.credentials.yaml` +1608 B = 3×536 B、mtime 吻合；已在 README §5/Q-L8、host-facts、device-facts、home-stat-diff、leak-scan 补充披露；业务读取 read-only、helper 配对为写路径、app/设备账本不变；内容未读。
+  - **R-L2（low，steer 错误文案；lead 收口 doc-only 措辞已补）**：设置 error 后立即重读，成功路径清 error，明确文案仅瞬时/可能被读失败覆盖；未设备注入、不改 Host、不重试；已在 host-facts/device-facts/README Q-L3 更正；后续可保留 error 至下次用户动作。
+  - **R-L3（low，helper/单测级；接受不改）**：`canSteerQueueItem` 空 id 返回 true；parser/页面拒绝，无页面可达；记为 Q-L9；改需新 HAP，不阻断。
+  - **D-1（doc-only low；lead 收口已修）**：capture 05 XML mtime 02:41:00.778 是 tap log 02:40:59.313 后 +1465.7 ms、JPEG 02:41:01.269 为 +1956.0 ms；0.45 s 是 sleep 参数；host-facts/device-facts 已按实测时间更正。
+  - **D-2（doc/evidence hygiene low；lead 收口已修）**：清理 3 个脚本 EOF 空行 + `docs/native-capabilities.md` 末尾 LF（无源码/HAP/内容语义变化；manifest/leak 重算）。
+- **red-audit 纳入卫生说明**：red-audit 8 文件内容原样纳入；其中 `unit-tests-red.txt`、`composer-queue-focused-red.txt` 原 worktree 为 CRLF（git 自动归一为 LF blob）；lead 收口时同步为 LF（仅换行，文本内容不变），使 47/47 manifest 行与 HEAD blob/worktree 一致、0 CR。
+- **lead 收口（本提交；closure；仅 docs/evidence/manifest + 纳入 red-audit 8 文件 + R-L1/R-L2/D-1/D-2 doc-only 修正；无 app 源码/tests/HAP/设备/Host/7 捕获/red-audit 内容变更；SHA/stat 见 git log）**：red 结论保持通过（有保留，仅切片）；未决 must-fix 0；R-L1/R-L2/D-1/D-2 已按 red 建议 doc-only 处理，R-L3 接受；closure manifest 47 rows/48 files = 39 author + 8 red-audit + manifest；red closure check 待做（PENDING）；仅切片、不计完成。
 
-## 8. 提交链与证据清单（author state）
+## 8. 提交链与证据清单（closure state）
 
 - 基线：`71baeeb422e0d1719b0aa31c365876728a51b609`（P2-04e final record，02:36:02 +08）。
-- 本切片 feat commit 之后由 lead 回填；作者证据+docs commit 随后；red/closure/final 提交待后续。
+- 提交链：基线 `71baeeb`（P2-04e final）→ feat `3cbd67c6863fa518e049d0a30412dc74b5f4f853`（02:44:57 +08；3 files +188/−6）→ author docs/evidence `d79231d487c63ccc317e438367efeb43fed7cf46`（02:44:59 +08；43 files +63431）→ lead closure **本提交**（SHA/stat 见 git log；docs/evidence/manifest + red-audit 8 + doc-only 修正）→ red closure check（PENDING）→ final record（待做）。
 - 根目录证据：`README.md`、`manifest.txt`（最终生成，含 sha256/size 行）、`build.txt`、`hap-facts.txt`、`composer-steer-contract.txt`、`device-facts.txt`、`ui-evidence-summary.txt`、`host-facts.txt`、`host-diff.txt`、`home-stat-diff.txt`、`composer-queue-focused.txt`、`unit-tests.txt`、`leak-scan.txt`、`host-before.json`、`host-build1-after.json`、`host-queued.json`、`host-after.json`、`home-stat-before.json`、`home-stat-after.json`、7 JPEG + 7 XML、脚本（`capture.ps1`、`ui-reader.mjs`、`host-capture.mjs`、`hostdiff.cjs`、`home-stat.cjs`、`home-stat-diff.cjs`、`leak-scan.cjs`）。
-- `red-audit/` 由 red 独立写入，原样收入 closure/final manifest。
+- `red-audit/` 8 文件由 red 独立写入并原样收入 closure/final manifest（`review.md`、`checks.mjs/.txt`、`leak-audit.cjs/.json/.txt`、`unit-tests-red.txt`、`composer-queue-focused-red.txt`）；closure/final 额外纳入 red 的 closure-check 2 文件（待做）。

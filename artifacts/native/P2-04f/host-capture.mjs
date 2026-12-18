@@ -41,4 +41,3 @@ const doc = scrub({ schema: 'dsh-native-p2-04f/host-snapshot@1', capturedAt: new
 writeFileSync(outPath, JSON.stringify(doc, null, 2) + '\n', 'utf8');
 console.log('captured sessions=' + rows.length + ' workspaces=' + base.items.length + ' presets=' + (roster.value?.presets || []).length + ' out=' + outPath);
 ws.close(1000, 'capture done'); await sleep(100); process.exit(0);
-

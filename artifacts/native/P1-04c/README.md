@@ -106,7 +106,7 @@
 - **低项（均不阻断，已由 red 记入 §4L.6）**：**L1** P1-04c UI 仅可见视口、无 B 2/1 截图/dump，却有多处把 B 2/1 归为 UI 实测 → **收口在本 README、`device-facts.txt`、`ui-evidence-summary.txt`、`docs/native-acceptance.md` §4L.2/§4L.4 更正为 Host 快照归属**；B 2/1 由 Host before/after 独立证实；未补截图。**L2** 非空标题预填仅代码审阅、设备只改名空白新会话 → 收口在 §6 第 2 条披露。**L3** `openSessionMenu` 未挡 create error/uncertain；**L4** `openRenamedSession` missing 分支消息报错而 `renamePhase` 仍 success；**L5** `parseSessionRenameValue` 原样返回 title、精确等值回读会 mismatch（保守不误报成功）→ 收口在 §6 第 9 条披露，不改代码/HAP。**无未决 must-fix。**
 - red 明确保留/未做：仅 cwd 本机降级、仅 440vp 深色单栏；归档/恢复、删除确认、其他长按动作、项目重命名/删除/排序、待处理/未读、懒加载、`session/search`、`workspace/follow` 未做；错误/异常/缺 `{title,seq}`/mismatch/missing/回读失败/重试/连点仅代码 + 单测未设备注入；仅一次 `session/rename` 写（静态唯一调用 + 一次 UI 实测响应 + Host diff 单条变化）。
 
-## 8. 收口（lead，2026-12-18 20:55 +08）
+## 8. 收口（lead，2026-12-18 20:52 +08）
 
 - **结论保持：通过（有保留，仅切片）；无未决 must-fix**（对象 HEAD `4d8fab9` / feat `894fb52` / 基线 `fba640b`；HAP `86b647dc…`/3,281,324 B/20:30:40.544；设备 updateTime 20:30:59.052、Mission #130；**收口不改代码/HAP/设备/Host/历史证据**）。收口提交与终稿见 `docs/native-acceptance.md` §4L.7/§8（lead 收口 + 微回填/recheck 记录）。
 - 收口仅改作者文本：`README.md`（状态/§7/§8、L1 归属措辞、L2–L5 披露）、`device-facts.txt`/`ui-evidence-summary.txt`（L1 归属）；重跑 `leak-scan.cjs`（最终作者文本数见 `leak-scan.txt`）并重算 `manifest.txt`。`red-audit/` 16 文件**原样纳入**（未改）；P1-04c manifest 收口应为 **55 = 39 作者 + 16 red**（red 复核时作者-only interim 39/39；收口 README/leak-scan/manifest 文本更新哈希，文件数仍 39 作者 + 16 red = 55）。

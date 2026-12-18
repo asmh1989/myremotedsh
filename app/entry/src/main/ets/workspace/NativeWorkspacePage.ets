@@ -95,6 +95,13 @@ import {
   parseSessionCreateValue,
   shortSessionId,
 } from '../core/sessions/session-create';
+import {
+  buildSessionRenameArgs,
+  canSubmitRename,
+  classifyRenameReadback,
+  describeRenameFailure,
+  parseSessionRenameValue,
+} from '../core/sessions/session-rename';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteNative';
@@ -205,6 +212,29 @@ export struct NativeWorkspacePage {
   private pendingCreateName: string = '';
   private pendingCreateKey: string = '';
   private createStartedAt: number = 0;
+
+  // P1-04c: long-press session action menu and rename with session/list readback.
+  @State sessionMenuOpen: boolean = false;
+  @State sessionMenuId: string = '';
+  @State sessionMenuTitle: string = '';
+  @State sessionMenuRawTitle: string = '';
+  @State sessionMenuGroup: string = '';
+  @State sessionMenuCwd: string = '';
+  @State renameOpen: boolean = false;
+  @State renameInput: string = '';
+  @State renameBusy: boolean = false;
+  @State renamePhase: string = 'idle'; // idle | submitting | readback | success | rejected | uncertain | mismatch | missing
+  @State renameError: string = '';
+  @State renameMessage: string = '';
+  @State renameTargetId: string = '';
+  @State renameTargetTitle: string = '';
+  @State renameTargetCwd: string = '';
+  @State renamedSeq: number = -1;
+  @State renameNoticeSessionId: string = '';
+  @State renameNoticeMessage: string = '';
+  private pendingRenameId: string = '';
+  private pendingRenameTitle: string = '';
+  private renameStartedAt: number = 0;
 
   // P0-04 read-only history (session/events)
   @State historySessionId: string = '';
@@ -689,6 +719,7 @@ export struct NativeWorkspacePage {
         this.listLoaded = false;
         this.listError = outcome.message;
         this.failCreateReadback(outcome.message);
+        this.failRenameReadback(outcome.message);
         hilog.warn(DOMAIN, TAG, 'native list failed: phase=%{public}s status=%{public}d',
           outcome.phase, outcome.status);
         this.handleAuthOutcome(outcome);
@@ -699,6 +730,7 @@ export struct NativeWorkspacePage {
         this.listLoaded = false;
         this.listError = 'session/list 返回了不符合协议的数据。';
         this.failCreateReadback('session/list 返回了不符合协议的数据。');
+        this.failRenameReadback('session/list 返回了不符合协议的数据。');
         hilog.warn(DOMAIN, TAG, 'native list invalid response shape');
         return;
       }
@@ -707,6 +739,7 @@ export struct NativeWorkspacePage {
       this.listFetchedAt = Date.now();
       this.listVersion += 1;
       this.finishCreateReadback(parsed.items);
+      this.finishRenameReadback(parsed.items);
       hilog.info(DOMAIN, TAG, 'native list loaded: count=%{public}d elapsedMs=%{public}d',
         parsed.items.length, this.listElapsedMs);
     }).catch(() => {
@@ -717,6 +750,7 @@ export struct NativeWorkspacePage {
       this.listLoaded = false;
       this.listError = '加载会话时出现未预期的异常，已停止。';
       this.failCreateReadback('会话列表读取异常。');
+      this.failRenameReadback('会话列表读取异常。');
       hilog.warn(DOMAIN, TAG, 'native list rejected');
     });
   }
@@ -771,7 +805,8 @@ export struct NativeWorkspacePage {
     const browser: SessionBrowserView = this.sessionBrowser();
     return `${this.listVersion}|${browser.query}|${this.sessionFilter}|${group.key}|`
       + `${group.collapsed ? 'c' : 'e'}|${group.pinned ? 'p' : 'n'}|${group.matchedCount}|${group.sessions.length}|`
-      + `${this.createBusy ? 'b' : 'i'}|${this.createTargetKey}|${this.createPhase}`;
+      + `${this.createBusy ? 'b' : 'i'}|${this.createTargetKey}|${this.createPhase}|`
+      + `${this.renameBusy ? 'r' : 'n'}|${this.renameOpen ? 'o' : 'c'}|${this.sessionMenuOpen ? 'm' : 'x'}|${this.renamePhase}`;
   }
 
   // -------------------------------------------------------------------------
@@ -780,12 +815,16 @@ export struct NativeWorkspacePage {
   // -------------------------------------------------------------------------
 
   private isCreateBlocked(): boolean {
-    return this.createBusy || this.createPhase === 'error' || this.createPhase === 'uncertain';
+    return this.createBusy || this.createPhase === 'error' || this.createPhase === 'uncertain'
+      || this.renameBusy || this.renameOpen || this.sessionMenuOpen;
   }
 
   private newSessionInGroup(group: SessionBrowserGroup): void {
     if (this.isCreateBlocked()) {
       return;
+    }
+    if (this.renamePhase === 'success') {
+      this.dismissRenameNotice();
     }
     if (group.isNoProject || group.cwd.length === 0) {
       this.createPhase = 'error';
@@ -913,6 +952,256 @@ export struct NativeWorkspacePage {
     const item: SessionSummary | null = findSessionById(this.sessions, this.createdSessionId);
     if (item === null) {
       this.createMessage = `当前列表未找到新建会话（${shortSessionId(this.createdSessionId)}）；请重新读取会话列表。`;
+      return;
+    }
+    this.openHistory(item);
+  }
+
+  // -------------------------------------------------------------------------
+  // P1-04c: long-press session action menu + session/rename with readback.
+  // One explicit POST only; a rejected/uncertain result never auto-retries.
+  // -------------------------------------------------------------------------
+
+  private openSessionMenu(item: SessionSummary, group: SessionBrowserGroup): void {
+    if (this.disposed || this.createBusy || this.renameBusy || this.renameOpen || this.sessionMenuOpen) {
+      return;
+    }
+    this.sessionMenuId = item.sessionId;
+    this.sessionMenuTitle = sessionTitleOf(item);
+    this.sessionMenuRawTitle = item.title;
+    this.sessionMenuGroup = group.name;
+    this.sessionMenuCwd = sessionDisplayPath(item.cwd);
+    this.sessionMenuOpen = true;
+  }
+
+  private closeSessionMenu(): void {
+    if (this.renameBusy || this.renameOpen) {
+      return;
+    }
+    this.sessionMenuOpen = false;
+  }
+
+  private beginRenameFromMenu(): void {
+    if (this.renameBusy || this.sessionMenuId.length === 0) {
+      return;
+    }
+    if (this.createPhase === 'success') {
+      this.dismissCreateNotice();
+    }
+    this.sessionMenuOpen = false;
+    this.renameTargetId = this.sessionMenuId;
+    this.renameTargetTitle = this.sessionMenuTitle;
+    this.renameTargetCwd = this.sessionMenuCwd;
+    this.renameInput = this.sessionMenuRawTitle;
+    this.renameError = '';
+    this.renameMessage = '';
+    this.renamePhase = 'idle';
+    this.renameBusy = false;
+    this.renameOpen = true;
+    this.renamedSeq = -1;
+    this.pendingRenameId = '';
+    this.pendingRenameTitle = '';
+    this.renameStartedAt = 0;
+  }
+
+  private closeRenameDialog(): void {
+    if (this.renameBusy) {
+      return;
+    }
+    this.renameOpen = false;
+    this.renamePhase = 'idle';
+    this.renameError = '';
+    this.renameMessage = '';
+    this.renameInput = '';
+    this.renameTargetId = '';
+    this.renameTargetTitle = '';
+    this.renameTargetCwd = '';
+    this.pendingRenameId = '';
+    this.pendingRenameTitle = '';
+    this.renamedSeq = -1;
+  }
+
+  private renameReadbackOnly(): boolean {
+    return this.renamePhase === 'uncertain' || this.renamePhase === 'mismatch' || this.renamePhase === 'missing';
+  }
+
+  private renamePrimaryLabel(): string {
+    if (this.renamePhase === 'submitting') {
+      return '正在保存…';
+    }
+    if (this.renamePhase === 'readback') {
+      return '正在回读…';
+    }
+    if (this.renamePhase === 'rejected') {
+      return '重新保存标题';
+    }
+    if (this.renameReadbackOnly()) {
+      return '回读会话列表';
+    }
+    return '保存标题';
+  }
+
+  private renamePrimaryEnabled(): boolean {
+    if (this.renameBusy) {
+      return false;
+    }
+    if (this.renameReadbackOnly()) {
+      return true;
+    }
+    return canSubmitRename(this.renameInput);
+  }
+
+  private submitRename(): void {
+    if (this.renameBusy || !canSubmitRename(this.renameInput)) {
+      return;
+    }
+    const targetId: string = this.renameTargetId;
+    if (targetId.length === 0) {
+      this.renameError = '重命名目标缺失；请关闭后重新长按会话。';
+      return;
+    }
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed) {
+      return;
+    }
+    this.renameBusy = true;
+    this.renamePhase = 'submitting';
+    this.renameError = '';
+    this.renameMessage = '正在提交重命名（只发一次 session/rename，不自动重试）…';
+    this.pendingRenameId = '';
+    this.pendingRenameTitle = '';
+    this.renamedSeq = -1;
+    this.renameStartedAt = Date.now();
+    sdk.call('session/rename', buildSessionRenameArgs(targetId, this.renameInput), 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed) {
+        return;
+      }
+      if (!outcome.ok) {
+        this.renameBusy = false;
+        this.pendingRenameId = '';
+        this.pendingRenameTitle = '';
+        this.renameMessage = '';
+        const error = outcome.businessError;
+        if (error !== null) {
+          this.renamePhase = 'rejected';
+          this.renameError = describeRenameFailure(error.code, error.message);
+        } else {
+          this.renamePhase = 'uncertain';
+          this.renameError = `重命名回执不确定（${outcome.message}）；未自动重试。请点「回读会话列表」查看当前标题，确认未改名后再手动重试。`;
+        }
+        hilog.warn(DOMAIN, TAG, 'native rename failed: phase=%{public}s status=%{public}d', outcome.phase, outcome.status);
+        return;
+      }
+      const accepted = parseSessionRenameValue(outcome.value);
+      if (accepted === null) {
+        this.renameBusy = false;
+        this.renamePhase = 'uncertain';
+        this.renameMessage = '';
+        this.pendingRenameId = '';
+        this.pendingRenameTitle = '';
+        this.renameError = 'session/rename 响应缺少有效 title/seq（协议异常）；未自动重试。请点「回读会话列表」查看当前标题。';
+        hilog.warn(DOMAIN, TAG, 'native rename invalid response shape');
+        return;
+      }
+      this.pendingRenameId = targetId;
+      this.pendingRenameTitle = accepted.title;
+      this.renamedSeq = accepted.seq;
+      this.renamePhase = 'readback';
+      this.renameMessage = `服务端已接受标题「${accepted.title}」（seq ${accepted.seq}）；正在回读 session/list 核对…`;
+      this.loadSessions();
+    }).catch(() => {
+      if (this.disposed) {
+        return;
+      }
+      this.renameBusy = false;
+      this.renamePhase = 'uncertain';
+      this.renameMessage = '';
+      this.pendingRenameId = '';
+      this.pendingRenameTitle = '';
+      this.renameError = 'session/rename 调用异常（未收到有效回执）；未自动重试。请点「回读会话列表」查看当前标题，确认未改名后再手动重试。';
+      hilog.warn(DOMAIN, TAG, 'native rename rejected');
+    });
+  }
+
+  private failRenameReadback(reason: string): void {
+    if (this.pendingRenameId.length === 0) {
+      return;
+    }
+    this.renameBusy = false;
+    this.renamePhase = 'uncertain';
+    this.renameMessage = '';
+    this.renameError = `已收到接受标题「${this.pendingRenameTitle}」（seq ${this.renamedSeq}），但会话列表回读失败（${reason}）；未自动重试。请点「回读会话列表」确认。`;
+  }
+
+  private finishRenameReadback(items: SessionSummary[]): void {
+    if (this.pendingRenameId.length === 0) {
+      return;
+    }
+    const sid: string = this.pendingRenameId;
+    const accepted: string = this.pendingRenameTitle;
+    const seq: number = this.renamedSeq;
+    const result = classifyRenameReadback(items, sid, accepted);
+    this.pendingRenameId = '';
+    this.pendingRenameTitle = '';
+    this.renameBusy = false;
+    if (result.kind === 'verified' && result.item !== null) {
+      this.renameOpen = false;
+      this.renamePhase = 'success';
+      this.renameError = '';
+      this.renameMessage = '';
+      this.renameInput = '';
+      this.renameTargetId = '';
+      this.renameTargetTitle = '';
+      this.renameTargetCwd = '';
+      this.renameNoticeSessionId = sid;
+      const elapsed: number = Math.max(0, Date.now() - this.renameStartedAt);
+      this.renameNoticeMessage = `已重命名并回读：${sessionTitleOf(result.item)}（seq ${seq} · ${elapsed} ms）`;
+      hilog.info(DOMAIN, TAG, 'native rename verified: title matched; list count=%{public}d', items.length);
+      return;
+    }
+    this.renameMessage = '';
+    if (result.kind === 'title-mismatch' && result.item !== null) {
+      this.renamePhase = 'mismatch';
+      this.renameError = `服务端已接受标题「${accepted}」，但回读列表仍为「${sessionTitleOf(result.item)}」；未自动重试。请点「回读会话列表」确认。`;
+      return;
+    }
+    this.renamePhase = 'missing';
+    this.renameError = `已收到接受标题「${accepted}」，但当前 session/list 未找到会话（${shortSessionId(sid)}）；未自动重试。请点「回读会话列表」确认。`;
+  }
+
+  private retryRenameReadback(): void {
+    if (this.renameBusy) {
+      return;
+    }
+    if (this.pendingRenameId.length > 0) {
+      this.renameBusy = true;
+      this.renamePhase = 'readback';
+      this.renameError = '';
+      this.renameMessage = '正在重新回读 session/list 核对重命名…';
+      this.loadSessions();
+      return;
+    }
+    // No accepted title to compare (rejected/uncertain without pending,
+    // mismatch or missing): close the dialog and reload the list only.
+    this.renameOpen = false;
+    this.renamePhase = 'idle';
+    this.renameError = '';
+    this.renameMessage = '';
+    this.loadSessions();
+  }
+
+  private dismissRenameNotice(): void {
+    if (this.renamePhase === 'success') {
+      this.renamePhase = 'idle';
+      this.renameNoticeSessionId = '';
+      this.renameNoticeMessage = '';
+    }
+  }
+
+  private openRenamedSession(): void {
+    const item: SessionSummary | null = findSessionById(this.sessions, this.renameNoticeSessionId);
+    if (item === null) {
+      this.renameNoticeMessage = `当前列表未找到重命名会话（${shortSessionId(this.renameNoticeSessionId)}）；请刷新会话列表。`;
       return;
     }
     this.openHistory(item);
@@ -2383,6 +2672,60 @@ export struct NativeWorkspacePage {
           .alignItems(HorizontalAlign.Start)
         }
 
+        if (this.renamePhase === 'success') {
+          Column({ space: 6 }) {
+            Text('会话已重命名')
+              .fontSize(14)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.brand_text'))
+              .width('100%')
+            Text(this.renameNoticeMessage)
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(18)
+              .width('100%')
+            Row({ space: 8 }) {
+              Text('打开会话')
+                .id('rename-open-session')
+                .fontSize(12)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.brand_text'))
+                .height(44)
+                .padding({ left: 14, right: 14 })
+                .textAlign(TextAlign.Center)
+                .backgroundColor($r('app.color.card'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.brand_border') })
+                .accessibilityText('打开刚重命名的会话')
+                .onClick(() => {
+                  this.openRenamedSession();
+                })
+              Text('关闭')
+                .id('rename-dismiss-notice')
+                .fontSize(12)
+                .fontColor($r('app.color.text_secondary'))
+                .height(44)
+                .padding({ left: 14, right: 14 })
+                .textAlign(TextAlign.Center)
+                .backgroundColor($r('app.color.card'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.border') })
+                .accessibilityText('关闭重命名成功提示')
+                .onClick(() => {
+                  this.dismissRenameNotice();
+                })
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
+          }
+          .width('100%')
+          .padding(12)
+          .backgroundColor($r('app.color.brand_tint'))
+          .borderRadius(14)
+          .border({ width: 1, color: $r('app.color.brand_border') })
+          .alignItems(HorizontalAlign.Start)
+        }
+
         ForEach(this.sessionBrowser().groups, (group: SessionBrowserGroup) => {
           Column({ space: 8 }) {
             Row({ space: 8 }) {
@@ -2548,9 +2891,18 @@ export struct NativeWorkspacePage {
                 .borderRadius(12)
                 .border({ width: 1, color: $r('app.color.border') })
                 .onClick(() => {
+                  if (this.sessionMenuOpen || this.renameOpen) {
+                    return;
+                  }
                   this.openHistory(item);
                 })
-                .accessibilityText(`会话 ${sessionTitleOf(item)}，${item.running ? '运行中' : (item.blank ? '空对话' : (item.agentAvailable ? '可继续' : '冷会话'))}，项目 ${group.name}，点按查看对话并发送文本`)
+                .gesture(
+                  LongPressGesture({ repeat: false, duration: 500 })
+                    .onAction(() => {
+                      this.openSessionMenu(item, group);
+                    })
+                )
+                .accessibilityText(`会话 ${sessionTitleOf(item)}，${item.running ? '运行中' : (item.blank ? '空对话' : (item.agentAvailable ? '可继续' : '冷会话'))}，项目 ${group.name}，点按查看对话并发送文本，长按打开重命名等会话操作`)
               }, (item: SessionSummary) => item.sessionId)
             }
           }
@@ -2562,7 +2914,7 @@ export struct NativeWorkspacePage {
           .alignItems(HorizontalAlign.Start)
         }, (group: SessionBrowserGroup) => this.projectRenderKey(group))
 
-        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）。「新建」按项目 cwd 调一次 session/create 并回读 session/list 核对 cwd；未接 workspace/follow 官方项目语义、无幂等键故不自动重试。重命名、归档/恢复、删除确认、长按菜单、待处理/未读与分页懒加载仍为后续 P1-03/04 完整项。')
+        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）。「新建」按项目 cwd 调一次 session/create 并回读 session/list 核对 cwd；长按会话行打开菜单，可重命名（一次 session/rename + session/list 回读标题，不自动重试）。归档/恢复、删除确认、待处理/未读与分页懒加载仍为后续 P1-03/04 完整项；仍未接 workspace/follow 官方项目语义。')
           .fontSize(11)
           .fontColor($r('app.color.text_tertiary'))
           .lineHeight(16)
@@ -3073,6 +3425,240 @@ export struct NativeWorkspacePage {
   }
 
   @Builder
+  SessionActionOverlay() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor($r('app.color.scrim'))
+        .onClick(() => {
+          this.closeSessionMenu();
+        })
+        .accessibilityText('关闭会话操作菜单')
+
+      Column({ space: 10 }) {
+        Row() {
+          Text('会话操作')
+            .fontSize(TYPE_SUBTITLE.size)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+            .layoutWeight(1)
+          Text('关闭')
+            .id('session-menu-close')
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .height(44)
+            .padding({ left: 12, right: 12 })
+            .textAlign(TextAlign.Center)
+            .onClick(() => {
+              this.closeSessionMenu();
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Text(this.sessionMenuTitle)
+          .fontSize(17)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.text_primary'))
+          .width('100%')
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text(`${this.sessionMenuGroup} · ${this.sessionMenuCwd}`)
+          .fontSize(12)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(18)
+          .width('100%')
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text(`Session ID：${shortSessionId(this.sessionMenuId)}`)
+          .fontSize(10)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+        Text('重命名会话')
+          .id('session-menu-rename')
+          .fontSize(15)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.brand_text'))
+          .width('100%')
+          .height(48)
+          .textAlign(TextAlign.Center)
+          .backgroundColor($r('app.color.brand_tint'))
+          .borderRadius(12)
+          .border({ width: 1, color: $r('app.color.brand_border') })
+          .accessibilityText(`重命名会话 ${this.sessionMenuTitle}`)
+          .onClick(() => {
+            this.beginRenameFromMenu();
+          })
+        Text('取消')
+          .id('session-menu-cancel')
+          .fontSize(13)
+          .fontColor($r('app.color.text_secondary'))
+          .width('100%')
+          .height(44)
+          .textAlign(TextAlign.Center)
+          .backgroundColor($r('app.color.input_bg'))
+          .borderRadius(12)
+          .border({ width: 1, color: $r('app.color.border') })
+          .accessibilityText('取消会话操作')
+          .onClick(() => {
+            this.closeSessionMenu();
+          })
+        Text('当前仅提供重命名（session/rename + 回读）。归档/恢复/删除确认尚未接入 workspace/follow 与归档回读，本菜单不提供。')
+          .fontSize(11)
+          .fontColor($r('app.color.text_tertiary'))
+          .lineHeight(16)
+          .width('100%')
+      }
+      .width('100%')
+      .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 16, bottom: 20 + this.safeBottom })
+      .backgroundColor($r('app.color.card'))
+      .borderRadius({ topLeft: 20, topRight: 20 })
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  @Builder
+  RenameDialogOverlay() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor($r('app.color.scrim'))
+        .onClick(() => {
+          this.closeRenameDialog();
+        })
+        .accessibilityText('关闭重命名对话框')
+
+      Column({ space: 8 }) {
+        Text('重命名会话')
+          .fontSize(17)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.text_primary'))
+          .width('100%')
+        Text(`当前：${this.renameTargetTitle} · ${this.renameTargetCwd}`)
+          .fontSize(12)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(18)
+          .width('100%')
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        TextInput({ text: this.renameInput, placeholder: '输入新标题（留空不提交）' })
+          .id('rename-input')
+          .fontSize(15)
+          .fontColor($r('app.color.text_primary'))
+          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor($r('app.color.input_bg'))
+          .borderRadius(12)
+          .border({ width: 1, color: $r('app.color.border') })
+          .height(48)
+          .width('100%')
+          .enabled(!this.renameBusy)
+          .onChange((value: string) => {
+            if (this.renameBusy) {
+              return;
+            }
+            this.renameInput = value;
+            if (this.renamePhase === 'idle' || this.renamePhase === 'rejected') {
+              this.renameError = '';
+            }
+          })
+
+        if (this.renamePhase === 'idle' || this.renamePhase === 'rejected') {
+          Text(this.renameInput.trim().length === 0
+            ? '标题不能为空（只有空白也不行）；请输入至少一个可见字符。'
+            : '服务端会归一化空白、清理控制字符并按字节上限截断（本部署 80 字节）；成功后按 session/list 回读标题。')
+            .fontSize(11)
+            .fontColor($r('app.color.text_tertiary'))
+            .lineHeight(16)
+            .width('100%')
+        }
+        if (this.renameMessage.length > 0) {
+          Text(this.renameMessage)
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(18)
+            .width('100%')
+        }
+        if (this.renameError.length > 0) {
+          Text(this.renameError)
+            .fontSize(12)
+            .fontColor($r('app.color.error'))
+            .lineHeight(18)
+            .width('100%')
+            .padding(10)
+            .backgroundColor($r('app.color.error_bg'))
+            .borderRadius(10)
+            .border({ width: 1, color: $r('app.color.error_border') })
+        }
+
+        Row({ space: 8 }) {
+          Text(this.renamePrimaryLabel())
+            .id('rename-submit')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .height(48)
+            .layoutWeight(1)
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.brand_border') })
+            .opacity(this.renamePrimaryEnabled() ? 1 : 0.45)
+            .enabled(this.renamePrimaryEnabled())
+            .accessibilityText(this.renamePrimaryLabel())
+            .onClick(() => {
+              if (this.renameReadbackOnly()) {
+                this.retryRenameReadback();
+              } else {
+                this.submitRename();
+              }
+            })
+          Text('取消')
+            .id('rename-cancel')
+            .fontSize(14)
+            .fontColor($r('app.color.text_secondary'))
+            .height(48)
+            .width(88)
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.input_bg'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.border') })
+            .opacity(this.renameBusy ? 0.45 : 1)
+            .enabled(!this.renameBusy)
+            .accessibilityText('取消重命名')
+            .onClick(() => {
+              this.closeRenameDialog();
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Text(`Session ID：${this.renameTargetId}`)
+          .fontSize(10)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      }
+      .width('100%')
+      .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 16, bottom: 20 + this.safeBottom })
+      .backgroundColor($r('app.color.card'))
+      .borderRadius({ topLeft: 20, topRight: 20 })
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  @Builder
   ShellMain() {
     Column() {
       if (this.screen === 'history') {
@@ -3209,7 +3795,7 @@ export struct NativeWorkspacePage {
               .fontSize(15)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_primary'))
-            Text(`只包含会话初始化事件（${this.historyEventCount} 条），没有可显示的对话内容。`)
+            Text(`只包含会话初始化与标题等元事件（${this.historyEventCount} 条），没有可显示的对话内容。`)
               .fontSize(13)
               .fontColor($r('app.color.text_secondary'))
               .lineHeight(20)
@@ -3341,6 +3927,12 @@ export struct NativeWorkspacePage {
         .height('100%')
         .padding({ top: this.safeTop })
         .backgroundColor(Color.Transparent)
+      }
+      if (this.sessionMenuOpen) {
+        this.SessionActionOverlay()
+      }
+      if (this.renameOpen) {
+        this.RenameDialogOverlay()
       }
     }
     .width('100%')

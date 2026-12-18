@@ -1,0 +1,16 @@
+== red-verifier round2 read-only runtime session snapshot (P2 target session) ==
+capturedAt: 2026-12-18T10:44:19.208Z
+access: read-only decode of isolated Host JSONL in %TEMP%; no Host RPC, no credentials, no UI/device input
+location: %TEMP%\dsh-native-p04\home\sessions\<cwd-key>\<sessionId>\session.v4.jsonl.zstd (cwd key/path not printed)
+header: type=session version=4 sessionId=session-cd93f221-697e-4115-b83d-986506a8bf80 (cwd not printed)
+zstd frames: 38; decoded lines: 105 (1 header + 104 events)
+event seq: 0..103; contiguous=true
+event types: {"permission/preset":1,"sandbox/mode":1,"approval/policy":1,"session/end-seed":1,"agent/inbox/spliced":22,"turn/start":11,"step/start":11,"system/message":1,"user/message":17,"request/header":1,"request/context":1,"session/title":2,"session/title-llm-request":1,"assistant/message":11,"step/end":11,"turn/end":11}
+extractHistoryView counts: {"events":104,"user":11,"assistant":11,"reasoning":8,"toolCalls":0,"toolResults":0,"errors":0,"notices":0,"unknownBlocks":0,"hiddenEvents":82}
+extractHistoryView entries: 30; first visible seq=9; last visible seq=101
+entry kinds: {"user":11,"assistant":11,"reasoning":8}
+planOlderPage(throughSeq=103, records, hasMore=true, maxMessages=6) -> null
+source reason: history.ts:313-315 returns null when records[0].seq <= 0; here records[0].seq=0.
+cross-check: round2 evidence dumps are at 18:35-18:39: fix-stream-03 footer 93, fix-live-05 footer 88, final-02 footer 79, final-07 footer 27, final-table-task/final-heading-quote header 104/11/11/hidden82. Current persisted counts are events/user/assistant/toolCalls+toolResults/hiddenEvents=104/11/11/0/82.
+cross-check: current persisted length should be >= the last screenshot header (104 events); if it differs, this snapshot is later than the 18:39 evidence window.
+caution: the JSONL can change if the Host/session changes; this is a read-only snapshot taken during this audit. No secret/credential value is read or written.

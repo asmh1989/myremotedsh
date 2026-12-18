@@ -1,0 +1,31 @@
+== red-verifier round2 P2-01 read-only device facts ==
+time: 2026-12-18 18:43:35 +08:00 (device clock 18:43:35 +0800)
+--- hdc list targets
+127.0.0.1:5555
+--- RenderService screen (hdc -t 127.0.0.1:5555 shell "hidumper -s RenderService -a screen", filtered)
+screen[0]: id=0, powerStatus=POWER_STATUS_ON, backlight=1, screenType=EXTERNAL_TYPE, render resolution=1320x2232, physical resolution=1320x2232, isVirtual=false
+supportedMode[0]: 1320x2232, refreshRate=60
+activeMode: 1320x2232, refreshRate=60
+name=express_display, phyWidth=72, phyHeight=156, supportLayers=10, virtualDispCount=1
+--- WindowManagerService window bounds (hdc ... shell "hidumper -s WindowManagerService -a -a", filtered; dshremote0)
+dshremote0           0         28131   55    1    1    0    102  0   [ 0    0    1320 2232 ]
+--- aa dump -l (5555, ability summary; filtered)
+Mission ID #55  mission name #[#com.asmh1989.dshremote:entry:EntryAbility]  lockedState #0  mission affinity #[]
+  AbilityRecord ID #152
+    app name [com.asmh1989.dshremote]
+    main name [EntryAbility]
+    bundle name [com.asmh1989.dshremote]
+    ability type [PAGE]
+    state #FOREGROUND  start time [7651669]
+    app state #FOREGROUND
+--- bm dump decoded (5555; hdc ... shell "bm dump -n com.asmh1989.dshremote")
+versionName=0.1.0 versionCode=1000000 debug=true appProvisionType=debug appSignType=none
+firstInstallTime=1797501348643 -> 2026-12-17 17:55:48.643 +08
+installTime=1797582584917 -> 2026-12-18 16:29:44.917 +08 (install -r keeps first/install baseline)
+updateTime=1797590022933 -> 2026-12-18 18:33:42.933 +08 (7.217s after fix HAP mtime 2026-12-18 18:33:35.716 +08)
+--- notes
+- hdc list targets: only 127.0.0.1:5555 (widefold emulator not listed/not used in this slice).
+- aa dump -l: com.asmh1989.dshremote EntryAbility is #FOREGROUND; phone UI left untouched by red (no taps/prompts/Host actions); no install/force-stop by red.
+- RenderService + WMS confirm 1320x2232 window/screen (= 440x744 vp at density 3 from first-round DisplayManager facts; vp/density fields were not re-emitted by the current hidumper service arg, so those two values are retained from round1 device-facts.txt, not freshly re-read).
+- updateTime equals the fix HAP install (2026-12-18 18:33:42.933), i.e. old updateTime 18:00:21.956 was replaced; consistent with README §2 and HAP mtime 18:33:35.716.
+- device clock at query: 2026-12-18 18:43:35 +0800.

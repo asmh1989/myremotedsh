@@ -1,0 +1,116 @@
+{
+  "generatedAt": "2026-12-18T10:53:06.762Z",
+  "head": "a44f12168fe1d5fc246c93545bbf262091f4c0d7",
+  "fix": "aedda11d6ad759f2a7270b37c76f4f6f058950f1",
+  "red1": "2c52849a6f7f7010531de8251a66b18a712e8fc1",
+  "r1head": "4b067eee9b930dc807d220fece4c42d1aba1172a",
+  "hap": {
+    "sha256": "bd46c52e32d17a2e2854092c648e9e2aca75dae9e5af3ff4c3e0f1ae15a094af",
+    "size": 3019911,
+    "mtimeLocal": "2026-12-18 18:33:35.716",
+    "updateTime": "2026-12-18 18:33:42.933 +08",
+    "updateDeltaSec": 7.217
+  },
+  "tests": {
+    "unit": "93/93/0",
+    "design": "5/5/0",
+    "perFile": {
+      "markdown": 12,
+      "conversation": 10,
+      "stream": 8
+    }
+  },
+  "build": {
+    "author": "BUILD SUCCESSFUL in 8 s 94 ms; 33 tasks 17 executed/16 up-to-date",
+    "independent": "BUILD SUCCESSFUL in 1 s 390 ms; 33 tasks 15 executed/18 up-to-date; HAP before=after"
+  },
+  "device": {
+    "target": "127.0.0.1:5555",
+    "render": "1320x2232",
+    "foreground": true,
+    "updateTime": "2026-12-18 18:33:42.933 +08"
+  },
+  "runtimeSnapshot": {
+    "events": 104,
+    "seq": "0..103",
+    "users": 11,
+    "assistants": 11,
+    "reasoning": 8,
+    "hidden": 82,
+    "entries": 30,
+    "firstVisibleSeq": 9,
+    "lastVisibleSeq": 101,
+    "planOlderPageNull": true
+  },
+  "screenshots": {
+    "count": 12,
+    "dims": "1320x2232",
+    "byteDistinct": true,
+    "oldRemoved": 6
+  },
+  "dumps": {
+    "finalHeadingQuote": "18:38:43 104/11/11/0/82 footer 104",
+    "finalTableTask": "18:39:00 104",
+    "footerAfterSnapshot": "18:33:55 79 footer 79",
+    "toolSession": "18:36:14 27 footer 27",
+    "newContent": "18:35:36 104 button top1835; new user 9631",
+    "newContentAfterClick": "18:35:45 104 bottom 1286/1586/1781 no button",
+    "olderClick": "18:05:59 historical 79 no-op"
+  },
+  "prompts": {
+    "files": [
+      "prompt-final-scroll.json",
+      "prompt-final-stream3.json",
+      "prompt-fix-literal-stars.json",
+      "prompt-fix-scroll.json",
+      "prompt-fix-stream-markdown.json",
+      "prompt-rich.json"
+    ],
+    "answerChars": {
+      "prompt-final-scroll.json": 11,
+      "prompt-final-stream3.json": 1388,
+      "prompt-fix-literal-stars.json": 108,
+      "prompt-fix-scroll.json": 12,
+      "prompt-fix-stream-markdown.json": 562,
+      "prompt-rich.json": 725
+    },
+    "totalRealPrompts": 11,
+    "retainedJson": 6,
+    "earlyUnretained": 5
+  },
+  "manifest": {
+    "entries": 47,
+    "hashMismatch": 0,
+    "covers": "author evidence + round1 red-audit; not round2 red-audit"
+  },
+  "leak": {
+    "knownSecrets": 387,
+    "repoTexts": 1138,
+    "scopeTexts": 76,
+    "knownHits": 0,
+    "newHighRisk": 0,
+    "newPath": 0,
+    "screenshotSecret": 0,
+    "screenshotPath": 0,
+    "pass": true
+  },
+  "checks": {
+    "total": 88,
+    "pass": 88,
+    "fail": 0,
+    "residualFinding": 9
+  },
+  "findings": {
+    "mustFixClosed": [
+      "P2-MUST-01 streaming repair literal star/fence",
+      "P2-MUST-02 old-page stale footer/hasMore + onTick hidden-only",
+      "P2-MUST-03 callId pairing docs"
+    ],
+    "residualOpen": [
+      "OPEN-54 low-med parser ambiguity literal star before paired emphasis in same paragraph (PROBE 5d) + escaped backtick tail repair (PROBE 5e); README:69 broad claim needs qualifier or flanking fix",
+      "OPEN-55 low docs/evidence: conversation.ts:7 stale callId comment; README stray End Patch/5-vs-6/final-04/final-16/early-5 hashes; manifest older-click note; spanKey text omission; onTick same-keyset content theoretical; manifest needs round2 addendum",
+      "preserved gaps: true multi-page old-page success/anchor, hidden-only old-page device, expanded tool evidence, >14 fold, link open, clipboard read, reconnect injection, FPS/long session, light/wide/TalkBack/48vp, P2 full"
+    ]
+  },
+  "conclusion": "通过（有保留，仅只读切片）"
+}

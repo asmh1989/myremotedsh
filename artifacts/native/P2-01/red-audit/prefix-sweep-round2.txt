@@ -1,0 +1,6 @@
+== red-verifier round2 streaming-prefix sweep (fix answers) ==
+scope: pure markdown.ts; no device/UI/network
+prompt-fix-literal-stars.json: chars=108; prefixes=108; repairChanged=1; unexpectedChange=0; throws=0; samples=[]
+prompt-fix-stream-markdown.json: chars=562; prefixes=562; repairChanged=123; unexpectedChange=0; throws=0; samples=[]
+prompt-fix-scroll.json: chars=12; prefixes=12; repairChanged=0; unexpectedChange=0; throws=0; samples=[]
+result: every changed prefix equals prefix + "`" or prefix + ")"; no parse/repair exception; literal-star/fence content of these real answers is never rewritten by repair.

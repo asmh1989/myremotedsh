@@ -1,0 +1,13 @@
+== red-verifier round2 independent build/HAP consistency check ==
+executed: 2026-12-18 18:43 +08 (red-verifier, main repo D:\git\myremotedsh, clean HEAD a44f121 before red edits; no commit)
+unit tests: node --test tests/unit/*.test.ts -> exit 0, tests 93 / pass 93 / fail 0 / skipped 0; node --test tests/unit/design.test.ts -> exit 0, tests 5 / pass 5 / fail 0
+build command: .\scripts\env\Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned  (exit 0)
+build output: hvigor BUILD SUCCESSFUL in 1 s 390 ms; 33 tasks in total: 15 executed, 18 up-to-date; wrapper [build] BUILD SUCCESSFUL
+HAP before: sha256 bd46c52e32d17a2e2854092c648e9e2aca75dae9e5af3ff4c3e0f1ae15a094af; size 3,019,911 B; mtime 2026-12-18 18:33:35.716 +08
+HAP after : sha256 bd46c52e32d17a2e2854092c648e9e2aca75dae9e5af3ff4c3e0f1ae15a094af; size 3,019,911 B; mtime 2026-12-18 18:33:35.716 +08
+HAP unchanged: true (byte-identical; mtime unchanged; docs-only a44f121 and red edits add no source changes)
+notes:
+- This is an incremental build in the existing main repo; no install, no aa force-stop/start, no prompt, no Host stop/start, no device UI input.
+- build-check-round2.txt is the captured command output; unit-tests-round2.txt and design-tests-round2.txt are the captured Node test output; device-facts-round2.txt is the read-only hdc output from 18:43.
+- Author build.txt claims BUILD SUCCESSFUL in 8 s 94 ms for the 18:33 fix build; our incremental run is faster (15 executed/18 up-to-date) and produces the same HAP bytes. The final-HAP identity is corroborated by hash/size/mtime and the device updateTime.
+- Warnings: incremental run did not recompile ArkTS, so it did not re-emit the compile warnings; see author build.txt and README §2 for the fix-build warnings (getContext deprecated / may-throw; existing animateTo).

@@ -1,0 +1,98 @@
+== red-verifier round2 P2-01/02/03 consistency / claim checks ==
+generatedAt: 2026-12-18T10:53:06.761Z
+HEAD: a44f12168fe1d5fc246c93545bbf262091f4c0d7 (chain 2c52849 -> aedda11 -> a44f121; red edits uncommitted)
+scope: commit chain, fix HAP/build/93 tests, device read-only facts, 12 screenshots/manifest, 7 dumps, 6 prompt JSON, runtime JSONL 104, behavior probes, source/low-fix/callId claims, leak scan, ledger round2.
+note: [residual-finding] checks assert residual observations still reproduce; they PASS to prove reproduction, not acceptance passes.
+
+PASS #01 HEAD is a44f121 (clean at audit start; red edits only docs/native-acceptance + red-audit) :: a44f12168fe1d5fc246c93545bbf262091f4c0d7
+PASS #02 commit chain: 2c52849 -> aedda11 -> a44f121, 2c52849 parent = 4b067ee
+PASS #03 2c52849 = 17 files +1918/-1 (round1 ledger + red-audit) :: {"files":17,"add":1918,"del":1}
+PASS #04 aedda11 = 7 files +181/-62 (fix commit) :: {"files":7,"add":181,"del":62}
+PASS #05 a44f121 = 35 files +2036/-410 (fix evidence/docs) :: {"files":35,"add":2036,"del":410}
+PASS #06 aedda11 touches only markdown/conversation/2 UI + page + 2 tests; no history.ts/P0/P1 edits
+PASS #07 working tree tracked diff is only docs/native-acceptance.md :: ["docs/native-acceptance.md"]
+PASS #08 untracked work is only new files under artifacts/native/P2-01/red-audit/
+PASS #09 no tracked author code/README/evidence/docs changed by red
+PASS #10 P2 workspace checkboxes still 6x[ ], no [x]; P2-04 line still present
+PASS #11 P0/P1 conclusion rows untouched (P0-05 通过（有保留）, P1-02 部分通过（有保留）二轮)
+PASS #12 fix HAP sha256 bd46c52e… / 3,019,911 B / mtime 18:33:35.716 :: bd46c52e32d17a2e2854092c648e9e2aca75dae9e5af3ff4c3e0f1ae15a094af 3019911 2026-12-18 18:33:35.716
+PASS #13 HAP facts/README/build.txt agree with fix HAP
+PASS #14 independent incremental build exit0 1s390, 15 executed/18 up-to-date, HAP before=after
+PASS #15 author build.txt = 8s94ms, 17 executed/16 up-to-date, warnings getContext/may-throw/animateTo only
+PASS #16 independent round2 unit tests 93/93/0 and design 5/5/0
+PASS #17 author unit-tests.txt 93/93/0 and README says 93 pass/0 fail
+PASS #18 test counts by source: markdown 12, conversation 10, stream 8 (93 total) :: 12/10/8
+PASS #19 round2 regression tests exist: literal stars/fences (markdown) and cross-notice dedupe (conversation)
+PASS #20 device read-only: only 127.0.0.1:5555, target foreground, no 5557
+PASS #21 device read-only: RenderService/WMS 1320x2232; 440x744@3 retained note
+PASS #22 device fix install updateTime 18:33:42.933 = HAP mtime + 7.217s
+PASS #23 runtime JSONL snapshot: 104 events seq 0..103 contiguous (38 frames / 105 lines)
+PASS #24 runtime extractHistoryView: 104 events / 11 user / 11 assistant / hidden 82 / entries 30 / first 9 / last 101
+PASS #25 runtime planOlderPage(103,records,true,6) null; records[0].seq=0
+PASS #26 12 retained screenshots, exact names; all 1320x2232; 12 byte-distinct
+PASS #27 old 6 first-round screenshots + unsafe 16/17/18 + old extras absent in tree
+PASS #28 no round2 screenshot byte-identical to any P1 screenshot (0 duplicates)
+PASS #29 manifest: 47 entries, all sha256/size match on disk, includes 12 jpegs + 6 JSON + 7 ui + round1 red-audit
+PASS #30 manifest notes it predates round2 (red-audit round1 only) and does not include round2 files
+PASS #31 [residual-finding] manifest blanket note says ui dumps are from fix HAP but includes old ui/older-click.txt
+PASS #32 README marks ui/older-click.txt as first-round historical; file itself has Generated 18:05:59 and no internal historical header
+PASS #33 all 7 dump Generated timestamps match recorded times
+PASS #34 fix dumps 79/8/8/0/63 (final-02 + footer-after-snapshot) and footer 79 已到最早, no old-page button/error
+PASS #35 fix dumps tool-session 27/1/1/2/23 and footer 27, no old-page button
+PASS #36 fix dumps 104/11/11/0/82 footer 104 (heading-quote + table-task + new-content), no old-page button
+PASS #37 new-content: new user top 9631 / new assistant top 9931 / button id:468 top 1835; old content still visible
+PASS #38 new-content-after-click: bottom (1286/1586/footer 1781), button gone; same 104 events
+PASS #39 older-click is first-round 79-event no-button dump, retained only as history
+PASS #40 final-02 visible footer and 104/11/11 header align with dumps (image review + dump text)
+PASS #41 6 retained prompt JSONs all validate (SHA/length/seq/completion/rpc/session)
+PASS #42 answer lengths: rich 725, final-scroll 11, final-stream3 1388, fix-literal-stars 108, fix-scroll 12, fix-stream-markdown 562
+PASS #43 fix prompt seq mapping: literal 79..87→88, scroll 96..103→104, stream 88..95→96; baseline 79/96/88
+PASS #44 fix prompt user/assistant seq and elapsed: literal 83/85 4722ms, scroll 100/101 578ms, stream 92/93 5231ms
+PASS #45 README says 11 real prompts (8+3), 6 JSON retained; 5 early unretained; matches 3 old + 3 fix JSON
+PASS #46 [residual-finding] README:76 claims early-5 hashes/lengths are in round1 red-audit runtime facts; not found there
+PASS #47 PROBE 1/2/3 positive: prose 2*3 unchanged/no styled; star bullet list text clean; fences masked with clean tails
+PASS #48 PROBE 4/5/5b/5c/10 positive: unclosed fence unchanged, paired emphasis works, unmatched literal, link/backtick repairs only
+PASS #49 PROBE 6: same-name call-order swap still reproduces (known LIFO limitation, now disclosed)
+PASS #50 PROBE 8: cross-notice dedupe fixed (same final text appears twice? false; assistantCount=1)
+PASS #51 PROBE 11 mirror: hidden-only no-op, visible older no hasNew, visible append/stream change hasNew, at-bottom scroll
+PASS #52 PROBE 12: actual retained fix answers parse with literal stars expected, no spurious emphasis in stream answer
+PASS #53 [residual-finding] PROBE 5d: literal * BEFORE paired emphasis in same paragraph still mispairs
+PASS #54 [residual-finding] PROBE 5e: escaped backtick in prose still gets an extra trailing backtick during streaming
+PASS #55 repairStreamingMarkdown: no full-text emphasis parity loop; masks fences/inline code; only appends ) or backtick
+PASS #56 parseInlineDepth: old speculative unclosed-emphasis styling removed; unmatched stays literal
+PASS #57 flushConversationNow recomputes hasMore via planOlderPage(historyThroughSeq, historyRecords, true, HISTORY_PAGE_SIZE) and sets false on null
+PASS #58 loadOlderHistory: plan null early-return sets hasMore false, no tick; convTick still exactly twice (flush + older merge)
+PASS #59 ConversationView.onTick uses visibleChanged (count/first/last) + streamChanged (flag/text len/reasoning len), not entries.length >= lastCount
+PASS #60 L01 fixed: code fold label only when >14 lines and !streaming; label codeExpanded?收起:展开; displayedCode still full during streaming
+PASS #61 L02 fixed: table header spans have onClick + href styles; body rows still have onClick
+PASS #62 L05 partial: spanKey includes href and image, but still omits text content/hash
+PASS #63 L08 fixed: MarkdownView comment says openLink + fallback copy; old "taps copy the URL" removed
+PASS #64 L04 fixed: conversation dedupe scans backwards across notices until user, checks assistant within current turn
+PASS #65 MUST-03: code still pairs by speaker name LIFO; no callId comparison; result detail is error info
+PASS #66 MUST-03 docs: README/capabilities/workspace now say LIFO/name and callId does not pair; old name/callId claims gone
+PASS #67 [residual-finding] conversation.ts:7 header comment still says tools are "paired by name/callId" (README:118/capabilities:333 claim comments unified -> false)
+PASS #68 read-only boundary: reader page has no TextInput/session/prompt/sendPrompt; no WebView/Image remote load in MarkdownView; no dsh-Go imports
+PASS #69 docs updated: capabilities §9 heading says 首轮部分通过 修复后待二轮; §9.1 lists MUST-01/02/03 fixes; workspace note says 待二轮
+PASS #70 [residual-finding] README:152 contains stray patch artifact "*** End Patch"
+PASS #71 [residual-finding] README:78 says 5 old screenshots deleted but 6 were deleted (final-03/04/06/15 + final3-02/03)
+PASS #72 [residual-finding] README:119 says final-04 (deleted) was indexed in round2; only final-16/final-heading-quote exists
+PASS #73 [residual-finding] README:84 says final-16 header also shows 已到最早; final-16 dump/screenshot shows footer far below viewport
+PASS #74 README claims honest remaining gaps: old-page true prepend/anchor/hidden-only, tool expansion, >14 fold, link open, reconnect, multi-page etc.
+PASS #75 README:100 says all screenshots fix HAP; 12 retained all fix HAP per manifest/README; old ui/older-click remains historical
+PASS #76 round2 leak scan pass: 0 known-secret hits, 0 NEW high-risk, 0 NEW user-path, 0 screenshot secret/path bytes :: {"known":0,"highNew":0,"pathNew":0,"ss":0,"sp":0}
+PASS #77 round2 leak scan: 12 screenshots, 0 duplicate groups, 0 removed (old/unsafe) present, baseline a44f121
+PASS #78 round2 leak scan loaded 387 known secret values; 1128+ repo texts; no known hits
+PASS #79 round2 leak baseline path: docs/native-capabilities.md:230 x1 baseline/new 0; docs/native-acceptance x21 baseline/new 0; P2-01 0
+PASS #80 ledger has round2 section 4H.8 and round2 verdict 通过（有保留）仅只读切片
+PASS #81 ledger P2 row upgraded in §0; first-round history retained; OPEN-49..51 closed; OPEN-54/55 retained
+PASS #82 ledger keeps six P2 checkboxes [ ] and P2-04 read-only; P2-01/02/03 完整仍未通过
+PASS #83 ledger adds §8 round2 rows before final P0 line; round1 rows preserved
+PASS #84 ledger does not change P0/P1 conclusions (rows remain) and does not tick any P2 box
+PASS #85 prefix sweep: all 682 prefixes of 3 fix answers; 124 repairs only append backtick/) ; 0 unexpected/throws
+PASS #86 review-round2.md records verdict, MUST closures and OPEN-54/55 residuals
+PASS #87 round2-artifacts.sha256 exists and lists key new artifacts + review/consistency/leak/probes
+PASS #88 no unresolved {{...}} placeholders remain in ledger or review
+
+checks: 88 | pass: 88 | fail: 0
+residual-finding checks: 9 (included in pass count)
+conclusion (auditor, separate): 通过（有保留，仅只读切片）— MUST-01/02/03 closed; residual OPEN-54/55 retained; P2-01/02/03 完整未通过, P2 checkboxes [ ], P2-04 read-only, P0/P1 unchanged

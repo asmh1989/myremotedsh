@@ -1,0 +1,167 @@
+== red-verifier round2 P2-01/02/03 pure-function behavior probes ==
+scope: markdown.ts / conversation.ts only; no ArkUI/page runtime, no device, no network
+HEAD: a44f12168fe1d5fc246c93545bbf262091f4c0d7; fix commit aedda11; HAP bd46c52e…
+
+-- PROBE 1: literal single asterisk in ordinary prose (MUST-01; old failure expected fixed)
+src: "计算 2 * 3 的结果。"
+repair changed: false | repaired: "计算 2 * 3 的结果。"
+last block: "计算 2 * 3 的结果。" | styled spans in last block: 0
+blocks: [{"kind":"paragraph","text":"计算 2 * 3 的结果。","spans":[{"text":"计算 2 * 3 的结果。","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]
+src: "价格是 $5 * 2 = $10，继续说明"
+repair changed: false | repaired: "价格是 $5 * 2 = $10，继续说明"
+last block: "价格是 $5 * 2 = $10，继续说明" | styled spans in last block: 0
+blocks: [{"kind":"paragraph","text":"价格是 $5 * 2 = $10，继续说明","spans":[{"text":"价格是 $5 * 2 = $10，继续说明","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]
+src: "公式：a * b + c"
+repair changed: false | repaired: "公式：a * b + c"
+last block: "公式：a * b + c" | styled spans in last block: 0
+blocks: [{"kind":"paragraph","text":"公式：a * b + c","spans":[{"text":"公式：a * b + c","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]
+
+-- PROBE 2: star bullets while streaming (MUST-01; old trailing * expected fixed)
+src: "* 第一项\n"
+repair changed: false | repaired tail: "* 第一项\n"
+blocks: [{"kind":"list","ordered":false,"items":[{"text":"第一项","spans":[{"text":"第一项","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]}]
+src: "列表：\n* 唯一一项"
+repair changed: false | repaired tail: "列表：\n* 唯一一项"
+blocks: [{"kind":"paragraph","text":"列表：","spans":[{"text":"列表：","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]},{"kind":"list","ordered":false,"items":[{"text":"唯一一项","spans":[{"text":"唯一一项","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]}]
+src: "- 普通项\n* 星号项\n* 第二星号项"
+repair changed: false | repaired tail: "通项\n* 星号项\n* 第二星号项"
+blocks: [{"kind":"list","ordered":false,"items":[{"text":"普通项","spans":[{"text":"普通项","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]},{"text":"星号项","spans":[{"text":"星号项","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]},{"text":"第二星号项","spans":[{"text":"第二星号项","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]}]
+
+-- PROBE 3: completed fenced code blocks containing * / ** / backticks, followed by prose
+src: "```js\nconst x = 2 * 3;\n```\n\n接下来说明"
+repair changed: false | repaired tail: " = 2 * 3;\n```\n\n接下来说明"
+block kinds: ["code","paragraph"] | last text: "接下来说明" | last styled: 0 | tail has stray * or `: false
+first code block captured as code (code="const x = 2 * 3;")
+src: "```c\nint *p = &x;\n```\n\n继续"
+repair changed: false | repaired tail: "int *p = &x;\n```\n\n继续"
+block kinds: ["code","paragraph"] | last text: "继续" | last styled: 0 | tail has stray * or `: false
+first code block captured as code (code="int *p = &x;")
+src: "```sql\nSELECT * FROM t;\n```\n\n继续"
+repair changed: false | repaired tail: "CT * FROM t;\n```\n\n继续"
+block kinds: ["code","paragraph"] | last text: "继续" | last styled: 0 | tail has stray * or `: false
+first code block captured as code (code="SELECT * FROM t;")
+src: "```py\ndef f(*args, **kwargs):\n  pass\n```\n\n继续"
+repair changed: false | repaired tail: "rgs):\n  pass\n```\n\n继续"
+block kinds: ["code","paragraph"] | last text: "继续" | last styled: 0 | tail has stray * or `: false
+first code block captured as code (code="def f(*args, **kwargs):\n  pass")
+src: "```js\nconst x = 2 ** 3;\n```\n\n已完成段落"
+repair changed: false | repaired tail: "= 2 ** 3;\n```\n\n已完成段落"
+block kinds: ["code","paragraph"] | last text: "已完成段落" | last styled: 0 | tail has stray * or `: false
+first code block captured as code (code="const x = 2 ** 3;")
+src: "```md\nUse **bold\n```\n\n继续"
+repair changed: false | repaired tail: "d\nUse **bold\n```\n\n继续"
+block kinds: ["code","paragraph"] | last text: "继续" | last styled: 0 | tail has stray * or `: false
+first code block captured as code (code="Use **bold")
+src: "```js\nconst s = \"a`b\";\n```\n\n继续"
+repair changed: false | repaired tail: "t s = \"a`b\";\n```\n\n继续"
+block kinds: ["code","paragraph"] | last text: "继续" | last styled: 0 | tail has stray * or `: false
+first code block captured as code (code="const s = \"a`b\";")
+src: "~~~\nSELECT * FROM t;\n~~~\n\n继续说明"
+repair changed: false | repaired tail: " * FROM t;\n~~~\n\n继续说明"
+block kinds: ["code","paragraph"] | last text: "继续说明" | last styled: 0 | tail has stray * or `: false
+first code block captured as code (code="SELECT * FROM t;")
+
+-- PROBE 4: streaming repair on an unclosed fence (control: must stay unchanged / code to EOF)
+src: "说明\n\n```js\nconst x = 2 * 3;\nconst y = 2 ** 3"
+repair changed: false | tail: "t y = 2 ** 3"
+block kinds: ["paragraph","code"] | last code ends: "st x = 2 * 3;\nconst y = 2 ** 3"
+
+-- PROBE 5: paired emphasis controls and literal-star-plus-emphasis (MUST-01)
+src: "**粗体** 和 *斜体*" | repair changed: false | last text: "粗体 和 斜体" | styled: 2
+spans: [{"text":"粗体","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":" 和 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"斜体","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false}]
+src: "2 * 3 = 6，**粗体** 收尾" | repair changed: false | last text: "2 * 3 = 6，粗体 收尾" | styled: 1
+src: "**粗体**" | repair changed: false | last text: "粗体" | styled: 1
+src: "*斜体*" | repair changed: false | last text: "斜体" | styled: 1
+src: "~~删除~~" | repair changed: false | last text: "删除" | styled: 1
+src: "***粗斜***" | repair changed: false | last text: "粗斜" | styled: 1
+
+-- PROBE 5b: unmatched emphasis while streaming stays literal; complete pair renders (conservative tradeoff)
+src: "**粗体" | repair changed: false | spans: [{"text":"**粗体","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "*斜体" | repair changed: false | spans: [{"text":"*斜体","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "~~删除" | repair changed: false | spans: [{"text":"~~删除","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "_斜体" | repair changed: false | spans: [{"text":"_斜体","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "**粗体**" | repair changed: false | spans: [{"text":"粗体","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "*斜体*" | repair changed: false | spans: [{"text":"斜体","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false}]
+src: "~~删除~~" | repair changed: false | spans: [{"text":"删除","bold":false,"italic":false,"strike":true,"code":false,"href":null,"image":false}]
+src: "_斜体_" | repair changed: false | spans: [{"text":"斜体","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false}]
+
+-- PROBE 5c: half link target / unclosed inline code are the only markers repaired
+src: "[标题](https://example.com/a" | repair changed: true | repaired: "](https://example.com/a)"
+  blocks: [{"kind":"paragraph","text":"标题","spans":[{"text":"标题","bold":false,"italic":false,"strike":false,"code":false,"href":"https://example.com/a","image":false}]}]
+src: "[x](https://example.com/a)" | repair changed: false | repaired: "](https://example.com/a)"
+  blocks: [{"kind":"paragraph","text":"x","spans":[{"text":"x","bold":false,"italic":false,"strike":false,"code":false,"href":"https://example.com/a","image":false}]}]
+src: "文字 `code" | repair changed: true | repaired: "文字 `code`"
+  blocks: [{"kind":"paragraph","text":"文字 code","spans":[{"text":"文字 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"code","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false}]}]
+src: "`a` 和 `b" | repair changed: true | repaired: "`a` 和 `b`"
+  blocks: [{"kind":"paragraph","text":"a 和 b","spans":[{"text":"a","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 和 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"b","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false}]}]
+src: "a `b` c `d" | repair changed: true | repaired: "a `b` c `d`"
+  blocks: [{"kind":"paragraph","text":"a b c d","spans":[{"text":"a ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"b","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" c ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"d","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false}]}]
+src: "文字 ``a`b`` 余" | repair changed: false | repaired: "文字 ``a`b`` 余"
+  blocks: [{"kind":"paragraph","text":"文字 a`b 余","spans":[{"text":"文字 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"a`b","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 余","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]
+src: "```js\nconst s = \"a`b\";\n```\n\n继续 `tail" | repair changed: true | repaired: " = \"a`b\";\n```\n\n继续 `tail`"
+  blocks: [{"kind":"code","lang":"js","code":"const s = \"a`b\";"},{"kind":"paragraph","text":"继续 tail","spans":[{"text":"继续 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"tail","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false}]}]
+
+-- PROBE 5d: remaining parser ambiguity — literal * or ** BEFORE a paired emphasis in the SAME paragraph
+src: "计算 2 * 3 的结果，*重点* 说明" | repair changed: false | spans: [{"text":"计算 2 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":" 3 的结果，","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false},{"text":"重点* 说明","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+  parseMarkdown paragraph spans: [{"text":"计算 2 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":" 3 的结果，","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false},{"text":"重点* 说明","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "变量 int *p 和 *重点* 说明" | repair changed: false | spans: [{"text":"变量 int ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"p 和 ","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false},{"text":"重点* 说明","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+  parseMarkdown paragraph spans: [{"text":"变量 int ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"p 和 ","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false},{"text":"重点* 说明","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "2 ** 3 = 8 和 **粗体**" | repair changed: false | spans: [{"text":"2 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":" 3 = 8 和 ","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"粗体**","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+  parseMarkdown paragraph spans: [{"text":"2 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":" 3 = 8 和 ","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"粗体**","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "**kwargs 和 **粗体**" | repair changed: false | spans: [{"text":"kwargs 和 ","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"粗体**","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+  parseMarkdown paragraph spans: [{"text":"kwargs 和 ","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"粗体**","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "a * b * c" | repair changed: false | spans: [{"text":"a ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":" b ","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false},{"text":" c","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+  parseMarkdown paragraph spans: [{"text":"a ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":" b ","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false},{"text":" c","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "2 * 3 和 *重点*" | repair changed: false | spans: [{"text":"2 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":" 3 和 ","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false},{"text":"重点*","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+  parseMarkdown paragraph spans: [{"text":"2 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":" 3 和 ","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false},{"text":"重点*","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+note: parseInline pairs a literal star with the next star when a later emphasis closes in the same paragraph (naive findClosing; no delimiter-flanking rules). This is an existing parser simplification, not introduced by the round2 repair change; retained fix answers use literal stars inside inline code or isolated prose (checked in PROBE 12). Not a MUST-01 regression, but README wording "literal * never italic" should be read as isolated literal cases / kept as residual limitation.
+
+-- PROBE 5e: escaped backtick in prose still triggers the odd-backtick tail repair
+src: "反引号 \\` 示例" | repair changed: true | repaired: "反引号 \\` 示例`"
+  parseMarkdown streaming: [{"kind":"paragraph","text":"反引号 ` 示例`","spans":[{"text":"反引号 ` 示例`","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]
+src: "- 列表 \\` 和 **粗**" | repair changed: true | repaired: "- 列表 \\` 和 **粗**`"
+  parseMarkdown streaming: [{"kind":"list","ordered":false,"items":[{"text":"列表 ` 和 粗`","spans":[{"text":"列表 ` 和 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"粗","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"`","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]}]
+note: stripInlineCode does not treat an escaped backtick as escaped, so prose containing a single \` gets an extra trailing backtick during streaming. Low residual edge (not in prompts/screens; complete parse is unaffected).
+
+-- PROBE 6: tool pairing still uses speaker name LIFO, not callId (now disclosed consistently in README/§9/workspace)
+result arrival order: ["result-for-A","result-for-B"] -> [{"callId":"call_A","args":"{\"path\":\"a\"}","result":"result-for-B"},{"callId":"call_B","args":"{\"path\":\"b\"}","result":"result-for-A"}]
+result arrival order: ["result-for-B","result-for-A"] -> [{"callId":"call_A","args":"{\"path\":\"a\"}","result":"result-for-A"},{"callId":"call_B","args":"{\"path\":\"b\"}","result":"result-for-B"}]
+note: call-order arrival swaps the two same-name cards; reverse arrival matches LIFO. README:8/32/48, capabilities:315, workspace:117 now state LIFO/no callId; README:49/53 + capabilities:321 disclose the limitation. Not expected to be fixed in this slice.
+
+-- PROBE 7: unnamed tool-result (speaker without resolved name) after unrelated pending call (positive control)
+items: [{"name":"read","callId":"call_A","hasResult":false,"result":""},{"name":"工具结果","callId":"","hasResult":true,"result":"orphan-result-from-unknown-call"}]
+item count=2, toolCount=2, pending read hasResult=false -> orphan stays separate.
+
+-- PROBE 8: streaming tail dedupe now looks across the current turn (L04; old duplicate expected fixed)
+items: [{"kind":"user","text":"q","streaming":false},{"kind":"assistant","text":"final answer","streaming":false},{"kind":"notice","text":"partial notice","streaming":false}]
+same final text appears twice? false | assistantCount=1 | model.streaming=false
+different tail still appends? true | kinds: ["user","assistant","notice","assistant"]
+
+-- PROBE 9: unknown/future kind mapping and HTML text (positive controls)
+kinds: ["unknown","notice"] | future kind title: "将来"
+html spans: [{"text":"<script>alert(1)</script> ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"safe","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+
+-- PROBE 10: complete (non-streaming) final parse of literal/fence text is clean
+src: "```js\nconst x = 2 * 3;\n```\n\n接下来说明" -> [{"kind":"code","lang":"js","code":"const x = 2 * 3;"},{"kind":"paragraph","text":"接下来说明","spans":[{"text":"接下来说明","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]
+src: "计算 2 * 3 的结果。" -> [{"kind":"paragraph","text":"计算 2 * 3 的结果。","spans":[{"text":"计算 2 * 3 的结果。","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]
+src: "```sql\nSELECT * FROM t;\n```\n\n继续" -> [{"kind":"code","lang":"sql","code":"SELECT * FROM t;"},{"kind":"paragraph","text":"继续","spans":[{"text":"继续","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]
+
+-- PROBE 11: onTick logic mirror (derived from ConversationView.ets:71-106; NOT executing ArkUI)
+initial visible load (autoFollow=true): scroll-bottom, hasNew=false
+hidden-only tick (same entries): no-op(hidden/none), hasNew=false, autoFollow=false
+visible older page prepended: older-prepended(stop,no hasNew), hasNew=false, autoFollow=false (entries 68 → 77)
+new visible event while user scrolled up: hasNew=true, hasNew=true
+streaming text length changed while scrolled up: hasNew=true, hasNew=true
+streaming reasoning length changed while scrolled up: hasNew=true, hasNew=true
+new visible event while at bottom: scroll-bottom, hasNew=false
+note: this mirror is static-derived; no ArkUI scroll/widget runtime. Hidden-only older live ticks are expected to be no-ops; actual device old-page success path is still not tested (README declares).
+
+-- PROBE 12: actual retained fix answers (final parse) contain literal stars where expected and no spurious emphasis
+file: prompt-fix-literal-stars.json | chars=108 | block kinds=["code","paragraph"] | styled spans (bold/italic/strike; includes intended bold)=0
+  blocks: [{"kind":"code","lang":"sql","code":"SELECT * FROM t;"},{"kind":"paragraph","text":"该 SQL 语句用于查询表 t 的全部记录，不设置筛选条件也不进行排序；若要核对返回行数，可取 2 * 3 = 6 作为示例结果，以检查查询输出是否符合预期。","spans":[{"text":"该 SQL 语句用于查询表 t 的全部记录，不设置筛选条件也不进行排序；若要核对返回行数，可取 2 * 3 = 6 作为示例结果，以检查查询输出是否符合预期。","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]
+file: prompt-fix-stream-markdown.json | chars=562 | block kinds=["code","list","paragraph"] | styled spans (bold/italic/strike; includes intended bold)=6
+  blocks: [{"kind":"code","lang":"sql","code":"SELECT * FROM t;"},{"kind":"list","ordered":true,"items":[{"text":"基本作用：SELECT 用于从表中检索数据，* 表示返回所有列，FROM t 指定数据来源为表 t，查询结果以行集合的形式呈现。","spans":[{"text":"基本作用","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"：","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"SELECT","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 用于从表中检索数据，","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"*","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 表示返回所有列，","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"FROM t","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 指定数据来源为表 t，查询结果以行集合的形式呈现。","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]},{"text":"指定列与别名：将 * 换成具体列名可减少不必要的数据传输，用 AS 为列起别名能提升结果可读性；例如校验计算列时，可核对 2 * 3 = 6 这样的字面表达式。","spans":[{"text":"指定列与别名","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"：将 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"*","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 换成具体列名可减少不必要的数据传输，用 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"AS","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 为列起别名能提升结果可读性；例如校验计算列时，可核对 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"2 * 3 = 6","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 这样的字面表达式。","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]},{"text":"筛选与排序：WHERE 按条件过滤行，ORDER BY 对结果排序，二者常与 SELECT 搭配使用；注意 WHERE 作用于原始行，排序则在筛选之后进行。","spans":[{"text":"筛选与排序","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"：","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"WHERE","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 按条件过滤行，","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"ORDER BY","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 对结果排序，二者常与 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"SELECT","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 搭配使用；注意 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"WHERE","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 作用于原始行，排序则在筛选之后进行。","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]},{"text":"聚合与分组：COUNT、SUM、AVG 等聚合函数可汇总数据，GROUP BY 按列分组，HAVING 再对分组结果筛选；例如核对幂运算结果时，可核对 2 ** 3 = 8。","spans":[{"text":"聚合与分组","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"：","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"COUNT","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":"、","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"SUM","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":"、","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"AVG","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 等聚合函数可汇总数据，","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"GROUP BY","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 按列分组，","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"HAVING","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 再对分组结果筛选；例如核对幂运算结果时，可核对 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"2 ** 3 = 8","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":"。","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]},{"text":"限制与去重：DISTINCT 用于去除重复行，LIMIT 限制返回条数，分页时可配合 OFFSET 使用；同时应避免无条件的全表查询，必要时借助索引提升查询效率。","spans":[{"text":"限制与去重","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"：","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"DISTINCT","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 用于去除重复行，","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"LIMIT","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 限制返回条数，分页时可配合 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"OFFSET","bold":false,"italic":false,"strike":false,"code":true,"href":null,"image":false},{"text":" 使用；同时应避免无条件的全表查询，必要时借助索引提升查询效率。","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]},{"kind":"paragraph","text":"总结：SELECT 的核心是明确查询的列、数据来源、筛选条件、排序方式与返回数量，在实际使用中兼顾结果正确性与查询性能。","spans":[{"text":"总结：SELECT 的核心是明确查询的列、数据来源、筛选条件、排序方式与返回数量，在实际使用中兼顾结果正确性与查询性能。","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false}]}]
+  literal star occurrences in list items (code spans included): ["基本作用：SELECT 用于从表中检索数据，* 表示返回所有列，FROM t 指定数据来源为表 t，查询结果以行集合的形式呈现。","指定列与别名：将 * 换成具体列名可减少不必要的数据传输，用 AS 为列起别名能提升结果可读性；例如校验计算列时，可核对 2 * 3 = 6 这样的字面表达式。","筛选与排序：WHERE 按条件过滤行，ORDER BY 对结果排序，二者常与 SELECT 搭配使用；注意 WHERE 作用于原始行，排序则在筛选之后进行。","聚合与分组：COUNT、SUM、AVG 等聚合函数可汇总数据，GROUP BY 按列分组，HAVING 再对分组结果筛选；例如核对幂运算结果时，可核对 2 ** 3 = 8。","限制与去重：DISTINCT 用于去除重复行，LIMIT 限制返回条数，分页时可配合 OFFSET 使用；同时应避免无条件的全表查询，必要时借助索引提升查询效率。"]
+note: the stream-markdown answer has all literal * / 2 * 3 / 2 ** 3 inside inline-code spans; the literal-stars answer has plain `2 * 3 = 6` in a paragraph with no other emphasis. So the retained fix evidence confirms the isolated cases, not the ambiguous mixed case in PROBE 5d.
+
+summary: PROBE 1-5c/10 positive for MUST-01; PROBE 6 still name-only LIFO (disclosed); PROBE 8 dedupe fixed; PROBE 5d/5e are residual low/limitations; PROBE 11 mirrors onTick hidden-only fix; PROBE 12 checks actual retained answers.

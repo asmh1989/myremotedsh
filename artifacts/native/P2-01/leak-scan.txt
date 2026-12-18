@@ -1,0 +1,31 @@
+== P2-01 author leak / evidence-hygiene scan ==
+generatedAt: 2026-12-18T10:08:33.062Z
+text files scanned: 20 (P2-01 evidence + changed docs/sources; excludes scanner output)
+images in P2-01: 13 (final-01-list.jpeg, final-02-conversation-bottom.jpeg, final-03-conversation-up1.jpeg, final-04-conversation-up2.jpeg, final-05-new-content-button.jpeg, final-06-after-stream-complete.jpeg, final-07-tool-session.jpeg, final-08-copy-toast.jpeg, final-14-static-up.jpeg, final-15-static-up.jpeg, final-16-heading-quote.jpeg, final3-02.jpeg, final3-03.jpeg)
+image bytes are not text-scanned; all retained screenshots were manually reviewed and the 3 unsafe tool-expanded/copy shots were deleted.
+
+high-risk literal hits: 0
+pre-existing baseline hits (not introduced by P2): 1
+  BASELINE docs/native-capabilities.md [pre-existing P0-06 disclosure line, not introduced by P2]
+
+distinct URLs/origins in scanned text (no query-string values are expected):
+  http://,
+  http://2.0.1.2:3092
+  http://2.0.1.3:3090
+  http://2.0.1.3:3092
+  https://...
+  https://commonmark.org/
+  https://example.com/a
+  https://example.com/a.png
+  https://example.com/docs
+  https://example.com/docs。
+  https://github.com/ccch1mneyyy/dsh-Go
+  https://ok.example/x
+  https://x
+  https://…
+
+notes:
+- No known runtime secret values (owner token/cookie/pairing code/deviceId) were loaded for this author scan; red should repeat its full repo scan against live runtime credentials.
+- `unit-tests.txt` contains the words "cookie"/"secret" only in test names; no credential value.
+- Origin http://2.0.1.2:3092, session UUIDs and HAP sha256 are intentionally retained.
+- 3 screenshots containing the local user-profile path in expanded tool output were removed before commit: 16-tool-expanded.jpeg, 17-copy-code-toast.jpeg, 18-copy-code-toast.jpeg.

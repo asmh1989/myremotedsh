@@ -1,0 +1,121 @@
+{
+  "schema": "dsh-native-p05/prompt@1",
+  "generatedAt": "2026-12-18T10:01:02.121Z",
+  "origin": "http://2.0.1.2:3092",
+  "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+  "mode": "queue",
+  "requestId": "a59f6eae-965e-4a12-b87c-11604b443e28",
+  "text": "请只回复：滚动位置保持自检通过。",
+  "textLength": 16,
+  "textSha256": "c142afa6c0c71fb7d301703021aa1d3cb993856e574b3bd58e1ab3c69afe9c9f",
+  "baselineCursor": 53,
+  "baselineEventCount": 54,
+  "stateBefore": {
+    "cursor": 53,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "prompt": {
+    "rpcId": "1ba75804-5bb9-4ac5-bf10-87f9daa5a590",
+    "httpStatus": 200,
+    "ok": true,
+    "accepted": true,
+    "value": {
+      "accepted": true
+    },
+    "ms": 18,
+    "error": null,
+    "request": {
+      "requestId": "a59f6eae-965e-4a12-b87c-11604b443e28",
+      "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+      "mode": "queue",
+      "content": [
+        {
+          "type": "text",
+          "text": "请只回复：滚动位置保持自检通过。"
+        }
+      ],
+      "clientTimeZone": "Asia/Shanghai"
+    },
+    "sentAt": "2026-12-18T10:01:01.547Z"
+  },
+  "promptRpcId": "1ba75804-5bb9-4ac5-bf10-87f9daa5a590",
+  "accepted": true,
+  "waitComplete": true,
+  "completed": true,
+  "timedOut": false,
+  "attribution": "user/message.data.source.rpcId === requestId; turn/end after it",
+  "userMessageSeq": 58,
+  "userMessage": {
+    "seq": 58,
+    "time": 1797588061600,
+    "messageId": "305ed779-c43f-409d-b8b8-440b015276b4",
+    "sourceKind": "user",
+    "sourceRpcId": "a59f6eae-965e-4a12-b87c-11604b443e28",
+    "text": "请只回复：滚动位置保持自检通过。",
+    "textChars": 16,
+    "textSha256": "c142afa6c0c71fb7d301703021aa1d3cb993856e574b3bd58e1ab3c69afe9c9f"
+  },
+  "assistantMessageSeq": 59,
+  "assistantMessageSeqs": [
+    59
+  ],
+  "assistantMessages": [
+    {
+      "seq": 59,
+      "time": 1797588061921,
+      "messageId": "a45f1bcf-254b-4794-959a-36272a4ac5ef",
+      "turn": 6,
+      "step": 1,
+      "surfaceOp": "append",
+      "interrupted": false,
+      "text": "滚动位置保持自检通过。",
+      "textChars": 11,
+      "textSha256": "897c941fb8377913e44a7da7e9e0639560ec12de4ec6785ad9bc5e901a408e64"
+    }
+  ],
+  "assistantTextSha256": "897c941fb8377913e44a7da7e9e0639560ec12de4ec6785ad9bc5e901a408e64",
+  "assistantTextJoinedSha256": "897c941fb8377913e44a7da7e9e0639560ec12de4ec6785ad9bc5e901a408e64",
+  "turnEndKind": "completed",
+  "turnEnd": {
+    "seq": 61,
+    "time": 1797588061922,
+    "timeIso": "2026-12-18T10:01:01.922Z",
+    "turn": 6,
+    "kind": "completed"
+  },
+  "elapsedMs": 574,
+  "observedAfterMs": 561,
+  "polls": 2,
+  "newEventCount": 8,
+  "newEventTypes": {
+    "agent/inbox/spliced": 2,
+    "assistant/message": 1,
+    "step/end": 1,
+    "step/start": 1,
+    "turn/end": 1,
+    "turn/start": 1,
+    "user/message": 1
+  },
+  "newEventSeqRange": [
+    54,
+    61
+  ],
+  "stateAfter": {
+    "cursor": 61,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "idle": true,
+  "eventReadback": {
+    "cursor": 61,
+    "recordCount": 62,
+    "hasMore": false
+  },
+  "error": null,
+  "notes": []
+}

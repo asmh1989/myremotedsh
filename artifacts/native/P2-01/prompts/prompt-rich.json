@@ -1,0 +1,121 @@
+{
+  "schema": "dsh-native-p05/prompt@1",
+  "generatedAt": "2026-12-18T09:52:13.049Z",
+  "origin": "http://2.0.1.2:3092",
+  "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+  "mode": "queue",
+  "requestId": "6b3c19e5-63fc-4bd8-983e-365734e94cd0",
+  "text": "请直接用 Markdown 输出一份约 600 字的「原生对话阅读器自检」说明，不要调用任何工具。必须包含：1 个二级标题、1 个三级标题、一段含粗体/斜体/行内代码/删除线的话、1 个引用块、1 个有序列表、1 个带已完成和未完成项的任务列表、1 个 3 列 3 行（含表头）的表格、1 个带语言标记的 TypeScript 代码块（含 const 与注释）、1 个 https 链接、一条分隔线。中文为主。",
+  "textLength": 205,
+  "textSha256": "a72ca1081b934dac468dced6a61027142b3321dfa438a9c454792082bd54d807",
+  "baselineCursor": 21,
+  "baselineEventCount": 22,
+  "stateBefore": {
+    "cursor": 21,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "prompt": {
+    "rpcId": "87c4cc03-2c76-4298-99f0-160f80040349",
+    "httpStatus": 200,
+    "ok": true,
+    "accepted": true,
+    "value": {
+      "accepted": true
+    },
+    "ms": 21,
+    "error": null,
+    "request": {
+      "requestId": "6b3c19e5-63fc-4bd8-983e-365734e94cd0",
+      "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+      "mode": "queue",
+      "content": [
+        {
+          "type": "text",
+          "text": "请直接用 Markdown 输出一份约 600 字的「原生对话阅读器自检」说明，不要调用任何工具。必须包含：1 个二级标题、1 个三级标题、一段含粗体/斜体/行内代码/删除线的话、1 个引用块、1 个有序列表、1 个带已完成和未完成项的任务列表、1 个 3 列 3 行（含表头）的表格、1 个带语言标记的 TypeScript 代码块（含 const 与注释）、1 个 https 链接、一条分隔线。中文为主。"
+        }
+      ],
+      "clientTimeZone": "Asia/Shanghai"
+    },
+    "sentAt": "2026-12-18T09:52:07.340Z"
+  },
+  "promptRpcId": "87c4cc03-2c76-4298-99f0-160f80040349",
+  "accepted": true,
+  "waitComplete": true,
+  "completed": true,
+  "timedOut": false,
+  "attribution": "user/message.data.source.rpcId === requestId; turn/end after it",
+  "userMessageSeq": 26,
+  "userMessage": {
+    "seq": 26,
+    "time": 1797587527398,
+    "messageId": "7cf63d15-a065-42aa-a233-b9dd39f6c557",
+    "sourceKind": "user",
+    "sourceRpcId": "6b3c19e5-63fc-4bd8-983e-365734e94cd0",
+    "text": "请直接用 Markdown 输出一份约 600 字的「原生对话阅读器自检」说明，不要调用任何工具。必须包含：1 个二级标题、1 个三级标题、一段含粗体/斜体/行内代码/删除线的话、1 个引用块、1 个有序列表、1 个带已完成和未完成项的任务列表、1 个 3 列 3 行（含表头）的表格、1 个带语言标记的 TypeScript 代码块（含 const 与注释）、1 个 https 链接、一条分隔线。中文为主。",
+    "textChars": 205,
+    "textSha256": "a72ca1081b934dac468dced6a61027142b3321dfa438a9c454792082bd54d807"
+  },
+  "assistantMessageSeq": 27,
+  "assistantMessageSeqs": [
+    27
+  ],
+  "assistantMessages": [
+    {
+      "seq": 27,
+      "time": 1797587532686,
+      "messageId": "d16bec88-1614-48f5-8614-291ff8dc8eb2",
+      "turn": 2,
+      "step": 1,
+      "surfaceOp": "append",
+      "interrupted": false,
+      "text": "## 原生对话阅读器自检\n\n### 排版元素核对\n\n这次自检面向原生对话阅读器，主要确认**基础排版是否稳定**、*强调语气是否自然*、`行内代码`能否与普通正文清晰区分，以及~~已经废弃的旧样式~~是否还会干扰阅读。检查时既看每一种元素能否显示，也看它们组合后是否层次清楚、间距合适，让格式服务于内容而不是喧宾夺主。\n\n> 自检不是机械地罗列语法，而是模拟真实阅读：先看整体结构，再读具体内容，最后确认复制、滚动与长文本换行是否顺手。\n\n### 检查流程\n\n1. 打开一段同时包含标题、列表和代码的对话，观察首屏的信息层级是否一目了然。\n2. 逐项核对强调、引用、链接和表格的显示效果，留意字号、间距与列宽是否协调。\n3. 刷新页面后重新进入同一会话，确认内容没有错位、缺失或重复渲染。\n\n- [x] 标题与正文的层级正常\n- [x] 行内标记与代码块正常\n- [ ] 极端长链接的换行方式仍需复核\n\n| 检查项 | 观察方式 | 结论 |\n| --- | --- | --- |\n| 文本渲染 | 逐段对照原始标记 | 通过 |\n| 结构元素 | 检查引用、列表与表格 | 通过 |\n| 交互体验 | 滚动页面并尝试复制 | 基本通过 |\n\n```ts\n// 记录本次自检结果\nconst checkResult = { passed: true, note: \"排版稳定\" };\nconsole.log(checkResult);\n```\n\n语法细节可以查阅 [CommonMark 规范](https://commonmark.org/)，遇到显示异常时也方便逐条对照排查。\n\n---\n\n以上项目完成后，阅读器即可用于日常对话浏览与内容核对。",
+      "textChars": 725,
+      "textSha256": "43c31c72eb6ed82592f99bfc74464271e7887366ede63baf22de37ad4e1b43b1"
+    }
+  ],
+  "assistantTextSha256": "43c31c72eb6ed82592f99bfc74464271e7887366ede63baf22de37ad4e1b43b1",
+  "assistantTextJoinedSha256": "43c31c72eb6ed82592f99bfc74464271e7887366ede63baf22de37ad4e1b43b1",
+  "turnEndKind": "completed",
+  "turnEnd": {
+    "seq": 29,
+    "time": 1797587532688,
+    "timeIso": "2026-12-18T09:52:12.688Z",
+    "turn": 2,
+    "kind": "completed"
+  },
+  "elapsedMs": 5712,
+  "observedAfterMs": 5703,
+  "polls": 12,
+  "newEventCount": 8,
+  "newEventTypes": {
+    "agent/inbox/spliced": 2,
+    "assistant/message": 1,
+    "step/end": 1,
+    "step/start": 1,
+    "turn/end": 1,
+    "turn/start": 1,
+    "user/message": 1
+  },
+  "newEventSeqRange": [
+    22,
+    29
+  ],
+  "stateAfter": {
+    "cursor": 29,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "idle": true,
+  "eventReadback": {
+    "cursor": 29,
+    "recordCount": 30,
+    "hasMore": false
+  },
+  "error": null,
+  "notes": []
+}

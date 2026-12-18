@@ -298,3 +298,29 @@
 
 *来源与签署：lead 整合；P0-01 盘点：web-inventory；P0-02 合同：contract-scout + wire-prober；P0-03 平台：platform-spike；P0-04 夹具/Host 真相：p04-fixtures，Web 对照：p04-web；P0-05 mock：p05-mock，真实 Host 参考/prompt 助手：p05-wire；红队：red-verifier。任何状态如需升级，必须补落盘证据并同步更新本表与 native-acceptance。*
 
+---
+
+## 9. P2-01/02/03 只读前置切片：原生对话阅读器（2026-12-18，待红队复核）
+
+> 用户新指示：参考 `https://github.com/ccch1mneyyy/dsh-Go` 的对话 UI，用**原生**做得和 DSH Web 原生一致，并支持实时流、Markdown 预览等。P1-01/02 收口后，lead 优先插入 P2-01/02/03 的**只读阅读器切片**；本节是该切片的实现/自测口径，**不改变 §4/§6/§7 的 P0 历史结论，不把 P2 勾为完成**，`docs/native-workspace.md` 的 P2-01..06 仍为 `[ ]`。红队复核与验收回填另记 `docs/native-acceptance.md`。证据：[artifacts/native/P2-01/README.md](../artifacts/native/P2-01/README.md)。
+
+**范围与事实**
+
+- 纯 ArkTS/ArkUI 原生实现；**无 WebView、无 JS 引擎执行模型输出、无远程图片抓取**；dsh-Go（AGPL-3.0，本地只读参考 commit `5f6509746f600c00c7ddf7c668c2f7d7fd012f75`）只借鉴交互与功能，不引入其 Flutter/Dart 代码；DSH Web 只作视觉/信息结构参考（右对齐用户气泡、助手裸 Markdown、折叠推理/工具、底部圆角只读输入区）。
+- 最终 HAP `434669b8545336db6b0f919acaa0c6e6fb7f45c1fa1e5f5e496d3b0eae7d1792`，3,016,703 B，18:00:13.526 +08，debug unsigned；已安装 `dsh_remote_api26`。单测 **91/91**（P1 基线 71 + 本轮 20）；构建 exit 0（新增警告仅 `getContext` 弃用/may-throw、`animateTo` 既有弃用；无错误）。
+- 新增：`core/markdown/markdown.ts`（纯 TS 解析/流式修补/轻量高亮）、`core/protocol/conversation.ts`（行模型/工具配对/流尾与 live 合并）、`components/MarkdownView.ets`、`components/ConversationView.ets`；接入 `workspace/NativeWorkspacePage.ets`，并**共享修复** `core/protocol/stream.ts`：`streamedReasoning` 与正文分离、`start`/snapshot 清两个尾（修复同连接多轮串尾）。P0-05/06 旧单测仍全过；P0 结论不变。
+
+**已实现并设备实测（最终 HAP，深色 440×744vp，真实 Host `2.0.1.2:3092` + 真实模型）**
+
+- **P2-01（部分）**：从既有一页 `HistoryEntry[]` 建 `user / assistant / reasoning / tool / notice / error / unknown` 行；同 seq 文本合并；工具调用+结果按名称/callId 配对、孤儿结果独立卡、失败标记；未知/未来 entry 显式保留且不输出原始 JSON；live 记录与历史按 seq union 去重；流式 assistant 行与 reasoning 行分离，最终消息去重。测试会话 `session-cd93f221-697e-4115-b83d-986506a8bf80`（原空「新会话」，经 8 次真实 prompt 后「对话阅读器就绪」：8 用户/8 助手/79 事件）验证多轮历史与实时合并。
+- **P2-02（部分）**：段落、h1–h6、粗/斜/粗斜/删除线/行内代码、转义、引用、有序/无序/任务列表（只读 ☑/☐）、管道表格（表头/对齐/行内样式/独立横滚）、围栏代码（语言标签、自写轻量词法着色、独立横滚、复制 toast、>14 行折叠逻辑、未知语言/超长降级）、http(s) 链接（安全过滤后 `openLink`，失败复制）、图片→`图片：alt` 占位、分隔线；HTML 永不执行按文本。证据：`final-16-heading-quote.jpeg`（h2/h3/粗斜/行内代码/删除线/引用）、`final-14-static-up.jpeg`（任务列表/表格/ts 代码）、`final-03`/`final-06`（代码块高亮与长行横滚边界）、`final-08-copy-toast.jpeg`（「已复制代码」）、`final-07-tool-session.jpeg`（工具折叠卡 `read` 完成）、`final-15-static-up.jpeg`（长用户气泡换行）。工具展开曾在 P0-04 只读会话观察到参数/结果；因结果含本机用户路径，截图不落盘并在 README 披露。
+- **P2-03（部分）**：`session/follow` + `assistantStream:true`；`snapshot`→live；`assistant-stream` 正文/思考分流；45ms 合批，snapshot/error/end/close 立即 flush；完成/`turn/end` 清尾并最终解析；流式未闭合强调/反引号/链接修复、未闭合围栏保持代码到 EOF；真实 700 字 CAP/BASE 回复在最终 HAP 验证：思考阶段「思考过程 生成中 · 449 字」+ spinner（`final3-02.jpeg`），正文阶段 h2/加粗列表/光标（`final3-03.jpeg`），完成后高亮代码块且不再处于生成态（`final-06.jpeg`）；自动跟随全程**未误报**「有新内容」；用户上翻后发真实新消息：位置保持、出现「有新内容 · 回到底部」、点击回底（`final-05-new-content-button.jpeg`）；同一连接连续多轮不串尾；「加载更早消息」在单页夹具上安全到最早（`ui/older-click.txt`）。
+
+**未实现/未验证/不宣称（必须保留的缺口）**
+
+- **P2-01**：非完整 Block AST/turn 分层；文件变更、审批/提问交互、摘要、附件图片/文件、Todo/Plan/Goal/Jobs/子 Agent 等专门卡未做；工具无实时 running 中间态；同名并发工具仅按最近未配对同名近似；分页前插首个可见键/偏移锚点未恢复（仅不抢底）。
+- **P2-02**：无图片渲染/全屏/换行切换/行号；公式/Mermaid/HTML 预览延后；高亮非语法级；引用/列表嵌套语义简化；链接 `openLink`、>14 行折叠、表格横滚终点未设备实测；复制只验证 toast 未回读剪贴板；工具/推理无复制；浅色/宽折叠/字号/TalkBack 未测；新小文字动作触区约 25–40vp，未达 48vp 推荐值；旧页成功前插路径未在阅读器设备实测。
+- **P2-03**：无自动重连（仅 lost/error 的「重连」按钮，未注入实测）；无 FPS/帧耗时、Emoji/代理对/长 Diff、长会话压测；每次 flush 重建可见行模型/Markdown，未做尾块局部失效；无精确 scroll anchor；45ms 是起测窗口不是性能结论。
+- **P2-04 仍为只读占位**：手机端发送/停止/多行/草稿/键盘避让等未开始；本轮真实消息全部从电脑端 `tools/native-p05/prompt.mjs` 发出。dsh-Go 的再生成/分叉/版本/引用/编辑/语音/图片/审批提问等属后续 P2/P4/P6，不在本切片。
+
+**与 DSH Web / dsh-Go 的对照**：DSH Web 对话阅读/实时订阅/Markdown/工具折叠这一层，本切片用原生覆盖了主要阅读路径；DSH Web 的发送、停止、编辑重发、附件、交互审批/提问、任务面板、设置等仍未覆盖（P2-04/P2-05/P3+）。dsh-Go 的流式修补、跟随与新内容按钮、折叠推理/工具、代码/表格/任务列表已按原生能力重写；其更丰富的消息动作与移动输入体验未全部移植。**结论：只读对话 UI 达到可演示阶段（lead 自测）；P2-01/02/03 仍待红队独立复核，不标通过；P0 未完成、原生仍实验预览、不得默认切换。**

@@ -1,0 +1,121 @@
+{
+  "schema": "dsh-native-p05/prompt@1",
+  "generatedAt": "2026-12-18T10:02:05.289Z",
+  "origin": "http://2.0.1.2:3092",
+  "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+  "mode": "queue",
+  "requestId": "5fa10e27-1a73-4f27-a118-a371eda6b442",
+  "text": "请用约 700 字分点说明分布式系统中的 CAP 定理与 BASE 理论，直接输出 Markdown（含二级标题、三级标题、任务列表、表格与 TypeScript 代码块），不要调用工具。",
+  "textLength": 94,
+  "textSha256": "c825a2fce9ec2b998f2f6fba23a9a2bed0346c64edce69eff938aff5ec8e4ec9",
+  "baselineCursor": 70,
+  "baselineEventCount": 71,
+  "stateBefore": {
+    "cursor": 70,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "prompt": {
+    "rpcId": "a058908e-ba2b-4b61-95ee-018df81e5e5e",
+    "httpStatus": 200,
+    "ok": true,
+    "accepted": true,
+    "value": {
+      "accepted": true
+    },
+    "ms": 6,
+    "error": null,
+    "request": {
+      "requestId": "5fa10e27-1a73-4f27-a118-a371eda6b442",
+      "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+      "mode": "queue",
+      "content": [
+        {
+          "type": "text",
+          "text": "请用约 700 字分点说明分布式系统中的 CAP 定理与 BASE 理论，直接输出 Markdown（含二级标题、三级标题、任务列表、表格与 TypeScript 代码块），不要调用工具。"
+        }
+      ],
+      "clientTimeZone": "Asia/Shanghai"
+    },
+    "sentAt": "2026-12-18T10:01:57.499Z"
+  },
+  "promptRpcId": "a058908e-ba2b-4b61-95ee-018df81e5e5e",
+  "accepted": true,
+  "waitComplete": true,
+  "completed": true,
+  "timedOut": false,
+  "attribution": "user/message.data.source.rpcId === requestId; turn/end after it",
+  "userMessageSeq": 75,
+  "userMessage": {
+    "seq": 75,
+    "time": 1797588117551,
+    "messageId": "1f63b28a-5c66-4a0f-9d77-ae9ef23788e6",
+    "sourceKind": "user",
+    "sourceRpcId": "5fa10e27-1a73-4f27-a118-a371eda6b442",
+    "text": "请用约 700 字分点说明分布式系统中的 CAP 定理与 BASE 理论，直接输出 Markdown（含二级标题、三级标题、任务列表、表格与 TypeScript 代码块），不要调用工具。",
+    "textChars": 94,
+    "textSha256": "c825a2fce9ec2b998f2f6fba23a9a2bed0346c64edce69eff938aff5ec8e4ec9"
+  },
+  "assistantMessageSeq": 76,
+  "assistantMessageSeqs": [
+    76
+  ],
+  "assistantMessages": [
+    {
+      "seq": 76,
+      "time": 1797588124900,
+      "messageId": "29fc56f2-a8d3-433d-abd1-5fb8f8144eda",
+      "turn": 8,
+      "step": 1,
+      "surfaceOp": "append",
+      "interrupted": false,
+      "text": "## 分布式系统中的 CAP 定理与 BASE 理论\n\n### CAP 定理：分区发生时的一致性与可用性取舍\n\nCAP 定理指出，分布式数据系统无法同时完全满足以下三点：\n\n- **一致性（C）**：所有节点在同一时刻读到相同的最新数据，即线性一致。\n- **可用性（A）**：每个非故障节点都能在有限时间内返回响应，但不保证返回最新值。\n- **分区容忍性（P）**：节点间消息丢失或延迟导致网络分区时，系统仍能继续工作。\n\n由于网络分区难以完全避免，发生分区时，系统通常要在一致性与可用性之间取舍。CP 系统为保证数据正确，可能拒绝或阻塞部分请求；AP 系统优先返回本地已有数据，但不同副本可能短暂不一致。没有分区时，一致性与可用性可以兼得，所以“三选二”只是简化说法。例如 etcd、ZooKeeper 偏向 CP，Cassandra 等 Dynamo 风格系统偏向 AP。此外，工程上还要考虑延迟，PACELC 正是对 CAP 的补充。\n\n### BASE 理论：面向大规模系统的柔性设计\n\nBASE 是对 CAP 取舍的工程化延伸，常被视为 ACID 的补充：\n\n- **基本可用（Basically Available）**：允许部分功能降级或性能下降，但系统主体仍可提供服务。\n- **软状态（Soft state）**：不要求副本时刻同步，状态可因异步复制在一段时间内变化。\n- **最终一致（Eventually consistent）**：停止新写入并经过传播后，所有副本最终收敛到一致状态。\n\nBASE 用异步复制、重试与补偿换取更高可用性和扩展性，适合可容忍短暂不一致的业务，如社交动态、商品浏览计数等。\n\n- [x] 理解 CAP 中的一致性指线性一致\n- [x] 掌握 BASE 三项含义\n- [ ] 结合具体业务判断应选 CP 还是 AP\n\n| 维度 | CAP | BASE |\n| --- | --- | --- |\n| 关注点 | 分区下的一致性与可用性取舍 | 可扩展系统的最终一致性设计 |\n| 一致性 | 强调强一致模型 | 接受软状态与最终一致 |\n| 典型场景 | 分布式锁、选主、配置中心 | 高并发读写、内容分发、日志复制 |\n\n```ts\ntype Replica = { version: number; value: string };\n\n// 等待副本版本追上目标版本，超时后可按业务策略降级读取\nconst waitForConsistency = async (\n  read: () => Promise<Replica>,\n  targetVersion: number\n): Promise<string> => {\n  while ((await read()).version < targetVersion) {\n    await new Promise((resolve) => setTimeout(resolve, 100));\n  }\n  return (await read()).value;\n};\n```\n\nCAP 提醒我们，分区发生时必须明确优先级；BASE 则提供了一套可实施的宽松一致性方案。实践中应依据业务对正确性、延迟与可用性的要求来选型，避免盲目追求强一致或无条件放宽一致。",
+      "textChars": 1388,
+      "textSha256": "3bf5cb6772d39194871d891ddc6ebd93b811fd2c0a6caad55776302c7a42a299"
+    }
+  ],
+  "assistantTextSha256": "3bf5cb6772d39194871d891ddc6ebd93b811fd2c0a6caad55776302c7a42a299",
+  "assistantTextJoinedSha256": "3bf5cb6772d39194871d891ddc6ebd93b811fd2c0a6caad55776302c7a42a299",
+  "turnEndKind": "completed",
+  "turnEnd": {
+    "seq": 78,
+    "time": 1797588124901,
+    "timeIso": "2026-12-18T10:02:04.901Z",
+    "turn": 8,
+    "kind": "completed"
+  },
+  "elapsedMs": 7790,
+  "observedAfterMs": 7780,
+  "polls": 16,
+  "newEventCount": 8,
+  "newEventTypes": {
+    "agent/inbox/spliced": 2,
+    "assistant/message": 1,
+    "step/end": 1,
+    "step/start": 1,
+    "turn/end": 1,
+    "turn/start": 1,
+    "user/message": 1
+  },
+  "newEventSeqRange": [
+    71,
+    78
+  ],
+  "stateAfter": {
+    "cursor": 78,
+    "active": true,
+    "running": false,
+    "queue": [],
+    "pendingInput": []
+  },
+  "idle": true,
+  "eventReadback": {
+    "cursor": 78,
+    "recordCount": 79,
+    "hasMore": false
+  },
+  "error": null,
+  "notes": []
+}

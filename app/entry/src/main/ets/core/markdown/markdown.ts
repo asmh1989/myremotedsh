@@ -279,27 +279,11 @@ function parseInlineDepth(text: string, style: InlineStyle, depth: number, strea
         i = close + marker.length;
         continue;
       }
-      if (streaming && i + marker.length < text.length) {
-        // Unclosed emphasis at the streaming edge: style the remainder so the
-        // reader sees the finished look instead of raw asterisks.
-        flush();
-        let next: InlineStyle = style;
-        if (marker.length === 3) {
-          next = { bold: true, italic: true, strike: style.strike };
-        } else if (double && ch === '~') {
-          next = { bold: style.bold, italic: style.italic, strike: true };
-        } else if (double) {
-          next = { bold: true, italic: style.italic, strike: style.strike };
-        } else {
-          next = { bold: style.bold, italic: true, strike: style.strike };
-        }
-        const inner: MdInlineSpan[] = parseInlineDepth(text.substring(i + marker.length), next, depth + 1, streaming);
-        for (const part of inner) {
-          pushSpan(out, part);
-        }
-        i = text.length;
-        continue;
-      }
+      // Unmatched emphasis at the streaming edge stays literal. A bare `*`
+      // from `2 * 3`, `int *p`, `SELECT *` or a list bullet is indistinguishable
+      // from an unfinished emphasis opener; guessing styles the rest of the
+      // paragraph wrongly. Paired emphasis renders as soon as its closer
+      // arrives, while code spans / links still have their own tail handling.
       buf += marker;
       i += marker.length;
       continue;
@@ -400,35 +384,32 @@ export function parseInline(text: string, streaming: boolean = false): MdInlineS
 }
 
 /**
- * Conservative repair for the unfinished tail of a streaming reply. It
- * closes only the last unfinished inline marker; block structures are handled
- * by the parser (an unclosed fence stays a code block to EOF).
+ * Conservative repair for the unfinished tail of a streaming reply. Only a
+ * half-written link target and an unclosed inline-code tail are completed.
+ * Fenced code blocks and inline code are masked out before any inspection, so
+ * `SELECT *`, `2 * 3`, `**kwargs` or backticks inside code can never append a
+ * stray marker to following prose. Emphasis (`*`, `**`, `_`, `~~`) is NOT
+ * guessed: unmatched markers stay literal until the closing marker arrives,
+ * because literal multiplication / list bullets / pointer syntax is
+ * indistinguishable from an unfinished opener. Unclosed fences stay code to
+ * EOF (handled by the parser).
  */
 export function repairStreamingMarkdown(text: string): string {
   if (text.length === 0 || hasUnclosedFence(text)) {
     return text;
   }
   let out: string = text;
+  // Inspect prose only: completed fenced blocks and inline code spans are
+  // masked so their literal stars/backticks cannot influence the tail.
+  let prose: string = stripInlineCode(stripFencedBlocks(out));
   // Close an unfinished link/image tail: [label](https://...
-  if (/\[[^\]\n]*\]\([^\s)]*$/.test(out) && !/\[[^\]\n]*\]\([^\s)]*\)$/.test(out)) {
+  if (/\[[^\]\n]*\]\([^\s)]*$/.test(prose) && !/\[[^\]\n]*\]\([^\s)]*\)$/.test(prose)) {
     out += ')';
+    prose += ')';
   }
-  const withoutCode: string = out.replace(/`+[^`\n]*`+/g, '');
-  // Backticks: close an odd unmatched count in the visible text.
-  if (countOccurrences(out, '`') % 2 === 1) {
+  // Backticks: close an odd unmatched count in prose only.
+  if (countOccurrences(prose, '`') % 2 === 1) {
     out += '`';
-  }
-  for (const marker of ['**', '__', '~~']) {
-    const count: number = countOccurrences(withoutCode, marker);
-    if (count % 2 === 1 && !out.endsWith(marker + marker)) {
-      out += marker;
-    }
-  }
-  // Single emphasis: count only single * or _ outside code and after removing
-  // the double markers already handled above.
-  const singleStar: string = withoutCode.replace(/\*\*/g, '').replace(/`+[^`\n]*`+/g, '');
-  if (countOccurrences(singleStar, '*') % 2 === 1) {
-    out += '*';
   }
   return out;
 }
@@ -462,6 +443,38 @@ function hasUnclosedFence(text: string): boolean {
     }
   }
   return fence.length > 0;
+}
+
+/** Blank out fenced code blocks (including their info/fence lines). */
+function stripFencedBlocks(text: string): string {
+  const lines: string[] = text.split(/\r?\n/);
+  const kept: string[] = [];
+  let fenceChar: string = '';
+  let fenceLen: number = 0;
+  for (const line of lines) {
+    const m: RegExpMatchArray | null = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+    if (fenceChar.length === 0) {
+      if (m !== null) {
+        fenceChar = m[1].charAt(0);
+        fenceLen = m[1].length;
+        kept.push('');
+      } else {
+        kept.push(line);
+      }
+    } else {
+      kept.push('');
+      if (m !== null && m[1].charAt(0) === fenceChar && m[1].length >= fenceLen) {
+        fenceChar = '';
+        fenceLen = 0;
+      }
+    }
+  }
+  return kept.join('\n');
+}
+
+/** Remove completed inline code spans; an unclosed tail backtick remains. */
+function stripInlineCode(text: string): string {
+  return text.replace(/`+[^`\n]*`+/g, '');
 }
 
 function makeBlock(

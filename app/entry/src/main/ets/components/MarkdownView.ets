@@ -17,7 +17,8 @@ const EMPTY_BLOCK: MdBlock = {
 
 function spanKey(span: MdInlineSpan, index: number): string {
   return index + '-' + span.text.length + '-' + (span.bold ? 'b' : '') + (span.italic ? 'i' : '')
-    + (span.strike ? 's' : '') + (span.code ? 'c' : '');
+    + (span.strike ? 's' : '') + (span.code ? 'c' : '')
+    + (span.href === null ? '' : '-h' + span.href) + (span.image ? '-img' : '');
 }
 
 function cellWidth(cell: MdCell): number {
@@ -56,8 +57,9 @@ function tokenColor(kind: string): ResourceColor {
 
 /**
  * P2-02 native Markdown reader: pure ArkUI blocks, no WebView, no script/HTML
- * execution. Links/images are safe-scheme only; taps copy the URL (opening an
- * external browser is deferred; host credentials are never attached).
+ * execution. Links/images are safe-scheme only; a link tap asks the system to
+ * open the http(s) URL via UIAbilityContext.openLink and falls back to copying
+ * the URL (host credentials are never attached; images stay placeholders).
  */
 @Component
 export struct MarkdownView {
@@ -224,8 +226,8 @@ struct MarkdownBlockView {
             .fontColor($r('app.color.brand'))
         }
         Blank()
-        if (this.codeLines() > 14) {
-          Text(this.codeExpanded || this.streaming ? '收起' : `展开 ${this.codeLines()} 行`)
+        if (this.codeLines() > 14 && !this.streaming) {
+          Text(this.codeExpanded ? '收起' : `展开 ${this.codeLines()} 行`)
             .fontSize(11)
             .fontColor($r('app.color.brand_text'))
             .padding({ left: 8, right: 8, top: 8, bottom: 8 })
@@ -343,8 +345,17 @@ struct MarkdownBlockView {
               ForEach(cell.spans, (span: MdInlineSpan, spanIndex: number) => {
                 Span(span.text)
                   .fontSize(13)
-                  .fontColor($r('app.color.text_primary'))
+                  .fontColor(span.code || span.href !== null ? $r('app.color.brand_text') : $r('app.color.text_primary'))
                   .fontWeight(FontWeight.Bold)
+                  .decoration({
+                    type: span.href !== null ? TextDecorationType.Underline : TextDecorationType.None,
+                    color: $r('app.color.brand_text'),
+                  })
+                  .onClick(() => {
+                    if (span.href !== null) {
+                      this.tapLink(span.href);
+                    }
+                  })
               }, (span: MdInlineSpan, spanIndex: number) => spanKey(span, spanIndex))
             }
             .fontSize(13)

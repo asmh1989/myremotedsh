@@ -50,6 +50,9 @@ export struct ConversationView {
   private lastLastSeq: number = -1;
   private lastCount: number = 0;
   private userScrolling: boolean = false;
+  private lastStreaming: boolean = false;
+  private lastStreamingTextLen: number = 0;
+  private lastStreamingReasoningLen: number = 0;
 
   aboutToAppear(): void {
     setTimeout(() => {
@@ -66,24 +69,38 @@ export struct ConversationView {
   }
 
   private onTick(propName: string): void {
+    const hasPrev: boolean = this.lastCount > 0;
     const first: number = this.entries.length > 0 ? this.entries[0].seq : -1;
     const last: number = this.entries.length > 0 ? this.entries[this.entries.length - 1].seq : -1;
-    const olderPrepended: boolean = this.lastCount > 0 && this.entries.length > this.lastCount && first < this.lastFirstSeq;
-    const appended: boolean = this.lastCount === 0 || (this.entries.length >= this.lastCount && first >= this.lastFirstSeq);
-    const wasAtBottom: boolean = this.autoFollow;
+    const olderPrepended: boolean = hasPrev && this.entries.length > this.lastCount && first >= 0 && first < this.lastFirstSeq;
+    // Only a real visible change may move the reader or raise the new-content
+    // pill. Hidden-only older pages / live control events keep the same visible
+    // rows, so a count/last-seq delta alone would raise a false "有新内容".
+    const visibleChanged: boolean = !hasPrev || this.entries.length !== this.lastCount
+      || (this.entries.length > 0 && (first !== this.lastFirstSeq || last !== this.lastLastSeq));
+    const streamChanged: boolean = this.streaming !== this.lastStreaming
+      || this.streamingText.length !== this.lastStreamingTextLen
+      || this.streamingReasoning.length !== this.lastStreamingReasoningLen;
     this.lastFirstSeq = first;
     this.lastLastSeq = last;
     this.lastCount = this.entries.length;
+    this.lastStreaming = this.streaming;
+    this.lastStreamingTextLen = this.streamingText.length;
+    this.lastStreamingReasoningLen = this.streamingReasoning.length;
     if (olderPrepended) {
-      // Loading older history must not yank the reader to the bottom.
+      // Loading older history must not yank the reader to the bottom or raise
+      // the new-content pill: it is an earlier page, not an arrival.
       this.autoFollow = false;
       return;
     }
-    if (wasAtBottom) {
+    if (!visibleChanged && !streamChanged) {
+      return;
+    }
+    if (this.autoFollow) {
       setTimeout(() => {
         this.scroller.scrollEdge(Edge.Bottom);
       }, 50);
-    } else if (this.streaming || appended) {
+    } else {
       this.hasNew = true;
     }
   }

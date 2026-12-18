@@ -242,11 +242,22 @@ export function buildConversation(
     }
   }
   if (streamingText.trim().length > 0) {
-    const last: ConversationItem | undefined = items.length > 0 ? items[items.length - 1] : undefined;
-    const finalText: string = last !== undefined && last.kind === 'assistant' && !last.streaming ? last.text : '';
     const trimmed: string = streamingText.trim();
-    const alreadyFinal: boolean = finalText.length > 0
-      && (finalText.trim() === trimmed || finalText.indexOf(trimmed) >= 0);
+    // Dedupe against the committed assistant item of the *current turn*, even
+    // if a notice/reasoning row was emitted after it. Only looking at the very
+    // last item missed `assistant(final) -> notice -> streaming tail`.
+    let alreadyFinal: boolean = false;
+    for (let index: number = items.length - 1; index >= 0; index--) {
+      const candidate: ConversationItem = items[index];
+      if (candidate.kind === 'user') {
+        break;
+      }
+      if (candidate.kind === 'assistant' && !candidate.streaming) {
+        const finalText: string = candidate.text;
+        alreadyFinal = finalText.trim() === trimmed || finalText.indexOf(trimmed) >= 0;
+        break;
+      }
+    }
     if (!alreadyFinal) {
       items.push({
         key: 'streaming',

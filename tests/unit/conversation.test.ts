@@ -120,6 +120,19 @@ test('conversation: streaming tail appends, then disappears when final assistant
   assert.equal(done.streaming, false);
 });
 
+test('conversation: streaming tail dedupes the committed answer of this turn behind a notice', () => {
+  const entries = [
+    e({ seq: 1, kind: 'user', speaker: '你', text: 'q', tone: 'user' }),
+    e({ seq: 2, kind: 'assistant', speaker: 'DSH', text: 'final answer', tone: 'assistant' }),
+    e({ seq: 3, kind: 'notice', speaker: '提示', text: 'partial notice', tone: 'muted' }),
+  ];
+  const model = buildConversation(entries, { streamingText: 'final answer', streaming: true });
+  assert.deepEqual(model.items.map(i => i.kind), ['user', 'assistant', 'notice']);
+  assert.equal(model.items[1].text, 'final answer');
+  assert.equal(model.assistantCount, 1);
+  assert.equal(model.streaming, false);
+});
+
 test('conversation: empty stream does not add a ghost row', () => {
   const model = buildConversation([e({ seq: 1, kind: 'user', speaker: '你', text: 'hi', tone: 'user' })], {
     streamingText: '', streaming: true,

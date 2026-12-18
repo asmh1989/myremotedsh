@@ -813,6 +813,17 @@ export struct NativeWorkspacePage {
         const merged: SessionEventRecord[] = mergeConversationRecords(this.historyRecords, records);
         this.historyRecords = merged;
         this.applyHistoryView(extractHistoryView(merged));
+        // A follow snapshot carries the full event window (not just the first
+        // HTTP page). After merging, the old-page control must reflect what is
+        // actually loaded: seq 0..N means there is nothing older to fetch, so
+        // do not leave a stale "还有更早" footer / button that would no-op.
+        if (this.historyHasMore && this.historyRecords.length > 0) {
+          const olderPlan: OlderPageRequest | null =
+            planOlderPage(this.historyThroughSeq, this.historyRecords, true, HISTORY_PAGE_SIZE);
+          if (olderPlan === null) {
+            this.historyHasMore = false;
+          }
+        }
       }
     }
     this.convStreamingText = this.convFollow.streamedText;

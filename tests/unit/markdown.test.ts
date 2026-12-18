@@ -114,16 +114,59 @@ test('markdown: pipe table with alignment and inline content', () => {
   assert.equal(table!.rows[0].cells[2].spans[0].bold, true);
 });
 
-test('markdown: streaming repair closes unfinished emphasis, code and links', () => {
-  assert.equal(parseInline('**粗体', true).some(s => s.bold && s.text === '粗体'), true);
-  assert.equal(parseInline('*斜体', true).some(s => s.italic && s.text === '斜体'), true);
-  assert.equal(parseInline('~~删除', true).some(s => s.strike && s.text === '删除'), true);
+test('markdown: streaming keeps unmatched emphasis literal and closes only code/link tails', () => {
+  for (const raw of ['**粗体', '*斜体', '~~删除']) {
+    const spans = parseInline(raw, true);
+    assert.equal(spans.some(s => s.bold || s.italic || s.strike), false, raw + ' must stay literal');
+  }
+  assert.equal(parseInline('**粗体**', true).some(s => s.bold && s.text === '粗体'), true);
+  assert.equal(parseInline('*斜体*', true).some(s => s.italic && s.text === '斜体'), true);
+  assert.equal(parseInline('~~删除~~', true).some(s => s.strike && s.text === '删除'), true);
   assert.equal(parseInline('`code', true).some(s => s.code && s.text === 'code'), true);
   const link = parseInline('[标题](https://example.com/a', true);
   assert.equal(link.some(s => s.text === '标题' && s.href === 'https://example.com/a'), true);
-  assert.equal(repairStreamingMarkdown('**a').endsWith('**'), true);
-  assert.equal(repairStreamingMarkdown('`a').endsWith('`'), true);
+  assert.equal(repairStreamingMarkdown('**a'), '**a');
+  assert.equal(repairStreamingMarkdown('`a'), '`a`');
+  assert.equal(repairStreamingMarkdown('[x](https://example.com/a'), '[x](https://example.com/a)');
+  assert.equal(repairStreamingMarkdown('[x](https://example.com/a)'), '[x](https://example.com/a)');
   assert.equal(repairStreamingMarkdown('```ts\nconst a = 1').endsWith('```'), false);
+});
+
+test('markdown: literal markers in prose and completed code fences are never repaired as emphasis', () => {
+  const literals = [
+    '计算 2 * 3 的结果。',
+    '公式：a * b + c',
+    'int *p = &x;',
+    'SELECT * FROM t;',
+    '2 ** 3 = 8',
+    '**kwargs 参数',
+    '* 第一项\n',
+    '列表：\n* 唯一一项',
+  ];
+  for (const raw of literals) {
+    assert.equal(repairStreamingMarkdown(raw), raw, 'repair must not rewrite literal: ' + raw);
+    const spans = parseInline(raw.replace(/^\* /, ''), true);
+    assert.equal(spans.some(s => s.bold || s.italic || s.strike), false, 'literal must not be styled: ' + raw);
+  }
+  const fenced = [
+    '```js\nconst x = 2 * 3;\n```\n\n接下来说明',
+    '```sql\nSELECT * FROM t;\n```\n\n继续',
+    '```py\ndef f(*args, **kwargs):\n  pass\n```\n\n继续',
+    '```js\nconst x = 2 ** 3;\n```\n\n已完成段落',
+    '```md\nUse **bold\n```\n\n继续',
+    '```js\nconst s = "a`b";\n```\n\n继续',
+  ];
+  for (const raw of fenced) {
+    assert.equal(repairStreamingMarkdown(raw), raw, 'repair must ignore completed fence: ' + raw);
+    const blocks = parseMarkdown(raw, { streaming: true });
+    assert.equal(blocks[0].kind, 'code');
+    assert.equal(blocks[1].kind, 'paragraph');
+    const tail = blocks[1].spans.map(s => s.text).join('');
+    assert.equal(tail.includes('*') || tail.includes('`'), false, 'tail must stay clean: ' + tail);
+    assert.equal(blocks[1].spans.some(s => s.bold || s.italic || s.strike), false);
+  }
+  const open = '说明\n\n```js\nconst x = 2 * 3;\nconst y = 2 ** 3';
+  assert.equal(repairStreamingMarkdown(open), open);
 });
 
 test('markdown: streaming table appears only after a complete delimiter row', () => {

@@ -1,0 +1,54 @@
+P2-04e Host facts — run-time queue (before / auto test / removal test / after)
+===========================================================================
+
+Host: existing DSH Host at http://2.0.1.2:3092 (not restarted, not modified); snapshots read-only via existing paired session credentials (pairing cookie/token never printed or committed). Full snapshots sanitized: raw user paths replaced by %TEMP% / %USERPROFILE%; raw snapshot path was never committed. See host-diff.txt for the generated diff and host-capture.mjs for the reader. Workspace/follow baseline is included to prove no workspace/archive/pin change.
+Snapshot naming: host-before.json = before install/test; host-mid.json = 02:07:02.573, after the auto-queue test completed and before the removal test (B running=false, queue=[], events 40) — it is NOT a pending-queue state; host-remove-queued.json = 02:07:32.651, during turn 3 with one queued item pending; host-remove-after.json = 02:07:37.961, same turn still running, queue now empty; host-after.json = 02:08:11.239, final idle.
+
+Snapshot facts:
+- Counts: sessions 24 in all five snapshots; workspace/follow items 2 in all five; workspaceFollowBaseline equal before/after; presetRoster (5 rows) equal; catalogDefault equal (Low); catalogFailures [] both. No session created/deleted; no workspace/archive/pin change.
+- Session rows: exactly 1 of 24 rows changed before->after: B. title null -> "撰写《排队》中文文章"; blank true -> false; projectionsAsOfSeq 6 -> 63; updatedAt 1797521656169 (2026-12-17T15:34:16.169Z) -> 1797617238566 (2026-12-18T18:07:18.566Z = 02:07:18.566 +08); cwd and all other rows unchanged. A row unchanged in all snapshots.
+- A (session-814ba92c-...): events 23, asOfSeq 22, cursor 22, running false, queue [], pendingInput []; full A detail identical to before in all 5 snapshots. A was not opened or written by this slice.
+- B (session-a2962f22-...): events 7 -> 40 -> 53 -> 54 -> 64; asOfSeq 6 -> 39 -> 52 -> 53 -> 63; cursor 6 -> 39 -> 52 -> 53 -> 63. State: before idle queue []; host-mid idle queue []; host-remove-queued running=true queue=[1 item]; host-remove-after running=true queue=[]; host-after running=false queue=[]; pendingInput [] throughout.
+- B projections: agentPreset standard before and after; agentPresetSelectable true -> false (Host locks the preset once the first turn started); modelSelection before {lastUsed:null, next: Low} -> after {lastUsed: Low, next: Low}; sessionListMetadata blank true->false, lastPromptAt null->1797617238566 (02:07:18.566 +08); valueKeys unchanged. These are Host-fold effects of the prompts/turns, not model/preset write RPCs by the app.
+
+B event timeline (seq, time +08, meaning; Host event time = ms epoch):
+Auto-queue test (turns 1 and 2):
+- seq7 02:06:45.166 agent/inbox/spliced target next-turn inserted 1: prompt #1 "请写一篇约 1000 字的中文文章，题目为《排队》…"; rpcId df0c4daf-0c2d-4233-a6a9-7f0eb6905ac7.
+- seq8 02:06:45.167 turn/start turn=1.
+- seq12 02:06:45.213 user/message prompt #1 (same rpcId).
+- seq19 02:06:45.219 session/title fallback "请写一篇约 1000 字的中文文章"; seq21 02:06:46.088 session/title provider "撰写《排队》中文文章" (Host automatic title; no app rename RPC).
+- seq29 02:06:57.787 agent/inbox/spliced target next-turn inserted 1: queued prompt #2 "请只回复：P2-04E 排队成功。" (item id b79028f7-6b15-46ff-8d45-1a2dbcf0776d, rpcId 04a43e74-8935-44a9-aacc-ba8d2863a782) — the single accepted queue send.
+- seq32 02:07:00.341 turn/end turn=1 reason completed.
+- seq33 02:07:00.341 turn/start turn=2 (Host auto-starts the queued next-turn prompt; no new app prompt RPC).
+- seq34 02:07:00.342 agent/inbox/spliced target next-turn removedCount 1 inserted 0 (inbox consumed it).
+- seq36 02:07:00.372 user/message queued prompt #2, same rpcId 04a43e74-... and id b79028f7-...; exactly one user/message for this text.
+- seq37 02:07:00.566 assistant/message text "P2-04E 排队成功。".
+- seq39 02:07:00.567 turn/end turn=2 reason completed.
+Removal test (turn 3):
+- seq40 02:07:18.535 agent/inbox/spliced target next-turn inserted 1: prompt #3 "请写一篇约 1800 字的中文文章，题目为《窗口》…"; rpcId a3496f5d-7187-4265-8c19-a514e4f119ee.
+- seq41 02:07:18.536 turn/start turn=3; seq44 02:07:18.566 user/message prompt #3.
+- seq45 02:07:25.209 agent/inbox/spliced target next-turn inserted 1: prompt #4 "请只回复：这条消息应被移除。" (item id 5c723f9d-a153-42c5-9713-1d9c09123956, rpcId c71adb47-5819-4e59-b38b-b22b2b55fea4).
+- seq53 02:07:33.201 agent/inbox/spliced target next-turn start 0 removedCount 1 inserted [] outcome "canceled" — effect of the single session/updateQueue remove; no user/message and no turn 4 for prompt #4.
+- seq63 02:07:48.890 turn/end turn=3 reason completed.
+- seq64 is not present: events count 64 means seq 0..63; B has 3 turn/end events (turns 1, 2, 3), all reason completed. No assistant/message for prompt #4; B user/message count visible = prompt #1, auto #2, prompt #3 (plus hidden system-reminder messages and tool/user-like hidden context not shown by the app's visible counts).
+
+Ledger (app UI writes; derived from device taps and Host effects, not a gateway audit log):
+- session/prompt x3 by the app, all with existing buildPromptArgs mode=queue: prompt #1 at 02:06:44.886 tap (rpc df0c4daf-...), prompt #2 queue at 02:06:57.476 tap (rpc 04a43e74-...), prompt #3 at 02:07:18.220 tap (rpc a3496f5d-...).
+- session/updateQueue x1: remove item 5c723f9d-... at 02:07:32.896 tap (rpc c71adb47-... was the item's prompt source).
+- 0 session/cancel (no stop tap), 0 steering/edit, 0 model/selection, 0 agentPresets/select, 0 session/create/rename/archive/pin/workspace writes. Turn 2's user message came from the queued prompt already accepted at seq29; the title came from Host automatic title generation (seq19/21).
+- App read-only calls during the test: session/state (queue strip refresh), session/events/follow stream, session/projections, session/list, workspace/follow, agentPresets/list, models/catalog (the latter via existing screen/snapshot reads). No attachment/file-upload calls.
+- Host was not restarted or reconfigured; no Host/Web/dsh-Go source or data file was edited by this slice.
+
+Home stat facts (stat-only; no file content read; .credentials.yaml never read/hashed/attributed):
+See home-stat-before.json / home-stat-after.json (57 files each; 54 unchanged) and home-stat-diff.txt.
+- Changed: B session log sessions/--%ENC_CWD%--/session-a2962f22-.../session.v4.jsonl.zstd: 749 -> 94,129 B; mtime 2026-12-17T17:41:52.352Z -> 2026-12-18T18:07:48.894Z (02:07:48.894 +08; matches Host turn 3 end 02:07:48.890).
+- Changed: B projection cache storages/session_projcache/sessions/session-a2962f22-....json: 3,614 -> 30,252 B; mtime 2026-12-17T17:41:57.159Z -> 2026-12-18T18:07:48.898Z (02:07:48.898 +08).
+- Changed: .credentials.yaml: 61,063 -> 62,671 B; mtime 2026-12-18T18:05:49.305Z -> 2026-12-18T18:08:11.186Z (02:05:49.305 -> 02:08:11.186 +08). Stat only: content never read, hashed, parsed or attributed; the app never reads this file. Its before size (61,063 B) already differs from P2-04d's after stat (60,661 B) because the Host wrote it between slices before this slice's before stat; no causal claim is made.
+- Unchanged: A log/projcache, all other 54 files; file count 57 -> 57. Only B's 2 data files changed in the test window; no other session data file changed.
+- Note: home-stat uses stat fields only (name/size/mtime), with dash-encoded user cwd masked to %ENC_CWD%; it does not open file contents.
+
+Timing / correlation notes:
+- host-before 02:05:49.358 precedes HAP install 02:05:56.139; host-after 02:08:11.239 follows final UI capture 10 (02:08:08.607) and precedes list capture 11 (02:08:14.632).
+- UI capture 05 (queue strip, 02:06:59.964) precedes Host turn 1 end 02:07:00.341; host-mid 02:07:02.573 is after both queued turns finished. There is no Host snapshot while the auto-queue item was still pending; pending evidence for that item is UI capture 05 + Host seq29 insert/seq34 removal/seq36-39.
+- UI capture 07 (02:07:27.340) and host-remove-queued (02:07:32.651) precede the remove tap (02:07:32.896); seq53 removal 02:07:33.201; UI capture 08 (02:07:35.356) and host-remove-after (02:07:37.961) follow it; turn 3 end 02:07:48.890; final capture 10 02:08:08.607.
+- Device input timing comes from the shell command log (+08); Host event times come from event.time (epoch ms); capture times are JPEG mtimes (snapshot content at or slightly before mtime).

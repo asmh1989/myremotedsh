@@ -1,0 +1,58 @@
+== P2-04e/P1-05e composer run-time queue: session/prompt mode=queue + session/state + session/updateQueue remove (experimental preview) evidence manifest ==
+generatedAt: 2026-12-18T18:13:05.908Z (AUTHOR SELF-TEST + DOCS/EVIDENCE state 2026-12-19 02:13 +08; feat a63004d 02:11:22; red independent review PENDING; closure/final record PENDING)
+status: AUTHOR SELF-TEST + DOCS/EVIDENCE (THIS commit = author docs/evidence; feat a63004da1171bcd3b79a4706958327c8b52ba399, 2026-12-19 02:11:22 +08, 3 files +770/-9, parent 38b1c21; baseline 38b1c21e3a1b2b284f91a8edfdc56fbfcc50cfff = P2-04d final record 02:01:50; HAP 6bc6cf49674cfd8380d14ddb91ed08e5a470fd737fb5ce00e5a6e8d352ebd171 / 4,022,268 B / 02:05:34.492; 1 build, 1 install, 1 cold start; 252/252 unit tests in 25 files; focused composer-queue 14/14; 11 JPEG + 11 XML dumps all 1320x2232 (11/11 unique, no duplicates); Host writes: 3 x session/prompt all mode=queue (prompt #1 rpc df0c4daf-..., queued prompt #2 rpc 04a43e74-..., prompt #3 rpc a3496f5d-...) + 1 x session/updateQueue remove (item 5c723f9d-..., seq45->seq53 outcome canceled); 0 session/cancel/steer/edit/selectModel/agentPresets/select/create/rename/archive/pin/workspace writes; B auto turn 2 consumed queued prompt #2 once (seq29->34->36 rpc 04a43e74-...->37 text "P2-04E 排队成功。"->39 completed); removed prompt #4 never became user/message and no turn 4; B changes: title null->"撰写《排队》中文文章" (Host auto title seq19/21), blank true->false, agentPresetSelectable true->false, modelSelection lastUsed null->Low, asOfSeq 6->63, events 7->64, log 749->94129 B, projcache 3614->30252 B; A unchanged in all 5 snapshots (events 23, asOfSeq 22); 24->24 sessions, workspace baseline equal, roster/default unchanged; home stat-only 3 changes incl .credentials.yaml 61063->62671 B (stat only, not read/hashed/not attributed; not zero-write); Q-L1-Q-L10 retained; red review PENDING; NOT P2-04 complete; NOT P1-05 complete; P2/P1-05 boxes unchecked; native experimental preview, not default native; Web unchanged).
+baseline: 38b1c21e3a1b2b284f91a8edfdc56fbfcc50cfff (P2-04d final record, 2026-12-19 02:01:50 +08).
+feat commit: a63004da1171bcd3b79a4706958327c8b52ba399 (2026-12-19 02:11:22 +08; 3 files +770/-9; composer-queue.ts new, NativeWorkspacePage.ets edits, composer-queue.test.ts new; parent 38b1c21).
+author docs/evidence commit: THIS commit (docs/evidence/manifest-only; no app source/tests/HAP/device/Host/11 captures changes; SHA/stat via git log; red independent review PENDING).
+author leak scan: 28 text files, 0 high-risk hits, 1 pre-existing baseline (see leak-scan.txt); image checks: 11 JPEG/11 XML all 1320x2232, 11/11 unique, no duplicates; author home inventory stat-only (57 files before/after; no content read/hash); captures 01-11; 1 temp pre-send capture excluded and disclosed.
+scope: Composer run-time queue only (session/prompt mode=queue; session/state read; session/updateQueue kind=remove). 停止 retained; 排队 button when running with non-empty draft; queue strip with queued/steering label, preview, remove; context/malformed hidden and counted; strict accepted receipt; single-flight non-optimistic remove; token/session/screen/disposed guards; no auto retry; no continuous polling. NOT steer/edit, attachments, images/voice, @, /, multi-line/external keyboard/IME, edit/regenerate/fork/quote, stop-with-pending-queue; NOT P2-04 complete; NOT P1-05 complete.
+files: 48 (author evidence files; excludes manifest.txt itself and red-audit)
+
+b949528a807ec3b03ca99eaf58fd09441e6b053344235ffd2fa0b9dd8ffb85b8     27124  README.md
+20e89ff13979f8649501de02a0ed0cadcffc3afcba9f2f9247ad40d922ec1839      3260  build.txt
+79570e901ff7cb97735427cda9614f9d0e48c6b06f309f071dc5c60b4e1deeb5       535  capture.ps1
+61b38703c2de493e55fdfb65dc057a76066a611bb5ba8744e0c481f8d66c13c3      5462  composer-queue-contract.txt
+654f902fac9f0b6076ab1475339568cbe3e2ab5a3fcc8f6f315f4847db3d0464      1470  composer-queue-focused.txt
+cc9c4ccaa00bb2bcb201dc5e07e3ac78c101cd35ee28bef790301f798b578c16      9848  device-facts.txt
+943eb01f354889c4eb0d081000b73ff856fe847e843c62eecc925f5c215ded9a    200513  final-01-coldstart-list.jpeg
+ec6c5e8ee061413ad332a65246f39e9156cc5858964cc27e5e7305dbce70371d    117707  final-02-b-open.jpeg
+1e19e970df889957e71877235067cb7a75fc784247aeb69be0707bf206c1c41b    204992  final-03-first-typed-keyboard.jpeg
+1fd197e6ed0c7788efa4e3a946c3c27c4d9fa9d01637f2e30eb85833ab862672    179006  final-04-first-running.jpeg
+3c8554a415ed62875894006bb429291c467e2044f0b255d3a11e0a583be4dd3b    187844  final-05-queue-pending.jpeg
+a7506838e0e73297999097de2b9a0fd1a70fe5927d61f0a309d3f024ae62ef1e    168861  final-06-auto-queue-done.jpeg
+7ab9ad265441e94bf81d988691acdeb0c5363a1dc05308a5b31083abb34deb24    185141  final-07-remove-queued.jpeg
+b0206bc4184fed9ea2c971c11d4df2ddc7609bdd00bff6c775e31494b7dce59c    156260  final-08-remove-confirmed.jpeg
+0f76fd8bcb685a3978665182a28165712ca059f201710afff9e27babbc8f32a9    148343  final-09-remove-running.jpeg
+0e2c1f633f4cd703dbb8db8cc4a41191902b29030742a79bec23ceb90e7849a9    262595  final-10-after-removal-done.jpeg
+63cf452a35f3dcd3a592e2fc6a13e20350f5d7d2198db512da261d03b4814732    201870  final-11-final-list.jpeg
+a52d9b2780840c13d8b4cacacc48f134a472d6ba8803b0e6d8a222d2df57cb84      1885  hap-facts.txt
+9e8c641c7ecf3953acf8f5889f3e2e494cd8ca39fc6a5ef4941f2bfe76d44b98      7953  home-stat-after.json
+2e113db147d772310772cab067fe8a38295944ff2d4bd53887a40de0a561e744      7950  home-stat-before.json
+de06b5ff1b42671fd848bae2d19376b4940eaf3f4ab9e2a58f3f4440b25f6b7d       683  home-stat-diff.cjs
+9d1ea8627659e679e2f8d3d1a57c1504c41b8a95d4d6489f602049885aaf53b0       477  home-stat-diff.txt
+d92d769b4bf4e2e49404ba3ea3bdf3e927532e446d367e31d01dd8395a0407c9       601  home-stat.cjs
+a9b5ebdee15e07a1ef9196d656faddad9b70d3669621b50ff8a649aa680cc31a    510240  host-after.json
+2136009422a7113c6492bb61270bfc8fc3aa6d04ffe05efdeaa4ccbf8677e120     25932  host-before.json
+9258479762894e549a7c8d93db52a49af451d9b4a8f3fa41fc7959e7a1e8d6a0      5393  host-capture.mjs
+4112fd26fe18990aec2af40a0ec88457ea422c7d5f88d8d31629f227e6d72224     10874  host-diff.txt
+16b39f10b7cb54767ccd36a86a0ccac0c59fc8427447a1c1980999f2aeb22e17      8570  host-facts.txt
+e2f9b3fbefdc571ea225f7423a27d6e9415c644c1efd1d7025331f50d0908db1    262725  host-mid.json
+0640a14e5be8f022d99ba20f452ca5905d2894085217d68343ee6f85d7c47ec8    371974  host-remove-after.json
+58dfd56f92844427809989939e6fe48004e94089b17c64653e0e99d5aa28ce8f    371766  host-remove-queued.json
+830ae49c8d9b064d993422014983524101396438dc2c926562dbb7ae3efdde6d      9467  hostdiff.cjs
+287deab48079e603cb391d8f0abc1b42738d366ef4c323ea84fd5dacf7a7c6b3      9645  leak-scan.cjs
+ed2cb751d6e57e3ecd785e403eeeb5f2fe66ea7022691ef5410269443aba02a7      3859  leak-scan.txt
+92679c52b5a7ff1f460cdbd78de0aef4f489b7d36f0deaf4e82eedd2305b6302      6714  ui-evidence-summary.txt
+9af1e4f9543ad70c4a09a0e4a67634d35483a2d6af39933b2edd2ee28c7462a3     85072  ui-final-01-coldstart-list.xml
+00619251e832c93e139f1401a2ee257cebd9c95aae180c6ab50c6cd80f324f04     58837  ui-final-02-b-open.xml
+1ba1bf67ee76ffb81de850cb1e63729fa438762a839fba8a5dec48785f338862     86658  ui-final-03-first-typed-keyboard.xml
+ffd0ae92f8c87baabd06b687b6be83ff83fb3f290cbac2a2b4b14049858ac7eb     79685  ui-final-04-first-running.xml
+a85d44ea38712c2aaa6c1d57f356c48f6608d753cc8f243b7a62d36298335698     85173  ui-final-05-queue-pending.xml
+efcd136532746f0034559b963dd132b9f3e9e9c1e6ca862e94f6de024833bec5     79229  ui-final-06-auto-queue-done.xml
+f113eeb578e24f2d59706197fee77695b7842b961c50db800d8f92dd2b310cfb     84600  ui-final-07-remove-queued.xml
+fda88fa126544d18f75ac6a2e93d34247e82052d41cdc6fe599da11f58c0e55a     89605  ui-final-08-remove-confirmed.xml
+c85aff0e07753de955f1d70f871ea492aaa3ac8bbee1912919e51154288a604e     93586  ui-final-09-remove-running.xml
+f3edd0dab5c25c215fcd78c5e3a4244d4872d473872e038d33ea366d24fe7af6     71962  ui-final-10-after-removal-done.xml
+f6654f7769bb76bdebba00ed580bd1d002135452660bc81098236e215ff2ffde     84530  ui-final-11-final-list.xml
+8e9fc168eec25b25e1b7ac6f46369353f22cc61a6b3d23a34a75a2dbcebd0a6a      1535  ui-reader.mjs
+7e4fe1e4e111184edbe88634ba284d51d3474496d09ca74a3a81f646189d8345     22336  unit-tests.txt

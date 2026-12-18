@@ -1,0 +1,4 @@
+CHANGED .credentials.yaml size 61063 -> 62671 mtime 2026-12-18T18:05:49.305Z -> 2026-12-18T18:08:11.186Z
+CHANGED sessions/--%ENC_CWD%--/session-a2962f22-26a1-48ed-9564-266919f1d270/session.v4.jsonl.zstd size 749 -> 94129 mtime 2026-12-18T17:41:52.352Z -> 2026-12-18T18:07:48.894Z
+CHANGED storages/session_projcache/sessions/session-a2962f22-26a1-48ed-9564-266919f1d270.json size 3614 -> 30252 mtime 2026-12-18T17:41:57.159Z -> 2026-12-18T18:07:48.898Z
+files 57 -> 57 changed 3

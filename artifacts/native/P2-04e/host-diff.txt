@@ -1,0 +1,81 @@
+P2-04e Host snapshot diff (before / mid / remove-queued / remove-after / after)
+schema: dsh-native-p2-04e/host-snapshot@1
+capturedAt (UTC): before 2026-12-18T18:05:49.358Z | mid 2026-12-18T18:07:02.573Z | remove-queued 2026-12-18T18:07:32.651Z | remove-after 2026-12-18T18:07:37.961Z | after 2026-12-18T18:08:11.239Z
+capturedAt (+08): before 2026-12-19T02:05:49.358+08:00 | mid 2026-12-19T02:07:02.573+08:00 | remove-queued 2026-12-19T02:07:32.651+08:00 | remove-after 2026-12-19T02:07:37.961+08:00 | after 2026-12-19T02:08:11.239+08:00
+
+Session count: before=24 -> mid=24 -> remove-queued=24 -> remove-after=24 -> after=24; workspace/follow items: before=2 -> mid=2 -> remove-queued=2 -> remove-after=2 -> after=2
+workspaceFollowBaseline equal before/after: true
+presetRoster equal before/after: true
+catalogDefault equal before/after: true; catalogFailures [] -> []
+
+Session row diffs before->after (24 rows; changed rows only):
+  CHANGED session-a2962f22-26a1-48ed-9564-266919f1d270
+    title: null -> "撰写《排队》中文文章"
+    blank: true -> false
+    projectionsAsOfSeq: 6 -> 63
+    updatedAt: 1797521656169 -> 1797617238566
+    updatedAtIso: "2026-12-17T15:34:16.169Z" -> "2026-12-18T18:07:18.566Z"
+changed rows: 1; rows added/removed: 0
+
+Invariants across all snapshots:
+  before: A eventCount=23 cursor=22 running=false queue=[] pending=[]; A details identical to before=true; A row identical=true; B events=7 cursor=6 running=false queue=[] pending=[]
+  mid: A eventCount=23 cursor=22 running=false queue=[] pending=[]; A details identical to before=true; A row identical=true; B events=40 cursor=39 running=false queue=[] pending=[]
+  remove-queued: A eventCount=23 cursor=22 running=false queue=[] pending=[]; A details identical to before=true; A row identical=true; B events=53 cursor=52 running=true queue=[{"id":"5c723f9d-a153-42c5-9713-1d9c09123956","placement":"queued","rpcId":"c71adb47-5819-4e59-b38b-b22b2b55fea4","content":[{"type":"text","text":"请只回复：这条消息应被移除。"}]}] pending=[]
+  remove-after: A eventCount=23 cursor=22 running=false queue=[] pending=[]; A details identical to before=true; A row identical=true; B events=54 cursor=53 running=true queue=[] pending=[]
+  after: A eventCount=23 cursor=22 running=false queue=[] pending=[]; A details identical to before=true; A row identical=true; B events=64 cursor=63 running=false queue=[] pending=[]
+
+B projections before -> after:
+  asOfSeq: 6 -> 63
+  agentPreset: "standard" -> "standard"
+  agentPresetSelectable: true -> false
+  modelSelection: {"lastUsed":null,"next":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"}} -> {"lastUsed":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"},"next":{"provider":"np","model":"vigo-dsv41-flash","reasoningEffort":"low"}}
+  sessionListMetadata: {"blank":true,"lastPromptAt":null} -> {"blank":false,"lastPromptAt":1797617238566}
+  valueKeys unchanged: true
+  note: agentPresetSelectable true->false is the Host locking the preset after the first turn started;
+        modelSelection lastUsed null->Low is the Host recording the already-selected Low model for the turn;
+        title null->"撰写《排队》中文文章" comes from Host automatic session-title events seq19/21 (fallback then provider);
+        no model/selection, agentPresets/select, rename, archive, pin or workspace write RPC was sent by the app.
+
+B event timeline (key events; B 7 -> 40 -> 53 -> 54 -> 64 events):
+-- auto-queue test (turn 1 + queued turn 2) --
+  seq 7 agent/inbox/spliced time=1797617205166 (2026-12-18T18:06:45.166Z / 2026-12-19T02:06:45.166+08:00) {"target":"next-turn","start":0,"inserted":[{"id":"59133bbb-4c4b-4cf5-811e-92423c052313","rpcId":"df0c4daf-0c2d-4233-a6a9-7f0eb6905ac7","text":"请写一篇约 1000 字的中文文章，题目为《排队》。要求：分成 5 段，每段约 200 字，内容围绕日常排队现象展开；必须完整输出全文，不要只给提纲，不要省略。"}]}
+  seq 8 turn/start time=1797617205167 (2026-12-18T18:06:45.167Z / 2026-12-19T02:06:45.167+08:00) {"turn":1}
+  seq 12 user/message time=1797617205213 (2026-12-18T18:06:45.213Z / 2026-12-19T02:06:45.213+08:00) {"id":"59133bbb-4c4b-4cf5-811e-92423c052313","rpcId":"df0c4daf-0c2d-4233-a6a9-7f0eb6905ac7","text":"请写一篇约 1000 字的中文文章，题目为《排队》。要求：分成 5 段，每段约 200 字，内容围绕日常排队现象展开；必须完整输出全文，不要只给提纲，不要省略。"}
+  seq 19 session/title time=1797617205219 (2026-12-18T18:06:45.219Z / 2026-12-19T02:06:45.219+08:00) {"title":"请写一篇约 1000 字的中文文章","messageSeqs":[12],"source":"fallback"}
+  seq 21 session/title time=1797617206088 (2026-12-18T18:06:46.088Z / 2026-12-19T02:06:46.088+08:00) {"title":"撰写《排队》中文文章","messageSeqs":[12],"source":"provider"}
+  seq 29 agent/inbox/spliced time=1797617217787 (2026-12-18T18:06:57.787Z / 2026-12-19T02:06:57.787+08:00) {"target":"next-turn","start":0,"inserted":[{"id":"b79028f7-6b15-46ff-8d45-1a2dbcf0776d","rpcId":"04a43e74-8935-44a9-aacc-ba8d2863a782","text":"请只回复：P2-04E 排队成功。"}]}
+  seq 32 turn/end time=1797617220341 (2026-12-18T18:07:00.341Z / 2026-12-19T02:07:00.341+08:00) {"turn":1,"reason":{"kind":"completed"}}
+  seq 33 turn/start time=1797617220341 (2026-12-18T18:07:00.341Z / 2026-12-19T02:07:00.341+08:00) {"turn":2}
+  seq 34 agent/inbox/spliced time=1797617220342 (2026-12-18T18:07:00.342Z / 2026-12-19T02:07:00.342+08:00) {"target":"next-turn","start":0,"removedCount":1,"inserted":[]}
+  seq 36 user/message time=1797617220372 (2026-12-18T18:07:00.372Z / 2026-12-19T02:07:00.372+08:00) {"id":"b79028f7-6b15-46ff-8d45-1a2dbcf0776d","rpcId":"04a43e74-8935-44a9-aacc-ba8d2863a782","text":"请只回复：P2-04E 排队成功。"}
+  seq 37 assistant/message time=1797617220566 (2026-12-18T18:07:00.566Z / 2026-12-19T02:07:00.566+08:00) text="P2-04E 排队成功。"
+  seq 39 turn/end time=1797617220567 (2026-12-18T18:07:00.567Z / 2026-12-19T02:07:00.567+08:00) {"turn":2,"reason":{"kind":"completed"}}
+-- removal test (turn 3; queued message inserted then removed; no turn 4) --
+  seq 40 agent/inbox/spliced time=1797617238535 (2026-12-18T18:07:18.535Z / 2026-12-19T02:07:18.535+08:00) {"target":"next-turn","start":0,"inserted":[{"id":"3cc15f0c-1518-4203-8a8f-84500ba32757","rpcId":"a3496f5d-7187-4265-8c19-a514e4f119ee","text":"请写一篇约 1800 字的中文文章，题目为《窗口》。要求：分成 8 段，每段约 220 字；必须完整输出全文，不要给提纲，不要省略。"}]}
+  seq 41 turn/start time=1797617238536 (2026-12-18T18:07:18.536Z / 2026-12-19T02:07:18.536+08:00) {"turn":3}
+  seq 44 user/message time=1797617238566 (2026-12-18T18:07:18.566Z / 2026-12-19T02:07:18.566+08:00) {"id":"3cc15f0c-1518-4203-8a8f-84500ba32757","rpcId":"a3496f5d-7187-4265-8c19-a514e4f119ee","text":"请写一篇约 1800 字的中文文章，题目为《窗口》。要求：分成 8 段，每段约 220 字；必须完整输出全文，不要给提纲，不要省略。"}
+  seq 45 agent/inbox/spliced time=1797617245209 (2026-12-18T18:07:25.209Z / 2026-12-19T02:07:25.209+08:00) {"target":"next-turn","start":0,"inserted":[{"id":"5c723f9d-a153-42c5-9713-1d9c09123956","rpcId":"c71adb47-5819-4e59-b38b-b22b2b55fea4","text":"请只回复：这条消息应被移除。"}]}
+  seq 53 agent/inbox/spliced time=1797617253201 (2026-12-18T18:07:33.201Z / 2026-12-19T02:07:33.201+08:00) {"target":"next-turn","start":0,"removedCount":1,"inserted":[],"outcome":"canceled"}
+  seq 63 turn/end time=1797617268890 (2026-12-18T18:07:48.890Z / 2026-12-19T02:07:48.890+08:00) {"turn":3,"reason":{"kind":"completed"}}
+
+Checks:
+  auto queue user/message seqs: [36] (expected [36], rpcId 04a43e74-8935-44a9-aacc-ba8d2863a782)
+  auto queued prompt inbox insert seq: 29 (rpcId 04a43e74-8935-44a9-aacc-ba8d2863a782, target next-turn)
+  discarded queue user/message seqs: [] (expected []; text never became a user/message)
+  discarded queue inbox insert seq 45 (id 5c723f9d-a153-42c5-9713-1d9c09123956, rpcId c71adb47-5819-4e59-b38b-b22b2b55fea4) removed at seq 53 outcome=canceled
+  turn/end events: [{"seq":32,"turn":1,"reason":{"kind":"completed"}},{"seq":39,"turn":2,"reason":{"kind":"completed"}},{"seq":63,"turn":3,"reason":{"kind":"completed"}}]
+  B eventTypes: permission/preset,sandbox/mode,approval/policy,session/end-seed,model/selection,agent-preset/selected,agent-preset/selected,agent/inbox/spliced,turn/start,agent/inbox/spliced,step/start,system/message,user/message,user/message,user/message,user/message,user/message,request/header,request/context,session/title,session/title-llm-request,session/title,assistant/message,tool/call,job/registered,job/settled,tool/result,step/end,step/start,agent/inbox/spliced,assistant/message,step/end,turn/end,turn/start,agent/inbox/spliced,step/start,user/message,assistant/message,step/end,turn/end,agent/inbox/spliced,turn/start,agent/inbox/spliced,step/start,user/message,agent/inbox/spliced,assistant/message,tool/call,job/registered,job/settled,tool/result,step/end,step/start,agent/inbox/spliced,assistant/message,tool/call,job/registered,job/settled,tool/result,step/end,step/start,assistant/message,step/end,turn/end
+
+Removal-state snapshots:
+  host-remove-queued capturedAt 2026-12-18T18:07:32.651Z = 2026-12-19T02:07:32.651+08:00: B running=true queue=[{"id":"5c723f9d-a153-42c5-9713-1d9c09123956","placement":"queued","rpcId":"c71adb47-5819-4e59-b38b-b22b2b55fea4","content":[{"type":"text","text":"请只回复：这条消息应被移除。"}]}] cursor=52
+  host-remove-after capturedAt 2026-12-18T18:07:37.961Z = 2026-12-19T02:07:37.961+08:00: B running=true queue=[] cursor=53; new events vs remove-queued: [{"seq":53,"type":"agent/inbox/spliced"}]
+
+Ledger (app UI writes only, observed from device actions + effects):
+  session/prompt x3, all mode=queue: turn 1 long prompt (seq7/12 rpc df0c4daf-0c2d-4233-a6a9-7f0eb6905ac7),
+    queued short prompt during turn 1 (seq29/36 rpc 04a43e74-8935-44a9-aacc-ba8d2863a782; auto-run as turn 2),
+    turn 3 long prompt (seq40/44 rpc a3496f5d-7187-4265-8c19-a514e4f119ee).
+  session/updateQueue x1: remove item 5c723f9d-a153-42c5-9713-1d9c09123956 (seq45 insert -> seq53 removed canceled).
+  0 session/cancel / stop taps (all three turns ended by Host with reason completed); no steer/edit; no model/selection, agentPresets/select,
+    create/rename/archive/pin/workspace writes. Host auto queue consumed the queued prompt and generated the title; not app RPCs.
+  Read-only calls: session/state (queue strip refresh), session/events, session/projections, session/list, workspace/follow, agentPresets/list, models/catalog.
+  B log/projcache growth and .credentials.yaml stat-only change are reported in home-stat-diff.txt (credentials never read/hashed/attributed).

@@ -1,0 +1,20 @@
+P2-04e build record (single build attempt; build 1 is final; raw log in %TEMP%\p204e-build1.log, not committed)
+============================================================================================================
+
+Environment: D:\git\myremotedsh\scripts\env\activate.ps1 (HarmonyOS 7 / API 26 toolchain)
+Workdir: D:\git\myremotedsh\app
+Command: hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+Baseline at slice start: HEAD 38b1c21e3a1b2b284f91a8edfdc56fbfcc50cfff (P2-04d final record, 2026-12-19 02:01:50 +08; worktree clean).
+Slice worktree before commit: new core/composer/composer-queue.ts + tests/unit/composer-queue.test.ts + NativeWorkspacePage.ets edits (uncommitted during build/device test).
+
+Build attempt (only one; first attempt succeeded):
+- start 2026-12-19 02:05:21.615 +08; exit 0; BUILD SUCCESSFUL in 12 s 180 ms; 33 tasks in total: 17 executed, 16 up-to-date; CompileArkTS finished in 8 s 881 ms.
+- NO build failure, NO intermediate build, NO discarded build, NO second build/install. One HAP was built and installed once.
+- HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap; 4,022,268 B; mtime 2026-12-19 02:05:34.492 +08; sha256 6bc6cf49674cfd8380d14ddb91ed08e5a470fd737fb5ce00e5a6e8d352ebd171.
+- Warnings: the same 9 pre-existing ArkTS warnings (PairingApi.ets 34/35; MarkdownView.ets 128/148; ConversationView.ets 301; NativeWorkspacePage.ets 853/862 — same two warnings whose line numbers shifted from P2-04d's 829/838; Index.ets 95/187) + existing "No signingConfig found for product default". No new warning/ERROR/FAILED.
+- Previous HAP at slice start: P2-04d final 350adccb518e409e44d3dc85c96e130b7358872f40d84fba8c2931b7dd847950 / 3,969,243 B / 01:40:30.811 +08 (replaced by this HAP; P2-04d evidence remains historical).
+
+Code diff (committed as feat):
+- app/entry/src/main/ets/core/composer/composer-queue.ts (new pure TS): ComposerQueueItem/ComposerQueueStateView/ComposerQueueRemoveArgs/ComposerQueueStateArgs interfaces; emptyComposerQueueState, parseComposerQueueState, queueItemPreview, queuePlacementLabel, queueItemAccessibilityText, queueCountText, buildQueueStateArgs, buildQueueRemoveArgs, parseQueueRemoveAccepted; constants QUEUE_ID_MAX_CHARS=160, QUEUE_TEXT_MAX_CHARS=300, QUEUE_PREVIEW_MAX_CHARS=44. Strict validation: unknown top-level -> null (never "empty"); context/malformed rows hidden and counted; only queued/steering items with text shown; remove receipt must be exactly {accepted:true}. No transport/storage/credential code.
+- app/entry/src/main/ets/workspace/NativeWorkspacePage.ets: running composer keeps 停止 and adds 排队 button when a draft is present; queue-mode send uses existing session/prompt mode=queue; accepted clears draft, note "已加入排队…", reads session/state (session/state + updateQueue remove); queue strip shows title/count, placement, preview, 移除; remove is single-flight, non-optimistic, re-reads session/state; token/session/screen/disposed guards; running transitions and accepted/removal schedule reads; reset on open/back/disappear; status/footers updated.
+- tests/unit/composer-queue.test.ts (new): 14 tests (focused 14/14; total suite 252/252 in 25 files).

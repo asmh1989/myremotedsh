@@ -1,0 +1,22 @@
+✔ P2-04e: parses live session/state and keeps queued + steering user items, hiding context (1.676ms)
+✔ P2-04e: queue:null is a valid cold-session empty state; running must be boolean (0.2032ms)
+✔ P2-04e: malformed top-level state is unknown (null), never an invented empty queue (0.175ms)
+✔ P2-04e: malformed queue rows are skipped and counted, not rendered or removable (0.1242ms)
+✔ P2-04e: multi-text parts join with newlines; non-text-only gets a placeholder; invisible parts are not raw JSON (0.6726ms)
+✔ P2-04e: queue text is bounded to 300 chars; rpcId and ids are trimmed (0.1293ms)
+✔ P2-04e: queueItemPreview collapses whitespace, ellipsizes and handles empty text (0.1508ms)
+✔ P2-04e: placement labels and accessibility text are explicit (0.1052ms)
+✔ P2-04e: count summary never hides non-message context silently (0.1603ms)
+✔ P2-04e: buildQueueRemoveArgs produces exact session/updateQueue remove request and rejects bad ids (0.2779ms)
+✔ P2-04e: buildQueueStateArgs produces the exact session/state request and rejects empty/overlong session ids (0.1353ms)
+✔ P2-04e: parseQueueRemoveAccepted only accepts {accepted:true} (0.0755ms)
+✔ P2-04e: emptyComposerQueueState is an unknown/empty placeholder, not a parsed Host state (0.0864ms)
+✔ P2-04e: empty valid queue while running is valid and yields zero items (0.0909ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.6118

@@ -1,0 +1,31 @@
+== P2-04e author leak / evidence-hygiene scan ==
+generatedAt: 2026-12-18T18:13:05.838Z
+text files scanned: 28 (P2-04e evidence + changed docs/sources/tests; excludes scanner output, manifest, XML dumps and red-audit)
+images in P2-04e: 11 JPEG; PNG in dir: 0; XML dumps: 11
+image bytes are not text-scanned; the retained JPEGs show session B with prompt #1/#2/#3, the queued prompt preview, and the removed prompt preview, plus Host model id and preset id; no credentials/tokens. One temp pre-send screenshot (02:06:42.079) is excluded from evidence.
+image dimensions all 1320x2232: true; unique image sha256: 11 of 11; expected no-change duplicate pairs: none (11/11 unique); found: none
+docs/native-acceptance.md is not in the author scanner scope (it has pre-existing baseline lines); red should include it in the full repo scan.
+host-before/mid/remove-queued/remove-after/after.json are sanitized snapshot helper output: fixture cwd prefixes are %TEMP%/%USERPROFILE%; origin http://2.0.1.2:3092; session/workspace UUIDs are non-secret; no owner URL/token/cookie/credential. B events are full (7->64) and include generated Chinese article text and Host system-reminder context whose raw user paths were scrubbed to %TEMP%/%USERPROFILE%; A events are briefs only. App never reads the Host config/credential store.
+P2-04e home inventory is stat-only (relative name, size, mtimeMs): NO file content read, NO content hashes computed/committed for .credentials.yaml or any other home file. Dash-encoded cwd segments in sessions/--...--/ keys are replaced by the %ENC_CWD% placeholder (session UUIDs, file names, sizes and mtimes preserved). Changed: B log 749->94129 B, B projcache 3614->30252 B, .credentials.yaml 61063->62671 B (stat-only; disclosed and not attributed to P2-04e; see host-facts.txt).
+red-audit/ is red's independent workspace and is excluded here; it will be included unchanged in the closure/final manifest.
+
+high-risk literal hits: 0
+pre-existing baseline hits (not introduced by P2-04e): 1
+  BASELINE docs/native-capabilities.md [pre-existing P0-06 disclosure line, not introduced by P2-04e]
+
+distinct URLs/origins in scanned text (no query-string values are expected):
+  http://,
+  http://2.0.1.2:3092
+  http://2.0.1.2:3092\
+  http://2.0.1.3:3090
+  http://2.0.1.3:3092
+  https://github.com/ccch1mneyyy/dsh-Go
+
+notes:
+- No known runtime secret values (owner token/cookie/pairing code/deviceId) were loaded for this author scan; red should repeat its full repo scan against live runtime credentials as needed.
+- `unit-tests.txt` / `composer-queue-focused.txt` contain identifiers such as session/state, session/updateQueue, agentPresets/list, session ids in fixtures only; no credential value.
+- Origin http://2.0.1.2:3092, 127.0.0.1:5555, session UUIDs, workspace UUIDs, %TEMP% cwd placeholders are expected non-secret evidence.
+- 1 build attempt (build 1 succeeded; no failed/intermediate build), 1 install, 1 cold start for P2-04e. 11 evidence captures; one temp pre-send screenshot excluded and disclosed (not a running state).
+- No raw RPC/mux frame transcript; device captures are hdc uitest dumps + snapshot_display JPEGs. App ledger: 3 x session/prompt (all mode=queue: prompt #1, queued prompt #2, prompt #3), 1 x session/updateQueue remove (prompt #4); 0 session/cancel/steer/edit/model/preset/workspace writes. Host auto-ran turn 2 from queued prompt #2 and auto-generated the title; removed prompt #4 never became a user/message.
+- Host credential store stat changed during the slice; content not read/hashed in P2-04e (stat only). See host-facts.txt / README for disclosure; do not claim zero data write: B log/projcache changed and B title/blank/preset-selectable/model-lastUsed changed as Host effects.
+- Red first-round review is pending at author submission; author leak scan is not a substitute for the red full-repo scan.

@@ -1,0 +1,15 @@
+== red-verifier P1-03h independent logic checks ==
+PASS workspaceTreeIsOfficial: only ready true; off/connecting/error/disconnected/unknown/empty false
+PASS canOpenWorkspaceCreate default ready (0 projects/no project count) true; state has no project-count/wsItems field
+PASS all 9 busy/dialog/menu guards block entry individually
+PASS disposed / showArchived / non-ready state block entry
+PASS guard equivalence: with >0 projects new == old for sampled state/guard matrix; non-ready new == old; ready+0 projects opens only when no guard (intended MF-1 fix) :: eqNonEmpty=true otherDiff=true readyZero=true
+PASS 0 projects: official tree yields exactly one 未分组 group with 24 sessions; host groups 0; groupingModeLabel text 0+24
+PASS 1 empty project (created, 0 members) + 24 sessions: project group first (0 matched), ungrouped 24; host groups 1; label 1+24 :: groups=ws:98f7441b-f488-4655-a5c7-2c4de77d265e:0,__host_ungrouped__:24
+PASS includeEmptyProjects=false (filter/archived-like) hides the 0-session project group, leaves ungrouped 24 (existing P1-03d rule)
+PASS 0 projects/search no match: no groups, hasNoMatch true, no crash; 0 projects/0 sessions: no groups, emptyAll true, hasNoMatch false
+PASS 0 projects with a collapsed/pinned existing key does not break: still ungrouped 24
+PASS first create readback: [created] -> verified/index 0/count 1; later index -> order mismatch; title/path mismatch; missing
+PASS first create args are exactly {request:{path}} trimmed; invalid empty path rejected before RPC
+
+summary: checks=12 fails=0

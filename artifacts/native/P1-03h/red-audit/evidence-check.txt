@@ -1,0 +1,14 @@
+== red-verifier P1-03h independent evidence checks ==
+PASS artifact dir: 26 author files incl manifest (25 rows) + red-audit dir; exactly 5 JPEG + 5 ui-final dumps + 4 host snapshots + host-diff/build/hap/device/unit/ui/leak/README :: authorFiles=25 redFiles=10
+PASS 5 JPEG all 1320x2232, 5/5 sha256 distinct, JPEG SOI/EOI present; no PNG :: final-01-empty-official-tree.jpeg:1320x2232:05c9a849 | final-02-create-dialog-opened.jpeg:1320x2232:4e63a85e | final-03-path-typed-submit-enabled.jpeg:1320x2232:306406a2 | final-04-first-project-created.jpeg:1320x2232:e69d8b18 | final-05-original-tree-restored.jpeg:1320x2232:4e1721ae
+PASS 5 dump timestamps 23:50:27 / 36 / 47 / 54 / 23:51:25 +08; strictly increasing; 5 unique sha; readable dumps contain captured metadata
+PASS final-01: 0 projects official tree label, Host 0 / ungrouped 24, summary 24/0/24, no cwd legacy label, 新项目 enabled+clickable [1085,324][1272,444], group 未分组会话 24
+PASS final-02: dialog 新建 Host 项目 open, project-create-input, 确认注册 disabled, 取消 enabled, 新项目 disabled behind
+PASS final-03: TextInput value D:\dsh-native-p103h-fixture, 确认注册 enabled+clickable [51,940][981,1084], 新项目 disabled behind keyboard dialog
+PASS final-04: readback notice created:true/1 project/298 ms; Host 1 / ungrouped 24; 24 summary; fixture group path/title, 0 sessions, empty hint; 新项目 enabled
+PASS final-05: restored original Host 2 projects / 18 ungrouped / 24 sessions; refresh 23:51 36 ms; no fixture project
+PASS manifest: files: 25; 25 data rows; unique names; covers all 25 author files (manifest itself excluded); all row sha/size match worktree; header says authorship 25 rows/26 files incl manifest; author self-test + red pending
+PASS manifest header facts match: HAP bd393e05…/3,722,204, 204 pass/21 files, build 10s822, 226 B empty store, data-dir/backup equal, restart side effect disclosed, author ledger caveat
+PASS empty copy is post-create state: workspace.json 554 B (not the initial 226 B empty store; current sha already checked 1c0e9d96…), fixture dir empty, backup exists with 61 files; docs correctly call 226 B the pre-create empty store :: currentAfterCreateSize=554
+
+summary: checks=11 fails=0

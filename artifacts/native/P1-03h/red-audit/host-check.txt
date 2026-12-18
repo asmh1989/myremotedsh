@@ -1,0 +1,17 @@
+== red-verifier P1-03h independent Host / data-dir checks ==
+PASS host-original-before.json: sanitized=true, origin http://2.0.1.2:3092, 24 sessions/24 unique, archived/pinned [], no real user path/token fields
+PASS host-original-after.json: sanitized=true, origin http://2.0.1.2:3092, 24 sessions/24 unique, archived/pinned [], no real user path/token fields
+PASS host-empty-before.json: sanitized=true, origin http://2.0.1.2:3092, 24 sessions/24 unique, archived/pinned [], no real user path/token fields
+PASS host-empty-after.json: sanitized=true, origin http://2.0.1.2:3092, 24 sessions/24 unique, archived/pinned [], no real user path/token fields
+PASS original runtime: 24->24, added 0/removed 0, changed 6; ONLY agentAvailable true->false and projectionsKind "sequenced"->"cached" on those 6; stable fields equal after removing both :: {"agentAvailable":6,"projectionsKind":6}
+PASS original runtime: workspace baseline equal (2->2 projects), archived/pinned unchanged, captured 23:49:58.958->23:51:17.532 +08
+PASS empty copy: 24->24 sessions byte-equal; 0->1 project; added exactly fixture id/title/path/0 members; removed/changed 0; archived/pinned []
+PASS empty copy captured 23:50:13.940->23:50:59.017 +08; original before < empty before < empty after < original after (swap order self-consistent)
+PASS host-diff.json matches independent diff: original changed ids/6 runtime fields/stable true/workspaceEqual; empty sessionsEqual, added fixture, writes author ledger 0/1
+PASS host-diff.txt/json explicitly say authorReportedWriteRpcCalls is author ledger NOT snapshot observation; no raw RPC/mux; caveat noted
+PASS original data dirs home/sessions, home/storages, home/profiles trees equal pre-swap backup; workspace.json sha e0a8fc9e… matches backup; original has no fixture project in after snapshot :: backup files=61; dirs=[{"sub":"home/sessions","equal":true,"filesOrig":24,"filesBak":24},{"sub":"home/storages","equal":true,"filesOrig":26,"filesBak":26},{"sub":"home/profiles","equal":true,"filesOrig":4,"filesBak":4}]
+PASS empty copy workspace store after create sha 1c0e9d96…; fixture dir exists and is empty; empty copy still separate from original
+PASS backup completeness: backup tree exists (author says 61 files; actual tree files count recorded, no assertion on secret/runtime files) :: actual backup tree files=61
+PASS timeline: original-before 23:49:58.958 < empty-before 23:50:13.940 < install 23:50:16.585 < final-01 23:50:27 < final-04 23:50:54 < empty-after 23:50:59.017 < original-after 23:51:17.532 < final-05 23:51:25
+
+summary: checks=14 fails=0

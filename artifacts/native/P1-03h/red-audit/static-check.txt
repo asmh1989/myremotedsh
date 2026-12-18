@@ -1,0 +1,22 @@
+== red-verifier P1-03h independent static/scope/docs checks ==
+PASS chain: baseline e56cf45 -> feat 7a7e706 (23:53:06 +08) -> docs HEAD c287e6a (23:54:21 +08); author delivery tree clean (now only red-audit untracked/red acceptance edit)
+PASS feat = 3 files +131/-5 (workspace-admin +44, page +19/-5, test +68); docs = 29 files +2780 :: 29 files changed, 2780 insertions(+)
+PASS docs commit = 26 P1-03h files (25 rows + manifest) + docs 3; baseline..HEAD = 32 paths only expected :: docs=29 all=32
+PASS no source/tests/Web/HAP/历史/P1-03g/P1-03f/P1-03e/P1-03d change in docs commit; P1-03g final chain intact
+PASS worktree status only red-audit untracked (or acceptance M after red backfill), otherwise clean :: "M docs/native-acceptance.md\n?? artifacts/native/P1-03h/red-audit/"
+PASS git diff --check clean
+PASS current HAP = bd393e05… / 3,722,204 B / mtime 23:49:33.354 +08; updateTime 1797609016585=23:50:16.585 :: bd393e05c7ec 3722204
+PASS build facts: 1 build, 1 install, 10 s 822 ms, 33 tasks 17/16, warning 619/628 (+2), Mission #184, coldstart 23:50:18; old HAP replaced/non-A/B
+PASS P1 three boxes [ ] and P2 six boxes [ ] (0 [x])
+PASS officialTreeActive -> workspaceTreeIsOfficial(this.wsFollowState); no wsItems.length/project-count gate in it
+PASS canOpenProjectCreate delegates canOpenWorkspaceCreate with all 12 guards (disposed, state, archived, 9 busy/dialog/menu); openProjectCreateDialog + button gated
+PASS WorkspaceCreateEntryState has exactly 12 fields; helper checks ready + !all guards; no project count accepted
+PASS page tree/labels consume officialTreeActive + buildOfficialProjectBrowser (empty wsItems allowed) + includeEmpty; archived/search notes kept
+PASS feat app diff adds no new endpoint/call/auto-retry; only helper imports + 2 page guard edits; no write-RPC strings added
+PASS README/§4S state slice-only/non-complete, P1-03d MF-1 fixed in this slice scope, remaining limits, no default native, Web unchanged, boxes [ ]
+PASS N-L1 long-title badge overlap, N-L2 restart side effect (6/24 runtime fields), N-L3 author ledger/no raw frames recorded in README + §4S.3 + caps §20
+PASS host restart + recovery facts disclosed: original stopped/restarted, backup 61 files, data dirs equal, original 0 write ledger, empty copy 0->1, old/new non-A/B, post-restart send/stop/follow not retested
+PASS expected placeholders/red state: README red/收口/提交链待做, acceptance §4S.4 red backfilled (task-36) or author placeholder, §4S.5 待做; other author placeholders expected
+DOC-OBS FOUND: NativeWorkspacePage.ets P1-03c JSDoc above officialTreeActive still says "ready with at least one project ... otherwise keep cwd local fallback" though P1-03h changed to ready-only; code behavior correct; doc-only comment (candidate N-L4)
+
+summary: checks=18 fails=0

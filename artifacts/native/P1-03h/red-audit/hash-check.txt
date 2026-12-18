@@ -1,0 +1,9 @@
+== red-verifier P1-03h independent manifest / blob / LF checks ==
+PASS author manifest: 25 rows, 26 files on disk (incl manifest), names cover exactly all non-manifest author files (manifest itself excluded), worktree sha/size 25/25, no dups/missing :: {"rows":25,"bad":0,"missing":0,"disk":26}
+PASS author 26/26 files (25 rows + manifest) exist at HEAD and HEAD blob sha == worktree sha :: []
+PASS docs/native-capabilities.md + native-workspace.md unchanged from author HEAD; only docs/native-acceptance.md modified for red backfill; status only red-audit + acceptance edit :: {"docsBad":[],"accDiff":"14\t4\tdocs/native-acceptance.md"}
+PASS author text files 21/26 (JPEG excluded) all LF / 0 CRLF :: []
+PASS history manifests all worktree-valid (0 bad/0 missing): P1-03a/P1-03c/P1-03d/P1-03e/P1-03f/P1-03g/P1-04b/P1-04c/P1-04d/P2-01/P2-04; P1-03g 43 rows/44 files intact; P1-03f 59 rows :: P1-03a:52/53 P1-03c:65/66 P1-03d:81/82 P1-03e:56/57 P1-03f:59/60 P1-03g:43/44 P1-04b:44/45 P1-04c:55/56 P1-04d:59/60 P2-01:66/67 P2-04:48/49
+PASS P1-03g 44/44 files HEAD blob == worktree (prior closure untouched) :: {"disk":44,"bad":[]}
+
+summary: checks=6 fails=0

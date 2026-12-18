@@ -1,0 +1,29 @@
+✔ buildWorkspaceCreateArgs trims path and emits exactly {request:{path}} (2.4624ms)
+✔ buildWorkspaceRenameArgs trims title and keeps workspaceId exact (0.2572ms)
+✔ buildWorkspaceDeleteArgs and insertBefore args shapes (0.2998ms)
+✔ create/rename input pre-checks (0.4939ms)
+✔ planWorkspaceMove up/down computes insertBefore anchor and expected complete order (0.3256ms)
+✔ planWorkspaceMove for last item up and generic four-project move down (0.1942ms)
+✔ planWorkspaceMove rejects unknown/duplicate/empty/single/unknown direction (0.1086ms)
+✔ parseWorkspaceCreateValue accepts created true/false and validates workspace (0.2459ms)
+✔ parseWorkspaceValue for rename requires workspace object and returns copy (0.2438ms)
+✔ parseWorkspaceDeleteValue accepts only {deleted:true} (0.275ms)
+✔ parseWorkspaceOrderValue requires non-empty unique non-empty string ids (0.2722ms)
+✔ classifyWorkspaceReadback: create verified only when first, title and path match (0.3848ms)
+✔ classifyWorkspaceReadback: rename checks title/path and missing (0.1871ms)
+✔ classifyWorkspaceReadback: delete verified only when id absent (0.119ms)
+✔ classifyWorkspaceReadback: move compares complete order against expected order (0.1854ms)
+✔ describeWorkspaceAdminFailure maps contract errors and never suggests auto retry (0.2834ms)
+✔ helpers do not mutate inputs (0.13ms)
+✔ P1-03h: ready workspace/follow baseline is the official tree even with zero projects (0.161ms)
+✔ P1-03h: project create entry is closed until the workspace baseline is ready (0.1204ms)
+✔ P1-03h: any open dialog/busy write/menu still blocks the project create entry (0.1375ms)
+✔ P1-03h: first workspace/create readback verifies at index 0 and rejects a later index (0.1125ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.274

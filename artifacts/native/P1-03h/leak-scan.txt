@@ -1,5 +1,5 @@
 == P1-03h author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T16:08:41.691Z
+generatedAt: 2026-12-18T16:14:50.667Z
 text files scanned: 23 (P1-03h evidence + changed docs/sources/tests; excludes scanner output and manifest)
 images in P1-03h: 5 JPEG (final-01-empty-official-tree.jpeg, final-02-create-dialog-opened.jpeg, final-03-path-typed-submit-enabled.jpeg, final-04-first-project-created.jpeg, final-05-original-tree-restored.jpeg); PNG in dir: 0
 image bytes are not text-scanned; the 5 retained JPEGs were reviewed by the author: 0-project official tree (Host 0 / ungrouped 24, 新项目 enabled), create dialog opened, fixture path typed and 确认注册 enabled, first project created + readback notice (Host 1 / ungrouped 24), original runtime restored (Host 2 / ungrouped 18). Fixture path D:\dsh-native-p103h-fixture, %TEMP% session path prefixes only, origin http://2.0.1.2:3092; no user profile path, token, cookie, pairing code or full deviceId appears.

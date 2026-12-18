@@ -1,6 +1,6 @@
 # P1-03h / P1-04g / P1-05d 空项目清单切片：0 Host 项目时官方项目树 + 首个新项目入口（修复 P1-03d MF-1）
 
-> **状态：red 独立复核（2026-12-19 00:04 +08，red-verifier task-36，只读作者证据/代码）通过（有保留，仅切片）；未决 must-fix 0；P1-03d MF-1（0 Host 项目无新项目入口）按本切片 0 项目入口范围修复并关闭；无新增 must-fix；N-L1 低项未修、N-L2 原 Host 停/重启副作用披露/保留（非 must-fix）、N-L3 台账口径、N-L4 注释 doc-only（未改源码/HAP，后续清理）→ lead 收口完成（2026-12-19 00:12 +08；§4S.5；manifest 41=25 作者+16 red；无源码/HAP/设备/Host 变更；SHA 见终稿记录/git log）→ 不计 P1-03/04/05 或 P1-05 完整；原生实验预览、不默认 native；Web 未改；P1 三框/P2 六框 `[ ]`；其余限制见 §6。** 基线 HEAD `e56cf4521a51bf31283f4df6f75f0d7f96115b5d`（P1-03g final record）；feat `7a7e7061e24ce0f0e572dcb3f0283a27019e8b5b`（2026-12-18 23:53:06 +08；3 files +131/−5）；最终 HAP `bd393e05c7ece5d751eea3286c71cf79ec4a623a684b3c16f047de54cc90fe88` / **3,722,204 B** / mtime **2026-12-18 23:49:33.354 +08**。
+> **状态：red 独立复核（2026-12-19 00:04 +08，red-verifier task-36，只读作者证据/代码）通过（有保留，仅切片）；未决 must-fix 0；P1-03d MF-1（0 Host 项目无新项目入口）按本切片 0 项目入口范围修复并关闭；无新增 must-fix；N-L1 低项未修、N-L2 原 Host 停/重启副作用披露/保留（非 must-fix）、N-L3 台账口径、N-L4 注释 doc-only（未改源码/HAP，后续清理）→ lead 收口完成（`a437dc8e0b9d0f9918d83dda74f67808d750c0e2`；2026-12-19 00:12:00 +08；§4S.5；22 files +1166/−37；manifest 41=25 作者+16 red；无源码/HAP/设备/Host 变更）→ red task-37 终稿轻量只读复核（2026-12-19 00:15 +08；只读、未写文件；对象 HEAD a437dc8）维持通过（有保留，仅切片；未决 must-fix 0；P1-03d MF-1（0 项目入口）按本切片关闭；无新增 must-fix；N-L5 doc-only 已修）→ final record 2026-12-19 00:17 +08；不计 P1-03/04/05 或 P1-05 完整；原生实验预览、不默认 native；Web 未改；P1 三框/P2 六框 `[ ]`；其余限制见 §6。** 基线 HEAD `e56cf4521a51bf31283f4df6f75f0d7f96115b5d`（P1-03g final record）；feat `7a7e7061e24ce0f0e572dcb3f0283a27019e8b5b`（2026-12-18 23:53:06 +08；3 files +131/−5）；最终 HAP `bd393e05c7ece5d751eea3286c71cf79ec4a623a684b3c16f047de54cc90fe88` / **3,722,204 B** / mtime **2026-12-18 23:49:33.354 +08**。
 
 ## 1. 背景与切片范围
 
@@ -67,6 +67,7 @@
 - red-audit 16：`review.md`、`unit-tests-red.txt`、`workspace-admin-focused-red.txt`、`logic-check.mjs/.txt`、`static-check.mjs/.txt`、`evidence-check.mjs/.txt`、`host-check.mjs/.txt`、`hash-check.mjs/.txt`、`leak-audit.cjs/.json/.txt`；原样纳入、未改字节。
 - 作者 leak（`leak-scan.cjs` 范围：P1-03h 文本证据 + 改动 docs/sources/tests，不含 red-audit/acceptance/manifest）：**0 高风险 + 1 既有 P0-06 baseline**（`docs/native-capabilities.md` 旧披露行，非本切片引入）；5 JPEG 未做文本扫描、作者逐张目视；host 快照脱敏（fixture cwd 前缀 `%TEMP%`；origin `http://2.0.1.2:3092`；fixture 路径 `D:\dsh-native-p103h-fixture` 为无用户信息的短测试路径）。red 全仓 leak 终扫 **pass=true**（对象 HEAD `c287e6a`；repo 1632 文本 / P1 范围 46 / 5 JPEG；0 known-secret、0 NEW high-risk、0 NEW user-path、0 screenshot secret/path byte 命中）；收口后作者 leak 复扫见当前 `leak-scan.txt`。
 - `docs/native-acceptance.md` 不在作者 leak 范围（含既有 P0 baseline 文本）；red 全仓终扫已覆盖（pass=true，见上）。
+- **最终校验（2026-12-19 00:17 +08 终稿记录）**：worktree 41/41 rows sha256/size 通过；42 文件（41 rows + manifest）HEAD blob=worktree；red 16 与 `%TEMP%\p103h-red-snapshot.json` 逐字节一致（16/16）；全部文本 LF/0 CRLF；历史 52/65/44/55/59/48/66 + P1-03e 56 + P1-03f 59 + P1-03g 43 全绿；作者 leak 0+1 baseline；P1/P2 框 `[ ]`。
 
 ## 6. 未验证 / 限制 / 披露
 
@@ -84,15 +85,18 @@
 
 - **red task-36（2026-12-19 00:04 +08；只读作者证据/代码，未 commit；对象 HEAD `c287e6afce9c8477f5f921e256a05693c2d31827` / feat `7a7e706` / 基线 `e56cf45`）**：**通过（有保留，仅切片）；未决 must-fix 0；P1-03d MF-1（0 项目入口）按本切片关闭；无新增 must-fix；可进入 lead 收口/终稿**。独立全量 **204/204**（21 文件；focused 21/21）、逻辑 **12/12**、静态/范围/docs **18/18**、证据 **11/11**、host/数据目录 **14/14**、manifest/blob/历史/LF **6/6**；5 JPEG 逐张目视 + 5 dump；作者 manifest 25 rows/26 文件、26/26 blob=worktree、21 文本全 LF/0 CRLF；历史全绿；作者 leak 0+1 baseline、red 全仓 leak **pass=true**（repo 1632 文本 / 范围 46 / 5 JPEG；0 known-secret、0 NEW high-risk、0 NEW user-path、0 screenshot secret/path byte）；P1/P2 框 `[ ]`。red-audit 16 文件（`red-audit/review.md` 与 §4S.4）。
 - **N-L1–N-L4 处置（lead 收口）**：**N-L1** 长项目名 `dsh-native-p103h-fixture` 使项目卡头 `Host 项目` 徽标被 `新建` 部分遮挡（既有 P1-03d 组头样式）→ 低项、本切片不修、已披露；**N-L2** 原 Host 停/重启后 6/24 会话仅运行时派生字段 `agentAvailable:true→false`、`projectionsKind:sequenced→cached` 变化 → 环境副作用，**red 明确不判 must-fix**，按保留限制接受（原 runtime workspace/归档/置顶/持久化数据与备份全等；6/24 变化已披露；不得称“24 会话全等”；重启后未回归发送/停止/follow，后续补测）；**N-L3** 台账口径（`authorReportedWriteRpcCalls` 为作者台账；无 raw RPC/mux 帧）→ 已披露；**N-L4** 陈旧 P1-03c JSDoc 注释（`NativeWorkspacePage.ets:1020-1025`）→ doc-only 新低项，**本收口不改受审源码/HAP**，只记录、后续纯注释清理。均无新 must-fix；不改源码/HAP/设备/Host。
+- **red task-37 终稿轻量只读复核（2026-12-19 00:15 +08；只读、未写任何文件；对象 HEAD `a437dc8e0b9d0f9918d83dda74f67808d750c0e2`）**：**维持通过（有保留，仅切片）；未决 must-fix 0；P1-03d MF-1（0 项目入口）按本切片关闭；无新增 must-fix；可进入 final record**。核 closure 22 files +1166/−37、manifest 41=25+16、42 文件 blob=worktree、red 16=快照、全部文本 LF/0 CRLF、历史全绿；作者 leak 0+1 baseline、red 全仓 pass=true（对象 HEAD c287e6a 复核态；repo 1632 文本 / P1 范围 46 / 5 JPEG；0 known-secret、0 NEW high-risk、0 NEW user-path、0 screenshot secret/path byte）；N-L1 低项未修、N-L2 口径正确（不称原 Host 完全恢复/24 会话全等）、N-L3 已披露、N-L4 记录；仅 N-L5 doc-only。
+- **N-L5（doc-only 新 low，已在本终稿记录修正）**：README §8 原写“final record 见 §9 / git log”，但 §9 实为复现/验证命令、无 final record 节 → 已改为“final record 见 docs/native-acceptance.md §4S.5 / §8 ledger / git log”；无事实影响。
 
-## 8. 提交链（收口回填；final record 见 §9 / git log）
+## 8. 提交链（收口回填；final record 见 docs/native-acceptance.md §4S.5 / §8 ledger / git log）
 
 - 基线：`e56cf4521a51bf31283f4df6f75f0d7f96115b5d`（P1-03g final record；worktree clean）。
 - feat：`7a7e7061e24ce0f0e572dcb3f0283a27019e8b5b`（`feat(native): allow first Host project creation from an empty official tree`，2026-12-18 23:53:06 +08；3 files +131/−5）。
 - 证据/文档：`c287e6afce9c8477f5f921e256a05693c2d31827`（`docs(native): record P1-03h empty-project entry fix and device evidence`，2026-12-18 23:54:21 +08；**29 files +2780** = 26 证据文件 + docs 三份；父 `7a7e706`）。
 - red 独立复核（task-36，2026-12-19 00:04 +08；只读；对象 HEAD `c287e6a`）：通过（有保留，仅切片）；未决 must-fix 0；P1-03d MF-1（0 项目入口）按本切片关闭；无新增 must-fix；N-L1–N-L4；red-audit 16 文件（25+16=41）。
-- lead 收口（2026-12-19 00:12 +08；`docs(native): close P1-03h empty-project entry review and sync evidence`；SHA/stat 见终稿记录/git log）：README/§4S.5/§4S 标题/§0/P1 行/top、caps §20、workspace 注、leak-scan、manifest；red-audit 16 原样纳入；manifest **41=25+16**；无源码/HAP/设备/Host 变更；N-L2 保留口径、N-L4 doc-only 记录/后续。
-- 终稿记录：待做（red task-37 终稿轻量只读复核 + 回填收口 SHA/stat；最终 HEAD 以 git log 为准）。
+- lead 收口：`a437dc8e0b9d0f9918d83dda74f67808d750c0e2`（`docs(native): close P1-03h empty-project entry review and sync evidence`，2026-12-19 00:12:00 +08；**22 files +1166/−37**；父 `c287e6a`）：README/§4S.5/§4S 标题/§0/P1 行/top、caps §20、workspace 注、leak-scan、manifest；red-audit 16 原样纳入；manifest **41=25+16**；无源码/HAP/设备/Host 变更；N-L2 保留口径、N-L4 doc-only 记录/后续。
+- red task-37 终稿轻量只读复核（2026-12-19 00:15 +08；只读、未写文件；对象 HEAD `a437dc8`）：维持通过（有保留，仅切片）；未决 must-fix 0；P1-03d MF-1（0 项目入口）按本切片关闭；无新增 must-fix；N-L5 doc-only 已在本终稿记录修正。
+- 终稿记录（2026-12-19 00:17 +08；本提交）：回填收口提交 `a437dc8e0b9d0f9918d83dda74f67808d750c0e2` / 00:12:00 +08 / 22 files +1166/−37、task-37 结果与 N-L5 doc-only 修正（README §8 引用 §9 → docs/native-acceptance.md §4S.5 / §8 ledger / git log）；manifest 重算仍 41=25+16（red 16 未改；作者文本哈希更新）；无源码/测试/HAP/设备/Host 变更；P1 三框/P2 六框 `[ ]`；最终 HEAD 以 git log 为准（其后仅记录本行，SHA 见 git log）。
 
 ## 9. 复现 / 验证命令（摘）
 

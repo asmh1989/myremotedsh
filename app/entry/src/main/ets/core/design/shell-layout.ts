@@ -7,8 +7,9 @@
  *   840–1199   fixed left sidebar, content only
  *   >= 1200    three panes (left 280 / main >= 360 / right 340)
  *
- * If a wide window cannot fit both rails, the right rail is dropped first;
- * the left rail is only dropped as a last resort.
+ * From 1200vp up both rails always fit (1200 - 280 - 340 = 580 >= 360).
+ * Below 1200vp the right rail is not shown; there is no dynamic drop of the
+ * right rail inside the three-pane branch.
  */
 import { SHELL, TOUCH } from './theme.ts';
 
@@ -42,37 +43,13 @@ export function resolveShellLayout(widthVp: number): ShellLayout {
     : SHELL.pageGutter;
 
   if (w >= SHELL_BREAKPOINTS.threePane) {
-    let sidebarWidth: number = SHELL.sidebarWidth;
-    let rightRailWidth: number = SHELL.rightRailWidth;
-    let showRightRail: boolean = true;
-    // If the three panes do not fit, drop the right rail first.
-    if (w - sidebarWidth - rightRailWidth < SHELL.minContentWidth) {
-      showRightRail = false;
-      rightRailWidth = 0;
-    }
-    // Last resort: a window too narrow for even the left rail falls back to drawer.
-    if (w - sidebarWidth < SHELL.minContentWidth) {
-      return {
-        mode: 'overlay',
-        sidebar: 'overlay',
-        showRightRail: false,
-        sidebarWidth: 0,
-        rightRailWidth: 0,
-        contentWidth: w,
-        gutter: compactGutter,
-        topBarHeight: SHELL.topBarHeight,
-        composerRadius: SHELL.composerRadius,
-        panelRadius: SHELL.panelRadius,
-        cardRadius: SHELL.cardRadius,
-      };
-    }
     return {
-      mode: showRightRail ? 'three-pane' : 'sidebar',
+      mode: 'three-pane',
       sidebar: 'fixed',
-      showRightRail,
-      sidebarWidth,
-      rightRailWidth,
-      contentWidth: w - sidebarWidth - rightRailWidth,
+      showRightRail: true,
+      sidebarWidth: SHELL.sidebarWidth,
+      rightRailWidth: SHELL.rightRailWidth,
+      contentWidth: w - SHELL.sidebarWidth - SHELL.rightRailWidth,
       gutter: compactGutter,
       topBarHeight: SHELL.topBarHeight,
       composerRadius: SHELL.composerRadius,

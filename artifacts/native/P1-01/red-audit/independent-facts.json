@@ -1,0 +1,353 @@
+{
+  "generatedAt": "2026-12-18T09:21:59.500Z",
+  "head": "06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d",
+  "facts": {
+    "head": "06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d",
+    "featCommit": "26f1ac30266e5b6404de2470f10176124f65ce51",
+    "docsCommit": "06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d",
+    "featParent": "4fde5094fc8345c2e9c38edfbae8ef48aa78a464",
+    "featDate": "2026-12-18 16:58:11 +0800",
+    "docsDate": "2026-12-18 16:59:40 +0800",
+    "featStat": "10 files changed, 1393 insertions(+), 89 deletions(-)",
+    "docsStat": "41 files changed, 2645 insertions(+)",
+    "featFiles": [
+      "app/entry/src/main/ets/core/design/shell-layout.ts",
+      "app/entry/src/main/ets/core/design/theme.ts",
+      "app/entry/src/main/ets/pages/Index.ets",
+      "app/entry/src/main/ets/services/AppPreferences.ets",
+      "app/entry/src/main/ets/views/SettingsSheet.ets",
+      "app/entry/src/main/ets/workspace/NativeBackController.ets",
+      "app/entry/src/main/ets/workspace/NativeWorkspacePage.ets",
+      "app/entry/src/main/resources/base/media/ic_menu.svg",
+      "app/entry/src/main/resources/dark/media/ic_menu.svg",
+      "tests/unit/design.test.ts"
+    ],
+    "docsFileCount": 41,
+    "hap": {
+      "path": "app/entry/build/default/outputs/default/entry-default-unsigned.hap",
+      "sha256": "710e4edaca630201a023c2cbaf0431f26e78e105ff0879b929bc1174d7d219e8",
+      "size": 2726234,
+      "mtime": "2026-12-18T08:52:33.846Z",
+      "source": "recorded: artifacts/native/P1-01/hap-facts.txt (first-round snapshot replay; live HAP rebuilt by lead after review)"
+    },
+    "unitTestNames": [
+      "✔ workspace mode defaults to web and recognizes only the native opt-in",
+      "✔ ConnectionEpoch only accepts the latest non-zero generation",
+      "✔ session identity carries origin, authority, login tag and generation only",
+      "✔ connection phase copy distinguishes 401 re-pair from 403 no-loop",
+      "✔ only transient read phases are retryable",
+      "✔ credential alias is fixed-length and isolates host+port origins",
+      "✔ http origin validation rejects paths, queries and non-http schemes",
+      "✔ remote cookie name and value shapes accept official formats and bound length",
+      "✔ theme mode parsing is fail-safe and cycles system → light → dark",
+      "✔ P1 design tokens match the documented layout scale",
+      "✔ reduced motion zeroes durations and disables animation",
+      "✔ light and dark semantic colours meet WCAG AA (>= 4.5:1) for text roles",
+      "✔ adaptive shell breakpoints: <600 single/drawer, 600–839 overlay, 840–1199 sidebar, >=1200 three-pane",
+      "✔ accepts the IP:port form shown in the product copy",
+      "✔ accepts http://, a trailing slash, hostnames and uppercase hosts",
+      "✔ canonicalizes default HTTP port 80 the same way WHATWG URL.origin does",
+      "✔ rejects an empty value",
+      "✔ rejects non-HTTP schemes instead of silently downgrading",
+      "✔ requires an explicit, valid port",
+      "✔ rejects loopback and wildcard addresses that a phone cannot use",
+      "✔ rejects malformed IPv4, IPv6 and hostnames in v1",
+      "✔ rejects paths, query strings, fragments, userinfo and internal whitespace",
+      "✔ formats recent connection timestamps in concise Chinese",
+      "✔ parseSessionEventsPage accepts the locked page shape and normalizes records",
+      "✔ parseSessionEventsPage rejects malformed pages instead of guessing",
+      "✔ extractHistoryView filters context user messages and renders user/assistant/tool/error entries",
+      "✔ extractHistoryView degrades unknown blocks safely and reports tool errors",
+      "✔ extractHistoryView handles replacement events and null data without throwing",
+      "✔ planOlderPage stops on no-more, empty window, seq 0 or invalid page size",
+      "✔ mergeOlderRecords prepends a valid older page and rejects overlap/reorder",
+      "✔ client paging loop covers all events exactly once for every page size",
+      "✔ generates an official-format UUIDv4 and 43-character base64url secret",
+      "✔ validates and accepts a genuine-shape pairing ticket",
+      "✔ rejects a ticket with mismatched credentials, authority, code or numbers",
+      "✔ parses only known wire statuses and identifies terminal ones",
+      "✔ matches official retry policy: 429/5xx recoverable, exponential delay capped",
+      "✔ formats pairing code and countdown for humans",
+      "✔ extracts the official Remote cookie and its persistence attributes",
+      "✔ handles cookie header values without attributes and ignores unrelated cookies",
+      "✔ builds the official client-request envelope with exact field names",
+      "✔ validates canonical RPC endpoints and rejects traversal or empty segments",
+      "✔ parses a server-response success envelope",
+      "✔ accepts a success envelope with no value and a null value",
+      "✔ passes through a business failure inside HTTP 200",
+      "✔ tolerates absent error details by normalizing to an empty object",
+      "✔ rejects malformed RPC envelopes with a short, value-free problem",
+      "✔ classifies HTTP status outcomes without treating redirects as success",
+      "✔ only safe reads may be retried, and never after 401/403 or redirects",
+      "✔ builds all four official mux client frames",
+      "✔ validates mux endpoints including the internal $events stream",
+      "✔ parses Host item/end/error frames",
+      "✔ rejects malformed mux server frames",
+      "✔ recovery backoff caps: 1/2/4/8/15/30s then 30s; jitter only shortens within 80–100%",
+      "✔ recovery retry tick checker accepts a full 1/2/4/8/15/30s sequence and flags violations",
+      "✔ GenerationGate: new epoch rejects stale frames before any reducer and counts drops",
+      "✔ REC-04 attribution: only frames for the active session and current epoch pass",
+      "✔ diffSequences: reconnect snapshot adds all missing events, no duplicates/loss",
+      "✔ diffSequences: detects missing seq, duplicate seq, cursor mismatch and loss",
+      "✔ summarizeRun: S_REF two completed rounds (real Host events)",
+      "✔ summarizeRun: P0-04 S_TOOL read-only tool call/result (real Host events)",
+      "✔ summarizeRun: user/message rpcId correlation and duplicate count",
+      "✔ summarizeRun: aborted/error turn/end labels and injected-only users",
+      "✔ buildRoundViews: S_REF rounds split by next user seq",
+      "✔ parseFollowValue: valid follow snapshot exposes cursor/records/header/projections",
+      "✔ parseFollowValue: malformed snapshots are rejected, never guessed",
+      "✔ parseFollowValue: event / assistant-stream / unknown values",
+      "✔ follow reducer: snapshot replaces window, events append in order, duplicates/gaps counted",
+      "✔ follow reducer: assistant-stream revisions, text deltas and end outcome",
+      "✔ follow reducer: terminal transitions are explicit and sticky",
+      "✔ control reducer: baseline projection count, projection changes, malformed handling",
+      "✔ utf8ByteLength matches TextEncoder for ASCII, CJK and surrogate pairs"
+    ],
+    "manifest": {
+      "entries": 17,
+      "ok": 17,
+      "bad": []
+    },
+    "tokens": {
+      "TOUCH": {
+        "min": 44,
+        "primary": 48,
+        "buttonPrimary": 52,
+        "buttonSecondary": 48,
+        "topBar": 56,
+        "row": 56,
+        "icon": 24,
+        "iconButton": 48
+      },
+      "SPACE": {
+        "x1": 4,
+        "x2": 8,
+        "x3": 12,
+        "x4": 16,
+        "x5": 20,
+        "x6": 24,
+        "x7": 32,
+        "x8": 48
+      },
+      "RADIUS": {
+        "s": 8,
+        "m": 16,
+        "l": 20,
+        "xl": 32,
+        "full": 999
+      },
+      "SHELL": {
+        "topBarHeight": 56,
+        "pageGutter": 20,
+        "pageGutterCompact": 16,
+        "sidebarWidth": 280,
+        "rightRailWidth": 340,
+        "minContentWidth": 360,
+        "composerRadius": 24,
+        "panelRadius": 20,
+        "cardRadius": 16
+      },
+      "MOTION": {
+        "pressMs": 100,
+        "fastMs": 180,
+        "mediumMs": 280,
+        "slowMs": 700,
+        "pulseMs": 2800,
+        "sweepMs": 5200
+      },
+      "TYPE_BODY": {
+        "size": 16,
+        "lineHeight": 24,
+        "weight": 400
+      },
+      "TYPE_CODE": {
+        "size": 14,
+        "lineHeight": 22,
+        "weight": 400
+      }
+    },
+    "contrast": {
+      "light textPrimary/bg": 14.8,
+      "light textSecondary/bg": 5.73,
+      "light textTertiary/bg": 4.93,
+      "light brandText/bg": 4.99,
+      "light onBrand/brand": 4.88,
+      "light error/bg": 5.93,
+      "light warning/bg": 5.74,
+      "light onBrandTint/brandTint": 6.78,
+      "dark textPrimary/bg": 17.92,
+      "dark textSecondary/bg": 10.15,
+      "dark textTertiary/bg": 6.85,
+      "dark brandText/bg": 12.94,
+      "dark onBrand/brand": 7.88,
+      "dark error/bg": 9.14,
+      "dark warning/bg": 13.67,
+      "dark onBrandTint/brandTint": 11
+    },
+    "extraContrast": {
+      "light textPrimary/card": 16.3,
+      "light textSecondary/card": 6.31,
+      "light textTertiary/card": 5.43,
+      "light textSecondary/inputBg": 5.88,
+      "light textTertiary/inputBg": 5.06,
+      "dark textPrimary/card": 16.01,
+      "dark textSecondary/card": 9.07,
+      "dark textTertiary/card": 6.12,
+      "dark textSecondary/inputBg": 8.12,
+      "dark textTertiary/inputBg": 5.48
+    },
+    "paletteResourceMismatch": [],
+    "storedKeys": [
+      "recent",
+      "lastOrigin",
+      "lastAuthority",
+      "autoReconnect",
+      "workspaceMode",
+      "loginTag",
+      "themeMode",
+      "reduceMotion"
+    ],
+    "dumpGenerated": {
+      "settings-light": "2026-12-18 16:54:42",
+      "settings-dark": "2026-12-18 16:55:01",
+      "settings-after-cold-restart": "2026-12-18 16:55:23",
+      "keyboard-enter-activates-check": "2026-12-18 16:55:45"
+    },
+    "controls": {
+      "appearanceButtonPx": {
+        "label": "Button Button",
+        "id": 251,
+        "top": 819,
+        "left": 1025,
+        "width": 196,
+        "height": 132
+      },
+      "reduceMotionTogglePx": {
+        "label": "Toggle",
+        "id": 264,
+        "top": 1053,
+        "left": 1107,
+        "width": 108,
+        "height": 60
+      },
+      "density": 3
+    },
+    "screenshots": {
+      "01-shell-list-light.jpeg": {
+        "sha256": "f14665a9cbeadaf65efdf53c1373d90bb9277c419ee5d65cd3fd7abacbd94b78",
+        "dim": {
+          "height": 2232,
+          "width": 1320
+        }
+      },
+      "02-settings-light-motion-on.jpeg": {
+        "sha256": "d8dbf900f91326fa312e3af3129305d5e302a0abd5a8d4761b06fb6f97ee066f",
+        "dim": {
+          "height": 2232,
+          "width": 1320
+        }
+      },
+      "03-settings-dark-motion-on.jpeg": {
+        "sha256": "857433d80750b64ceab5cf0ad30186df1f48091b94a41c676bfa7c3a0d674423",
+        "dim": {
+          "height": 2232,
+          "width": 1320
+        }
+      },
+      "04-shell-list-dark.jpeg": {
+        "sha256": "1891b51a1b1a3b7f5379a0dff69c1e34f747b02b66cb97e25989b9b27c1bce4a",
+        "dim": {
+          "height": 2232,
+          "width": 1320
+        }
+      },
+      "05-cold-restart-dark-motion-on.jpeg": {
+        "sha256": "857433d80750b64ceab5cf0ad30186df1f48091b94a41c676bfa7c3a0d674423",
+        "dim": {
+          "height": 2232,
+          "width": 1320
+        }
+      },
+      "06-keyboard-focus-topbar.jpeg": {
+        "sha256": "952f9e3daec3c99ee80f5ab86b88b6cfc9047393c20092e03b0ef9434c64b5af",
+        "dim": {
+          "height": 2232,
+          "width": 1320
+        }
+      },
+      "07-keyboard-focus-drawer-nav.jpeg": {
+        "sha256": "d30d6d860a440a9900cb9cfb2112a4f1b24f69f34720b4f0e73aea8ce6a61a77",
+        "dim": {
+          "height": 2232,
+          "width": 1320
+        }
+      },
+      "08-keyboard-enter-opens-drawer.jpeg": {
+        "sha256": "038304c245e1a6348b70c6132006d3be8b3ba2bcd714ff10e25528f59390af27",
+        "dim": {
+          "height": 2232,
+          "width": 1320
+        }
+      }
+    },
+    "sidebarNavRows": 7,
+    "docFindings": [
+      {
+        "id": "P1-01-DOC-01",
+        "severity": "LOW (docs)",
+        "title": "README §2.3 says 侧栏 8 个导航项; actual NavRow=7 and widefold/phone dumps show 7",
+        "evidence": "NativeWorkspacePage.ets NavRow calls=7; P1-02 widefold-open dump lists 7 sidebar buttons; screenshot 02/07 show 7 items"
+      },
+      {
+        "id": "P1-01-EVID-01",
+        "severity": "LOW (evidence reuse / wording)",
+        "title": "P1-01 screenshot 05 (\"cold-restart\") is byte-identical to 03; dump has no Toggle checked field, so reduceMotion-on after restart is not independently evidenced by 05+dump",
+        "evidence": "sha256 857433d80750... for both 03 and 05; settings-after-cold-restart.txt has Toggle node id:264 but no checked/isOn; only Text 深色 + new refresh time prove restart+dark persistence"
+      },
+      {
+        "id": "P1-01-LOW-01",
+        "severity": "LOW (touch target / typography / doc wording)",
+        "title": "Design-token initial values are only partly met: appearance button 44vp, reduce-motion Toggle 36×20vp with no row onClick, History body 14fp and 加载更早消息 button 44vp; README calls it a 48vp row; TOUCH comment is self-contradictory",
+        "evidence": "dump settings-dark: Button id:251 196×132px=65×44vp; Toggle id:264 108×60px=36×20vp; SettingsSheet rows 326–343 have no onClick; NativeWorkspacePage.ets:2027 item.text fontSize(14), :1989 older button height(44); theme.ts:50 \"Every tappable control is at least 48vp; absolute minimum is 44vp\"; README §2 table says 48vp 行; P0 HistoryScreen was reused rather than restyled"
+      },
+      {
+        "id": "P1-01-LOW-02",
+        "severity": "INFO/docs",
+        "title": "README §2.1 P1-01 file table includes P1-02 shell-layout.ts and says \"右栏收起/回退策略；单测覆盖\"; P1-02 read finds 720vp example and the w>=1200 internal fallback branch are not asserted (1199/840 right-rail absence is asserted)",
+        "evidence": "README line 21; tests/unit/design.test.ts resolved widths = 440/360/599/600/839/840/1199/1200/1600 + bad loop; resolveShellLayout three-pane internal drop-right branch unreachable for 1200..4000 (see P1-02 red-audit)"
+      }
+    ]
+  },
+  "docFindings": [
+    {
+      "id": "P1-01-DOC-01",
+      "severity": "LOW (docs)",
+      "title": "README §2.3 says 侧栏 8 个导航项; actual NavRow=7 and widefold/phone dumps show 7",
+      "evidence": "NativeWorkspacePage.ets NavRow calls=7; P1-02 widefold-open dump lists 7 sidebar buttons; screenshot 02/07 show 7 items"
+    },
+    {
+      "id": "P1-01-EVID-01",
+      "severity": "LOW (evidence reuse / wording)",
+      "title": "P1-01 screenshot 05 (\"cold-restart\") is byte-identical to 03; dump has no Toggle checked field, so reduceMotion-on after restart is not independently evidenced by 05+dump",
+      "evidence": "sha256 857433d80750... for both 03 and 05; settings-after-cold-restart.txt has Toggle node id:264 but no checked/isOn; only Text 深色 + new refresh time prove restart+dark persistence"
+    },
+    {
+      "id": "P1-01-LOW-01",
+      "severity": "LOW (touch target / typography / doc wording)",
+      "title": "Design-token initial values are only partly met: appearance button 44vp, reduce-motion Toggle 36×20vp with no row onClick, History body 14fp and 加载更早消息 button 44vp; README calls it a 48vp row; TOUCH comment is self-contradictory",
+      "evidence": "dump settings-dark: Button id:251 196×132px=65×44vp; Toggle id:264 108×60px=36×20vp; SettingsSheet rows 326–343 have no onClick; NativeWorkspacePage.ets:2027 item.text fontSize(14), :1989 older button height(44); theme.ts:50 \"Every tappable control is at least 48vp; absolute minimum is 44vp\"; README §2 table says 48vp 行; P0 HistoryScreen was reused rather than restyled"
+    },
+    {
+      "id": "P1-01-LOW-02",
+      "severity": "INFO/docs",
+      "title": "README §2.1 P1-01 file table includes P1-02 shell-layout.ts and says \"右栏收起/回退策略；单测覆盖\"; P1-02 read finds 720vp example and the w>=1200 internal fallback branch are not asserted (1199/840 right-rail absence is asserted)",
+      "evidence": "README line 21; tests/unit/design.test.ts resolved widths = 440/360/599/600/839/840/1199/1200/1600 + bad loop; resolveShellLayout three-pane internal drop-right branch unreachable for 1200..4000 (see P1-02 red-audit)"
+    }
+  ],
+  "checks": {
+    "total": 93,
+    "ok": 93,
+    "fail": 0
+  },
+  "pass": true
+}

@@ -1,0 +1,563 @@
+{
+  "generatedAt": "2026-12-18T09:21:59.895Z",
+  "head": "06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d",
+  "facts": {
+    "head": "06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d",
+    "featCommit": "26f1ac30266e5b6404de2470f10176124f65ce51",
+    "docsCommit": "06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d",
+    "featStat": "10 files changed, 1393 insertions(+), 89 deletions(-)",
+    "docsStat": "41 files changed, 2645 insertions(+)",
+    "featFiles": [
+      "app/entry/src/main/ets/core/design/shell-layout.ts",
+      "app/entry/src/main/ets/core/design/theme.ts",
+      "app/entry/src/main/ets/pages/Index.ets",
+      "app/entry/src/main/ets/services/AppPreferences.ets",
+      "app/entry/src/main/ets/views/SettingsSheet.ets",
+      "app/entry/src/main/ets/workspace/NativeBackController.ets",
+      "app/entry/src/main/ets/workspace/NativeWorkspacePage.ets",
+      "app/entry/src/main/resources/base/media/ic_menu.svg",
+      "app/entry/src/main/resources/dark/media/ic_menu.svg",
+      "tests/unit/design.test.ts"
+    ],
+    "hap": {
+      "sha256": "710e4edaca630201a023c2cbaf0431f26e78e105ff0879b929bc1174d7d219e8",
+      "size": 2726234,
+      "mtime": "2026-12-18T08:52:33.000Z",
+      "source": "recorded: artifacts/native/P1-02/hap-facts.txt (first-round snapshot replay; live HAP rebuilt by lead after review)"
+    },
+    "manifest": {
+      "entries": 20,
+      "ok": 20,
+      "bad": []
+    },
+    "layoutTable": {
+      "0": {
+        "mode": "single",
+        "sidebar": "drawer",
+        "showRightRail": false,
+        "sidebarWidth": 280,
+        "rightRailWidth": 0,
+        "contentWidth": 0,
+        "gutter": 16,
+        "canOpenDrawer": false,
+        "hasFixedSidebar": false
+      },
+      "360": {
+        "mode": "single",
+        "sidebar": "drawer",
+        "showRightRail": false,
+        "sidebarWidth": 295,
+        "rightRailWidth": 0,
+        "contentWidth": 360,
+        "gutter": 16,
+        "canOpenDrawer": true,
+        "hasFixedSidebar": false
+      },
+      "440": {
+        "mode": "single",
+        "sidebar": "drawer",
+        "showRightRail": false,
+        "sidebarWidth": 320,
+        "rightRailWidth": 0,
+        "contentWidth": 440,
+        "gutter": 16,
+        "canOpenDrawer": true,
+        "hasFixedSidebar": false
+      },
+      "460": {
+        "mode": "single",
+        "sidebar": "drawer",
+        "showRightRail": false,
+        "sidebarWidth": 320,
+        "rightRailWidth": 0,
+        "contentWidth": 460,
+        "gutter": 16,
+        "canOpenDrawer": true,
+        "hasFixedSidebar": false
+      },
+      "599": {
+        "mode": "single",
+        "sidebar": "drawer",
+        "showRightRail": false,
+        "sidebarWidth": 320,
+        "rightRailWidth": 0,
+        "contentWidth": 599,
+        "gutter": 16,
+        "canOpenDrawer": true,
+        "hasFixedSidebar": false
+      },
+      "600": {
+        "mode": "overlay",
+        "sidebar": "overlay",
+        "showRightRail": false,
+        "sidebarWidth": 280,
+        "rightRailWidth": 0,
+        "contentWidth": 600,
+        "gutter": 20,
+        "canOpenDrawer": true,
+        "hasFixedSidebar": false
+      },
+      "720": {
+        "mode": "overlay",
+        "sidebar": "overlay",
+        "showRightRail": false,
+        "sidebarWidth": 280,
+        "rightRailWidth": 0,
+        "contentWidth": 720,
+        "gutter": 20,
+        "canOpenDrawer": true,
+        "hasFixedSidebar": false
+      },
+      "839": {
+        "mode": "overlay",
+        "sidebar": "overlay",
+        "showRightRail": false,
+        "sidebarWidth": 280,
+        "rightRailWidth": 0,
+        "contentWidth": 839,
+        "gutter": 20,
+        "canOpenDrawer": true,
+        "hasFixedSidebar": false
+      },
+      "840": {
+        "mode": "sidebar",
+        "sidebar": "fixed",
+        "showRightRail": false,
+        "sidebarWidth": 280,
+        "rightRailWidth": 0,
+        "contentWidth": 560,
+        "gutter": 20,
+        "canOpenDrawer": false,
+        "hasFixedSidebar": true
+      },
+      "940": {
+        "mode": "sidebar",
+        "sidebar": "fixed",
+        "showRightRail": false,
+        "sidebarWidth": 280,
+        "rightRailWidth": 0,
+        "contentWidth": 660,
+        "gutter": 20,
+        "canOpenDrawer": false,
+        "hasFixedSidebar": true
+      },
+      "980": {
+        "mode": "sidebar",
+        "sidebar": "fixed",
+        "showRightRail": false,
+        "sidebarWidth": 280,
+        "rightRailWidth": 0,
+        "contentWidth": 700,
+        "gutter": 20,
+        "canOpenDrawer": false,
+        "hasFixedSidebar": true
+      },
+      "1000": {
+        "mode": "sidebar",
+        "sidebar": "fixed",
+        "showRightRail": false,
+        "sidebarWidth": 280,
+        "rightRailWidth": 0,
+        "contentWidth": 720,
+        "gutter": 20,
+        "canOpenDrawer": false,
+        "hasFixedSidebar": true
+      },
+      "1199": {
+        "mode": "sidebar",
+        "sidebar": "fixed",
+        "showRightRail": false,
+        "sidebarWidth": 280,
+        "rightRailWidth": 0,
+        "contentWidth": 919,
+        "gutter": 20,
+        "canOpenDrawer": false,
+        "hasFixedSidebar": true
+      },
+      "1200": {
+        "mode": "three-pane",
+        "sidebar": "fixed",
+        "showRightRail": true,
+        "sidebarWidth": 280,
+        "rightRailWidth": 340,
+        "contentWidth": 580,
+        "gutter": 20,
+        "canOpenDrawer": false,
+        "hasFixedSidebar": true
+      },
+      "1400": {
+        "mode": "three-pane",
+        "sidebar": "fixed",
+        "showRightRail": true,
+        "sidebarWidth": 280,
+        "rightRailWidth": 340,
+        "contentWidth": 780,
+        "gutter": 20,
+        "canOpenDrawer": false,
+        "hasFixedSidebar": true
+      },
+      "1600": {
+        "mode": "three-pane",
+        "sidebar": "fixed",
+        "showRightRail": true,
+        "sidebarWidth": 280,
+        "rightRailWidth": 340,
+        "contentWidth": 980,
+        "gutter": 20,
+        "canOpenDrawer": false,
+        "hasFixedSidebar": true
+      },
+      "2560": {
+        "mode": "three-pane",
+        "sidebar": "fixed",
+        "showRightRail": true,
+        "sidebarWidth": 280,
+        "rightRailWidth": 340,
+        "contentWidth": 1940,
+        "gutter": 20,
+        "canOpenDrawer": false,
+        "hasFixedSidebar": true
+      },
+      "-1": {
+        "mode": "single",
+        "sidebar": "drawer",
+        "showRightRail": false,
+        "sidebarWidth": 280,
+        "rightRailWidth": 0,
+        "contentWidth": 0,
+        "gutter": 16,
+        "canOpenDrawer": false,
+        "hasFixedSidebar": false
+      },
+      "NaN": {
+        "mode": "single",
+        "sidebar": "drawer",
+        "showRightRail": false,
+        "sidebarWidth": 280,
+        "rightRailWidth": 0,
+        "contentWidth": 0,
+        "gutter": 16,
+        "canOpenDrawer": false,
+        "hasFixedSidebar": false
+      }
+    },
+    "threePaneBranchReachability": {
+      "rightDroppedInThreePane": 0,
+      "overlayFallbackInThreePane": 0,
+      "checkedWidths": "1200..4000"
+    },
+    "designTestWidths": [
+      "440",
+      "360",
+      "599",
+      "600",
+      "839",
+      "840",
+      "1199",
+      "1200",
+      "1600",
+      "bad"
+    ],
+    "dumpGenerated": {
+      "phone-list": "2026-12-18 16:52:58",
+      "back-from-drawer-list": "2026-12-18 16:57:07",
+      "back-from-history-list": "2026-12-18 16:57:12",
+      "back-from-list-leave-dialog": "2026-12-18 16:57:14",
+      "check-back-to-list": "2026-12-18 16:56:00",
+      "keyboard-enter-check": "2026-12-18 16:55:45",
+      "widefold-open-940vp": "2026-12-18 16:56:08",
+      "widefold-unfolded-940vp": "2026-12-18 16:56:19",
+      "widefold-folded-460vp": "2026-12-18 16:56:14"
+    },
+    "phoneTopButtons": [
+      {
+        "id": 10,
+        "left": 12,
+        "width": 144,
+        "height": 144
+      },
+      {
+        "id": 15,
+        "left": 1020,
+        "width": 144,
+        "height": 144
+      },
+      {
+        "id": 17,
+        "left": 1164,
+        "width": 144,
+        "height": 144
+      }
+    ],
+    "leaveDialogContinueEvidence": "no dump/screenshot after tapping 继续使用 found in P1-02/ui or screenshots",
+    "sidebarOverlap": {
+      "viewport": "widefold 940×665vp (2584×1828 px @2.75x)",
+      "p0RecoveryButton55": {
+        "x": 33,
+        "y": 1416,
+        "w": 704,
+        "h": 132
+      },
+      "settingsButton61": {
+        "x": 33,
+        "y": 1398,
+        "w": 704,
+        "h": 132
+      },
+      "buttonOverlapPx": {
+        "w": 704,
+        "h": 114
+      },
+      "p0RecoveryText58": {
+        "x": 149,
+        "y": 1459,
+        "w": 556,
+        "h": 48
+      },
+      "settingsText64": {
+        "x": 149,
+        "y": 1441,
+        "w": 556,
+        "h": 48
+      },
+      "textOverlapPx": {
+        "w": 556,
+        "h": 30
+      },
+      "unfoldedSame": {
+        "buttonOverlapPx": {
+          "w": 704,
+          "h": 114
+        },
+        "textOverlapPx": {
+          "w": 556,
+          "h": 30
+        }
+      },
+      "visual": "screenshots/05 & 07 show 恢复与注入自检 overprinted by 设置与关于 on the fixed sidebar"
+    },
+    "screenshots": {
+      "01-phone-440vp-single-light.jpeg": {
+        "sha256": "f14665a9cbeadaf65efdf53c1373d90bb9277c419ee5d65cd3fd7abacbd94b78",
+        "height": 2232,
+        "width": 1320
+      },
+      "02-phone-440vp-drawer-light.jpeg": {
+        "sha256": "e0de418e9d7791ed70d1bc49978fc5dc7d28afe1271c1f4f7f1e6e5639f6c88b",
+        "height": 2232,
+        "width": 1320
+      },
+      "03-phone-440vp-history-light.jpeg": {
+        "sha256": "a1d74e5e8ef50eebfb926163fdd260a52ba774d630a1a1210fbcc7a7b867f6b2",
+        "height": 2232,
+        "width": 1320
+      },
+      "04-phone-440vp-single-dark.jpeg": {
+        "sha256": "1891b51a1b1a3b7f5379a0dff69c1e34f747b02b66cb97e25989b9b27c1bce4a",
+        "height": 2232,
+        "width": 1320
+      },
+      "05-widefold-940vp-fixed-sidebar.jpeg": {
+        "sha256": "9307c320b67c96b7ca275a22502fb72cc59ea15ca016dd7d8a16ca0e5463f2de",
+        "height": 1828,
+        "width": 2584
+      },
+      "06-widefold-460vp-single-drawer.jpeg": {
+        "sha256": "1c2651d1317376d149ce9557e0307411c7037ae315c0e2287c89c9b33cd9f39d",
+        "height": 1848,
+        "width": 1264
+      },
+      "07-widefold-940vp-unfolded-same-fetch.jpeg": {
+        "sha256": "9307c320b67c96b7ca275a22502fb72cc59ea15ca016dd7d8a16ca0e5463f2de",
+        "height": 1828,
+        "width": 2584
+      }
+    },
+    "widefoldDensityNote": "dsh_p1_widefold stopped; density 2.75x (440dpi) is from README/env, not queried in this round; screenshot px + dump coordinates are consistent with 2.75x",
+    "duplicateGroups": [
+      [
+        "artifacts/native/P1-01/build.txt",
+        "artifacts/native/P1-02/build.txt"
+      ],
+      [
+        "artifacts/native/P1-01/hap-facts.txt",
+        "artifacts/native/P1-02/hap-facts.txt"
+      ],
+      [
+        "artifacts/native/P1-01/screenshots/01-shell-list-light.jpeg",
+        "artifacts/native/P1-02/screenshots/01-phone-440vp-single-light.jpeg"
+      ],
+      [
+        "artifacts/native/P1-01/screenshots/03-settings-dark-motion-on.jpeg",
+        "artifacts/native/P1-01/screenshots/05-cold-restart-dark-motion-on.jpeg"
+      ],
+      [
+        "artifacts/native/P1-01/screenshots/04-shell-list-dark.jpeg",
+        "artifacts/native/P1-02/screenshots/04-phone-440vp-single-dark.jpeg"
+      ],
+      [
+        "artifacts/native/P1-01/ui/keyboard-enter-activates-check.txt",
+        "artifacts/native/P1-02/ui/keyboard-enter-check.txt"
+      ],
+      [
+        "artifacts/native/P1-01/unit-tests.txt",
+        "artifacts/native/P1-02/unit-tests.txt"
+      ],
+      [
+        "artifacts/native/P1-02/screenshots/05-widefold-940vp-fixed-sidebar.jpeg",
+        "artifacts/native/P1-02/screenshots/07-widefold-940vp-unfolded-same-fetch.jpeg"
+      ]
+    ],
+    "backOrderIndex": {
+      "showRecovery": 42,
+      "showRun": 129,
+      "showStream": 206,
+      "drawerOpen": 289,
+      "history": 367,
+      "check": 454,
+      "returnFalse": 545
+    },
+    "docFindings": [
+      {
+        "id": "P1-02-DOC-01",
+        "severity": "LOW (docs/test matrix)",
+        "title": "README §2.2 / §3 cite 720vp as a breakpoint assertion example; design.test.ts never calls resolveShellLayout(720) (actual: 360/440/599/600/839/840/1199/1200/1600 + 0/-1/NaN)",
+        "evidence": "tests/unit/design.test.ts resolveShellLayout expressions; 720 behavior follows same overlay branch as 600/839"
+      },
+      {
+        "id": "P1-02-CODE-01",
+        "severity": "INFO/LOW (dead branch)",
+        "title": "resolveShellLayout three-pane block internal showRightRail=false / overlay-fallback branches are unreachable for every w>=1200 (280+340+360=980); actual right-rail removal below 1200 happens through the separate sidebar branch",
+        "evidence": "loop 1200..4000: rightDroppedInThreePane=0, overlayFallbackInThreePane=0; 1199 tested as sidebar/no right rail; README line 46 \"窄化回退\" should be read as 1199/840 branches, not the internal branch"
+      },
+      {
+        "id": "P1-02-EVID-02",
+        "severity": "LOW (evidence wording)",
+        "title": "README §2.1 says \"随后点「继续使用」留在工作台\" but no dump/screenshot after that tap exists; only the dialog dump is evidenced",
+        "evidence": "P1-02/ui has only back-from-list-leave-dialog.txt; screenshots 01-07 have no leave dialog/post-continue capture"
+      },
+      {
+        "id": "P1-02-MUST-01",
+        "severity": "HIGH/MEDIUM (UI defect + README contradiction)",
+        "title": "940×665vp fixed sidebar overlaps: 设置与关于 button covers 恢复与注入自检 P0 entry (button overlap 114px height, label overprint 30px); README says 744/665vp all visible",
+        "evidence": "widefold-open/unfolded dump id55 [top1416 left33 w704 h132] vs id61 [top1398 left33 w704 h132]; text id58 top1459 h48 vs id64 top1441 h48; visual garble in screenshots/05 and 07; phone 440×744 drawer (screenshots 02/07) visually fits"
+      },
+      {
+        "id": "P1-02-EVID-01",
+        "severity": "LOW (evidence reuse)",
+        "title": "screenshot 07 (\"unfolded\") is byte-identical to 05; only the later Generated timestamp in widefold-unfolded-940vp.txt independently shows the unfolded state",
+        "evidence": "sha256 9307c320… for 05 and 07; dumps open 16:56:08 vs unfolded 16:56:19 differ only in Generated, same fetch 16:52·22ms"
+      },
+      {
+        "id": "P1-02-SPEC-01",
+        "severity": "MEDIUM (spec deviation/decision)",
+        "title": "handleNativeBack closes the overlay drawer before history detail (drawer -> history -> check), while workspace.md §5 literally lists 详情 -> 覆盖栏; combined \"drawer open on history + Back\" path untested and not disclosed in README",
+        "evidence": "NativeWorkspacePage.ets handleNativeBack: showRecovery/showRun/showStream -> drawerOpen -> screen===history -> screen===check -> false; README §2.1 only tests drawer-on-list and history-without-drawer. Topmost-modal-first is defensible, but lead should align spec/code or explicitly accept & disclose."
+      },
+      {
+        "id": "P1-02-GAP-01",
+        "severity": "MEDIUM (acceptance gap, disclosed)",
+        "title": "Required breakpoints 600–839 overlay and >=1200 three-pane are only unit-tested, not device-rendered; ShellRightRail never appeared on screen; only 440/460 single + 940 fixed were visually verified",
+        "evidence": "README §4.1 and §2.2; design.test.ts assertions only; no tablet/2-in-1/window >=1200 in dumps/screens"
+      },
+      {
+        "id": "P1-02-GAP-02",
+        "severity": "MEDIUM (requirement not implemented, disclosed)",
+        "title": "Bottom input area is a read-only placeholder; no editable composer and no keyboard avoidance (README assigns to P2-04) - workspace.md §5 says 底部输入区避让键盘",
+        "evidence": "NativeWorkspacePage ComposerBar lines 1641-1665; no TextInput in page; screenshot 03 shows placeholder; README §2.4/§4.2"
+      },
+      {
+        "id": "P1-02-GAP-03",
+        "severity": "LOW (untested, disclosed)",
+        "title": "TalkBack, system/app large fonts, real rotation/landscape, P0 overlay system Back, and P0 old-page re-audit untested; P0 old self-check pages remain old style",
+        "evidence": "README §4.5-§4.7"
+      },
+      {
+        "id": "P1-02-OBS-01",
+        "severity": "INFO (behavior, not a bug)",
+        "title": "Returning from history refetches session/list (16:55·28ms -> 16:57·25ms) because backToList() calls loadSessions(); check->list and drawer close do not refetch. Window fold/unfold preserves 16:52·22ms.",
+        "evidence": "back-from-history-list vs back-from-drawer-list dump diff; source backToList()/showScreen()"
+      },
+      {
+        "id": "P1-02-OBS-02",
+        "severity": "INFO (modal scope)",
+        "title": "Only ShellMain is .enabled(false) while drawer is open; topbar menu/refresh/settings remain focusable (README Tab sequence explicitly goes refresh -> settings -> close -> nav). Modal isolation is partial by design.",
+        "evidence": "NativeWorkspacePage.ets build lines 2120-2128; README §2.3/P1-01 §2.3"
+      }
+    ]
+  },
+  "docFindings": [
+    {
+      "id": "P1-02-DOC-01",
+      "severity": "LOW (docs/test matrix)",
+      "title": "README §2.2 / §3 cite 720vp as a breakpoint assertion example; design.test.ts never calls resolveShellLayout(720) (actual: 360/440/599/600/839/840/1199/1200/1600 + 0/-1/NaN)",
+      "evidence": "tests/unit/design.test.ts resolveShellLayout expressions; 720 behavior follows same overlay branch as 600/839"
+    },
+    {
+      "id": "P1-02-CODE-01",
+      "severity": "INFO/LOW (dead branch)",
+      "title": "resolveShellLayout three-pane block internal showRightRail=false / overlay-fallback branches are unreachable for every w>=1200 (280+340+360=980); actual right-rail removal below 1200 happens through the separate sidebar branch",
+      "evidence": "loop 1200..4000: rightDroppedInThreePane=0, overlayFallbackInThreePane=0; 1199 tested as sidebar/no right rail; README line 46 \"窄化回退\" should be read as 1199/840 branches, not the internal branch"
+    },
+    {
+      "id": "P1-02-EVID-02",
+      "severity": "LOW (evidence wording)",
+      "title": "README §2.1 says \"随后点「继续使用」留在工作台\" but no dump/screenshot after that tap exists; only the dialog dump is evidenced",
+      "evidence": "P1-02/ui has only back-from-list-leave-dialog.txt; screenshots 01-07 have no leave dialog/post-continue capture"
+    },
+    {
+      "id": "P1-02-MUST-01",
+      "severity": "HIGH/MEDIUM (UI defect + README contradiction)",
+      "title": "940×665vp fixed sidebar overlaps: 设置与关于 button covers 恢复与注入自检 P0 entry (button overlap 114px height, label overprint 30px); README says 744/665vp all visible",
+      "evidence": "widefold-open/unfolded dump id55 [top1416 left33 w704 h132] vs id61 [top1398 left33 w704 h132]; text id58 top1459 h48 vs id64 top1441 h48; visual garble in screenshots/05 and 07; phone 440×744 drawer (screenshots 02/07) visually fits"
+    },
+    {
+      "id": "P1-02-EVID-01",
+      "severity": "LOW (evidence reuse)",
+      "title": "screenshot 07 (\"unfolded\") is byte-identical to 05; only the later Generated timestamp in widefold-unfolded-940vp.txt independently shows the unfolded state",
+      "evidence": "sha256 9307c320… for 05 and 07; dumps open 16:56:08 vs unfolded 16:56:19 differ only in Generated, same fetch 16:52·22ms"
+    },
+    {
+      "id": "P1-02-SPEC-01",
+      "severity": "MEDIUM (spec deviation/decision)",
+      "title": "handleNativeBack closes the overlay drawer before history detail (drawer -> history -> check), while workspace.md §5 literally lists 详情 -> 覆盖栏; combined \"drawer open on history + Back\" path untested and not disclosed in README",
+      "evidence": "NativeWorkspacePage.ets handleNativeBack: showRecovery/showRun/showStream -> drawerOpen -> screen===history -> screen===check -> false; README §2.1 only tests drawer-on-list and history-without-drawer. Topmost-modal-first is defensible, but lead should align spec/code or explicitly accept & disclose."
+    },
+    {
+      "id": "P1-02-GAP-01",
+      "severity": "MEDIUM (acceptance gap, disclosed)",
+      "title": "Required breakpoints 600–839 overlay and >=1200 three-pane are only unit-tested, not device-rendered; ShellRightRail never appeared on screen; only 440/460 single + 940 fixed were visually verified",
+      "evidence": "README §4.1 and §2.2; design.test.ts assertions only; no tablet/2-in-1/window >=1200 in dumps/screens"
+    },
+    {
+      "id": "P1-02-GAP-02",
+      "severity": "MEDIUM (requirement not implemented, disclosed)",
+      "title": "Bottom input area is a read-only placeholder; no editable composer and no keyboard avoidance (README assigns to P2-04) - workspace.md §5 says 底部输入区避让键盘",
+      "evidence": "NativeWorkspacePage ComposerBar lines 1641-1665; no TextInput in page; screenshot 03 shows placeholder; README §2.4/§4.2"
+    },
+    {
+      "id": "P1-02-GAP-03",
+      "severity": "LOW (untested, disclosed)",
+      "title": "TalkBack, system/app large fonts, real rotation/landscape, P0 overlay system Back, and P0 old-page re-audit untested; P0 old self-check pages remain old style",
+      "evidence": "README §4.5-§4.7"
+    },
+    {
+      "id": "P1-02-OBS-01",
+      "severity": "INFO (behavior, not a bug)",
+      "title": "Returning from history refetches session/list (16:55·28ms -> 16:57·25ms) because backToList() calls loadSessions(); check->list and drawer close do not refetch. Window fold/unfold preserves 16:52·22ms.",
+      "evidence": "back-from-history-list vs back-from-drawer-list dump diff; source backToList()/showScreen()"
+    },
+    {
+      "id": "P1-02-OBS-02",
+      "severity": "INFO (modal scope)",
+      "title": "Only ShellMain is .enabled(false) while drawer is open; topbar menu/refresh/settings remain focusable (README Tab sequence explicitly goes refresh -> settings -> close -> nav). Modal isolation is partial by design.",
+      "evidence": "NativeWorkspacePage.ets build lines 2120-2128; README §2.3/P1-01 §2.3"
+    }
+  ],
+  "checks": {
+    "total": 77,
+    "ok": 77,
+    "fail": 0
+  },
+  "pass": true
+}

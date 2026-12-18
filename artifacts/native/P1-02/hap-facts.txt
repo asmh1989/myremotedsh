@@ -1,6 +1,6 @@
 HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
-sha256: 710e4edaca630201a023c2cbaf0431f26e78e105ff0879b929bc1174d7d219e8
-size_bytes: 2726234
-mtime: 2026-12-18 16:52:33 +08:00
-built: HarmonyOS 7 (API 26) debug unsigned (enableSignTask=false)
-unit_tests: 71 pass / 0 fail (node --test tests/unit/*.test.ts)
+sha256: 596a7ace516727fbb0a4451f0822c798022a67e64f2153607a421c083e4054b9
+size_bytes: 2725156
+mtime: 2026-12-18 17:20:18.222 +08:00
+built: HarmonyOS 7 (API 26) debug unsigned (enableSignTask=false); rebuild after P1 fix commit
+unit_tests: 71 pass / 0 fail (node --test tests/unit/*.test.ts); design 5 pass

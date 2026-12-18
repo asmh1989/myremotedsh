@@ -95,7 +95,7 @@ export struct SettingsSheet {
       }
       .alignItems(VerticalAlign.Center)
     }
-    .height(44)
+    .height(48)
     .padding({ left: 10, right: 10 })
     .backgroundColor($r('app.color.input_bg'))
     .accessibilityText(`外观：${themeModeLabel(this.themeMode)}，点按切换`)

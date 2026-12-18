@@ -1,0 +1,14 @@
+FILE artifacts\native\P1-02\ui\widefold-open-940vp.txt
+  sidebar nodes: 7 buttons, 15 texts
+  button/button or text/text overlaps in sidebar: 0
+  recovery: id=56 top=1416 bottom=1548 left=33 width=704
+  settings: id=61 top=1594 bottom=1726 left=33 width=704
+  leave: id=65 top=1743 bottom=1875 left=33 width=704
+  recovery->settings vertical gap: 46px
+FILE artifacts\native\P1-02\ui\widefold-unfolded-940vp.txt
+  sidebar nodes: 7 buttons, 15 texts
+  button/button or text/text overlaps in sidebar: 0
+  recovery: id=56 top=1416 bottom=1548 left=33 width=704
+  settings: id=61 top=1594 bottom=1726 left=33 width=704
+  leave: id=65 top=1743 bottom=1875 left=33 width=704
+  recovery->settings vertical gap: 46px

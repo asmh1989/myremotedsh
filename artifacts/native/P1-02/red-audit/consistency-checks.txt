@@ -1,0 +1,98 @@
+== red-verifier independent P1-02 consistency / falsification checks ==
+generatedAt: 2026-12-18T09:21:59.565Z
+scope: P1-02 commit 26f1ac3 + docs 06b4b48, HAP, manifests, README claims, shell-layout breakpoints, dumps/screenshots/sidebar geometry, Back/source path
+
+NOTE: snapshot reconstruction (P1_RED_RECORDED_HAP=1): the 3 HAP checks use the committed first-round hap-facts.txt; the live HAP was rebuilt by lead after review and is not re-read here.
+ok   HEAD is 06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d
+ok   feat 26f1ac3 parent 4fde509 and docs parent 26f1ac3
+ok   feat is exactly the 10 expected P1 files (+1393/-89); no P0 app file modified
+ok   docs commit 41 files +2645
+ok   HAP sha/size/mtime match final 710e4eda…/2,726,234 B/16:52:33
+ok   red independent build (P1-01 red-audit) exit 0, HAP unchanged, 15 executed/18 up-to-date
+ok   P1-02 README/hap-facts record final HAP sha/size/time
+ok   P1-02 unit-tests.txt identical to P1-01 author and red independent run
+ok   P1-02 build.txt/hap-facts.txt identical to P1-01 (shared build)
+ok   P1-02 manifest 20 entries all match sha256+size
+ok   P1-02 has no unlisted non-red-audit evidence files
+ok   SHELL_BREAKPOINTS = overlay 600 / sidebar 840 / threePane 1200
+ok   <600 single/drawer: mode single, sidebar drawer, gutter16, contentWidth=w, no right rail, not fixed, drawer openable
+ok   drawer width formula at 360/440/460/599 = 295/320/320/320
+ok   600–839 overlay: mode/sidebar overlay, gutter20, contentWidth=w, sidebar width 280 at 600/720/839, no right rail, fixed=false, drawer openable
+ok   840–1199 sidebar/fixed: sidebar 280, gutter20, contentWidth=w-280, no right rail, fixed=true, cannot open drawer
+ok   940 -> contentWidth 660; 1199 -> 919; 1200 -> 580; 1600 -> 980
+ok   >=1200 three-pane: fixed left 280, right 340, content w-620 >= 360, gutter20, fixed, cannot open drawer
+ok   1200 boundary: 1199 sidebar vs 1200 three-pane (boundary switch)
+ok   bad widths 0/-1/NaN fallback single/drawer, contentWidth 0, no right rail, drawer cannot open
+ok   three-pane block internal right-drop/last-resort branches are unreachable for all widths 1200..4000 (280+340+360=980<1200)
+ok   right rail is absent below 1200 via sidebar mode (1199/980/940/840) - 3-pane branch not used
+ok   panelRadius 20/composerRadius 24/topBarHeight 56 flow into every returned layout
+ok   gutter compact 16 for <600; 20 for >=600
+ok   design.test.ts resolveShellLayout expressions: 440/360/599/600/839/840/1199/1200/1600 + bad loop
+ok   design.test.ts has no 720 vp assertion
+ok   README §2.2 lists 600/720/839 as unit-test examples and claims 665vp all visible
+ok   dump Generated timestamps in stated sequence
+ok   phone-list: 3 topbar buttons only (menu/refresh/settings), each 144px=48vp; no new/tool button
+ok   phone-list: 22 sessions + refresh 16:52·30ms + first title; no drawer/brand text; no leave dialog
+ok   phone-list: no right rail / no read-only composer placeholder in list (placeholder is history-only)
+ok   back-from-drawer-list: still 22-session list, no leave dialog, drawer/sidebar closed (no 设置与关于), refresh 16:55·28ms
+ok   back-from-drawer-list and check-back-to-list differ only in Generated line (same list content and same 16:55·28ms refresh -> no refetch on drawer close or check back)
+ok   back-from-history-list: list with 22 sessions, no leave dialog, refresh re-fetched to 16:57·25ms
+ok   back-from-history-list differs from drawer-list only in Generated + refresh line (source backToList() reloads list)
+ok   back-from-list-leave-dialog: shows 离开 DSH？ + 继续使用 + 22-session list behind; Generated 16:57:14 (after other back tests)
+ok   no post-继续使用 dump/screenshot exists (claim of tapping it is not independently evidenced)
+ok   keyboard-enter-check: check screen (原生数据链路自检 + 原生链路已连通), no list; same bytes as P1-01 keyboard dump; precedes check-back-to-list
+ok   check-back-to-list: list 22 sessions, no leave dialog, refresh unchanged 16:55·28ms
+ok   widefold open/folded/unfolded all show the same fetch: 22 sessions + 刷新于 12-18 16:52 · 22 ms
+ok   widefold-open vs widefold-unfolded differ only in Generated timestamp (identical layout/content after re-open, same fetch)
+ok   widefold open: brand/sidebar present; fixed content starts left 773px, Scroll width 1811px; 280vp sidebar / ~281vp start / 658.5vp content at 2.75x
+ok   widefold open: only 2 topbar buttons (refresh/settings) at right; no menu button (fixed sidebar), no new/tool
+ok   widefold open: 7 sidebar nav labels and P0 entries visible; read-only footer visible
+ok   widefold open: right rail is absent (no 工具入口将在 P3 接入 / 右栏 labels) -> ShellRightRail not rendered at 940
+ok   widefold folded: no sidebar/brand/设置与关于; menu button at left 11px (48vp), header text left 44px=16vp gutter
+ok   widefold folded: 22 sessions listed and first 4 card titles present; no right rail
+ok   940×665 sidebar overlap: P0 恢复与注入自检 button (id55 top1416 h132) overlapped by 设置与关于 button (id61 top1398 h132) by 114px height (same left/width)
+ok   940×665 sidebar overlap: text 恢复与注入自检 (top1459) overlapped by 设置与关于 (top1441) by 30px height (same x-range 149..705)
+ok   same 114px/30px overlap exists in widefold-unfolded dump (after re-open), so it is not a one-frame glitch
+ok   README claims 744/665vp all visible; contradiction with red geometry + screenshot 05/07
+ok   P1-02 screenshots 05 and 07 are byte-identical (same capture, not independent before/after)
+ok   phone screenshots 01-04 are 1320×2232 = 440×744vp @3x
+ok   widefold screenshots 05/07 are 2584×1828 = 939.6×664.7vp @2.75x (README 940×665)
+ok   widefold folded screenshot 06 is 1264×1848 = 459.6×672vp @2.75x (README 460×672)
+ok   phone display facts independently read: Virtual 440×744, Density 3, physical 1320×2232
+ok   exactly 8 duplicate evidence groups across P1 dirs (4 shared metadata/dump + 4 screenshot groups)
+ok   P1-01 01/04 == P1-02 01/04 and P1-01 03 == P1-01 05 and P1-02 05 == P1-02 07 (byte-identical groups)
+ok   NativeBackController setHandler/handleBack present; page registers in aboutToAppear and clears in aboutToDisappear
+ok   Index.onBackPress checks help -> settings -> pairing -> workspace native handler -> leave confirmation
+ok   Index passes same NativeBackController into NativeWorkspacePage
+ok   handleNativeBack order: P0 overlays (recovery/run/stream) -> drawer -> history -> check -> false(leave confirmation)
+ok   spec text says 返回顺序：系统输入法/弹层 → 详情 → 覆盖栏 → 离开确认; code closes drawer before history
+ok   README only claims individual back paths (drawer on list; history; check; list leave) and does not document the combined drawer+history order
+ok   onShellAreaChange only updates shellWidth and closes stale drawer when new layout becomes fixed; no loadSessions/runProbe/SDK creation
+ok   onAreaChange is wired to the root Stack and calls onShellAreaChange
+ok   NativeSessionSdk is constructed exactly once (in aboutToAppear); shellWidth initial 440 and screen initial check
+ok   drawer overlay only when drawerOpen && !shellFixed, and content Column gets .enabled(!drawerOpen); scrim has 关闭导航 label/focusable(false)/closeDrawer
+ok   topbar labels/menu accessibility: 打开或关闭导航 / 刷新 / 设置与关于 / 关闭导航
+ok   7 sidebar NavRow calls with a11y labels incl. 会话列表（只读）/原生数据链路自检/P0 entries
+ok   ShellTopBar has only menu/refresh/settings icon buttons; no 新建/工具 entries; fixed mode replaces menu with brand_mark
+ok   ComposerBar is a read-only placeholder: no TextInput/TextArea/Input in page; placeholder string + minHeight TOUCH.primary + lock icon
+ok   ShellRightRail exists, is width SHELL.rightRailWidth, guarded by showRightRail in build; never rendered at <1200
+ok   backToList increments history token, sets screen=list and calls loadSessions; showScreen(list) only loads when !listLoaded
+ok   P1-02 feat diff adds no write RPC in NativeWorkspacePage (grep added lines for session/prompt|cancel|create)
+ok   P0 existing overlays still invoked: openStreamProbe/openSessionRun/openRecoveryProbe + showStream/showRun/showRecovery rendered
+ok   README discloses: >=1200/600-839 not device-tested, right rail never shown, input placeholder/keyboard avoidance P2-04, TalkBack/large font/rotation untested, P0 overlay system Back code-only
+
+TOTAL: 77 checks; 77 ok; 0 FAIL
+DOC/EVIDENCE/SPEC FINDINGS (reported to lead):
+  P1-02-DOC-01 [LOW (docs/test matrix)] README §2.2 / §3 cite 720vp as a breakpoint assertion example; design.test.ts never calls resolveShellLayout(720) (actual: 360/440/599/600/839/840/1199/1200/1600 + 0/-1/NaN) :: tests/unit/design.test.ts resolveShellLayout expressions; 720 behavior follows same overlay branch as 600/839
+  P1-02-CODE-01 [INFO/LOW (dead branch)] resolveShellLayout three-pane block internal showRightRail=false / overlay-fallback branches are unreachable for every w>=1200 (280+340+360=980); actual right-rail removal below 1200 happens through the separate sidebar branch :: loop 1200..4000: rightDroppedInThreePane=0, overlayFallbackInThreePane=0; 1199 tested as sidebar/no right rail; README line 46 "窄化回退" should be read as 1199/840 branches, not the internal branch
+  P1-02-EVID-02 [LOW (evidence wording)] README §2.1 says "随后点「继续使用」留在工作台" but no dump/screenshot after that tap exists; only the dialog dump is evidenced :: P1-02/ui has only back-from-list-leave-dialog.txt; screenshots 01-07 have no leave dialog/post-continue capture
+  P1-02-MUST-01 [HIGH/MEDIUM (UI defect + README contradiction)] 940×665vp fixed sidebar overlaps: 设置与关于 button covers 恢复与注入自检 P0 entry (button overlap 114px height, label overprint 30px); README says 744/665vp all visible :: widefold-open/unfolded dump id55 [top1416 left33 w704 h132] vs id61 [top1398 left33 w704 h132]; text id58 top1459 h48 vs id64 top1441 h48; visual garble in screenshots/05 and 07; phone 440×744 drawer (screenshots 02/07) visually fits
+  P1-02-EVID-01 [LOW (evidence reuse)] screenshot 07 ("unfolded") is byte-identical to 05; only the later Generated timestamp in widefold-unfolded-940vp.txt independently shows the unfolded state :: sha256 9307c320… for 05 and 07; dumps open 16:56:08 vs unfolded 16:56:19 differ only in Generated, same fetch 16:52·22ms
+  P1-02-SPEC-01 [MEDIUM (spec deviation/decision)] handleNativeBack closes the overlay drawer before history detail (drawer -> history -> check), while workspace.md §5 literally lists 详情 -> 覆盖栏; combined "drawer open on history + Back" path untested and not disclosed in README :: NativeWorkspacePage.ets handleNativeBack: showRecovery/showRun/showStream -> drawerOpen -> screen===history -> screen===check -> false; README §2.1 only tests drawer-on-list and history-without-drawer. Topmost-modal-first is defensible, but lead should align spec/code or explicitly accept & disclose.
+  P1-02-GAP-01 [MEDIUM (acceptance gap, disclosed)] Required breakpoints 600–839 overlay and >=1200 three-pane are only unit-tested, not device-rendered; ShellRightRail never appeared on screen; only 440/460 single + 940 fixed were visually verified :: README §4.1 and §2.2; design.test.ts assertions only; no tablet/2-in-1/window >=1200 in dumps/screens
+  P1-02-GAP-02 [MEDIUM (requirement not implemented, disclosed)] Bottom input area is a read-only placeholder; no editable composer and no keyboard avoidance (README assigns to P2-04) - workspace.md §5 says 底部输入区避让键盘 :: NativeWorkspacePage ComposerBar lines 1641-1665; no TextInput in page; screenshot 03 shows placeholder; README §2.4/§4.2
+  P1-02-GAP-03 [LOW (untested, disclosed)] TalkBack, system/app large fonts, real rotation/landscape, P0 overlay system Back, and P0 old-page re-audit untested; P0 old self-check pages remain old style :: README §4.5-§4.7
+  P1-02-OBS-01 [INFO (behavior, not a bug)] Returning from history refetches session/list (16:55·28ms -> 16:57·25ms) because backToList() calls loadSessions(); check->list and drawer close do not refetch. Window fold/unfold preserves 16:52·22ms. :: back-from-history-list vs back-from-drawer-list dump diff; source backToList()/showScreen()
+  P1-02-OBS-02 [INFO (modal scope)] Only ShellMain is .enabled(false) while drawer is open; topbar menu/refresh/settings remain focusable (README Tab sequence explicitly goes refresh -> settings -> close -> nav). Modal isolation is partial by design. :: NativeWorkspacePage.ets build lines 2120-2128; README §2.3/P1-01 §2.3
+
+PASS: true

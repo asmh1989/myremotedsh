@@ -2,7 +2,7 @@ Scenario simulation success.
 Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
 # Widget Tree Analysis
 
-- **Generated**: 2026-12-18 16:55:45
+- **Generated**: 2026-12-18 17:21:50
 - **Mode**: Interactive Only
 
 ---
@@ -26,7 +26,7 @@ Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/ana
   - Text HTTP 200 · 22 个会话 [id:55] [top: 1011, left: 225, width: 357, height: 54]
   - Text 前 5 个会话 ID：session-3357c086-fe03-492c-8405-0a4e006a4ee4、session-bd3e1665-a45f-4645-b8da-e58b54a688d3、session-02954c4b-86b8-4687-846b-f8701184fb16、session-acc2c362-8a20-42ed-a4f9-44186f697802、session-cd93f221-697e-4115-b83d-986506a8bf80 [id:56] [top: 1107, left: 105, width: 1110, height: 255]
   - Text origin http://2.0.1.2:3092 [id:58] [top: 1398, left: 105, width: 977, height: 39]
-  - Text 115 ms [id:59] [top: 1398, left: 1106, width: 109, height: 39]
+  - Text 116 ms [id:59] [top: 1398, left: 1106, width: 109, height: 39]
   - Button Button [id:61] [top: 1536, left: 48, width: 1224, height: 150]
     - Text 重新校验（只读） [id:62] [top: 1583, left: 468, width: 385, height: 56]
   - Button Button [id:63] [top: 1716, left: 48, width: 1224, height: 144]

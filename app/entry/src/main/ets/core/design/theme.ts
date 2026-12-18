@@ -47,7 +47,12 @@ export function themeModeLabel(value: string | undefined | null): string {
   return '跟随系统';
 }
 
-/** Every tappable control is at least 48vp; absolute minimum is 44vp. */
+/**
+ * Primary rows/buttons use 48vp; compact secondary controls (settings pills,
+ * legacy P0 controls) may use 44vp. The platform Toggle's visual is about
+ * 36×20vp and its settings row is not a whole-row hit target in this
+ * iteration — see artifacts/native/P1-01/README.md for measured deviations.
+ */
 export const TOUCH = {
   min: 44,
   primary: 48,

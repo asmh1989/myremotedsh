@@ -158,6 +158,12 @@ test('adaptive shell breakpoints: <600 single/drawer, 600–839 overlay, 840–1
   assert.equal(aboveOverlay.mode, 'overlay');
   assert.equal(aboveOverlay.sidebar, 'overlay');
 
+  const overlay720 = resolveShellLayout(720);
+  assert.equal(overlay720.mode, 'overlay');
+  assert.equal(overlay720.sidebar, 'overlay');
+  assert.equal(overlay720.sidebarWidth, 280);
+  assert.equal(overlay720.contentWidth, 720);
+
   const atSidebar = resolveShellLayout(840);
   assert.equal(atSidebar.mode, 'sidebar');
   assert.equal(atSidebar.sidebar, 'fixed');
@@ -173,6 +179,12 @@ test('adaptive shell breakpoints: <600 single/drawer, 600–839 overlay, 840–1
   assert.equal(beforeWide.showRightRail, false);
   assert.equal(beforeWide.contentWidth, 919);
 
+  const sidebar1024 = resolveShellLayout(1024);
+  assert.equal(sidebar1024.mode, 'sidebar');
+  assert.equal(sidebar1024.sidebar, 'fixed');
+  assert.equal(sidebar1024.showRightRail, false);
+  assert.equal(sidebar1024.contentWidth, 744);
+
   const atWide = resolveShellLayout(1200);
   assert.equal(atWide.mode, 'three-pane');
   assert.equal(atWide.sidebar, 'fixed');
@@ -183,6 +195,11 @@ test('adaptive shell breakpoints: <600 single/drawer, 600–839 overlay, 840–1
   assert.ok(atWide.contentWidth >= SHELL.minContentWidth);
   assert.ok(atWide.composerRadius >= 24);
   assert.equal(atWide.panelRadius, 20);
+
+  const wide1280 = resolveShellLayout(1280);
+  assert.equal(wide1280.mode, 'three-pane');
+  assert.equal(wide1280.showRightRail, true);
+  assert.equal(wide1280.contentWidth, 660);
 
   const wide = resolveShellLayout(1600);
   assert.equal(wide.mode, 'three-pane');

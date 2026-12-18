@@ -1,0 +1,107 @@
+== red-verifier independent P1-01 consistency / falsification checks ==
+generatedAt: 2026-12-18T09:21:59.055Z
+scope: P1-01 commit 26f1ac3 + docs 06b4b48, HAP, manifests, README claims, theme tokens/contrasts/resources, settings/cold-restart/keyboard dumps and source path
+
+NOTE: snapshot reconstruction (P1_RED_RECORDED_HAP=1): the HAP checks use the committed first-round hap-facts.txt; the live HAP was rebuilt by lead after review and is not re-read here.
+ok   HEAD is docs commit 06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d
+ok   feat commit is 26f1ac30266e5b6404de2470f10176124f65ce51
+ok   docs commit is 06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d
+ok   feat parent is P0-07 final 4fde5094fc8345c2e9c38edfbae8ef48aa78a464
+ok   docs parent is feat 26f1ac3
+ok   feat date 2026-12-18 16:58:11 +0800
+ok   docs date 2026-12-18 16:59:40 +0800
+ok   feat subject matches README
+ok   feat is 10 files +1393/-89
+ok   docs is 41 files +2645
+ok   feat changed app/entry/src/main/ets/core/design/theme.ts
+ok   feat changed app/entry/src/main/ets/core/design/shell-layout.ts
+ok   feat changed app/entry/src/main/ets/workspace/NativeBackController.ets
+ok   feat changed app/entry/src/main/ets/workspace/NativeWorkspacePage.ets
+ok   feat changed app/entry/src/main/ets/pages/Index.ets
+ok   feat changed app/entry/src/main/ets/services/AppPreferences.ets
+ok   feat changed app/entry/src/main/ets/views/SettingsSheet.ets
+ok   feat changed tests/unit/design.test.ts
+ok   feat changed app/entry/src/main/resources/base/media/ic_menu.svg
+ok   feat changed app/entry/src/main/resources/dark/media/ic_menu.svg
+ok   docs commit includes P1-01 README and P1-02 README
+ok   docs commit includes capabilities/workspace
+ok   color resources unchanged by feat commit (pre-existing, aligned mirror)
+ok   HAP sha256 710e4eda...d219e8
+ok   HAP size 2,726,234 B
+ok   HAP mtime 2026-12-18 16:52:33.846 +08
+ok   hap-facts.txt records same sha256/size/mtime
+ok   hap-facts.txt records 71 pass / 0 fail
+ok   README records same HAP sha256/size/time
+ok   author build.txt has BUILD SUCCESSFUL
+ok   author build.txt has 33 tasks: 17 executed, 16 up-to-date
+ok   red independent build exit 0
+ok   red independent build HAP unchanged: True
+ok   red build before/after both match final HAP sha
+ok   red independent build is incremental (15 executed / 18 up-to-date)
+ok   author unit-tests: 71 tests / 71 pass / 0 fail
+ok   author design-tests: 5 tests / 5 pass / 0 fail
+ok   red independent unit-tests: exit 0, 71 tests / 71 pass / 0 fail
+ok   red independent design-tests: exit 0, 5 tests / 5 pass / 0 fail
+ok   author and red both list 71 named passing tests
+ok   author and red test-name sets equal
+ok   P1-01 manifest entries all match sha256+size
+ok   P1-01 manifest has 17 entries (17 files + manifest = 18; red-audit excluded)
+ok   P1-01 has no unlisted non-red-audit evidence files
+ok   TOUCH.primary 48, min 44, topBar 56, iconButton 48
+ok   SPACE 4..48 4vp rhythm
+ok   RADIUS l=20, xl=32, full=999
+ok   SHELL left 280/right 340/min content 360/gutter 20+16/panel 20/composer 24/topbar 56
+ok   TYPE_BODY 16fp (in 16–17), TYPE_CODE 14fp (in 13–15)
+ok   MOTION.fastMs 180; motionMs(180,true)=0; motionMs(180,false)=180; negative base clamps 0
+ok   shouldAnimate mirrors reduceMotion
+ok   nextThemeMode cycles system→light→dark→system
+ok   parse/next fail-safe on invalid values
+ok   theme labels system/light/dark
+ok   paletteFor system→light, dark→dark, invalid→light
+ok   palettes have all 13 semantic roles
+ok   all 16 README contrast pairs independently recompute >= 4.5
+ok   README example ratios match independent recomputation (10 values)
+ok   10 extra text-role/card/inputBg pairs also >= 4.5
+ok   contrast extreme sanity: black/white >20, same color ==1
+ok   26 palette values equal base/dark color.json resources
+ok   StoredState adds themeMode + reduceMotion and keeps existing non-secret keys
+ok   StoredState keys contain no cookie/token/secret/deviceId field
+ok   AppPreferences default themeMode system + reduceMotion false
+ok   AppPreferences sanitizes themeMode via parseThemeMode and reduceMotion via boolean check
+ok   Index applies COLOR_MODE_NOT_SET / LIGHT / DARK via ApplicationContext.setColorMode
+ok   Index wires onChangeThemeMode -> parse/apply/persist
+ok   Index wires onToggleReduceMotion -> state + persist
+ok   native shell passes reduceMotion into animateTo in both open and close
+ok   native shell uses brand_mark in sidebar and fixed top bar
+ok   native shell new file has no custom fontFamily override
+ok   SettingsSheet has appearance button 44vp + accessibilityText + nextThemeMode
+ok   SettingsSheet wiring: nextThemeMode lives in SettingsSheet and Index passes onChangeThemeMode/reduceMotion
+ok   SettingsSheet has reduce-motion Toggle isOn bound + accessibilityText + callback
+ok   Settings appearance and reduce-motion rows have no row-level onClick (only trailing control is clickable)
+ok   History item body 14fp and 加载更早消息 button 44vp (below initial 16–17fp / 48vp; P0 HistoryScreen reused inside new shell)
+ok   brand_mark.svg has two arc paths + warm radial dot (#FFE9C4/#FFC46B/#F2A33A) + aria label
+ok   brand_mark.svg and color resources unchanged since 4fde509
+ok   brand_mark also reused by SettingsSheet (existing brand header)
+ok   settings-light Generated 16:54:42 and shows 浅色 + 减少动效 Toggle
+ok   settings-dark Generated 16:55:01 and shows 深色 + 减少动效 Toggle
+ok   settings-after-cold-restart Generated 16:55:23 (> dark by 22s) and still shows 深色
+ok   cold-restart list refresh timestamp changed 16:53·23ms -> 16:55·24ms (new fetch after restart)
+ok   cold-restart dump has no 浅色 label (state persisted as dark, not default light)
+ok   appearance Button dump bounds 196×132 px = 65×44 vp (44vp high, below 48vp initial target)
+ok   reduce-motion Toggle dump bounds 108×60 px = 36×20 vp (below 48vp; no row onClick)
+ok   dumps do not encode Toggle checked/isOn state
+ok   keyboard dump Generated 16:55:45 shows 链路自检 + 原生数据链路自检 + 原生链路已连通, no list
+ok   all 8 P1-01 screenshots are 1320×2232 JPEG (phone 440×744 @3x)
+ok   cold-restart screenshot 05 is byte-identical to pre-restart 03 (not an independent capture)
+ok   P1-01 01/04 are the same bytes as P1-02 01/04 (shared phone captures)
+ok   P1-01 keyboard dump equals P1-02 keyboard dump (shared single capture)
+ok   actual sidebar NavRow count is 7 (会话/链路自检/实时流/会话运行/恢复与注入/设置/离开)
+
+TOTAL: 93 checks; 93 ok; 0 FAIL
+DOC/EVIDENCE FINDINGS (not asserted as failures; reported to lead):
+  P1-01-DOC-01 [LOW (docs)] README §2.3 says 侧栏 8 个导航项; actual NavRow=7 and widefold/phone dumps show 7 :: NativeWorkspacePage.ets NavRow calls=7; P1-02 widefold-open dump lists 7 sidebar buttons; screenshot 02/07 show 7 items
+  P1-01-EVID-01 [LOW (evidence reuse / wording)] P1-01 screenshot 05 ("cold-restart") is byte-identical to 03; dump has no Toggle checked field, so reduceMotion-on after restart is not independently evidenced by 05+dump :: sha256 857433d80750... for both 03 and 05; settings-after-cold-restart.txt has Toggle node id:264 but no checked/isOn; only Text 深色 + new refresh time prove restart+dark persistence
+  P1-01-LOW-01 [LOW (touch target / typography / doc wording)] Design-token initial values are only partly met: appearance button 44vp, reduce-motion Toggle 36×20vp with no row onClick, History body 14fp and 加载更早消息 button 44vp; README calls it a 48vp row; TOUCH comment is self-contradictory :: dump settings-dark: Button id:251 196×132px=65×44vp; Toggle id:264 108×60px=36×20vp; SettingsSheet rows 326–343 have no onClick; NativeWorkspacePage.ets:2027 item.text fontSize(14), :1989 older button height(44); theme.ts:50 "Every tappable control is at least 48vp; absolute minimum is 44vp"; README §2 table says 48vp 行; P0 HistoryScreen was reused rather than restyled
+  P1-01-LOW-02 [INFO/docs] README §2.1 P1-01 file table includes P1-02 shell-layout.ts and says "右栏收起/回退策略；单测覆盖"; P1-02 read finds 720vp example and the w>=1200 internal fallback branch are not asserted (1199/840 right-rail absence is asserted) :: README line 21; tests/unit/design.test.ts resolved widths = 440/360/599/600/839/840/1199/1200/1600 + bad loop; resolveShellLayout three-pane internal drop-right branch unreachable for 1200..4000 (see P1-02 red-audit)
+
+PASS: true

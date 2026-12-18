@@ -1,0 +1,17 @@
+== red-verifier P1-01 device facts (readonly; no state changed) ==
+ranAt: 2026-12-18T17:06:06.7043275+08:00
+target: 127.0.0.1:5555 (dsh_remote_api26, phone)
+command: hdc -t 127.0.0.1:5555 shell "hidumper -s DisplayManagerService -a -a"
+display fields:
+  VirtualWidth:                 440
+  VirtualHeight:                744
+  Density:                      3
+  DensityInCurResolution:       3
+  PhyWidth:                     72
+  PhyHeight:                    156
+  Width:                        1320
+  Height:                       2232
+  Density:                      3
+  DensityInCurResolution:       3
+  PhyWidth:                     72
+  PhyHeight:                    156

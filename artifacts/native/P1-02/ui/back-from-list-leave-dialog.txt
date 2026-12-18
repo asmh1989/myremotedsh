@@ -2,7 +2,7 @@ Scenario simulation success.
 Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
 # Widget Tree Analysis
 
-- **Generated**: 2026-12-18 16:57:14
+- **Generated**: 2026-12-18 17:21:59
 - **Mode**: Interactive Only
 
 ---
@@ -19,7 +19,7 @@ Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/ana
   - Text 只读 [id:28] [top: 331, left: 192, width: 114, height: 57]
   - Text 来自电脑端 session/list · 点选会话查看只读历史 [id:29] [top: 406, left: 48, width: 801, height: 57]
   - Text 共 22 个会话 · 按更新排序 [id:31] [top: 499, left: 48, width: 808, height: 44]
-  - Text 刷新于 12-18 16:57 · 25 ms [id:32] [top: 502, left: 856, width: 416, height: 39]
+  - Text 刷新于 12-18 17:21 · 22 ms [id:32] [top: 502, left: 856, width: 416, height: 39]
   - Column [id:33] [top: 579, left: 48, width: 1224, height: 284]
     - Text 线性一致性定义与示例 [id:35] [top: 630, left: 99, width: 978, height: 53]
     - Text 冷会话 [id:36] [top: 630, left: 1095, width: 126, height: 53]

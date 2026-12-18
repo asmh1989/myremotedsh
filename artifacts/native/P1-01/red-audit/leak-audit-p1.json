@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-12-18T09:22:42.152Z",
+  "scannedRepoTextFiles": 1057,
+  "p1TextFiles": 39,
+  "p1ScreenshotFiles": 15,
+  "runtimeDirs": [
+    "dsh-native-p04",
+    "dsh-remote-e2e",
+    "dsh-remote-e2e-401"
+  ],
+  "knownSecrets": 338,
+  "knownSecretKinds": {
+    "owner-token": 3,
+    "credential-secret": 9,
+    "cookie-fingerprint-key": 161,
+    "deviceId": 159,
+    "generic-credential-scalar": 2,
+    "anonymous-user-id": 3,
+    "p07-node-owner-cookie": 1
+  },
+  "knownSecretHits": 0,
+  "screenshotSecretHits": 0,
+  "highRiskMatches": 0,
+  "pathRuleTotals": {},
+  "p1FilesWithFullUserPath": [],
+  "hex40Literals": 100,
+  "hex40Files": [
+    "artifacts\\native\\P1-01\\hap-facts.txt",
+    "artifacts\\native\\P1-01\\manifest.txt",
+    "artifacts\\native\\P1-01\\README.md",
+    "artifacts\\native\\P1-01\\red-audit\\build-check.txt",
+    "artifacts\\native\\P1-01\\red-audit\\consistency-checks.cjs",
+    "artifacts\\native\\P1-01\\red-audit\\consistency-checks.txt",
+    "artifacts\\native\\P1-01\\red-audit\\independent-facts.json",
+    "artifacts\\native\\P1-01\\red-audit\\leak-audit-p1.json",
+    "artifacts\\native\\P1-01\\red-audit\\review.md",
+    "artifacts\\native\\P1-02\\hap-facts.txt",
+    "artifacts\\native\\P1-02\\manifest.txt",
+    "artifacts\\native\\P1-02\\README.md",
+    "artifacts\\native\\P1-02\\red-audit\\consistency-checks.cjs",
+    "artifacts\\native\\P1-02\\red-audit\\consistency-checks.txt",
+    "artifacts\\native\\P1-02\\red-audit\\independent-facts.json",
+    "artifacts\\native\\P1-02\\red-audit\\review.md"
+  ],
+  "duplicateScreenshotGroups": [
+    {
+      "sha256": "f14665a9cbeadaf65efdf53c1373d90bb9277c419ee5d65cd3fd7abacbd94b78",
+      "files": [
+        "artifacts\\native\\P1-01\\screenshots\\01-shell-list-light.jpeg",
+        "artifacts\\native\\P1-02\\screenshots\\01-phone-440vp-single-light.jpeg"
+      ]
+    },
+    {
+      "sha256": "857433d80750b64ceab5cf0ad30186df1f48091b94a41c676bfa7c3a0d674423",
+      "files": [
+        "artifacts\\native\\P1-01\\screenshots\\03-settings-dark-motion-on.jpeg",
+        "artifacts\\native\\P1-01\\screenshots\\05-cold-restart-dark-motion-on.jpeg"
+      ]
+    },
+    {
+      "sha256": "1891b51a1b1a3b7f5379a0dff69c1e34f747b02b66cb97e25989b9b27c1bce4a",
+      "files": [
+        "artifacts\\native\\P1-01\\screenshots\\04-shell-list-dark.jpeg",
+        "artifacts\\native\\P1-02\\screenshots\\04-phone-440vp-single-dark.jpeg"
+      ]
+    },
+    {
+      "sha256": "9307c320b67c96b7ca275a22502fb72cc59ea15ca016dd7d8a16ca0e5463f2de",
+      "files": [
+        "artifacts\\native\\P1-02\\screenshots\\05-widefold-940vp-fixed-sidebar.jpeg",
+        "artifacts\\native\\P1-02\\screenshots\\07-widefold-940vp-unfolded-same-fetch.jpeg"
+      ]
+    }
+  ],
+  "pass": true
+}

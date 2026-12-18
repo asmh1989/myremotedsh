@@ -1,0 +1,19 @@
+== red-verifier P1 independent design tests ==
+ranAt: 2026-12-18T17:05:55.1965110+08:00
+command: node --test tests/unit/design.test.ts
+exit: 0
+wallSeconds: 0.13
+✔ theme mode parsing is fail-safe and cycles system → light → dark (0.756ms)
+✔ P1 design tokens match the documented layout scale (0.2223ms)
+✔ reduced motion zeroes durations and disables animation (0.1292ms)
+✔ light and dark semantic colours meet WCAG AA (>= 4.5:1) for text roles (0.3525ms)
+✔ adaptive shell breakpoints: <600 single/drawer, 600–839 overlay, 840–1199 sidebar, >=1200 three-pane (1.3848ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.6688
+

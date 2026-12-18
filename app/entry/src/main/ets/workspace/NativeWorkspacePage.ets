@@ -1487,7 +1487,8 @@ export struct NativeWorkspacePage {
         .color($r('app.color.divider'))
         .strokeWidth(1)
 
-      Column({ space: 6 }) {
+      Scroll() {
+        Column({ space: 6 }) {
           Column({ space: 8 }) {
             Row({ space: 8 }) {
               Circle()
@@ -1552,34 +1553,33 @@ export struct NativeWorkspacePage {
             this.closeDrawer();
             this.openRecoveryProbe();
           })
+          Divider()
+            .color($r('app.color.divider'))
+            .strokeWidth(1)
+            .margin({ top: 4 })
+          this.NavRow('settings', '设置与关于', $r('app.media.ic_settings'), '设置与关于', () => {
+            this.closeDrawer();
+            this.onOpenSettings();
+          })
+          this.NavRow('leave', '离开工作台', $r('app.media.ic_logout'), '离开工作台', () => {
+            this.closeDrawer();
+            this.onBack();
+          })
+          Text('只读预览 · 原生写入在 P2 接入')
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+            .padding({ left: 12, top: 6, bottom: 8 })
+        }
+        .width('100%')
+        .padding({ left: 12, right: 12, top: 12, bottom: 12 })
+        .alignItems(HorizontalAlign.Start)
       }
       .width('100%')
       .layoutWeight(1)
-      .padding({ left: 12, right: 12, top: 12, bottom: 12 })
-      .alignItems(HorizontalAlign.Start)
-
-      Divider()
-        .color($r('app.color.divider'))
-        .strokeWidth(1)
-
-      Column({ space: 2 }) {
-        this.NavRow('settings', '设置与关于', $r('app.media.ic_settings'), '设置与关于', () => {
-          this.closeDrawer();
-          this.onOpenSettings();
-        })
-        this.NavRow('leave', '离开工作台', $r('app.media.ic_logout'), '离开工作台', () => {
-          this.closeDrawer();
-          this.onBack();
-        })
-        Text('只读预览 · 原生写入在 P2 接入')
-          .fontSize(TYPE_MICRO.size)
-          .fontColor($r('app.color.text_tertiary'))
-          .width('100%')
-          .padding({ left: 12, top: 6, bottom: 8 })
-      }
-      .width('100%')
-      .padding({ left: 12, right: 12, top: 6, bottom: 2 })
-      .alignItems(HorizontalAlign.Start)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
+      .align(Alignment.TopStart)
     }
     .width(this.shellLayout().sidebarWidth)
     .height('100%')

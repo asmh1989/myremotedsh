@@ -83,10 +83,18 @@ import {
   SessionBrowserView,
   buildSessionBrowser,
   normalizeStatusFilter,
+  sessionDisplayPath,
   sessionStatusFilterLabel,
   sessionTitleOf,
   toggleKey,
 } from '../core/sessions/session-browser';
+import {
+  buildSessionCreateArgs,
+  classifyCreateReadback,
+  findSessionById,
+  parseSessionCreateValue,
+  shortSessionId,
+} from '../core/sessions/session-create';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteNative';
@@ -183,6 +191,20 @@ export struct NativeWorkspacePage {
   @State sessionFilter: string = 'all';
   @State collapsedProjects: string[] = [];
   @State pinnedProjects: string[] = [];
+  // P1-03b/04b: create a real session in a cwd project and verify its readback.
+  @State createPhase: string = 'idle'; // idle | creating | success | error | uncertain
+  @State createBusy: boolean = false;
+  @State createTargetKey: string = '';
+  @State createTargetName: string = '';
+  @State createMessage: string = '';
+  @State createdSessionId: string = '';
+  @State createdTitle: string = '';
+  @State createdCwd: string = '';
+  private pendingCreateId: string = '';
+  private pendingCreateCwd: string = '';
+  private pendingCreateName: string = '';
+  private pendingCreateKey: string = '';
+  private createStartedAt: number = 0;
 
   // P0-04 read-only history (session/events)
   @State historySessionId: string = '';
@@ -666,6 +688,7 @@ export struct NativeWorkspacePage {
       if (!outcome.ok) {
         this.listLoaded = false;
         this.listError = outcome.message;
+        this.failCreateReadback(outcome.message);
         hilog.warn(DOMAIN, TAG, 'native list failed: phase=%{public}s status=%{public}d',
           outcome.phase, outcome.status);
         this.handleAuthOutcome(outcome);
@@ -675,6 +698,7 @@ export struct NativeWorkspacePage {
       if (parsed === null) {
         this.listLoaded = false;
         this.listError = 'session/list 返回了不符合协议的数据。';
+        this.failCreateReadback('session/list 返回了不符合协议的数据。');
         hilog.warn(DOMAIN, TAG, 'native list invalid response shape');
         return;
       }
@@ -682,6 +706,7 @@ export struct NativeWorkspacePage {
       this.listLoaded = true;
       this.listFetchedAt = Date.now();
       this.listVersion += 1;
+      this.finishCreateReadback(parsed.items);
       hilog.info(DOMAIN, TAG, 'native list loaded: count=%{public}d elapsedMs=%{public}d',
         parsed.items.length, this.listElapsedMs);
     }).catch(() => {
@@ -691,6 +716,7 @@ export struct NativeWorkspacePage {
       this.listLoading = false;
       this.listLoaded = false;
       this.listError = '加载会话时出现未预期的异常，已停止。';
+      this.failCreateReadback('会话列表读取异常。');
       hilog.warn(DOMAIN, TAG, 'native list rejected');
     });
   }
@@ -744,7 +770,152 @@ export struct NativeWorkspacePage {
   private projectRenderKey(group: SessionBrowserGroup): string {
     const browser: SessionBrowserView = this.sessionBrowser();
     return `${this.listVersion}|${browser.query}|${this.sessionFilter}|${group.key}|`
-      + `${group.collapsed ? 'c' : 'e'}|${group.pinned ? 'p' : 'n'}|${group.matchedCount}|${group.sessions.length}`;
+      + `${group.collapsed ? 'c' : 'e'}|${group.pinned ? 'p' : 'n'}|${group.matchedCount}|${group.sessions.length}|`
+      + `${this.createBusy ? 'b' : 'i'}|${this.createTargetKey}|${this.createPhase}`;
+  }
+
+  // -------------------------------------------------------------------------
+  // P1-03b/04b: create a session in a cwd project, then verify session/list.
+  // One POST only; no automatic retry (omitted sessionId has no idempotency key).
+  // -------------------------------------------------------------------------
+
+  private isCreateBlocked(): boolean {
+    return this.createBusy || this.createPhase === 'error' || this.createPhase === 'uncertain';
+  }
+
+  private newSessionInGroup(group: SessionBrowserGroup): void {
+    if (this.isCreateBlocked()) {
+      return;
+    }
+    if (group.isNoProject || group.cwd.length === 0) {
+      this.createPhase = 'error';
+      this.createMessage = '无项目目录的会话组不能作为新建 cwd；请选择有路径的项目。';
+      return;
+    }
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed) {
+      return;
+    }
+    this.createPhase = 'creating';
+    this.createBusy = true;
+    this.createTargetKey = group.key;
+    this.createTargetName = group.name;
+    this.createdSessionId = '';
+    this.createdTitle = '';
+    this.createdCwd = '';
+    this.createStartedAt = Date.now();
+    this.createMessage = `正在按项目目录新建会话（${group.name} · ${sessionDisplayPath(group.cwd)}）…`;
+    sdk.call('session/create', buildSessionCreateArgs(group.cwd), 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed) {
+        return;
+      }
+      if (!outcome.ok) {
+        this.createBusy = false;
+        this.createPhase = 'error';
+        this.createMessage = `新建失败（${outcome.message}）；未自动重试。请先点「回读会话列表」确认是否已创建，再决定是否手动重试。`;
+        hilog.warn(DOMAIN, TAG, 'native create failed: phase=%{public}s status=%{public}d',
+          outcome.phase, outcome.status);
+        return;
+      }
+      const created = parseSessionCreateValue(outcome.value);
+      if (created === null) {
+        this.createBusy = false;
+        this.createPhase = 'uncertain';
+        this.createMessage = 'session/create 响应缺少有效 sessionId（协议异常）；未自动重试，请点「回读会话列表」确认。';
+        hilog.warn(DOMAIN, TAG, 'native create invalid response shape');
+        return;
+      }
+      this.pendingCreateId = created.sessionId;
+      this.pendingCreateCwd = group.cwd;
+      this.pendingCreateName = group.name;
+      this.pendingCreateKey = group.key;
+      this.createMessage = `已受理新建（${shortSessionId(created.sessionId)}），正在回读 session/list 核对 cwd…`;
+      this.collapsedProjects = this.collapsedProjects.filter((key: string) => key !== group.key);
+      this.clearSessionFilters();
+      this.loadSessions();
+    }).catch(() => {
+      if (this.disposed) {
+        return;
+      }
+      this.createBusy = false;
+      this.createPhase = 'uncertain';
+      this.createMessage = 'session/create 回执不确定（未收到有效结果）；未自动重试。请点「回读会话列表」确认，不要直接重复新建。';
+      hilog.warn(DOMAIN, TAG, 'native create rejected');
+    });
+  }
+
+  private failCreateReadback(reason: string): void {
+    if (this.pendingCreateId.length === 0) {
+      return;
+    }
+    this.createBusy = false;
+    this.createPhase = 'uncertain';
+    this.createMessage = `已提交新建（${shortSessionId(this.pendingCreateId)}），但会话列表回读失败（${reason}）；未自动重试。请点「回读会话列表」确认。`;
+  }
+
+  private finishCreateReadback(items: SessionSummary[]): void {
+    if (this.pendingCreateId.length > 0) {
+      const sid: string = this.pendingCreateId;
+      const cwd: string = this.pendingCreateCwd;
+      const name: string = this.pendingCreateName;
+      const result = classifyCreateReadback(items, sid, cwd);
+      this.pendingCreateId = '';
+      this.pendingCreateCwd = '';
+      this.pendingCreateName = '';
+      this.pendingCreateKey = '';
+      this.createBusy = false;
+      if (result.kind === 'verified' && result.item !== null) {
+        this.createPhase = 'success';
+        this.createdSessionId = sid;
+        this.createdTitle = sessionTitleOf(result.item);
+        this.createdCwd = result.item.cwd;
+        this.createMessage = `已新建并回读：${this.createdTitle} · 项目 ${name} · cwd ${sessionDisplayPath(result.item.cwd)}（${Date.now() - this.createStartedAt} ms）`;
+        hilog.info(DOMAIN, TAG, 'native create verified: cwd matched; list count=%{public}d', items.length);
+        return;
+      }
+      if (result.kind === 'cwd-mismatch' && result.item !== null) {
+        this.createPhase = 'error';
+        this.createdSessionId = sid;
+        this.createdTitle = sessionTitleOf(result.item);
+        this.createdCwd = result.item.cwd;
+        this.createMessage = `已创建会话（${shortSessionId(sid)}），但回读 cwd 与请求不一致（请求 ${sessionDisplayPath(cwd)}，实际 ${sessionDisplayPath(result.item.cwd)}）；未自动重试。`;
+        return;
+      }
+      this.createPhase = 'error';
+      this.createMessage = `已收到 sessionId（${shortSessionId(sid)}），但当前 session/list 回读未找到；未自动重试。请点「回读会话列表」确认，不要直接重复新建。`;
+      return;
+    }
+    // A later successful list read is the safe gate for enabling create again
+    // after an error/uncertain notice; it never re-sends session/create.
+    if (this.createPhase === 'error' || this.createPhase === 'uncertain') {
+      this.createPhase = 'idle';
+      this.createBusy = false;
+      this.createMessage = '';
+    }
+  }
+
+  private retryCreateReadback(): void {
+    if (this.createBusy) {
+      return;
+    }
+    this.createMessage = '正在重新读取 session/list 核对新建结果…';
+    this.loadSessions();
+  }
+
+  private dismissCreateNotice(): void {
+    if (this.createPhase === 'success') {
+      this.createPhase = 'idle';
+      this.createMessage = '';
+    }
+  }
+
+  private openCreatedSession(): void {
+    const item: SessionSummary | null = findSessionById(this.sessions, this.createdSessionId);
+    if (item === null) {
+      this.createMessage = `当前列表未找到新建会话（${shortSessionId(this.createdSessionId)}）；请重新读取会话列表。`;
+      return;
+    }
+    this.openHistory(item);
   }
 
   // ---------------------------------------------------------------------------
@@ -2132,6 +2303,86 @@ export struct NativeWorkspacePage {
             .width('100%')
         }
 
+        if (this.createPhase !== 'idle') {
+          Column({ space: 6 }) {
+            Text(this.createPhase === 'success' ? '会话已新建'
+              : this.createPhase === 'creating' ? '正在新建会话'
+                : this.createPhase === 'uncertain' ? '新建回执待确认' : '新建未完成')
+              .fontSize(14)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(this.createPhase === 'success' ? $r('app.color.brand_text')
+                : this.createPhase === 'error' ? $r('app.color.error') : $r('app.color.warning'))
+              .width('100%')
+            Text(this.createMessage)
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(18)
+              .width('100%')
+            if (this.createPhase === 'success' && this.createdSessionId.length > 0) {
+              Row({ space: 8 }) {
+                Text('打开新会话')
+                  .id('create-open-session')
+                  .fontSize(12)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.brand_text'))
+                  .height(44)
+                  .padding({ left: 14, right: 14 })
+                  .textAlign(TextAlign.Center)
+                  .backgroundColor($r('app.color.card'))
+                  .borderRadius(12)
+                  .border({ width: 1, color: $r('app.color.brand_border') })
+                  .accessibilityText('打开刚新建的会话')
+                  .onClick(() => {
+                    this.openCreatedSession();
+                  })
+                Text('关闭')
+                  .id('create-dismiss-notice')
+                  .fontSize(12)
+                  .fontColor($r('app.color.text_secondary'))
+                  .height(44)
+                  .padding({ left: 14, right: 14 })
+                  .textAlign(TextAlign.Center)
+                  .backgroundColor($r('app.color.card'))
+                  .borderRadius(12)
+                  .border({ width: 1, color: $r('app.color.border') })
+                  .accessibilityText('关闭新建成功提示')
+                  .onClick(() => {
+                    this.dismissCreateNotice();
+                  })
+              }
+              .width('100%')
+              .alignItems(VerticalAlign.Center)
+            } else if (this.createPhase === 'error' || this.createPhase === 'uncertain') {
+              Text('回读会话列表')
+                .id('create-reload-list')
+                .fontSize(12)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.text_primary'))
+                .height(44)
+                .padding({ left: 14, right: 14 })
+                .textAlign(TextAlign.Center)
+                .backgroundColor($r('app.color.card'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.border') })
+                .accessibilityText('回读会话列表确认新建结果，不自动重试新建')
+                .onClick(() => {
+                  this.retryCreateReadback();
+                })
+            }
+          }
+          .width('100%')
+          .padding(12)
+          .backgroundColor(this.createPhase === 'success' ? $r('app.color.brand_tint')
+            : this.createPhase === 'error' ? $r('app.color.error_bg') : $r('app.color.warning_bg'))
+          .borderRadius(14)
+          .border({
+            width: 1,
+            color: this.createPhase === 'success' ? $r('app.color.brand_border')
+              : this.createPhase === 'error' ? $r('app.color.error_border') : $r('app.color.warning_border'),
+          })
+          .alignItems(HorizontalAlign.Start)
+        }
+
         ForEach(this.sessionBrowser().groups, (group: SessionBrowserGroup) => {
           Column({ space: 8 }) {
             Row({ space: 8 }) {
@@ -2177,6 +2428,25 @@ export struct NativeWorkspacePage {
               }
               .layoutWeight(1)
               .alignItems(HorizontalAlign.Start)
+
+              if (!group.isNoProject) {
+                Text(this.createBusy && this.createTargetKey === group.key ? '新建中' : '新建')
+                  .fontSize(11)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.brand_text'))
+                  .height(44)
+                  .width(54)
+                  .textAlign(TextAlign.Center)
+                  .backgroundColor($r('app.color.brand_tint'))
+                  .borderRadius(12)
+                  .border({ width: 1, color: $r('app.color.brand_border') })
+                  .opacity(this.isCreateBlocked() ? 0.45 : 1)
+                  .enabled(!this.isCreateBlocked())
+                  .accessibilityText(`在项目 ${group.name} 新建会话（cwd ${group.displayPath}，不自动重试）`)
+                  .onClick(() => {
+                    this.newSessionInGroup(group);
+                  })
+              }
 
               Text(group.pinned ? '已置顶' : '置顶')
                 .fontSize(11)
@@ -2292,7 +2562,7 @@ export struct NativeWorkspacePage {
           .alignItems(HorizontalAlign.Start)
         }, (group: SessionBrowserGroup) => this.projectRenderKey(group))
 
-        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）；点会话查看对话并发送文本。未接 workspace/follow 官方项目语义；新建/重命名/归档/删除、待处理/未读与分页懒加载为后续 P1-03/04 完整项。')
+        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）。「新建」按项目 cwd 调一次 session/create 并回读 session/list 核对 cwd；未接 workspace/follow 官方项目语义、无幂等键故不自动重试。重命名、归档/恢复、删除确认、长按菜单、待处理/未读与分页懒加载仍为后续 P1-03/04 完整项。')
           .fontSize(11)
           .fontColor($r('app.color.text_tertiary'))
           .lineHeight(16)

@@ -1,0 +1,56 @@
+== P1-04d session archive/restore + workspace/follow archived-set readback slice evidence manifest ==
+generatedAt: 2026-12-18T21:09:37.776+08:00 (author interim before red review; red-audit not yet included)
+status: lead self-test complete, awaiting red independent review; baseline HEAD 2834024 (P1-04c closure); final HAP 98d7a7baaffc54b0fa78d9ba45b74573d36b15c8d1e396049fd6fee2943b05ce / 3,398,419 B / mtime 2026-12-18 21:01:37.329 +08
+scope: slice only (P1-04 archive/restore + workspace/follow archivedSessionIds baseline; cwd local fallback grouping). NOT P1-04 complete; project tree/members, pinned UI, delete confirmation (no session/delete in rc.3), pending/unread, stable-key lazy loading, archiveAll/pin/insert are not done; P1-03/04/05 remain incomplete; P1/P2 boxes unchecked.
+builds: 2 (transparent). First HAP d3ee0b07979f3bee6a8bc37c4add9ae480e374b787d1d4d6a3645bbc55cf3c7c (21:00:47) was rejected on first launch: workspace/follow open args were double-wrapped; no write RPC and no screenshot/dump retained; build-first-rejected.txt kept. Final HAP 98d7a7ba... built 21:01:37.329 (BUILD SUCCESSFUL in 9 s 255 ms; 33 tasks).
+host state: 23 sessions / 2 projects (A 21 / blank 9, B 2 / blank 1, 0 running) in all three host snapshots; sessions byte-identical before/archived/after; workspace items identical (3/2 members, B then A); archivedSessionIds [] -> [session-0eedc011-2f71-421d-880d-a47817f1bb04] -> []; pinnedSessionIds [] throughout; workspace.json 1243 B/ae59e6da... -> 1301 B/98a500b5... -> 1243 B/ae59e6da... (content restored identical; mtime 20:57:44.943 -> 21:02:23.165 -> 21:02:59.939).
+writes: device = one workspace/archiveSession + one workspace/unarchiveSession (each behind one explicit confirm; no auto retry) + session/list reads; disclosed pre-device Node contract probe = one archive + one unarchive on the same target before any device evidence (archived state restored to []; raw responses kept in %TEMP% only). No session/prompt/cancel/rename/create calls in this slice.
+target/runtime: session-0eedc011-2f71-421d-880d-a47817f1bb04 JSONL untouched: 3 zstd frames / 5 lines / 4 events, seq 0..3, 3 init + session/title seq3 title P1-04c 重命名核对 source user messageSeqs [], history 4/0/0/0/4, entries 0, 490 B / 4997bb46... / mtime 20:33:06.128. P2-04a main session-cd93f221-697e-4115-b83d-986506a8bf80 still 162/18/15/0/123, mtime 19:18:03.828.
+sanitization: host-list-before/archived/after.json are sanitized copies (23 rows each); every cwd user-profile prefix replaced with %TEMP%; raw captures and raw uitest dumpLayout JSON are not retained. 13 screenshots are JPEG evidence from the final HAP; no secrets or credential values are written; author leak-scan = 0 high-risk (1 pre-existing P0-06 baseline line).
+author files: 43; red-audit files: 0 (pending red independent review); manifest.txt is not listed in itself; rows are SHA-256 + decimal bytes + two spaces + relative path from worktree bytes.
+limits: archive errors (rejected), transport/protocol uncertainty, readback mismatch/missing/failure, retry and double-tap are code+unit-tested but not device-injected; workspace/follow incremental frames not wire-observed (fresh baseline after each write); B 2/1 only Host snapshot (not in screenshots); archived view empty state is a bare summary/footer (L3); group header controls remain in archived view (L4); only 440vp dark single-column emulator; P1-05 multi-viewport/theme/a11y regression not done.
+
+files: 43
+5e683c814f6db39b08f1418c79be3a4e308f15d1e096a2c0978e1e27d97e8ded      29906  README.md
+444ee028c59a71709f068d84764d10ecc5b1793aa0e326535b988ab236ab8097       4261  build-first-rejected.txt
+65f568e346ea8b94b0db38293d69c4918c5ae7e1faa5cd4253057bb514b08591       4164  build.txt
+23b540de373c6ba0f2bbfb8c1211959581ba64554a2c58e85198d16b2e50bb4c       8955  device-facts.txt
+3187285231afce1d0017ab9891ca280015ccb62f7f3c21c9e4f3cdaaa32baad8     227738  final-01-baseline.jpeg
+811b78ca991ef8dc395b6f1b37a14fff142460d7dadf87ef25faa5bc21b20cdf     151903  final-02-menu-archive-action.jpeg
+0018425a50a78f85b505dac8084dfe548a5ba39bad6b7a0d3ffa4b3cd151e91f     185401  final-03-archive-confirm.jpeg
+5c75a09ca62ee31ca00c8a73b2e4670aab823a623bbd01b3905b6c3210486bac     215716  final-04-archived-success.jpeg
+f09f8198e0a43533fc3e0d8f628f9d41353162b394b6d19e489ba3b0b3598822     270448  final-05-archived-view.jpeg
+16044076b450393d63411843f985bfc4be5f68f60dde4ac9f2728665139c384c     150571  final-06-archived-menu-restore.jpeg
+7b849b9d9868c61cb5dccbdb9e65f7eeb99e373cec0c0230990093c10ef2d5b8     176423  final-07-restore-confirm.jpeg
+ef5321ed7797fb3e076e0c64851ed100526e89343fd430c54b6b3359265dd863     218441  final-08-restored-success.jpeg
+1b9c761c3db39958504f1213e1bfa37f3288f55483842b4e004f32c076d5f9c0     227779  final-09-notice-dismissed.jpeg
+2f22d76822f3bee73b0027e640b0d7eddae696bb6b57918b83be4bc5067d2123     228099  final-10-archived-empty-view.jpeg
+1b9c761c3db39958504f1213e1bfa37f3288f55483842b4e004f32c076d5f9c0     227779  final-11-cleared-all-view.jpeg
+44f682134c2796170974231d407932991dbf095775f5b89b28f866ef24bc8ef5     227914  final-12-refreshed.jpeg
+bc7660d32acf2d8f5d0d299db4673e202d5cd54ad07df099e6709265ab5e1da4     227932  final-13-after-cold-restart.jpeg
+bc7bfdcb0d6872734232a4a93ea73a50a0bd5bc8c81314a48f922f4df5fdba59       1866  hap-facts.txt
+c4e53f082ecafa8c0010e39ddbb3ad39336ed8c48cd48bcb13c32a8661f5b072       5053  host-archive-readback.json
+15ec08bdcd827f8218af70ca821ceb8c18b713d48a858161a479d04012f8a4c3      11269  host-list-after.json
+ac9d1b94d5e20426d852728c4154f004dd4f3e8f90fc61955aa030b2477239da      11327  host-list-archived.json
+9b2622575dc46c99ab0cb8d2b87b6c3af923a57e56645246cf1f8ba75937848e      11269  host-list-before.json
+ce97f334eca1a35e24f0207d15013bd143704e054a76fa0a072402cd3288937c       6554  host-readback.txt
+79f2eae6e95af530c0ceda6435c68fd813e50d1bcd7c969f99c2ad3885ce54e3       6387  leak-scan.cjs
+7ade1db664ebca89dd7d8328348d11e537809b8d1976a78f2ab3a53ca7526539       2556  leak-scan.txt
+d8c34066e4bd45dde07c643bfcd60d6e4190ecb9ce8072f07b74167b435ac23f       8765  runtime-readback.mjs
+416488be748213f2a92f475295e2546445e0e3ed40ff1756d8b2fd67812950e5       3990  runtime-readback.txt
+1b6b91e653cf1124285b96cbf25f44a7b5fb1bb326d689d4dabcbafe43d41908       9317  ui-01-baseline.txt
+c7edda0b6d193bfe95a16383bb12e794fe3bf9bdb3f1f088f43bbf3b0e533082      10444  ui-02-menu-archive-action.txt
+b0498653fa62930bf23a86cd5a5bcffd3dc3bd34ac192880a1f7ac85b06cbee2      10381  ui-03-archive-confirm.txt
+13d0ae728020662326058a43b833c303fd18318bd24a503370e54122c8d6bf5f       8487  ui-04-archived-success.txt
+d0790b3ba2176f77388ed603a555b21af8a4f20c7c9599cac8cb0124d8c4dbc2       8403  ui-05-archived-view.txt
+c06bd9c3d6d7faef3e4d29c0a4e86ecbbaf494edfe8746679b61c38ac2c2377f       9336  ui-06-archived-menu-restore.txt
+22928539d6051e9afd4e2eea2443324d28275bf708c9edebc47ed2c92589418d       9415  ui-07-restore-confirm.txt
+b1812d19fea422501e30f4496bbee80494d6a175965d03e5054c5c60fc3a6952       8540  ui-08-restored-success.txt
+be1908cbb8b76e3e9d55f08140a753c1cd04f1645b58524497b7fe1bc40009fc       9356  ui-09-notice-dismissed.txt
+4e942ba332accb8424888c09ea8f7c43c6bef433a17c73f5dbfa003f407d7082       7080  ui-10-archived-empty-view.txt
+261c065684fd14a63bcac842ab744092642525d07096e0369f7b5396f5ebdb8b       9356  ui-11-cleared-all-view.txt
+a89eb928ed8fd76ee45b5fc4379473502e57c94621085ba0848399bba58a4588       9359  ui-12-refreshed.txt
+26380d8ba84ad2b388eb9a8ea866c6366fb114e55300bcaa261e9c5a8aaf670c       9317  ui-13-after-cold-restart.txt
+792471f7c6f963d93f06a133b7b57e7771ac52be18b25d69812f391076063113       2874  ui-dump.cjs
+851e57f9aa3f88bff513a26c2822d00c19b2edb9520b845eb3cfdc4af900c1a2       3921  ui-evidence-summary.txt
+7153d642ea34644496ca97361343b03eb0e2f8bce6a1839765383eee9c3be42f      12185  unit-tests.txt

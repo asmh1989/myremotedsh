@@ -1,0 +1,43 @@
+== P1-04d author runtime readback (read-only; workspace.json + selected session JSONL) ==
+capturedAt: 2026-12-18T13:04:59.633Z
+access: read-only decode of isolated Host files in %TEMP%; no Host RPC, no credentials, no UI/device input
+location: %TEMP%\dsh-native-p04\home\{storages\workspace.json,sessions\<cwd-key>\<sessionId>\session.v4.jsonl.zstd} (cwd not printed)
+
+== workspace.json (final, after unarchive) ==
+bytes: 1243; sha256: ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517
+mtime: 2026-12-18T13:02:59.939Z (2026/12/18 21:02:59 +08)
+archivedSessionIds: []
+pinnedSessionIds: []
+workspace table entries: 2; members per workspace (desc): [3,2]; global.workspaceIds: 2 (paths/titles not printed; baseline item/member facts are in host-list-*.json)
+content equals the pre-device baseline workspace content: bytes 1243 / sha256 ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517 (before snapshot + after snapshot have identical sha; mtime differs: 20:57:44.943 -> 21:02:59.939)
+during archive (observed read-only, not current): bytes 1301 / sha256 98a500b5d2f9f18dd88b3b56370c8d5de4abba04601bc89e8be1da86a88e66df / mtime 2026-12-18 21:02:23.165 +08 / archivedSessionIds [session-0eedc011-2f71-421d-880d-a47817f1bb04]; full before/archived/after state is in host-archive-readback.json.
+
+== P1-04c renamed blank session (archive target) ==
+sessionId: session-0eedc011-2f71-421d-880d-a47817f1bb04
+file: session.v4.jsonl.zstd; bytes: 490; sha256: 4997bb46c79af24ddfb0cfa85fdacad0db7764f20d9a9e3cdfa37fbc5e3967c9
+mtime: 2026-12-18T12:33:06.128Z (2026/12/18 20:33:06 +08)
+header: type=session version=4 sessionId=session-0eedc011-2f71-421d-880d-a47817f1bb04 (cwd not printed)
+zstd frames: 3; decoded lines: 5 (1 header + 4 events)
+event seq: 0..3; contiguous=true
+event types: {"permission/preset":1,"sandbox/mode":1,"approval/policy":1,"session/title":1}
+extractHistoryView counts: {"events":4,"user":0,"assistant":0,"reasoning":0,"toolCalls":0,"toolResults":0,"errors":0,"notices":0,"unknownBlocks":0,"hiddenEvents":4}
+extractHistoryView entries: 0
+title events: 1; seq=3 title="P1-04c 重命名核对" source=user messageSeqs=[]
+expected: unchanged P1-04c state = 3 zstd frames / 5 decoded lines (1 header + 4 events: 3 init + session/title at seq 3), 0 UI entries; mtime 20:33:06.128 is the P1-04c rename time and did not move during P1-04d archive/unarchive.
+match: true
+
+== P2-04a main conversation (must stay unchanged) ==
+sessionId: session-cd93f221-697e-4115-b83d-986506a8bf80
+file: session.v4.jsonl.zstd; bytes: 92673; sha256: e7356a75f1802077910af86d87c0157e76d60debe992d5aa6cbce4f649e4db3a
+mtime: 2026-12-18T11:18:03.828Z (2026/12/18 19:18:03 +08)
+header: type=session version=4 sessionId=session-cd93f221-697e-4115-b83d-986506a8bf80 (cwd not printed)
+zstd frames: 59; decoded lines: 163 (1 header + 162 events)
+event seq: 0..161; contiguous=true
+event types: {"permission/preset":1,"sandbox/mode":1,"approval/policy":1,"session/end-seed":1,"agent/inbox/spliced":36,"turn/start":18,"step/start":18,"system/message":1,"user/message":26,"request/header":1,"request/context":1,"session/title":2,"session/title-llm-request":1,"assistant/message":18,"step/end":18,"turn/end":18}
+extractHistoryView counts: {"events":162,"user":18,"assistant":15,"reasoning":13,"toolCalls":0,"toolResults":0,"errors":0,"notices":3,"unknownBlocks":0,"hiddenEvents":123}
+extractHistoryView entries: 49
+expected: unchanged P2-04a 162/18/15/0/123; this runtime snapshot: 162/18/15/0/0/123; match=true
+match: true
+
+cross-check: before/archived/after session/list rows are byte-identical (23 rows, all sessions) and workspace items are identical; the only Host-visible change is workspace/follow archivedSessionIds [] -> [target] -> [] (host-archive-readback.json).
+caution: live JSONL may change if a session is used again; this is a point-in-time snapshot. No secret/credential value was read or written by this script (only workspace.json + two selected session JSONL files).

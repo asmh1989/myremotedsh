@@ -90,3 +90,5 @@
 - 单测：`node --test tests/unit/*.test.ts`；构建：`. .\scripts\env\activate.ps1; .\scripts\env\Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned`。
 - 设备：`hdc -t 127.0.0.1:5555 install -r app\entry\build\default\outputs\default\entry-default-unsigned.hap` → `aa start -a EntryAbility -b com.asmh1989.dshremote`；UI dump：`Emulator -instance dsh_remote_api26 -uiLayout -i`；截图：`hdc shell snapshot_display -f …` + `hdc file recv`；点击：`Emulator -instance dsh_remote_api26 -click "x y"`。
 - 关联：`docs/native-workspace.md` 插入进展（P1-03a/04a/05a）、`docs/native-capabilities.md` §11、`docs/native-acceptance.md` §4J（red 结论 §4J.6、收口 §4J.7）、[`red-audit/review.md`](red-audit/review.md)、`artifacts/native/P2-04/README.md`（P2-04a 封存 + 后续设备状态）。
+
+> **后续状态（P1-04d，2026-12-18 21:08 +08；仅补充，不改本切片结论/历史证据）**：P1-03a 之后的新建（P1-04b）、重命名（P1-04c）、归档/恢复与 `workspace/follow` baseline（P1-04d，见 ../P1-04d/README.md）已依次接入；当前设备/本地 HAP 为 P1-04d `98d7a7ba…`/3,398,419 B/21:01:37.329；Host 仍 23 会话 / 2 项目（A 21/9、B 2/1 仅 Host 快照），P2-04a 主会话 162/18/15/0/123 未变；本切片 22 会话快照/13 图等为历史。P1-03/04/05 完整仍未通过、三框/P2 六框仍 `[ ]`；官方项目树/成员、待处理/未读、分页懒加载、删除确认仍未做。

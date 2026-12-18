@@ -1,0 +1,21 @@
+P1-04d UI evidence summary (13 screenshots + 13 dumps; 2026-12-18 +08:00)
+==========================================================================
+All screenshots: 1320x2232 JPEG, captured from final HAP 98d7a7baaffc54b0fa78d9ba45b74573d36b15c8d1e396049fd6fee2943b05ce.
+All dumps: LF text from raw `uitest dumpLayout` via `ui-dump.cjs`; each `Generated` equals the source screenshot mtime (+08).
+Screenshots are in final-01..13-*.jpeg; dumps are ui-01..13-*.txt. B group is below the visible viewport in all dumps; B 2/1 is Host-only (not a UI observation).
+
+| # | time (+08) | final image | key UI observations |
+|---|---|---|---|
+| 01 | 21:01:45.100 | final-01-baseline.jpeg | 23 sessions/2 projects; A 21/blank 9; 已归档 0; `workspace/follow 已连通 · 已归档 0`; top row P1-04c 重命名核对 (row top 1433, h 173); no overlay/banner; 刷新 21:01 · 60 ms |
+| 02 | 21:02:10.922 | final-02-menu-archive-action.jpeg | long-press top row (660,1519): 会话操作 menu; title; cwd; 重命名会话 + 归档会话 + 取消; archive note; no write |
+| 03 | 21:02:17.325 | final-03-archive-confirm.jpeg | click 归档会话 (660,1629): confirm sheet 归档会话; target; archivedSessionIds-only copy; 确认归档 (top 1882, h 144) + 取消; full session id; no RPC yet |
+| 04 | 21:02:25.802 | final-04-archived-success.jpeg | click 确认归档 (516,1954): 会话已归档; 已归档并回读：P1-04c 重命名核对（archived 1 项 · 146 ms）; 查看已归档/关闭; 已归档 1; 共 22 个活跃会话 · 已归档 1 · 2 个项目; A 共 20 个会话 · 空对话 8; target row gone |
+| 05 | 21:02:38.220 | final-05-archived-view.jpeg | click 查看已归档 (222,1399): archived view; 已归档 1 chip selected; 清除 visible; 已归档 1 个会话 · 1 个项目; 视图：已归档 · 匹配中运行中 0 · 空对话 1; A 共 1 个会话 · 空对话 1; only P1-04c row (top 1511, h 173); no banner |
+| 06 | 21:02:49.525 | final-06-archived-menu-restore.jpeg | long-press archived row (660,1597): menu has ONLY 恢复会话 (top 1653, h 144) + 取消 (top 1827, h 132); no rename/archive; restore note |
+| 07 | 21:02:55.302 | final-07-restore-confirm.jpeg | click 恢复会话 (660,1725): confirm sheet 恢复会话; target; remove-from-archived-only copy; 确认恢复 (top 1882, h 144) + 取消; full session id; no RPC yet |
+| 08 | 21:03:02.571 | final-08-restored-success.jpeg | click 确认恢复 (516,1954): 会话已恢复; 已恢复并回读：P1-04c 重命名核对（archived 0 项 · 41 ms）; 查看全部会话/关闭; 已归档 0; 共 23 个会话 · 2 个项目; A 共 21 个会话 · 空对话 9; target row back at top (top 1812); auto-returned to default view |
+| 09 | 21:03:21.214 | final-09-notice-dismissed.jpeg | click 关闭 (500,1399): banner gone; 23/2; A 21/9; 已归档 0; workspace/follow 已连通 · 已归档 0; refresh still 21:01 · 60 ms |
+| 10 | 21:03:23.732 | final-10-archived-empty-view.jpeg | click 已归档 0 chip (795,733): empty archived view; 已归档 0 selected; 清除 visible; 已归档 0 个会话 · 0 个项目; 视图：已归档 · 匹配中运行中 0 · 空对话 0; no groups; footer; no dedicated empty card (L3) |
+| 11 | 21:03:38.061 | final-11-cleared-all-view.jpeg | click 清除 (1188,565): default view; 23/2; A 21/9; 全部 selected; 已归档 0; target row at top; refresh still 21:01 · 60 ms |
+| 12 | 21:03:41.284 | final-12-refreshed.jpeg | click top-bar refresh (1094,205): 刷新于 12-18 21:03 · 51 ms; 23/2; A 21/9; 已归档 0; target row at top; hilog workspace follow ready archived=0 at 21:03:38.780 |
+| 13 | 21:03:51.464 | final-13-after-cold-restart.jpeg | force-stop+start: Mission #136 FOREGROUND; 刷新于 12-18 21:03 · 37 ms; 23/2; A 21/9; 已归档 0; workspace/follow 已连通; no banner/menu; target row at top; hilog probe ready count=23 at 21:03:47.037, workspace follow ready archived=0 at 21:03:47.163 |

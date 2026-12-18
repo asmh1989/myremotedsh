@@ -1,0 +1,175 @@
+{
+  "schema": "dsh-native-p1-04d/host-archive-readback@1",
+  "sanitized": true,
+  "capturedAt": "2026-12-18T13:04:34.509Z",
+  "origin": "http://2.0.1.2:3092",
+  "captureTimesUtc": {
+    "before": "2026-12-18T13:02:05.072Z",
+    "archived": "2026-12-18T13:02:32.000Z",
+    "after": "2026-12-18T13:03:11.113Z"
+  },
+  "counts": {
+    "before": 23,
+    "archived": 23,
+    "after": 23
+  },
+  "sessionsIdentical": {
+    "beforeVsArchived": true,
+    "archivedVsAfter": true,
+    "beforeVsAfter": true
+  },
+  "workspaceItemsIdentical": {
+    "beforeVsArchived": true,
+    "archivedVsAfter": true,
+    "beforeVsAfter": true
+  },
+  "pinnedSessionIds": {
+    "before": [],
+    "archived": [],
+    "after": []
+  },
+  "archivedSessionIds": {
+    "before": [],
+    "archived": [
+      "session-0eedc011-2f71-421d-880d-a47817f1bb04"
+    ],
+    "after": []
+  },
+  "workspaceCounts": {
+    "before": [
+      {
+        "title": "same-name",
+        "sessionIds": 2
+      },
+      {
+        "title": "same-name",
+        "sessionIds": 3
+      }
+    ],
+    "archived": [
+      {
+        "title": "same-name",
+        "sessionIds": 2
+      },
+      {
+        "title": "same-name",
+        "sessionIds": 3
+      }
+    ],
+    "after": [
+      {
+        "title": "same-name",
+        "sessionIds": 2
+      },
+      {
+        "title": "same-name",
+        "sessionIds": 3
+      }
+    ]
+  },
+  "targetRow": {
+    "before": {
+      "sessionId": "session-0eedc011-2f71-421d-880d-a47817f1bb04",
+      "title": "P1-04c 重命名核对",
+      "blank": true,
+      "running": false,
+      "agentAvailable": true,
+      "updatedAt": 1797595725027,
+      "projectionsAsOfSeq": 3,
+      "cwd": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name"
+    },
+    "archived": {
+      "sessionId": "session-0eedc011-2f71-421d-880d-a47817f1bb04",
+      "title": "P1-04c 重命名核对",
+      "blank": true,
+      "running": false,
+      "agentAvailable": true,
+      "updatedAt": 1797595725027,
+      "projectionsAsOfSeq": 3,
+      "cwd": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name"
+    },
+    "after": {
+      "sessionId": "session-0eedc011-2f71-421d-880d-a47817f1bb04",
+      "title": "P1-04c 重命名核对",
+      "blank": true,
+      "running": false,
+      "agentAvailable": true,
+      "updatedAt": 1797595725027,
+      "projectionsAsOfSeq": 3,
+      "cwd": "%TEMP%\\dsh-p0-test\\native-p04\\a\\same-name"
+    }
+  },
+  "mainRow": {
+    "before": {
+      "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+      "title": "对话阅读器就绪",
+      "blank": false,
+      "running": false,
+      "updatedAt": 1797592681492,
+      "projectionsAsOfSeq": 161
+    },
+    "archived": {
+      "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+      "title": "对话阅读器就绪",
+      "blank": false,
+      "running": false,
+      "updatedAt": 1797592681492,
+      "projectionsAsOfSeq": 161
+    },
+    "after": {
+      "sessionId": "session-cd93f221-697e-4115-b83d-986506a8bf80",
+      "title": "对话阅读器就绪",
+      "blank": false,
+      "running": false,
+      "updatedAt": 1797592681492,
+      "projectionsAsOfSeq": 161
+    }
+  },
+  "workspaceJsonObservedFacts": {
+    "note": "Observed read-only from %TEMP%\\dsh-native-p04\\home\\storages\\workspace.json; raw bytes stayed in %TEMP%. Before snapshot was taken after the preflight probe restored archivedSessionIds=[] (preflight changed mtime only; sha already ae59e6da...).",
+    "before": {
+      "bytes": 1243,
+      "sha256": "ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517",
+      "mtimeLocal": "2026-12-18 20:57:44.943",
+      "archivedSessionIds": [],
+      "pinnedSessionIds": []
+    },
+    "archived": {
+      "bytes": 1301,
+      "sha256": "98a500b5d2f9f18dd88b3b56370c8d5de4abba04601bc89e8be1da86a88e66df",
+      "mtimeLocal": "2026-12-18 21:02:23.165",
+      "archivedSessionIds": [
+        "session-0eedc011-2f71-421d-880d-a47817f1bb04"
+      ],
+      "pinnedSessionIds": []
+    },
+    "after": {
+      "bytes": 1243,
+      "sha256": "ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517",
+      "mtimeLocal": "2026-12-18 21:02:59.939",
+      "archivedSessionIds": [],
+      "pinnedSessionIds": []
+    },
+    "contentRestoredIdentical": true
+  },
+  "preflightProbe": {
+    "note": "Before the device run, a read-contract probe called one workspace/archiveSession then one workspace/unarchiveSession on the same target via Node; both returned {archivedSessionIds:[...]} and archived set returned to []. It was the only pre-device write; no device evidence was produced before it.",
+    "calls": [
+      "workspace/archiveSession request:{sessionId:target}",
+      "workspace/unarchiveSession request:{sessionId:target}"
+    ],
+    "observedResponses": {
+      "archive": {
+        "ok": true,
+        "archivedSessionIds": [
+          "session-0eedc011-2f71-421d-880d-a47817f1bb04"
+        ]
+      },
+      "unarchive": {
+        "ok": true,
+        "archivedSessionIds": []
+      }
+    },
+    "targetId": "session-0eedc011-2f71-421d-880d-a47817f1bb04"
+  }
+}

@@ -1,0 +1,14 @@
+P1-04d HAP facts (2026-12-18 +08:00)
+=====================================
+artifact: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+size: 3,398,419 bytes
+sha256: 98d7a7baaffc54b0fa78d9ba45b74573d36b15c8d1e396049fd6fee2943b05ce
+mtime: 2026-12-18 21:01:37.329 +08:00
+build: BUILD SUCCESSFUL in 9 s 255 ms (33 tasks: 17 executed, 16 up-to-date; build.txt)
+warnings: only pre-existing ArkTS warnings (PairingApi createRandom/observe x2, MarkdownView getContext x2, ConversationView may throw, NativeWorkspacePage animateTo x2, Index getContext x2); no new P1-04d warning (session-archive.ts and new page methods emit none)
+candidate count: 2 builds (transparent):
+  - build 1: HAP d3ee0b07979f3bee6a8bc37c4add9ae480e374b787d1d4d6a3645bbc55cf3c7c / 3,397,717 B / mtime 21:00:47.361; installed and first launch showed `workspace/follow 回读失败` because buildMuxOpen was passed {args:{}} (double-wrapped payload -> gateway arguments error). No write RPC was sent; no evidence screenshots/dumps were produced from this HAP. First build transcript: build-first-rejected.txt.
+  - build 2 (final): fixed to buildMuxOpen(id, 'workspace/follow', {}) (payload.args={}); rebuilt at 21:01:37.329; all P1-04d evidence is from this final HAP.
+unit: node --test tests/unit/*.test.ts -> 143 pass / 0 fail (old 133 + 10 new session-archive tests; unit-tests.txt)
+source change: new session-archive.ts (333 lines) + session-archive.test.ts (212 lines, 10 tests) + NativeWorkspacePage (+734/-32, 3946 -> 4648 lines: workspace/follow subscription, archived view/filter, archive/restore dialog + readback, menu actions, help/footer/accessibility wording)
+page SDK write calls added: 1 generic sdk.call(endpoint, buildArchiveSessionArgs(targetId), 15000), endpoint = workspace/archiveSession | workspace/unarchiveSession (only behind explicit confirm; no auto retry)

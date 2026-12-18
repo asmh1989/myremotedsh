@@ -1,0 +1,49 @@
+P1-04d Host / workspace readback (2026-12-18 +08:00; sanitized)
+==============================================================
+host: http://2.0.1.2:3092; runtime: %TEMP%\dsh-native-p04; Host not restarted/reinstalled; no session/prompt/cancel; device wrote only workspace archive state.
+raw captures stayed in %TEMP%: p104d-before-raw.json (21:02:05.072 +08), p104d-archived-raw.json (21:02:32.000 +08), p104d-after-raw.json (21:03:11.113 +08); p104d-archive-preflight-raw.json; raw workspace.json facts observed read-only.
+artifacts: host-list-before.json / host-list-archived.json / host-list-after.json (sanitized: cwd profile prefix -> %TEMP%; sessions + workspaceFollowBaseline), host-archive-readback.json (structured diff), runtime-readback.mjs/.txt (workspace.json + JSONL decode).
+
+Pre-device contract probe (disclosed separately from device evidence)
+-------------------------------------------------------------------
+Before any device evidence, a Node read-contract probe (pairRemote + workspace archive RPC + workspace/follow baseline, auth kept in memory, no secrets written) called on the target session:
+  workspace/archiveSession   {request:{sessionId:session-0eedc011-2f71-421d-880d-a47817f1bb04}} -> ok:true, value:{archivedSessionIds:[target]} (17 ms)
+  workspace/unarchiveSession {request:{sessionId:...same...}}                                               -> ok:true, value:{archivedSessionIds:[]} (11 ms)
+  workspace/follow baseline before/after -> archivedSessionIds [] / [target] / [].
+  workspace.json content after probe: 1243 B / sha ae59e6da... (same as before probe; archived []) but mtime 20:57:44.943.
+This probe is the only pre-device write; it let the slice use the exact request/response shape and confirmed archive accepts the non-official-member P1-04c blank session. All before/archived/after snapshots below are taken after the probe returned archived state to []; device evidence is from the final HAP only.
+
+workspace/follow wire observed (real Host, read-only baseline; also Node probe)
+------------------------------------------------------------------------------
+Handshake 101 on /api/remote.mux; open workspace/follow with payload {args:{}} (no request wrapper); first frame on the stream is:
+  {type:'item', streamId, value:{type:'baseline', value:{items:[WorkspaceView...], archivedSessionIds:[], pinnedSessionIds:[]}}}
+items: 2 WorkspaceView objects (B first: 2 sessionIds; A second: 3 sessionIds; both title 'same-name', paths under %TEMP%\\dsh-p0-test\\native-p04\\{b,a}\\same-name).
+Archived set is independent of session/list: target session-0eedc011... is NOT in either workspace's sessionIds, yet workspace/archiveSession accepted it and workspace/follow baseline showed archivedSessionIds:[target].
+After archive: new app WS connection -> baseline archivedSessionIds:[target] (hilog 21:02:22.644 `items=2 archived=1`).
+After unarchive: new app WS connection -> baseline archivedSessionIds:[] (hilog 21:02:59.308).
+After refresh: new app WS connection -> baseline archivedSessionIds:[] (hilog 21:03:38.780).
+Cold restart: fresh WS baseline archivedSessionIds:[] (hilog 21:03:47.163).
+
+Device write sequence (final HAP 98d7a7...; one archive + one unarchive, each behind one confirm tap)
+------------------------------------------------------------------------------------------------------
+1) 确认为归档：click `确认归档` (516,1954) -> one POST workspace/archiveSession {request:{sessionId:target}}.
+   UI: `会话已归档` / `已归档并回读：P1-04c 重命名核对（archived 1 项 · 146 ms）`; 已归档 1; 共 22 个活跃会话 · 已归档 1 · 2 个项目; A 共 20 个会话 · 空对话 8; target row hidden.
+   App hilog: 21:02:22.644 native workspace follow ready: items=2 archived=1; native archive verified: desired=true archivedCount=1.
+   workspace.json observed during archive: bytes 1301; sha256 98a500b5d2f9f18dd88b3b56370c8d5de4abba04601bc89e8be1da86a88e66df; mtime 2026-12-18 21:02:23.165 +08; archivedSessionIds:[target]; pinnedSessionIds:[].
+   host-list-archived.json (captured 21:02:32.000 +08): 23 rows; identical to before (all session fields); workspace items identical; pinned []; archived [target].
+2) 确认为恢复：click `确认恢复` (516,1954) -> one POST workspace/unarchiveSession {request:{sessionId:target}}.
+   UI: `会话已恢复` / `已恢复并回读：P1-04c 重命名核对（archived 0 项 · 41 ms）`; 已归档 0; 共 23 个会话 · 2 个项目; A 共 21 个会话 · 空对话 9; target row visible again; archived view auto-returned to default list.
+   App hilog: 21:02:59.308 native workspace follow ready: items=2 archived=0; native archive verified: desired=false archivedCount=0.
+   workspace.json observed after restore: bytes 1243; sha256 ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517; mtime 2026-12-18 21:02:59.939 +08; archivedSessionIds:[]; pinnedSessionIds:[].
+   host-list-after.json (captured 21:03:11.113 +08): 23 rows; identical to before; workspace items identical; pinned []; archived [].
+
+Diff summary (host-archive-readback.json)
+-----------------------------------------
+session/list counts: before 23 -> archived 23 -> after 23.
+session/list rows byte-identical: before==archived true; archived==after true; before==after true (JSON.stringify equality over sanitized rows).
+workspace items identical all three snapshots; workspace member counts 3 and 2; workspace items order (baseline order B then A) unchanged; pinnedSessionIds [] throughout.
+archivedSessionIds: [] -> [session-0eedc011-2f71-421d-880d-a47817f1bb04] -> [].
+workspace.json: 1243 B / sha ae59e6da... -> 1301 B / sha 98a500b5... -> 1243 B / sha ae59e6da...; after content equals before content (same sha); mtimes 20:57:44.943 -> 21:02:23.165 -> 21:02:59.939 (before mtime includes the preflight probe's restore write; content already baseline).
+target row unchanged in all three: title `P1-04c 重命名核对`, blank true, running false, agentAvailable true, updatedAt 1797595725027 (2026-12-18 20:08:45.027 +08), projectionsAsOfSeq 3, cwd %TEMP%\\dsh-p0-test\\native-p04\\a\\same-name.
+P2-04a main session-cd93f221-697e-4115-b83d-986506a8bf80 unchanged: title `对话阅读器就绪`, blank false, running false, updatedAt 1797592681492, projectionsAsOfSeq 161; runtime JSONL extractHistoryView 162/18/15/0/123 unchanged (see runtime-readback.txt).
+No session record was deleted or changed; archive only edited the workspace archived set (workspace.json). No other workspace state (items/members/pinned/order) changed.

@@ -1,0 +1,64 @@
+P1-04d device facts (2026-12-18 +08:00)
+=======================================
+device: dsh_remote_api26 / 127.0.0.1:5555 / HarmonyOS 7.0.0 / API 26 / 1320x2232 physical pixels / VirtualWidth 440, VirtualHeight 744 / dark single-column phone layout
+HAP: 98d7a7baaffc54b0fa78d9ba45b74573d36b15c8d1e396049fd6fee2943b05ce / 3,398,419 B / mtime 2026-12-18 21:01:37.329
+install: hdc -t 127.0.0.1:5555 install -r <HAP> -> success; bm dump firstInstallTime 1797501348643, installTime 1797582584917 (unchanged), updateTime 1797598899320 = 2026-12-18 21:01:39.320 +08:00
+mission: Mission #136 FOREGROUND (aa dump -l after the final cold restart; mission ids are not stable across force-stop/start)
+screen at end: default grouped list, 23 sessions / 2 projects; A 21 / blank 9 visible in dumps; row `P1-04c 重命名核对` at top of A; no overlay/banner/query/filter; A expanded, B below visible viewport (B 2/1 only from Host snapshots; not visible in any UI dump); keyboard collapsed; archived 0; workspace/follow ready.
+host: http://2.0.1.2:3092; runtime %TEMP%\dsh-native-p04; Host not restarted/reinstalled; 23 sessions before/during/after; device writes only workspace/archiveSession + workspace/unarchiveSession (each behind one explicit confirm; no auto retry); plus session/list readbacks.
+first build rejected before any evidence: HAP d3ee0b07... (21:00:47) launched with buildMuxOpen passed {args:{}} -> payload.args double-wrapped; UI showed `workspace/follow 回读失败（刷新可重试）`; no archive/restore RPC was sent and no screenshots/dumps were kept for that launch. Fixed to buildMuxOpen(id,'workspace/follow',{}) and rebuilt at 21:01:37.329 (final HAP above); all final-01..13 / ui-01..13 are from this final HAP.
+
+Timeline / interactions
+-----------------------
+Times are screenshot capture times (file mtime of the original screenCap output); each ui-*.txt `Generated` matches its screenshot. Tap coordinates are physical pixels.
+
+21:01:45.100  final-01 / ui-01: final HAP installed, force-stop + start; baseline.
+              `刷新于 12-18 21:01 · 60 ms`; 共 23 个会话 · 2 个项目; A same-name 共 21 个会话 · 空对话 9;
+              已归档 0; 归档状态：workspace/follow 已连通 · 已归档 0；归档/恢复只改 workspace 归档集合，不删除会话或消息；默认列表隐藏已归档行，「已归档」视图可查看并恢复。;
+              first two rows: P1-04c 重命名核对 (row bounds top 1433 height 173, session-0eedc011-2f71-421d-880d-...) and 对话阅读器就绪;
+              no banner/menu; B below viewport. hilog: workspace follow ready items=2 archived=0 at 21:01:41.072.
+21:02:10.922  final-02 / ui-02: longClick (660,1519) on the P1-04c row -> action menu; no history opened; no write.
+              Sheet: 会话操作 / 关闭; title P1-04c 重命名核对; same-name · %TEMP%\dsh-p0-test\native-p04\a\same-name; Session ID short;
+              buttons 重命名会话 (top 1383 height 144), 归档会话 (top 1557 height 144), 取消 (top 1731 height 132);
+              note: 当前提供重命名（一次 session/rename + session/list 回读）与归档会话（一次 workspace/archiveSession + workspace/follow 新基线回读，不自动重试）。删除确认尚未接入（rc.3 无 session/delete）；待处理/未读与分页懒加载仍为后续 P1-04 完整项。
+21:02:17.325  final-03 / ui-03: click 归档会话 (660,1629) -> archive confirm dialog; no RPC yet.
+              Sheet: 归档会话; 目标：P1-04c 重命名核对 · %TEMP%\...\a\same-name;
+              copy: 归档只把该会话加入 workspace 的已归档集合（archivedSessionIds），不删除会话或消息；默认列表将隐藏该会话，可在「已归档」视图恢复。;
+              只发一次 workspace/archiveSession 或 workspace/unarchiveSession；成功后重新打开 workspace/follow 读取新基线核对归档集合。拒绝/不确定不会自动重试。;
+              确认归档 (top 1882 left 51 width 930 height 144), 取消; Session ID full. Keyboard collapsed.
+21:02:25.802  final-04 / ui-04: click 确认归档 (516,1954) -> exactly one workspace/archiveSession; 2.2 s wait.
+              Result banner: 会话已归档 / 已归档并回读：P1-04c 重命名核对（archived 1 项 · 146 ms）; 查看已归档 / 关闭.
+              已归档 1; 归档状态：workspace/follow 已连通 · 已归档 1; 共 22 个活跃会话 · 已归档 1 · 2 个项目;
+              A 共 20 个会话 · 空对话 8; target row gone from A; top row now 对话阅读器就绪; no dialog/keyboard.
+              hilog 21:02:22.644: workspace follow ready items=2 archived=1; archive verified desired=true archivedCount=1.
+              Host snapshot archived (21:02:32.000): 23 rows unchanged; archivedSessionIds [target]; workspace.json 1301 B / sha 98a500b5... / mtime 21:02:23.165.
+21:02:38.220  final-05 / ui-05: click 查看已归档 (222,1399) -> archived view; no RPC.
+              `已归档 1` chip selected (teal border/tint), other chips unselected, 清除 visible; 已归档 1 个会话 · 1 个项目;
+              视图：已归档 · 匹配中运行中 0 · 空对话 1 · 仅当前列表; A 共 1 个会话 · 空对话 1; only row P1-04c 重命名核对 (row bounds top 1511 left 87 width 1146 height 173);
+              no banner; footer explains archive state from workspace/follow archivedSessionIds and remaining P1-03/04 items. 新建/置顶/收起 group controls remain visible in archived view.
+21:02:49.525  final-06 / ui-06: longClick (660,1597) archived row -> action menu; no write.
+              Sheet: 会话操作 / 关闭; title; same-name · %TEMP%; Session ID short;
+              ONLY 恢复会话 (top 1653 height 144) + 取消 (top 1827 height 132); no 重命名会话 / 归档会话;
+              note: 当前提供恢复会话（一次 workspace/unarchiveSession + workspace/follow 新基线回读，不自动重试）。删除确认尚未接入（rc.3 无 session/delete）。
+21:02:55.302  final-07 / ui-07: click 恢复会话 (660,1725) -> restore confirm dialog; no RPC yet.
+              Sheet: 恢复会话; 目标：P1-04c 重命名核对 · %TEMP%\...\a\same-name;
+              copy: 恢复只把该会话从 workspace 的已归档集合移除，不删除会话或消息；恢复后回到默认列表。;
+              只发一次 ...; 确认恢复 (top 1882 left 51 width 930 height 144), 取消; Session ID full.
+21:03:02.571  final-08 / ui-08: click 确认恢复 (516,1954) -> exactly one workspace/unarchiveSession; 2.2 s wait.
+              Result banner: 会话已恢复 / 已恢复并回读：P1-04c 重命名核对（archived 0 项 · 41 ms）; 查看全部会话 / 关闭.
+              已归档 0; workspace/follow 已连通 · 已归档 0; 共 23 个会话 · 2 个项目; A 共 21 个会话 · 空对话 9;
+              archived view auto-returned to the default list (showArchived=false because no archived ids remain); target row back at top of A (row bounds top 1812 height 173).
+              hilog 21:02:59.308: workspace follow ready items=2 archived=0; archive verified desired=false archivedCount=0.
+              Host snapshot after (21:03:11.113): 23 rows identical to before; archivedSessionIds []; workspace.json 1243 B / sha ae59e6da... / mtime 21:02:59.939 (content restored identical to before).
+21:03:21.214  final-09 / ui-09: click 关闭 (500,1399) -> archive notice dismissed; no write/list request.
+              23/2; A 21/9; 已归档 0; workspace/follow 已连通 · 已归档 0; refresh still 21:01 · 60 ms; target row at top.
+21:03:23.732  final-10 / ui-10: click `已归档 0` chip (795,733) -> empty archived view; no write.
+              已归档 0 selected; 清除 visible; 已归档 0 个会话 · 0 个项目; 视图：已归档 · 匹配中运行中 0 · 空对话 0 · 仅当前列表;
+              no groups; footer visible; no dedicated empty-state card in this branch (low item disclosed in README); refresh still 21:01 · 60 ms.
+21:03:38.061  final-11 / ui-11: click 清除 (1188,565) -> returns default view; no write.
+              23/2; A 21/9; 全部 selected; 已归档 0; target row visible; refresh still 21:01 · 60 ms.
+21:03:41.284  final-12 / ui-12: click top-bar refresh (1094,205) -> one session/list readback + fresh workspace/follow connection; no write.
+              刷新于 12-18 21:03 · 51 ms; 23/2; A 21/9; 已归档 0; target row visible; hilog workspace follow ready items=2 archived=0 at 21:03:38.780.
+21:03:51.464  final-13 / ui-13: aa force-stop com.asmh1989.dshremote; aa start -a EntryAbility -b com.asmh1989.dshremote -> cold restart; no write.
+              Mission #136 FOREGROUND; probe ready 21:03:47.037 count=23; workspace follow ready 21:03:47.163 items=2 archived=0;
+              刷新于 12-18 21:03 · 37 ms; 23/2; A 21/9; 已归档 0; no banner/menu; target row top; archived view not selected.

@@ -1,6 +1,6 @@
 # P2-04b / P1-05e — Composer 每会话草稿：显式 opt-in、受保护存储、可清除（跨进程）切片
 
-> **状态：lead 收口（2026-12-19 00:49 +08；本提交）；red 独立复核 00:45 通过（有保留，仅切片）；未决 must-fix 0；首轮 MF-1 已关闭；无新增 must-fix；N-L1–N-L7 低项/保留（全部非 must-fix；doc-only 记录，未改源码/HAP）；待 red task-39 终稿轻量只读复核 + final record 回填；不计 P2-04 完整、不计 P1-05 完整；仅切片；原生实验预览、不默认 native；Web 未改；P2 六框/P1 五框 `[ ]`。** 基线 HEAD `313ae485cde02a7623aed18c60ce57f2c4d10758`（P1-03h final record，2026-12-19 00:17:00 +08）；feat `20e1030cbb0a3de99984dfe0573c3d8ab8c6a823`（00:30:09 +08；6 files +584/−10）；作者文档 `52b968548ae2550254ab725fc246789ad9a43d5f`；MF-1 修正链 `01d9382`→`5aa0d6f`→`089126e`；red-audit 16 文件；最终 HAP `b861d5875a07d506f5cfaf3ef42ee0e69225780758a54ebe3c9171bf72be41da` / 3,767,421 B / 00:26:37.729（未重建）；证据 manifest **65 rows/66 files incl manifest**（49 author + 16 red-audit）；red 结论/独立计数见 §7 与 `red-audit/review.md`。
+> **状态：终稿记录（2026-12-19 00:53 +08；本提交；仅 doc-only 回填 + 最终 manifest）；lead 收口 `b0b9f88766624aa17a32c0c46b3f51db5e903d54`（00:50:17；22 files +1850/−28）；red 独立复核 task-38 00:45 通过（有保留，仅切片）；未决 must-fix 0；MF-1 已关闭；无新增 must-fix；task-39 终稿轻量只读复核 00:52 通过（首轮 3 处 doc-only must-fix → `26189f8` 修正 → 重核通过；无剩余 must-fix）；N-L1–N-L7 低项/保留（全部非 must-fix；doc-only 记录/保留，未改源码/HAP）；不计 P2-04 完整、不计 P1-05 完整；仅切片；原生实验预览、不默认 native；Web 未改；P2 六框/P1 五框 `[ ]`。** 基线 HEAD `313ae485cde02a7623aed18c60ce57f2c4d10758`（P1-03h final record，2026-12-19 00:17:00 +08）；feat `20e1030cbb0a3de99984dfe0573c3d8ab8c6a823`（00:30:09 +08；6 files +584/−10）；作者文档 `52b968548ae2550254ab725fc246789ad9a43d5f`；MF-1 修正链 `01d9382`→`5aa0d6f`→`089126e`；task-39 修正 `26189f8`；red-audit 16 文件；最终 HAP `b861d5875a07d506f5cfaf3ef42ee0e69225780758a54ebe3c9171bf72be41da` / 3,767,421 B / 00:26:37.729（未重建）；证据 manifest **65 rows/66 files incl manifest**（49 author + 16 red-audit）；red 结论/独立计数见 §7 与 `red-audit/review.md`。
 
 ## 1. 范围（为什么是 P2-04b / P1-05e）
 
@@ -78,17 +78,20 @@ P2-04a 已交付文本发送、停止、进程内每会话草稿等，但明示 
 - **独立计数（red 自跑；非引用作者输出）**：单测 **212/212**（22 文件）、focused **17/17**；逻辑/静态 **16/16**；证据 **18/18**（18 JPEG 全逐张目视 1320×2232、18/18 sha 互异；18 dump 全读；默认 OFF/opt-in/A-B 独立恢复/清除 B+A+再冷启动仍空/OFF 不恢复/最终 24-2-18 无发送逐项吻合）；Host **8/8**（快照 diff、61-file backup、zstd、mtime、build3/final 时间线、修正叙述）；manifest/blob/LF/历史/HAP **9/9**（收口前 49 rows/50 files、49/49 sha+size、50/50 HEAD blob=worktree、32/32 文本 LF、18 JPEG/18 dump、历史 52/65/81/56/59/43/41/44/55/59/66/48 全绿）；docs/scope **12/12**（仅新增/唯一 §0 标题行替换；设计规则行未改；六框/五框 `[ ]`）。
 - **red leak（收口前口径）**：`red-audit/leak-audit.cjs/.json/.txt` pass=true；repo 1665 文本 + P2-04b 28 文本（scope 73）；604 known runtime secret values → 0 literal hits；raw high-risk 12 = 3 baseline Index cookie 函数签名误报 + 9 份同签名无害重复（7 作者 scanner/note/manifest + 2 red scanner 引用）→ **REAL NEW 0**；user-path 仅 acceptance 21 + caps 1 全 baseline（NEW 0）；18 图 secret/path 0/0。作者 leak 0 high-risk + 4 baseline 与 red 分类一致。
 - **低项/保留（N-L1–N-L7；全部非 must-fix；本收口 doc-only 记录，未改源码/HAP）**：见 §6 逐项与 `red-audit/review.md`。处置：**N-L1** 不改 stale 注释（保 HAP 血统，记录待未来 rebuild）；**N-L2** 口径澄清（空 envelope）；**N-L3/N-L4** 错误/并发窗口保留限制（未注入/未复现，正常路径设备已验）；**N-L5** 已披露 UX；**N-L6** 限定 final build4/final code；**N-L7** 改为“代码设 accessibilityText；未做 TalkBack；dump 未体现”。
+- **task-39 终稿轻量只读复核（2026-12-19 00:52 +08；只读；对象 closure b0b9f88）：首轮 3 处 doc-only closure 同步遗漏（caps §21 标题/证据行仍 pending、manifest generatedAt 仍 author pending）→ `26189f8`（00:52:18；2 files +5/−5）修正 → 重核通过：维持通过（有保留，仅切片）；无剩余 must-fix**；closure commit b0b9f88 仅 docs/evidence + red-audit 16 原样（22 files +1850/−28），无源码/tests/HAP/18 捕获变更；manifest 65 rows/66 files=49+16、65/65 worktree+HEAD blobs、LF、manifest blob=worktree。
+
 - **red-audit 16 文件**（本收口原样纳入 manifest，65 rows/66 files）：`review.md`、`unit-tests-red.txt`、`composer-focused-red.txt`、`logic-check.mjs/.txt`、`evidence-check.mjs/.txt`、`host-check.mjs/.txt`、`hash-check.mjs/.txt`、`static-check.mjs/.txt`、`leak-audit.cjs/.json/.txt`（`hash-check.txt` 是收口前快照，注明 red-audit 尚未入 manifest；收口后为 65 rows）。
 
-## 8. 提交链（lead 收口；待 task-39/final record 回填）
+## 8. 提交链（终稿；已回填 closure/task-39）
 
 - 基线：`313ae485cde02a7623aed18c60ce57f2c4d10758`（P1-03h final record，2026-12-19 00:17:00 +08；worktree clean）。
 - feat：`20e1030cbb0a3de99984dfe0573c3d8ab8c6a823`（`feat(native): add opt-in protected per-session composer drafts`，2026-12-19 00:30:09 +08；**6 files +584/−10**：composer-drafts.ts、ComposerDraftStore.ets、AppPreferences.ets、Index.ets、NativeWorkspacePage.ets、composer-drafts.test.ts；未变）。
 - 作者证据/文档：`52b968548ae2550254ab725fc246789ad9a43d5f`（`docs(native): record P2-04b opt-in composer drafts slice and device evidence`，00:32:08 +08；53 files +1658/−1；由 59b1786 仅 LF 规范化 amend；49 rows/50 files）。
 - MF-1 修正：`01d938218b2ce5834773839ba42e9a602e96e37a`（00:39:38；9 files +36/−32：badge 事实 + build3 全量归因，README/device-facts/ui-summary/host-diff.txt/manifest/docs）；`5aa0d6f2720fc6cd0445c54d7be4744f013fc09b`（00:40:07；4 files +7/−7：host-diff.cjs/.json authorLedgerNote + host-diff.txt/leak/manifest）；`089126eb7ffcf755c061ac6a9409c33744977676`（00:40:49；3 files +6/−6：leak-scan notes + manifest）。red 在 089126e 重核关闭 MF-1。
 - red 独立复核：**task-38 completed（revision 3）；2026-12-19 00:45 +08；通过（有保留，仅切片）；未决 must-fix 0；MF-1 关闭；无新增 must-fix**；对象 089126e；red-audit 16 文件（收口原样纳入；`review.md` 等）。
-- lead 收口（**本提交**，2026-12-19 00:49 +08；仅 README/§4T.5/§4T 标题/§0/top/P2 行/ledger/caps §21/workspace 行/red-audit 纳入/manifest 重算；**无源码/tests/HAP/设备/Host/18 捕获变更**；N-L1–N-L7 doc-only/保留）：待 final record 回填本提交 SHA/stat、manifest 65 rows/66 files（49 author + 16 red-audit）与 task-39 结果。
-- task-39 终稿轻量只读复核 / final record：待做（当前不计完成）。
+- lead 收口：`b0b9f88766624aa17a32c0c46b3f51db5e903d54`（`docs(native): close P2-04b opt-in composer drafts review and sync evidence`，2026-12-19 00:50:17 +08；**22 files +1850/−28**；父 089126e；仅 docs/evidence/red-audit 16/manifest 重算；无源码/tests/HAP/设备/Host/18 捕获变更；N-L1–N-L7 doc-only/保留；manifest 65 rows/66 files）。
+- task-39 终稿轻量只读复核：**2026-12-19 00:52 +08；只读；对象 b0b9f88；首轮 3 处 doc-only must-fix → `26189f8f70ff4123e34c2a557a73cbcfee52b48c`（00:52:18；2 files +5/−5；caps §21 标题/证据行、manifest generatedAt）修正 → 重核维持通过（有保留，仅切片）；无剩余 must-fix**。
+- final record：**本提交**（2026-12-19 00:53 +08；仅 doc-only 回填 README/acceptance/caps/workspace/manifest 重算；无源码/tests/HAP/设备/Host/red-audit/18 捕获变更；manifest 仍 65 rows/66 files）；SHA/stat 见 git log；worktree clean；当前不计完成。
 
 ## 9. 复现 / 验证命令（摘）
 

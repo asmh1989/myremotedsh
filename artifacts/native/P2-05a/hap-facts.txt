@@ -1,0 +1,12 @@
+== P2-05a final HAP facts (build1; one build; single install) ==
+
+path: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+sha256: 2e5e16c0c5ceb3beff4136a1be974c5066b33edb6099c2def70b411209f8777b
+size: 4,042,316 bytes
+mtime: 2026-12-19 03:06:39.898 +08
+build: 03:06:26.052–03:06:40.018; BUILD SUCCESSFUL in 13 s 237 ms; CompileArkTS 9 s 847 ms; 33 tasks (17 executed, 16 up-to-date); 9 pre-existing warnings + No signingConfig; no ERROR
+install: 03:06:50.849–03:06:51.491; updateTime 1797620810579 = 03:06:50.579 +08; firstInstallTime 1797501348643 unchanged; single install -r
+cold start: 03:06:51.803–03:06:52.284; Mission ID #225; app com.asmh1989.dshremote EntryAbility
+after captures: no rebuild, no reinstall; HAP hash/size/mtime unchanged through 04-final-list (03:07:40) and artifact freeze.
+baseline before P2-05a: P2-04f final HAP ff12eb36cf68e6ee9da4f22199536b3db36e4d7e5a7af315276665701239f4fc / 4,035,235 B / 02:40:08.282 (replaced by this slice HAP; P2-04f evidence remains historical and untouched).
+signing: unsigned debug HAP (No signingConfig; enableSignTask=false); not for production distribution.

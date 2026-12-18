@@ -1,0 +1,7 @@
+import { readFileSync } from 'node:fs';
+const doc=JSON.parse(readFileSync(process.argv[2],'utf8'));
+const mode=process.argv[3]||'list';
+function center(b){const m=String(b||'').match(/\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/);return m?[Math.round((+m[1]+ +m[3])/2),Math.round((+m[2]+ +m[4])/2)]:null;}
+const nodes=[];function walk(n){nodes.push(n);for(const c of n.children||[])walk(c);}walk(doc);
+if(mode==='center'){const q=process.argv[4]||'';const cands=nodes.filter(n=>{const a=n.attributes||{};return (a.id||'')===q||(a.text||'').trim()===q||(a.text||'').trim().includes(q)||(a.accessibilityText||'').includes(q);});const n=cands[0];if(!n){console.log('NOT FOUND',q);process.exit(1);}const a=n.attributes||{};const c=center(a.bounds);console.log((c?c[0]+' '+c[1]:'NO_CENTER')+' | '+(a.id||'')+' | '+(a.text||'').trim().slice(0,80)+' | '+(a.bounds||''));}
+else{const filter=process.argv[4]||'';let out=[];for(const n of nodes){const a=n.attributes||{};const t=(a.text||'').trim();const id=a.id||'';const show=(t.length>0||id.length>0)&&(!filter||t.includes(filter)||id.includes(filter));if(show){const c=center(a.bounds);const extra=[];if(a.enabled==='false')extra.push('disabled');if(a.clickable==='true')extra.push('clickable');if(a.checked==='true')extra.push('checked');if(a.focused==='true')extra.push('focused');out.push((id?'#'+id+' ':'')+(t.length>100?t.slice(0,100)+'…':t)+(extra.length?' ('+extra.join(',')+')':'')+(c?' @'+c[0]+','+c[1]:'')+' '+a.bounds);}}console.log(out.join('\n'));console.log('nodes',out.length);}

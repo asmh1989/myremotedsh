@@ -1,0 +1,28 @@
+== P2-05a author leak / evidence-hygiene scan ==
+generatedAt: 2026-12-18T19:09:51.692Z
+text files scanned: 19 (P2-05a evidence + changed docs/sources/tests; excludes scanner output, manifest, XML dumps and red-audit)
+images in P2-05a: 4 JPEG; PNG in dir: 0; XML dumps: 4
+image bytes are not text-scanned; retained JPEGs show session B list/open, two completed pwsh tool cards, expanded tool card with callId call_324881207fca483c9d8081e4, and list after back; model vigo-dsv41-flash / preset standard; no credentials/tokens
+image dimensions all 1320x2232: true; unique image sha256: 4 of 4; duplicates found: none
+docs/native-acceptance.md is not in the author scanner scope (it has pre-existing baseline lines); red should include it in the full repo scan.
+no new Host snapshot, no host-capture.mjs / pairRemote invocation, no credential content read, no content hash of any home file; home-stat-after.json is stat-only name/size/mtime and identical 57/57 to P2-04f/home-stat-after.json (0 changed).
+red-audit/ is red's independent workspace and is excluded here; it will be included unchanged in the closure/final manifest.
+
+high-risk literal hits: 0
+pre-existing baseline hits (not introduced by P2-05a): 1
+  BASELINE docs/native-capabilities.md [pre-existing P0-06 disclosure line, not introduced by P2-05a]
+
+distinct URLs/origins in scanned text (no query-string values are expected):
+  http://,
+  http://2.0.1.2:3092
+  http://2.0.1.3:3090
+  http://2.0.1.3:3092
+  https://github.com/ccch1mneyyy/dsh-Go
+
+notes:
+- No known runtime secret values (owner token/cookie/pairing code/deviceId) were loaded for this author scan; red should repeat its full repo scan against live runtime credentials as needed.
+- `unit-tests.txt` / `tool-callid-focused.txt` contain identifiers such as session ids, callIds (call_a/call_b/call_50), tool names and session routes in fixtures only; no credential value.
+- Origin http://2.0.1.2:3092, 127.0.0.1:5555, session UUIDs, workspace UUIDs, %TEMP% cwd placeholders are expected non-secret evidence.
+- 1 build (build1) for P2-05a; final HAP 2e5e16c0… / 4,042,316 B / 03:06:39.898; 1 install; 1 cold start; all 4 captures from final HAP; no rebuild/reinstall. No discarded build; no Host write RPC or prompt; device actions: cold start, open B, expand one tool card, back.
+- No raw RPC/mux frame transcript; device captures are hdc uitest dumps + snapshot_display JPEGs. No Host snapshot/helper pairing this slice; reuse P2-04f/host-after.json as read-only baseline (B events 119, idle).
+- State badges running/error/canceled/unknown and out-of-order same-name pairing are unit-tested only; device shows 完成 + callId on an expanded existing card. Full P2-05 (questions/approval/grouping) not implemented; slice only, not complete.

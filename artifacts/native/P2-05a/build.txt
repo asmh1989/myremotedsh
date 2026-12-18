@@ -1,0 +1,25 @@
+== P2-05a build facts (build1; final HAP; 2026-12-19 +08) ==
+
+toolchain: . .\scripts\env\activate.ps1 (HarmonyOS 7 / API 26 toolchain; DevEco SDK D:\HarmonyOS\command-line-tools\sdk)
+command (run in app/): hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
+build log: %TEMP%\p205-build1.log (3910 B; not retained in repo; key lines below)
+start: 2026-12-19 03:06:26.052 +08
+end:   2026-12-19 03:06:40.018 +08
+exit:  0
+result: hvigor BUILD SUCCESSFUL in 13 s 237 ms
+tasks: 33 tasks in total: 17 executed, 16 up-to-date
+compile: > hvigor Finished :entry:default@CompileArkTS... after 9 s 847 ms
+signing: > hvigor WARN: No signingConfig found for product default (unsigned debug; properties.enableSignTask=false)
+errors: none (no ERROR/error lines in build log)
+warnings: 9 pre-existing ArkTS warnings (ConversationView warning moves 301 -> 302 because one import line was added; same warning; other 8 unchanged):
+  app/entry/src/main/ets/services/PairingApi.ets:34:36
+  app/entry/src/main/ets/services/PairingApi.ets:35:25
+  app/entry/src/main/ets/components/MarkdownView.ets:128:43
+  app/entry/src/main/ets/components/MarkdownView.ets:148:23
+  app/entry/src/main/ets/components/ConversationView.ets:302:43
+  app/entry/src/main/ets/workspace/NativeWorkspacePage.ets:858:5
+  app/entry/src/main/ets/workspace/NativeWorkspacePage.ets:867:5
+  app/entry/src/main/ets/pages/Index.ets:95:23
+  app/entry/src/main/ets/pages/Index.ets:187:23
+
+only 1 build for P2-05a (no discarded build). HAP md5/sha256 and mtime: see hap-facts.txt.

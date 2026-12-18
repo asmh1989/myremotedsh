@@ -1,0 +1,48 @@
+== P2-05a/P2-05 工具调用 callId 精确配对 + 工具状态显式化（切片；实验预览；不勾 P2-05）==
+
+slice: P2-05a (pull-forward of P2-05 tool callId pairing / explicit states). Slice only; NOT P2-05 completion. No Host write, no prompt, no new device write; device evidence reuses existing session B history (events 119) read-only.
+
+1) HistoryEntry (app/entry/src/main/ets/core/protocol/history.ts)
+- new optional readonly field `toolCallId?: string`.
+- `tool/call`: `toolCallId = data.callId` (same value as existing `detail`; `detail` kept for display/back-compat).
+- `tool/result`: `toolCallId = data.message.toolCallId` (same value already used to resolve the result's speaker name from the call list; `detail` remains `isError` / `isError · code`).
+- No change to event validation, counts, speaker text, result text, error semantics, or hidden-event accounting. Both history and live follow records flow through extractHistoryView, so both receive toolCallId.
+
+2) buildConversation pairing (app/entry/src/main/ets/core/protocol/conversation.ts)
+- tool-call: tool.callId = entry.toolCallId if non-empty, else entry.detail (legacy compatibility); pending tool indices tracked.
+- tool-result with non-empty toolCallId: exact match against pending tools whose tool.callId equals it (reverse scan over pending list; unique id expected). No name matching and no LIFO fallback when an explicit id is present.
+  - If no pending call has that id: keep an explicit orphan result item with tool.callId = the result's toolCallId, args '', hasResult true, result text kept; the unrelated pending call is NOT consumed.
+- tool-result without toolCallId (legacy/synthetic entries only): existing name/LIFO fallback retained (empty name matches any pending name).
+- Result pairing sets hasResult true, result/resultDetail, resultIsError, and state success|error.
+- Multiple same-name calls finishing out of order now attach each result to the call with the matching callId (unit test).
+
+3) explicit tool state (ConversationTool.state: 'success' | 'error' | 'running' | 'canceled' | 'unknown')
+- hasResult && resultIsError -> error (label 失败)
+- hasResult && !resultIsError -> success (label 完成)
+- pending call (no result):
+  - a later notice entry with detail 'aborted' and seq > call.seq -> canceled (label 已取消)
+  - else a later notice entry with detail 'interrupted' and seq > call.seq -> unknown (label 未知)
+  - else while options.streaming === true -> running (label 运行中)
+  - else -> unknown (label 未知)
+- Why: aborted/interrupted are the existing history notices emitted from turn/end reasons; no new Host field or heuristic result is invented. A pending call is never shown as completed/success.
+- toolStateLabel(state) exported; unknown/other -> 未知.
+- Keys: final tool row key = base key + ':' + state, so ForEach sees a changed key when a call's state changes (e.g. pending unknown/running -> success/error) and rebuilds that tool row; non-tool keys unchanged. Existing deterministic-key tests still pass.
+
+4) ConversationView.ets UI
+- Tool card badge is always driven by tool.state + toolStateLabel: 完成 / 失败 / 运行中 / 已取消 / 未知. Colors: success brand tint; error error bg; others neutral input bg with secondary text. Removed the old two-way hasResult?完成:失败 / 已调用 badges.
+- Expanded card now shows `调用 ID` + monospace tool.callId (when non-empty) before 参数, then 参数 / 结果 (existing). Result heading still 错误结果/结果 based on resultIsError.
+- No other reader/stream/composer behavior changed; no new RPC, no Host write, no draft/Asset Store/Toggle interaction.
+
+5) device evidence (build 1, final HAP)
+- existing session B (id session-a2962f22-26a1-48ed-9564-266919f1d270, title 撰写《排队》中文文章) at events 119 / 用户 7 / 助手 5 / 工具 14 / 隐藏 86; no new prompt.
+- capture 02: bottom of B shows two `工具 · pwsh` cards with 完成 badges.
+- capture 03: tap first card at (250,670); expanded card shows 工具 · pwsh, 完成, 收起, 调用 ID call_324881207fca483c9d8081e4, 参数 (and continuation below); matches P2-04f host-after tool/call seq99 callId call_324881207fca483c9d8081e4, tool/result seq102 same toolCallId, isError false.
+- Host baseline: P2-04f/host-after.json (B events 119, idle, queue []). The baseline contains 7 pwsh calls (seq 23/47/55/72/81/99/108) and 7 pwsh results (seq 26/50/58/75/84/102/111), all isError false; total tool entries 14. No new Host snapshot was taken in P2-05a, deliberately avoiding host-capture.mjs pairRemote (the P2-04f R-L1 helper write path); no new pairing and no credential change expected; stat-only home inventory after P2-05a = 57 files, 57 same as P2-04f/home-stat-after.json (0 changed, including .credentials.yaml size+mtime unchanged); content not read.
+- Device demo is sequential same-name calls; out-of-order same-name, explicit orphan, running/canceled/unknown/error states are covered by unit tests, NOT device-fabricated. No Host write or offline/failure injection was used to manufacture error/canceled states.
+
+6) limitations / reservations (P2-05 full not complete)
+- No live same-name out-of-order device test and no device test of error/canceled/unknown/running badges; only completed state observed on device (unit tests cover all five labels; build has no state-specific failure injection).
+- State derivation uses existing aborted/interrupted notices; if a pending call predates a later aborted notice from another turn it would be marked canceled; normal Host history keeps call results before turn/end (B baseline all matched).
+- No question/approval UI, no tool grouping/collapsing summaries by tool name, no tool duration/timestamps, no retry/cancel tool action, no raw tool call/result JSON event pairing beyond existing history extraction. These remain for full P2-05.
+- Reading callId is non-secret Host event metadata; no credentials/args redaction change; args/result already clipped for display as before.
+- No build retry; build1 succeeded and is final HAP (only one build); 1 install, 1 cold start.

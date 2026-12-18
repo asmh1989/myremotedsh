@@ -1,0 +1,40 @@
+== P2-05a/P2-05 tool callId pairing + explicit tool states (P2-05 slice; experimental preview; NOT P2-05 complete) evidence manifest ==
+generatedAt: 2026-12-18T19:09:53.549Z (AUTHOR EVIDENCE state 2026-12-19 03:09 +08; red review PENDING; slice only)
+status: AUTHOR EVIDENCE — red independent review PENDING; slice only; NOT P2-05/P2-04 completion; P2/P1-05 checkboxes [ ] remain unchecked; not default native
+baseline: 66a7b46b51028f0becae8c23c953d2ae582a05e6 (P2-04f final record, 2026-12-19 03:04:41 +08; clean worktree).
+feat commit: fa0fc0f7996f7f7ca71d1df0d50d827ec524e65c (2026-12-19 03:08:49 +08; 5 files +204/-22: conversation.ts, history.ts, ConversationView.ets, conversation.test.ts, history.test.ts; parent 66a7b46).
+author docs/evidence commit: THIS commit (P2-05a README/evidence/scripts + docs/native-acceptance.md §4Y/row/top/ledger + docs/native-capabilities.md §26 + docs/native-workspace.md note + this manifest; no app source/tests/HAP/device/Host changes).
+final HAP: 2e5e16c0c5ceb3beff4136a1be974c5066b33edb6099c2def70b411209f8777b / 4,042,316 B / 2026-12-19 03:06:39.898 +08 (build1 ONLY build; 03:06:26.052-03:06:40.018; BUILD SUCCESSFUL 13 s 237 ms; CompileArkTS 9 s 847 ms; 33 tasks 17 executed/16 up-to-date; 9 pre-existing ArkTS warnings incl ConversationView 301->302 + No signingConfig; no ERROR). Baseline HAP 66a7b46: ff12eb36.../4,035,235 B/02:40:08.282. No rebuild/reinstall after captures.
+lifecycle: 1 build, 1 install (03:06:50.849-03:06:51.491; updateTime 1797620810579 = 03:06:50.579 +08; firstInstallTime unchanged), 1 cold start (03:06:51.803-03:06:52.284; Mission #225; com.asmh1989.dshremote EntryAbility).
+scope: P2-05a pull-forward of P2-05: exact toolCallId pairing + explicit tool states. HistoryEntry.toolCallId? (tool/call=data.callId; tool/result=data.message.toolCallId); result with non-empty toolCallId pairs ONLY exact pending tool.callId; explicit unknown id stays an orphan result (never name-LIFO mispair); only results without toolCallId keep legacy name/LIFO fallback. ConversationTool.state success/error/running/canceled/unknown; labels 完成/失败/运行中/已取消/未知; pending after aborted notice -> canceled, interrupted/idle -> unknown, streaming -> running; never shows pending as success; tool row key includes state so ForEach rebuilds; ConversationView badge always state-driven and expanded card shows 调用 ID. NOT done: question single/multi/text/skip, Agent approval, grouped tool summaries, durations/retry/cancel tool; P2-05 NOT complete.
+unit tests: 258/258 (25 files), 0 fail; focused conversation+history 21/21, 0 fail; +3 P2-05a cases (out-of-order same-name exact callId pairing; explicit unknown id orphan; five states/labels/key change) + history toolCallId assertions; legacy name/LIFO test retained.
+device captures: 4 JPEG + 4 XML, all 1320x2232, 4/4 unique; all from final HAP; read-only existing B history: 01-coldstart-list (XML 03:07:00.083/JPEG 00.590), 02-b-open (03:07:29.436/.877), 03-tool-expanded (03:07:33.705/34.181), 04-final-list (03:07:40.238/40.693). B: 撰写《排队》中文文章; events 119/用户 7/助手 5/工具 14/隐藏 86; 实时连接; two pwsh cards 完成; expanded first card shows 完成 + 调用 ID call_324881207fca483c9d8081e4 + 参数; Preset standard · 已锁定; vigo-dsv41-flash · Low; empty composer; 发送 disabled. Host baseline P2-04f/host-after.json: tool/call seq99 callId call_324881207fca483c9d8081e4 + tool/result seq102 same toolCallId isError=false; 7 pwsh calls (seq23/47/55/72/81/99/108) + 7 results (seq26/50/58/75/84/102/111), all success = 14 tool entries.
+device actions only: cold start, open B, expand first tool card, back. NO prompt/steer/stop/remove/edit/rename/model/preset/workspace write; NO Toggle; NO draft/Asset Store; A untouched. NO Host write RPC; NO new Host snapshot; NO host-capture.mjs/pairRemote invocation (avoids P2-04f R-L1 helper write path); reuse P2-04f/host-after.json baseline (B events 119, idle). home-stat-after.json stat-only (name/size/mtimeMs; no content read/hash): 57 files, 57/57 identical to P2-04f/home-stat-after.json, 0 changed incl .credentials.yaml size+mtime; not claiming no background writes, only no app write RPC/no pairing/stat unchanged.
+leak/hygiene: author scan 18 text files (P2-05a evidence + changed docs/sources/tests; excludes manifest, XML, scanner output, red-audit); high-risk hits 0; pre-existing baseline 1 (P0-06 line); 4 JPEG/4 XML all 1320x2232 and 4/4 unique; no credential content or secret values in evidence; no home content read.
+reservations (Q-L1..Q-L9 in README §6): device only observes success badge + callId on sequential same-name pwsh calls; running/error/canceled/unknown and out-of-order/orphan pairing are unit-test only (no Host write/failure injection); capture 03 result section below viewport (long args); no new Host snapshot; state derivation relies on existing aborted/interrupted notices; legacy no-id entries keep name/LIFO; full P2-05 not done (questions/approval/grouping); one build/install/coldstart disclosed; optional toolCallId field keeps compatibility.
+red review: PENDING. Expected red-audit: review.md, checks.mjs/.txt, leak-audit.cjs/.json/.txt, unit-tests-red.txt, tool-callid-focused-red.txt (red-owned; not in author manifest; lead closure will include unchanged).
+files: 23 rows / 24 files = 23 author + manifest.txt (excludes manifest itself; no _ temp files)
+
+110c08406fb06888cc8c2eeab632d691724606f143dcbd10eb66ceadcadde2c8    201955  01-coldstart-list.jpeg
+85490abb36ac2e9a666662c3b375a3900e93f41e2d070532e923754e36602b65     84409  01-coldstart-list.xml
+f9323015a1c32a6b9d8c2502e27e09fd5a3775644062806d6165af2bbb1eed87    149246  02-b-open.jpeg
+75f46c5d322faf90d1abbbed3e53c0555724d829dd0777c5052bad0d0d41276b     85369  02-b-open.xml
+29f9e61a02a69279c72f7b97a6ee840ca1a5b4cc401c67d0bfcc3e0f7e67e9cc    278373  03-tool-expanded.jpeg
+11d2162c982efc36124885b2c288caf11a9f6f92e547a01281d93f9f95380a12     80892  03-tool-expanded.xml
+b09324ec001b700c2b752aa2db689f8255bf254b43613ae0790ecac8962d9cfc    201974  04-final-list.jpeg
+9fb67ac70d46e861dbb4f755812ed0ed3cd4998f159edcbdd166e4f71cbaf86a     84535  04-final-list.xml
+0b552a0c0fd692f4fe752ba1a8e5fd830227a3fd648a07d2807da3f3fd3414d4     10742  README.md
+a1b5cfaca4f8beb9c6f0ea4c7e640f2c98329be44ecd7dbd828b51f31e744ccd      1590  build.txt
+cb08323f374a1136235d40dad2838121d7a67d236d968f7e1a77e99b9c27163f       527  capture.ps1
+32254164963bd38fc8bd3a732270d543bea678cc167e3f142c99e70fe5f3fa4d      5023  device-facts.txt
+2fec95a621b514914492e4acee4720ad98ee8e6853b0a3b1fb66003451e00ab4      1140  hap-facts.txt
+5e86e6e21e88354a6ced33e4f0482f1ceca698f5e60f86d3e7c74c8e557264f7      7955  home-stat-after.json
+6d389c9f7b7e5c2a3f2f98cf3e8668b8757a8ba643dedb42f92f2ea8933a86ef        43  home-stat-diff.txt
+d92d769b4bf4e2e49404ba3ea3bdf3e927532e446d367e31d01dd8395a0407c9       601  home-stat.cjs
+465c707fc2c337c3d31c1f0911a32dd98c6553498f5cc8573e0cae8a315110c9      8363  leak-scan.cjs
+c2e2802747d5de8ab792edfd042883e9e324ffdf21c0c6e9e998deca609dde33      2767  leak-scan.txt
+112f9020572fa5fe888edc3e6252d23fcaedfa057d1376a96390db9e33b51152      6115  tool-callid-contract.txt
+18decedbda5eda8a092bdaca75d36338eeaa3d43033a1c6197d3e74cebdc27df      2127  tool-callid-focused.txt
+9f5d9ba9e74fb895abbb45fd0f0523a3f52a01fbcae9000b0705fea13e9bbffc      3092  ui-evidence-summary.txt
+8e9fc168eec25b25e1b7ac6f46369353f22cc61a6b3d23a34a75a2dbcebd0a6a      1535  ui-reader.mjs
+03721b097bd1c4992e081fbd15fe48f37a5c9d1245f3d2ce4e3358a96f28663e     23030  unit-tests.txt

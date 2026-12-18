@@ -1,0 +1,13 @@
+== red-verifier independent build/HAP consistency check ==
+executed: 2026-12-18 18:11:58–18:12:15 +08 (red-verifier, main repo D:\git\myremotedsh, no commit)
+unit tests: node --test tests/unit/*.test.ts -> exit 0, tests 91 / pass 91 / fail 0 / skipped 0; node --test tests/unit/design.test.ts -> exit 0, tests 5 / pass 5 / fail 0
+build command: .\scripts\env\Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned  (exit 0)
+build output: hvigor BUILD SUCCESSFUL in 1 s 356 ms; 33 tasks in total: 15 executed, 18 up-to-date; wrapper [build] BUILD SUCCESSFUL
+HAP before: sha256 434669b8545336db6b0f919acaa0c6e6fb7f45c1fa1e5f5e496d3b0eae7d1792; size 3,016,703 B; mtime 2026-12-18 18:00:13.526 +08
+HAP after : sha256 434669b8545336db6b0f919acaa0c6e6fb7f45c1fa1e5f5e496d3b0eae7d1792; size 3,016,703 B; mtime 2026-12-18 18:00:13.526 +08
+HAP unchanged: true (byte-identical; mtime unchanged; docs-only commits after the 18:00 build add no source changes)
+notes:
+- This was an incremental build in the existing main repo; no install, no aa force-stop/start, no prompt, no Host stop/start, no device UI input.
+- build-check.txt is the captured command output; unit-tests.txt and design-tests.txt are the captured Node test output; device-facts.txt is read-only hdc output from 18:12.
+- Author build.txt claims BUILD SUCCESSFUL in 7 s 635 ms at the 18:00 final build; our incremental run is faster (15 executed/18 up-to-date) and produces the same HAP bytes. The final-HAP identity is corroborated by hash/size/mtime and the device updateTime.
+- Warnings: the incremental run did not recompile ArkTS, so it did not re-emit the compile warnings. Author build.txt lines 35–54 contain MarkdownView getContext deprecated / may throw, ConversationView may throw, and existing animateTo warnings; README §2 line 25 describes these. No new errors. See review.md for the warning-scope nuance.

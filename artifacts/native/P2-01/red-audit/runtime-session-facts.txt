@@ -1,0 +1,16 @@
+== red-verifier read-only runtime session snapshot (P2 target session) ==
+capturedAt: 2026-12-18T10:21:48.466Z
+access: read-only decode of isolated Host JSONL in %TEMP%; no Host RPC, no credentials, no UI/device input
+location: %TEMP%\dsh-native-p04\home\sessions\<cwd-key>\<sessionId>\session.v4.jsonl.zstd (cwd key/path not printed)
+header: type=session version=4 sessionId=session-cd93f221-697e-4115-b83d-986506a8bf80 (cwd not printed)
+zstd frames: 29; decoded lines: 80 (1 header + 79 events)
+event seq: 0..78; contiguous=true
+event types: {"permission/preset":1,"sandbox/mode":1,"approval/policy":1,"session/end-seed":1,"agent/inbox/spliced":16,"turn/start":8,"step/start":8,"system/message":1,"user/message":13,"request/header":1,"request/context":1,"session/title":2,"session/title-llm-request":1,"assistant/message":8,"step/end":8,"turn/end":8}
+extractHistoryView counts: {"events":79,"user":8,"assistant":8,"reasoning":6,"toolCalls":0,"toolResults":0,"errors":0,"notices":0,"unknownBlocks":0,"hiddenEvents":63}
+extractHistoryView entries: 22; first visible seq=9; last visible seq=76
+entry kinds: {"user":8,"assistant":8,"reasoning":6}
+planOlderPage(throughSeq=78, records, hasMore=true, maxMessages=6) -> null
+source reason: history.ts:313-315 returns null when records[0].seq <= 0; here records[0].seq=0.
+cross-check: dump header in ui/final-heading-quote.txt and ui/older-click.txt says 事件 79 · 用户 8 · 助手 8 · 工具 0 · 隐藏 63; matches counts.events/user/assistant/toolCalls+toolResults/hiddenEvents=79/8/8/0/63
+cross-check: final prompt JSON baselineEventCount=71, newEventSeqRange=[71,78] -> 79 events; final dump 79; matches.
+caution: the JSONL can change if the Host/session changes; this is a read-only snapshot taken during this audit. No secret/credential value is read or written.

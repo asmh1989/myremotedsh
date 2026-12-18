@@ -1,0 +1,96 @@
+{
+  "generatedAt": "2026-12-18T10:30:07.920Z",
+  "head": "4b067eee9b930dc807d220fece4c42d1aba1172a",
+  "feat": "7c5cb82e629fd11152ad6b50b678094f8d742051",
+  "docs": "4b067eee9b930dc807d220fece4c42d1aba1172a",
+  "base": "5ed935796c125679588a2bda5d4464b0658a1d34",
+  "hap": {
+    "sha256": "434669b8545336db6b0f919acaa0c6e6fb7f45c1fa1e5f5e496d3b0eae7d1792",
+    "size": 3016703,
+    "mtimeLocal": "2026-12-18 18:00:13.526"
+  },
+  "tests": {
+    "unit": "91/91/0",
+    "design": "5/5/0",
+    "source": "independent run 2026-12-18 18:11:58 +08"
+  },
+  "build": {
+    "result": "BUILD SUCCESSFUL in 1 s 356 ms (output); HAP before=after",
+    "source": "red-audit/build-check-summary.txt"
+  },
+  "device": {
+    "target": "127.0.0.1:5555",
+    "vp": "440x744",
+    "density": 3,
+    "foreground": true,
+    "updateTime": "2026-12-18 18:00:21.956 +08"
+  },
+  "screenshots": {
+    "count": 13,
+    "dims": "1320x2232",
+    "byteDistinct": true
+  },
+  "dumps": {
+    "ui/final-heading-quote.txt": {
+      "generated": "2026-12-18 18:05:27",
+      "events": 79,
+      "page": 1,
+      "footer": "还有更早..."
+    },
+    "ui/older-click.txt": {
+      "generated": "2026-12-18 18:05:59",
+      "events": 79,
+      "page": 1,
+      "footer": "已到最早..."
+    }
+  },
+  "prompts": {
+    "files": [
+      "prompt-rich.json",
+      "prompt-final-scroll.json",
+      "prompt-final-stream3.json"
+    ],
+    "richAnswerChars": 725,
+    "scrollAnswerChars": 11,
+    "stream3AnswerChars": 1388,
+    "finalSeq": 78,
+    "finalEvents": 79
+  },
+  "runtimeSnapshot": {
+    "events": 79,
+    "seq": "0..78",
+    "users": 8,
+    "assistants": 8,
+    "hidden": 63,
+    "entries": 22,
+    "firstVisibleSeq": 9,
+    "minSeqZero": true,
+    "planOlderPageWithHasMoreTrue": null
+  },
+  "checks": {
+    "total": 107,
+    "pass": 107,
+    "fail": 0,
+    "findingRepro": 13
+  },
+  "findings": {
+    "mustFix": [
+      "P2-MUST-01 streaming repair literal star / fenced code corruption",
+      "P2-MUST-02 old-page hasMore/footer stale after follow snapshot; old-page evidence/claim mismatch",
+      "P2-MUST-03 callId pairing claim false; name-only LIFO approximation"
+    ],
+    "low": [
+      "L01 code >14 fold label no-op during streaming",
+      "L02 table header links not clickable",
+      "L03 hidden-only older page/live hidden event can set hasNew",
+      "L04 pure-model tail dedupe only last item",
+      "L05 spanKey omits href/image (potential reuse risk)",
+      "L06 unretained dump coordinates/expanded tool claims",
+      "L07 no manifest / two files only wildcard-indexed",
+      "L08 stale MarkdownView comment",
+      "L09 absolute 全程 auto-follow wording not instrumented",
+      "L10 exact README wording 700字 vs actual 1388 chars (prompt asked ~700)"
+    ]
+  },
+  "conclusion": "部分通过（有保留，仅只读切片）"
+}

@@ -1,0 +1,110 @@
+{
+  "generatedAt": "2026-12-18T10:30:10.216Z",
+  "base": "5ed935796c125679588a2bda5d4464b0658a1d34",
+  "scannedRepoTextFiles": 1111,
+  "p2TextFiles": 25,
+  "scopeTextFiles": 50,
+  "p2ScreenshotFiles": [
+    "final-01-list.jpeg",
+    "final-02-conversation-bottom.jpeg",
+    "final-03-conversation-up1.jpeg",
+    "final-04-conversation-up2.jpeg",
+    "final-05-new-content-button.jpeg",
+    "final-06-after-stream-complete.jpeg",
+    "final-07-tool-session.jpeg",
+    "final-08-copy-toast.jpeg",
+    "final-14-static-up.jpeg",
+    "final-15-static-up.jpeg",
+    "final-16-heading-quote.jpeg",
+    "final3-02.jpeg",
+    "final3-03.jpeg"
+  ],
+  "runtimeDirs": [
+    "dsh-native-p04",
+    "dsh-remote-e2e",
+    "dsh-remote-e2e-401"
+  ],
+  "knownSecrets": 375,
+  "knownSecretKinds": {
+    "owner-token": 3,
+    "credential-secret": 9,
+    "cookie-fingerprint-key": 179,
+    "deviceId": 177,
+    "generic-credential-scalar": 2,
+    "anonymous-user-id": 3,
+    "p07-node-owner-cookie": 1,
+    "temp-cookie-literal": 1
+  },
+  "knownSecretHits": 0,
+  "screenshotSecretHits": 0,
+  "screenshotPathHits": 0,
+  "highRiskMatches": 0,
+  "baselineHighRiskMatches": 0,
+  "newHighRiskMatches": 0,
+  "baselineHighRiskByFile": {},
+  "highRiskDetail": [],
+  "pathRuleTotals": {
+    "windows-user-root-generic": 12,
+    "literal-user-path": 9,
+    "dash-encoded-user-path": 1
+  },
+  "scopePathFiles": [
+    {
+      "file": "docs/native-acceptance.md",
+      "matches": 21,
+      "baselineMatches": 21,
+      "newMatches": 0,
+      "ruleCounts": {
+        "windows-user-root-generic": 11,
+        "literal-user-path": 9,
+        "dash-encoded-user-path": 1
+      },
+      "lines": [
+        88,
+        89,
+        237,
+        296,
+        324,
+        355,
+        406,
+        688,
+        690,
+        767,
+        817,
+        834
+      ]
+    },
+    {
+      "file": "docs/native-capabilities.md",
+      "matches": 1,
+      "baselineMatches": 1,
+      "newMatches": 0,
+      "ruleCounts": {
+        "windows-user-root-generic": 1
+      },
+      "lines": [
+        230
+      ]
+    }
+  ],
+  "newPathMatches": 0,
+  "hex40Literals": 106,
+  "hex40Files": [
+    "artifacts/native/P2-01/hap-facts.txt",
+    "artifacts/native/P2-01/prompts/prompt-final-scroll.json",
+    "artifacts/native/P2-01/prompts/prompt-final-stream3.json",
+    "artifacts/native/P2-01/prompts/prompt-rich.json",
+    "artifacts/native/P2-01/README.md",
+    "artifacts/native/P2-01/red-audit/build-check-summary.txt",
+    "artifacts/native/P2-01/red-audit/consistency-checks.cjs",
+    "artifacts/native/P2-01/red-audit/consistency-checks.txt",
+    "artifacts/native/P2-01/red-audit/independent-facts.json",
+    "artifacts/native/P2-01/red-audit/leak-audit-p2.cjs",
+    "artifacts/native/P2-01/red-audit/review.md",
+    "docs/native-acceptance.md",
+    "docs/native-capabilities.md"
+  ],
+  "duplicateP2ScreenshotGroups": [],
+  "removedNamesPresent": [],
+  "pass": true
+}

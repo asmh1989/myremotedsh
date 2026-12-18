@@ -1,0 +1,117 @@
+== red-verifier P2-01/02/03 consistency / claim checks ==
+generatedAt: 2026-12-18T10:30:07.919Z
+HEAD: 4b067eee9b930dc807d220fece4c42d1aba1172a (audited commits: feat 7c5cb82, docs 4b067ee; red edits uncommitted)
+scope: repo/commit facts, HAP/build/tests, device read-only facts, 13 screenshots, 2 UI dumps, 3 prompt JSONs, runtime JSONL snapshot, static source/claim checks, behavior probes, leak results, ledger. No Host RPC/UI input/network.
+note: [finding-repro] checks assert the audited code still exhibits a documented finding; they PASS here to prove reproducibility, they are not acceptance passes.
+
+PASS #01 repo HEAD is docs commit 4b067ee :: 4b067eee9b930dc807d220fece4c42d1aba1172a
+PASS #02 feat commit 7c5cb82 exists and parent is P1 close 5ed9357
+PASS #03 docs commit 4b067ee parent is feat 7c5cb82
+PASS #04 feat 9 files +2826/-101 :: 9 files
+PASS #05 docs 26 files +1326/-0 (13 binary screenshots) :: 26 files / +1326/-0
+PASS #06 feat changed only the expected 9 source/test paths
+PASS #07 working tree tracked diff is only docs/native-acceptance.md :: ["docs/native-acceptance.md"]
+PASS #08 untracked work is only artifacts/native/P2-01/red-audit/ :: ["M docs/native-acceptance.md","?? artifacts/native/P2-01/red-audit/"]
+PASS #09 author code/evidence untouched by red (no diff under app/ or P2-01 outside red-audit)
+PASS #10 P0/P1 acceptance conclusions unchanged by feat/docs commits (no docs/native-acceptance diff before red)
+PASS #11 P2 workspace checkboxes still [ ] (6 unchecked, 0 checked)
+PASS #12 capabilities §9 still says P2 awaiting red / does not mark complete
+PASS #13 HAP sha256 434669b8… matches hap-facts and README
+PASS #14 HAP size 3,016,703 B matches hap-facts/build
+PASS #15 HAP mtime 2026-12-18 18:00:13.526 matches facts/README :: 2026-12-18 18:00:13.526
+PASS #16 independent build exit 0 / SUCCESS and HAP unchanged
+PASS #17 independent unit 91 pass / 0 fail
+PASS #18 independent design 5 pass / 0 fail
+PASS #19 author unit-tests.txt 91/91/0 and README states 91
+PASS #20 author build.txt final HAP line is 3,016,703 B / 18:00:13
+PASS #21 author build warnings exist as README describes
+PASS #22 device read-only: target 127.0.0.1:5555 only
+PASS #23 device read-only: 440x744 vp, density 3
+PASS #24 device read-only: target app foreground
+PASS #25 device read-only: updateTime 18:00:21.956 is 8.43 s after HAP mtime
+PASS #26 device read-only: debug 0.1.0
+PASS #27 13 retained screenshots, all 1320x2232 (440x744 @3x)
+PASS #28 13 screenshots are byte-distinct
+PASS #29 deleted unsafe screenshots absent from working tree
+PASS #30 deleted unsafe screenshots absent from committed P2-01 tree
+PASS #31 screenshot final-01..08 / final3-02,03 / final-14..16 all present
+PASS #32 README references all key screenshots (some only via wildcard/index line)
+PASS #33 both dumps: 79 events / 8 users / 8 assistants / 0 tools / 63 hidden
+PASS #34 both dumps: page 1
+PASS #35 pre-click dump has 加载更早消息 button and 还有更早 footer
+PASS #36 post-click dump: 已到最早 footer with same 79 events / 1 page
+PASS #37 post-click dump: no 加载更早消息 button / no older-page error text
+PASS #38 post-click dump: no event/page increment (still 79 / page 1)
+PASS #39 dump timestamps: 18:05:27 before 18:05:59 (same 18:05 session)
+PASS #40 heading dump contains h2/h3/quote/list text nodes
+PASS #41 README older-page entry text matches actual no-op (line 94/95)
+PASS #42 [finding-repro] README line 69 claims auto-follow was not pulled by 旧页加载 while line 95 says prepend untested
+PASS #43 [finding-repro] ui/ lacks the dump coordinates cited by README line 92 (7178 / id:264 / 1835)
+PASS #44 3 prompt JSONs: origin/session/completion/hash/seq/time fields internally consistent
+PASS #45 prompt answers lengths: rich=725, scroll=11, stream3=1388 chars; hashes match
+PASS #46 final prompt closes at seq 78 / 79 events (71 baseline + 8)
+PASS #47 scroll prompt baseline 54 -> 62 events (matches final-05 62)
+PASS #48 Prompt JSONs retain only 3 of 8 prompts (README states only selected 3 retained)
+PASS #49 runtime JSONL read-only snapshot: 79 events seq 0..78 contiguous
+PASS #50 runtime extractHistoryView counts = 79/8/8/hidden 63, 22 entries
+PASS #51 runtime records[0].seq=0 => planOlderPage returns null (old-page click no-op root cause)
+PASS #52 source line counts match README table (544/428/815/327/2401) :: 544/428/815/327/2401
+PASS #53 page: 45ms flush constant + setTimeout uses it
+PASS #54 page: read-only follow request (activate true, assistantStream true, no maxMessages in request)
+PASS #55 page: follow open uses session/follow
+PASS #56 page: no TextInput / session/prompt / sendPrompt in reader page
+PASS #57 page: README composer placeholder remains read-only
+PASS #58 page: flush merges follow records into historyRecords and applies HistoryView, but never updates historyHasMore/historyPages
+PASS #59 [finding-repro] old-page early return before network/tick: planOlderPage null => hasMore=false; return
+PASS #60 page: convTick increments exactly twice (flush + older page merge), not on plan-null return
+PASS #61 page: HISTORY_PAGE_SIZE=6 initial request maxMessages; follow snapshot has no maxMessages cap
+PASS #62 history.ts planOlderPage returns null when records[0].seq <= 0
+PASS #63 ConversationView onTick: olderPrepended + appended logic; hasNew set when streaming||appended
+PASS #64 [finding-repro] hidden-only older page / hidden live events can set hasNew via appended (no explicit older-load reason per tick)
+PASS #65 ConversationView auto-follow: onWillScroll excludes SCROLLER sources; onScrollStop/isAtEnd restore
+PASS #66 ConversationView reconnect button shown for lost/error and calls onReconnect
+PASS #67 page lifecycle: stop on disappear/showScreen/backToList/auth outcome clears timer + disposes mux
+PASS #68 stream.ts: start clears streamedText/streamedReasoning/assistantOutcome; snapshot clears both
+PASS #69 stream.ts: reasoning-delta goes to streamedReasoning; other chunks to streamedText
+PASS #70 stream.ts streamedReasoning is copied in copyFollowState and initialized empty
+PASS #71 conversation.ts: tool result pairing scans pending tools by speaker name; no callId comparison
+PASS #72 conversation.ts: callId is only stored/copied as data (not used to pair)
+PASS #73 [finding-repro] conversation.ts streaming tail dedupe checks only the last visible item (no scan of earlier assistant rows)
+PASS #74 markdown.ts repairStreamingMarkdown: hasUnclosedFence early return; then counts global * / ** parity without excluding fenced code
+PASS #75 markdown.ts: withoutCode only strips inline backtick spans, not fenced code
+PASS #76 MarkdownView: CodeBlock streaming bypasses 14-line collapse while label says 收起
+PASS #77 [finding-repro] MarkdownView table header spans have no onClick; body row spans do
+PASS #78 MarkdownView stale comment says taps copy URL/open deferred while code calls context.openLink
+PASS #79 MarkdownView has no WebView/Image remote load; link only via openLink; parser owns sanitizeHref
+PASS #80 new reader source has no WebView/JS engine/dsh-Go Dart/Flutter import
+PASS #81 MarkdownView link/image safety helper is in pure parser; dangerous schemes rejected by tests
+PASS #82 README claims callId pairing in §1/§2-role/§3 while code pairs by name only
+PASS #83 README §3 line 52 does disclose same-name recent-unpaired approximation
+PASS #84 [finding-repro] README line 92 cites dump coordinates (top 7178 / button id:264 top 1835) but no retained dump contains them
+PASS #85 retained expanded-tool screenshot absent (README discloses deletion); final-07 only collapsed tool card
+PASS #86 README/evidence: no manifest.txt (P1 had per-slice manifests)
+PASS #87 README does not name final-04 or ui/final-heading-quote.txt explicitly (only wildcard groups)
+PASS #88 README header states evidence to 18:05 and HAP frozen 18:00:13
+PASS #89 README claims 8 real prompts and lists 8 prompt themes
+PASS #90 [finding-repro] probe: prose single * repaired + italicized rest
+PASS #91 [finding-repro] probe: star bullet gets trailing *
+PASS #92 [finding-repro] probe: completed code fence with 2 * 3 appends * to paragraph
+PASS #93 [finding-repro] probe: completed code fence with **kwargs appends *** to paragraph
+PASS #94 [finding-repro] probe: call-order same-name results swap (name-only/LIFO pairing)
+PASS #95 [finding-repro] probe: pure-model tail dedupe duplicates final text when a notice follows
+PASS #96 probe positive controls: unclosed fence unchanged; final non-streaming parse clean; HTML plain text
+PASS #97 red leak scan pass: 0 known-secret hits, 0 NEW high-risk, 0 NEW user-path, 0 screenshot secret/path bytes :: {"known":0,"highNew":0,"pathNew":0,"ss":0,"sp":0}
+PASS #98 red leak scan loaded 375 known secret values across repo 1,100+ text files :: 1111 texts / 375 values
+PASS #99 red leak scan P2 scope has 13 screenshots; no duplicate P2 groups; removed unsafe names absent
+PASS #100 author baseline hit reproduced: docs/native-capabilities.md line 230 generic user-root path, baseline x1/new x0
+PASS #101 P2-01 evidence/red-audit has zero full-user-path occurrences (new scope paths only baseline pre-existing)
+PASS #102 ledger has new §4H section
+PASS #103 ledger P2 row/status names 部分通过（有保留）仅只读切片
+PASS #104 ledger records P2-MUST-01/02/03 and retains P2 checkboxes not completed
+PASS #105 ledger adds OPEN-49.. without renumbering old OPEN-48
+PASS #106 ledger §8 has P2 row and keeps final P0 line
+PASS #107 ledger does not change P0/P1 conclusion rows (P0-05 通过（有保留） / P1-02 部分通过（有保留） still present)
+
+checks: 107 | pass: 107 | fail: 0
+finding-repro checks: 13 (all included in the pass count above)
+conclusion (auditor, separate from check count): 部分通过（有保留，仅只读切片）; P2-01/02/03 workspace [ ]; P2-04 not started; P0/P1 conclusions unchanged

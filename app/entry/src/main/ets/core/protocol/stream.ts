@@ -461,6 +461,8 @@ export interface FollowStreamState {
   assistantOutcome: string;
   textDeltaChars: number;
   streamedText: string;
+  /** Reasoning-delta tail, kept separate so it never looks like answer text. */
+  streamedReasoning: string;
   unknownValues: number;
   malformedValues: number;
   lastValueKind: string;
@@ -504,6 +506,7 @@ export function createFollowState(): FollowStreamState {
     assistantOutcome: '',
     textDeltaChars: 0,
     streamedText: '',
+    streamedReasoning: '',
     unknownValues: 0,
     malformedValues: 0,
     lastValueKind: '',
@@ -542,6 +545,7 @@ function copyFollowState(state: FollowStreamState): FollowStreamState {
     assistantOutcome: state.assistantOutcome,
     textDeltaChars: state.textDeltaChars,
     streamedText: state.streamedText,
+    streamedReasoning: state.streamedReasoning,
     unknownValues: state.unknownValues,
     malformedValues: state.malformedValues,
     lastValueKind: state.lastValueKind,
@@ -587,6 +591,8 @@ export function applyFollowValue(
     next.headerCwd = snapshot.header.cwd;
     next.title = snapshot.title;
     next.assistantRevision = snapshot.assistantRevision;
+    next.streamedText = '';
+    next.streamedReasoning = '';
     next.lastValueKind = 'snapshot';
     next.lastSeq = snapshot.cursor;
     return { state: next, ok: true, problem: '' };
@@ -630,15 +636,29 @@ export function applyFollowValue(
     }
     if (frame.kind === 'start') {
       next.assistantStartFrames += 1;
+      // A new attempt starts a new assistant tail. Without clearing the old
+      // tail, a second turn on the same follow connection would concatenate
+      // the new answer onto the committed text of the previous turn.
+      next.streamedText = '';
+      next.streamedReasoning = '';
+      next.assistantOutcome = '';
     } else if (frame.kind === 'chunk') {
       next.assistantChunkFrames += 1;
       if (frame.textDelta.length > 0) {
         next.textDeltaChars += frame.textDelta.length;
-        let joined: string = state.streamedText + frame.textDelta;
-        if (joined.length > STREAMED_TEXT_KEEP) {
-          joined = joined.substring(joined.length - STREAMED_TEXT_KEEP);
+        if (frame.chunkType === 'reasoning-delta') {
+          let reasoning: string = state.streamedReasoning + frame.textDelta;
+          if (reasoning.length > STREAMED_TEXT_KEEP) {
+            reasoning = reasoning.substring(reasoning.length - STREAMED_TEXT_KEEP);
+          }
+          next.streamedReasoning = reasoning;
+        } else {
+          let joined: string = state.streamedText + frame.textDelta;
+          if (joined.length > STREAMED_TEXT_KEEP) {
+            joined = joined.substring(joined.length - STREAMED_TEXT_KEEP);
+          }
+          next.streamedText = joined;
         }
-        next.streamedText = joined;
       }
     } else if (frame.kind === 'end') {
       next.assistantEndFrames += 1;

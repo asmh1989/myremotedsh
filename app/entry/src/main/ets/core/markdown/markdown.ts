@@ -1,0 +1,815 @@
+/**
+ * P2-02 (pull-forward): a small, dependency-free Markdown parser for the
+ * native conversation reader. It renders a safe block model with ArkUI text
+ * spans; no HTML is executed and no host credentials are involved.
+ *
+ * Supported blocks: paragraphs, headings 1-6, fenced code, simple blockquotes,
+ * flat/nested-indent lists with task checkboxes, pipe tables and horizontal
+ * rules. Inline: bold/italic/strike, code spans, links, images (placeholder
+ * in this slice) and bare http(s) links.
+ *
+ * `parseMarkdown(text, { streaming: true })` repairs an unfinished tail so a
+ * streaming reply does not flash raw markers (`**bold`, backticks, links).
+ * Unsupported constructs (math, HTML, mermaid) stay as source text.
+ */
+
+export type MdBlockKind = 'paragraph' | 'heading' | 'code' | 'quote' | 'list' | 'table' | 'hr';
+
+export interface MdInlineSpan {
+  readonly text: string;
+  readonly bold: boolean;
+  readonly italic: boolean;
+  readonly strike: boolean;
+  readonly code: boolean;
+  readonly href: string | null;
+  readonly image: boolean;
+}
+
+export interface MdListItem {
+  readonly key: string;
+  readonly indent: number;
+  readonly ordered: boolean;
+  readonly marker: string;
+  readonly checked: boolean | null;
+  readonly spans: MdInlineSpan[];
+}
+
+export interface MdCell {
+  readonly key: string;
+  readonly spans: MdInlineSpan[];
+}
+
+export interface MdTableRow {
+  readonly key: string;
+  readonly cells: MdCell[];
+}
+
+export interface MdTable {
+  readonly aligns: string[];
+  readonly header: MdTableRow;
+  readonly rows: MdTableRow[];
+}
+
+export interface MdBlock {
+  readonly kind: MdBlockKind;
+  readonly key: string;
+  readonly spans: MdInlineSpan[];
+  readonly level: number;
+  readonly lang: string;
+  readonly code: string;
+  readonly ordered: boolean;
+  readonly items: MdListItem[];
+  readonly table: MdTable | null;
+}
+
+interface RawListItem {
+  indent: number;
+  ordered: boolean;
+  marker: string;
+  text: string;
+}
+
+export interface MdParseOptions {
+  readonly streaming?: boolean;
+}
+
+const SAFE_LINK = /^https?:\/\/[^\s]+$/i;
+
+export function sanitizeHref(raw: string): string | null {
+  const trimmed: string = raw.trim().replace(/^<|>$/g, '');
+  if (trimmed.length === 0 || trimmed.length > 2048) {
+    return null;
+  }
+  if (!SAFE_LINK.test(trimmed)) {
+    return null;
+  }
+  return trimmed;
+}
+
+function plainSpan(text: string): MdInlineSpan {
+  return { text, bold: false, italic: false, strike: false, code: false, href: null, image: false };
+}
+
+function styledSpan(
+  text: string,
+  bold: boolean,
+  italic: boolean,
+  strike: boolean,
+  code: boolean,
+  href: string | null,
+  image: boolean,
+): MdInlineSpan {
+  return { text, bold, italic, strike, code, href, image };
+}
+
+function pushSpan(out: MdInlineSpan[], span: MdInlineSpan): void {
+  if (span.text.length === 0) {
+    return;
+  }
+  if (out.length > 0) {
+    const last: MdInlineSpan = out[out.length - 1];
+    if (last.bold === span.bold && last.italic === span.italic && last.strike === span.strike
+      && last.code === span.code && last.href === span.href && last.image === span.image) {
+      out[out.length - 1] = styledSpan(
+        last.text + span.text, span.bold, span.italic, span.strike, span.code, span.href, span.image,
+      );
+      return;
+    }
+  }
+  out.push(span);
+}
+
+function countRun(text: string, start: number, ch: string): number {
+  let n: number = 0;
+  while (start + n < text.length && text[start + n] === ch) {
+    n += 1;
+  }
+  return n;
+}
+
+function findClosing(text: string, from: number, marker: string): number {
+  let at: number = text.indexOf(marker, from);
+  while (at >= 0) {
+    // A single `*` or `_` must not match the first character of `**`/`__`.
+    const previous: string = at > 0 ? text[at - 1] : '';
+    if (marker.length === 1 && (text[at + 1] === marker || previous === marker)) {
+      at = text.indexOf(marker, at + 1);
+      continue;
+    }
+    if (at > from) {
+      return at;
+    }
+    at = text.indexOf(marker, at + marker.length);
+  }
+  return -1;
+}
+
+interface InlineStyle {
+  readonly bold: boolean;
+  readonly italic: boolean;
+  readonly strike: boolean;
+}
+
+function parseInlineDepth(text: string, style: InlineStyle, depth: number, streaming: boolean): MdInlineSpan[] {
+  if (depth > 8 || text.length === 0) {
+    return text.length > 0 ? [styledSpan(text, style.bold, style.italic, style.strike, false, null, false)] : [];
+  }
+  const out: MdInlineSpan[] = [];
+  let buf: string = '';
+  const flush = (): void => {
+    if (buf.length > 0) {
+      pushSpan(out, styledSpan(buf, style.bold, style.italic, style.strike, false, null, false));
+      buf = '';
+    }
+  };
+  let i: number = 0;
+  while (i < text.length) {
+    const ch: string = text[i];
+    if (ch === '\\' && i + 1 < text.length && '\\`*_{}[]()#+-.!~>|'.indexOf(text[i + 1]) >= 0) {
+      buf += text[i + 1];
+      i += 2;
+      continue;
+    }
+    if (ch === '`') {
+      const n: number = countRun(text, i, '`');
+      const close: number = text.indexOf('`'.repeat(n), i + n);
+      if (close > i + n) {
+        flush();
+        const raw: string = text.substring(i + n, close);
+        const content: string = raw.replace(/\n/g, ' ');
+        pushSpan(out, styledSpan(content, style.bold, style.italic, style.strike, true, null, false));
+        i = close + n;
+        continue;
+      }
+      if (streaming && i + n < text.length) {
+        flush();
+        const content: string = text.substring(i + n).replace(/\n/g, ' ');
+        pushSpan(out, styledSpan(content, style.bold, style.italic, style.strike, true, null, false));
+        i = text.length;
+        continue;
+      }
+      buf += '`'.repeat(n);
+      i += n;
+      continue;
+    }
+    if (ch === '!' && text[i + 1] === '[') {
+      const parsed = parseBracketLink(text, i + 1);
+      if (parsed !== null) {
+        flush();
+        const alt: string = parsed.label.length > 0 ? parsed.label : '图片';
+        const href: string | null = sanitizeHref(parsed.url);
+        pushSpan(out, styledSpan('图片：' + alt, style.bold, style.italic, style.strike, false, href, true));
+        i = parsed.end;
+        continue;
+      }
+    }
+    if (ch === '[') {
+      const parsed = parseBracketLink(text, i);
+      if (parsed !== null) {
+        flush();
+        const href: string | null = sanitizeHref(parsed.url);
+        const inner: MdInlineSpan[] = parseInlineDepth(parsed.label, style, depth + 1, streaming);
+        if (href !== null) {
+          for (const part of inner) {
+            pushSpan(out, styledSpan(part.text, part.bold, part.italic, part.strike, part.code, href, part.image));
+          }
+        } else {
+          for (const part of inner) {
+            pushSpan(out, part);
+          }
+        }
+        i = parsed.end;
+        continue;
+      }
+      // Streaming unfinished link: show the label that has arrived, without
+      // leaking the half-written URL into the visible paragraph.
+      if (streaming) {
+        const open: number = text.indexOf('](', i + 1);
+        if (open > i) {
+          flush();
+          const inner: MdInlineSpan[] = parseInlineDepth(text.substring(i + 1, open), style, depth + 1, streaming);
+          const partialHref: string | null = sanitizeHref(text.substring(open + 2));
+          for (const part of inner) {
+            if (partialHref !== null) {
+              pushSpan(out, styledSpan(part.text, part.bold, part.italic, part.strike, part.code, partialHref, part.image));
+            } else {
+              pushSpan(out, part);
+            }
+          }
+          i = text.length;
+          continue;
+        }
+      }
+      buf += '[';
+      i += 1;
+      continue;
+    }
+    if (ch === '*' || ch === '_' || ch === '~') {
+      const run: number = countRun(text, i, ch);
+      const double: boolean = run >= 2;
+      if (ch === '~' && !double) {
+        buf += ch;
+        i += 1;
+        continue;
+      }
+      if (ch === '_' && !cursorBoundary(text, i)) {
+        buf += ch;
+        i += 1;
+        continue;
+      }
+      const marker: string = run >= 3 ? ch + ch + ch : (double ? ch + ch : ch);
+      const close: number = findClosing(text, i + marker.length, marker);
+      if (close >= 0) {
+        flush();
+        const innerText: string = text.substring(i + marker.length, close);
+        let next: InlineStyle = style;
+        if (marker.length === 3) {
+          next = { bold: true, italic: true, strike: style.strike };
+        } else if (double && ch === '~') {
+          next = { bold: style.bold, italic: style.italic, strike: true };
+        } else if (double) {
+          next = { bold: true, italic: style.italic, strike: style.strike };
+        } else {
+          next = { bold: style.bold, italic: true, strike: style.strike };
+        }
+        const inner: MdInlineSpan[] = parseInlineDepth(innerText, next, depth + 1, streaming);
+        for (const part of inner) {
+          pushSpan(out, part);
+        }
+        i = close + marker.length;
+        continue;
+      }
+      if (streaming && i + marker.length < text.length) {
+        // Unclosed emphasis at the streaming edge: style the remainder so the
+        // reader sees the finished look instead of raw asterisks.
+        flush();
+        let next: InlineStyle = style;
+        if (marker.length === 3) {
+          next = { bold: true, italic: true, strike: style.strike };
+        } else if (double && ch === '~') {
+          next = { bold: style.bold, italic: style.italic, strike: true };
+        } else if (double) {
+          next = { bold: true, italic: style.italic, strike: style.strike };
+        } else {
+          next = { bold: style.bold, italic: true, strike: style.strike };
+        }
+        const inner: MdInlineSpan[] = parseInlineDepth(text.substring(i + marker.length), next, depth + 1, streaming);
+        for (const part of inner) {
+          pushSpan(out, part);
+        }
+        i = text.length;
+        continue;
+      }
+      buf += marker;
+      i += marker.length;
+      continue;
+    }
+    if (ch === 'h' && (i === 0 || '/ \n\t('.indexOf(text[i - 1]) >= 0)
+      && /^https?:\/\/[^\s]+/i.test(text.substring(i))) {
+      const match: RegExpMatchArray | null = text.substring(i).match(/^https?:\/\/[^\s]+/i);
+      if (match !== null) {
+        let url: string = match[0];
+        while (/[.,;:!?)\]}。，；：！？]$/.test(url) && url.length > 8) {
+          url = url.substring(0, url.length - 1);
+        }
+        const href: string | null = sanitizeHref(url);
+        if (href !== null) {
+          flush();
+          pushSpan(out, styledSpan(url, style.bold, style.italic, style.strike, false, href, false));
+          i += url.length;
+          continue;
+        }
+      }
+    }
+    buf += ch;
+    i += 1;
+  }
+  flush();
+  return out;
+}
+
+function cursorBoundary(text: string, at: number): boolean {
+  const before: string = at > 0 ? text[at - 1] : '';
+  const after: string = at + 1 < text.length ? text[at + 1] : '';
+  const beforeWord: boolean = /[A-Za-z0-9]/.test(before);
+  const afterWord: boolean = /[A-Za-z0-9]/.test(after);
+  return !(beforeWord && afterWord);
+}
+
+interface BracketLink {
+  readonly label: string;
+  readonly url: string;
+  readonly end: number;
+}
+
+function parseBracketLink(text: string, openBracket: number): BracketLink | null {
+  let closeBracket: number = -1;
+  let depth: number = 0;
+  for (let j: number = openBracket; j < text.length; j++) {
+    const c: string = text[j];
+    if (c === '\\') {
+      j += 1;
+      continue;
+    }
+    if (c === '[') {
+      depth += 1;
+    } else if (c === ']') {
+      depth -= 1;
+      if (depth === 0) {
+        closeBracket = j;
+        break;
+      }
+    }
+  }
+  if (closeBracket < 0 || text[closeBracket + 1] !== '(') {
+    return null;
+  }
+  let closeParen: number = -1;
+  let parens: number = 0;
+  for (let j: number = closeBracket + 1; j < text.length; j++) {
+    const c: string = text[j];
+    if (c === '\\') {
+      j += 1;
+      continue;
+    }
+    if (c === '(') {
+      parens += 1;
+    } else if (c === ')') {
+      parens -= 1;
+      if (parens === 0) {
+        closeParen = j;
+        break;
+      }
+    }
+  }
+  if (closeParen < 0) {
+    return null;
+  }
+  const label: string = text.substring(openBracket + 1, closeBracket);
+  let url: string = text.substring(closeBracket + 2, closeParen).trim();
+  // Drop an optional Markdown title: [x](https://x "title").
+  const titleAt: number = url.search(/\s+["']/);
+  if (titleAt > 0) {
+    url = url.substring(0, titleAt).trim();
+  }
+  return { label, url, end: closeParen + 1 };
+}
+
+export function parseInline(text: string, streaming: boolean = false): MdInlineSpan[] {
+  return parseInlineDepth(text, { bold: false, italic: false, strike: false }, 0, streaming);
+}
+
+/**
+ * Conservative repair for the unfinished tail of a streaming reply. It
+ * closes only the last unfinished inline marker; block structures are handled
+ * by the parser (an unclosed fence stays a code block to EOF).
+ */
+export function repairStreamingMarkdown(text: string): string {
+  if (text.length === 0 || hasUnclosedFence(text)) {
+    return text;
+  }
+  let out: string = text;
+  // Close an unfinished link/image tail: [label](https://...
+  if (/\[[^\]\n]*\]\([^\s)]*$/.test(out) && !/\[[^\]\n]*\]\([^\s)]*\)$/.test(out)) {
+    out += ')';
+  }
+  const withoutCode: string = out.replace(/`+[^`\n]*`+/g, '');
+  // Backticks: close an odd unmatched count in the visible text.
+  if (countOccurrences(out, '`') % 2 === 1) {
+    out += '`';
+  }
+  for (const marker of ['**', '__', '~~']) {
+    const count: number = countOccurrences(withoutCode, marker);
+    if (count % 2 === 1 && !out.endsWith(marker + marker)) {
+      out += marker;
+    }
+  }
+  // Single emphasis: count only single * or _ outside code and after removing
+  // the double markers already handled above.
+  const singleStar: string = withoutCode.replace(/\*\*/g, '').replace(/`+[^`\n]*`+/g, '');
+  if (countOccurrences(singleStar, '*') % 2 === 1) {
+    out += '*';
+  }
+  return out;
+}
+
+function countOccurrences(text: string, marker: string): number {
+  let count: number = 0;
+  let from: number = 0;
+  while (from < text.length) {
+    const at: number = text.indexOf(marker, from);
+    if (at < 0) {
+      break;
+    }
+    count += 1;
+    from = at + marker.length;
+  }
+  return count;
+}
+
+function hasUnclosedFence(text: string): boolean {
+  const lines: string[] = text.split(/\r?\n/);
+  let fence: string = '';
+  for (const line of lines) {
+    const m: RegExpMatchArray | null = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+    if (m === null) {
+      continue;
+    }
+    if (fence.length === 0) {
+      fence = m[1].charAt(0).repeat(m[1].length);
+    } else if (m[1].charAt(0) === fence.charAt(0) && m[1].length >= fence.length) {
+      fence = '';
+    }
+  }
+  return fence.length > 0;
+}
+
+function makeBlock(
+  kind: MdBlockKind,
+  key: string,
+  spans: MdInlineSpan[] = [],
+  level: number = 0,
+  lang: string = '',
+  code: string = '',
+  ordered: boolean = false,
+  items: MdListItem[] = [],
+  table: MdTable | null = null,
+): MdBlock {
+  return {
+    kind, key, spans, level, lang, code, ordered, items, table,
+  };
+}
+
+function isTableDelimiter(line: string): boolean {
+  const trimmed: string = line.trim();
+  if (trimmed.indexOf('-') < 0) {
+    return false;
+  }
+  return /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(trimmed)
+    || /^\|?\s*:?-{2,}:?\s*\|$/.test(trimmed);
+}
+
+function splitTableCells(line: string): string[] {
+  let s: string = line.trim();
+  if (s.startsWith('|')) {
+    s = s.substring(1);
+  }
+  if (s.endsWith('|') && !s.endsWith('\\|')) {
+    s = s.substring(0, s.length - 1);
+  }
+  const cells: string[] = [];
+  let current: string = '';
+  for (let i: number = 0; i < s.length; i++) {
+    if (s[i] === '\\' && i + 1 < s.length) {
+      current += s[i + 1];
+      i += 1;
+    } else if (s[i] === '|') {
+      cells.push(current.trim());
+      current = '';
+    } else {
+      current += s[i];
+    }
+  }
+  cells.push(current.trim());
+  return cells;
+}
+
+function isHr(line: string): boolean {
+  return /^\s{0,3}((\*\s*){3,}|(-\s*){3,}|(_\s*){3,})$/.test(line);
+}
+
+function isFenceStart(line: string): RegExpMatchArray | null {
+  return line.match(/^\s{0,3}(`{3,}|~{3,})\s*([^\s`~]*)\s*$/);
+}
+
+function isHeadingStart(line: string): RegExpMatchArray | null {
+  return line.match(/^\s{0,3}(#{1,6})\s+(.*)$/);
+}
+
+function isQuoteStart(line: string): boolean {
+  return /^\s{0,3}>\s?/.test(line);
+}
+
+function isListStart(line: string): RegExpMatchArray | null {
+  return line.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+}
+
+function startsBlock(lines: string[], index: number): boolean {
+  if (index >= lines.length) {
+    return true;
+  }
+  const line: string = lines[index];
+  if (line.trim().length === 0) {
+    return true;
+  }
+  if (isFenceStart(line) !== null || isHeadingStart(line) !== null || isQuoteStart(line)
+    || isListStart(line) !== null || isHr(line)) {
+    return true;
+  }
+  if (index + 1 < lines.length && line.indexOf('|') >= 0 && isTableDelimiter(lines[index + 1])) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Parse markdown into a safe, renderer-friendly block array. Keys are stable
+ * by block index within one parse; streaming tail changes only its last key.
+ */
+export function parseMarkdown(source: string, options: MdParseOptions = {}): MdBlock[] {
+  const streaming: boolean = options.streaming === true;
+  let text: string = source.replace(/\r\n?/g, '\n');
+  if (streaming) {
+    text = repairStreamingMarkdown(text);
+  }
+  const lines: string[] = text.split('\n');
+  const blocks: MdBlock[] = [];
+  let index: number = 0;
+  let blockNo: number = 0;
+  const nextKey = (): string => `b${blockNo++}`;
+
+  while (index < lines.length) {
+    const line: string = lines[index];
+    if (line.trim().length === 0) {
+      index += 1;
+      continue;
+    }
+    const fence: RegExpMatchArray | null = isFenceStart(line);
+    if (fence !== null) {
+      const markerChar: string = fence[1].charAt(0);
+      const markerLen: number = fence[1].length;
+      const lang: string = fence[2].trim().toLowerCase();
+      index += 1;
+      const codeLines: string[] = [];
+      while (index < lines.length) {
+        const close: RegExpMatchArray | null = lines[index].match(/^\s{0,3}(`{3,}|~{3,})\s*$/);
+        if (close !== null && close[1].charAt(0) === markerChar && close[1].length >= markerLen) {
+          index += 1;
+          break;
+        }
+        codeLines.push(lines[index]);
+        index += 1;
+      }
+      blocks.push(makeBlock('code', nextKey(), [], 0, lang, codeLines.join('\n')));
+      continue;
+    }
+    const heading: RegExpMatchArray | null = isHeadingStart(line);
+    if (heading !== null) {
+      const level: number = heading[1].length;
+      let content: string = heading[2].trim();
+      content = content.replace(/\s+#+\s*$/, '');
+      blocks.push(makeBlock('heading', nextKey(), parseInline(content, streaming), level));
+      index += 1;
+      continue;
+    }
+    if (isHr(line)) {
+      blocks.push(makeBlock('hr', nextKey()));
+      index += 1;
+      continue;
+    }
+    if (index + 1 < lines.length && line.indexOf('|') >= 0 && isTableDelimiter(lines[index + 1])) {
+      const headerCells: string[] = splitTableCells(line);
+      const alignCells: string[] = splitTableCells(lines[index + 1]);
+      const aligns: string[] = [];
+      for (const raw of alignCells) {
+        const t: string = raw.trim();
+        if (t.startsWith(':') && t.endsWith(':')) {
+          aligns.push('center');
+        } else if (t.endsWith(':')) {
+          aligns.push('right');
+        } else {
+          aligns.push('left');
+        }
+      }
+      index += 2;
+      const rowLines: string[] = [];
+      while (index < lines.length && lines[index].trim().length > 0 && lines[index].indexOf('|') >= 0) {
+        rowLines.push(lines[index]);
+        index += 1;
+      }
+      const columnCount: number = headerCells.length;
+      const header: MdTableRow = {
+        key: 'h',
+        cells: headerCells.map((cell: string, cellIndex: number): MdCell => ({
+          key: 'h' + cellIndex, spans: parseInline(cell, streaming),
+        })),
+      };
+      const rows: MdTableRow[] = rowLines.map((rowLine: string, rowIndex: number): MdTableRow => {
+        const rawCells: string[] = splitTableCells(rowLine);
+        const cells: MdCell[] = [];
+        for (let c: number = 0; c < columnCount; c++) {
+          cells.push({ key: 'r' + rowIndex + 'c' + c, spans: parseInline(c < rawCells.length ? rawCells[c] : '', streaming) });
+        }
+        return { key: 'r' + rowIndex, cells };
+      });
+      blocks.push(makeBlock('table', nextKey(), [], 0, '', '', false, [], { aligns, header, rows }));
+      continue;
+    }
+    if (isQuoteStart(line)) {
+      const quoteLines: string[] = [];
+      while (index < lines.length && isQuoteStart(lines[index])) {
+        quoteLines.push(lines[index].replace(/^\s{0,3}>\s?/, ''));
+        index += 1;
+      }
+      blocks.push(makeBlock('quote', nextKey(), parseInline(quoteLines.join('\n'), streaming)));
+      continue;
+    }
+    if (isListStart(line) !== null) {
+      const rawItems: RawListItem[] = [];
+      let current: RawListItem | null = null;
+      let listOrdered: boolean | null = null;
+      while (index < lines.length) {
+        const m: RegExpMatchArray | null = isListStart(lines[index]);
+        if (m !== null) {
+          const marker: string = m[2];
+          const ordered: boolean = /^\d/.test(marker);
+          if (listOrdered === null) {
+            listOrdered = ordered;
+          } else if (ordered !== listOrdered) {
+            break;
+          }
+          current = {
+            indent: Math.min(4, Math.floor(m[1].replace(/\t/g, '  ').length / 2)),
+            ordered,
+            marker: ordered ? marker.replace(/[.)]$/, '.') : '•',
+            text: m[3],
+          };
+          rawItems.push(current);
+          index += 1;
+          continue;
+        }
+        if (lines[index].trim().length === 0) {
+          break;
+        }
+        if (startsBlock(lines, index)) {
+          break;
+        }
+        if (current !== null) {
+          current.text += '\n' + lines[index].trim();
+          index += 1;
+          continue;
+        }
+        break;
+      }
+      const items: MdListItem[] = rawItems.map((raw: RawListItem, itemIndex: number): MdListItem => {
+        let content: string = raw.text;
+        let checked: boolean | null = null;
+        const task: RegExpMatchArray | null = content.match(/^\[( |x|X)\]\s+([\s\S]*)$/);
+        if (task !== null) {
+          checked = task[1] !== ' ';
+          content = task[2];
+        }
+        return {
+          key: 'i' + itemIndex,
+          indent: raw.indent,
+          ordered: raw.ordered,
+          marker: raw.marker,
+          checked,
+          spans: parseInline(content, streaming),
+        };
+      });
+      blocks.push(makeBlock('list', nextKey(), [], 0, '', '', rawItems.length > 0 && rawItems[0].ordered, items));
+      continue;
+    }
+    const paragraphLines: string[] = [line.trim()];
+    index += 1;
+    while (index < lines.length && !startsBlock(lines, index)) {
+      paragraphLines.push(lines[index].trim());
+      index += 1;
+    }
+    blocks.push(makeBlock('paragraph', nextKey(), parseInline(paragraphLines.join('\n'), streaming)));
+  }
+  return blocks;
+}
+
+// ---------------------------------------------------------------- highlighting
+
+export type CodeTokenKind = 'plain' | 'comment' | 'string' | 'number' | 'keyword' | 'punctuation';
+
+export interface CodeToken {
+  readonly text: string;
+  readonly kind: CodeTokenKind;
+}
+
+const HASH_COMMENT_LANGS: string[] = ['sh', 'bash', 'zsh', 'shell', 'python', 'py', 'yaml', 'yml', 'toml', 'ini'];
+const KEYWORDS: string[] = [
+  'const', 'let', 'var', 'function', 'return', 'async', 'await', 'import', 'export', 'from', 'type',
+  'interface', 'extends', 'implements', 'class', 'new', 'if', 'else', 'for', 'while', 'switch', 'case',
+  'default', 'break', 'continue', 'try', 'catch', 'finally', 'throw', 'true', 'false', 'null', 'undefined',
+  'public', 'private', 'protected', 'readonly', 'static', 'void', 'number', 'string', 'boolean', 'this',
+  'def', 'return', 'lambda', 'None', 'True', 'False', 'and', 'or', 'not', 'in', 'is', 'with', 'as',
+  'fn', 'pub', 'use', 'mod', 'match', 'impl', 'struct', 'enum', 'trait', 'mut', 'package', 'func', 'go',
+  'select', 'range', 'defer', 'chan', 'map', 'echo', 'then', 'fi', 'done', 'do', 'elif', 'local',
+];
+
+export function highlightCode(code: string, lang: string): CodeToken[] {
+  if (code.length === 0) {
+    return [];
+  }
+  const language: string = lang.trim().toLowerCase();
+  const known: boolean = language.length > 0 && (
+    ['js', 'javascript', 'ts', 'typescript', 'arkts', 'ets', 'json', 'jsonc', 'python', 'py',
+      'sh', 'bash', 'zsh', 'shell', 'go', 'rust', 'rs', 'java', 'kotlin', 'kt', 'c', 'cpp', 'c++',
+      'css', 'scss', 'html', 'xml', 'yaml', 'yml', 'toml', 'sql', 'dart', 'swift'].indexOf(language) >= 0
+  );
+  if (!known || code.length > 24000) {
+    return [{ text: code, kind: 'plain' }];
+  }
+  const hashComment: boolean = HASH_COMMENT_LANGS.indexOf(language) >= 0;
+  const markup: boolean = ['html', 'xml', 'css', 'scss'].indexOf(language) >= 0;
+  const parts: string[] = [];
+  if (hashComment) {
+    parts.push('#[^\\n]*', '"(?:\\\\.|[^"\\\\\\n])*"', "'(?:\\\\.|[^'\\\\\\n])*'", '\\b\\d+(?:\\.\\d+)?\\b');
+  } else if (markup) {
+    parts.push('<!--[\\s\\S]*?-->', '"(?:\\\\.|[^"\\\\\\n])*"', "'(?:\\\\.|[^'\\\\\\n])*'", '</?[A-Za-z][A-Za-z0-9-]*');
+  } else {
+    parts.push('//[^\\n]*', '/\\*[\\s\\S]*?\\*/', '"(?:\\\\.|[^"\\\\\\n])*"', "'(?:\\\\.|[^'\\\\\\n])*'",
+      '`(?:\\\\.|[^`\\\\])*`', '\\b\\d+(?:\\.\\d+)?\\b');
+  }
+  const keywordPattern: RegExp = new RegExp('\\b(?:' + KEYWORDS.map((k: string): string => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'g');
+  const tokenPattern: RegExp = new RegExp(parts.join('|'), 'g');
+  const out: CodeToken[] = [];
+  let last: number = 0;
+  let match: RegExpExecArray | null = tokenPattern.exec(code);
+  while (match !== null) {
+    if (match.index > last) {
+      pushCodePlain(out, code.substring(last, match.index), keywordPattern);
+    }
+    const raw: string = match[0];
+    let kind: CodeTokenKind = 'plain';
+    if (raw.startsWith('//') || raw.startsWith('/*') || raw.startsWith('#') || raw.startsWith('<!--')) {
+      kind = 'comment';
+    } else if (raw.startsWith('"') || raw.startsWith("'") || raw.startsWith('`')) {
+      kind = 'string';
+    } else if (/^\d/.test(raw)) {
+      kind = 'number';
+    } else if (raw.startsWith('<')) {
+      kind = 'keyword';
+    }
+    out.push({ text: raw, kind });
+    last = match.index + raw.length;
+    match = tokenPattern.exec(code);
+  }
+  if (last < code.length) {
+    pushCodePlain(out, code.substring(last), keywordPattern);
+  }
+  return out;
+}
+
+function pushCodePlain(out: CodeToken[], text: string, keywordPattern: RegExp): void {
+  keywordPattern.lastIndex = 0;
+  let last: number = 0;
+  let match: RegExpExecArray | null = keywordPattern.exec(text);
+  while (match !== null) {
+    if (match.index > last) {
+      out.push({ text: text.substring(last, match.index), kind: 'plain' });
+    }
+    out.push({ text: match[0], kind: 'keyword' });
+    last = match.index + match[0].length;
+    keywordPattern.lastIndex = last;
+    match = keywordPattern.exec(text);
+  }
+  if (last < text.length) {
+    out.push({ text: text.substring(last), kind: 'plain' });
+  }
+}

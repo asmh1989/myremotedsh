@@ -3,6 +3,7 @@ import { AmbientBackground } from '../components/AmbientBackground';
 import { StreamProbeView } from '../views/StreamProbeView';
 import { SessionRunView } from '../views/SessionRunView';
 import { RecoveryProbeView } from '../views/RecoveryProbeView';
+import { ConversationView } from '../components/ConversationView';
 import { NativeBackController } from './NativeBackController';
 import { ConnectionPhase, canRetryPhase, describeConnectionPhase } from '../core/connection/session-context';
 import {
@@ -24,6 +25,21 @@ import {
   parseSessionEventsPage,
   planOlderPage,
 } from '../core/protocol/history';
+import { mergeConversationRecords } from '../core/protocol/conversation';
+import {
+  MuxCallbacks,
+  MuxConnectOptions,
+  NativeMuxClient,
+} from '../services/NativeMuxClient';
+import { MuxServerFrame, buildMuxOpen, parseMuxServerFrame } from '../core/protocol/mux';
+import {
+  FollowStreamState,
+  applyFollowValue,
+  createFollowState,
+  markFollowEnded,
+  markFollowError,
+  markFollowSocketLost,
+} from '../core/protocol/stream';
 import {
   MOTION,
   SHELL,
@@ -50,6 +66,32 @@ const TAG: string = 'DshRemoteNative';
 const AUTO_REPAIR_DELAY_MS: number = 1400;
 /** Native history page size in appended user/assistant messages (contract maxMessages). */
 const HISTORY_PAGE_SIZE: number = 6;
+/** P2-03 starting point: coalesce assistant-stream UI commits (30-60ms window). */
+const LIVE_FLUSH_MS: number = 45;
+
+interface ConvFollowAddress {
+  readonly kind: string;
+  readonly sessionId: string;
+}
+
+interface ConvFollowRequest {
+  readonly address: ConvFollowAddress;
+  readonly activate: boolean;
+  readonly assistantStream: boolean;
+}
+
+interface ConvFollowArgs {
+  readonly request: ConvFollowRequest;
+}
+
+interface ConvFollowFrameShape {
+  readonly type?: string;
+}
+
+interface ConvFollowValueShape {
+  readonly type?: string;
+  readonly frame?: ConvFollowFrameShape;
+}
 
 /**
  * P0-03/P0-04 native workspace: proves the native data path end to end
@@ -132,6 +174,23 @@ export struct NativeWorkspacePage {
   @State historyOlderError: string = '';
   @State historyVersion: number = 0;
 
+  // P2 (pull-forward): live conversation reader (session/follow + assistant-stream)
+  @State convLiveState: string = 'off';
+  @State convStreaming: boolean = false;
+  @State convStreamingText: string = '';
+  @State convStreamingReasoning: string = '';
+  @State convTick: number = 0;
+  private convMux: NativeMuxClient | null = null;
+  private convFollowId: string = '';
+  private convFollow: FollowStreamState = createFollowState();
+  private convFollowSessionId: string = '';
+  private convToken: number = 0;
+  private convFlushTimer: number = -1;
+  private convStreamingPlain: boolean = false;
+  private convMergedFirstSeq: number = -1;
+  private convMergedLastSeq: number = -1;
+  private convMergedCount: number = -1;
+
   private sdk: NativeSessionSdk | null = null;
   private attempt: number = 0;
   private disposed: boolean = false;
@@ -150,6 +209,7 @@ export struct NativeWorkspacePage {
 
   aboutToDisappear(): void {
     this.backController.setHandler(null);
+    this.stopConversationFollow();
     this.disposed = true;
     this.attempt += 1;
     this.listToken += 1;
@@ -356,6 +416,9 @@ export struct NativeWorkspacePage {
 
   private showScreen(next: string): void {
     this.closeDrawer();
+    if (next !== 'history') {
+      this.stopConversationFollow();
+    }
     this.screen = next;
     if (next === 'list' && !this.listLoaded && !this.listLoading) {
       this.loadSessions();
@@ -454,6 +517,7 @@ export struct NativeWorkspacePage {
 
   private handleAuthOutcome(outcome: RpcCallOutcome): void {
     if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+      this.stopConversationFollow();
       this.phase = outcome.phase;
       this.message = outcome.message;
       this.screen = 'check';
@@ -587,6 +651,247 @@ export struct NativeWorkspacePage {
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // P2 pull-forward: native conversation live stream (read-only, no prompts)
+  // ---------------------------------------------------------------------------
+
+  private stopConversationFollow(): void {
+    this.convToken += 1;
+    if (this.convFlushTimer !== -1) {
+      clearTimeout(this.convFlushTimer);
+      this.convFlushTimer = -1;
+    }
+    const mux: NativeMuxClient | null = this.convMux;
+    this.convMux = null;
+    this.convFollowId = '';
+    this.convFollowSessionId = '';
+    this.convFollow = createFollowState();
+    this.convStreamingPlain = false;
+    this.convLiveState = 'off';
+    this.convStreaming = false;
+    this.convStreamingText = '';
+    this.convStreamingReasoning = '';
+    this.convMergedFirstSeq = -1;
+    this.convMergedLastSeq = -1;
+    this.convMergedCount = -1;
+    if (mux !== null) {
+      mux.dispose('p2-conversation-leave').catch(() => {});
+    }
+  }
+
+  private startConversationFollow(sessionId: string): void {
+    this.stopConversationFollow();
+    if (this.disposed || sessionId.length === 0) {
+      return;
+    }
+    const token: number = this.convToken;
+    this.convFollowSessionId = sessionId;
+    this.convFollow = createFollowState();
+    this.convLiveState = 'connecting';
+    const mux: NativeMuxClient = new NativeMuxClient(this.origin);
+    this.convMux = mux;
+    const callbacks: MuxCallbacks = {
+      onOpen: () => {
+        if (this.disposed || token !== this.convToken) {
+          return;
+        }
+        this.convFollowId = 'conv-follow-' + Date.now().toString(36);
+        const address: ConvFollowAddress = { kind: 'session', sessionId: sessionId };
+        const request: ConvFollowRequest = { address: address, activate: true, assistantStream: true };
+        const args: ConvFollowArgs = { request: request };
+        const text: string = buildMuxOpen(this.convFollowId, 'session/follow', args);
+        mux.send(text).then((ok: boolean) => {
+          if (this.disposed || token !== this.convToken) {
+            return;
+          }
+          if (!ok) {
+            this.convLiveState = 'error';
+            this.convStreamingPlain = false;
+            this.flushConversationNow();
+          }
+        }).catch(() => {
+          if (this.disposed || token !== this.convToken) {
+            return;
+          }
+          this.convLiveState = 'error';
+          this.convStreamingPlain = false;
+          this.flushConversationNow();
+        });
+      },
+      onHeaders: () => {
+        // Headers are transport details; the conversation reader does not show them.
+      },
+      onText: (text: string) => {
+        if (this.disposed || token !== this.convToken) {
+          return;
+        }
+        const outcome = parseMuxServerFrame(text);
+        if (!outcome.ok || outcome.frame === null) {
+          return;
+        }
+        const frame: MuxServerFrame = outcome.frame;
+        if (this.convFollowId.length > 0 && frame.streamId === this.convFollowId) {
+          this.handleConversationFrame(frame, token);
+        }
+      },
+      onBinary: () => {
+        // Mux conversation frames are text; binary frames are ignored.
+      },
+      onClosed: (code: number, reason: string) => {
+        if (this.disposed || token !== this.convToken) {
+          return;
+        }
+        this.convFollow = markFollowSocketLost(this.convFollow, Date.now());
+        this.convLiveState = 'lost';
+        this.convStreamingPlain = false;
+        this.flushConversationNow();
+      },
+      onError: (code: number, data: string, message: string) => {
+        if (this.disposed || token !== this.convToken) {
+          return;
+        }
+        this.convFollow = markFollowSocketLost(this.convFollow, Date.now());
+        this.convLiveState = 'error';
+        this.convStreamingPlain = false;
+        this.flushConversationNow();
+      },
+      onTimeout: (phase: string) => {
+        if (this.disposed || token !== this.convToken) {
+          return;
+        }
+        this.convFollow = markFollowSocketLost(this.convFollow, Date.now());
+        this.convLiveState = 'lost';
+        this.convStreamingPlain = false;
+        this.flushConversationNow();
+      },
+    };
+    const options: MuxConnectOptions = { cookie: true, originPort: true };
+    mux.connect(callbacks, options).then((requested: boolean) => {
+      if (this.disposed || token !== this.convToken) {
+        return;
+      }
+      if (!requested) {
+        this.convLiveState = 'error';
+        this.flushConversationNow();
+      }
+    }).catch(() => {
+      if (this.disposed || token !== this.convToken) {
+        return;
+      }
+      this.convLiveState = 'error';
+      this.flushConversationNow();
+    });
+  }
+
+  private scheduleConversationFlush(): void {
+    if (this.convFlushTimer !== -1) {
+      return;
+    }
+    // Coalesce high-frequency deltas; snapshot/end/error paths flush at once.
+    this.convFlushTimer = setTimeout(() => {
+      this.convFlushTimer = -1;
+      this.flushConversationNow();
+    }, LIVE_FLUSH_MS);
+  }
+
+  private flushConversationNow(): void {
+    if (this.convFlushTimer !== -1) {
+      clearTimeout(this.convFlushTimer);
+      this.convFlushTimer = -1;
+    }
+    if (this.disposed) {
+      return;
+    }
+    if (this.convFollowSessionId === this.historySessionId && this.convFollow.records.length > 0) {
+      const records: SessionEventRecord[] = this.convFollow.records;
+      const first: number = records[0].seq;
+      const last: number = records[records.length - 1].seq;
+      if (records.length !== this.convMergedCount || first !== this.convMergedFirstSeq || last !== this.convMergedLastSeq) {
+        this.convMergedCount = records.length;
+        this.convMergedFirstSeq = first;
+        this.convMergedLastSeq = last;
+        const merged: SessionEventRecord[] = mergeConversationRecords(this.historyRecords, records);
+        this.historyRecords = merged;
+        this.applyHistoryView(extractHistoryView(merged));
+      }
+    }
+    this.convStreamingText = this.convFollow.streamedText;
+    this.convStreamingReasoning = this.convFollow.streamedReasoning;
+    this.convStreaming = this.convStreamingPlain;
+    this.convTick += 1;
+  }
+
+  private handleConversationFrame(frame: MuxServerFrame, token: number): void {
+    if (this.disposed || token !== this.convToken) {
+      return;
+    }
+    const now: number = Date.now();
+    if (frame.type === 'error' && frame.error !== null) {
+      this.convFollow = markFollowError(this.convFollow, frame.error.code, frame.error.message, '', now);
+      this.convLiveState = 'error';
+      this.convStreamingPlain = false;
+      this.flushConversationNow();
+      return;
+    }
+    if (frame.type === 'end') {
+      this.convFollow = markFollowEnded(this.convFollow, now);
+      this.convLiveState = 'lost';
+      this.convStreamingPlain = false;
+      this.flushConversationNow();
+      return;
+    }
+    if (frame.type !== 'item') {
+      return;
+    }
+    let valueType: string = '';
+    let innerType: string = '';
+    if (frame.value !== null) {
+      const shape: ConvFollowValueShape = frame.value as ConvFollowValueShape;
+      valueType = shape.type === undefined ? '' : shape.type;
+      if (shape.frame !== undefined && shape.frame !== null && shape.frame.type !== undefined) {
+        innerType = shape.frame.type;
+      }
+    }
+    const applied = applyFollowValue(this.convFollow, frame.value, now);
+    if (!applied.ok) {
+      return;
+    }
+    this.convFollow = applied.state;
+    if (applied.state.lastValueKind === 'snapshot') {
+      this.convLiveState = 'live';
+      this.convStreamingPlain = false;
+      this.flushConversationNow();
+      return;
+    }
+    if (applied.state.lastValueKind === 'event') {
+      const records: SessionEventRecord[] = applied.state.records;
+      const last: SessionEventRecord | null = records.length > 0 ? records[records.length - 1] : null;
+      if (last !== null && (last.type === 'assistant/message' || last.type === 'turn/end')) {
+        this.convStreamingPlain = false;
+        // The final message/event now owns the text; drop the transient tail
+        // so a later turn can start from an empty buffer.
+        this.convFollow.streamedText = '';
+        this.convFollow.streamedReasoning = '';
+      }
+      this.scheduleConversationFlush();
+      return;
+    }
+    if (applied.state.lastValueKind === 'assistant-stream') {
+      if (valueType === 'assistant-stream') {
+        if (innerType === 'start') {
+          this.convStreamingPlain = true;
+        } else if (innerType === 'chunk') {
+          this.convStreamingPlain = true;
+        } else if (innerType === 'end') {
+          this.convStreamingPlain = false;
+        }
+      }
+      this.scheduleConversationFlush();
+      return;
+    }
+    this.scheduleConversationFlush();
+  }
+
   private openHistory(item: SessionSummary): void {
     this.historyToken += 1;
     this.historySessionId = item.sessionId;
@@ -597,6 +902,7 @@ export struct NativeWorkspacePage {
   }
 
   private backToList(): void {
+    this.stopConversationFollow();
     this.historyToken += 1;
     this.historyLoading = false;
     this.historyOlderLoading = false;
@@ -646,6 +952,7 @@ export struct NativeWorkspacePage {
     if (sdk === null || this.disposed) {
       return;
     }
+    this.stopConversationFollow();
     this.historyToken += 1;
     const token: number = this.historyToken;
     const sessionId: string = this.historySessionId;
@@ -695,6 +1002,8 @@ export struct NativeWorkspacePage {
       this.applyHistoryView(extractHistoryView(page.records));
       hilog.info(DOMAIN, TAG, 'native history loaded: events=%{public}d pages=1 hasMore=%{public}s elapsedMs=%{public}d',
         page.records.length, String(page.hasMore), this.historyElapsedMs);
+      // P2: start the read-only live follow only after the first page loaded.
+      this.startConversationFollow(sessionId);
     }).catch(() => {
       if (this.disposed || token !== this.historyToken) {
         return;
@@ -774,6 +1083,7 @@ export struct NativeWorkspacePage {
         }
       }
       this.applyHistoryView(extractHistoryView(this.historyRecords));
+      this.convTick += 1;
       hilog.info(DOMAIN, TAG, 'native history older: pages=%{public}d events=%{public}d hasMore=%{public}s',
         this.historyPages, this.historyRecords.length, String(this.historyHasMore));
     }).catch(() => {
@@ -1224,7 +1534,7 @@ export struct NativeWorkspacePage {
 
   @Builder
   SessionsScreen() {
-    Column({ space: 12 }) {
+    Column({ space: 8 }) {
       Row() {
         Column({ space: 4 }) {
           Row({ space: 8 }) {
@@ -1645,7 +1955,7 @@ export struct NativeWorkspacePage {
           .width(18)
           .height(18)
           .opacity(0.7)
-        Text('只读预览：原生发送与停止将在 P2 接入')
+        Text('只读预览：实时流与 Markdown 已接入；发送与停止将在 P2-04 接入')
           .fontSize(TYPE_CAPTION.size)
           .fontColor($r('app.color.text_tertiary'))
           .layoutWeight(1)
@@ -1813,19 +2123,13 @@ export struct NativeWorkspacePage {
   ShellMain() {
     Column() {
       if (this.screen === 'history') {
-        Scroll() {
-          Column() {
-            this.HistoryScreen()
-            Row().height(12)
-          }
-          .width('100%')
-          .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 12 })
+        Column() {
+          this.HistoryScreen()
         }
         .width('100%')
         .layoutWeight(1)
-        .scrollBar(BarState.Off)
-        .edgeEffect(EdgeEffect.Spring)
-        .align(Alignment.TopStart)
+        .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 12 })
+        .alignItems(HorizontalAlign.Start)
         this.ComposerBar()
       } else if (this.screen === 'list') {
         Scroll() {
@@ -1876,31 +2180,12 @@ export struct NativeWorkspacePage {
             this.backToList();
           })
         Blank()
-        Text('只读 · session/events')
+        Text('只读 · 实时流')
           .fontSize(11)
           .fontColor($r('app.color.text_tertiary'))
       }
       .width('100%')
       .alignItems(VerticalAlign.Center)
-
-      Column({ space: 5 }) {
-        Text(this.historyTitle.length > 0 ? this.historyTitle : '（无标题）')
-          .fontSize(18)
-          .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
-          .width('100%')
-        Text(this.displayCwd(this.historyCwd))
-          .fontSize(12)
-          .fontColor($r('app.color.text_secondary'))
-          .lineHeight(18)
-          .width('100%')
-        Text('Session ID：' + this.historySessionId)
-          .fontSize(11)
-          .fontColor($r('app.color.text_tertiary'))
-          .width('100%')
-      }
-      .width('100%')
-      .alignItems(HorizontalAlign.Start)
 
       if (this.historyLoading) {
         Column() {
@@ -1958,6 +2243,12 @@ export struct NativeWorkspacePage {
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)
+        Text('Session ID：' + this.historySessionId)
+          .fontSize(10)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
 
         if (this.historyEntries.length === 0) {
           Column({ space: 8 }) {
@@ -1978,76 +2269,31 @@ export struct NativeWorkspacePage {
           .border({ width: 1, color: $r('app.color.border') })
           .alignItems(HorizontalAlign.Start)
         } else {
-          if (this.historyHasMore) {
-            Button({ type: ButtonType.Capsule, stateEffect: true }) {
-              Text(this.historyOlderLoading ? '正在加载更早消息…' : '加载更早消息')
-                .fontSize(14)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.text_primary'))
-            }
-            .width('100%')
-            .height(44)
-            .padding(0)
-            .backgroundColor($r('app.color.input_bg'))
-            .border({ width: 1, color: $r('app.color.border') })
-            .enabled(!this.historyOlderLoading)
-            .onClick(() => {
+          ConversationView({
+            entries: this.historyEntries,
+            streamingText: this.convStreamingText,
+            streamingReasoning: this.convStreamingReasoning,
+            streaming: this.convStreaming,
+            liveState: this.convLiveState,
+            hasMore: this.historyHasMore,
+            olderLoading: this.historyOlderLoading,
+            olderError: this.historyOlderError,
+            footerText: this.historyHasMore
+              ? `还有更早的消息未加载（已加载 ${this.historyEventCount} 条事件；第 ${this.historyPages} 页）。`
+              : `已到最早：共 ${this.historyPages} 页、${this.historyEventCount} 条事件（隐藏 ${this.historyHiddenCount} 条控制/上下文事件）。`,
+            updateTick: this.convTick,
+            onLoadOlder: () => {
               this.loadOlderHistory();
-            })
-          }
-
-          if (this.historyOlderError.length > 0) {
-            Text(this.historyOlderError)
-              .fontSize(12)
-              .fontColor($r('app.color.error'))
-              .lineHeight(18)
-              .width('100%')
-          }
-
-          ForEach(this.historyEntries, (item: HistoryEntry) => {
-            Column({ space: 4 }) {
-              Row({ space: 4 }) {
-                Text(item.speaker)
-                  .fontSize(11)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(this.toneSpeakerColor(item.tone))
-                if (item.detail.length > 0) {
-                  Text('· ' + item.detail)
-                    .fontSize(10)
-                    .fontColor($r('app.color.text_tertiary'))
-                    .maxLines(1)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                    .layoutWeight(1)
-                }
-              }
-              .width('100%')
-              .alignItems(VerticalAlign.Center)
-
-              Text(item.text)
-                .fontSize(14)
-                .fontColor($r('app.color.text_primary'))
-                .lineHeight(22)
-                .width('100%')
-            }
-            .width('100%')
-            .padding(12)
-            .backgroundColor(this.toneBackground(item.tone))
-            .borderRadius(12)
-            .border({ width: 1, color: this.toneBorder(item.tone) })
-            .alignItems(HorizontalAlign.Start)
-          }, (item: HistoryEntry) => `${this.historyVersion}-${item.seq}-${item.kind}`)
-
-          Text(this.historyHasMore
-            ? `还有更早的消息未加载（已加载 ${this.historyEventCount} 条事件；第 ${this.historyPages} 页）。`
-            : `已到最早：共 ${this.historyPages} 页、${this.historyEventCount} 条事件（隐藏 ${this.historyHiddenCount} 条控制/上下文事件）。`)
-            .fontSize(11)
-            .fontColor($r('app.color.text_tertiary'))
-            .lineHeight(17)
-            .width('100%')
+            },
+            onReconnect: () => {
+              this.startConversationFollow(this.historySessionId);
+            },
+          })
         }
       }
     }
     .width('100%')
+    .layoutWeight(1)
     .alignItems(HorizontalAlign.Start)
   }
 

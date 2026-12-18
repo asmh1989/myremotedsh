@@ -221,6 +221,14 @@ test('follow reducer: assistant-stream revisions, text deltas and end outcome', 
   // Reasoning delta is counted through the same chunk path.
   state = applyFollowValue(state, { type: 'assistant-stream', frame: { type: 'chunk', revision: 7, chunk: { type: 'reasoning-delta', text: 'think' } } }, ++clock).state;
   assert.equal(state.textDeltaChars, 2 + 1 + 1 + 5);
+  assert.equal(state.streamedText, '你好x!');
+  assert.equal(state.streamedReasoning, 'think');
+  // A later attempt's start clears the old tail so turns never concatenate.
+  state = applyFollowValue(state, { type: 'assistant-stream', frame: { type: 'start', attemptId: 's:2', revision: 8, startedAfterSeq: 10 } }, ++clock).state;
+  assert.equal(state.streamedText, '');
+  assert.equal(state.streamedReasoning, '');
+  state = applyFollowValue(state, { type: 'assistant-stream', frame: { type: 'chunk', attemptId: 's:2', revision: 9, index: 0, chunk: { type: 'text-delta', text: '下一轮' } } }, ++clock).state;
+  assert.equal(state.streamedText, '下一轮');
 });
 
 test('follow reducer: terminal transitions are explicit and sticky', () => {

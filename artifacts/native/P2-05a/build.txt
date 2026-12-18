@@ -1,25 +1,25 @@
-== P2-05a build facts (build1; final HAP; 2026-12-19 +08) ==
+== P2-05a build facts (2 builds: build1 superseded by red MF-1; build2 final; 2026-12-19 +08) ==
 
-toolchain: . .\scripts\env\activate.ps1 (HarmonyOS 7 / API 26 toolchain; DevEco SDK D:\HarmonyOS\command-line-tools\sdk)
+toolchain: . .\scripts\env\activate.ps1 (HarmonyOS 7 / API 26; DevEco SDK D:\HarmonyOS\command-line-tools\sdk)
 command (run in app/): hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false
-build log: %TEMP%\p205-build1.log (3910 B; not retained in repo; key lines below)
-start: 2026-12-19 03:06:26.052 +08
-end:   2026-12-19 03:06:40.018 +08
-exit:  0
-result: hvigor BUILD SUCCESSFUL in 13 s 237 ms
-tasks: 33 tasks in total: 17 executed, 16 up-to-date
-compile: > hvigor Finished :entry:default@CompileArkTS... after 9 s 847 ms
-signing: > hvigor WARN: No signingConfig found for product default (unsigned debug; properties.enableSignTask=false)
-errors: none (no ERROR/error lines in build log)
-warnings: 9 pre-existing ArkTS warnings (ConversationView warning moves 301 -> 302 because one import line was added; same warning; other 8 unchanged):
-  app/entry/src/main/ets/services/PairingApi.ets:34:36
-  app/entry/src/main/ets/services/PairingApi.ets:35:25
-  app/entry/src/main/ets/components/MarkdownView.ets:128:43
-  app/entry/src/main/ets/components/MarkdownView.ets:148:23
-  app/entry/src/main/ets/components/ConversationView.ets:302:43
-  app/entry/src/main/ets/workspace/NativeWorkspacePage.ets:858:5
-  app/entry/src/main/ets/workspace/NativeWorkspacePage.ets:867:5
-  app/entry/src/main/ets/pages/Index.ets:95:23
-  app/entry/src/main/ets/pages/Index.ets:187:23
+build logs: %TEMP%\p205-build1.log (3910 B), %TEMP%\p205-build2.log (not retained in repo; key lines below).
 
-only 1 build for P2-05a (no discarded build). HAP md5/sha256 and mtime: see hap-facts.txt.
+build1 (initial; NOT final; superseded after red MF-1):
+- 2026-12-19 03:06:26.052–03:06:40.018 +08; exit 0; BUILD SUCCESSFUL in 13 s 237 ms; 33 tasks (17 executed, 16 up-to-date); CompileArkTS 9 s 847 ms; 9 pre-existing ArkTS warnings + No signingConfig; no ERROR.
+- HAP: 2e5e16c0c5ceb3beff4136a1be974c5066b33edb6099c2def70b411209f8777b / 4,042,316 B / 03:06:39.898.
+- Why superseded: red MF-1 — ConversationView's `streaming` prop is the assistant text stream (`convStreaming` = `convStreamingPlain`), which is false during the real pending-tool window after `assistant/message`; pending tools therefore derived `unknown` instead of `running`. build1 and its 4 captures remain in history/red audit only; NOT final evidence; build1 was installed/cold-started and 4 captures taken at 03:07 (superseded by build2 recapture).
+- build1 install: 03:06:50.849–03:06:51.491 (updateTime 03:06:50.579); build1 coldstart: 03:06:51.803–03:06:52.284 (Mission #225).
+
+MF-1 fix (feat b1c2320; 03:20:46 +08; 4 files +47/−1):
+- ConversationBuildOptions.turnRunning?: boolean; pending tool state running if turnRunning===true || streaming===true (legacy), after aborted/interrupted notice checks.
+- ConversationView: new @Prop turnRunning (default false) forwarded to buildConversation; page passes `turnRunning: this.composerTurnRunning` (composerTurnRunning = convStreamingPlain || isTurnRunningFromRecords(historyRecords)); streaming kept for text-stream tail/indicator.
+- tests: +1 P2-05a MF-1 test: pure buildConversation with turnRunning true/streaming false -> running; idle false -> unknown; legacy streaming true -> running; real open-turn records (assistant/message + tool/call, no turn/end) isTurnRunningFromRecords true; static wiring assertions (page + view); totals 259/259 (25 files), focused 22/22.
+
+build2 (final; after MF-1 fix):
+- 2026-12-19 03:20:05.723–03:20:18.574 +08; exit 0; BUILD SUCCESSFUL in 12 s 156 ms; 33 tasks (17 executed, 16 up-to-date); CompileArkTS 8 s 854 ms; 9 pre-existing ArkTS warnings + No signingConfig; no ERROR.
+- warnings: PairingApi.ets:34:36, 35:25; MarkdownView.ets:128:43, 148:23; ConversationView.ets:302:43; NativeWorkspacePage.ets:858:5, 867:5; Index.ets:95:23, 187:23 (all same warning sites as build1/P2-04f; ConversationView 301→302 because one import line was added).
+- HAP: 00ae79daf5fa4c43f597ed843cfee55ffabafcb37e53c6b2557d1159c71d480c / 4,043,722 B / 03:20:18.445; see hap-facts.txt.
+- build2 install: 03:20:21.258–03:20:21.836; updateTime 1797621620985 = 03:20:20.985; firstInstallTime unchanged.
+- build2 coldstart: 03:20:22.201–03:20:22.662; Mission ID #226.
+- All final captures (01–04) were retaken from build2 at 03:20:30–03:20:38; no rebuild/reinstall after; build2 HAP hash/size/mtime unchanged.
+- No build3; no other install/coldstart after build2; build1 artifacts not used as final evidence except historical disclosure.

@@ -1,26 +1,26 @@
-== P2-05a UI evidence summary (read-only; existing session B history; build1 final HAP 2e5e16c0… / 4,042,316 B / 03:06:39.898 +08) ==
+== P2-05a UI evidence summary (read-only; existing session B history; build2 FINAL HAP 00ae79da… / 4,043,722 B / 03:20:18.445 +08) ==
 
 device: HarmonyOS emulator dsh_remote_api26; 1320x2232 display; app com.asmh1989.dshremote (DSH Remote).
-4 captures, 4 JPEG + 4 XML, all from the single final HAP; all JPEG 1320x2232, 4/4 unique sha256; no PNG.
+4 captures, 4 JPEG + 4 XML, ALL retaken from build2 final HAP after red MF-1 fix; all JPEG 1320x2232, 4/4 unique sha256; no PNG. Build1 captures at 03:07 are superseded and not retained as final evidence.
 
-01-coldstart-list (XML mtime 2026-12-19 03:07:00.083 +08; JPEG 03:07:00.590 +08)
-- cold start list after install: 共 24 个会话 · Host 项目 2 个 · 未分组 18; 刷新于 12-19 03:06 · 61 ms; B row 撰写《排队》中文文章 at (645,1953); P2-04C 模型选择通过 row present. No modal/Toggle/draft/queue panel.
-- sizes: XML 84,409 B sha256 85490abb36ac2e9a…; JPEG 201,955 B sha256 110c08406fb06888….
+01-coldstart-list (XML mtime 2026-12-19 03:20:30.018 +08; JPEG 03:20:30.489 +08)
+- cold start list after build2 install: 共 24 个会话 · Host 项目 2 个 · 未分组 18; 刷新于 12-19 03:06 (list cache timestamp; capture at 03:20:30); B row 撰写《排队》中文文章 at (645,1953); P2-04C 模型选择通过 row present. No modal/Toggle/draft/queue panel.
+- sizes: XML 84,409 B sha256 8518714f29aa0237…; JPEG 201,969 B sha256 75b04929ec904f07….
 
-02-b-open (XML 03:07:29.436 +08; JPEG 03:07:29.877 +08)
+02-b-open (XML 03:20:32.953 +08; JPEG 03:20:33.472 +08)
 - tapped B row (645,1953); B header 撰写《排队》中文文章 / %TEMP%\dsh-p0-test\native-p04\b\same-name; 实时流 · 可发送; 事件 119 · 用户 7 · 助手 5 · 工具 14 · 隐藏 86; 第 1 页 · 67 ms; 实时连接; session-a2962f22-26a1-48ed-9564-266919f1d270.
 - bottom view shows two `工具 · pwsh` cards with `完成` badges; then user bubble 请只回复：P2-04F 最终注入成功。 and assistant reply P2-04F 最终注入成功。.
-- sizes: XML 85,369 B sha256 75f46c5d322faf90…; JPEG 149,246 B sha256 f9323015a1c32a6b….
+- sizes: XML 85,369 B sha256 5eac7a80159e448e…; JPEG 149,235 B sha256 3dd419cdce6dc8e8….
 
-03-tool-expanded (XML 03:07:33.705 +08; JPEG 03:07:34.181 +08)
+03-tool-expanded (XML 03:20:35.535 +08; JPEG 03:20:36.041 +08)
 - tapped first tool card (250,670) once; card expanded (▾ / 收起) showing: 工具 · pwsh; badge 完成; 调用 ID call_324881207fca483c9d8081e4; 参数 (command containing article text); footer Preset standard · 已锁定, 模型 vigo-dsv41-flash · Low; composer empty placeholder 发送消息给 DSH…; 发送 disabled. The result section is below the visible card area because the argument is long; the card's callId matches Host baseline tool/call seq99 call_324881207fca483c9d8081e4 and tool/result seq102 same toolCallId isError=false.
-- sizes: XML 80,892 B sha256 11d2162c982efc36…; JPEG 278,373 B sha256 29f9e61a02a69279….
+- sizes: XML 80,892 B sha256 4a5251ad3d27deb6…; JPEG 278,417 B sha256 9d23a4df3dcfaabb….
 
-04-final-list (XML 03:07:40.238 +08; JPEG 03:07:40.693 +08)
-- tapped back (189,359); list 共 24 个会话 · Host 项目 2 个 · 未分组 18; 刷新于 12-19 03:07 · 38 ms; B title 撰写《排队》中文文章 unchanged. No prompt sent; no queue/toggle/draft state created.
-- sizes: XML 84,535 B sha256 9fb67ac70d46e861…; JPEG 201,974 B sha256 b09324ec001b700c….
+04-final-list (XML 03:20:38.259 +08; JPEG 03:20:38.746 +08)
+- tapped back (189,359); list 共 24 个会话 · Host 项目 2 个 · 未分组 18; B title 撰写《排队》中文文章 unchanged. No prompt sent; no queue/toggle/draft state created.
+- sizes: XML 84,535 B sha256 4c5f5aee7b773d1a…; JPEG 201,694 B sha256 a686bd13859d3032….
 
 notes:
-- Tap times were not logged with hdc; capture XML/JPEG mtimes are after each action as ordered (tap B -> 02; tap card -> 03; tap back -> 04). Do not infer exact tap timestamps from these.
+- Tap times were not logged with hdc; capture XML/JPEG mtimes are after each action as ordered (tap B -> 02; tap card -> 03; tap back -> 04). Do not infer exact tap timestamps.
 - Captures retain expected UI/business strings only: titles, session id, model id vigo-dsv41-flash, preset standard, callId call_324881207fca483c9d8081e4, %TEMP% fixture cwd placeholder; no credentials/tokens/pairing code/secret values.
-- Device evidence covers completed (`完成`) tool cards and callId visibility only; running/error/canceled/unknown badges are unit-test evidence, not device-observed (no Host write/failure injection).
+- Device evidence covers completed (`完成`) tool cards and callId visibility only; running/error/canceled/unknown badges are unit-test + wiring-test evidence, not device-observed (B has no pending tool call; no Host write/failure injection used). Build2 wires real `composerTurnRunning` → ConversationView `turnRunning` → buildConversation so running is reachable for a live pending tool with no text streaming (MF-1 fix), but no live pending-tool capture was taken in this slice.

@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-12-18T19:19:23.041Z",
+  "pass": true,
+  "repoTextFiles": 1854,
+  "p2Files": 25,
+  "p2ScopeTextFiles": 37,
+  "screenshots": 4,
+  "p2UniqueScreenshots": 4,
+  "knownSecretSources": {
+    "runtimeDirs": 5,
+    "p07CookieLoaded": true,
+    "tempCandidates": 4,
+    "loadedValues": 10,
+    "kinds": {
+      "owner-token": 4,
+      "anonymous-user-id": 3,
+      "p07-node-owner-cookie": 1,
+      "temp-cookie-literal": 1,
+      "temp-cookie-header": 1
+    },
+    "credentialStoresSkipped": true
+  },
+  "knownSecretHits": 0,
+  "highRiskBaseline": 0,
+  "highRiskNew": 0,
+  "highRiskBaselineByFile": {},
+  "newHighRisk": [],
+  "pathFiles": 2,
+  "newPathMatches": 0,
+  "envRuleTotals": {
+    "windows-user-root-generic": 12,
+    "literal-user-path": 9,
+    "dash-encoded-user-path": 1
+  },
+  "screenshotSecretHits": 0,
+  "screenshotPathHits": 0,
+  "duplicateP2Groups": 0
+}

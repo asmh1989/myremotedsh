@@ -1,0 +1,29 @@
+✔ conversation: user and assistant rows keep order and merge same-seq text blocks (1.9483ms)
+✔ conversation: tool call and result are paired into one card (0.3112ms)
+✔ conversation: multiple tools pair by name; failed and orphan results stay explicit (0.2546ms)
+✔ conversation: error, notice, unknown and future kinds remain visible (0.1593ms)
+✔ conversation: streaming tail appends, then disappears when final assistant text arrives (0.1256ms)
+✔ conversation: streaming tail dedupes the committed answer of this turn behind a notice (0.149ms)
+✔ conversation: empty stream does not add a ghost row (0.0801ms)
+✔ conversation: live reasoning tail stays separate from assistant text (0.1404ms)
+✔ conversation: keys are deterministic and plain-text export keeps tool details (0.3356ms)
+✔ conversation: live records merge with loaded window by seq and live copy wins (0.2688ms)
+✔ P2-05a: tool results pair by exact toolCallId even when same-name calls finish out of order (0.153ms)
+✔ P2-05a: an explicit unmatched toolCallId stays an orphan result and never falls back to a same-name pending call (0.1295ms)
+✔ P2-05a: tool states are explicit: running while streaming, canceled after aborted notice, unknown when idle/interrupted, error on error result (0.1562ms)
+✔ parseSessionEventsPage accepts the locked page shape and normalizes records (1.0075ms)
+✔ parseSessionEventsPage rejects malformed pages instead of guessing (0.3532ms)
+✔ extractHistoryView filters context user messages and renders user/assistant/tool/error entries (1.4101ms)
+✔ extractHistoryView degrades unknown blocks safely and reports tool errors (0.3946ms)
+✔ extractHistoryView handles replacement events and null data without throwing (0.1435ms)
+✔ planOlderPage stops on no-more, empty window, seq 0 or invalid page size (0.1516ms)
+✔ mergeOlderRecords prepends a valid older page and rejects overlap/reorder (0.2858ms)
+✔ client paging loop covers all events exactly once for every page size (0.5837ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.1796

@@ -1,12 +1,15 @@
-== P2-05a final HAP facts (build1; one build; single install) ==
+== P2-05a final HAP facts (build2 after red MF-1 fix; 2 builds / 2 installs / 2 cold starts total) ==
 
-path: app/entry/build/default/outputs/default/entry-default-unsigned.hap
-sha256: 2e5e16c0c5ceb3beff4136a1be974c5066b33edb6099c2def70b411209f8777b
-size: 4,042,316 bytes
-mtime: 2026-12-19 03:06:39.898 +08
-build: 03:06:26.052–03:06:40.018; BUILD SUCCESSFUL in 13 s 237 ms; CompileArkTS 9 s 847 ms; 33 tasks (17 executed, 16 up-to-date); 9 pre-existing warnings + No signingConfig; no ERROR
-install: 03:06:50.849–03:06:51.491; updateTime 1797620810579 = 03:06:50.579 +08; firstInstallTime 1797501348643 unchanged; single install -r
-cold start: 03:06:51.803–03:06:52.284; Mission ID #225; app com.asmh1989.dshremote EntryAbility
-after captures: no rebuild, no reinstall; HAP hash/size/mtime unchanged through 04-final-list (03:07:40) and artifact freeze.
-baseline before P2-05a: P2-04f final HAP ff12eb36cf68e6ee9da4f22199536b3db36e4d7e5a7af315276665701239f4fc / 4,035,235 B / 02:40:08.282 (replaced by this slice HAP; P2-04f evidence remains historical and untouched).
+FINAL path: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+FINAL sha256: 00ae79daf5fa4c43f597ed843cfee55ffabafcb37e53c6b2557d1159c71d480c
+FINAL size: 4,043,722 bytes
+FINAL mtime: 2026-12-19 03:20:18.445 +08
+FINAL build: build2 03:20:05.723–03:20:18.574; BUILD SUCCESSFUL in 12 s 156 ms; CompileArkTS 8 s 854 ms; 33 tasks (17 executed, 16 up-to-date); 9 pre-existing warnings + No signingConfig; no ERROR.
+FINAL install: 03:20:21.258–03:20:21.836; updateTime 1797621620985 = 03:20:20.985 +08; firstInstallTime 1797501348643 unchanged; single build2 install -r.
+FINAL cold start: 03:20:22.201–03:20:22.662; Mission ID #226; com.asmh1989.dshremote EntryAbility.
+final captures: retaken from build2 01–04 at 03:20:30.018/30.489, 03:20:32.953/33.472, 03:20:35.535/36.041, 03:20:38.259/38.746 (+08; XML/JPEG).
+after captures: no rebuild, no reinstall; HAP hash/size/mtime unchanged through artifact freeze.
+
+Superseded build1 (before MF-1; not final): 2e5e16c0c5ceb3beff4136a1be974c5066b33edb6099c2def70b411209f8777b / 4,042,316 B / 03:06:39.898; build1 03:06:26.052–03:06:40.018 (13 s 237 ms; CompileArkTS 9 s 847 ms; 9 warnings; no ERROR); install 03:06:50.849–03:06:51.491 (updateTime 03:06:50.579); coldstart 03:06:51.803–03:06:52.284 (Mission #225). Its 4 captures at 03:07 and red audit target build1; why superseded: red MF-1 (running unreachable from real page because only assistant-text streaming was passed). build1 HAP replaced by build2; no build1 evidence retained as final (apart from historical disclosure/red review).
+baseline before P2-05a: P2-04f final HAP ff12eb36cf68e6ee9da4f22199536b3db36e4d7e5a7af315276665701239f4fc / 4,035,235 B / 02:40:08.282 (historical; untouched).
 signing: unsigned debug HAP (No signingConfig; enableSignTask=false); not for production distribution.

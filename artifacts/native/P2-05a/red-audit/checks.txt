@@ -1,0 +1,139 @@
+== red-verifier P2-05a independent consistency/evidence/semantics checks ==
+generatedAt: 2026-12-18T19:18:58.221Z
+object: author HEAD ebd1ef363c08d093348a15465ae8eb05019ea6a6 (2026-12-19T03:09:55+08:00); feat fa0fc0f7996f7f7ca71d1df0d50d827ec524e65c; baseline 66a7b46b51028f0becae8c23c953d2ae582a05e6
+run point: after red review + acceptance red notes appended; author HEAD evidence unchanged; red-audit 8 files separate from author manifest.
+scope: repo/HAP/TEMP author-facts read-only; no device I/O; no Host write; no credentials content read.
+PASS chain: author commit object/subject — docs(native): P2-05a author evidence for tool callId pairing @ 2026-12-19T03:09:55+08:00
+PASS chain: feat commit object/subject — feat(native): P2-05a tool callId pairing and explicit tool states @ 2026-12-19T03:08:49+08:00
+PASS chain: baseline commit object/subject — docs(native): P2-04f final record and closure references @ 2026-12-19T03:04:41+08:00
+PASS chain: author parent == feat
+PASS chain: feat parent == baseline
+PASS chain: author time +08 03:09:55 — 2026-12-19T03:09:55+08:00
+PASS chain: feat time +08 03:08:49 — 2026-12-19T03:08:49+08:00
+PASS chain: baseline time +08 03:04:41 — 2026-12-19T03:04:41+08:00
+PASS feat scope: exactly 5 files — 5 files
+PASS feat size: +204/-22 — ConversationView.ets 19/11; conversation.ts 79/9; history.ts 4/2; conversation.test.ts 99/0; history.test.ts 3/0
+PASS author scope: 24 P2-05a files + 3 docs = 27 — 27 files
+PASS author size: +983/-0 additions only — +983/-0
+PASS author status: 24 new P2-05a files A + 3 docs M (no D/R) — {"A":24,"M":3}
+PASS feat: only 5 expected files (no docs/HAP/evidence)
+PASS docs: pure additions (acceptance +20, caps +9, workspace +2; 0 deletions) — native-acceptance.md +20/-0; native-capabilities.md +9/-0; native-workspace.md +2/-0
+PASS scope: P2-04f evidence / build outputs / tools / scripts / root README untouched — none
+PASS scope: no non-P2-05a artifacts changed
+PASS worktree: HEAD at author commit — ebd1ef363c08d093348a15465ae8eb05019ea6a6
+PASS author files: exactly 24 top-level files — 24 files
+PASS red-audit: 8 expected red files present — checks.mjs, checks.txt, leak-audit.cjs, leak-audit.json, leak-audit.txt, review.md, tool-callid-focused-red.txt, unit-tests-red.txt
+PASS worktree: only acceptance red notes + red-audit changed (no author/source/HAP changes) — [" M docs/native-acceptance.md","?? artifacts/native/P2-05a/red-audit/"]
+PASS worktree: author HEAD evidence blobs unchanged vs AUTHOR for all 24 files
+PASS HAP: sha256/size/mtime match author final (mtime within 1.5 ms) — 2e5e16c0c5ce… / 4042316 / 2026-12-19 03:06:39.899
+PASS HAP: zip magic PK
+PASS HAP: contains all new state/callId labels and symbols — 调用 ID,运行中,已取消,失败,未知,完成,toolStateLabel,ConversationToolState,toolCallId
+PASS HAP: old 已调用 badge string absent
+PASS HAP built before first capture (mtime < capture 01 XML) — 2026-12-19 03:06:39.899 < 2026-12-19 03:07:00.083
+PASS TEMP build log: BUILD SUCCESSFUL 13 s 237 ms; 33 tasks 17/16; CompileArkTS 9 s 847 ms — p205-build1.log
+PASS TEMP build log: 9 ArkTS warnings, No signingConfig, no ERROR — p205-build1.log
+PASS TEMP: only one P2-05a build log (no discarded build) — p205-build1.log
+PASS TEMP install log: install bundle successfully — p205-install.log
+PASS TEMP coldstart logs: force stop + start ability successfully — p205-cold.log
+PASS TEMP coldstart log: start ability successfully — p205-cold2.log
+PASS TEMP bm fact: updateTime 1797620810579 / firstInstallTime 1797501348643 (unchanged) — p205-bm.txt
+PASS TEMP aa fact: Mission #225 dshremote EntryAbility FOREGROUND — p205-aa.txt
+PASS author build.txt/hap-facts/device-facts state same HAP/lifecycle facts
+PASS author baseline HAP fact P2-04f ff12eb36…/4,035,235 B preserved
+PASS home-stat: 57 keys; identical to P2-04f baseline (size+mtimeMs only)
+PASS home-stat: .credentials.yaml present as stat-only size+mtime, unchanged
+PASS home-stat-diff.txt matches 57/57 same, 0 changed
+PASS no new Host snapshot file in P2-05a (no host-*.json); no host-capture.mjs
+PASS no pairing helper invocation in author device slice: home-stat same and no pairing artifacts
+PASS manifest: 23 rows / 24 files = 23 author + manifest — 23 rows
+PASS manifest: rows == 23 author files except manifest (unique, no red/build\d/temp/PNG) — 23 rows
+PASS manifest: 23/23 sha256 + size match worktree
+PASS manifest: 23/23 sha256 == AUTHOR blob (worktree==author state)
+PASS manifest: 24/24 worktree == AUTHOR blobs (incl. manifest)
+PASS manifest: generatedAt 19:09:53.549Z = 03:09:53 +08 (author state 03:09; pending red)
+PASS manifest: baseline/feat lines match
+PASS manifest: expected red-audit list present but not included
+PASS manifest: P2-05 slice / not P2-05 complete / checkboxes [ ] / not default native
+PASS author files: 16 text files all LF / 0 CR / trailing LF — 16 text
+PASS captures: 4 JPEG + 4 XML, no PNG — 4 JPEG / 4 XML
+PASS images: all 4 JPEG 1320x2232 — 01-coldstart-list.jpeg 1320x2232; 02-b-open.jpeg 1320x2232; 03-tool-expanded.jpeg 1320x2232; 04-final-list.jpeg 1320x2232
+PASS images: 4/4 unique sha256; XML 4/4 unique; no cross-set duplicates
+PASS images: no P2-05a capture recycled from other evidence
+PASS captures: 8 mtimes match author table (within 1.5 ms; XML first, JPEG after, 03:07:xx) — 8 mtimes
+PASS captures: chronological XML/JPEG order 01→02→03→04
+PASS XML parse: 4 dumps valid; all non-empty text arrays
+PASS 01: 24 sessions / Host projects 2 / ungrouped 18 / B title / refresh 03:06 61 ms
+PASS 02: B events 119/用户7/助手5/工具14/隐藏86; 实时连接; two 完成 pwsh cards
+PASS 02: old 已调用 badge absent; user prompt + reply + earliest footer present
+PASS 03: expanded first card 完成/收起/调用 ID/callId/参数; result section below viewport (no 结果/错误结果); no 已调用
+PASS 03: callId == Host baseline seq99/102; preset standard locked; model vigo-dsv41-flash Low; send disabled
+PASS 04: final list 24 sessions, B title unchanged, refresh 03:07 38 ms
+PASS XML 02/03: tap target (250,670) lies inside first tool card text bounds [110,649][307,691] — first card text bounds 110..307 x 649..691; tap (250,670)
+PASS author leak-scan.txt: 19 text / high-risk 0 / baseline 1 (P0-06)
+PASS author test logs: 258/258 (25 files) + focused 21/21
+PASS red test logs: independent rerun 258/258 + focused 21/21, 0 fail
+PASS red test logs: +3 P2-05a conversation cases and history toolCallId assertions present
+PASS Host baseline: parseSessionEventsPage accepts 119 B events/cursor 118; queue idle []
+PASS Host history counts == UI 02/03: events 119 / user 7 / assistant 5 / tools 7+7 / hidden 86 / errors 0 — {"events":119,"user":7,"assistant":5,"reasoning":9,"toolCalls":7,"toolResults":7,"errors":0,"notices":0,"unknownBlocks":0,"hiddenEvents":86}
+PASS Host: 7 tool/call seqs == 23/47/55/72/81/99/108; 7 result seqs == 26/50/58/75/84/102/111
+PASS Host: toolCallId present on all 14 tool entries; callId == detail for calls; result detail remains isError text; all isError=false
+PASS Host: seq99 callId == seq102 message.toolCallId == call_324881207fca483c9d8081e4 (capture 03)
+PASS Host: 7 callIds all unique; calls+results map 1:1 by exact id
+PASS Host conversation: 28 items / user 7 / assistant 5 / tool 7 / toolCount 7; all 7 cards success, hasResult, pwsh — call_f3d84a2c28db4f32aa0fe02c,call_77a9416a43994c88878b4920,call_62cc5122e8d745339cefcfe6,call_66248489b1244636b595714d,call_74a2279b9f8a4a7c87f2dd0f,call_324881207fca483c9d8081e4,call_dedf5d24850a486a84478209
+PASS Host conversation: exact mapping seq23/47/55/72/81/99/108 → result cats; seq99 result starts P1: 200 / args 老屋
+PASS Host conversation: tool row keys end :success; 28 keys unique; repeated build deep-equal; non-tool keys unchanged
+PASS Host: no orphan result and no pending call on B (7 exact pairs; 14 tool entries -> 7 cards)
+PASS exact pairing: out-of-order same-name results attach by callId (args/results/callId/state)
+PASS orphan: explicit unknown id → orphan keeps callId/result/args empty/hasResult/success; same-name pending NOT consumed
+PASS exact pairing ignores name for explicit id: different speaker name still pairs by id
+PASS duplicate explicit result: second same-id result is orphan, does not overwrite matched call
+PASS result-before-call limitation: forward result is orphan; call stays pending (Host order is call→result)
+PASS legacy no-id fallback retained: same-name LIFO pairs last call first; following orphan stays explicit; args/result unchanged
+PASS empty/missing toolCallId result falls back to legacy name/LIFO (preserved compatibility)
+PASS error result: state error, resultIsError true, resultDetail kept; label 失败; key :error
+PASS labels: 完成/失败/运行中/已取消/未知 + unknown input → 未知
+PASS states: streaming→running; idle→unknown; later aborted→canceled; later interrupted→unknown; pending never success
+PASS states: aborted overrides streaming; earlier aborted notice (seq <= call.seq) ignored; keys differ per state
+PASS state precedence: a later explicit result wins (success/error) even if an aborted notice precedes it; documented rule
+PASS Q-L3/R-L2 disclosed heuristic: an earlier unresolved pending call is marked canceled by a later turn aborted notice (not turn-scoped)
+PASS key/ForEach: state appended to base key for tool rows only; base key deterministic; state change changes key
+PASS regression: baseline 66a7b46 vs current on Host B: counts/old entry+tool fields identical (minus new state/key suffix/toolCallId)
+PASS regression: legacy no-id corpus baseline vs current old fields + LIFO identical (only state/key suffix new)
+PASS legacy tests still present in conversation.test.ts (no id tests / original tool tests unchanged)
+PASS source: explicit-id branch matches only pending callId; legacy branch retains name/LIFO; orphan keeps resultCallId
+PASS source: state precedence result→error/success; pending aborted→canceled; interrupted→unknown; streaming→running; else unknown
+PASS source: state appended to tool row key; ConversationView ForEach key uses item.key; badge always state+label; 调用 ID before args
+PASS source: old 已调用 badge removed; expanded-state remains local @State (low R-L1 reset on state-key change)
+PASS source: toolStateLabel exported and maps all five states (+unknown fallback)
+PASS wiring: ConversationView passes streaming: this.streaming into buildConversation; page passes streaming: this.convStreaming
+PASS wiring: ConversationView call does NOT receive composerTurnRunning / turn-running signal; only convStreaming
+PASS wiring: convStreamingPlain=true only on assistant-stream start/chunk; false on assistant/message/turn/end
+PASS MF-1 evidence A: all 7 Host tool/call events are immediately preceded by assistant/message (which resets convStreamingPlain=false) and followed by job/registered — 7/7
+PASS MF-1 evidence B: pending call with page’s real tool-window streaming=false derives unknown, not running; streaming=true only in pure unit fixture
+PASS MF-1 evidence C: turn-running helper isTurnRunningFromRecords exists and returns true on tool/call; composerTurnRunning is computed at :3828 but not passed to ConversationView
+PASS docs author: acceptance P2-05a top block / P2 row / §4Y / §4Y.1 / pending state present
+PASS docs author: P2/P1-05 checkboxes remain [ ]; P2-05/P2-04 NOT complete; not default native
+PASS docs author: README declares slice only, no questions/approval/summary grouping/retry/cancel
+PASS docs author: caps §26 + workspace note added; no other docs section changed
+PASS docs author: caps §26 has no trailing LF (D-2 low newline hygiene); author files otherwise LF
+PASS docs author: README Q-L1..Q-L9 all present; Q-L3 discloses old-pending-vs-later-aborted; Q-L6 legacy fallback; Q-L9 no red must-fix claim only "待 red"
+PASS docs author: README §7 red PENDING; §8 commit chain baseline→feat→author→red→closure→final; manifest/count claims present
+PASS D-1 evidence count: manifest says 18 text files while leak-scan.txt/acceptance say 19; actual scope = 19
+PASS red notes: acceptance worktree has §4Y.2 red conclusion + top/P2 row/ledger red entries; only additions vs AUTHOR
+PASS red notes: acceptance diff vs AUTHOR is red insertions + only the P2 row status append (≤1 replaced line; §4Y.1 intact) — [{"add":18,"del":1}]
+PASS red notes: author §4Y.1 evidence block (all bullets through pending status) is byte-identical in worktree
+PASS red notes: no NEW raw user-profile path occurrences (author baseline counts preserved) — root 11→11; forward 0→0
+PASS red leak-audit: pass=true, known-secret 0, new high-risk 0, new full-path 0, screenshots 0/0, 4/4 unique — {"pass":true,"secret":0,"hrBase":0,"hrNew":0,"newPath":0,"unique":4}
+
+checks: 121 total, 121 pass, 0 fail, 7 soft
+soft / findings:
+  [R-L3] fallback/order edges: no forward pairing (result-before-call is orphan+pending); legacy no-id result fallback scans all pending incl. explicit-id calls; duplicate callIds LIFO; real-history unknown-id orphan title is 工具 · 工具结果 (cosmetic); all disclosed/limited, B has none.
+  [R-L2] state post-pass is not turn-scoped: old pending call can be canceled/unknown by a later turn notice, or running if later streaming; result-after-abort precedence ignored abort. Author discloses Q-L3; normal Host resolves results before turn/end; B all 7 resolved.
+  [R-L1] low UX: ConversationRow @State expanded is local; state change replaces row key (base:state) so ForEach recreates the row and collapses an expanded pending/running tool card when its state changes to success/error (key change is what makes state refresh work). Capture 03 is a static success card; not device-tested. Suggest lifting expansion state keyed by base key/callId in a follow-up; non-blocking.
+  [MF-1] MUST-FIX: running state is wired to ConversationView.streaming (assistant-text streaming), not actual turn/tool-running. In real Host order assistant/message→tool/call (seq98→99 etc), convStreamingPlain=false, so pending tool between call and result derives unknown (未知), never 运行中. Unit test only passes {streaming:true} directly; page never passes composerTurnRunning/isTurnRunningFromRecords. P2-05 requires running/成功/失败/取消/未知 displayed. Fix: pass a real turn/tool-running signal (composerTurnRunning/isTurnRunningFromRecords) to buildConversation/ConversationView, keep text-stream flag separate, test wiring, rebuild/reinstall.
+  [D-2] doc/evidence hygiene low: docs/native-capabilities.md §26 added without trailing LF (baseline had LF); pure newline hygiene, no semantic effect; optional lead cleanup + manifest/leak recompute.
+  [D-1] evidence/doc low: manifest.txt line 13 says author leak scan 18 text files; leak-scan.txt line 3 + acceptance §4Y.1 line 2146 say 19; actual scanner scope (12 P2-05a text + 7 changed docs/sources/tests) = 19. Doc-only count mismatch; no scan/security effect; lead/author reconcile at closure/final manifest recompute.
+  [leak] red leak-audit includes all red-audit text (except self outputs) + acceptance red notes + XML + whole repo; known-secret 0; high-risk new 0 (baseline per output); new full-path 0; screenshots 4/4 unique; no .credentials.yaml content read.
+review findings: 1 must-fix (MF-1 running not wired to real turn/tool execution) + 3 low (R-L1 expanded resets, R-L2 turn-scoping/precedence, R-L3 fallback/order edges) + 2 doc low (D-1 count 18 vs 19, D-2 caps EOF LF).
+stats: author 24 files (23 rows / 24 files incl manifest); red-audit 8 files; HAP unchanged 2e5e16c0…/4,042,316 B; 4 JPEG/4 XML 1320x2232 unique; Host B 119 events/7 exact pairs/all success; unit 258/258 + focused 21/21 rerun separately.
+note: author manifest does not include red-audit; closure/final must recompute manifest (expected 31 rows/32 files = 23 author + 8 red + manifest; final record may add closure-check).

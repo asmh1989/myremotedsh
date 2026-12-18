@@ -102,6 +102,20 @@ import {
   describeRenameFailure,
   parseSessionRenameValue,
 } from '../core/sessions/session-rename';
+import {
+  ArchiveReadback,
+  ArchivedPartition,
+  WorkspaceFollowApply,
+  WorkspaceFollowState,
+  applyWorkspaceFollowFrame,
+  archiveEndpointFor,
+  buildArchiveSessionArgs,
+  classifyArchiveReadback,
+  describeArchiveFailure,
+  emptyWorkspaceFollowState,
+  parseArchiveValue,
+  partitionSessionsByArchived,
+} from '../core/sessions/session-archive';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteNative';
@@ -236,6 +250,32 @@ export struct NativeWorkspacePage {
   private pendingRenameTitle: string = '';
   private renameStartedAt: number = 0;
 
+  // P1-04d: archive/restore (workspace/follow archived set + one write RPC +
+  // fresh workspace/follow baseline readback). The default view hides archived
+  // rows; the archived view is a local view over the same session/list snapshot.
+  @State archivedIds: string[] = [];
+  @State showArchived: boolean = false;
+  @State wsFollowState: string = 'off'; // off | connecting | ready | error
+  @State sessionMenuArchived: boolean = false;
+  @State archiveOpen: boolean = false;
+  @State archiveBusy: boolean = false;
+  @State archivePhase: string = 'idle'; // idle | submitting | readback | success | rejected | uncertain | mismatch | missing
+  @State archiveError: string = '';
+  @State archiveMessage: string = '';
+  @State archiveTargetId: string = '';
+  @State archiveTargetTitle: string = '';
+  @State archiveTargetCwd: string = '';
+  @State archiveDesiredArchived: boolean = true;
+  @State archiveNoticeSessionId: string = '';
+  @State archiveNoticeMessage: string = '';
+  @State archiveNoticeArchived: boolean = true;
+  @State archiveNoticeCount: number = 0;
+  private wsMux: NativeMuxClient | null = null;
+  private wsFollowId: string = '';
+  private wsToken: number = 0;
+  private wsFollow: WorkspaceFollowState = emptyWorkspaceFollowState();
+  private archiveStartedAt: number = 0;
+
   // P0-04 read-only history (session/events)
   @State historySessionId: string = '';
   @State historyTitle: string = '';
@@ -306,6 +346,7 @@ export struct NativeWorkspacePage {
   aboutToDisappear(): void {
     this.backController.setHandler(null);
     this.stopConversationFollow();
+    this.stopWorkspaceFollow();
     this.disposed = true;
     this.attempt += 1;
     this.listToken += 1;
@@ -409,6 +450,7 @@ export struct NativeWorkspacePage {
     if (report.phase === 'ready' && report.faultMode === 'none') {
       this.screen = 'list';
       this.loadSessions();
+      this.startWorkspaceFollow();
     } else if (report.phase !== 'ready') {
       this.screen = 'check';
       this.listToken += 1;
@@ -439,6 +481,9 @@ export struct NativeWorkspacePage {
       this.loadHistory();
     } else if (this.screen === 'list') {
       this.loadSessions();
+      if (!this.archiveBusy) {
+        this.startWorkspaceFollow();
+      }
     } else {
       this.retry();
     }
@@ -760,10 +805,12 @@ export struct NativeWorkspacePage {
   // -------------------------------------------------------------------------
 
   private sessionBrowser(): SessionBrowserView {
+    const partition: ArchivedPartition = partitionSessionsByArchived(this.sessions, this.archivedIds);
+    const pool: SessionSummary[] = this.showArchived ? partition.archived : partition.active;
     return buildSessionBrowser(
-      this.sessions,
+      pool,
       this.sessionQuery,
-      this.sessionFilter,
+      this.showArchived ? 'all' : this.sessionFilter,
       this.collapsedProjects,
       this.pinnedProjects,
     );
@@ -774,12 +821,18 @@ export struct NativeWorkspacePage {
   }
 
   private setSessionFilter(next: string): void {
+    this.showArchived = false;
     this.sessionFilter = normalizeStatusFilter(next);
+  }
+
+  private toggleArchivedView(): void {
+    this.showArchived = !this.showArchived;
   }
 
   private clearSessionFilters(): void {
     this.sessionQuery = '';
     this.sessionFilter = 'all';
+    this.showArchived = false;
   }
 
   private toggleProjectCollapsed(key: string): void {
@@ -794,6 +847,61 @@ export struct NativeWorkspacePage {
     return sessionStatusFilterLabel(normalizeStatusFilter(this.sessionFilter));
   }
 
+  private archiveStatusLabel(): string {
+    if (this.wsFollowState === 'ready') {
+      return `workspace/follow 已连通 · 已归档 ${this.archivedIds.length}`;
+    }
+    if (this.wsFollowState === 'connecting') {
+      return 'workspace/follow 连接中…';
+    }
+    if (this.wsFollowState === 'error') {
+      return 'workspace/follow 回读失败（刷新可重试）';
+    }
+    return 'workspace/follow 未启动';
+  }
+
+  private listSummaryText(): string {
+    const browser: SessionBrowserView = this.sessionBrowser();
+    const archived: number = this.archivedIds.length;
+    if (this.showArchived) {
+      return browser.hasSearchOrFilter
+        ? `匹配 ${browser.matched} / ${browser.total} 个已归档会话 · ${browser.groupCount} 个项目`
+        : `已归档 ${archived} 个会话 · ${browser.groupCount} 个项目`;
+    }
+    if (browser.hasSearchOrFilter) {
+      return `匹配 ${browser.matched} / ${browser.total} · ${browser.groupCount} 个项目`;
+    }
+    if (archived > 0) {
+      return `共 ${browser.total} 个活跃会话 · 已归档 ${archived} · ${browser.groupCount} 个项目`;
+    }
+    return `共 ${browser.total} 个会话 · ${browser.groupCount} 个项目`;
+  }
+
+  private filterDetailText(): string {
+    const browser: SessionBrowserView = this.sessionBrowser();
+    if (this.showArchived) {
+      return `视图：已归档 · 匹配中运行中 ${browser.running} · 空对话 ${browser.blank} · 仅当前列表`;
+    }
+    return `状态筛选：${this.activeFilterLabel()} · 匹配中运行中 ${browser.running} · 空对话 ${browser.blank} · 仅当前列表`;
+  }
+
+  private noMatchMessage(): string {
+    const query: string = this.sessionQuery.trim();
+    if (this.showArchived) {
+      if (query.length > 0) {
+        return `已归档视图中没有符合“${query}”的会话；搜索仅作用于当前已加载的 ${this.sessions.length} 个会话。`;
+      }
+      return '当前没有已归档会话；归档状态来自 workspace/follow 基线，归档不会删除会话或消息。';
+    }
+    if (query.length > 0) {
+      return `没有符合“${query}”${this.sessionFilter !== 'all' ? ' 且状态为“' + this.activeFilterLabel() + '”' : ''} 的会话；搜索/筛选仅作用于当前已加载的 ${this.sessions.length} 个会话。`;
+    }
+    if (this.archivedIds.length > 0 && this.sessionFilter === 'all') {
+      return `当前没有活跃会话（已归档 ${this.archivedIds.length} 个）；请切到「已归档」查看或恢复。`;
+    }
+    return `当前状态筛选“${this.activeFilterLabel()}”下没有会话；筛选仅作用于当前已加载的 ${this.sessions.length} 个会话。`;
+  }
+
   /**
    * ArkUI ForEach diffs by key alone: a project key that stays the same while
    * its matched rows change would keep stale children (observed on device when
@@ -803,10 +911,11 @@ export struct NativeWorkspacePage {
    */
   private projectRenderKey(group: SessionBrowserGroup): string {
     const browser: SessionBrowserView = this.sessionBrowser();
-    return `${this.listVersion}|${browser.query}|${this.sessionFilter}|${group.key}|`
+    return `${this.listVersion}|${browser.query}|${this.sessionFilter}|${this.showArchived ? 'v' : 'a'}|${this.archivedIds.join(',')}|${group.key}|`
       + `${group.collapsed ? 'c' : 'e'}|${group.pinned ? 'p' : 'n'}|${group.matchedCount}|${group.sessions.length}|`
       + `${this.createBusy ? 'b' : 'i'}|${this.createTargetKey}|${this.createPhase}|`
-      + `${this.renameBusy ? 'r' : 'n'}|${this.renameOpen ? 'o' : 'c'}|${this.sessionMenuOpen ? 'm' : 'x'}|${this.renamePhase}`;
+      + `${this.renameBusy ? 'r' : 'n'}|${this.renameOpen ? 'o' : 'c'}|${this.sessionMenuOpen ? 'm' : 'x'}|${this.renamePhase}|`
+      + `${this.archiveBusy ? 'B' : 'b'}|${this.archiveOpen ? 'A' : 'a'}|${this.archivePhase}`;
   }
 
   // -------------------------------------------------------------------------
@@ -816,7 +925,7 @@ export struct NativeWorkspacePage {
 
   private isCreateBlocked(): boolean {
     return this.createBusy || this.createPhase === 'error' || this.createPhase === 'uncertain'
-      || this.renameBusy || this.renameOpen || this.sessionMenuOpen;
+      || this.renameBusy || this.renameOpen || this.sessionMenuOpen || this.archiveBusy || this.archiveOpen;
   }
 
   private newSessionInGroup(group: SessionBrowserGroup): void {
@@ -825,6 +934,9 @@ export struct NativeWorkspacePage {
     }
     if (this.renamePhase === 'success') {
       this.dismissRenameNotice();
+    }
+    if (this.archivePhase === 'success') {
+      this.dismissArchiveNotice();
     }
     if (group.isNoProject || group.cwd.length === 0) {
       this.createPhase = 'error';
@@ -963,7 +1075,8 @@ export struct NativeWorkspacePage {
   // -------------------------------------------------------------------------
 
   private openSessionMenu(item: SessionSummary, group: SessionBrowserGroup): void {
-    if (this.disposed || this.createBusy || this.renameBusy || this.renameOpen || this.sessionMenuOpen) {
+    if (this.disposed || this.createBusy || this.renameBusy || this.renameOpen || this.sessionMenuOpen
+      || this.archiveBusy || this.archiveOpen) {
       return;
     }
     this.sessionMenuId = item.sessionId;
@@ -971,11 +1084,12 @@ export struct NativeWorkspacePage {
     this.sessionMenuRawTitle = item.title;
     this.sessionMenuGroup = group.name;
     this.sessionMenuCwd = sessionDisplayPath(item.cwd);
+    this.sessionMenuArchived = this.archivedIds.includes(item.sessionId);
     this.sessionMenuOpen = true;
   }
 
   private closeSessionMenu(): void {
-    if (this.renameBusy || this.renameOpen) {
+    if (this.renameBusy || this.renameOpen || this.archiveBusy || this.archiveOpen) {
       return;
     }
     this.sessionMenuOpen = false;
@@ -987,6 +1101,9 @@ export struct NativeWorkspacePage {
     }
     if (this.createPhase === 'success') {
       this.dismissCreateNotice();
+    }
+    if (this.archivePhase === 'success') {
+      this.dismissArchiveNotice();
     }
     this.sessionMenuOpen = false;
     this.renameTargetId = this.sessionMenuId;
@@ -1002,6 +1119,238 @@ export struct NativeWorkspacePage {
     this.pendingRenameId = '';
     this.pendingRenameTitle = '';
     this.renameStartedAt = 0;
+  }
+
+  // -------------------------------------------------------------------------
+  // P1-04d: archive/restore. One explicit write RPC, then a fresh
+  // workspace/follow baseline must show the expected archived membership.
+  // No optimistic hide and no automatic retry on rejection/uncertainty.
+  // -------------------------------------------------------------------------
+
+  private archiveActionLabel(): string {
+    return this.archiveDesiredArchived ? '归档' : '恢复';
+  }
+
+  private archivePrimaryLabel(): string {
+    if (this.archivePhase === 'submitting') {
+      return `正在${this.archiveActionLabel()}…`;
+    }
+    if (this.archivePhase === 'readback') {
+      return '正在回读归档集合…';
+    }
+    if (this.archivePhase === 'rejected') {
+      return `重新${this.archiveActionLabel()}`;
+    }
+    if (this.archivePhase === 'uncertain' || this.archivePhase === 'mismatch' || this.archivePhase === 'missing') {
+      return '重新读取归档状态';
+    }
+    return `确认${this.archiveActionLabel()}`;
+  }
+
+  private archivePrimaryEnabled(): boolean {
+    return !this.archiveBusy && this.archiveTargetId.length > 0;
+  }
+
+  private archiveIsReadbackOnly(): boolean {
+    return this.archivePhase === 'uncertain' || this.archivePhase === 'mismatch' || this.archivePhase === 'missing';
+  }
+
+  private beginArchiveFromMenu(): void {
+    if (this.archiveBusy || this.sessionMenuId.length === 0) {
+      return;
+    }
+    if (this.createPhase === 'success') {
+      this.dismissCreateNotice();
+    }
+    if (this.renamePhase === 'success') {
+      this.dismissRenameNotice();
+    }
+    if (this.archivePhase === 'success') {
+      this.dismissArchiveNotice();
+    }
+    this.sessionMenuOpen = false;
+    this.archiveTargetId = this.sessionMenuId;
+    this.archiveTargetTitle = this.sessionMenuTitle;
+    this.archiveTargetCwd = this.sessionMenuCwd;
+    this.archiveDesiredArchived = !this.sessionMenuArchived;
+    this.archiveError = '';
+    this.archiveMessage = '';
+    this.archivePhase = 'idle';
+    this.archiveBusy = false;
+    this.archiveOpen = true;
+    this.archiveStartedAt = 0;
+    this.archiveNoticeSessionId = '';
+    this.archiveNoticeMessage = '';
+  }
+
+  private closeArchiveDialog(): void {
+    if (this.archiveBusy) {
+      return;
+    }
+    this.archiveOpen = false;
+    this.archivePhase = 'idle';
+    this.archiveError = '';
+    this.archiveMessage = '';
+    this.archiveTargetId = '';
+    this.archiveTargetTitle = '';
+    this.archiveTargetCwd = '';
+    this.archiveStartedAt = 0;
+  }
+
+  private submitArchive(): void {
+    if (this.archiveBusy) {
+      return;
+    }
+    const targetId: string = this.archiveTargetId;
+    if (targetId.length === 0) {
+      this.archiveError = `${this.archiveActionLabel()}目标缺失；请关闭后重新长按会话。`;
+      return;
+    }
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed) {
+      return;
+    }
+    const desired: boolean = this.archiveDesiredArchived;
+    const endpoint: string = archiveEndpointFor(desired);
+    this.archiveBusy = true;
+    this.archivePhase = 'submitting';
+    this.archiveError = '';
+    this.archiveMessage = `正在提交${this.archiveActionLabel()}（只发一次 ${endpoint}，不自动重试）…`;
+    this.archiveStartedAt = Date.now();
+    sdk.call(endpoint, buildArchiveSessionArgs(targetId), 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed) {
+        return;
+      }
+      if (!outcome.ok) {
+        this.archiveBusy = false;
+        this.archiveMessage = '';
+        const error = outcome.businessError;
+        if (error !== null) {
+          this.archivePhase = 'rejected';
+          this.archiveError = describeArchiveFailure(error.code, error.message, desired);
+        } else {
+          this.archivePhase = 'uncertain';
+          this.archiveError = `${this.archiveActionLabel()}回执不确定（${outcome.message}）；未自动重试。请点「重新读取归档状态」核对 workspace/follow 基线。`;
+        }
+        hilog.warn(DOMAIN, TAG, 'native archive write failed: phase=%{public}s status=%{public}d', outcome.phase, outcome.status);
+        return;
+      }
+      const accepted: string[] | null = parseArchiveValue(outcome.value);
+      if (accepted === null) {
+        this.archiveBusy = false;
+        this.archivePhase = 'uncertain';
+        this.archiveMessage = '';
+        this.archiveError = `${endpoint} 响应缺少有效 archivedSessionIds（协议异常）；未自动重试。请点「重新读取归档状态」核对当前归档集合。`;
+        hilog.warn(DOMAIN, TAG, 'native archive write invalid response shape');
+        return;
+      }
+      this.archivePhase = 'readback';
+      this.archiveMessage = `服务端已接受${this.archiveActionLabel()}（archivedSessionIds ${accepted.length} 项）；正在用 workspace/follow 新基线回读核对…`;
+      this.startWorkspaceFollow();
+      if (this.wsFollowState === 'off') {
+        this.failArchiveReadback('workspace/follow 未能启动');
+      }
+    }).catch(() => {
+      if (this.disposed) {
+        return;
+      }
+      this.archiveBusy = false;
+      this.archivePhase = 'uncertain';
+      this.archiveMessage = '';
+      this.archiveError = `${endpoint} 调用异常（未收到有效回执）；未自动重试。请点「重新读取归档状态」核对 workspace/follow 基线。`;
+      hilog.warn(DOMAIN, TAG, 'native archive write rejected');
+    });
+  }
+
+  private failArchiveReadback(reason: string): void {
+    if (!this.archiveBusy || this.archivePhase !== 'readback') {
+      return;
+    }
+    this.archiveBusy = false;
+    this.archivePhase = 'uncertain';
+    this.archiveMessage = '';
+    this.archiveError = `已提交${this.archiveActionLabel()}请求，但 workspace/follow 回读失败（${reason}）；未自动重试。请点「重新读取归档状态」核对。`;
+  }
+
+  private finishArchiveReadback(): void {
+    if (!this.archiveBusy || this.archivePhase !== 'readback') {
+      return;
+    }
+    const sid: string = this.archiveTargetId;
+    const desired: boolean = this.archiveDesiredArchived;
+    const title: string = this.archiveTargetTitle;
+    const present: boolean = !this.listLoaded || this.sessions.some((item: SessionSummary) => item.sessionId === sid);
+    const result: ArchiveReadback = classifyArchiveReadback(this.wsFollow, sid, desired, present);
+    const elapsed: number = Math.max(0, Date.now() - this.archiveStartedAt);
+    this.archiveBusy = false;
+    if (result.kind === 'verified') {
+      this.archiveOpen = false;
+      this.archivePhase = 'success';
+      this.archiveError = '';
+      this.archiveMessage = '';
+      this.archiveTargetId = '';
+      this.archiveTargetTitle = '';
+      this.archiveTargetCwd = '';
+      this.archiveStartedAt = 0;
+      this.archiveNoticeSessionId = sid;
+      this.archiveNoticeArchived = desired;
+      this.archiveNoticeCount = result.archivedCount;
+      if (!desired && this.showArchived && this.wsFollow.archivedSessionIds.length === 0) {
+        // Restoring the last archived row leaves no archived content; return to
+        // the default list so the success notice and the restored row are visible.
+        this.showArchived = false;
+      }
+      this.archiveNoticeMessage = `${desired ? '已归档' : '已恢复'}并回读：${title.length > 0 ? title : shortSessionId(sid)}（archived ${result.archivedCount} 项 · ${elapsed} ms）`;
+      hilog.info(DOMAIN, TAG, 'native archive verified: desired=%{public}s archivedCount=%{public}d', String(desired), result.archivedCount);
+      return;
+    }
+    this.archiveMessage = '';
+    if (result.kind === 'missing') {
+      this.archivePhase = 'missing';
+      this.archiveError = `已提交${this.archiveActionLabel()}请求，但回读时当前 session/list 未找到会话（${shortSessionId(sid)}）；未自动重试。请点「重新读取归档状态」确认。`;
+      return;
+    }
+    this.archivePhase = 'mismatch';
+    if (result.kind === 'still-archived') {
+      this.archiveError = `已提交恢复请求，但 workspace/follow 回读仍显示该会话已归档（archived ${result.archivedCount} 项）；未自动重试。请点「重新读取归档状态」确认。`;
+    } else {
+      this.archiveError = `已提交归档请求，但 workspace/follow 回读仍显示该会话未归档（archived ${result.archivedCount} 项）；未自动重试。请点「重新读取归档状态」确认。`;
+    }
+  }
+
+  private retryArchiveReadback(): void {
+    if (this.archiveBusy) {
+      return;
+    }
+    if (this.archivePhase === 'rejected' || this.archivePhase === 'idle') {
+      this.submitArchive();
+      return;
+    }
+    this.archiveBusy = true;
+    this.archivePhase = 'readback';
+    this.archiveError = '';
+    this.archiveMessage = '正在重新打开 workspace/follow 回读归档集合…';
+    this.startWorkspaceFollow();
+    if (this.wsFollowState === 'off') {
+      this.failArchiveReadback('workspace/follow 未能启动');
+    }
+  }
+
+  private dismissArchiveNotice(): void {
+    if (this.archivePhase === 'success') {
+      this.archivePhase = 'idle';
+      this.archiveNoticeSessionId = '';
+      this.archiveNoticeMessage = '';
+      this.archiveNoticeArchived = true;
+      this.archiveNoticeCount = 0;
+    }
+  }
+
+  private openArchiveNoticeView(): void {
+    const archivedView: boolean = this.archiveNoticeArchived;
+    this.dismissArchiveNotice();
+    this.showArchived = archivedView;
+    this.sessionFilter = 'all';
   }
 
   private closeRenameDialog(): void {
@@ -1205,6 +1554,146 @@ export struct NativeWorkspacePage {
       return;
     }
     this.openHistory(item);
+  }
+
+  // ---------------------------------------------------------------------------
+  // P1-04d: workspace/follow subscription (archived/pinned sets only).
+  // First baseline is the readback source; a reconnect gets a fresh baseline.
+  // ---------------------------------------------------------------------------
+
+  private stopWorkspaceFollow(): void {
+    this.wsToken += 1;
+    const mux: NativeMuxClient | null = this.wsMux;
+    this.wsMux = null;
+    this.wsFollowId = '';
+    if (mux !== null) {
+      mux.dispose('p1-workspace-follow-stop').catch(() => {});
+    }
+    this.wsFollowState = 'off';
+  }
+
+  private onWorkspaceFollowFailure(reason: string): void {
+    this.wsFollowState = 'error';
+    hilog.warn(DOMAIN, TAG, 'native workspace follow failed: %{public}s', reason);
+    if (this.archiveBusy && this.archivePhase === 'readback') {
+      this.failArchiveReadback(reason);
+    }
+  }
+
+  private handleWorkspaceFollowFrame(frame: MuxServerFrame, token: number): void {
+    if (this.disposed || token !== this.wsToken) {
+      return;
+    }
+    if (frame.type === 'error' && frame.error !== null) {
+      this.onWorkspaceFollowFailure(`workspace/follow 错误 ${frame.error.code}`);
+      return;
+    }
+    if (frame.type === 'end') {
+      this.onWorkspaceFollowFailure('workspace/follow 已结束');
+      return;
+    }
+    if (frame.type !== 'item' || frame.value === null) {
+      return;
+    }
+    const applied: WorkspaceFollowApply = applyWorkspaceFollowFrame(frame.value, this.wsFollow);
+    if (!applied.ok) {
+      this.onWorkspaceFollowFailure(applied.error);
+      return;
+    }
+    this.wsFollow = applied.state;
+    this.archivedIds = applied.state.archivedSessionIds.slice();
+    this.wsFollowState = 'ready';
+    if (applied.kind === 'baseline' || applied.kind === 'replace') {
+      hilog.info(DOMAIN, TAG, 'native workspace follow ready: items=%{public}d archived=%{public}d', applied.state.items.length, applied.state.archivedSessionIds.length);
+    }
+    if ((applied.kind === 'baseline' || applied.kind === 'replace') && this.archiveBusy && this.archivePhase === 'readback') {
+      this.finishArchiveReadback();
+    }
+  }
+
+  private startWorkspaceFollow(): void {
+    this.stopWorkspaceFollow();
+    if (this.disposed || this.phase !== 'ready') {
+      return;
+    }
+    const token: number = this.wsToken;
+    this.wsFollow = emptyWorkspaceFollowState();
+    this.wsFollowState = 'connecting';
+    const mux: NativeMuxClient = new NativeMuxClient(this.origin);
+    this.wsMux = mux;
+    const callbacks: MuxCallbacks = {
+      onOpen: () => {
+        if (this.disposed || token !== this.wsToken) {
+          return;
+        }
+        this.wsFollowId = 'ws-follow-' + token.toString(36) + '-' + Date.now().toString(36);
+        const text: string = buildMuxOpen(this.wsFollowId, 'workspace/follow', {});
+        mux.send(text).then((ok: boolean) => {
+          if (this.disposed || token !== this.wsToken) {
+            return;
+          }
+          if (!ok) {
+            this.onWorkspaceFollowFailure('workspace/follow open 发送失败');
+          }
+        }).catch(() => {
+          if (this.disposed || token !== this.wsToken) {
+            return;
+          }
+          this.onWorkspaceFollowFailure('workspace/follow open 发送异常');
+        });
+      },
+      onHeaders: () => {
+        // Headers are transport details; the list view only shows archived sets.
+      },
+      onText: (text: string) => {
+        if (this.disposed || token !== this.wsToken) {
+          return;
+        }
+        const outcome = parseMuxServerFrame(text);
+        if (!outcome.ok || outcome.frame === null) {
+          return;
+        }
+        const frame: MuxServerFrame = outcome.frame;
+        if (this.wsFollowId.length > 0 && frame.streamId === this.wsFollowId) {
+          this.handleWorkspaceFollowFrame(frame, token);
+        }
+      },
+      onBinary: () => {
+        // workspace/follow frames are text.
+      },
+      onClosed: (code: number, reason: string) => {
+        if (this.disposed || token !== this.wsToken) {
+          return;
+        }
+        this.onWorkspaceFollowFailure(`连接关闭（${code}）`);
+      },
+      onError: (code: number, data: string, message: string) => {
+        if (this.disposed || token !== this.wsToken) {
+          return;
+        }
+        this.onWorkspaceFollowFailure(`连接错误（${code}）`);
+      },
+      onTimeout: (phase: string) => {
+        if (this.disposed || token !== this.wsToken) {
+          return;
+        }
+        this.onWorkspaceFollowFailure(`超时（${phase}）`);
+      },
+    };
+    const options: MuxConnectOptions = { cookie: true, originPort: true };
+    mux.connect(callbacks, options).then((requested: boolean) => {
+      if (this.disposed || token !== this.wsToken) {
+        return;
+      }
+      if (!requested) {
+        this.onWorkspaceFollowFailure('连接未发起');
+      }
+    }).catch(() => {
+      if (this.disposed || token !== this.wsToken) {
+        return;
+      }
+      this.onWorkspaceFollowFailure('连接异常');
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -1495,6 +1984,9 @@ export struct NativeWorkspacePage {
     this.historyOlderLoading = false;
     this.screen = 'list';
     this.loadSessions();
+    if (!this.archiveBusy) {
+      this.startWorkspaceFollow();
+    }
   }
 
   private resetHistoryCounts(): void {
@@ -2453,7 +2945,7 @@ export struct NativeWorkspacePage {
           .onChange((value: string) => {
             this.onSessionQueryChange(value);
           })
-        if (this.sessionQuery.length > 0 || this.sessionFilter !== 'all') {
+        if (this.sessionQuery.length > 0 || this.sessionFilter !== 'all' || this.showArchived) {
           Text('清除')
             .id('session-clear')
             .fontSize(13)
@@ -2478,11 +2970,33 @@ export struct NativeWorkspacePage {
         this.SessionFilterChip('all', '全部')
         this.SessionFilterChip('running', '运行中')
         this.SessionFilterChip('blank', '空对话')
+        Text(`已归档 ${this.archivedIds.length}`)
+          .id('session-filter-archived')
+          .fontSize(12)
+          .fontWeight(this.showArchived ? FontWeight.Medium : FontWeight.Regular)
+          .fontColor(this.showArchived ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
+          .height(44)
+          .padding({ left: 14, right: 14 })
+          .textAlign(TextAlign.Center)
+          .backgroundColor(this.showArchived ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
+          .borderRadius(22)
+          .border({ width: 1, color: this.showArchived ? $r('app.color.brand_border') : $r('app.color.border') })
+          .accessibilityText(`查看已归档会话，${this.archivedIds.length} 个${this.showArchived ? '，已选中' : ''}`)
+          .onClick(() => {
+            this.toggleArchivedView();
+          })
       }
       .width('100%')
       .alignItems(VerticalAlign.Center)
 
       Text('搜索范围：标题 / 目录 / 会话 ID，仅本机当前已加载列表；不调用 session/search、不搜索消息正文。')
+        .fontSize(TYPE_MICRO.size)
+        .fontColor($r('app.color.text_tertiary'))
+        .lineHeight(16)
+        .width('100%')
+
+      Text(`归档状态：${this.archiveStatusLabel()}；归档/恢复只改 workspace 归档集合，不删除会话或消息；默认列表隐藏已归档行，「已归档」视图可查看并恢复。`)
+        .id('archive-status')
         .fontSize(TYPE_MICRO.size)
         .fontColor($r('app.color.text_tertiary'))
         .lineHeight(16)
@@ -2547,9 +3061,7 @@ export struct NativeWorkspacePage {
             .fontSize(16)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
-          Text(this.sessionQuery.trim().length > 0
-            ? `没有符合“${this.sessionQuery.trim()}”${this.sessionFilter !== 'all' ? ' 且状态为“' + this.activeFilterLabel() + '”' : ''} 的会话；搜索/筛选仅作用于当前已加载的 ${this.sessions.length} 个会话。`
-            : `当前状态筛选“${this.activeFilterLabel()}”下没有会话；筛选仅作用于当前已加载的 ${this.sessions.length} 个会话。`)
+          Text(this.noMatchMessage())
             .fontSize(13)
             .fontColor($r('app.color.text_secondary'))
             .lineHeight(20)
@@ -2571,9 +3083,7 @@ export struct NativeWorkspacePage {
         .alignItems(HorizontalAlign.Start)
       } else if (this.listLoaded) {
         Row() {
-          Text(this.sessionBrowser().hasSearchOrFilter
-            ? `匹配 ${this.sessionBrowser().matched} / ${this.sessionBrowser().total} · ${this.sessionBrowser().groupCount} 个项目`
-            : `共 ${this.sessionBrowser().total} 个会话 · ${this.sessionBrowser().groupCount} 个项目`)
+          Text(this.listSummaryText())
             .fontSize(TYPE_CAPTION.size)
             .fontColor($r('app.color.text_secondary'))
             .layoutWeight(1)
@@ -2584,8 +3094,8 @@ export struct NativeWorkspacePage {
         .width('100%')
         .alignItems(VerticalAlign.Center)
 
-        if (this.sessionBrowser().hasSearchOrFilter) {
-          Text(`状态筛选：${this.activeFilterLabel()} · 匹配中运行中 ${this.sessionBrowser().running} · 空对话 ${this.sessionBrowser().blank} · 仅当前列表`)
+        if (this.sessionBrowser().hasSearchOrFilter || this.showArchived) {
+          Text(this.filterDetailText())
             .fontSize(TYPE_MICRO.size)
             .fontColor($r('app.color.text_tertiary'))
             .lineHeight(16)
@@ -2713,6 +3223,60 @@ export struct NativeWorkspacePage {
                 .accessibilityText('关闭重命名成功提示')
                 .onClick(() => {
                   this.dismissRenameNotice();
+                })
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
+          }
+          .width('100%')
+          .padding(12)
+          .backgroundColor($r('app.color.brand_tint'))
+          .borderRadius(14)
+          .border({ width: 1, color: $r('app.color.brand_border') })
+          .alignItems(HorizontalAlign.Start)
+        }
+
+        if (this.archivePhase === 'success') {
+          Column({ space: 6 }) {
+            Text(this.archiveNoticeArchived ? '会话已归档' : '会话已恢复')
+              .fontSize(14)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.brand_text'))
+              .width('100%')
+            Text(this.archiveNoticeMessage)
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(18)
+              .width('100%')
+            Row({ space: 8 }) {
+              Text(this.archiveNoticeArchived ? '查看已归档' : '查看全部会话')
+                .id('archive-open-view')
+                .fontSize(12)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.brand_text'))
+                .height(44)
+                .padding({ left: 14, right: 14 })
+                .textAlign(TextAlign.Center)
+                .backgroundColor($r('app.color.card'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.brand_border') })
+                .accessibilityText(this.archiveNoticeArchived ? '查看已归档会话列表' : '返回全部会话列表')
+                .onClick(() => {
+                  this.openArchiveNoticeView();
+                })
+              Text('关闭')
+                .id('archive-dismiss-notice')
+                .fontSize(12)
+                .fontColor($r('app.color.text_secondary'))
+                .height(44)
+                .padding({ left: 14, right: 14 })
+                .textAlign(TextAlign.Center)
+                .backgroundColor($r('app.color.card'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.border') })
+                .accessibilityText('关闭归档状态提示')
+                .onClick(() => {
+                  this.dismissArchiveNotice();
                 })
             }
             .width('100%')
@@ -2891,7 +3455,7 @@ export struct NativeWorkspacePage {
                 .borderRadius(12)
                 .border({ width: 1, color: $r('app.color.border') })
                 .onClick(() => {
-                  if (this.sessionMenuOpen || this.renameOpen) {
+                  if (this.sessionMenuOpen || this.renameOpen || this.archiveOpen || this.archiveBusy) {
                     return;
                   }
                   this.openHistory(item);
@@ -2902,7 +3466,7 @@ export struct NativeWorkspacePage {
                       this.openSessionMenu(item, group);
                     })
                 )
-                .accessibilityText(`会话 ${sessionTitleOf(item)}，${item.running ? '运行中' : (item.blank ? '空对话' : (item.agentAvailable ? '可继续' : '冷会话'))}，项目 ${group.name}，点按查看对话并发送文本，长按打开重命名等会话操作`)
+                .accessibilityText(`会话 ${sessionTitleOf(item)}，${this.archivedIds.includes(item.sessionId) ? '已归档' : (item.running ? '运行中' : (item.blank ? '空对话' : (item.agentAvailable ? '可继续' : '冷会话')))}，项目 ${group.name}，点按查看对话并发送文本，长按打开${this.archivedIds.includes(item.sessionId) ? '恢复' : '重命名/归档'}等会话操作`)
               }, (item: SessionSummary) => item.sessionId)
             }
           }
@@ -2914,7 +3478,7 @@ export struct NativeWorkspacePage {
           .alignItems(HorizontalAlign.Start)
         }, (group: SessionBrowserGroup) => this.projectRenderKey(group))
 
-        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）。「新建」按项目 cwd 调一次 session/create 并回读 session/list 核对 cwd；长按会话行打开菜单，可重命名（一次 session/rename + session/list 回读标题，不自动重试）。归档/恢复、删除确认、待处理/未读与分页懒加载仍为后续 P1-03/04 完整项；仍未接 workspace/follow 官方项目语义。')
+        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）。「新建」按项目 cwd 调一次 session/create 并回读 cwd；长按会话行可重命名（一次 session/rename + session/list 回读）或归档（一次 workspace/archiveSession + workspace/follow 新基线回读；已归档视图内恢复走一次 workspace/unarchiveSession，均不自动重试）。归档状态来自 workspace/follow 的 archivedSessionIds，默认隐藏已归档行；仍按 cwd 分组（官方项目成员语义/项目树、待处理/未读、分页懒加载与删除确认仍为后续 P1-03/04 完整项；rc.3 无 session/delete）。')
           .fontSize(11)
           .fontColor($r('app.color.text_tertiary'))
           .lineHeight(16)
@@ -2930,15 +3494,15 @@ export struct NativeWorkspacePage {
     Text(label)
       .id('session-filter-' + value)
       .fontSize(12)
-      .fontWeight(this.sessionFilter === value ? FontWeight.Medium : FontWeight.Regular)
-      .fontColor(this.sessionFilter === value ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
+      .fontWeight(!this.showArchived && this.sessionFilter === value ? FontWeight.Medium : FontWeight.Regular)
+      .fontColor(!this.showArchived && this.sessionFilter === value ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
       .height(44)
       .padding({ left: 14, right: 14 })
       .textAlign(TextAlign.Center)
-      .backgroundColor(this.sessionFilter === value ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
+      .backgroundColor(!this.showArchived && this.sessionFilter === value ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
       .borderRadius(22)
-      .border({ width: 1, color: this.sessionFilter === value ? $r('app.color.brand_border') : $r('app.color.border') })
-      .accessibilityText(`筛选 ${label}${this.sessionFilter === value ? '，已选中' : ''}`)
+      .border({ width: 1, color: !this.showArchived && this.sessionFilter === value ? $r('app.color.brand_border') : $r('app.color.border') })
+      .accessibilityText(`筛选 ${label}${!this.showArchived && this.sessionFilter === value ? '，已选中' : ''}`)
       .onClick(() => {
         this.setSessionFilter(value);
       })
@@ -3478,20 +4042,37 @@ export struct NativeWorkspacePage {
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
 
-        Text('重命名会话')
-          .id('session-menu-rename')
+        if (!this.sessionMenuArchived) {
+          Text('重命名会话')
+            .id('session-menu-rename')
+            .fontSize(15)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .width('100%')
+            .height(48)
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.brand_border') })
+            .accessibilityText(`重命名会话 ${this.sessionMenuTitle}`)
+            .onClick(() => {
+              this.beginRenameFromMenu();
+            })
+        }
+        Text(this.sessionMenuArchived ? '恢复会话' : '归档会话')
+          .id('session-menu-archive')
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.brand_text'))
+          .fontColor(this.sessionMenuArchived ? $r('app.color.brand_text') : $r('app.color.warning'))
           .width('100%')
           .height(48)
           .textAlign(TextAlign.Center)
-          .backgroundColor($r('app.color.brand_tint'))
+          .backgroundColor(this.sessionMenuArchived ? $r('app.color.brand_tint') : $r('app.color.warning_bg'))
           .borderRadius(12)
-          .border({ width: 1, color: $r('app.color.brand_border') })
-          .accessibilityText(`重命名会话 ${this.sessionMenuTitle}`)
+          .border({ width: 1, color: this.sessionMenuArchived ? $r('app.color.brand_border') : $r('app.color.warning_border') })
+          .accessibilityText(`${this.sessionMenuArchived ? '恢复' : '归档'}会话 ${this.sessionMenuTitle}`)
           .onClick(() => {
-            this.beginRenameFromMenu();
+            this.beginArchiveFromMenu();
           })
         Text('取消')
           .id('session-menu-cancel')
@@ -3507,7 +4088,9 @@ export struct NativeWorkspacePage {
           .onClick(() => {
             this.closeSessionMenu();
           })
-        Text('当前仅提供重命名（session/rename + 回读）。归档/恢复/删除确认尚未接入 workspace/follow 与归档回读，本菜单不提供。')
+        Text(this.sessionMenuArchived
+          ? '当前提供恢复会话（一次 workspace/unarchiveSession + workspace/follow 新基线回读，不自动重试）。删除确认尚未接入（rc.3 无 session/delete）。'
+          : '当前提供重命名（一次 session/rename + session/list 回读）与归档会话（一次 workspace/archiveSession + workspace/follow 新基线回读，不自动重试）。删除确认尚未接入（rc.3 无 session/delete）；待处理/未读与分页懒加载仍为后续 P1-04 完整项。')
           .fontSize(11)
           .fontColor($r('app.color.text_tertiary'))
           .lineHeight(16)
@@ -3641,6 +4224,122 @@ export struct NativeWorkspacePage {
         .alignItems(VerticalAlign.Center)
 
         Text(`Session ID：${this.renameTargetId}`)
+          .fontSize(10)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      }
+      .width('100%')
+      .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 16, bottom: 20 + this.safeBottom })
+      .backgroundColor($r('app.color.card'))
+      .borderRadius({ topLeft: 20, topRight: 20 })
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  @Builder
+  ArchiveDialogOverlay() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor($r('app.color.scrim'))
+        .onClick(() => {
+          this.closeArchiveDialog();
+        })
+        .accessibilityText('关闭归档确认对话框')
+
+      Column({ space: 8 }) {
+        Text(this.archiveDesiredArchived ? '归档会话' : '恢复会话')
+          .fontSize(17)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.text_primary'))
+          .width('100%')
+        Text(`目标：${this.archiveTargetTitle} · ${this.archiveTargetCwd}`)
+          .fontSize(12)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(18)
+          .width('100%')
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text(this.archiveDesiredArchived
+          ? '归档只把该会话加入 workspace 的已归档集合（archivedSessionIds），不删除会话或消息；默认列表将隐藏该会话，可在「已归档」视图恢复。'
+          : '恢复只把该会话从 workspace 的已归档集合移除，不删除会话或消息；恢复后回到默认列表。')
+          .fontSize(12)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(18)
+          .width('100%')
+        Text('只发一次 workspace/archiveSession 或 workspace/unarchiveSession；成功后重新打开 workspace/follow 读取新基线核对归档集合。拒绝/不确定不会自动重试。')
+          .fontSize(11)
+          .fontColor($r('app.color.text_tertiary'))
+          .lineHeight(16)
+          .width('100%')
+        if (this.archiveMessage.length > 0) {
+          Text(this.archiveMessage)
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(18)
+            .width('100%')
+        }
+        if (this.archiveError.length > 0) {
+          Text(this.archiveError)
+            .fontSize(12)
+            .fontColor($r('app.color.error'))
+            .lineHeight(18)
+            .width('100%')
+            .padding(10)
+            .backgroundColor($r('app.color.error_bg'))
+            .borderRadius(10)
+            .border({ width: 1, color: $r('app.color.error_border') })
+        }
+
+        Row({ space: 8 }) {
+          Text(this.archivePrimaryLabel())
+            .id('archive-submit')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .height(48)
+            .layoutWeight(1)
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.brand_border') })
+            .opacity(this.archivePrimaryEnabled() ? 1 : 0.45)
+            .enabled(this.archivePrimaryEnabled())
+            .accessibilityText(this.archivePrimaryLabel())
+            .onClick(() => {
+              if (this.archiveIsReadbackOnly()) {
+                this.retryArchiveReadback();
+              } else {
+                this.submitArchive();
+              }
+            })
+          Text('取消')
+            .id('archive-cancel')
+            .fontSize(14)
+            .fontColor($r('app.color.text_secondary'))
+            .height(48)
+            .width(88)
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.input_bg'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.border') })
+            .opacity(this.archiveBusy ? 0.45 : 1)
+            .enabled(!this.archiveBusy)
+            .accessibilityText('取消归档操作')
+            .onClick(() => {
+              this.closeArchiveDialog();
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Text(`Session ID：${this.archiveTargetId}`)
           .fontSize(10)
           .fontColor($r('app.color.text_tertiary'))
           .width('100%')
@@ -3933,6 +4632,9 @@ export struct NativeWorkspacePage {
       }
       if (this.renameOpen) {
         this.RenameDialogOverlay()
+      }
+      if (this.archiveOpen) {
+        this.ArchiveDialogOverlay()
       }
     }
     .width('100%')

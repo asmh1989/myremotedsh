@@ -117,6 +117,19 @@ import {
   presetStateValueText,
 } from '../core/composer/composer-preset';
 import {
+  ComposerQueueItem,
+  ComposerQueueRemoveArgs,
+  ComposerQueueStateArgs,
+  buildQueueRemoveArgs,
+  buildQueueStateArgs,
+  parseComposerQueueState,
+  parseQueueRemoveAccepted,
+  queueCountText,
+  queueItemAccessibilityText,
+  queueItemPreview,
+  queuePlacementLabel,
+} from '../core/composer/composer-queue';
+import {
   SessionBrowserGroup,
   SessionBrowserView,
   buildSessionBrowser,
@@ -467,6 +480,16 @@ export struct NativeWorkspacePage {
   private presetStateToken: number = 0;
   private presetRosterToken: number = 0;
   private presetSelectionToken: number = 0;
+  // P2-04e: Composer run-time queue (session/prompt queue + session/state + updateQueue remove).
+  @State composerQueueItems: ComposerQueueItem[] = [];
+  @State composerQueueOtherCount: number = 0;
+  @State composerQueueError: string = '';
+  @State composerQueueNote: string = '';
+  @State composerQueueRemovingId: string = '';
+  @State composerQueuePosting: boolean = false;
+  private composerQueueToken: number = 0;
+  private composerQueueRefreshTimer: number = -1;
+  private composerLastRunningForQueue: boolean = false;
   private composerDrafts: SessionDraft[] = [];
   private draftStore: ComposerDraftStore = new ComposerDraftStore();
   private draftSaveTimer: number = -1;
@@ -616,12 +639,13 @@ export struct NativeWorkspacePage {
     if (this.draftSaveEnabled) {
       return '本机保存已开启 · 草稿将按会话加密保存';
     }
-    return '可用输入法换行；发送后请等待回复或停止本轮';
+    return '可用输入法换行；运行中可“排队”或停止本轮';
   }
 
   aboutToDisappear(): void {
     this.flushPersistedDrafts();
     this.clearDraftSaveTimer();
+    this.resetComposerQueue();
     this.modelPickerOpen = false;
     this.modelSelectionToken += 1;
     this.modelCatalogToken += 1;
@@ -3700,6 +3724,7 @@ export struct NativeWorkspacePage {
     this.presetSelectable = false;
     this.presetSelectableKnown = false;
     this.presetSelectionToken += 1;
+    this.resetComposerQueue();
     // Re-read the catalog on every open: session/selectModel also asks the Host
     // to save the choice as the default, so an unrecorded session's effective
     // default (and the catalog) may have changed since the cached copy.
@@ -3716,6 +3741,7 @@ export struct NativeWorkspacePage {
     this.historyCwd = item.cwd;
     this.screen = 'history';
     this.loadHistory();
+    this.refreshComposerQueue(item.sessionId);
   }
 
   private backToList(): void {
@@ -3740,6 +3766,7 @@ export struct NativeWorkspacePage {
     this.presetSelectableKnown = false;
     this.presetSelectionToken += 1;
     this.presetStateToken += 1;
+    this.resetComposerQueue();
     this.stopConversationFollow();
     this.historyToken += 1;
     this.historyLoading = false;
@@ -3795,6 +3822,12 @@ export struct NativeWorkspacePage {
   private refreshComposerAfterRecords(): void {
     const running: boolean = this.convStreamingPlain || isTurnRunningFromRecords(this.historyRecords);
     this.composerTurnRunning = running;
+    if (running !== this.composerLastRunningForQueue) {
+      this.composerLastRunningForQueue = running;
+      if (this.historySessionId.length > 0 && this.screen === 'history') {
+        this.refreshComposerQueue(this.historySessionId);
+      }
+    }
     this.settleComposerStopIfTurnEnded();
     this.reconcileComposerFromRecords();
   }
@@ -3915,17 +3948,23 @@ export struct NativeWorkspacePage {
     if (sdk === null || this.disposed) {
       return;
     }
-    if (!this.canSendComposer() || this.composerTurnRunning) {
-      return;
-    }
     const sessionId: string = this.historySessionId;
     if (sessionId.length === 0) {
+      return;
+    }
+    const queueMode: boolean = this.composerTurnRunning;
+    if (!this.canSendComposer() || this.composerQueuePosting) {
       return;
     }
     const text: string = this.composerDraft;
     const requestId: string = util.generateRandomUUID(false);
     const args: ComposerPromptArgs = buildPromptArgs(requestId, sessionId, text);
     this.composerPhase = 'posting';
+    this.composerQueuePosting = queueMode;
+    this.composerQueueError = '';
+    if (queueMode) {
+      this.composerQueueNote = '';
+    }
     this.composerError = '';
     this.composerStopError = '';
     this.composerStopNote = '';
@@ -3951,6 +3990,21 @@ export struct NativeWorkspacePage {
           this.flushPersistedDrafts();
         }
         if (sameSession) {
+          if (queueMode) {
+            this.composerQueuePosting = false;
+            this.composerPhase = 'idle';
+            this.composerRequestId = '';
+            this.composerSentText = '';
+            this.composerError = '';
+            this.composerQueueNote = '已加入排队（Host 已受理；待当前轮结束后按序发送）。';
+            if (this.composerDraft === text) {
+              this.composerDraft = '';
+            }
+            this.refreshComposerQueue(sessionId);
+            this.scheduleComposerQueueRefresh(sessionId, 700);
+            return;
+          }
+          this.composerQueuePosting = false;
           this.composerPhase = 'accepted';
           this.composerRequestId = requestId;
           this.composerSentText = text;
@@ -3969,12 +4023,14 @@ export struct NativeWorkspacePage {
       if (!sameSession) {
         return;
       }
+      this.composerQueuePosting = false;
       this.composerPhase = decision.phase;
       const detail: string = this.composerFailureDetail(outcome);
+      const actionLabel: string = queueMode ? '排队' : '发送';
       if (decision.phase === 'failed') {
-        this.composerError = '发送失败：' + detail + '。原文已保留，可修改后重试。';
+        this.composerError = actionLabel + '失败：' + detail + '。原文已保留，可修改后重试。';
       } else {
-        this.composerError = '发送结果未知：' + detail
+        this.composerError = actionLabel + '结果未知：' + detail
           + '。原文已保留，不会自动重发；可查看实时流确认，确认前请勿重复发送同一内容。';
       }
       if (decision.phase === 'failed' && (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden')) {
@@ -3989,8 +4045,9 @@ export struct NativeWorkspacePage {
       if (this.historySessionId !== sessionId) {
         return;
       }
+      this.composerQueuePosting = false;
       this.composerPhase = 'uncertain';
-      this.composerError = '发送结果未知：RPC 异常（回执不确定）。原文已保留，不会自动重发；'
+      this.composerError = (queueMode ? '排队结果未知：' : '发送结果未知：') + 'RPC 异常（回执不确定）。原文已保留，不会自动重发；'
         + '可查看实时流确认，确认前请勿重复发送同一内容。';
       this.reconcileComposerFromRecords();
     });
@@ -4045,6 +4102,144 @@ export struct NativeWorkspacePage {
     });
   }
 
+  private clearComposerQueueTimer(): void {
+    if (this.composerQueueRefreshTimer !== -1) {
+      clearTimeout(this.composerQueueRefreshTimer);
+      this.composerQueueRefreshTimer = -1;
+    }
+  }
+
+  private resetComposerQueue(): void {
+    this.clearComposerQueueTimer();
+    this.composerQueueToken += 1;
+    this.composerQueueItems = [];
+    this.composerQueueOtherCount = 0;
+    this.composerQueueError = '';
+    this.composerQueueNote = '';
+    this.composerQueueRemovingId = '';
+    this.composerQueuePosting = false;
+    this.composerLastRunningForQueue = false;
+  }
+
+  private scheduleComposerQueueRefresh(sessionId: string, delayMs: number): void {
+    this.clearComposerQueueTimer();
+    this.composerQueueRefreshTimer = setTimeout(() => {
+      this.composerQueueRefreshTimer = -1;
+      if (!this.disposed && this.historySessionId === sessionId) {
+        this.refreshComposerQueue(sessionId);
+      }
+    }, delayMs);
+  }
+
+  /**
+   * Read session/state for the pending queue. This is a read-only snapshot;
+   * a malformed or failed read keeps the previous display and reports the
+   * error, never pretending the queue is empty. A token/session guard drops
+   * late responses after switching sessions, going back or leaving.
+   */
+  private refreshComposerQueue(sessionId: string): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed || sessionId.length === 0
+      || this.historySessionId !== sessionId || this.screen !== 'history') {
+      return;
+    }
+    const args: ComposerQueueStateArgs | null = buildQueueStateArgs(sessionId);
+    if (args === null) {
+      return;
+    }
+    this.composerQueueToken += 1;
+    const token: number = this.composerQueueToken;
+    sdk.call('session/state', args, 12000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.composerQueueToken
+        || this.historySessionId !== sessionId || this.screen !== 'history') {
+        return;
+      }
+      if (outcome.ok) {
+        const parsed = parseComposerQueueState(outcome.value);
+        if (parsed === null) {
+          this.composerQueueError = '队列状态回读异常（协议不符）。已发送消息不受影响。';
+          return;
+        }
+        this.composerQueueItems = parsed.items;
+        this.composerQueueOtherCount = parsed.otherCount;
+        this.composerQueueError = '';
+        if (parsed.items.length === 0 && (!parsed.running || this.composerQueueNote.indexOf('已加入排队') === 0)) {
+          this.composerQueueNote = '';
+        }
+        return;
+      }
+      if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+        this.composerQueueError = '队列状态读取被拒绝。';
+        this.handleAuthOutcome(outcome);
+        return;
+      }
+      this.composerQueueError = '队列状态读取失败：' + this.composerFailureDetail(outcome)
+        + '。已发送消息不受影响；可稍后重读。';
+    }).catch(() => {
+      if (this.disposed || token !== this.composerQueueToken
+        || this.historySessionId !== sessionId || this.screen !== 'history') {
+        return;
+      }
+      this.composerQueueError = '队列状态读取异常（RPC 异常）。已发送消息不受影响。';
+    });
+  }
+
+  /**
+   * Remove one pending queue item through session/updateQueue {kind:'remove'}.
+   * Single-flight; never optimistic; only {accepted:true} confirms, then the
+   * queue is re-read from session/state. A late or failed receipt re-reads the
+   * queue and reports what is known; it is never retried automatically.
+   */
+  private removeQueuedItem(item: ComposerQueueItem): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    const sessionId: string = this.historySessionId;
+    if (sdk === null || this.disposed || sessionId.length === 0
+      || this.composerQueueRemovingId.length > 0) {
+      return;
+    }
+    const args: ComposerQueueRemoveArgs | null = buildQueueRemoveArgs(sessionId, item.id);
+    if (args === null) {
+      this.composerQueueError = '排队项无效，无法移除。';
+      return;
+    }
+    this.composerQueueRemovingId = item.id;
+    this.composerQueueError = '';
+    sdk.call('session/updateQueue', args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || this.historySessionId !== sessionId) {
+        return;
+      }
+      if (!outcome.ok) {
+        this.composerQueueRemovingId = '';
+        if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+          this.composerQueueError = '移除排队项被拒绝。';
+          this.handleAuthOutcome(outcome);
+          return;
+        }
+        this.composerQueueError = '移除失败：' + this.composerFailureDetail(outcome)
+          + '。排队项可能仍存在或已被处理；已重读队列。';
+        this.refreshComposerQueue(sessionId);
+        return;
+      }
+      if (!parseQueueRemoveAccepted(outcome.value)) {
+        this.composerQueueRemovingId = '';
+        this.composerQueueError = '移除回执异常（缺少 accepted:true）。已重读队列，不自动重试。';
+        this.refreshComposerQueue(sessionId);
+        return;
+      }
+      this.composerQueueRemovingId = '';
+      this.composerQueueNote = '已移除排队项（Host 已确认）。';
+      this.refreshComposerQueue(sessionId);
+      this.scheduleComposerQueueRefresh(sessionId, 600);
+    }).catch(() => {
+      if (this.disposed || this.historySessionId !== sessionId) {
+        return;
+      }
+      this.composerQueueRemovingId = '';
+      this.composerQueueError = '移除结果未知：RPC 异常（回执不确定）。已重读队列；不会自动重试。';
+      this.refreshComposerQueue(sessionId);
+    });
+  }
+
   private composerInputHeight(): number {
     return composerHeightVp(this.composerDraft);
   }
@@ -4059,6 +4254,12 @@ export struct NativeWorkspacePage {
     if (this.composerStopNote.length > 0) {
       return this.composerStopNote;
     }
+    if (this.composerQueuePosting) {
+      return '正在加入排队…（只提交一次，不会自动重发）';
+    }
+    if (this.composerQueueNote.length > 0) {
+      return this.composerQueueNote;
+    }
     if (this.composerPhase === 'posting') {
       return '正在发送…（只提交一次，不会自动重发）';
     }
@@ -4066,7 +4267,8 @@ export struct NativeWorkspacePage {
       return '已受理，等待 Host 开始本轮…';
     }
     if (this.composerTurnRunning) {
-      return 'DSH 正在回复 · 可停止';
+      return 'DSH 正在回复 · 可停止'
+        + (this.composerQueueItems.length > 0 ? ' · 已排队 ' + this.composerQueueItems.length + ' 条' : '');
     }
     return '';
   }
@@ -5740,7 +5942,7 @@ export struct NativeWorkspacePage {
             this.closeDrawer();
             this.onBack();
           })
-        Text('原生预览 · 文本发送/停止、模型与推理等级、Agent Preset 已接入；附件、排队等待后续')
+        Text('原生预览 · 文本发送/停止、运行中排队、模型与推理等级、Agent Preset 已接入；附件等待后续')
             .fontSize(TYPE_MICRO.size)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
@@ -5900,6 +6102,58 @@ export struct NativeWorkspacePage {
             .padding({ left: 8, right: 8 })
         }
       }
+      if (this.composerQueueItems.length > 0 || this.composerQueueError.length > 0) {
+        Column({ space: 4 }) {
+          if (this.composerQueueItems.length > 0) {
+            Text(queueCountText(this.composerQueueItems, this.composerQueueOtherCount))
+              .id('composer-queue-title')
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.text_secondary'))
+              .width('100%')
+          }
+          ForEach(this.composerQueueItems, (item: ComposerQueueItem) => {
+            Row({ space: 6 }) {
+              Text(queuePlacementLabel(item.placement))
+                .fontSize(TYPE_MICRO.size)
+                .fontColor($r('app.color.brand_text'))
+              Text(queueItemPreview(item.text))
+                .fontSize(TYPE_CAPTION_SM.size)
+                .fontColor($r('app.color.text_primary'))
+                .layoutWeight(1)
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+              Text(this.composerQueueRemovingId === item.id ? '移除中…' : '移除')
+                .fontSize(TYPE_MICRO.size)
+                .fontColor(this.composerQueueRemovingId.length > 0
+                  ? $r('app.color.text_tertiary') : $r('app.color.brand_text'))
+                .padding({ left: 8, right: 8, top: 6, bottom: 6 })
+                .accessibilityText('移除' + queueItemAccessibilityText(item))
+                .onClick(() => {
+                  this.removeQueuedItem(item);
+                })
+            }
+            .id('composer-queue-item-' + item.id)
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
+            .padding({ left: 8, right: 4, top: 2, bottom: 2 })
+            .borderRadius(8)
+            .backgroundColor($r('app.color.input_bg'))
+            .border({ width: 1, color: $r('app.color.border') })
+          }, (item: ComposerQueueItem) => item.id)
+          if (this.composerQueueError.length > 0) {
+            Text(this.composerQueueError)
+              .id('composer-queue-error')
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.error'))
+              .width('100%')
+              .maxLines(3)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
+        }
+        .id('composer-queue-strip')
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+      }
       Row({ space: 8 }) {
         TextArea({ text: this.composerDraft, placeholder: '发送消息给 DSH…' })
           .fontSize(15)
@@ -5933,6 +6187,31 @@ export struct NativeWorkspacePage {
           .onClick(() => {
             this.stopComposerTurn();
           })
+          if (this.composerDraft.length > 0 || this.composerQueuePosting || this.composerPhase === 'posting') {
+            Button({ type: ButtonType.Capsule, stateEffect: true }) {
+              Text(this.composerQueuePosting ? '排队中' : '排队')
+                .fontSize(15)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(this.canSendComposer() && !this.composerQueuePosting
+                  ? $r('app.color.on_brand') : $r('app.color.text_tertiary'))
+                .maxLines(1)
+            }
+            .id('composer-queue-send')
+            .height(TOUCH.primary)
+            .padding({ left: 12, right: 12 })
+            .backgroundColor(this.canSendComposer() && !this.composerQueuePosting
+              ? $r('app.color.brand') : $r('app.color.input_bg'))
+            .border({
+              width: 1,
+              color: this.canSendComposer() && !this.composerQueuePosting
+                ? $r('app.color.brand') : $r('app.color.border'),
+            })
+            .enabled(this.canSendComposer() && !this.composerQueuePosting)
+            .accessibilityText(this.composerQueuePosting ? '正在加入排队' : '排队发送（当前轮结束后发送）')
+            .onClick(() => {
+              this.sendComposer();
+            })
+          }
         } else {
           Button({ type: ButtonType.Capsule, stateEffect: true }) {
             Text(this.composerPhase === 'posting' ? '发送中' : '发送')

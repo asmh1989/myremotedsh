@@ -46,7 +46,7 @@ const out = {
   sessionDiff: { added, removed, changed: details.length, details },
   workspaceEqual: JSON.stringify(wa) === JSON.stringify(wb),
   authorReportedWriteRpcCalls: 0,
-  authorLedgerNote: 'No app-issued write RPC was performed (no send/stop/create/rename/archive/workspace write); local drafts only. Author ledger is not a snapshot field. Opening the two empty sessions caused Host-side lifecycle writes: session/end-seed meta append + projection cache refresh for session A, runtime summary projection refresh for A and B.',
+  authorLedgerNote: 'No app-issued write RPC was performed by the app (no send/stop/create/rename/archive/workspace write). Author ledger is not a snapshot field. Final build4 drafts lived only in memory and (after explicit opt-in) Asset Store Kit; the discarded build3 intermediate experiment (plain Preferences defaults-on, never committed) briefly stored ASCII test drafts in ordinary Preferences. ALL Host-side lifecycle writes and runtime summary warm changes shown here occurred during build3 open/follow of the two empty sessions (00:21:14-00:21:42): session/end-seed meta append + projection cache refresh for session A, runtime summary projection refresh for A and B. Final build4 opens/clear/cold starts added no Host file changes. Do not attribute these to final build4 or to draft persistence.',
 };
 fs.writeFileSync(path.join(here, 'host-diff.json'), JSON.stringify(out, null, 2) + '\n', 'utf8');
 console.log(JSON.stringify({ before: out.before, after: out.after, sessionsEqual: out.sessionsEqual, stableEqual: out.stableSessionsEqualIgnoringRuntimeProjections, sessionDiff: { added, removed, changed: details.length }, workspaceEqual: out.workspaceEqual, details }, null, 1));

@@ -1,5 +1,5 @@
 == P2-04b author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T16:39:24.787Z
+generatedAt: 2026-12-18T16:40:05.167Z
 text files scanned: 19 (P2-04b evidence + changed docs/sources/tests; excludes scanner output and manifest)
 images in P2-04b: 18 JPEG (final-01-coldstart-tree.jpeg, final-02-a-empty.jpeg, final-03-a-typed-saving-off.jpeg, final-04-a-saving-on.jpeg, final-05-a-reopen-saved.jpeg, final-06-b-open-saving-on.jpeg, final-07-b-typed-saved.jpeg, final-08-after-restart-tree.jpeg, final-09-a-restored.jpeg, final-10-b-restored.jpeg, final-11-b-cleared.jpeg, final-12-a-empty-after-clear.jpeg, final-13-a-empty-after-restart.jpeg, final-14-final-list.jpeg, final-16-a-saving-off.jpeg, final-17-off-typed.jpeg, final-18-off-after-restart-empty.jpeg, final-19-final-list-off.jpeg); PNG in dir: 0
 image bytes are not text-scanned; the 18 retained JPEGs (final-01..14, final-16..19; final-15 duplicate removed) contain only ASCII test drafts DRAFT-A-persist-01 / DRAFT-B-persist-02 / DRAFT-OFF-no-persist; author viewed key JPEGs 03/04/09/11 + read all 18 dumps; red should view all 18 JPEGs; UI dumps scanned as text.

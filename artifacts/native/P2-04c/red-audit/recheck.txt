@@ -1,0 +1,21 @@
+== red-verifier P2-04c post-fix lightweight recheck ==
+generatedAt: 2026-12-18T17:30:38.758Z
+author HEAD: 3553b9fa2ca4eb2ae15b552ad4f29ba90b98b6ee
+current HEAD: 5afa9dd85b06595b110c8af7548b9ae96daa0cdc
+checks: 9 total, 9 pass, 0 fail
+PASS fix commit after 3553b9f exists; author source/HAP/images unchanged; only docs/evidence/tests(/red-audit) changed
+PASS MF-1 closed: no "only model/selection" / "仅 model/selection" wording; corrected B = 5 events incl setup+end-seed; B 0 user/0 assistant
+PASS MF-2 closed: all old "未读取/未复制/未哈希 / never read, copied or hashed" claims removed; corrected in-process TEMP hashing + app-never-reads wording present
+PASS N-L10 docs + test-only update: failures real array ignored/0/no UI documented; N-L10 present; no old "计数归一化/非空仅单测/只显示 failures" claims; tests real-object fixtures; parser source unchanged
+PASS low/doc corrections: tap→capture/event times; default-row-highlight wording; N-L1 actual 重读 label; N-L4 page code-review only; minor wording
+PASS unit tests rerun: 224/224 pass, 23 files; focused composer-model 12/12; updated author logs 224/12
+PASS manifest after fix: rows cover all current P2-04c files except manifest; all sha+size match; manifest count/header self-consistent; all text LF/0 CR
+PASS historical manifests remain valid; HAP untouched; source/HAP lineage of 3553b9f preserved
+PASS acceptance/scope after fix: only additions + §0 replacement vs baseline; design rule line unchanged; P2 six/P1 five boxes [ ]; anchor resolves; no completion; N-L1–N-L10; red notes present
+tests rerun: full pass=224 fail=0 (expected 224/0); focused pass=12 fail=0 (expected 12/0)
+NOTE fix commits: 5afa9dd85b06595b110c8af7548b9ae96daa0cdc 2026-12-19T01:28:15+08:00 docs(native): fix P2-04c review findings and downgrade failures diagnostics
+NOTE changed files vs 3553b9f (35): M artifacts/native/P2-04c/README.md, M artifacts/native/P2-04c/build.txt, A artifacts/native/P2-04c/build2-mid-state.txt, M artifacts/native/P2-04c/composer-model-focused.txt, M artifacts/native/P2-04c/device-facts.txt, M artifacts/native/P2-04c/hap-facts.txt, M artifacts/native/P2-04c/host-diff.cjs, M artifacts/native/P2-04c/host-diff.json, M artifacts/native/P2-04c/host-facts.txt, M artifacts/native/P2-04c/leak-scan.cjs, M artifacts/native/P2-04c/leak-scan.txt, M artifacts/native/P2-04c/manifest.txt, A artifacts/native/P2-04c/red-audit/composer-model-focused-red.txt, A artifacts/native/P2-04c/red-audit/evidence-check.mjs, A artifacts/native/P2-04c/red-audit/evidence-check.txt, A artifacts/native/P2-04c/red-audit/hash-check.mjs, A artifacts/native/P2-04c/red-audit/hash-check.txt, A artifacts/native/P2-04c/red-audit/host-check.mjs, A artifacts/native/P2-04c/red-audit/host-check.txt, A artifacts/native/P2-04c/red-audit/leak-audit.cjs, A artifacts/native/P2-04c/red-audit/leak-audit.json, A artifacts/native/P2-04c/red-audit/leak-audit.txt, A artifacts/native/P2-04c/red-audit/logic-check.mjs, A artifacts/native/P2-04c/red-audit/logic-check.txt, A artifacts/native/P2-04c/red-audit/recheck.mjs, A artifacts/native/P2-04c/red-audit/review.md, A artifacts/native/P2-04c/red-audit/static-check.mjs, A artifacts/native/P2-04c/red-audit/static-check.txt, A artifacts/native/P2-04c/red-audit/unit-tests-red.txt, M artifacts/native/P2-04c/ui-evidence-summary.txt, M artifacts/native/P2-04c/unit-tests.txt, M docs/native-acceptance.md, M docs/native-capabilities.md, M docs/native-workspace.md, M tests/unit/composer-model.test.ts
+NOTE red-audit rows changed after fix commit (to be recalculated in closure manifest): red-audit/leak-audit.json, red-audit/leak-audit.txt, red-audit/recheck.mjs, red-audit/review.md
+NOTE red-audit files not yet in manifest (expected if lead left closure inclusion to final commit): red-audit/recheck.txt
+verdict: MF-1/MF-2 CLOSED; N-L10 doc/test-only accepted; no remaining must-fix; pass (retained, slice-only).
+note: this recheck runs after lead fix commit; the earlier hash-check.txt/static-check.txt are author-HEAD 3553b9f snapshots and are not closure manifest checks.

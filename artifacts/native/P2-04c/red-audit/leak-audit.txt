@@ -1,10 +1,10 @@
 == red-verifier P2-04c independent leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T17:22:25.413Z
+generatedAt: 2026-12-18T17:30:35.068Z
 scope: all repo text files for known-secret literals; P2-04c scope text (evidence + red-audit + XML dumps + files changed since 103eaf4) for high-risk patterns and user-path disclosure; P2-04c screenshots for known-secret/path byte literals; baseline for NEW classification = pre-P2-04c 103eaf4.
 credential-store handling: NO `.credentials.yaml` content was read by this red scan (runtime and user-profile stores skipped); known-secret set is limited to TEMP cookie/owner-url/token candidates + owner-url files + env. High-risk regex scan is independent.
-repo text files scanned: 1699 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes P0/P1/P2 evidence and red-audit)
-P2-04c text files scanned: 49 (incl. red-audit + 20 XML dumps; excludes this scanner's own three outputs)
-P2-04c scope text files: 75 (P2-04c + 62 changed paths since baseline, deduped)
+repo text files scanned: 1702 (excl .git/node_modules/oh_modules/entry-build/.hvigor; includes P0/P1/P2 evidence and red-audit)
+P2-04c text files scanned: 52 (incl. red-audit + 20 XML dumps; excludes this scanner's own three outputs)
+P2-04c scope text files: 78 (P2-04c + 80 changed paths since baseline, deduped)
 P2-04c screenshots: 20 (final-01-coldstart-list.jpeg, final-02-b-open-default-high.jpeg, final-03-b-picker-default-high.jpeg, final-04-b-selected-low.jpeg, final-05-list-after-b-low.jpeg, final-06-b-reopen-low.jpeg, final-07-b-picker-recorded-low.jpeg, final-08-a-open-high-vs-default-low.jpeg, final-09-a-picker-recorded-high.jpeg, final-10-coldstart-list.jpeg, final-11-b-after-coldstart-low.jpeg, final-12-b-picker-after-coldstart.jpeg, final-13-a-after-coldstart-high.jpeg, final-14-a-picker-after-coldstart.jpeg, final-15-a-high-prompt-typed.jpeg, final-16-send-stream-or-done.jpeg, final-17-list-after-reply.jpeg, final-18-list-after-coldstart2.jpeg, final-19-a-after-reply-coldstart.jpeg, final-20-final-list.jpeg)
 runtime dirs discovered: 5 (dsh-native-p04, dsh-native-p04-backup-p103h, dsh-native-p04-empty, dsh-remote-e2e, dsh-remote-e2e-401)
 p07-cookie.txt loaded as secret source: true (value never printed)
@@ -14,12 +14,12 @@ known-secret source limitation: `.credentials.yaml` (all stores) not loaded; pre
 known-secret literal hits in repo text files: 0
 known-secret byte literal hits in P2-04c screenshots: 0
 full-user-path byte literal hits in P2-04c screenshots: 0
-P2-04c scope high-risk pattern matches: 0 (baseline pre-existing=0, NEW=0; scanned 75 text files)
+P2-04c scope high-risk pattern matches: 0 (baseline pre-existing=0, NEW=0; scanned 78 text files)
 P2-04c scope full user-path occurrences (path disclosure, NOT secrets): 2 files; rule totals {"windows-user-root-generic":12,"literal-user-path":9,"dash-encoded-user-path":1}
   new (not present in baseline 103eaf4) path occurrences: 0
-  TESTPATH docs/native-acceptance.md x21 baseline x21 new x0 lines=[174,175,323,382,410,441,492,1571,1573,1661,1713,1730] {"windows-user-root-generic":11,"literal-user-path":9,"dash-encoded-user-path":1}
+  TESTPATH docs/native-acceptance.md x21 baseline x21 new x0 lines=[176,177,325,384,412,443,494,1573,1575,1663,1715,1732] {"windows-user-root-generic":11,"literal-user-path":9,"dash-encoded-user-path":1}
   TESTPATH docs/native-capabilities.md x1 baseline x1 new x0 lines=[230] {"windows-user-root-generic":1}
-P2-04c scope 40+ hex literals: 368 in 11 files (expected: HAP/file SHA-256 in facts/ledger; no known secret matched separately; no credential hash committed)
+P2-04c scope 40+ hex literals: 401 in 15 files (expected: HAP/file SHA-256 in facts/ledger; no known secret matched separately; no credential hash committed)
 P2-04c screenshots unique sha256: 20/20
 RESULT: pass=true | known-secret-hits=0 | high-risk baseline=0 new=0 | new-path=0 | screenshot-secret=0 screenshot-path=0 | unique=20/20
 notes:

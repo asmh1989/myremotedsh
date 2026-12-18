@@ -1,6 +1,6 @@
 # P2-04c — Composer 模型与推理等级选择切片（实验预览；不勾 P2/P1-05）
 
-> **状态：修正提交（2026-12-19 01:28:10 +08）；red 首轮 01:22 条件性通过（有保留，仅切片；2 项 doc-only must-fix：MF-1、MF-2，作者已修）；N-L10（failures 真实形状）按 lead 决定 doc/test-only 降级、非 must-fix；N-L11 文档精度已修；待 red 轻量重核；尚未 lead 收口/final record；不计 P2-04 完整、不计 P1-05 完整；P2 六框 / P1-05 框保持 `[ ]`；原生实验预览、不默认 native；Web 未改。**
+> **状态：lead 收口（本提交；2026-12-19 01:34 +08，SHA/stat 见 git log；仅 docs/evidence/manifest；无源码/tests/HAP/设备/Host/20 捕获/red-audit 内容变更）；red 终稿轻量重核 01:29 通过（有保留，仅切片；未决 must-fix 0；MF-1/MF-2 已关闭；N-L10 doc/test-only 接受；N-L1–N-L11 低项/保留；red-audit 18 文件原样纳入；manifest 74 rows / 75 files）；待 final record；不计 P2-04 完整、不计 P1-05 完整；P2 六框 / P1-05 框保持 `[ ]`；原生实验预览、不默认 native；Web 未改。**
 >
 > 基线 HEAD `103eaf426c6763452defb5dd33b46403006dd138`（P2-04b final record，00:53:35 +08）；feat `7273ad116f701556eb863e30ee6d0744d0281494`（`feat(native): add Host-capability model and reasoning picker`，2026-12-19 01:03:32 +08；**3 files +1198/−1**；父 `103eaf4`）；作者 docs/evidence `3553b9fa2ca4eb2ae15b552ad4f29ba90b98b6ee`（01:05:13 +08；59 files +1637/−1）；red 首轮复核 01:22；**本修正提交**见 §8；最终 HAP `bc15422abb36d2ce75fcbbc7d4baa15202ffc6db8ed5dbe3ffe82f37a9f0c4f7` / 3,870,127 B / 00:59:35.123 +08（build3；修正提交未改源码/HAP）；最终 HAP 已安装（00:59:38.192–00:59:38.714，bm updateTime 00:59:37.877），冷启动 00:59:39.335，Mission #194 FOREGROUND；单测 **224/224**（23 文件；新增 `composer-model.test.ts` 12 项，focused 12/12；修正提交仅改 failures 测试断言，源码/HAP 未改）；20 JPEG + 20 dump（`final-01..20`）；manifest 见 `manifest.txt`。
 
@@ -39,7 +39,7 @@
 - **build 2（中间版，已废弃）**：00:57:56 成功 11 s 723 ms；HAP `ad11931b8c9947876f4672b4c360b97f59891041e54a0d9db33dc26c2e7a9d7f` / 3,870,088 B / 00:57:56.607；00:58:09.524–00:58:10.172 安装（updateTime 00:58:09.254）；冷启动 00:58:10.862。**仅用于首次在 A 选 High**（捕获 final-04 00:58:38；Host `model/selection` seq4 事件时间 **00:58:35.276 +08**；Host 默认 High）和 7 张测试捕获（00:58:19–00:59:08，**全部丢弃、未提交**）。期间发现缺陷：页面缓存了旧 `catalog.default=Low`，A 选 High 后打开未记录的 B 会显示过期默认 Low（实际 Host 默认已是 High）→ 修复为 `openHistory` 时强制重新读取 `models/catalog`。
 - **build 3（最终）**：00:59:35 成功 **11 s 522 ms**；33 tasks（17 executed / 16 up-to-date）；**HAP `bc15422abb36d2ce75fcbbc7d4baa15202ffc6db8ed5dbe3ffe82f37a9f0c4f7` / 3,870,127 B / 00:59:35.123**；9 条既有 ArkTS 警告（PairingApi 34/35、MarkdownView 128/148、ConversationView 301、NativeWorkspacePage 787/796、Index 95/187）+ 既有 No signingConfig 警告；无新警告/无 ERROR。**安装一次** 00:59:38.192–00:59:38.714（0.52 s）；`bm dump updateTime 1797613177877` = 00:59:37.877；**冷启动 00:59:39.335**；Mission #194 FOREGROUND。所有 `final-01..20` 均来自 build 3。
 - 前序 HAP（P2-04b final `b861d587…`/3,767,421 B/00:26:37.729）被替换，未保留 A/B。build2 HAP/截图未保留。详见 `build.txt`、`hap-facts.txt`。
-- **修正提交（01:33 +08）**：仅 docs/README/evidence 措辞 + `tests/unit/composer-model.test.ts` 的 `failures` 测试断言 + 新增 `build2-mid-state.txt` + 原样纳入 red-audit（16 文件）；**未改 app 源码、未重建/重装 HAP、未操作设备/Host**；最终 HAP/sha/mtime 未变。`composer-model.ts` 与 `NativeWorkspacePage.ets` 在 feat `7273ad1` 后未动。
+- **修正提交（01:28 +08）**：仅 docs/README/evidence 措辞 + `tests/unit/composer-model.test.ts` 的 `failures` 测试断言 + 新增 `build2-mid-state.txt` + 原样纳入 red-audit（16 文件）；**未改 app 源码、未重建/重装 HAP、未操作设备/Host**；最终 HAP/sha/mtime 未变。`composer-model.ts` 与 `NativeWorkspacePage.ets` 在 feat `7273ad1` 后未动。
 
 ## 4. 设备证据（20 JPEG + 20 XML dump；20/20 1320×2232、20/20 sha256 互异；全是最终 HAP build 3）
 
@@ -101,7 +101,8 @@
   - **N-L10（原 F-1；doc/test-only 降级）**：`failures` 真实形状 `{id,name,message}[]` 被忽略（恒 0、无 UI）；文档/测试已改，源码/HAP 未动。
   - **N-L11 低项（已修）**：时间、高亮、按钮标签、57 文件、host-facts 问号、projcache 落盘延迟；N-L1/N-L2/N-L4 已按 red 补正/收窄（含保留竞态窗口）。
   - 详见 `red-audit/review.md`、`logic-check.txt`、`evidence-check.txt`、`host-check.txt`、`hash-check.txt`、`static-check.txt`、`leak-audit.*`；`hash-check.txt`/`static-check.txt` 为 `3553b9f` 作者时点快照。
-- **待 red 轻量重核（本修正提交后）→ lead 收口 → final record**（按既定流程；当前不计完成）。
+- **red 终稿轻量重核（2026-12-19 01:29 +08；对象 fix HEAD `5afa9dd`；`recheck.mjs` 9/9 pass）**：**通过（有保留，仅切片）；未决 must-fix 0；MF-1/MF-2 已关闭；N-L10 doc/test-only 接受；N-L1–N-L11 低项/保留；非 P2-04/P1-05 完整；P2 六框/P1-05 框 `[ ]`；不计完成。** 独立：224/224（23 文件）、focused 12/12；red leak 终稿 1702 repo text / 52 P2-04c text / 78 scope / 20 图 / 0 known-secret / 0 high-risk / 0 new user path / 20/20 unique；app 源码/HAP/20 JPEG/20 XML 零变更；HAP `bc15422a…`/3,870,127 B/00:59:35.123 未变。red-audit **18 文件**（新增 `recheck.mjs`/`recheck.txt`；更新 `review.md`、`leak-audit.json/.txt`、`recheck.mjs`）；P2 row 锚点 `...013x...`→`...01:28...` 由 red 修正（doc-only）。详见 `red-audit/review.md`、`red-audit/recheck.txt`。
+- **lead 收口（本提交；2026-12-19 01:34 +08）**：仅 docs/evidence/manifest（README/§4U.5/caps §22/workspace 行/ledger/top/P2 row/§0 + manifest 重算 + 作者 leak 复跑）；**无 app 源码/tests/HAP/设备/Host/20 捕获/red-audit 内容变更**；red-audit 18 文件原样纳入；manifest **74 rows / 75 files**（56 author + 18 red + manifest 自身）；待 final record。
 
 ## 8. 提交链与证据清单
 
@@ -109,6 +110,8 @@
 - feat：`7273ad116f701556eb863e30ee6d0744d0281494`（2026-12-19 01:03:32 +08；**3 files +1198/−1**；`composer-model.ts` 484 行（新增）、`NativeWorkspacePage.ets` +511/−1、`composer-model.test.ts` 203 行（新增））。
 - 作者 docs/evidence：`3553b9fa2ca4eb2ae15b552ad4f29ba90b98b6ee`（2026-12-19 01:05:13 +08；59 files +1637/−1；含 55 author 文件 + manifest；red 首轮对象）。
 - red 首轮 artifacts：`artifacts/native/P2-04c/red-audit/` 16 文件（review.md + unit/focused/logic/evidence/host/hash/static/leak）；red 在 `docs/native-acceptance.md` 的 top/§4U.4 red notes。
-- **本修正提交（01:33 +08；本提交）**：MF-1/MF-2/N-L10/N-L11 文档修正 + `composer-model.test.ts` failures 真实数组断言（test-only；224 总数/12 focused 不变）+ `build2-mid-state.txt` + 原样纳入 red-audit 16 文件 + 重生成 `unit-tests.txt`/`composer-model-focused.txt`/`host-diff.json`/`leak-scan.txt`/`manifest.txt`；**无 app 源码/HAP/设备/Host/20 捕获变更**；SHA/stat 见 git log。
-- **待 red 轻量重核 → lead 收口 → final record**（当前不计完成）。
+- **修正提交 `5afa9dd85b06595b110c8af7548b9ae96daa0cdc`**（2026-12-19 01:28:15 +08；35 files +2812/−364；`docs(native): fix P2-04c review findings and downgrade failures diagnostics`）：MF-1/MF-2/N-L10/N-L11 文档修正 + `composer-model.test.ts` failures 真实数组断言（test-only；224 总数/12 focused 不变）+ `build2-mid-state.txt` + 原样纳入 red-audit 17 文件（含 `recheck.mjs`）+ 重生成 `unit-tests.txt`/`composer-model-focused.txt`/`host-diff.json`/`leak-scan.txt`/`manifest.txt`（73 rows/74 files = 56 author + 17 red）；**无 app 源码/HAP/设备/Host/20 捕获变更**。
+- **red 终稿轻量重核**：2026-12-19 01:29 +08；`recheck.mjs` 9/9 pass；224/224、focused 12/12；MF-1/MF-2 关闭；未决 must-fix 0；red-audit 18 文件（新增 `recheck.txt`，更新 `review.md`、`recheck.mjs`、`leak-audit.json/.txt`）；red leak 终稿 pass=true。
+- **lead 收口（本提交；2026-12-19 01:34 +08）**：仅 docs/evidence/manifest（README/§4U.5/caps §22/workspace 行/ledger/top/P2 row/§0 + manifest 重算 + 作者 leak 复跑）；red-audit **18 文件原样纳入**；manifest **74 rows / 75 files**（56 author + 18 red + manifest 自身）；**无 app 源码/tests/HAP/设备/Host/20 捕获/red-audit 内容变更**；SHA/stat 见 git log。
+- **待 final record**（当前不计完成）。
 - 证据目录：`README.md`、`build.txt`、`hap-facts.txt`、`device-facts.txt`、`ui-evidence-summary.txt`、`host-facts.txt`、`host-diff.cjs/.json`、`host-before.json`、`host-after.json`、`build2-mid-state.txt`、`unit-tests.txt`、`composer-model-focused.txt`、`ui-reader.mjs`、`leak-scan.cjs/.txt`、`final-01..20.jpeg`、`ui-final-01..20.xml`、`manifest.txt`、`red-audit/*`。

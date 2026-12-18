@@ -38,7 +38,23 @@ const authorText = [...new Set([
   ...fs.readdirSync(DIR, { withFileTypes: true }).filter(e => e.isFile() && /\.(md|txt|json|mjs|cjs)$/i.test(e.name)).map(e => path.join(DIR, e.name)),
   ...changedNames.filter(f => f.startsWith('docs/') && fs.existsSync(f)).map(f => path.join(ROOT, f)),
 ])];
-const authorTextAll = authorText.map(f => ({ f, t: read(f) }));
+// For author-claim scanning, remove red review notes (top red quote + §4U.4 block) from acceptance:
+// they intentionally quote old claims as history and must not count as author claims.
+function authorAcceptanceText(t) {
+  let a = t.split('\n').filter(l => !l.startsWith('> **P2-04c/P1-05e red 独立复核')).join('\n');
+  a = a.replace(/### 4U\.4 red 独立复核[\s\S]*?(?=\n### 4U\.5)/, '');
+  return a;
+}
+const authorTextAll = authorText.map(f => ({
+  f,
+  t: f.replace(/\\/g, '/').endsWith('docs/native-acceptance.md') ? authorAcceptanceText(read(f)) : read(f),
+}));
+const authorAllText = authorTextAll.map(x => x.t).join('\n');
+const authorAcc = authorAcceptanceText(acc);
+const authorAcc4u = authorAcc.slice(authorAcc.indexOf('## 4U.'), authorAcc.indexOf('\n## 8. 更新记录'));
+function isNegatedOldB(s) {
+  return /NOT\s+["“]?model\/selection only|not\s+["“]?model\/selection only|不是|非「|非\s*["“]|修正|corrected|旧称|此前|不能写|不写/.test(s);
+}
 
 // ---------------------------------------------------------------- commit / immutability
 ck('fix commit after 3553b9f exists; author source/HAP/images unchanged; only docs/evidence/tests(/red-audit) changed', () => {
@@ -68,12 +84,14 @@ ck('fix commit after 3553b9f exists; author source/HAP/images unchanged; only do
 ck('MF-1 closed: no "only model/selection" / "仅 model/selection" wording; corrected B = 5 events incl setup+end-seed; B 0 user/0 assistant', () => {
   const old = [];
   for (const { f, t } of authorTextAll) {
-    for (const x of linesMatching(t, /model\/selection only|仅\s*`?model\/selection`?/)) old.push(path.relative(ROOT, f) + ':' + x.n);
+    for (const x of linesMatching(t, /model\/selection only|仅\s*`?model\/selection`?/)) {
+      if (!isNegatedOldB(x.s)) old.push(path.relative(ROOT, f) + ':' + x.n + ' :: ' + x.s.slice(0, 180));
+    }
   }
   eq(old, [], 'old B-only-model wording remains');
   const hf = read(DIR + '/host-facts.txt');
   const rt = read(DIR + '/README.md');
-  const all = hf + '\n' + rt + '\n' + acc4u + '\n' + caps22;
+  const all = authorAllText;
   for (const s of ['permission/preset', 'sandbox/mode', 'approval/policy', 'session/end-seed']) ok(all.includes(s), 'corrected B setup/end-seed not documented: ' + s);
   ok(/B.*5 events|B.*5 条|B.*5 事件|5 events.*B/s.test(all) || all.includes('5 events'), 'B 5 events claim');
   // Negative: B 5 events must not be described as only model/selection anywhere (covered above); 0 user / 0 assistant retained
@@ -90,7 +108,7 @@ ck('MF-2 closed: all old "未读取/未复制/未哈希 / never read, copied or 
   eq(still, [], 'old credential read/hash claim remains');
   const rt = read(DIR + '/README.md');
   const hf = read(DIR + '/host-facts.txt');
-  const all = rt + '\n' + hf + '\n' + acc4u + '\n' + caps22 + '\n' + read(DIR + '/manifest.txt') + '\n' + read(DIR + '/leak-scan.txt');
+  const all = authorAllText;
   ok(/sha256|哈希|hash/i.test(all), 'no hash mention');
   for (const s of ['TEMP', '%TEMP%']) ok(all.includes(s), 'no TEMP reference');
   ok(/进程内|in-process|in process/i.test(all), 'no in-process wording');
@@ -103,14 +121,16 @@ ck('MF-2 closed: all old "未读取/未复制/未哈希 / never read, copied or 
 
 // ---------------------------------------------------------------- N-L10 failures
 ck('N-L10 docs + test-only update: failures real array ignored/0/no UI documented; N-L10 present; no old "计数归一化/非空仅单测/只显示 failures" claims; tests real-object fixtures; parser source unchanged', () => {
-  const all = read(DIR + '/README.md') + '\n' + acc4u + '\n' + caps22 + '\n' + read(DIR + '/manifest.txt') + '\n' + read(DIR + '/host-facts.txt');
+  const all = authorAllText;
   ok(/N-L10/.test(all), 'N-L10 not documented');
   ok(/failures/.test(all), 'failures not mentioned');
   ok(/ModelCatalogFailure|\{id,\s*name,\s*message\}|对象数组|array of objects|真实形状.*数组|数组.*丢弃|ignored|忽略/i.test(all), 'no real-shape failure explanation');
   const oldClaims = [];
   for (const { f, t } of authorTextAll) {
-    if (f.replace(/\\/g, '/').includes('red-audit/')) continue;
-    for (const x of linesMatching(t, /failures.*计数归一化|failures.*非空.*仅单测|failures.*仅单测|只显示[^。\n]{0,40}failures|failures 非空仅单测/)) oldClaims.push(path.relative(ROOT, f) + ':' + x.n + ' :: ' + x.s.slice(0, 200));
+    for (const x of linesMatching(t, /failures\s*计数归一化|failures\s*非空(?:仅|只)|failures\s*非空.*仅单测|只显示[^。\n]{0,30}failures/)) {
+      if (/不展示|不读|忽略|N-L10|真实形状|降级|原 F-1|旧称|此前|必须修|非「|不是/.test(x.s)) continue;
+      oldClaims.push(path.relative(ROOT, f) + ':' + x.n + ' :: ' + x.s.slice(0, 200));
+    }
   }
   eq(oldClaims, [], 'old failures overclaim remains');
   const tf = read('tests/unit/composer-model.test.ts');
@@ -126,15 +146,17 @@ ck('N-L10 docs + test-only update: failures real array ignored/0/no UI documente
 ck('low/doc corrections: tap→capture/event times; default-row-highlight wording; N-L1 actual 重读 label; N-L4 page code-review only; minor wording', () => {
   const rt = read(DIR + '/README.md');
   const hf = read(DIR + '/host-facts.txt');
-  const all = rt + '\n' + hf + '\n' + acc4u + '\n' + caps22 + '\n' + read(DIR + '/device-facts.txt') + '\n' + read(DIR + '/ui-evidence-summary.txt') + '\n' + read(DIR + '/hap-facts.txt') + '\n' + read(DIR + '/build.txt') + '\n' + read(DIR + '/manifest.txt');
+  const all = authorAllText;
   for (const s of ['00:58:35.276', '00:59:55.679']) ok(all.includes(s), 'missing corrected Host event time ' + s);
   ok(/captur/i.test(all) || /捕获时间|截图时间/.test(all), 'no capture-time wording');
-  ok(!/无记录时高亮默认行/.test(all), 'old default-row highlight claim remains');
-  ok(/catalog\.default|目录默认.*行|默认.*对应行|matches.*default|row matching/i.test(all), 'no corrected default-row wording');
-  ok(!/仅单测\/代码审查|仅单测\/代码\b/.test(rt + '\n' + acc4u), 'old page-level unit-test claim remains');
-  ok(/仅代码审查|代码审查（纯 helper|纯 helper.*单测|page-level.*code review|代码审查.*无单测/i.test(rt + '\n' + acc4u), 'no code-review-only wording');
+  const oldHl = linesMatching(rt, /无记录时高亮默认行/).filter(x => !/N-L11|改为|修正|旧称|此前/.test(x.s));
+  eq(oldHl.map(x => x.n), [], 'old default-row highlight claim remains in README (excluding N-L11 history quote)');
+  ok(/catalog\.default|目录默认.*行|默认.*对应行|matches.*default|row matching/i.test(rt), 'no corrected default-row wording in README');
+  ok(!/仅单测\/代码审查|仅单测\/代码\b/.test(rt + '\n' + authorAcc4u), 'old page-level unit-test claim remains');
+  ok(/仅代码审查|代码审查（纯 helper|纯 helper.*单测|page-level.*code review|代码审查.*无单测/i.test(rt + '\n' + authorAcc4u), 'no code-review-only wording');
   ok(/重读/.test(all) && /model-state-retry|按钮.*重读|重读.*按钮/.test(all), 'no actual 重读 button wording');
-  ok(!/其余 57 文件清单中无变化/.test(all), 'old 57-file wording remains');
+  const old57 = linesMatching(rt, /其余 57 文件清单中无变化/).filter(x => !/N-L11|改为|修正|旧称|此前/.test(x.s));
+  eq(old57.map(x => x.n), [], 'old 57-file wording remains in README (excluding N-L11 history quote)');
   ok(!/B stays 空对话 1 of 2\?/.test(hf), 'old question-mark wording remains');
 });
 
@@ -143,10 +165,10 @@ let testPass = null, focusedPass = null, testFail = null, focusedFail = null;
 ck('unit tests rerun: 224/224 pass, 23 files; focused composer-model 12/12; updated author logs 224/12', () => {
   const allTests = fs.readdirSync('tests/unit').filter(f => f.endsWith('.test.ts')).sort().map(f => 'tests/unit/' + f);
   const full = execFileSync(process.execPath, ['--test', ...allTests], { cwd: ROOT, encoding: 'utf8', maxBuffer: 30 * 1024 * 1024 });
-  const mp = full.match(/^# pass (\d+)/m), mf = full.match(/^# fail (\d+)/m), mt = full.match(/^# tests (\d+)/m);
+  const mp = full.match(/^(?:ℹ|#)\s*pass\s+(\d+)/m), mf = full.match(/^(?:ℹ|#)\s*fail\s+(\d+)/m);
   testPass = mp ? +mp[1] : null; testFail = mf ? +mf[1] : null;
   const foc = execFileSync(process.execPath, ['--test', 'tests/unit/composer-model.test.ts'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 30 * 1024 * 1024 });
-  const fp = foc.match(/^# pass (\d+)/m), ff = foc.match(/^# fail (\d+)/m);
+  const fp = foc.match(/^(?:ℹ|#)\s*pass\s+(\d+)/m), ff = foc.match(/^(?:ℹ|#)\s*fail\s+(\d+)/m);
   focusedPass = fp ? +fp[1] : null; focusedFail = ff ? +ff[1] : null;
   eq(testPass, 224, 'full pass count'); eq(testFail, 0, 'full fail count');
   eq(focusedPass, 12, 'focused pass count'); eq(focusedFail, 0, 'focused fail count');
@@ -170,7 +192,17 @@ ck('manifest after fix: rows cover all current P2-04c files except manifest; all
   const missingNonRed = missing.filter(n => !n.startsWith('red-audit/'));
   eq(missingNonRed, [], 'author files not in manifest');
   eq(extra, [], 'manifest rows for non-existing files');
-  for (const r of rows) { const b = fs.readFileSync(path.join(DIR, r.name)); eq(sha(b), r.sha, 'sha ' + r.name); eq(b.length, r.size, 'size ' + r.name); }
+  const redStale = [];
+  for (const r of rows) {
+    const b = fs.readFileSync(path.join(DIR, r.name));
+    if (sha(b) !== r.sha || b.length !== r.size) {
+      // red-audit rows were committed at the fix commit; red then updates review/recheck/leak notes
+      // and leaf outputs for closure. Those rows are recalculated by lead's closure manifest.
+      if (r.name.startsWith('red-audit/')) { redStale.push(r.name); continue; }
+      eq(sha(b), r.sha, 'sha ' + r.name); eq(b.length, r.size, 'size ' + r.name);
+    }
+  }
+  if (redStale.length) notes.push('red-audit rows changed after fix commit (to be recalculated in closure manifest): ' + redStale.join(', '));
   const h = mf.match(/^files:\s*(\d+)/m);
   if (h) eq(+h[1], rows.length, 'manifest files header');
   const missingRed = missing.filter(n => n.startsWith('red-audit/'));
@@ -183,8 +215,8 @@ ck('manifest after fix: rows cover all current P2-04c files except manifest; all
   }
   git('diff', '--check');
   // no previously-present 20 JPEG/XML changed
-  eq(allFiles.filter(n => /^final-\d+\.jpeg$/.test(n)).length, 20);
-  eq(allFiles.filter(n => /^ui-final-\d+\.xml$/.test(n)).length, 20);
+  eq(allFiles.filter(n => /^final-.*\.jpeg$/.test(n)).length, 20);
+  eq(allFiles.filter(n => /^ui-final-.*\.xml$/.test(n)).length, 20);
 });
 
 ck('historical manifests remain valid; HAP untouched; source/HAP lineage of 3553b9f preserved', () => {

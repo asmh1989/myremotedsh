@@ -1,20 +1,18 @@
 # P2-04c / P1-05e Composer 模型与推理等级选择切片 — red 独立复核
 
-**日期**：2026-12-19 01:22 +08（Asia/Shanghai）；首轮完成。
+**日期**：2026-12-19 01:22 +08 首轮；**01:29 +08 终稿轻量重核**（Asia/Shanghai）。
 **复核者**：red-verifier（只读作者源码/证据/设备 dump/JPEG/Host 快照与运行时；未 build/install/操作设备/写 Host/commit）。
-**对象**：HEAD `3553b9fa2ca4eb2ae15b552ad4f29ba90b98b6ee`（作者 docs/evidence，01:05:13 +08）；feat `7273ad116f701556eb863e30ee6d0744d0281494`（01:03:32 +08；3 files +1198/−1；父 `103eaf4`）；基线 HEAD `103eaf426c6763452defb5dd33b46403006dd138`（P2-04b final record）。
-**最终 HAP**：`bc15422abb36d2ce75fcbbc7d4baa15202ffc6db8ed5dbe3ffe82f37a9f0c4f7` / 3,870,127 B / mtime 2026-12-19 00:59:35.123 +08（build3；独立 hash 未变）。
-**写入范围**：仅 `artifacts/native/P2-04c/red-audit/` 与 `docs/native-acceptance.md` red notes；未改作者证据/manifest/源码/tests/HAP/设备/Host；未读取任何 `.credentials.yaml` 内容（仅 stat / 作者 TEMP 清单元数据）。
+**对象**：首轮 HEAD `3553b9fa2ca4eb2ae15b552ad4f29ba90b98b6ee`（作者 docs/evidence，01:05:13 +08）；fix/终稿对象 HEAD `5afa9dd85b06595b110c8af7548b9ae96daa0cdc`（01:28:15 +08；`docs(native): fix P2-04c review findings and downgrade failures diagnostics`；35 files +2812/−364；父 `3553b9f`）；feat `7273ad116f701556eb863e30ee6d0744d0281494`（01:03:32 +08；3 files +1198/−1；父 `103eaf4`）；基线 `103eaf426c6763452defb5dd33b46403006dd138`。
+**最终 HAP**：`bc15422abb36d2ce75fcbbc7d4baa15202ffc6db8ed5dbe3ffe82f37a9f0c4f7` / 3,870,127 B / mtime 2026-12-19 00:59:35.123 +08（build3；首轮与终稿均未变）。
+**写入范围**：仅 `artifacts/native/P2-04c/red-audit/` 与 `docs/native-acceptance.md` red notes（top/§4U.4/heading/P2 row/§0/§8）；未改作者证据/manifest/源码/tests/HAP/设备/Host；未读取任何 `.credentials.yaml` 内容（仅 stat / 作者 TEMP 清单元数据）。
 
-## 结论（首轮；待 doc-only MF 修正后轻量重核）
+## 结论（终稿轻量重核后）
 
-**条件性通过（有保留，仅切片）：代码/设备/Host/构建证据独立复核通过；2 项 doc-only must-fix 待作者修正（不涉及源码/tests/HAP/设备/Host 变更）；修正并重核后关闭。未关闭前不计最终通过。**
+**通过（有保留，仅切片）；未决 must-fix 0；MF-1/MF-2 已关闭；N-L10 `failures` 按 lead 决定 doc/test-only 降级并接受（docs/tests 已更新；无源码/HAP 变更）；N-L1–N-L11 低项/保留；非 P2-04 完整、非 P1-05 完整；P2 六框/P1-05 框 `[ ]`；不默认 native；Web 未改；不计完成；待 lead 收口/final record。**
 
-- **MF-1（doc-only，必须修）**：B 的 5 条事件被写成「仅 model/selection / model/selection only」；实际 5 条 = 3 setup（permission/preset、sandbox/mode、approval/policy）+ session/end-seed + model/selection low，0 user / 0 assistant。作者已确认并将在 fix commit 修正 README §5 与 host-facts。
-- **MF-2（doc-only，必须修）**：多份 README/host-facts/host-diff(.json/.cjs)/manifest/leak-scan/acceptance/caps 声称 `.credentials.yaml`「未读取/未复制/未哈希 / never read, copied or hashed」。作者 TEMP 清单脚本 `p204c-hometree.cjs` 对 home 每个文件做 `readFileSync` + `sha256`；`p204c-home-before/now/after.json` 均含 `.credentials.yaml` 的 sha256+size（值未打印；56641→57043→58249），sanitized mid 才省略。内容/哈希未进 repo、未提交，但「未读取/未哈希」措辞不实，须改为「app 不读取；作者 TEMP 清单在进程内读取并哈希用于变更检测；内容未打印/复制进 repo；无 hash 提交；TEMP 清单不保留在 repo」。
-- **无源码/HAP/设备 must-fix**。`models/catalog.failures` 真实形状（`{id,name,message}[]`）被 parser 当作数字计数并丢弃；按 lead 决定 **doc/test-only 降级（N-L10，保留低项，不改源码/HAP 以保 build3 血统）**：必须修正文档/测试并把真实数组被忽略写为 N-L10；详见下。
-- **N-L1–N-L10 全部非 must-fix 低项/保留**（N-L1–N-L9 作者已披露；N-L10 新增 `failures`；另见 N-L11 页面竞态窗口/文档精度项）。
-- 非 P2-04 完整、非 P1-05 完整；P2 六框/P1-05 框仍 `[ ]`；不默认 native；Web 未改；不计完成。
+- **首轮（3553b9f，01:22）**：条件性通过（有保留，仅切片）：代码/设备/Host/构建独立复核通过；**2 项 doc-only must-fix** — **MF-1** B 5 事件被写成「仅 model/selection」；**MF-2** `.credentials.yaml`「未读取/未复制/未哈希」声明与作者 TEMP 清单实际 read+sha256 不符；无源码/HAP/设备 must-fix；`failures` 按 lead 决定为 N-L10 doc/test-only 降级。
+- **作者 fix commit `5afa9dd`（01:28:15；35 files +2812/−364）**：docs/evidence/tests/red-audit + `build2-mid-state.txt`；**app 源码/HAP/20 JPEG/20 XML 零变更**（`git diff 3553b9f..5afa9dd -- app` 空；HAP `bc15422a…`/3,870,127 B/00:59:35.123 未变）；MF-1/MF-2 全量修正；N-L10 docs+tests（真实 failure 对象数组忽略→0；旧 2.9/-3 移除；test-only）；N-L11 文档精度修正；`build2-mid-state.txt` 仅大小/时间（无凭据 hash）；unit/focused/host-diff/leak/manifest 重生成。
+- **终稿轻量重核（01:29；`recheck.mjs` 9/9 pass）**：测试重跑 **224/224**（23 文件）与 focused **12/12**；MF-1/MF-2 **已关闭**；N-L10 **docs/tests 接受**；N-L11 低项文案已修正；fix commit manifest **73 rows / 74 files**（56 author + 17 red-audit）；red 修改 review/recheck 并新增 `recheck.txt` 后，closure manifest 由 lead 重算（预计 **74 rows / 75 files** = 56 author + 18 red-audit + manifest）。red 重核发现 P2 row anchor 的 `-013x` 与 heading `01:28` 不一致，已随 P2 row 的 red 收口更新修正为正确 GitHub-style slug（doc-only，无剩余 must-fix）。
 
 ## 独立验证计数（均为 red 自跑/自读，不依赖作者结论）
 
@@ -27,16 +25,16 @@
 | Host | **13/13** | 快照 diff、A/B zstd 事件、投影缓存、build2/build3 归因、57 文件清单、TEMP 清单元数据、当前 stat、DSH rc.3 源契约；`host-check.txt` |
 | manifest/blob/LF/历史/HAP | **9/9** | 55 rows / 56 files；55/55 sha+size；56/56 HEAD blob=worktree；36/36 文本 LF/0 CRLF；15 个历史 manifest 全绿；HAP 未变；`hash-check.txt` |
 | docs/scope | **10/10 checks + 8 doc findings** | 只新增章节+唯一 §0 行替换；设计规则原行未改；P2 六/P1 五框 `[ ]`；锚点/链接/范围/归因/N-L；`static-check.txt` |
-| red leak | **pass=true** | 1698 repo text files；48 P2-04c text（含红队与 20 XML）；74 P2 scope；20 图；0 known-secret hit；0 high-risk（baseline/new 皆 0）；0 new user path；截图 secret/path 0/0；未读取 `.credentials.yaml`；`leak-audit.txt/.json` |
+| red leak（终稿重跑） | **pass=true** | 1702 repo text files；52 P2-04c text（含红队与 20 XML）；78 P2 scope；20 图；0 known-secret hit；0 high-risk（baseline/new 皆 0）；0 new user path（baseline path 2 文件 22 处，均 pre-existing）；截图 secret/path 0/0；20/20 unique；未读取 `.credentials.yaml`；`leak-audit.txt/.json` |
 | 20 JPEG 目视 | **20/20** | final-01..20 逐张 viewed；与 dump/README 一致（Max 裁切、当前 High、Low 注记、回复/思考、空对话 2→1 等） |
 
-## MF-1 — B 事件措辞（doc-only）
+## MF-1 — B 事件措辞（doc-only；fix `5afa9dd` 已关闭）
 
 - 位置（作者 HEAD）：`README.md` §5 第 75 行「B 5 events、0 user/0 assistant（仅 model/selection）」；`host-facts.txt` 第 25 行「B has 5 events ... (model/selection only, hidden)」。
 - red 独立解码 `%TEMP%\dsh-native-p04/home/sessions/.../session-a296.../session.v4.jsonl.zstd`（556 B，header + 6 records = 5 events）：seq0 `permission/preset`、seq1 `sandbox/mode`、seq2 `approval/policy`、seq3 `session/end-seed`、seq4 `model/selection {provider np, model vigo-dsv41-flash, reasoningEffort low}`；0 user / 0 assistant。A 23 events 独立解码亦吻合（seq4 high；seq10 human prompt；seq15 request/header high；seq19 reasoning 105 字 + reply；seq21 completed；seq22 title）。
-- 修正：两处改为「5 events = 3 setup + session/end-seed + model/selection；0 user/0 assistant」；扫描同类措辞。无 source/HAP 变更。修正后 red 轻量重核关闭。
+- fix `5afa9dd`：README §5/host-facts 改为「5 events = 3 setup + session/end-seed + model/selection；0 user/0 assistant」，逐项列出 seq0 `permission/preset`、seq1 `sandbox/mode`、seq2 `approval/policy`、seq3 `session/end-seed`、seq4 `model/selection` low；manifest/acceptance/caps 同步。无 source/HAP 变更。red `recheck.mjs` 重核无未否定的旧措辞 → **MF-1 已关闭**。
 
-## MF-2 — `.credentials.yaml` 读取/哈希声明与作者 TEMP 清单不符（doc-only）
+## MF-2 — `.credentials.yaml` 读取/哈希声明与作者 TEMP 清单不符（doc-only；fix `5afa9dd` 已关闭）
 
 - 作者声明（需全部修正）：README 73/77/87（「未读取/未复制/未哈希」等）；host-facts 12/31（not read/copied/hashed；never read, copied or hashed）；host-diff.json note + host-diff.cjs 注释/note；manifest 第 12 行；leak-scan.txt 第 29 行 + leak-scan.cjs 注释/输出；acceptance 第 78（top）、1850、1852、1986（ledger）及 §4U N-L7（第 1862「内容未读取」）；caps §22 第 550 行；README 第 76 行「内容未读取」也需限定。
 - 证据（red 只读元数据，未读凭据内容）：
@@ -47,7 +45,7 @@
 - 修正口径：改为「app 不读取 `.credentials.yaml`；作者 TEMP home inventory 为变更检测在进程内读取并哈希（sha256+size，含 `.credentials.yaml`，仅 `%TEMP%`，未提交、未保留于 repo）；内容未打印/复制/解析；无凭据 hash 提交」。不要删除/保留旧「未读取/未哈希」绝对句。无 source/HAP 变更。修正后 red 重核关闭。
 - red 自己全程只 stat 大小/mtime 与读作者 TEMP 清单元数据；**未读取任何 `.credentials.yaml` 内容**；未将 hash 值写入 red 文件。
 
-## N-L10（原 logic-check F-1；doc/test-only 降级，保留低项，非 must-fix）— `failures` 真实形状
+## N-L10（原 logic-check F-1；doc/test-only 降级，保留低项，非 must-fix；fix `5afa9dd` 已落实）— `failures` 真实形状
 
 - 真实 Host/DSH rc.3：`ModelCatalog.failures: readonly ModelCatalogFailure[]`，元素 `{id,name,message}`（源：`dsh-api-settings-controller/src/types.ts:72-93`；`models.ts:66-71` 返回 `failures: catalog.flatMap(...)`）；作者自己的实测响应也是 `failures: []`（数组）。
 - 当前 `composer-model.ts`：`ModelCatalog.failures: number`（:44）；`RawCatalog.failures?: Object`（:111）；`parseModelCatalog` 仅接受 `typeof failures === 'number'`（:287-291）。真实非空数组 → 返回 `failures: 0`，失败对象丢弃；真实空数组恰好也是 0，所以设备无感。UI（`NativeWorkspacePage.ets`）从不读取 `failures`。
@@ -66,7 +64,7 @@
   - (c) `openHistory` 清 `modelSelectingKey` 且无 per-selection 操作 token；同会话回退/重开并快速再次点选时，旧回执可后到覆盖新选择（`modelSelectionToken` 只保护投影读，不保护 select 回执）。
   - 建议 N-L4 改为「失败/竞态仅代码审查（纯 helper 单测；页面级单飞/在途/迟到回读无单测/未设备注入）」；README line 32 的「单飞/切会话/离页后旧回执不更新当前会话」应限定正常路径。修复需 HAP 重建；本切片按保留低项记录，不要求改码（lead 已接受）。
 - **N-L5–N-L9（确认）**：范围缺口/未做（Preset、排队、附件/图片/语音、@、/、编辑/再生成/分叉/引用、多行发送、停止/流式态、外接键盘/IME/旋转/浅色/大字体/TalkBack/A-B 快切）；build2 中间版/7 捕获废弃、最终捕获皆 build3；Host 默认副作用（默认曾 High→Low 还原；无独立不改默认开关）；未截流式/停止（High 5–7 s 内 completed）；a11y 仅代码层、未 TalkBack。
-- **N-L11（文档精度，低）**：
+- **N-L11（文档精度，低；fix `5afa9dd` 已修正）**：
   - A High / B Low 的「tap 00:58:38 / 00:59:59」是截图捕获时间；Host 事件时间为 **A seq4 00:58:35.276 +08 / B seq4 00:59:55.679 +08**（A prompt tap 01:01:08.748 → seq10 01:01:09.095 合理）。归因不变（A High 事件 00:58:35.276 早于 build3 安装 00:59:38.192；B Low 00:59:55.679 与 prompt 在其后）。请把 host-facts/README/hap-facts/build/manifest 的「tap」改为「capture」或 event 时间（作者已接受）。
   - README line 29「无记录时高亮默认行」应改为「高亮 catalog.default 对应行」；真实默认 High → 高亮 High 行（final-03 的 `当前` 在 option-3，不在 option-0「默认」）。逻辑 `activeModelOptionKey(empty(), realCatalog)=np/vigo-dsv41-flash/high`；仅默认不带 effort 时才是「默认」行。
   - `其余 57 文件清单中无变化` → 「57 文件清单中其余文件无变化」；host-facts line 38 的「B stays 空对话 1 of 2?」问号措辞清理（最终列表空对话 1 = B 单独；A 非空）。
@@ -94,11 +92,24 @@
 - 设备/UX：真实 B unrecorded High → 选 Low → 成功注记/事件 5；重开 B Low（会话记录）；A High 在默认 Low 时独立；两次冷启动保持；A 19 字发送、思考 105 字折叠、回复/标题/空对话 2→1；最终列表 24/2/18、空对话 1、无草稿/发送；chip/模型行在键盘弹起下可见、Toggle OFF；与 20 dump/20 JPEG 一致。
 - 范围/文档：docs 仅新增 P2-04c 章节与唯一 §0 行替换；设计规则原行未改；P2 六/P1 五框 `[ ]`；非 P2-04/P1-05 完整、不默认 native、Web 未改；15 个历史 manifest 目录全绿；作者 manifest 55 rows/56 files 独立 sha/size/blob 全等；HAP 未变。
 
-## red-audit 文件（作者 HEAD 快照）
+## red-audit 文件（终稿）
 
-`unit-tests-red.txt`、`composer-model-focused-red.txt`、`logic-check.mjs/.txt`、`evidence-check.mjs/.txt`、`host-check.mjs/.txt`、`hash-check.mjs/.txt`、`static-check.mjs/.txt`、`leak-audit.cjs/.json/.txt`、`review.md`；fix 后追加 `recheck.mjs/.txt` 与 review 更新。
+**18 files** in `artifacts/native/P2-04c/red-audit/`：`unit-tests-red.txt`、`composer-model-focused-red.txt`、`logic-check.mjs/.txt`、`evidence-check.mjs/.txt`、`host-check.mjs/.txt`、`hash-check.mjs/.txt`、`static-check.mjs/.txt`、`leak-audit.cjs/.json/.txt`、`review.md`、`recheck.mjs/.txt`。fix commit `5afa9dd` 纳入当时 17 文件（无 `recheck.txt`）；red 终稿更新 `review.md`/`recheck.mjs`/`recheck.txt`/`leak-audit.*` 后，由 lead closure 重算 manifest。
 
-**说明**：`hash-check.txt`/`static-check.txt` 是作者 HEAD `3553b9f` 的时点快照（55 rows/56 files；static findings 为作者稿状态）。lead fix commit 后作者 manifest 会增加 red-audit/fix 文件、docs/tests 文本变更；不能用该快照判 closure manifest；由 `recheck.mjs` 对新 HEAD 做轻量核验（MF-1/MF-2/N-L10/低项文案、red notes、manifest/hash/LF/HAP 未变/源码未变/测试 224）。
+**时点快照说明**：`hash-check.txt`/`static-check.txt` 是作者 HEAD `3553b9f` 的时点快照（55 rows/56 files；static findings 为作者稿状态），**不用于 closure manifest**。`recheck.txt` 为 fix `5afa9dd` 后 red 轻量重核记录（9/9 pass；224/224、focused 12/12）；closure 前 manifest 由 lead 重算（fix: 73 rows/74 files；red 终稿后预计 74 rows/75 files = 56 author + 18 red + manifest）。
+
+
+## 终稿轻量重核（fix `5afa9dd`）明细
+
+- **对象/链**：`5afa9dd85b06595b110c8af7548b9ae96daa0cdc`（01:28:15 +08；35 files +2812/−364；父 `3553b9f`；feat `7273ad1`）；`git diff 3553b9f..5afa9dd -- app` 为空；`tests/` 仅 `tests/unit/composer-model.test.ts` 变更；`git diff 3553b9f..5afa9dd -- "*.jpeg" "*.xml"` 空；HAP `bc15422a…`/3,870,127 B/mtime 00:59:35.123 未变；20 JPEG/20 XML 未变。
+- **`recheck.mjs` 9/9 pass**（`recheck.txt`）：(1) fix commit/immutability；(2) MF-1 closed；(3) MF-2 closed；(4) N-L10 docs/test-only；(5) N-L11 low wording；(6) tests rerun 224/224 + focused 12/12；(7) manifest/hash/LF；(8) historical manifests/HAP/source lineage；(9) acceptance scope/anchor/red notes. 测试重跑输出 `ℹ pass 224`、`ℹ fail 0`；focused `ℹ pass 12`、`ℹ fail 0`。
+- **MF-1**：`README.md` §5/host-facts 及 manifest/acceptance/caps 的 B 事件均为 5 events = seq0 permission/preset、seq1 sandbox/mode、seq2 approval/policy、seq3 session/end-seed、seq4 model/selection low；0 user/0 assistant；无未否定的旧「仅 model/selection」措辞；**closed**。
+- **MF-2**：全部旧绝对「未读取/未复制/未哈希 / never read, copied or hashed」claim 在 author scope 中消失（排除 red 历史引述）；README/host-facts/host-diff(.json/.cjs)/manifest/leak-scan(.txt/.cjs)/acceptance/caps/workspace/build2-mid-state 均有「app 不读；TEMP 清单进程内读取+sha256+size；内容未打印/复制/解析进 repo；无 hash 提交；仅 %TEMP%」口径；`build2-mid-state.txt` 仅大小/时间（无 hash）；TEMP 原始 inventory 未进 repo；**closed**。
+- **N-L10**：`composer-model.test.ts` 不再有数值 `failures: 2.9/-3`；改用真实 failure 对象数组并断言忽略→0（附 N-L10 注释）；docs N-L1–N-L11、manifest/acceptance/caps 同步；重跑 224/224；parser/HAP 零变更；**doc/test-only 降级接受**（非 must-fix）。
+- **低项/文档精度**：`recheck` 验证 capture vs Host event 时间（A seq4 00:58:35.276 / B seq4 00:59:55.679；capture 00:58:38/00:59:59；prompt tap 01:01:08.748→Host 01:01:09.095）、README default 行高亮改 catalog.default 对应 High 行、N-L1 实际按钮「重读」、N-L4 page-level 仅代码审查、57 文件措辞、host-facts 问号清理；无剩余必须修的文案（N-L11 history quotes allowed）。
+- **Host/归因未变**：fix commit 无 app/Host/设备/20 捕获变更；A/B log、projcache、快照 diff、2 selectModel+1 prompt、build2/build3 归因与首轮一致；当前 `.credentials.yaml` stat 58651 B/17:08:00.578Z 为作者 after 快照后漂移（未读内容、不归因；见 N-L7）。
+- **Author leak**：fix 后作者 leak-scan 覆盖 19 text files（+build2-mid-state），high-risk 0、baseline 1（P0-06 预存路径行）；red leak 终稿重跑 1702 repo text / 52 P2 text / 78 scope / 20 图 / 0 known-secret / 0 high-risk / 0 new path / 截图 0/0 / 20/20 unique，pass=true（未读取 `.credentials.yaml` 内容；known-secret 集 10 个仅 TEMP/owner-url/env 候选）。
+- **Anchor 修正**：fix commit 的 P2 row link 为 `...01:28...` 的 slug 但误写为 `...013x...`；red 在 P2 row red 收口更新时改为与新 heading slug 一致；`recheck` anchor check 通过。仅 doc。
 
 ## 复核限制
 

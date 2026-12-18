@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-18T17:22:28.045Z",
+  "generatedAt": "2026-12-18T17:30:37.577Z",
   "pass": true,
-  "repoTextFiles": 1699,
-  "p2Files": 49,
-  "p2ScopeTextFiles": 75,
+  "repoTextFiles": 1702,
+  "p2Files": 52,
+  "p2ScopeTextFiles": 78,
   "screenshots": 20,
   "p2UniqueScreenshots": 20,
   "knownSecretSources": {

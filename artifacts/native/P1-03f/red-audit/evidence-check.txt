@@ -1,0 +1,28 @@
+PASS 15 expected JPEGs + 15 expected readable dumps exactly (6 pre-fix + 9 final) :: jpeg=15 dump=15
+PASS 15 JPEG all 1320x2232 and 15/15 byte-unique :: final-01-fixed-coldstart-tree.jpeg:197177:2101b86205 final-02-recent-after-restart.jpeg:207167:abb36379ea final-03-rename-dialog-prefill.jpeg:147056:094a718ac6 final-04-rename-cleared.jpeg:161074:1b13734fcc final-05-rename-filled-restored-title.jpeg:172035:d63e9844ea final-06-rename-accepted-banner.jpeg:199500:667710b58f final-07-row-refreshed-restored-title.jpeg:216991:14b9230dd4 final-08-banner-dismissed.jpeg:226902:7a12b42f9a final-09-recent-top-final.jpeg:209238:5ca6307e7e pre-fix-01-baseline-recent.jpeg:209253:6bd98a1c10 pre-fix-02-longpress-menu.jpeg:154908:506c435dda pre-fix-03-rename-dialog-prefill.jpeg:149224:77b622ae42 pre-fix-04-rename-filled.jpeg:162350:4b7c5c1d39 pre-fix-05-rename-accepted-banner.jpeg:197713:7d95f51f6d pre-fix-06-stale-row-after-rename.jpeg:212761:5626823b86
+PASS all JPEG sizes reasonable and pre-fix vs final sets distinct
+PASS all 15 dumps have Generated header; each expected time matches filename and pre/final sets are strictly ascending :: 23:13:43,23:13:47,23:13:55,23:14:06,23:14:11,23:14:16,23:14:23,23:14:36,23:14:46,23:11:13,23:11:24,23:11:29,23:12:04,23:12:13,23:12:23
+PASS ui-evidence-summary lists all 15 JPEG names and expected times
+PASS all dumps are converted readable widget trees (not raw JSON), non-zero area, no credential fields
+PASS pre-fix-01: recent 10/24, rows 新会话 + P1-04c 重命名核对 + 20:08
+PASS pre-fix-02: session menu open only (重命名会话/归档会话/取消), no write UI
+PASS pre-fix-03: rename dialog prefilled P1-04c 重命名核对; 保存标题 enabled
+PASS pre-fix-04: rename-input = R-L1-check; 保存标题 enabled
+PASS pre-fix-05: banner 已重命名并回读 R-L1-check seq 4 · 74 ms; row target below viewport
+PASS pre-fix-06: STALE reproduction — banner R-L1-check seq4 while target row still P1-04c 重命名核对; R-L1-check only in banner
+PASS final-01: cold-start tree 24/2/18, 刷新于 23:13, no overlay
+PASS final-02: fresh recent after restart shows row2 R-L1-check (Host title), 10/24
+PASS final-03: dialog prefilled R-L1-check
+PASS final-04: rename-input empty + 标题不能为空 hint + 保存标题 disabled
+PASS final-05: rename-input = original P1-04c 重命名核对; 保存标题 enabled
+PASS final-06: banner 已重命名并回读 original title seq 5 · 72 ms; target row below viewport
+PASS final-07: FIXED same-key refresh — banner restored title, target row immediately P1-04c 重命名核对 (same short ID/20:08), R-L1-check absent from whole dump
+PASS final-08: banner dismissed; row2 restored title stable; no R-L1-check
+PASS final-09: final top 10/24, row1 新会话 + row2 restored title, no banner/menu/dialog
+PASS current HAP facts match disk (sha/size/mtime)
+PASS hap-facts discloses old P1-03e HAP hash/size/mtime for pre-fix only; final bound to new HAP
+PASS build.txt: single successful build, installed once, updateTime 1797606813851, Mission #178, 33 tasks 17/16; warning shift disclosed
+PASS timeline: pre-fix captures before new HAP mtime; host-before after pre-fix-01 & before pre-fix-02; install/updateTime before final-01; host-after between final-07 & final-08
+PASS hap/device facts expose Mission #178, updateTime 23:13:33.851, old HAP pre-fix; README notes old/new sequential not A/B
+
+summary: checks=26 fails=0

@@ -1,16 +1,18 @@
 == P1-03f/04f (P1-05 regression) recent-row same-key refresh fix (R-L1) + same-key rename device regression slice evidence manifest ==
-generatedAt: 2026-12-18T15:17:03.051Z (author state; red-audit not yet included; author 43 + red 0 = 43 entries)
-status: author self-test complete (2026-12-18 23:11-23:15 +08); red independent review pending; not complete; P1/P2 boxes unchecked.
-scope: slice only - fix R-L1 (recent flat ForEach keyed only by sessionId; same-key content change could keep stale row) via pure recentRowRenderKey(item, listVersion, wsTreeRev, ownerLabel, archived, pinned) and page recentRowKey(item); does NOT complete P1-05 or P1-03/04; no RPC added; no P1-03d MF-1 fix.
+generatedAt: 2026-12-18T15:23:24.078Z (lead closure state after red task-32; red-audit 16 files included unchanged; lead closure 2026-12-18 23:23 +08; final record pending; author 43 + red 16 = 59 entries)
+status: red independent review complete (task-32, 2026-12-18 23:21 +08; conclusion 通过（有保留，仅切片）; unresolved must-fix 0; R-L1 closed per original defect; N-L1/N-L2 doc-only fixed in lead closure; N-L3 low non-blocking observation recorded; lead closure 2026-12-18 23:23 +08; final record pending; red-audit 16 unchanged; not complete; P1/P2 boxes unchecked).
+scope: slice only - fix R-L1 (recent flat ForEach keyed only by sessionId; same-key content change could keep stale row) via pure recentRowRenderKey(item, listVersion, wsTreeRev, ownerLabel, archived, pinned) and page recentRowKey(item); does NOT complete P1-05 or P1-03/04; no RPC added; no P1-03d MF-1 fix; P1/P2 boxes unchecked; native not default; Web unchanged.
 build: 1 successful build (0 failed), 1 install (build1 = FINAL): HAP ce05d6e70f89cdcb36933ac8bba27d49c63f0d7ccbf17e882eb8af16221cf641 / 3,669,608 B / mtime 2026-12-18 23:13:28.451 +08; BUILD SUCCESSFUL in 11 s 180 ms, 33 tasks 17 executed/16 up-to-date; updateTime 1797606813851 = 23:13:33.851 +08; Mission #178 FOREGROUND. Pre-fix reproduction evidence pre-fix-01..06 was captured before the install on the prior P1-03e build3 HAP 3caa97a8.../3,666,636 B/22:43:24.316 +08; final-01..09 bound to build1 only.
-tests: 192 pass / 0 fail / 20 files (old 188 + 4 new render-key tests); tests/unit/session-recent.test.ts 17 pass (old 13 + new 4); node --test tests/unit/*.test.ts; outputs in unit-tests.txt.
-host state: two intentional user-tap session/rename writes only (W1 on pre-fix HAP 23:12:13: P1-04c 重命名核对 -> R-L1-check, accepted seq 4; W2 on fixed HAP 23:14:16: R-L1-check -> P1-04c 重命名核对, accepted seq 5). host-before (23:11:15.965 +08) vs host-after (23:14:28.879 +08): 24->24; added 0; removed 0; changed 1 row only target session-0eedc011... projectionsAsOfSeq 3->5; title restored; updatedAt/blank unchanged; workspaceFollowBaseline equal; archived/pinned []. No other write RPC; no Host restart/reinstall.
-evidence: 15 unique 1320x2232 JPEG (pre-fix-01..06 on old HAP; final-01..09 on final HAP) + 15 readable UI dumps + host-before.json + host-after.json + host-diff.cjs/.json/.txt + device-facts.txt + hap-facts.txt + build.txt + unit-tests.txt + ui-evidence-summary.txt + README.md + leak-scan.cjs/.txt + manifest.txt.
-pending/limits: device-verified only rename-success title refresh on recent row; refresh changing updatedAt/blank/running, project rename owner label, archived/pinned flips, rapid repeated renames are unit/static key composition only; not full P1-05 (no rotation/collapse/light/large-font/A-B 20x/draft-anchor/background-task/multi-window/disconnect); only 1 session and success path; error/reject/readback/retry not device-injected; pre-fix vs final are sequential installs, not same-process A/B; target projectionsAsOfSeq 3->5 is the only persistent Host delta; P1-03d MF-1 0-project create limitation remains unfixed.
-authorship: 43 author files + 0 red-audit files = 43 entries
-files: 43
+tests: 192 pass / 0 fail / 20 files (old 188 + 4 new render-key tests); tests/unit/session-recent.test.ts 17 pass (old 13 + new 4); node --test tests/unit/*.test.ts; outputs in unit-tests.txt; red independently re-ran 192/192, recent 17/17, logic 30/30, static 16/16, evidence 26/26, host 8/8.
+host state: two intentional user-tap session/rename writes only (W1 on pre-fix HAP 23:12:13: P1-04c 重命名核对 -> R-L1-check, accepted seq 4; W2 on fixed HAP 23:14:16: R-L1-check -> P1-04c 重命名核对, accepted seq 5). host-before (23:11:15.965 +08) vs host-after (23:14:28.879 +08): 24->24; added 0; removed 0; changed 1 row only target session-0eedc011... projectionsAsOfSeq 3->5; title restored; updatedAt/blank unchanged; workspaceFollowBaseline equal; archived/pinned []. No other write RPC; no Host restart/reinstall. Read-only helper may only refresh .credentials.yaml (non-session/workspace; prior disclosure); runtime/raw session frames not committed.
+evidence: 15 unique 1320x2232 JPEG (pre-fix-01..06 on old HAP; final-01..09 on final HAP) + 15 readable UI dumps + host-before.json + host-after.json + host-diff.cjs/.json/.txt + device-facts.txt + hap-facts.txt + build.txt + unit-tests.txt + ui-evidence-summary.txt + README.md + leak-scan.cjs/.txt + red-audit/ 16 files + manifest.txt.
+red-audit (16, unchanged): evidence-check.mjs, evidence-check.txt, hash-check.mjs, hash-check.txt, host-check.mjs, host-device-check.txt, leak-audit.cjs, leak-audit.json, leak-audit.txt, logic-check.mjs, logic-check.txt, recent-focused-red.txt, review.md, static-check.mjs, static-check.txt, unit-tests-red.txt. red leak final scan pass=true (1557 text / 43 P1 / 64 scope / 555 known; 0 hits, high-risk 0, new path 0, screenshot 0); expected closure manifest 59 = 43 author + 16 red.
+pending/limits: R-L1 closed per original defect (key includes sessionId + listVersion + wsTreeRev + all rendered row inputs + owner/archived/pinned; page recentRowKey used for recent ForEach; loadSessions increments listVersion once before finishRenameReadback; device pre-fix-06 stale row vs final-07 immediate refresh). Device-verified only rename-success title refresh on recent row (1 session/success path); refresh changing updatedAt/blank/running, project rename owner label, archived/pinned flips, rapid repeated renames are unit/static only; not full P1-05 (no rotation/collapse/light/large-font/A-B 20x/draft-anchor/background-task/multi-window/disconnect); tree group projectRenderKey not retested; error/reject/readback/retry not device-injected; pre-fix vs final are sequential installs, not same-process A/B; target projectionsAsOfSeq 3->5 is the only persistent Host delta; no raw RPC/mux frames or raw uitest JSON retained; old HAP not on disk (author/P1-03e records); 1 build/1 install author records; N-L3 low: raw control separators unescaped (24 keys unique in host data; theoretical collision), recentRowKey rebuilds treeBrowser per row and global revision rebuilds all visible rows (small slice, no observed issue/perf untested); P1-03d MF-1 0-project create limitation remains unfixed; P1-03/04/05/P2-04 full items remain incomplete.
+line endings: manifest hashes are worktree bytes. 44 author files (43 rows + manifest) are blob-identical in HEAD. red-audit 16 worktree files match the red delivery snapshot. 15 red files are blob-identical; red-audit/hash-check.txt was written by red with CRLF (worktree 1615 B) and is normalized to LF in HEAD blob by repo text/eol=lf (blob 1597 B; red worktree unchanged; manifest/red snapshot authoritative for red bytes). Lead did not modify any red-audit bytes.
+authorship: 43 author rows + 16 red-audit rows = 59 entries (author files on disk incl. manifest: 44)
+files: 59
 98964e66e87066925317bbf940a00aff696be501cdac84e933eed627e2444845     2115  build.txt
-0ac8a71e42d7d9bbb67671bc62c0882fd5fc3ba7bb7da053c98bbd28e2f415e2     4354  device-facts.txt
+26d07553904fd6dd9e84ced83c6bb70d8de3e0c5965a745337b813eaaa0ec5f6     4911  device-facts.txt
 2101b86205599a8df6a08ddb9670266902da33a7a51c517a22e03de3338395b3   197177  final-01-fixed-coldstart-tree.jpeg
 abb36379ea12e8318b0369a1b71abc5f8a464653cb0f6e3c636378af97ec6d0b   207167  final-02-recent-after-restart.jpeg
 094a718ac6c90a8c7532b59bb1e7721ee24058efaac227b2aaecdaf15db26bc0   147056  final-03-rename-dialog-prefill.jpeg
@@ -27,14 +29,30 @@ d65b4f712e13d3267eaf027b3ae3385e4747d786533437a28df0670cabce0606    11750  host-
 f32a82d8bbe407f78638fca2696e81cd24633685d0cac02ab2668951b7e5a64f     2056  host-diff.json
 1084d03736f874ec947056714eccdf27d05aa872cb25f31c18e8171ceae98cb1      768  host-diff.txt
 ff9de2771a3f4551408d9afd7f7a2fe2caa0923b3ff1ff86b4cf59265fa7e7dd     7906  leak-scan.cjs
-e749a2b514b7a73fee106a445fa9a33a22c068ee4bb618cce3aeb2f39b0da1ca     3248  leak-scan.txt
+4f8722ccdff2f9cf163aa4c44657438e5ccf6195ed0d33443a5cfc9c165453fb     3248  leak-scan.txt
 6bd98a1c104b84fa61fbf9180e7c256fca33bdd4972f7580f894a83de11b6749   209253  pre-fix-01-baseline-recent.jpeg
 506c435dda45cf94cd03c601754bc4266596d0c3ca6f1a3d05a7986fb355ac96   154908  pre-fix-02-longpress-menu.jpeg
 77b622ae424fd1c552ccf108fd6beb57e0e2b44d1cb0e868c2f41f3344c3c8be   149224  pre-fix-03-rename-dialog-prefill.jpeg
 4b7c5c1d399067f060772a3e35fb36fec73836687c995cc308b0288c2f6b9377   162350  pre-fix-04-rename-filled.jpeg
 7d95f51f6df4e5c591964190a33dec202a7e9cfc559e3d9f65370323a926b574   197713  pre-fix-05-rename-accepted-banner.jpeg
 5626823b8662bf7cd33870ff3c92bfa0ac0d377b1110747c63fed2ca02e6c248   212761  pre-fix-06-stale-row-after-rename.jpeg
-b9080129afaa663375c81d4900cd3f3fcacefb5fd2a87d4291e9865b61de6822    13878  README.md
+e694b329b862589a6126fbebf6903c6668033503762d00fde161915a4d8a60fc    19365  README.md
+7a73b36b57bceddb43a8f25ac9ce8c7f3f68f0efdde71bf6ab8a70faaa72f41d    12574  red-audit/evidence-check.mjs
+6bb0b1568392e88a97136542d337d2d46d2ef1742bbe709ff3084b98e0f0eb8e     3418  red-audit/evidence-check.txt
+38acb844b6233ef534a72788bc517c609e9ad6cc076219d7e493b61725ee80fb     4456  red-audit/hash-check.mjs
+2dbe6b82c1fd0bd843bafdcc6d5c3ed43c2eecce1d222188bbb5f7cb7361a459     1615  red-audit/hash-check.txt
+93d5da32008e90767588f0c80e44aac376fee108ef21e03563d5f3a57707aee8     5863  red-audit/host-check.mjs
+1f3728671402b7d201371c3ba63722254f9ddb6fedb13958ca36d83049752aa0     1662  red-audit/host-device-check.txt
+beeac9693fb515dcc67ca486285b8df4f5b53be8964b97c08efffdf77638d996    19582  red-audit/leak-audit.cjs
+e04b73185559da43e32f0c4561efd24bc4222e0232522526b9b6b53d588007c8     2974  red-audit/leak-audit.json
+67079e5b0bc2b10ee3f9190afdaeab561df6fd6b9054a8e7734a1660b4b13c89     3124  red-audit/leak-audit.txt
+88dc3cf32c3d01c320d9ad407b6029bd8b8a5700f0a21b872bfd498d4dedece9     9548  red-audit/logic-check.mjs
+0753b0985f6b9665a103116fd41f1674db414d28c627e88fbccb4c9c49f2ab13     2033  red-audit/logic-check.txt
+e92827ec11fa8cbf442ca6d3351a137def4530aa74c7dd4934dbe1bca6ee0190     1515  red-audit/recent-focused-red.txt
+b299c5435a926c240d3e1a94beaa58b16c6400a1dd5371d0b1931c3a67849744    14235  red-audit/review.md
+92a726b03fd9a25f51f04825f8d7bd48b2ea9f10c2324f0c27b27eaffeffbd8d     7790  red-audit/static-check.mjs
+3dbd5ca5d9d988d9eaac414b8efe2e3413534aee9e217b6d784f3bacbd49c659     2145  red-audit/static-check.txt
+943d9114e2d025849fb8de76a31e5144ab2337e2b861821678374f77c660b3fa    16436  red-audit/unit-tests-red.txt
 e26ac4b882942c76ab1ec226696b3ba8a9c933a228a0e10e22fbe71b64497935     4847  ui-evidence-summary.txt
 228f07742109d63010ca7c18a1ae3f08c48567778085c194254b9deaba602949    15855  ui-final-01-fixed-coldstart-tree.txt
 2ececffd9b7ac82daf1892e3e926d14d5a2f3ba1f4613dfb3481fdd590d0fe4c    15094  ui-final-02-recent-after-restart.txt

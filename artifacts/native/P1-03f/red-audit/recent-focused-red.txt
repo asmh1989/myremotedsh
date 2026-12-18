@@ -1,0 +1,25 @@
+✔ recent: sorts updatedAt descending with sessionId ascending tie-break (1.7456ms)
+✔ recent: Host pinned sessions lead in pin order and are not duplicated (0.2002ms)
+✔ recent: pinned rows follow the current search/filter match set (0.189ms)
+✔ recent: excludes subagent and side origins from totals and rows (0.2493ms)
+✔ recent: all hidden origins yields an empty view, not a no-match (0.1664ms)
+✔ recent: query matches title, cwd and session id locally (0.2698ms)
+✔ recent: status filter and counts apply after origin exclusion (0.2894ms)
+✔ recent: 24 rows load 10 then 20 then all with stable page prefixes (0.2947ms)
+✔ recent: visible limit is page-minimum and matched-ceiling clamped (0.2088ms)
+✔ recent: query that matches nothing reports no-match while keeping totals (0.2255ms)
+✔ recent: empty snapshot is emptyAll and has no visible rows (0.1249ms)
+✔ recent: blank rows remain visible and searchable by cwd/id like the tree (0.1732ms)
+✔ recent: repeated calls are deterministic and independent of input order (0.1812ms)
+✔ recent: row render key is deterministic and includes the session id (0.1954ms)
+✔ recent: row render key changes with list/tree revisions for the same session (0.0703ms)
+✔ recent: row render key covers every rendered content field (0.167ms)
+✔ recent: row render key distinguishes same-session rename and owner rename scenarios (0.0991ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.7791

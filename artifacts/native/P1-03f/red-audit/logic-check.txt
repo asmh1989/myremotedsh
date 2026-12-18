@@ -1,0 +1,33 @@
+PASS host-after: 24 sessions / 24 unique / 23 unchanged vs before
+PASS recentRowRenderKey exported; uses both revisions + sessionId + item fields + archived/pinned/owner
+PASS actual host 24 rows all find owner groups; 10 visible keys unique :: owner=24/24 keys=10/10
+PASS actual host 24 keys unique; no control separators in raw host title/cwd/owner data :: unique=24/24
+PASS keys include sessionId and stable prefix; include both revision values
+PASS actual target row is in host data with expected title/updatedAt/blank :: P1-04c 重命名核对 1797595725027
+PASS key deterministic on repeated calls
+PASS key changes when listVersion changes
+PASS key changes when wsTreeRev changes
+PASS key changes when title changes
+PASS key changes when cwd changes
+PASS key changes when updatedAt changes
+PASS key changes when lastPromptAt changes
+PASS key changes when origin changes
+PASS key changes when parentSessionId changes
+PASS key changes when running changes
+PASS key changes when blank changes
+PASS key changes when agentAvailable changes
+PASS key changes when archived changes
+PASS key changes when pinned changes
+PASS key changes when owner changes
+PASS key changes when sessionId changes
+PASS archived=true vs pinned=true keys distinct (no flag alias)
+PASS R-L1 path: R-L1-check/listVersion4 -> restored title/listVersion5 gives different key
+PASS same title + revision change alone also changes key (covers refresh)
+PASS RecentSessionList ForEach uses this.recentRowKey(item), not item.sessionId
+PASS recentRowKey passes owner via recentOwnerGroup + name/cwd, archivedIds, wsPinnedIds, listVersion, wsTreeRev
+PASS loadSessions increments listVersion once on successful parsed list, before finishRenameReadback
+PASS submitRename accepted path calls loadSessions once (existing readback), no new RPC added by feat
+PASS recentRowKey and recentRowRenderKey introduce no RPC/persistence/fs calls
+NOTE: a feat diff snapshot is not required for these checks; static page assertions above are authoritative.
+
+summary: checks=30 fails=0

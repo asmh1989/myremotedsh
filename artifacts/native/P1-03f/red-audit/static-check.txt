@@ -1,0 +1,21 @@
+PASS HEAD=f267118 -> feat=826105d -> baseline=9d0fcff; commit times 23:17:03 / 23:14:51 +08
+PASS feat 3 files +116/-1 with expected numstat
+PASS docs/evidence 47 files +3273/-1
+PASS docs commit = 44 P1-03f files + 3 docs
+PASS closure scope: no source/tests/HAP/web/history changed after feat
+PASS baseline..HEAD = feat 3 + docs 47 = 50 paths; app/tests only 3 expected feat paths
+PASS tracked worktree clean; only red-audit untracked expected during red write :: "?? artifacts/native/P1-03f/red-audit/"
+PASS git diff --check clean
+PASS current HAP = ce05d6e7... / 3,669,608 B / mtime 23:13:28.451 +08 :: ce05d6e70f89 3669608 2026-12-18T23:13:28.451Z
+PASS updateTime 1797606813851 = 23:13:33.851 +08
+PASS HAP not tracked/changed in feat/docs scope (scope checks above); old HAP is P1-03e hash in hap-facts
+PASS P1 three boxes [ ] and P2 six boxes [ ] with no [x]
+PASS README/acceptance state slice-only only, not full P1-05, MF-1 unfixed, no default native, Web unchanged
+PASS author manifest header says 43 author + 0 red; manifest 43 rows; 44 P1-03f files incl manifest
+PASS README/acceptance mention 15 JPEG / 15 dump, 192/192, 2 rename writes, projectionsAsOfSeq 3->5, pre-fix-06 vs final-07
+PASS acceptance §4Q author state still待 red, red backfill not yet present; §4Q.6 not written by red
+DOC-FINDING README §9 line 89 says "作者 41 项"; actual author manifest is 43 rows (43 entries, 44 files incl manifest; 43 author + 0 red). Stale copied count from P1-03e; final record should change to 43 and refresh the manifest hash.
+DOC-FINDING README §7 line 72 says red will fill §4Q.5/§4Q.6; task-32 scope writes only §4Q.5 (red backfill), lead writes §4Q.6. Wording-only, not evidence.
+DOC-FINDING P1-03f README §6/device-facts do not explicitly restate the inherited evidence limit that no raw RPC/mux or raw uitest JSON is committed (only converted dumps; README §2 mentions raw dump not committed and §4 raw build/test logs in %TEMP%); write ledger relies on host before/after + banners seq 4/5 + projectionsAsOfSeq 3→5. Recommend final closure disclose; not an evidence defect.
+
+summary: checks=16 fails=0; docFindings=3

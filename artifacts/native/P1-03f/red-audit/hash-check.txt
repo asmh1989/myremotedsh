@@ -1,0 +1,18 @@
+PASS P1-03f author manifest: 43 rows, 43/43 worktree sha256/size, bad 0/missing 0/uncovered 0 :: rows=43 bad=0 missing=0 uncovered=0
+PASS 44 author files in dir (43 listed + manifest.txt); manifest excludes itself
+PASS 44 author files at HEAD equal worktree bytes (blob-identical, no CRLF discrepancy) :: tracked=44 bad=0 
+PASS P1-03a manifest 52/52, bad 0 :: rows=52 bad=0 uncovered=0
+PASS P1-03c manifest 65/65, bad 0 :: rows=65 bad=0 uncovered=0
+PASS P1-04b manifest 44/44, bad 0 :: rows=44 bad=0 uncovered=0
+PASS P1-04c manifest 55/55, bad 0 :: rows=55 bad=0 uncovered=0
+PASS P1-04d manifest 59/59, bad 0 :: rows=59 bad=0 uncovered=0
+PASS P2-04 manifest 48/48, bad 0 :: rows=48 bad=0 uncovered=0
+PASS P2-01 manifest 66/66, bad 0 :: rows=66 bad=0 uncovered=0
+PASS P1-03e manifest 56/56, bad 0 :: rows=56 bad=0 uncovered=0
+PASS P1-03e tree (incl. red-audit 15) unchanged since baseline 9d0fcff
+PASS baseline..HEAD changed paths = 50 (43 P1-03f dir + docs 3 + feat 3 +?); unexpected 0 :: changed=50 unexpected=0
+red-audit files now (16): evidence-check.mjs, evidence-check.txt, hash-check.mjs, hash-check.txt, host-check.mjs, host-device-check.txt, leak-audit.cjs, leak-audit.json, leak-audit.txt, logic-check.mjs, logic-check.txt, recent-focused-red.txt, review.md, static-check.mjs, static-check.txt, unit-tests-red.txt
+expected closure manifest = 43 author + 16 red = 59 entries (manifest.txt itself not a row)
+git status (at hash-check time; red-audit untracked + acceptance backfill expected): "M docs/native-acceptance.md\n?? artifacts/native/P1-03f/red-audit/"
+
+summary: checks=13 fails=0

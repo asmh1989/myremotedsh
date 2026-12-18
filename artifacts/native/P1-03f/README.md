@@ -1,6 +1,6 @@
 # P1-03f/04f（P1-05 回归）「最近行同键刷新修复（R-L1）+ 同键重命名设备回归」证据
 
-> **状态：作者交付完成（2026-12-18 23:15 +08）；red 独立复核待做；不计 P1-03/04/05 完成；不默认 native；P1 三框/P2 六框 `[ ]`。**
+> **状态：red 独立复核（2026-12-18 23:21 +08，red-verifier，只读）通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭；N-L1–N-L3 低项 → lead 收口完成（2026-12-18 23:23 +08；§4Q.6；收口提交 `docs(native): close P1-03f recent-row refresh review and sync evidence`；final record 待做）→ 不计 P1-03/04/05 完成；不默认 native；P1 三框/P2 六框 `[ ]`。**
 > 对象：基线 HEAD `9d0fcff2696c6a434879593de71145323883e956`（P1-03e final record）；feat `826105d05759383d6d32d662acb7a20a0205eaee`（23:14:51 +08）；最终 HAP `ce05d6e7…` / 3,669,608 B / 23:13:28.451 +08；设备 `dsh_remote_api26`（127.0.0.1:5555；HarmonyOS 7 / API 26；1320×2232 px、440×744 vp、深色单栏）；Host 现有 profile `http://2.0.1.2:3092`（24 会话 / 2 Host 项目 / 18 未分组；未停/未重启/未重装）。
 
 ## 0. 一句话结论（作者）
@@ -65,17 +65,27 @@ P1-03e/04e red 复核的 **R-L1**（最近扁平列表 `ForEach` 仅以 `session
 - **只 1 个会话、1 次成功重命名路径**；错误/拒绝/回读失败/重试/连点未设备注入（沿用既有 P1-04c 代码/单测披露，本轮未重测）。
 - **真实 Host 写 2 次**：W1 在旧 HAP、W2 在新 HAP；最终 title/updatedAt/blank/workspace 全恢复，但目标行 `projectionsAsOfSeq` 3→5 为不可逆持久标记；其余 23 行不变。非空 archived/pinned/origin 数据未变。
 - 旧 HAP 复现证据与最终 HAP 证据是**两次安装的顺序对照**，非同一进程内 A/B；旧 HAP 预填清空/ASCII 输入与新 HAP 中文注入路径不同（仅输入方式，不影响 key 逻辑）。
+- **披露补充（N-L2，red 低项；继承限制）**：无 raw RPC/mux 帧、无 raw uitest JSON 入库、旧 P1-03e build3 HAP 已不在盘/未保留（旧 HAP 的 hash/size/时间/updateTime 为作者既有记录/证据）；写台账由 host-before/after 快照 + 两次 banner seq4/5 + `projectionsAsOfSeq` 3→5 + 代码 diff 共同支撑，**无 raw 帧不能排除被拒/不可见写**（但无其它行/workspace 变化；2 次显式用户点按为作者观察）；1 build/1 install 与时间线为作者记录（build.txt/unit-tests.txt/dump 与 host capturedAt 对照）。
+- **R-L1 关闭（按原缺陷定义）**：P1-03e README §6 L14/§7 的 R-L1 文本是当时未修历史；本切片已修并设备验证「重命名成功→最近行标题同键刷新」；其余 key 输入仅单测/静态，保留限制见上文与 §4Q.4。
+- **line endings 边界（收口自检）**：`red-audit/hash-check.txt` 为 red 交付的 CRLF 文本（worktree 1,615 B，与 red 快照一致），Git `text/eol=lf` 将其规范化为 LF blob（1,597 B）；其余 15 个 red 文件与 44 个作者文件（含 manifest）blob=worktree。未修改 red 工作树字节；fresh checkout 上按该文件 blob 重算会与 manifest 不同，核验以 worktree/red 快照为准。
+- **N-L3（低；健壮性/性能观察；不阻断，后续加固）**：`recentRowRenderKey` 以裸 `\u001f` 拼接、owner 内嵌 `\u0002` 未转义（实际 host 无控制字符、24 行 key 全唯一；title/owner/cwd 含 U+001F 时理论可碰撞）；`recentRowKey` 每行调用 `recentOwnerGroup`→`treeBrowser()`，全局 revision 刷新重建全部可见行（24 行小切片未观察问题、未测性能）；后续可改长度前缀/JSON tuple + owner 缓存，不构成本切片 must-fix。
 - **P1-03d MF-1（0 Host 项目不能注册首个项目）仍未修**；P1-03 主机标识/连接详情/设置/项目置顶与会话手动排序、P1-04 待处理/未读/删除确认/服务端分页/搜索、P1-05 完整、P2-04 完整仍未做；P1 三框/P2 六框 `[ ]`；原生实验预览、不默认 native；Web 未改。
 
 ## 7. red 独立复核
 
-**待做**（task-32，对象 = 本作者交付 docs/evidence 提交 HEAD；red 只读；结果回填 §4Q.5/§4Q.6 与本节）。
+**结论：通过（有保留，仅切片）；未决 must-fix 0 项；R-L1 关闭；不计 P1-03/04/05 完成。**（red-verifier，task-32，只读；2026-12-18 23:21 +08；对象 HEAD `f267118f16ae814b81d2f7a82ec4c01000c259c5` / feat `826105d05759383d6d32d662acb7a20a0205eaee` / 基线 `9d0fcff…`；red-audit 16 文件。）独立 192/192 单测（20 文件；recent 17/17）、逻辑 30/30、静态 16/16、证据 26/26、Host 8/8；15 JPEG 逐张目视 + 15 dump；red leak 终扫 pass=true（1557 文本 / 0 命中 / 0 high-risk / 0 new path / 0 screenshot）；作者 manifest 43/43、44 作者文件 blob=worktree；历史 52/65/44/55/59/48/66 + P1-03e 56 全绿。**R-L1 关闭依据**：key 含两 revision + 全部渲染输入；`recentRowKey` owner/archived/pinned 取值正确；`loadSessions()` 成功仅一次 `listVersion += 1` 且在 `finishRenameReadback` 前；设备 pre-fix-06（旧 HAP banner R-L1-check、行仍旧题）vs final-07（新 HAP banner 回读原题、行立即原题）对照成立；final-02 fresh load R-L1-check、final-09 最终 10/24。**保留**：设备仅验证「重命名成功→标题同键刷新」（1 会话/成功路径）；updatedAt/blank/running、owner 改名、archived/pinned、快速连续重命名仅单测/静态，未设备注入；非 P1-05 完整；旧/新 HAP 顺序安装非 A/B；P1-03d MF-1 未修；P1 三框/P2 六框 `[ ]`。
+- **N-L1（doc-only，已在本收口修正）**：§9 原写「作者 41 项」→ 实际 **43 authors + 16 red = 59 entries**（44 作者文件含 manifest）；§7 原写 red 回填 §4Q.5/§4Q.6 → 实际 red 只写 §4Q.5、lead 写 §4Q.6。
+- **N-L2（doc-only，已在本收口补披露）**：无 raw RPC/mux 帧/raw uitest JSON/旧 HAP 不在盘；写台账由 host 前后快照 + banner seq4/5 + `projectionsAsOfSeq` 3→5 + 代码 diff 支撑；1 build/1 install 与旧 HAP 绑定为作者记录；详见 §6 披露补充。
+- **N-L3（低；健壮性/性能观察；不阻断，后续加固）**：key 裸控制分隔符未转义（实际 24 行 key 唯一、host 无控制字符）、`recentRowKey` 每行重建 `treeBrowser()`、全局 revision 重建全部可见行（小切片无观察问题、未测性能）；不构成本切片 must-fix。
 
 ## 8. 提交链
 
 - 基线：`9d0fcff2696c6a434879593de71145323883e956`（P1-03e final record；worktree clean）。
 - feat（修复 + 单测）：`826105d05759383d6d32d662acb7a20a0205eaee`（23:14:51 +08；3 files +116/−1：session-recent.ts +36、NativeWorkspacePage.ets +20/−1、session-recent.test.ts +61）。
-- docs/evidence：本作者交付提交（`docs(native): record P1-03f recent-row refresh fix and regression evidence`；见 git log）；后续 red 复核 → lead 收口 → final record 追加在链尾；最终 HEAD 以 git log 为准。
+- docs/evidence：`f267118f16ae814b81d2f7a82ec4c01000c259c5`（`docs(native): record P1-03f recent-row refresh fix and regression evidence`，23:17:03 +08；47 files +3273/−1；43 作者 rows + manifest；docs 三份）。
+- red 独立复核（task-32，23:21 +08；对象 HEAD `f267118`；只读）：通过（有保留，仅切片）；未决 must-fix 0；R-L1 关闭；N-L1–N-L3 低项；red-audit 16 文件（43+16=59）；不改作者证据/源码/manifest。
+- lead 收口（2026-12-18 23:23 +08；`docs(native): close P1-03f recent-row refresh review and sync evidence`）：README §6/§7/§8/§9、docs §4Q.6/§4Q 标题/§0/P1 行/§8、capabilities §18、workspace 注；red-audit 16 原样纳入；manifest 59=43+16；N-L1/N-L2 已修；N-L3 低项；无代码/HAP/设备/Host 变更。
+- final record：待做（收口后只读轻量复核 + 回填收口 SHA/时间；最终 HEAD 以 git log 为准）。
 
 ## 9. 复现 / 验证命令
 
@@ -86,4 +96,4 @@ node artifacts/native/P1-03f/leak-scan.cjs
 node <temp manifest verifier>
 ```
 
-证据清单 `manifest.txt`：作者 41 项 + red-audit（收口时纳入；以最终清单为准；manifest 自身不计）。`docs/native-acceptance.md` 不纳入作者泄漏扫描（含既有 P0 baseline），由 red 全仓复核。
+证据清单 `manifest.txt`：**59 = 43 作者 + 16 red-audit**（manifest.txt 自身不计；44 个作者文件含 manifest）；已重算并校验 worktree 59/59 sha256/size；44 作者文件（43 rows + manifest）与 HEAD blob 逐字节一致；red-audit 16 文件 worktree 与 red 交付快照逐字节一致；其中 15 个 red 文件与 HEAD blob 一致，`red-audit/hash-check.txt` 由 red 以 CRLF 写入（worktree 1,615 B）、经仓库 `text/eol=lf` 规范化后 HEAD blob 为 LF（1,597 B；red 工作树未改、与 red 快照一致；该文件 blob 哈希与 manifest/red 快照不同，核验以 worktree/red 快照为准）；历史 manifest 52/65/44/55/59/48/66 + P1-03e 56 全绿；final record 仅文档/作者文本变化，条目数仍 59。`docs/native-acceptance.md` 不纳入作者泄漏扫描（含既有 P0 baseline），由 red 全仓复核。

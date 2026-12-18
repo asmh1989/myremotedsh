@@ -1,0 +1,14 @@
+== red-verifier P1-03f independent Host snapshot comparison ==
+before capturedAt=2026-12-18T15:11:15.965Z; after capturedAt=2026-12-18T15:14:28.879Z; origin=http://2.0.1.2:3092
+PASS before 23:11:15.965 +08, after 23:14:28.879 +08; snapshots 24 sessions each and unique IDs
+PASS added 0 / removed 0; exactly 1 changed row = target; only field projectionsAsOfSeq 3 -> 5
+PASS target title restored to P1-04c 重命名核对; updatedAt 1797595725027 unchanged; blank true unchanged
+PASS all other 23 rows byte-JSON identical; workspaceFollowBaseline / archived / pinned identical
+PASS host-diff.json matches independent diff & 2-entry write ledger (seq 4 / seq 5; exact target)
+PASS host-diff.txt states changed 1 / title restored / seq 3->5 / 2 intentional writes
+PASS snapshots sanitized: no real user profile path/token/cookie/pairing code/full deviceId; %TEMP% placeholder only; expected origin
+PASS device banners align with ledger: seq4 on pre-fix-06, seq5 on final-06/07; fresh load R-L1-check between; 2 accepted seq increments = 3->5
+
+limits: snapshots prove end state (24 rows, one projectionsAsOfSeq field changed) and no added/removed rows or workspace/archive/pin changes; the exact two accepted write count is corroborated by two device banners (seq 4 and seq 5) + seq delta 3->5. No raw RPC/mux transcript is committed, so rejected/other invisible writes cannot be ruled out from snapshots alone; device-facts/README state only 2 explicit user-tap session/rename writes. projectionsAsOfSeq 3->5 is the only persistent Host delta and is disclosed.
+snapshot sessions sha256 before=24e5fca5aa119d21… after=26f3d2c17aabd824…
+summary: checks=8 fails=0

@@ -1,5 +1,5 @@
 == P1-03f/04f author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T15:17:02.988Z
+generatedAt: 2026-12-18T15:23:20.702Z
 text files scanned: 32 (P1-03f evidence + changed docs/sources/tests; excludes scanner output and manifest)
 images in P1-03f: 15 JPEG (final-01-fixed-coldstart-tree.jpeg, final-02-recent-after-restart.jpeg, final-03-rename-dialog-prefill.jpeg, final-04-rename-cleared.jpeg, final-05-rename-filled-restored-title.jpeg, final-06-rename-accepted-banner.jpeg, final-07-row-refreshed-restored-title.jpeg, final-08-banner-dismissed.jpeg, final-09-recent-top-final.jpeg, pre-fix-01-baseline-recent.jpeg, pre-fix-02-longpress-menu.jpeg, pre-fix-03-rename-dialog-prefill.jpeg, pre-fix-04-rename-filled.jpeg, pre-fix-05-rename-accepted-banner.jpeg, pre-fix-06-stale-row-after-rename.jpeg); PNG in dir: 0
 image bytes are not text-scanned; the 15 retained JPEGs were reviewed by the author: recent list rows (新会话, P1-04c 重命名核对, R-L1-check), rename dialog/input/banner, long-press session menu, project tree; fixture %TEMP% cwd placeholder, session short ids, origin http://2.0.1.2:3092; no user profile path, token, cookie, pairing code or full deviceId appears.

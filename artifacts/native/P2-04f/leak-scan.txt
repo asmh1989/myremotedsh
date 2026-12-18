@@ -1,5 +1,5 @@
 == P2-04f author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T18:57:38.376Z
+generatedAt: 2026-12-18T19:04:29.246Z
 text files scanned: 27 (P2-04f evidence + changed docs/sources/tests; excludes scanner output, manifest, XML dumps and red-audit)
 images in P2-04f: 7 JPEG; PNG in dir: 0; XML dumps: 7
 image bytes are not text-scanned; the retained JPEGs show session B with prompt #1/#2, the queued prompt preview, the steered prompt state, and the steered reply, plus Host model id and preset id; no credentials/tokens. Build1 discarded-test temp captures are not included in evidence.

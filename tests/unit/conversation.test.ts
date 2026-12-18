@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   buildConversation,
   conversationPlainText,
+  groupConversationItems,
   mergeConversationRecords,
   toolStateLabel,
 } from '../../app/entry/src/main/ets/core/protocol/conversation.ts';
@@ -329,4 +330,103 @@ test('P2-05a MF-1: real turnRunning marks pending tools running when text stream
   assert.match(page, /turnRunning:\s*this\.composerTurnRunning/);
   assert.match(view, /@Prop turnRunning: boolean = false;/);
   assert.match(view, /turnRunning:\s*this\.turnRunning/);
+});
+
+test('P2-05b: consecutive same-name tool cards group into an expandable summary while non-tool rows stay unchanged', () => {
+  const model = buildConversation([
+    e({ seq: 70, kind: 'user', speaker: '你', text: 'run two tools', tone: 'user' }),
+    e({
+      seq: 71, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'first',
+      detail: 'c1', toolCallId: 'c1', tone: 'tool',
+    }),
+    e({
+      seq: 72, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'ok-1',
+      detail: '', toolCallId: 'c1', tone: 'tool',
+    }),
+    e({
+      seq: 73, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'second',
+      detail: 'c2', toolCallId: 'c2', tone: 'tool',
+    }),
+    e({
+      seq: 74, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'boom',
+      detail: 'isError · E1', toolCallId: 'c2', tone: 'error',
+    }),
+    e({ seq: 75, kind: 'assistant', speaker: 'DSH', text: 'done', tone: 'assistant' }),
+    e({
+      seq: 76, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'third',
+      detail: 'c3', toolCallId: 'c3', tone: 'tool',
+    }),
+  ]);
+  assert.equal(model.items.length, 5);
+  assert.equal(model.toolCount, 3);
+  const groups = groupConversationItems(model.items);
+  assert.equal(groups.length, 4);
+  assert.equal(groups[0].key, model.items[0].key);
+  assert.equal(groups[0].count, 1);
+  assert.equal(groups[1].count, 2);
+  assert.equal(groups[1].name, 'pwsh');
+  assert.equal(groups[1].summary, '失败 1 · 完成 1');
+  assert.equal(groups[1].items.length, 2);
+  assert.equal(groups[1].items[0].tool!.args, 'first');
+  assert.equal(groups[1].items[0].tool!.result, 'ok-1');
+  assert.equal(groups[1].items[1].tool!.args, 'second');
+  assert.equal(groups[1].items[1].tool!.result, 'boom');
+  assert.match(groups[1].key, /^toolgroup-pwsh-71-2-/);
+  assert.equal(groups[2].key, model.items[3].key);
+  assert.equal(groups[3].key, model.items[4].key);
+  assert.equal(groups[3].count, 1);
+  // State changes alter the group key (summary row rebuild) but not item keys.
+  const allSuccess = buildConversation([
+    e({
+      seq: 80, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'a',
+      detail: 'd1', toolCallId: 'd1', tone: 'tool',
+    }),
+    e({
+      seq: 81, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'b',
+      detail: 'd2', toolCallId: 'd2', tone: 'tool',
+    }),
+    e({
+      seq: 82, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'ok-a',
+      detail: '', toolCallId: 'd1', tone: 'tool',
+    }),
+    e({
+      seq: 83, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'ok-b',
+      detail: '', toolCallId: 'd2', tone: 'tool',
+    }),
+  ]);
+  const successGroups = groupConversationItems(allSuccess.items);
+  assert.equal(successGroups.length, 1);
+  assert.equal(successGroups[0].count, 2);
+  assert.equal(successGroups[0].summary, '完成 2');
+  // Different tool names and non-tool separators break runs.
+  const separated = buildConversation([
+    e({ seq: 90, kind: 'tool-call', speaker: '工具调用 · read', text: 'a', detail: 'r1', toolCallId: 'r1', tone: 'tool' }),
+    e({ seq: 91, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'b', detail: 'p1', toolCallId: 'p1', tone: 'tool' }),
+    e({ seq: 92, kind: 'assistant', speaker: 'DSH', text: 'between', tone: 'assistant' }),
+    e({ seq: 93, kind: 'tool-call', speaker: '工具调用 · read', text: 'c', detail: 'r2', toolCallId: 'r2', tone: 'tool' }),
+  ]);
+  assert.deepEqual(groupConversationItems(separated.items).map(g => g.count), [1, 1, 1, 1]);
+  // Reasoning between same-name tools is folded into the group and comes back
+  // in order on expand; trailing reasoning is NOT swallowed by a group.
+  const withReasoning = buildConversation([
+    e({ seq: 94, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'a', detail: 'q1', toolCallId: 'q1', tone: 'tool' }),
+    e({ seq: 94, kind: 'reasoning', speaker: '思考', text: 'think between', tone: 'muted' }),
+    e({ seq: 95, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'b', detail: 'q2', toolCallId: 'q2', tone: 'tool' }),
+  ]);
+  const folded = groupConversationItems(withReasoning.items);
+  assert.equal(folded.length, 1);
+  assert.equal(folded[0].count, 2);
+  assert.equal(folded[0].items.length, 3);
+  assert.equal(folded[0].items[1].kind, 'reasoning');
+  assert.equal(folded[0].summary, '未知 2');
+  const trailingReasoning = buildConversation([
+    e({ seq: 96, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'a', detail: 't1', toolCallId: 't1', tone: 'tool' }),
+    e({ seq: 97, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'b', detail: 't2', toolCallId: 't2', tone: 'tool' }),
+    e({ seq: 97, kind: 'reasoning', speaker: '思考', text: 'after both', tone: 'muted' }),
+  ]);
+  const trailingGroups = groupConversationItems(trailingReasoning.items);
+  assert.deepEqual(trailingGroups.map(g => g.count), [2, 1]);
+  assert.equal(trailingGroups[1].key, trailingReasoning.items[2].key);
+  const empty = groupConversationItems([]);
+  assert.equal(empty.length, 0);
 });

@@ -366,6 +366,115 @@ export function toolStateLabel(state: string): string {
   return '未知';
 }
 
+/** P2-05b: a run of consecutive same-name tool cards (or one non-grouped row). */
+export interface ConversationToolGroup {
+  readonly key: string;
+  readonly name: string;
+  readonly count: number;
+  readonly summary: string;
+  readonly items: ConversationItem[];
+}
+
+function toolGroupStateCounts(items: ConversationItem[], counts: number[]): void {
+  for (const item of items) {
+    const tool: ConversationTool | null = item.tool;
+    if (tool === null) {
+      continue;
+    }
+    if (tool.state === 'running') {
+      counts[0] += 1;
+    } else if (tool.state === 'error') {
+      counts[1] += 1;
+    } else if (tool.state === 'canceled') {
+      counts[2] += 1;
+    } else if (tool.state === 'unknown') {
+      counts[3] += 1;
+    } else {
+      counts[4] += 1;
+    }
+  }
+}
+
+function toolGroupSummary(items: ConversationItem[]): string {
+  const counts: number[] = [0, 0, 0, 0, 0];
+  toolGroupStateCounts(items, counts);
+  const parts: string[] = [];
+  if (counts[0] > 0) {
+    parts.push('运行中 ' + counts[0]);
+  }
+  if (counts[1] > 0) {
+    parts.push('失败 ' + counts[1]);
+  }
+  if (counts[2] > 0) {
+    parts.push('已取消 ' + counts[2]);
+  }
+  if (counts[3] > 0) {
+    parts.push('未知 ' + counts[3]);
+  }
+  if (counts[4] > 0) {
+    parts.push('完成 ' + counts[4]);
+  }
+  return parts.join(' · ');
+}
+
+/**
+ * P2-05b: merge a run of tool cards with the same tool name into one
+ * expandable summary. A run may contain intermediate reasoning rows (folded
+ * with the group and shown again in order when expanded); any other row or a
+ * different tool name breaks the run, and trailing reasoning is not swallowed.
+ * Every other row is returned as a single-item group whose key is exactly the
+ * original item key (so non-tool ForEach behaviour is unchanged). The model
+ * itself is not altered; this is a view grouping.
+ * Group keys include the state counts so a state change (running -> success)
+ * rebuilds the summary row; original cards keep their own keys inside.
+ */
+export function groupConversationItems(items: ConversationItem[]): ConversationToolGroup[] {
+  const groups: ConversationToolGroup[] = [];
+  let index: number = 0;
+  while (index < items.length) {
+    const first: ConversationItem = items[index];
+    const firstTool: ConversationTool | null = first.tool;
+    if (first.kind === 'tool' && firstTool !== null) {
+      let end: number = index + 1;
+      let toolCount: number = 1;
+      while (end < items.length) {
+        const candidate: ConversationItem = items[end];
+        const candidateTool: ConversationTool | null = candidate.tool;
+        if (candidate.kind === 'reasoning') {
+          end += 1;
+          continue;
+        }
+        if (candidate.kind !== 'tool' || candidateTool === null || candidateTool.name !== firstTool.name) {
+          break;
+        }
+        toolCount += 1;
+        end += 1;
+      }
+      while (end > index + 1 && items[end - 1].kind === 'reasoning') {
+        end -= 1;
+      }
+      if (toolCount >= 2) {
+        const run: ConversationItem[] = items.slice(index, end);
+        const counts: number[] = [0, 0, 0, 0, 0];
+        toolGroupStateCounts(run, counts);
+        groups.push({
+          key: 'toolgroup-' + firstTool.name + '-' + first.seq + '-' + toolCount + '-' + run.length + '-'
+            + counts.join(','),
+          name: firstTool.name,
+          count: toolCount,
+          summary: toolGroupSummary(run),
+          items: run,
+        });
+        index = end;
+        continue;
+      }
+    }
+    groups.push({ key: first.key, name: firstTool === null ? '' : firstTool.name, count: 1, summary: '', items: [first] });
+    index += 1;
+  }
+  return groups;
+}
+
 /** Plain-text export used by copy-all / accessibility summaries. */
 export function conversationPlainText(model: ConversationModel): string {
   const out: string[] = [];

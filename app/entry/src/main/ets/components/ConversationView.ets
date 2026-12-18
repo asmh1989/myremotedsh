@@ -3,7 +3,9 @@ import { HistoryEntry } from '../core/protocol/history';
 import {
   ConversationItem,
   ConversationModel,
+  ConversationToolGroup,
   buildConversation,
+  groupConversationItems,
   toolStateLabel,
 } from '../core/protocol/conversation';
 import { MdBlock, parseMarkdown } from '../core/markdown/markdown';
@@ -12,6 +14,9 @@ import { MarkdownView } from './MarkdownView';
 const EMPTY_ITEM: ConversationItem = {
   key: '', kind: 'notice', seq: 0, endSeq: 0, title: '', text: '', detail: '', tone: 'muted',
   streaming: false, tool: null,
+};
+const EMPTY_GROUP: ConversationToolGroup = {
+  key: '', name: '', count: 0, summary: '', items: [],
 };
 
 function clipForDisplay(value: string, max: number): string {
@@ -69,6 +74,10 @@ export struct ConversationView {
       streaming: this.streaming,
       turnRunning: this.turnRunning,
     });
+  }
+
+  private groups(): ConversationToolGroup[] {
+    return groupConversationItems(this.model().items);
   }
 
   private onTick(propName: string): void {
@@ -207,9 +216,13 @@ export struct ConversationView {
               .width('100%')
           }
 
-          ForEach(this.model().items, (item: ConversationItem) => {
-            ConversationRow({ item: item })
-          }, (item: ConversationItem) => item.key)
+          ForEach(this.groups(), (group: ConversationToolGroup) => {
+            if (group.count > 1) {
+              ToolGroupRow({ group: group })
+            } else {
+              ConversationRow({ item: group.items[0] })
+            }
+          }, (group: ConversationToolGroup) => group.key)
 
           if (this.streaming && this.streamingText.trim().length === 0) {
             Row({ space: 8 }) {
@@ -563,6 +576,63 @@ struct ConversationRow {
       .borderRadius(10)
       .alignItems(HorizontalAlign.Start)
     }
+  }
+}
+
+/**
+ * P2-05b: one expandable summary for consecutive same-name tool cards.
+ * Collapsed by default; expanding reveals the original ConversationRow cards
+ * (their own args/result expand and state/callId display stay unchanged).
+ */
+@Component
+struct ToolGroupRow {
+  @Prop group: ConversationToolGroup = EMPTY_GROUP;
+  @State expanded: boolean = false;
+
+  build() {
+    Column({ space: 8 }) {
+      Row({ space: 6 }) {
+        Text(this.expanded ? '▾' : '▸')
+          .fontSize(12)
+          .fontColor($r('app.color.text_tertiary'))
+        Text('工具 · ' + this.group.name + ' ×' + this.group.count)
+          .fontSize(12)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_primary'))
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text(this.group.summary)
+          .fontSize(10)
+          .fontColor($r('app.color.text_secondary'))
+          .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+          .backgroundColor($r('app.color.brand_tint'))
+          .borderRadius(8)
+        Blank()
+        Text(this.expanded ? '收起' : '展开')
+          .fontSize(11)
+          .fontColor($r('app.color.brand_text'))
+      }
+      .width('100%')
+      .padding({ left: 10, right: 10, top: 10, bottom: 10 })
+      .backgroundColor($r('app.color.input_bg'))
+      .borderRadius(10)
+      .alignItems(VerticalAlign.Center)
+      .onClick(() => {
+        this.expanded = !this.expanded;
+      })
+      if (this.expanded) {
+        Column({ space: 8 }) {
+          ForEach(this.group.items, (item: ConversationItem) => {
+            ConversationRow({ item: item })
+          }, (item: ConversationItem) => item.key)
+        }
+        .width('100%')
+        .padding({ left: 8, right: 8 })
+        .alignItems(HorizontalAlign.Start)
+      }
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
   }
 }
 

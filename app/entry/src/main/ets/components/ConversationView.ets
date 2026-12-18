@@ -35,6 +35,7 @@ export struct ConversationView {
   @Prop streamingText: string = '';
   @Prop streamingReasoning: string = '';
   @Prop streaming: boolean = false;
+  @Prop turnRunning: boolean = false;
   @Prop liveState: string = 'off';
   @Prop hasMore: boolean = false;
   @Prop olderLoading: boolean = false;
@@ -66,6 +67,7 @@ export struct ConversationView {
       streamingText: this.streamingText,
       streamingReasoning: this.streamingReasoning,
       streaming: this.streaming,
+      turnRunning: this.turnRunning,
     });
   }
 

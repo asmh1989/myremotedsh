@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   buildConversation,
   conversationPlainText,
   mergeConversationRecords,
   toolStateLabel,
 } from '../../app/entry/src/main/ets/core/protocol/conversation.ts';
+import { isTurnRunningFromRecords } from '../../app/entry/src/main/ets/core/composer/composer.ts';
 import type { HistoryEntry, SessionEventRecord } from '../../app/entry/src/main/ets/core/protocol/history.ts';
 
 function e(partial: Partial<HistoryEntry> & Pick<HistoryEntry, 'seq' | 'kind'>): HistoryEntry {
@@ -293,4 +295,38 @@ test('P2-05a: tool states are explicit: running while streaming, canceled after 
   assert.equal(toolStateLabel('canceled'), '已取消');
   assert.equal(toolStateLabel('unknown'), '未知');
   assert.equal(toolStateLabel('something-else'), '未知');
+});
+
+test('P2-05a MF-1: real turnRunning marks pending tools running when text streaming is false, and page wires composerTurnRunning into ConversationView', () => {
+  const call = e({
+    seq: 60, kind: 'tool-call', speaker: '工具调用 · pwsh', text: '{"command":"slow"}',
+    detail: 'call_60', toolCallId: 'call_60', tone: 'tool',
+  });
+  const noTextStream = buildConversation([call], { streaming: false, turnRunning: true });
+  assert.equal(noTextStream.items[0].tool!.state, 'running');
+  const idle = buildConversation([call], { streaming: false, turnRunning: false });
+  assert.equal(idle.items[0].tool!.state, 'unknown');
+  assert.equal(buildConversation([call], { streaming: true }).items[0].tool!.state, 'running');
+  // A turn with assistant/message followed by tool/call and no turn/end is an
+  // open turn even though assistant text streaming has already stopped.
+  const openTurn = [
+    { seq: 1, type: 'turn/start', data: null },
+    { seq: 2, type: 'user/message', data: { content: [{ type: 'text', text: 'run a tool' }], source: { kind: 'human', rpcId: 'rpc-1' } } },
+    { seq: 3, type: 'step/start', data: null },
+    { seq: 4, type: 'assistant/message', data: { message: { content: [{ type: 'text', text: 'calling tool' }] } } },
+    { seq: 5, type: 'tool/call', data: { callId: 'call_60', name: 'pwsh', arguments: '{"command":"slow"}' } },
+  ] as unknown as SessionEventRecord[];
+  assert.equal(isTurnRunningFromRecords(openTurn), true);
+  const wired = buildConversation([call], {
+    streaming: false,
+    turnRunning: isTurnRunningFromRecords(openTurn),
+  });
+  assert.equal(wired.items[0].tool!.state, 'running');
+
+  const root = new URL('../../app/entry/src/main/ets/', import.meta.url);
+  const page = readFileSync(new URL('workspace/NativeWorkspacePage.ets', root), 'utf8');
+  const view = readFileSync(new URL('components/ConversationView.ets', root), 'utf8');
+  assert.match(page, /turnRunning:\s*this\.composerTurnRunning/);
+  assert.match(view, /@Prop turnRunning: boolean = false;/);
+  assert.match(view, /turnRunning:\s*this\.turnRunning/);
 });

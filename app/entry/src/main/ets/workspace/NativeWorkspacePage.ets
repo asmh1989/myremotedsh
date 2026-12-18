@@ -7585,6 +7585,7 @@ export struct NativeWorkspacePage {
             streamingText: this.convStreamingText,
             streamingReasoning: this.convStreamingReasoning,
             streaming: this.convStreaming,
+            turnRunning: this.composerTurnRunning,
             liveState: this.convLiveState,
             hasMore: this.historyHasMore,
             olderLoading: this.historyOlderLoading,

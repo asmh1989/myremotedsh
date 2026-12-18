@@ -40,6 +40,12 @@ export interface ConversationBuildOptions {
   readonly streamingText?: string;
   readonly streamingReasoning?: string;
   readonly streaming?: boolean;
+  /**
+   * P2-05a: real turn-running signal (composerTurnRunning / open turn in
+   * records), independent of the assistant text stream. A pending tool call is
+   * running while either this or the legacy streaming flag is true.
+   */
+  readonly turnRunning?: boolean;
 }
 
 export interface ConversationModel {
@@ -243,7 +249,8 @@ export function buildConversation(
     if (item.kind !== 'tool' || item.tool === null || item.tool.hasResult) {
       continue;
     }
-    let pendingState: ConversationToolState = options.streaming === true ? 'running' : 'unknown';
+    let pendingState: ConversationToolState = (options.turnRunning === true || options.streaming === true)
+      ? 'running' : 'unknown';
     for (let laterIndex: number = index + 1; laterIndex < items.length; laterIndex++) {
       const later: ConversationItem = items[laterIndex];
       if (later.kind === 'notice' && later.detail === 'aborted' && later.seq > item.seq) {

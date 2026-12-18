@@ -1,0 +1,14 @@
+== red-verifier P2-04d lead-closure final lightweight read-only check ==
+generatedAt: 2026-12-18T18:00:13.287Z
+HEAD: bd44dca737d3e5bbde4cc7b9dbc4bbe8803fef24 (2026-12-19T01:58:56+08:00); parent: f07326c12a0d11f85cb57e653ab410be2caaece0; feat: e4cff2c799e7b6c33c642deeb3f30a2660606338; baseline: 5091f3a1dc41763dcbaf3c207adf802343cfdc73
+checks: 4 total, 4 pass, 0 fail
+PASS chain/HEAD: bd44dca 2026-12-19 01:58:56 +08 parent f07326c; closure 11 files +609/-25 = 6 modified (README, leak-scan.txt, manifest, acceptance, caps, workspace) + 5 red recheck added; NO app/tests/HAP/jpeg/xml changes; ancestry 5091f3a→e4cff2c→437a89d→f07326c→bd44dca; HAP unchanged
+PASS manifest: 81 rows / 82 files = 66 author + 15 red + manifest; 81/81 sha+size; 82/82 HEAD blob==worktree; 82/82 files present; no dup/missing; 61 text LF/0 CR; 21 JPEG/21 XML, 17 unique each, 4 expected pairs, all 1320x2232; red 15 = first-round 10 unchanged from f07326c + recheck 5 added unchanged
+PASS docs closure: anchor matches §4V heading; P2 row status/tail says red recheck 01:57 pass + lead closure + pending closure check/final record; top closure note, §4V.4 lead closure, §4V.5 lead closure + 终稿 PENDING, ledger 01:58; README/caps §23/workspace closure; no stale red 定向重核 PENDING; boxes/P2/P1-05 [ ]; design line unchanged; R-L1/F-3/leak-formula caveats preserved; no overclaim
+PASS leak/hygiene: author leak-scan.txt = 26 text / 0 high-risk / 1 baseline; red recheck-leak.json pass=true/newPath=0/known-secret=0/screenshot 0-0; home-stat still sanitized (0 raw dash path; 24 %ENC_CWD% per file); closure docs/manifest have no raw session cwd path; red 15 files are prior hashes unchanged
+findings: 0
+closure manifest: 81 rows / 82 files = 66 author + 15 red + manifest; red-audit 15 (first-round 10 unchanged + recheck 5).
+red closure-check additions (not in closure manifest yet): closure-check.mjs, closure-check.txt -> red-audit 17; expected final manifest: 83 rows / 84 files = 66 author + 17 red + manifest (if final record adds no further files).
+note: closure SHA/stat not yet backfilled in docs (seen as "本提交/closure SHA/stat 见 git log"); backfill is allowed in final record; closure time 01:58 matches commit 01:58:56 +08; no doc-only D-1 timing mismatch found at this HEAD.
+note: leak: closure adds only docs/manifest + 5 existing recheck files; author leak-scan closure = 26 text / 0 high-risk / 1 baseline; red recheck-leak.json remains pass=true/newPath=0/known-secret 0/screenshot 0/0; home-stat remains sanitized. (Existing recheck-leak outputs were not re-run/overwritten; no raw user path values printed.)
+note: this closure-check ran before red acceptance closure notes were added; red notes only supplement docs and will be recomputed in final record. No commit/build/device/Host performed by red.

@@ -1,9 +1,10 @@
-== P2-04a Composer slice evidence manifest (lead evidence + red independent review; closed) ==
-generatedAt: 2026-12-18T19:35:38+08:00 (actual lead closure generation time: red-audit included, status synchronized; no code/HAP/device/author-evidence changes since red review)
-final HAP: sha256 2421d8b5064b3a4a99668622f1b93bdb929f55cdb9ea29878036fc172949c666 (3,081,200 B, mtime 2026-12-18 19:16:20.850 +08); device updateTime 1797592587402 = 19:16:27.402 +08; 10 screenshots (final-01..final-10) + 17 ui-final-*.txt + runtime-session-facts from this HAP.
-red review: red-verifier 2026-12-18 19:31 +08 => pass with reservations (slice only); no must-fix; red-audit/ added by red and included below (12 files; red's own hash-check.txt recorded the 36 author files at review time). L1-L4 closure handled in README / docs; no author evidence changed after red review (only README/docs/leak-scan/manifest).
+== P2-04a Composer slice evidence manifest (lead evidence + red independent review; closed; device superseded note) ==
+generatedAt: 2026-12-18T19:43:41+08:00 (re-generated ONLY to include the superseding-device-state note in README; P2-04a evidence, screenshots, dumps, runtime snapshot and red-audit files unchanged)
+final HAP at P2-04a review: sha256 2421d8b5064b3a4a99668622f1b93bdb929f55cdb9ea29878036fc172949c666 (3,081,200 B, mtime 2026-12-18 19:16:20.850 +08); device updateTime 1797592587402 = 19:16:27.402 +08; 10 screenshots (final-01..final-10) + 17 ui-final-*.txt + runtime-session-facts from this HAP.
+device superseded: at 19:40:38.026 +08 the device was updated to P1-03a HAP d71661eaeb3dcfa4fc14e6ebe0a123025c59b4cb42b9a76f88677b8444598649 (3,148,809 B, mtime 19:40:35.651); both device and local HAP are no longer the P2-04a HAP. P2-04a sealed evidence/red review unchanged; see README top note and ../P1-03a/.
+red review: red-verifier 2026-12-18 19:31 +08 => pass with reservations (slice only); no must-fix; red-audit/ added by red and included below (12 files; red own hash-check.txt recorded the 36 author files at review time). L1-L4 closure handled in README / docs; author text files are LF; red-audit untouched (5 files contain CRLF), so their listed sha/size are the current worktree bytes; committed blobs follow .gitattributes eol=lf.
 exceptions/timeline: two superseded intermediate builds (4ed93fa8..., 19:05:14; 730a1f0d..., 19:10:32) had their screenshots/UI dumps removed before retention; their 5 prompts remain in the Host test session (seq108/117/125/133/141) and runtime facts reflect 162 events.
-scope: manifest.txt is not listed in itself; it includes every retained file under artifacts/native/P2-04 at closure (author files + 12 red-audit files). leak-scan.cjs/leak-scan.txt are the author scanner; manifest excluded from itself; red files are not modified by lead. author text files are LF; red-audit files are untouched red output (5 contain CRLF), so their listed sha/size are the current worktree bytes; committed blobs follow .gitattributes eol=lf.
+scope: manifest.txt is not listed in itself; includes every retained file under artifacts/native/P2-04 at this closure (author files + 12 red-audit files). leak-scan.cjs/leak-scan.txt are the author scanner; manifest excluded from itself; red files not modified by lead.
 
 files: 48
 03694bc1fb3203df5e4d9409c3e9bb85c6e3d2f17660bfc0485d1e1d37b0e300       4312  build.txt
@@ -20,8 +21,8 @@ cf810cffeeaa1687e7f043dbb8e4aceb5acb3e6816a3fe037329124aa9e00453     191874  fin
 670c083f5d0a4f41024661a8376e5c9e9df292984e2f02fe9acc989897921df0     221103  final-10-offline-after-restore.jpeg
 e361e146462eb788f6ff1af7d442660074b324f803418913e1c0201d98ffea59       1044  hap-facts.txt
 745aa94850a4a7a3b155346562bcbcd814691eda1eca26d3a93a2b14d5d1311a       5523  leak-scan.cjs
-8346a7cb5e1d42c5703d3b45fa96d2251c0eac831c330bbfed77b74b2c4f782e       1882  leak-scan.txt
-d0ef1eef6ff32cc15f0cb2b39a8fda1f4ae96134c39c7263b7515eb378420cf7      27269  README.md
+97819914863103fe90db1de88da26d553acf748abd870931de116ce57d8a94f6       1882  leak-scan.txt
+226d8236a24b603dd166918dc894dc3a1c7a88c117f3d1bdff3e33fdf3777c52      27967  README.md
 b6f6567d2b2616acbd7d249ef552aa875ce322aa1867e56e88f32a2864ae9ead       1289  red-audit/device-check.txt
 1a317421b671c003600398f24f3317fa55789263bdaea9c6a7118d9eb12ee304       4766  red-audit/hash-check.mjs
 edaf3df2fe38b6565d4cd3c8be32b2c72568e97a83eb6588989b6da5cfa6d457       1507  red-audit/hash-check.txt

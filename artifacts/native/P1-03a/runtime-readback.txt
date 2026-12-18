@@ -1,0 +1,49 @@
+== P1-03a author runtime readback (read-only snapshot; same Host test session) ==
+capturedAt: 2026-12-18T11:42:50.465Z
+access: read-only decode of isolated Host JSONL in %TEMP%; no Host RPC, no credentials, no UI/device input
+location: %TEMP%\dsh-native-p04\home\sessions\<cwd-key>\<sessionId>\session.v4.jsonl.zstd (cwd not printed)
+header: type=session version=4 sessionId=session-cd93f221-697e-4115-b83d-986506a8bf80 (cwd not printed)
+zstd frames: 59; decoded lines: 163 (1 header + 162 events)
+event seq: 0..161; contiguous=true
+event types: {"permission/preset":1,"sandbox/mode":1,"approval/policy":1,"session/end-seed":1,"agent/inbox/spliced":36,"turn/start":18,"step/start":18,"system/message":1,"user/message":26,"request/header":1,"request/context":1,"session/title":2,"session/title-llm-request":1,"assistant/message":18,"step/end":18,"turn/end":18}
+extractHistoryView counts: {"events":162,"user":18,"assistant":15,"reasoning":13,"toolCalls":0,"toolResults":0,"errors":0,"notices":3,"unknownBlocks":0,"hiddenEvents":123}
+extractHistoryView entries: 49
+
+human user/message total: 18 (plus injected/non-human user/message: 8)
+human rpcIds: 18 distinct; all count==1: true
+human user/messages:
+  seq=9 rpcId=26fc0a44-cc59-49ac-b52a-8ce5526ec631 tz=Asia/Shanghai text="请直接回复一句话：对话阅读器就绪。" nextTurnEnd=20:completed
+  seq=26 rpcId=6b3c19e5-63fc-4bd8-983e-365734e94cd0 tz=Asia/Shanghai text="请直接用 Markdown 输出一份约 600 字的「原生对话阅读器自检」说明，不要调用任何工具。必须包含：1 个二级标题、1 " nextTurnEnd=29:completed
+  seq=34 rpcId=b73440a8-115f-4190-a6b2-f43911579eab tz=Asia/Shanghai text="请用约 150 字说明原生对话阅读器的三个自检步骤，直接输出 Markdown 小标题加列表，不要调用工具。" nextTurnEnd=37:completed
+  seq=42 rpcId=e1644c9f-a78e-4038-a45d-6160b3a2c3d4 tz=Asia/Shanghai text="请用约 500 字分点解释 JavaScript 事件循环、宏任务与微任务，直接输出 Markdown（含二级标题、列表与一个简" nextTurnEnd=45:completed
+  seq=50 rpcId=7be6054a-1fc2-4230-9e41-fb0ff3da945d tz=Asia/Shanghai text="请用约 400 字分点说明 TCP 三次握手与四次挥手，直接输出 Markdown（含二级标题、有序列表、一个简短代码块），不要" nextTurnEnd=53:completed
+  seq=58 rpcId=a59f6eae-965e-4a12-b87c-11604b443e28 tz=Asia/Shanghai text="请只回复：滚动位置保持自检通过。" nextTurnEnd=61:completed
+  seq=66 rpcId=a65866dc-8e05-4d0c-8f16-3d0c8eb45085 tz=Asia/Shanghai text="请用约 350 字分点解释 HTTPS 握手流程，直接输出 Markdown（含二级标题、列表与代码块），不要调用工具。" nextTurnEnd=70:completed
+  seq=75 rpcId=5fa10e27-1a73-4f27-a118-a371eda6b442 tz=Asia/Shanghai text="请用约 700 字分点说明分布式系统中的 CAP 定理与 BASE 理论，直接输出 Markdown（含二级标题、三级标题、任务" nextTurnEnd=78:completed
+  seq=83 rpcId=5bc7c66f-5079-44a0-b6e2-de6ba65a5b66 tz=Asia/Shanghai text="请先输出一个 sql 代码块，内容为 SELECT * FROM t; 然后在代码块后另起一段写一句约 60 字的中文说明，必须" nextTurnEnd=87:completed
+  seq=92 rpcId=20244428-62c4-4729-9e8f-1cb7f9f2da14 tz=Asia/Shanghai text="请用约 500 字分点说明 SQL SELECT 的基本用法，直接输出 Markdown：先给一个 sql 代码块（包含 SEL" nextTurnEnd=95:completed
+  seq=100 rpcId=889db21f-4019-4bd0-8f03-4bd459b8f9f8 tz=Asia/Shanghai text="请只回复：修复后滚动锚点自检通过。" nextTurnEnd=103:completed
+  seq=108 rpcId=14a53908-2fbb-4d59-9da0-591582a91cc9 tz=Asia/Shanghai text="请只回复：原生发送完成 P2-04A。" nextTurnEnd=112:completed
+  seq=117 rpcId=33f6c63d-dc4a-440b-b32b-5f7667471415 tz=Asia/Shanghai text="请用约 1200 字分点讲解 TCP 拥塞控制：慢启动、拥塞避免、快重传、快恢复。不要调用工具，直接输出正文。" nextTurnEnd=120:completed
+  seq=125 rpcId=66779310-0165-4b8d-99bb-d957e1000db0 tz=Asia/Shanghai text="请用至少 3500 字，分章节详细讲解 TCP 拥塞控制：慢启动、拥塞避免、快重传、快恢复、CUBIC、BBR，并给出每种算法的" nextTurnEnd=128:aborted/user
+  seq=133 rpcId=aec7e98e-ed7f-4102-8c6b-fde0da7091be tz=Asia/Shanghai text="请只回复：原生发送成功 P2-04B。" nextTurnEnd=136:completed
+  seq=141 rpcId=b5b049b0-88eb-4104-9dd1-11fc4bae79b2 tz=Asia/Shanghai text="请用至少 3500 字，分章节详细讲解 TCP 拥塞控制：慢启动、拥塞避免、快重传、快恢复、CUBIC、BBR，并给出每种算法的" nextTurnEnd=144:aborted/user
+  seq=149 rpcId=01d1d9b8-8262-4f95-84af-549dde5b3dcb tz=Asia/Shanghai text="请只回复：原生发送闭环 P2-04C。" nextTurnEnd=152:completed
+  seq=157 rpcId=7d56723d-f084-445d-80df-714a6d6e3a4b tz=Asia/Shanghai text="请用至少 3500 字，分章节详细讲解 TCP 拥塞控制：慢启动、拥塞避免、快重传、快恢复、CUBIC、BBR，并给出每种算法的" nextTurnEnd=161:aborted/user
+
+turn/end total: 18; last 6:
+  seq=120 data={"turn":13,"reason":{"kind":"completed"}}
+  seq=128 data={"turn":14,"reason":{"kind":"aborted","reason":{"kind":"user"}}}
+  seq=136 data={"turn":15,"reason":{"kind":"completed"}}
+  seq=144 data={"turn":16,"reason":{"kind":"aborted","reason":{"kind":"user"}}}
+  seq=152 data={"turn":17,"reason":{"kind":"completed"}}
+  seq=161 data={"turn":18,"reason":{"kind":"aborted","reason":{"kind":"user"}}}
+
+final-HAP authored sends (last two human messages):
+  rpcId=01d1d9b8-8262-4f95-84af-549dde5b3dcb count=1 seq=149 text="请只回复：原生发送闭环 P2-04C。"
+  rpcId=7d56723d-f084-445d-80df-714a6d6e3a4b count=1 seq=157 text="请用至少 3500 字，分章节详细讲解 TCP 拥塞控制：慢启动、拥塞避免、快重传、快恢复、CUBIC、BBR，并给出每种算法的伪代码和对比表格。不要调用工具，直接输出完整正文。"
+offline draft text present in human user/message: 0 (expected 0: send failed before Host)
+offline draft text present anywhere in decoded JSONL: no
+
+cross-check with P2-04a closure snapshot: expected unchanged 162/18/15/0/123; this runtime snapshot: 162/18/15/0/123.
+caution: live JSONL may change if the session is used again; this is a point-in-time snapshot. No secret/credential value was read or written by this script (only session JSONL).

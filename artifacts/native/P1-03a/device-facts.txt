@@ -1,0 +1,21 @@
+== P1-03a/04a/05a device facts (lead, 2026-12-18 19:42 +08; queries read-only, device UI was used by lead for evidence) ==
+time: 2026-12-18 19:42:28 +0800 (device clock 2026-12-18 19:42 +08)
+--- hdc list targets
+127.0.0.1:5555 (dsh_remote_api26, HarmonyOS 7.0.0(26.0.0) / API 26)
+--- bm dump decoded (hdc -t 127.0.0.1:5555 shell "bm dump -n com.asmh1989.dshremote", filtered)
+versionName=0.1.0 versionCode=1000000 debug=true
+firstInstallTime=1797501348643 -> 2026-12-17 17:55:48.643 +08
+installTime=1797582584917 -> 2026-12-18 16:29:44.917 +08 (install -r keeps first/install baseline)
+updateTime=1797594038026 -> 2026-12-18 19:40:38.026 +08 (7.323 s after HAP mtime 2026-12-18 19:40:35.651 +08)
+--- foreground (read-only)
+aa dump -l: Mission ID #114 com.asmh1989.dshremote:entry:EntryAbility, state #FOREGROUND
+hidumper -s WindowManagerService -a '-a': Focus window: 114; dshremote0 [0 0 1320 2232]
+--- screen
+screenshots: 1320x2232 JPEG (hdc snapshot_display); phone window 440x744 vp at density 3
+--- notes
+- The P2-04a audited HAP 2421d8b5... is no longer installed: the device was updated for this slice at 19:40:38.026. P2-04a evidence/seal and its 10 screenshots/17 dumps/runtime snapshot remain historical and are not modified (README gets a superseding-device-state note; manifest/leak-scan are regenerated only for that note).
+- final-01..final-11 screenshots and ui-01..ui-11 dumps are from HAP d71661ea... during 19:40-19:42. Host test session runtime JSONL was only read after the run (no prompt/cancel/create/rename/archive/pin RPC sent); counts remain 162/18/15/0/123.
+- Host session/list was queried read-only via tools/native-p05/reference.mjs --list (snapshot: host-list-snapshot.json): 22 sessions, 2 cwds (both basename same-name: ...native-p04\a\same-name 20 sessions / 8 blank; ...native-p04\b\same-name 2 sessions / 1 blank), 0 running. These are the P0-04/P0-05/P2-04 fixtures, not new sessions.
+- Device screen was left on the restored default grouped list (all sessions, A expanded, no pin, realtime idle); keyboard hidden.
+- Evidence run used only test strings; no owner URL/token/cookie/pairing code/full deviceId was written to P1-03a evidence. The app header cwd `%TEMP%\dsh-p0-test\native-p04\a\same-name` is the seeded %TEMP% fixture; no local user-profile path is rendered in these screenshots.
+- 22 sessions are grouped by cwd locally; this is NOT workspace/follow official project semantics. No session was created, renamed, archived or deleted in this run. "置顶" is local UI preference only (no workspace/pinSession RPC); expand/collapse is local UI state.

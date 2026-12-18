@@ -1,0 +1,83 @@
+# P1-03a/04a/05a 会话列表工作台切片：cwd 项目分组 / 本机搜索 / 状态与偏好
+
+> 日期：2026-12-18（UTC+8）；lead 自测证据窗口 **19:40–19:42**；最终 HAP **`d71661ea…`**（19:40:35.651 构建、19:40:38.026 安装）。
+> **状态：lead 自测完成，待 red 独立复核；这是 P1-03/04/05 的子切片（列表工作台），不是完整交付，workspace 的 P1-03/P1-04/P1-05 框仍 `[ ]`。** 不改 P0、P1-01/P1-02、P2-01/02/03、P2-04a 的历史结论；P2 六框仍 `[ ]`。
+
+## 1. 结论（lead 口径）
+
+在 P2-04a Composer 之后，为 **P1-03 项目树 / P1-04 会话列表 / P1-05 状态** 先交付一个可独立验收的**只读列表工作台子切片**（会话列表仍来自真实 `session/list`，22 个 P0-04/05/P2-04 夹具会话）：
+
+- **本机项目分组（cwd 降级）**：按会话 `cwd` 分组，项目名取末段目录；**同名项目明确标「同名 · 按路径区分」并同时显示各自完整 `%TEMP%` 路径**。实测 22 会话分 2 组：`…\native-p04\a\same-name`（20 会话 / 8 空对话）与 `…\native-p04\b\same-name`（2 会话 / 1 空对话）；按组内最近更新排序、无项目组最后（无项目组仅单测，当前 Host 无空 cwd）。**这是本机 cwd 降级，不是 `workspace/follow` 官方项目语义**（未开 WS、未读 pinned/archived 项目状态）。
+- **本机搜索与范围披露**：`TextInput` 实时本地搜索标题 / 完整 cwd / 缩写路径 / 会话 ID，大小写不敏感、trim；搜索框下固定说明「仅本机当前已加载列表；不调用 session/search、不搜索消息正文」。实测输入 `P0-05` → **匹配 2 / 22 · 1 个项目**，A 组仅显示 `P0-05 实时流会话`、`P0-05 参考流会话` 两行（中间构建曾出现分组子项不刷新，已定位并修复，见 §2）。本地搜索为同步派生，不存在旧异步搜索响应覆盖新查询的路径（未调用远端搜索）。
+- **状态筛选**：`全部 / 运行中 / 空对话` 三个 44vp chip。实测 `空对话` → **9 / 22 · 2 个项目**（A 8、B 1，只有空对话行）；`运行中` → 当前 Host `running=0`，显示无匹配空态并说明「当前状态筛选“运行中”下没有会话；筛选仅作用于当前已加载的 22 个会话」。**待处理/未读未做**：`session/list` 的 SessionSummary 无对应字段，本切片未接 `session/control`/投影，不能伪称已支持。
+- **状态与恢复动作**：保留加载中、列表失败（重试按钮）、空列表（刷新按钮）；新增**搜索/筛选无匹配**卡片（显示当前查询/状态与「仅当前已加载 N 个会话」、明确不清空输入或错误地显示空列表、提供「清除搜索与筛选」）；`清除` 出现在搜索框右侧（query 或 filter 生效时）。已实测无匹配（`zzz-no-such`）、筛选无匹配（运行中）、清除恢复。**未设备注入**：真实空列表、列表 RPC 失败/断网、401/403 拒绝访问（复用既有 `listError`/`handleAuthOutcome` 路径，未改）；不把这些写成已实测。
+- **项目展开/收起、置顶（本机偏好）**：每项目 44vp「收起/展开」与「置顶/已置顶」按钮；收起只折叠该组、不改匹配计数。置顶把项目移到未置顶项目之前（同级仍按最近更新；置顶状态优先于无项目组最后规则）。两项只存在页面 `@State`（**仅本次运行、不写远端**，未调用 `workspace/pinSession` 或任何 workspace 写接口）；README/界面明确「本机偏好」。实测：收起 A → B 可见；置顶 B → B 带 `已置顶` 排第一、A 收起；点顶部刷新后 `刷新于 19:41 · 51 ms` 且置顶/收起保持；从分组打开会话再返回（`刷新于 19:42 · 23 ms`）仍保持；取消置顶并展开 A 恢复默认。
+- **会话打开回归**：从分组行点开 `P0-04 同名目录 B` → 历史页显示事件 **22/1/1/0/20**、实时连接、P2-04a Composer 可见（未发送、未更改会话）；返回列表仍保留 B 已置顶 / A 收起。用于确认分组列表未破坏 P2-04a 的打开/返回链路；不替代 P2 回归。
+
+**未做 / 不宣称（P1-03/04/05 完整仍未通过；P1 框仍 `[ ]`）**：`workspace/follow` 官方项目树、项目/工作区创建、项目搜索、项目重命名/删除/排序、最近/归档项目、底部连接详情和设置入口（P1-03 其余）；`session/create` 新建与回读 cwd、重命名、归档/恢复、删除确认、仅按真实能力启用菜单、长按菜单、待处理/未读、稳定键懒加载与分页、远端搜索/旧响应令牌（P1-04 其余；本轮全量加载 22 行，未分页/懒加载）；A/B 快切 20 次、360/720/1024/1280vp、旋转/折叠/深色/大字体、草稿/阅读锚点、后台任务保持（P1-05 其余；本轮仅 440×744 深色手机窗口、单次打开/返回与刷新，未做压力/多窗口/大字体）。**不要将本 README 当作 P1-03/04/05 通过。**
+
+## 2. 构建、设备与一次被废弃的中间构建（诚实披露）
+
+- 最终 HAP：`app/entry/build/default/outputs/default/entry-default-unsigned.hap`，sha256 **`d71661eaeb3dcfa4fc14e6ebe0a123025c59b4cb42b9a76f88677b8444598649`**，**3,148,809 B**，mtime **2026-12-18 19:40:35.651 +08**；`build.txt` = `BUILD SUCCESSFUL in 8 s 403 ms`；ArkTS 告警均为既有（PairingApi、MarkdownView、ConversationView、旧 NativeWorkspacePage animateTo 行、Index），无本切片新增告警。本机 HAP 即此文件，之后未再构建。
+- 设备：`dsh_remote_api26`（`127.0.0.1:5555`）`bm dump` updateTime **`1797594038026` = 19:40:38.026 +08**（HAP mtime 后 7.323 s）；`aa dump -l` Mission #114 `com.asmh1989.dshremote…EntryAbility` state `#FOREGROUND`；焦点窗口 114。`hap-facts.txt` / `device-facts.txt` 可复核。
+- 单测：`node --test tests/unit/*.test.ts` → **113 pass / 0 fail**（旧 102 + 新 `session-browser.test.ts` **11**；`unit-tests.txt`）。未重跑 build 于 red 阶段前的说明见 §7。
+- **中间构建披露**：首个候选 HAP **`7e78d8b9…`** / 3,147,592 B / 19:39:31.072 / build 8 s 419，安装 updateTime 19:39:38.395（19:39:38）。设备实测搜索 `P0-05` 时发现：顶部 `匹配 2 / 22` 正确，但项目组仍显示旧 `匹配 20 个会话` 与全部 20 行——**ArkUI `ForEach` 只按 key 比较，cwd 组 key 不变时子项未刷新**。修复：`projectRenderKey(group)` 将 `listVersion + 归一化 query + filter + group.key + collapsed/pinned + matchedCount + sessions.length` 组成组级 ForEach key（会话行内仍用稳定 `sessionId` 作 key），使内容/状态变化时组子树重建；单测 11 项覆盖派生数据。**该中间构建的全部截图/dump 已删除、不保留**；`final-*` 与 `ui-*` 全部来自最终 `d71661ea…`，构建后重跑搜索确认 2 行正确（`final-02b`、`ui-02`）。没有向 Host 发送任何 prompt、cancel、create、rename、archive、pin RPC；Host 会话历史未变。
+
+## 3. 源码改动（未提交；相对 HEAD `9eb92e4`）
+
+| 文件 | 改动 |
+|---|---|
+| `app/entry/src/main/ets/core/sessions/session-browser.ts`（新增，341 行） | 纯 TS：`SessionStatusFilter`/`SessionBrowserGroup`/`SessionBrowserView`；`projectKeyOf`（cwd 归一/空→`__no_project__`）、`projectNameOf`（末段目录）、`sessionDisplayPath`（`%TEMP%` 缩写）、`sessionTitleOf`（标题/新会话/无标题）；`normalizeSessionQuery`、`sessionMatchesQuery`（title / cwd / 缩写路径 / sessionId）、`sessionMatchesStatus`、`buildSessionBrowser`（按 cwd 分组、全部会话计算同名、过滤/搜索、组内/组间排序、置顶优先、无项目最后、collapsed/pinned 标记、matched/running/blank 计数、no-match/empty 语义）、`toggleKey`（不可变切换）、`normalizeStatusFilter`/`sessionStatusFilterLabel`。无 RPC/凭据/持久化。 |
+| `app/entry/src/main/ets/workspace/NativeWorkspacePage.ets`（+332/−61） | 导入新模块；`@State sessionQuery/sessionFilter/collapsedProjects/pinnedProjects`；`sessionBrowser/onSessionQueryChange/setSessionFilter/clearSessionFilters/toggleProjectCollapsed/toggleProjectPinned/activeFilterLabel/projectRenderKey`；重写 `SessionsScreen`（搜索框+清除、3 个 44vp 筛选 chip、范围说明、加载/失败/空/无匹配状态、项目分组卡、同名+路径、44vp 置顶/收起按钮、会话卡、底部范围/缺口说明）并新增 `SessionFilterChip` builder。未改发送/停止/草稿/历史/键盘行为；未改 `EntryAbility.ets`、`ConversationView.ets`、`composer.ts`。 |
+| `tests/unit/session-browser.test.ts`（新增，298 行 / 11 测） | 分组/排序/同名与路径、标题/cwd/缩写路径/sessionId 搜索、running/blank/all 与组计数、组合 query+filter、no-match 与 empty 区别、collapsed 不隐藏计数、置顶排序、不可变输入/稳定 key/确定性、标题兜底、无项目组合并。 |
+
+未新增依赖、未改 Host/dsh-Go 源码、未引入 WebView/新凭据；未调用 `session/search`、`session/create`、`workspace/*` 或任何写 RPC。`ForEach` 修复见 §2；`ForEach` key 含视图修订，不是可直接复用的纯稳定项目键（后续 P1-04 懒加载需改用 `LazyForEach`/`@Observed` 数据源）。`session-browser.ts` 中 `projectKeyOf('C:\\') → 'c:'` 等边缘行为由单测固定；POSIX `/` 项目名保留 `/`。
+
+## 4. 设备证据（最终 HAP `d71661ea…`；模拟器 440×744vp，深色；真实 Host `http://2.0.1.2:3092`、22 个夹具会话）
+
+| 证据（本目录） | 关键事实 |
+|---|---|
+| `final-01-grouped-initial.jpeg`、`ui-01-initial.txt` | 初始列表：`共 22 个会话 · 2 个项目`；A 组 `%TEMP%\dsh-p0-test\native-p04\a\same-name` 共 20 / 空对话 8；B 组 `…\b\same-name` 共 2 / 空对话 1；两组均显示 `同名 · 按路径区分`；刷新 `12-18 19:40 · 28 ms`；无 `running`（0）。 |
+| `final-02-search-keyboard.jpeg`、`final-02b-search-p0-05.jpeg`、`ui-02-search-p0-05.txt` | 搜索 `P0-05`（`TextInput` 值在 dump 中）；键盘弹起时输入/计数可见（`final-02`）；收起键盘后 `final-02b`：`匹配 2 / 22 · 1 个项目`，A 组 `匹配 2 个会话`，只显示 `P0-05 实时流会话`、`P0-05 参考流会话`；同名标记仍保留（因为同名从全部会话计算）；状态行 `状态筛选：全部 · 匹配中运行中 0 · 空对话 0 · 仅当前列表`。 |
+| `final-03-no-match.jpeg`、`ui-03-no-match.txt` | `zzz-no-such`：`没有匹配的会话`；正文说明没有符合查询的会话、仅作用于当前已加载的 22 个会话；说明不会请求远端搜索/不搜消息正文；按钮 `清除搜索与筛选`；输入框保留查询。 |
+| `final-04-filter-blank.jpeg`、`ui-04-filter-blank.txt` | `空对话` chip 选中：`匹配 9 / 22 · 2 个项目`；`状态筛选：空对话 · 匹配中运行中 0 · 空对话 9 · 仅当前列表`；A `匹配 8 个会话 · 空对话 8`，B `匹配 1 个会话 · 空对话 1`；可见行均带 `空对话` 标签且标题为 `新会话`。 |
+| `final-05-filter-running-empty.jpeg`、`ui-05-filter-running.txt` | `运行中` chip 选中（Host 22 会话 running=0）：`没有匹配的会话`；正文 `当前状态筛选“运行中”下没有会话；筛选仅作用于当前已加载的 22 个会话。`；提供清除按钮。**未验证 running>0 行/标签**。 |
+| `final-06-collapsed-a.jpeg`、`ui-06-collapsed-a.txt` | 清除筛选后收起 A：A 只剩项目头（`展开`，共 20 / 空对话 8），B 展开并显示 2 行（`新会话`、`P0-04 同名目录 B`）；总计数仍 `共 22 个会话 · 2 个项目`；路径 a/b 区分可见。 |
+| `final-07-pinned-b.jpeg`、`ui-07-pinned-b.txt` | 置顶 B：B 升至第一位，按钮 `已置顶`、项目头 `共 2 个会话 · 空对话 1 · 已置顶`；A 仍在第二位且保持收起（`展开`）；总计数 22/2 不变。 |
+| `final-08-refresh-keeps-prefs.jpeg`、`ui-08-refresh-keeps-prefs.txt` | 点顶部刷新后：`刷新于 12-18 19:41 · 51 ms`；B 仍第一且 `已置顶`，A 仍收起（`展开`）；证明本机偏好跨 `session/list` 重载保留。 |
+| `final-09-open-history-from-group.jpeg`、`ui-09-open-history.txt` | 从置顶 B 组点 `P0-04 同名目录 B` 行 → 历史页：标题 `P0-04 同名目录 B`、cwd `%TEMP%\…\b\same-name`、`事件 22 · 用户 1 · 助手 1 · 工具 0 · 隐藏 20`、`实时连接`、`实时流 · 可发送`、Composer 输入条与发送按钮可见。**未发送任何消息**。 |
+| `final-10-back-list-keeps-state.jpeg`、`ui-10-back-list.txt` | 点 `‹ 返回会话列表` → 列表 `刷新于 12-18 19:42 · 23 ms`；B 仍 `已置顶` 第一且展开，A 仍收起；状态保持。 |
+| `final-11-restored-default.jpeg`、`ui-11-restored-default.txt` | 取消置顶并展开 A 后恢复默认：`共 22 个会话 · 2 个项目`；A（a 路径）第一展开，B（b 路径）在后展开；无 `已置顶`/折叠残留。设备最终停在该默认分组列表。 |
+| `host-list-snapshot.json`（`tools/native-p05/reference.mjs --list` 只读输出） | 22 个会话、2 个不同 cwd、blank=9、running=0；两 cwd 分别为 `…\native-p04\a\same-name`（20）与 `…\native-p04\b\same-name`（2）；全部为 P0-04/P0-05/P2-04 夹具，无新建会话。 |
+| `runtime-readback.txt`（`runtime-readback.mjs`，只读解码同一 Host JSONL） | 仍 **162 events / 18 human / 15 assistant / hidden 123**，seq 0..161 连续，59 frames/163 行；`human user/message` 与 `turn/end` 与 P2-04a 收口一致；离线草稿不在 JSONL。与 P2-04a 快照一致，证明本切片只有 list 读/UI 操作，无 Host 写入。 |
+
+`ui-evidence-summary.txt` 是 11 份 UI dump 的关键行摘录（完整 dump 同目录 `ui-*.txt`）；`final-02` 含系统软键盘（ASCII 搜索输入），`final-02b` 与其余图为收起键盘后。截图均为 1320×2232 JPEG（hdc `snapshot_display`），窗口 440×744vp @3x。
+
+## 5. 限制 / 未测（必须保留；P1-03/04/05 完整未通过）
+
+1. **范围**：本切片只做列表工作台（cwd 分组降级 + 本机搜索/筛选 + 展开/置顶本机偏好 + 列表状态）；**不是** P1-03/04/05 完整项。`workspace/follow` 未接（无官方项目列表/选中/归档/项目置顶）；不会识别“同一 Host workspace 含多个 cwd”或“同 cwd 不同 workspace”；归档/置顶会话（workspace/follow 的 pinnedSessionIds/archivedSessionIds）不可见/未应用；cwd 为空才归无项目组，未验证 cwd 缺失/异常路径。
+2. **写操作缺口**：无 `session/create`（新建/按项目创建后回读 cwd 未做）、重命名、归档/恢复、删除确认、长按菜单；无“仅据真实能力启用”菜单逻辑；所有列表卡片点击仍为打开历史。
+3. **搜索/状态缺口**：只搜已加载的 `session/list` 结果（22 条全量一次读入），不搜消息正文/全库；未调用 `session/search`；**无分页/懒加载**（未实现稳定键懒加载、游标翻页）；**无待处理/未读**（SessionSummary 无字段）；`运行中` 筛选仅有 0 条空态实测，未抓 running>0 行；`空对话` 基于 `blank` 字段，未验证“有空标题但 blank=true”等组合；无远端搜索异步响应，`listToken` 仍只保护 `session/list` 重载（既有逻辑）；未测并发刷新与快速输入竞态。
+4. **状态覆盖**：加载/列表失败/空列表/无匹配/清除/刷新有实现，其中设备只实证无匹配（文本与筛选各一）、清除、刷新；真实空列表、RPC 失败/断网、401/403/拒绝访问、超时未在本切片设备注入（复用既有 listError/auth 路径，未改）；`暂无会话` 卡片保留但未重测；无 `session/list` 返回形状异常的新造例。
+5. **偏好与保留**：展开/置顶/查询/筛选都在页面 `@State`，仅本次运行；**未持久化到磁盘、重启清空未单独截图**；实测刷新与“打开历史再返回”保留置顶+收起；未单独实测“带搜索/筛选时刷新或打开返回仍保留”（代码未重置，但未截图，不写成已测）。搜索框在键盘弹起时列表只露出顶部（`final-02`），可收起键盘查看结果；未做输入法中文候选/composition（搜索用 `uitest` 注入 ASCII `P0-05`、`zzz-no-such`）、未测超长查询/粘贴、无防抖（本地同步）。
+6. **视图/可访问性**：仅 440×744vp 深色手机窗口；未测 360/460/600–839/940/1024/1200/1280vp、宽折叠、三栏、旋转、系统/应用大字体、浅色、TalkBack/焦点顺序；44vp 按钮/48vp 输入/清除为设计值，dump 可见但未仪器测触区/对比度；项目组 key 采用视图修订签名（为正确刷新），不是纯稳定键；长列表滚动位置/回顶未测。
+7. **数据与隐私**：`host-list-snapshot.json` 与截图保留夹具标题、完整/截断 session UUID、`%TEMP%\dsh-p0-test\native-p04\{a,b}\same-name` 路径、`http://2.0.1.2:3092` origin；无 owner URL/token/cookie/pairing code/完整 deviceId/本机用户目录（缩写只对位于用户 Temp 目录的 cwd 生效；其他 cwd 会原样显示，未造例）。证据未运行真实凭据扫描以外的新 secret 源；red 请按全仓口径独立复扫。
+
+## 6. 证据卫生与清单
+
+- 作者文本/脚本/证据（README、build、device/hap facts、host snapshot、runtime 脚本/输出、unit-tests、ui-evidence-summary、leak-scan 等）+ 11 份 `ui-*.txt` dump + 12 张 `final-*.jpeg` 截图 → 见 `manifest.txt`（不含自身；收口时包含 red-audit）。
+- 作者 `leak-scan.cjs`（不加载真实凭据；全仓 red 请另行加载）：扫描本目录文本 + 本次改动 docs/sources（`docs/native-capabilities.md`、`docs/native-workspace.md`、`artifacts/native/P2-04/README.md`、`session-browser.ts`、`NativeWorkspacePage.ets`、`session-browser.test.ts`）；`docs/native-acceptance.md` 有既有 P0 baseline 行不在作者扫描范围。结果见 `leak-scan.txt`；期望 0 新高风险，既有 P0-06 基线 1。
+- 12 张最终 HAP 截图逐张人工审阅：仅夹具标题/路径、截断 session UUID、测试查询串、种子 `%TEMP%` cwd、`2.0.1.2:3092`；无凭据/完整 deviceId/本机用户路径。中间构建 `7e78d8b9…` 的截图/dump 已删除、不保留（见 §2）。
+- P2-04a 的 README 顶部已追加「P1-03a 起设备已换装 `d71661ea…`」说明；P2-04a 的 10 图/17 dump/runtime/red-audit 未改，`manifest.txt`/`leak-scan.txt` 仅因该说明重算。P2-01 封存与 manifest 不变。
+
+## 7. 待 red 独立复核
+
+- 只读复核：复跑 `node --test tests/unit/*.test.ts`（期望 **113/113**，新增 11 测）；审 `session-browser.ts` / `session-browser.test.ts` / `NativeWorkspacePage.ets` 的 SessionsScreen、搜索/筛选/置顶/折叠、`projectRenderKey` 修复、状态文案与无障碍；检查是否过度宣称 P1-03/04/05、是否误写 `workspace/follow`/待处理未读/懒加载；检查 `final-01..11` 与 `ui-*.txt`、`host-list-snapshot.json`、`runtime-readback.txt`、`hap-facts.txt`、`device-facts.txt`、`build.txt`、`unit-tests.txt`、manifest/leak-scan。
+- 复核设备/宿主现状（只读）：`hdc` 只读 `bm dump`（期望 updateTime 1797594038026）/`aa dump -l`（#114 FOREGROUND）；可只读解码 `%TEMP%\dsh-native-p04` JSONL，**不要打印 cwd/owner URL/token/cookie/pairing code/完整 deviceId**。**请勿操作模拟器 UI、发 prompt、停/启 Host、重装 HAP**；设备当前停在默认分组列表，Host 仍为 22 会话、runtime 162/18/15/0/123 快照；只读不会改变。
+- 已披露的已知低项/未测见 §5；若发现 must-fix 请指出文件/行/复现/阈值并停在“待修”；否则请把红队结论/保留项写入本目录 `red-audit/` 与 `docs/native-acceptance.md`（新增 P1-03a/04a/05a 状态行与 §4J），保留「P1-03/04/05 完整未通过、P1 三框 `[ ]`；P0/P1-01/P1-02/P2-01/02/03/P2-04a 历史未改；P2 六框 `[ ]`」。不要修改作者 README/manifest/leak-scan/app/tests/其它证据；不要 commit。
+
+## 8. 复现与索引
+
+- 单测：`node --test tests/unit/*.test.ts`；构建：`. .\scripts\env\activate.ps1; .\scripts\env\Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned`。
+- 设备：`hdc -t 127.0.0.1:5555 install -r app\entry\build\default\outputs\default\entry-default-unsigned.hap` → `aa start -a EntryAbility -b com.asmh1989.dshremote`；UI dump：`Emulator -instance dsh_remote_api26 -uiLayout -i`；截图：`hdc shell snapshot_display -f …` + `hdc file recv`；点击：`Emulator -instance dsh_remote_api26 -click "x y"`。
+- 关联：`docs/native-workspace.md` 插入进展（P1-03a/04a/05a）、`docs/native-capabilities.md` §11、`docs/native-acceptance.md` §4J（待 red 回填）、`artifacts/native/P2-04/README.md`（P2-04a 封存 + 后续设备状态）。

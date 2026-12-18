@@ -362,3 +362,30 @@
 - 旧 P2-01 README/capabilities 中「P2-04 仍只读占位」等描述均为 P2-01 切片当时事实；本切片后 UI 已改为文本可发送（列表/侧栏/历史旧「只读」措辞已改，P0 自检页保留），但 **P2-04 完整未通过**；P2 框保持 `[ ]`，P0/P1 结论不变。
 
 **红队独立复核（red-verifier，2026-12-18 19:31 +08，只读）**：**通过（有保留，仅切片）；无 must-fix。** 独立复算：单测 102/102（composer 9）、P2-04 manifest 36/36（red 复核时；收口 48/48 = 作者 36 + red-audit 12）、P2-01 66/66、runtime 162/18/15/0/123（18 human rpcId 全 distinct/count=1；seq152 completed / seq161 aborted）、10 图+17 份 UI dump 一致、全仓泄漏 1,179 文本/387 已知值/0 命中（高风险 0、新增用户路径 0、10 图字节命中 0）；详见 `artifacts/native/P2-04/red-audit/review.md` 与 `docs/native-acceptance.md` §4I.6。**低项收口**：L1 行数（composer.ts 302 行、NativeWorkspacePage +428/−27 等）已更正；L2 manifest generatedAt 已按实际收口时刻重生成并纳入 red-audit；L3 时间窗已补披露、未修代码；L4 收口状态/标题/anchor 已同步。**P2-04 完整仍未通过；workspace 六个 P2 框保持 `[ ]`；P0/P1/P2-01 历史结论未改；原生仍实验预览。**
+
+---
+
+## 11. P1-03a/04a/05a 会话列表工作台切片：cwd 项目分组 / 本机搜索 / 状态与偏好（2026-12-18 19:40–19:42；lead 自测，待 red 独立复核）
+
+> 范围：P1-03 项目树 / P1-04 会话列表 / P1-05 状态与回归的**只读列表工作台子切片**——按 `session/list` 的 `cwd` 本机分组、同名项目按路径区分、本机搜索/筛选、展开/置顶本机偏好、无匹配/空/错误/加载状态。**不是 P1-03/04/05 完整交付，不勾三框；不是 `workspace/follow` 官方项目语义；P1-01/P1-02、P0、P2-01/02/03、P2-04a 历史结论未改，P2 六框仍 `[ ]`。** 证据/限制见 [`artifacts/native/P1-03a/README.md`](../artifacts/native/P1-03a/README.md)；red 回填见 `docs/native-acceptance.md` §4J。
+
+**构建 / 测试 / 设备**：最终 HAP `d71661eaeb3dcfa4fc14e6ebe0a123025c59b4cb42b9a76f88677b8444598649` / 3,148,809 B / 19:40:35.651 +08；`build.txt` = `BUILD SUCCESSFUL in 8 s 403 ms`（仅既有告警）；单测 **113/113**（旧 102 + 新 `session-browser.test.ts` 11）。设备 `dsh_remote_api26` updateTime `1797594038026` = **19:40:38.026 +08**（HAP mtime 后 7.323 s），Mission #114 前台、焦点窗口 114。开发中首个候选 HAP `7e78d8b9…` / 3,147,592 B / 19:39:31.072（安装 updateTime 19:39:38.395）在设备搜索 `P0-05` 时暴露 ArkUI `ForEach` 组 key 不刷新；改用 `projectRenderKey`（视图修订/查询/筛选/折叠/置顶/匹配数）后重建为最终 HAP，中间构建全部截图/dump 已删除、不保留；Host 未写入。
+
+**已实现并设备实测（最终 HAP；真实 Host `http://2.0.1.2:3092`、22 个夹具会话，模拟器 440×744vp 深色）**：
+
+- **cwd 本机项目分组 + 同名路径**：22 会话分 2 组——`%TEMP%\dsh-p0-test\native-p04\a\same-name`（20 会话 / 8 空对话，`对话阅读器就绪` 等）与 `…\native-p04\b\same-name`（2 会话 / 1 空对话，`P0-04 同名目录 B`）；两组均标「同名 · 按路径区分」并显示各自路径；按组内最近更新排序，无项目组最后（无项目组/空 cwd 仅单测；Host 当前无空 cwd）。**未接 `workspace/follow`；归档/置顶会话状态、workspace 成员关系未应用**。
+- **本机搜索（仅当前列表）**：搜索 `P0-05` → 匹配 **2 / 22 · 1 个项目**；A 组仅两行 `P0-05 实时流会话`、`P0-05 参考流会话`；同名标记仍在（同名从全部会话计算）。范围固定披露「标题 / 目录 / 会话 ID，仅本机当前已加载列表；不调用 session/search、不搜索消息正文」。键盘弹起时计数可见（`final-02`），收起后结果完整（`final-02b`）。
+- **状态筛选**：`全部 / 运行中 / 空对话` 三个 44vp chip；`空对话` → **9 / 22 · 2 个项目**（A 8、B 1，只显示空对话行）；`运行中` 在 Host `running=0` 时显示无匹配空态（`当前状态筛选“运行中”下没有会话；筛选仅作用于当前已加载的 22 个会话`）与清除按钮。**待处理/未读未做**（`session/list` 无对应字段）；running>0 行未设备实测。
+- **无匹配/恢复**：`zzz-no-such` → `没有匹配的会话`，说明当前已加载 22 会话、不请求远端/不搜正文、输入保留，按钮 `清除搜索与筛选`；清除后恢复完整列表。加载/失败/空列表卡片保留（失败重试/空列表刷新；本轮未注入真实空列表/失败/401/403/超时）。
+- **展开/置顶本机偏好**：收起 A → 只剩 A 项目头（`展开`），B 展开 2 行；置顶 B → B `已置顶` 第一、A 仍收起第二；总计数仍 22/2。点顶部刷新后（`刷新于 19:41 · 51 ms`）置顶/收起保持；点开 B 的 `P0-04 同名目录 B` 历史页（事件 22/1/1/0/20、实时连接、P2-04a Composer 可见）再返回（`刷新于 19:42 · 23 ms`）仍保持；取消置顶并展开 A 恢复默认（`final-11`）。**仅本次运行内存；未持久化；未调用 workspace/pinSession 或任何写 RPC。**
+- **源码**：新增纯 TS `core/sessions/session-browser.ts`（341 行：cwd key/项目名/`%TEMP%` 缩写/标题兜底/搜索/状态/分组排序/置顶/不可变 toggle/无匹配语义）；`NativeWorkspacePage.ets`（+332/−61）接入搜索框+清除、筛选 chip、状态卡、项目卡（同名+路径、44vp 置顶/收起）、会话行、范围与缺口说明、`projectRenderKey` 修复；新增 `tests/unit/session-browser.test.ts`（298 行/11 测）。未改 Composer/EntryAbility/ConversationView；未新增依赖/凭据/WebView；未改 Host。
+
+**未实现 / 未验证（P1-03/04/05 完整仍未通过；P1-03/P1-04/P1-05 三框仍 `[ ]`）**：
+
+- 未接 `workspace/follow` 官方项目树/项目选中/项目置顶/归档/最近/底部连接详情与设置；未做项目新建/重命名/删除/搜索；**`session/create` 按项目创建并回读 cwd 未做**；未做会话重命名/归档/恢复/删除确认/长按菜单/仅据真实能力启用。
+- 未做分页/稳定键懒加载（本轮 22 条一次全量加载）、待处理/未读、远端 `session/search`/旧响应令牌（本地同步搜索无异步响应）；`listToken` 仅保护既有列表重载；未做 `session/search` 与 `session/control` 投影。
+- 仅 440×744vp 深色手机；未测 360/460/600–839/940/1024/1200/1280vp、宽折叠/三栏、旋转、系统/应用大字体、浅色、TalkBack/焦点顺序、长列表滚动位置；44/48vp 为设计值未仪器测触区/对比度；`ForEach` 组 key 含视图修订（为正确刷新），不是可复用的纯稳定键，后续懒加载需 `LazyForEach`/`@Observed`。
+- 查询/筛选/偏好仅页面 `@State`，重启清空未单独截图；实测刷新与打开返回保留置顶/收起；未单独实测带查询/筛选时刷新/打开返回；未测中文 IME composition（搜索用 `uitest` 注入 ASCII `P0-05`/`zzz-no-such`）、超长查询/粘贴/防抖；未注入真实空列表、RPC 失败/断网、401/403/超时、`session/list` 形状异常；running>0、无项目组、非 `%TEMP%` 长路径/非 Temp cwd 缩写仅单测或未造例。
+- 证据：12 张最终 HAP 截图 + 11 份 UI dump + `host-list-snapshot.json`（22 会话/2 cwd/9 blank/0 running）+ `runtime-readback.txt`（仍 **162/18/15/0/123**、seq 0..161 连续、18 human rpcId 全 distinct/count=1、无新 Host 写入；离线草稿不在 JSONL）；作者 `leak-scan.txt` 与 `manifest.txt` 见本目录；P2-04a README 只追加 P1-03a 起设备已换装说明（其 10 图/17 dump/runtime/red-audit 封存未改，manifest/leak-scan 仅因此重算）。
+
+**red 独立复核**：待 red-verifier（只读；不改 HAP/设备/证据）；产物写入 `artifacts/native/P1-03a/red-audit/` 与 `docs/native-acceptance.md` §4J。**低项/保留项见 P1-03a README §5；P1-03/04/05 完整未通过、三框仍 `[ ]`。**

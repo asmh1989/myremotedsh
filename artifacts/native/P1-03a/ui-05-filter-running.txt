@@ -1,0 +1,32 @@
+Scenario simulation success.
+Analysis saved to: D:/HarmonyOS/emulator/instances/dsh_remote_api26/uiLayout/analysis.md
+# Widget Tree Analysis
+
+- **Generated**: 2026-12-18 19:41:25
+- **Mode**: Interactive Only
+
+---
+
+## Widget Tree
+
+- Button Button [id:10] [top: 129, left: 12, width: 144, height: 144]
+- Text 会话 [id:13] [top: 152, left: 540, width: 97, height: 56]
+- Text 2.0.1.2:3092 [id:14] [top: 211, left: 497, width: 182, height: 39]
+- Button Button [id:15] [top: 129, left: 1020, width: 144, height: 144]
+- Button Button [id:17] [top: 129, left: 1164, width: 144, height: 144]
+- Text 会话 [id:29] [top: 324, left: 48, width: 120, height: 70]
+- Text 原生 [id:30] [top: 331, left: 192, width: 114, height: 57]
+- Text 本机列表 [id:31] [top: 331, left: 330, width: 180, height: 57]
+- Text 按目录分组（cwd 本机降级）· 搜索/筛选仅作用于当前已加载列表 [id:32] [top: 406, left: 48, width: 1099, height: 57]
+- TextInput session-search [id:34] [top: 493, left: 48, width: 1032, height: 144]
+- Text 清除 [id:35] [top: 493, left: 1104, width: 168, height: 144]
+- Text 全部 [id:37] [top: 667, left: 48, width: 163, height: 132]
+- Text 运行中 [id:38] [top: 667, left: 235, width: 199, height: 132]
+- Text 空对话 [id:39] [top: 667, left: 458, width: 199, height: 132]
+- Text 搜索范围：标题 / 目录 / 会话 ID，仅本机当前已加载列表；不调用 session/search、不搜索消息正文。 [id:40] [top: 829, left: 48, width: 1224, height: 96]
+- Text 没有匹配的会话 [id:42] [top: 1006, left: 99, width: 337, height: 56]
+- Text 当前状态筛选“运行中”下没有会话；筛选仅作用于当前已加载的 22 个会话。 [id:43] [top: 1086, left: 99, width: 1122, height: 120]
+- Text 不会请求远端搜索，也不会搜索消息正文；清空后返回当前完整列表。 [id:44] [top: 1230, left: 99, width: 1122, height: 48]
+- Button Button [id:45] [top: 1302, left: 99, width: 1122, height: 144]
+  - Text 清除搜索与筛选 [id:46] [top: 1348, left: 502, width: 316, height: 53]
+

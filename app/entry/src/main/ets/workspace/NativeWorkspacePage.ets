@@ -123,6 +123,25 @@ import {
   parseArchiveValue,
   partitionSessionsByArchived,
 } from '../core/sessions/session-archive';
+import {
+  WorkspaceAdminOp,
+  WorkspaceAdminReadback,
+  WorkspaceAdminTarget,
+  WorkspaceMovePlan,
+  WorkspaceRenameCheck,
+  buildWorkspaceCreateArgs,
+  buildWorkspaceDeleteArgs,
+  buildWorkspaceRenameArgs,
+  classifyWorkspaceReadback,
+  describeWorkspaceAdminFailure,
+  parseWorkspaceCreateValue,
+  parseWorkspaceDeleteValue,
+  parseWorkspaceOrderValue,
+  parseWorkspaceValue,
+  planWorkspaceMove,
+  workspaceCreatePathInputError,
+  workspaceRenameInputCheck,
+} from '../core/workspaces/workspace-admin';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteNative';
@@ -287,6 +306,34 @@ export struct NativeWorkspacePage {
   private wsToken: number = 0;
   private wsFollow: WorkspaceFollowState = emptyWorkspaceFollowState();
   private archiveStartedAt: number = 0;
+
+  // P1-03d: Host project administration (create/rename/order/delete +
+  // fresh workspace/follow baseline readback). One explicit write per action;
+  // no optimistic mutation and no automatic retry on rejection/uncertainty.
+  @State projectMenuOpen: boolean = false;
+  @State projectMenuWorkspaceId: string = '';
+  @State projectAdminOpen: boolean = false;
+  @State projectAdminOp: string = 'create';
+  @State projectAdminBusy: boolean = false;
+  @State projectAdminPhase: string = 'idle';
+  @State projectAdminError: string = '';
+  @State projectAdminMessage: string = '';
+  @State projectAdminInput: string = '';
+  @State projectAdminWorkspaceId: string = '';
+  @State projectAdminName: string = '';
+  @State projectAdminPath: string = '';
+  @State projectAdminCreated: boolean = false;
+  @State projectAdminExpectedOrder: string[] = [];
+  @State projectAdminBeforeId: string = '';
+  @State projectAdminMemberCount: number = 0;
+  @State projectNoticeMessage: string = '';
+  private projectAdminStartedAt: number = 0;
+  private projectAdminPendingWorkspaceId: string = '';
+  private projectAdminPendingTitle: string = '';
+  private projectAdminPendingPath: string = '';
+  private projectAdminPendingCreated: boolean = false;
+  private projectAdminPendingExpectedOrder: string[] = [];
+  private projectAdminPendingDelete: boolean = false;
 
   // P0-04 read-only history (session/events)
   @State historySessionId: string = '';
@@ -828,6 +875,7 @@ export struct NativeWorkspacePage {
         this.pinnedProjects,
         this.wsItems,
         this.wsPinnedIds,
+        this.officialTreeIncludeEmptyProjects(),
       );
     }
     return buildSessionBrowser(
@@ -847,6 +895,16 @@ export struct NativeWorkspacePage {
    */
   private officialTreeActive(): boolean {
     return this.wsFollowState === 'ready' && this.wsItems.length > 0;
+  }
+
+  /**
+   * P1-03d: mirror Web's default workspace tree by keeping zero-session Host
+   * projects visible only in the unfiltered active view. Search, status filter
+   * and archived-only views still hide groups without matched rows.
+   */
+  private officialTreeIncludeEmptyProjects(): boolean {
+    return !this.showArchived && this.sessionQuery.trim().length === 0
+      && normalizeStatusFilter(this.sessionFilter) === 'all';
   }
 
   private hostProjectGroupCount(): number {
@@ -996,7 +1054,8 @@ export struct NativeWorkspacePage {
       + `${group.collapsed ? 'c' : 'e'}|${group.pinned ? 'p' : 'n'}|${group.matchedCount}|${group.sessions.length}|`
       + `${this.createBusy ? 'b' : 'i'}|${this.createTargetKey}|${this.createPhase}|`
       + `${this.renameBusy ? 'r' : 'n'}|${this.renameOpen ? 'o' : 'c'}|${this.sessionMenuOpen ? 'm' : 'x'}|${this.renamePhase}|`
-      + `${this.archiveBusy ? 'B' : 'b'}|${this.archiveOpen ? 'A' : 'a'}|${this.archivePhase}`;
+      + `${this.archiveBusy ? 'B' : 'b'}|${this.archiveOpen ? 'A' : 'a'}|${this.archivePhase}|`
+      + `${this.projectMenuOpen ? 'P' : 'p'}|${this.projectAdminOpen ? 'A' : 'a'}|${this.projectAdminBusy ? 'B' : 'b'}|${this.projectAdminPhase}`;
   }
 
   // -------------------------------------------------------------------------
@@ -1006,7 +1065,8 @@ export struct NativeWorkspacePage {
 
   private isCreateBlocked(): boolean {
     return this.createBusy || this.createPhase === 'error' || this.createPhase === 'uncertain'
-      || this.renameBusy || this.renameOpen || this.sessionMenuOpen || this.archiveBusy || this.archiveOpen;
+      || this.renameBusy || this.renameOpen || this.sessionMenuOpen || this.archiveBusy || this.archiveOpen
+      || this.projectMenuOpen || this.projectAdminBusy || this.projectAdminOpen;
   }
 
   private newSessionInGroup(group: SessionBrowserGroup): void {
@@ -1178,7 +1238,7 @@ export struct NativeWorkspacePage {
 
   private openSessionMenu(item: SessionSummary, group: SessionBrowserGroup): void {
     if (this.disposed || this.createBusy || this.renameBusy || this.renameOpen || this.sessionMenuOpen
-      || this.archiveBusy || this.archiveOpen) {
+      || this.archiveBusy || this.archiveOpen || this.projectMenuOpen || this.projectAdminBusy || this.projectAdminOpen) {
       return;
     }
     this.sessionMenuId = item.sessionId;
@@ -1191,7 +1251,8 @@ export struct NativeWorkspacePage {
   }
 
   private closeSessionMenu(): void {
-    if (this.renameBusy || this.renameOpen || this.archiveBusy || this.archiveOpen) {
+    if (this.renameBusy || this.renameOpen || this.archiveBusy || this.archiveOpen
+      || this.projectMenuOpen || this.projectAdminBusy || this.projectAdminOpen) {
       return;
     }
     this.sessionMenuOpen = false;
@@ -1455,6 +1516,644 @@ export struct NativeWorkspacePage {
     this.sessionFilter = 'all';
   }
 
+  // -------------------------------------------------------------------------
+  // P1-03d: Host project administration. One explicit write per action
+  // (workspace/create | rename | insertBefore | delete) followed by a fresh
+  // workspace/follow baseline readback. No optimistic order/title/removal and
+  // no automatic retry on rejection/uncertainty.
+  // -------------------------------------------------------------------------
+
+  private shortProjectId(id: string): string {
+    return id.length <= 12 ? id : id.slice(0, 8) + '…';
+  }
+
+  private projectNameById(id: string): string {
+    for (let i = 0; i < this.wsItems.length; i++) {
+      if (this.wsItems[i].workspaceId === id) {
+        return this.wsItems[i].title;
+      }
+    }
+    return this.shortProjectId(id);
+  }
+
+  private projectAdminTargetOp(): WorkspaceAdminOp {
+    if (this.projectAdminOp === 'rename') {
+      return 'rename';
+    }
+    if (this.projectAdminOp === 'move-up') {
+      return 'move-up';
+    }
+    if (this.projectAdminOp === 'move-down') {
+      return 'move-down';
+    }
+    if (this.projectAdminOp === 'delete') {
+      return 'delete';
+    }
+    return 'create';
+  }
+
+  private projectAdminOpLabel(): string {
+    if (this.projectAdminOp === 'rename') {
+      return '重命名项目';
+    }
+    if (this.projectAdminOp === 'move-up' || this.projectAdminOp === 'move-down') {
+      return '调整项目顺序';
+    }
+    if (this.projectAdminOp === 'delete') {
+      return '删除项目注册';
+    }
+    return '注册项目';
+  }
+
+  private projectAdminTitle(): string {
+    if (this.projectAdminOp === 'rename') {
+      return '重命名 Host 项目';
+    }
+    if (this.projectAdminOp === 'move-up') {
+      return '上移 Host 项目';
+    }
+    if (this.projectAdminOp === 'move-down') {
+      return '下移 Host 项目';
+    }
+    if (this.projectAdminOp === 'delete') {
+      return '删除 Host 项目注册';
+    }
+    return '新建 Host 项目';
+  }
+
+  private projectAdminPrimaryLabel(): string {
+    if (this.projectAdminPhase === 'submitting') {
+      return `正在${this.projectAdminOpLabel()}…`;
+    }
+    if (this.projectAdminPhase === 'readback') {
+      return '正在回读项目状态…';
+    }
+    if (this.projectAdminPhase === 'rejected') {
+      return '重新提交';
+    }
+    if (this.projectAdminReadbackOnly()) {
+      return '重新读取项目状态';
+    }
+    if (this.projectAdminOp === 'rename') {
+      return '确认重命名';
+    }
+    if (this.projectAdminOp === 'move-up') {
+      return '确认上移';
+    }
+    if (this.projectAdminOp === 'move-down') {
+      return '确认下移';
+    }
+    if (this.projectAdminOp === 'delete') {
+      return '确认删除注册';
+    }
+    return '确认注册';
+  }
+
+  private projectAdminReadbackOnly(): boolean {
+    return this.projectAdminPhase === 'uncertain' || this.projectAdminPhase === 'mismatch'
+      || this.projectAdminPhase === 'missing';
+  }
+
+  private projectAdminOtherTitles(): string[] {
+    const others: string[] = [];
+    for (let i = 0; i < this.wsItems.length; i++) {
+      const item: WorkspaceProjectSummary = this.wsItems[i];
+      if (item.workspaceId !== this.projectAdminWorkspaceId && item.title.length > 0) {
+        others.push(item.title);
+      }
+    }
+    return others;
+  }
+
+  private projectAdminRenameCheck(): WorkspaceRenameCheck {
+    return workspaceRenameInputCheck(this.projectAdminInput, this.projectAdminName, this.projectAdminOtherTitles());
+  }
+
+  private projectAdminPrimaryEnabled(): boolean {
+    if (this.projectAdminBusy) {
+      return false;
+    }
+    if (this.projectAdminReadbackOnly()) {
+      return this.projectAdminWorkspaceId.length > 0;
+    }
+    if (this.projectAdminOp === 'create') {
+      return workspaceCreatePathInputError(this.projectAdminInput) === '';
+    }
+    if (this.projectAdminOp === 'rename') {
+      const check: WorkspaceRenameCheck = this.projectAdminRenameCheck();
+      return check.error.length === 0 && !check.unchanged;
+    }
+    if (this.projectAdminOp === 'move-up' || this.projectAdminOp === 'move-down') {
+      return this.projectAdminExpectedOrder.length > 0 && this.projectAdminWorkspaceId.length > 0;
+    }
+    if (this.projectAdminOp === 'delete') {
+      return this.projectAdminWorkspaceId.length > 0;
+    }
+    return false;
+  }
+
+  private projectAdminExpectedNames(): string {
+    const names: string[] = [];
+    for (let i = 0; i < this.projectAdminExpectedOrder.length; i++) {
+      names.push(this.projectNameById(this.projectAdminExpectedOrder[i]));
+    }
+    return names.join(' → ');
+  }
+
+  private projectAdminCurrentOrderNames(): string {
+    const names: string[] = [];
+    for (let i = 0; i < this.wsItems.length; i++) {
+      names.push(this.wsItems[i].title);
+    }
+    return names.join(' → ');
+  }
+
+  private projectAdminMoveAnchorText(): string {
+    if (this.projectAdminBeforeId.length === 0) {
+      return '追加到项目顺序末尾（省略 beforeWorkspaceId）';
+    }
+    return `插到项目 “${this.projectNameById(this.projectAdminBeforeId)}” 之前（beforeWorkspaceId=${this.shortProjectId(this.projectAdminBeforeId)}）`;
+  }
+
+  private projectAdminHintText(): string {
+    if (this.projectAdminOp === 'create') {
+      return '输入 Host 上已存在目录的绝对路径；只发一次 workspace/create {request:{path}}。不调用手机文件选择器，也不创建目录；Host 校验绝对路径/目录是否存在（workspace/invalid-path）。成功后重新打开 workspace/follow，新基线须包含该项目且位于 Host 顺序首位（created:true）。';
+    }
+    if (this.projectAdminOp === 'rename') {
+      const check: WorkspaceRenameCheck = this.projectAdminRenameCheck();
+      if (check.error.length > 0) {
+        return check.error;
+      }
+      if (check.unchanged) {
+        return '名称未变化；请输入与当前不同的项目名。';
+      }
+      return '只发一次 workspace/rename {request:{workspaceId,title}}（title 去除首尾空白）；成功后重新打开 workspace/follow 新基线核对 title/path。项目名按 Host 精确匹配（区分大小写），与其他 Host 项目相同会被拒绝 workspace/name-conflict；不自动重试。';
+    }
+    if (this.projectAdminOp === 'move-up' || this.projectAdminOp === 'move-down') {
+      return `只发一次 workspace/insertBefore：${this.projectAdminMoveAnchorText()}；当前顺序：${this.projectAdminCurrentOrderNames()}；调整后预期：${this.projectAdminExpectedNames()}。成功后新基线完整顺序必须与预期一致（回执 workspaceIds 仅作参考）；不自动重试。`;
+    }
+    if (this.projectAdminOp === 'delete') {
+      return '只发一次 workspace/delete {request:{workspaceId}}；只删除项目注册，不删除 Host 目录、会话或消息。删除后现有会话转为未分组；重新注册目录不会自动恢复成员关系。成功后 workspace/follow 新基线须不再包含该 workspaceId；不自动重试。';
+    }
+    return '';
+  }
+
+  private projectAdminDeleteMemberText(): string {
+    if (this.projectAdminMemberCount > 0) {
+      return `该项目当前有 ${this.projectAdminMemberCount} 个会话成员；删除注册后它们会转为未分组（不删除目录/会话/消息），成员关系不会自动恢复。本切片设备实测只删除空的临时项目；有成员项目未设备实测。`;
+    }
+    return '该项目当前没有会话成员；设备实测也只对空的临时项目执行删除注册，未验证有成员项目的删除效果。';
+  }
+
+  private clearProjectAdminDialog(): void {
+    this.projectAdminOpen = false;
+    this.projectAdminBusy = false;
+    this.projectAdminPhase = 'idle';
+    this.projectAdminError = '';
+    this.projectAdminMessage = '';
+    this.projectAdminInput = '';
+    this.projectAdminWorkspaceId = '';
+    this.projectAdminName = '';
+    this.projectAdminPath = '';
+    this.projectAdminCreated = false;
+    this.projectAdminExpectedOrder = [];
+    this.projectAdminBeforeId = '';
+    this.projectAdminMemberCount = 0;
+    this.projectAdminStartedAt = 0;
+    this.projectAdminPendingWorkspaceId = '';
+    this.projectAdminPendingTitle = '';
+    this.projectAdminPendingPath = '';
+    this.projectAdminPendingCreated = false;
+    this.projectAdminPendingExpectedOrder = [];
+    this.projectAdminPendingDelete = false;
+  }
+
+  private closeProjectMenu(): void {
+    if (this.projectAdminBusy || this.projectAdminOpen) {
+      return;
+    }
+    this.projectMenuOpen = false;
+    this.projectMenuWorkspaceId = '';
+  }
+
+  private canOpenProjectMenu(): boolean {
+    return !this.disposed && !this.createBusy && !this.renameBusy && !this.renameOpen
+      && !this.sessionMenuOpen && !this.archiveBusy && !this.archiveOpen
+      && !this.projectMenuOpen && !this.projectAdminBusy && !this.projectAdminOpen;
+  }
+
+  private openProjectMenu(group: SessionBrowserGroup): void {
+    if (!isHostProjectGroupKey(group.key) || group.workspaceId.length === 0 || !this.canOpenProjectMenu()) {
+      return;
+    }
+    let index: number = -1;
+    for (let i = 0; i < this.wsItems.length; i++) {
+      if (this.wsItems[i].workspaceId === group.workspaceId) {
+        index = i;
+        break;
+      }
+    }
+    if (index < 0) {
+      return;
+    }
+    this.projectNoticeMessage = '';
+    this.projectMenuWorkspaceId = group.workspaceId;
+    this.projectMenuOpen = true;
+  }
+
+  private projectMenuItem(): WorkspaceProjectSummary | null {
+    for (let i = 0; i < this.wsItems.length; i++) {
+      if (this.wsItems[i].workspaceId === this.projectMenuWorkspaceId) {
+        return this.wsItems[i];
+      }
+    }
+    return null;
+  }
+
+  private projectMenuName(): string {
+    const item: WorkspaceProjectSummary | null = this.projectMenuItem();
+    return item === null ? '' : item.title;
+  }
+
+  private projectMenuPath(): string {
+    const item: WorkspaceProjectSummary | null = this.projectMenuItem();
+    return item === null ? '' : sessionDisplayPath(item.path);
+  }
+
+  private projectMenuMemberCount(): number {
+    const item: WorkspaceProjectSummary | null = this.projectMenuItem();
+    return item === null ? 0 : item.sessionIds.length;
+  }
+
+  private projectMenuItemIndex(): number {
+    for (let i = 0; i < this.wsItems.length; i++) {
+      if (this.wsItems[i].workspaceId === this.projectMenuWorkspaceId) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  private projectMenuCanMove(direction: string): boolean {
+    return planWorkspaceMove(this.wsItems, this.projectMenuWorkspaceId, direction) !== null;
+  }
+
+  private canOpenProjectCreate(): boolean {
+    return !this.disposed && this.officialTreeActive() && !this.showArchived
+      && !this.createBusy && !this.renameBusy && !this.renameOpen
+      && !this.sessionMenuOpen && !this.archiveBusy && !this.archiveOpen
+      && !this.projectMenuOpen && !this.projectAdminBusy && !this.projectAdminOpen;
+  }
+
+  private openProjectCreateDialog(): void {
+    if (!this.canOpenProjectCreate()) {
+      return;
+    }
+    this.projectNoticeMessage = '';
+    this.clearProjectAdminDialog();
+    this.projectAdminOp = 'create';
+    this.projectAdminPhase = 'idle';
+    this.projectAdminOpen = true;
+    this.projectAdminInput = '';
+  }
+
+  private beginProjectRename(): void {
+    if (this.projectAdminBusy) {
+      return;
+    }
+    const item: WorkspaceProjectSummary | null = this.projectMenuItem();
+    if (item === null) {
+      return;
+    }
+    this.projectMenuOpen = false;
+    this.projectMenuWorkspaceId = '';
+    this.projectNoticeMessage = '';
+    this.clearProjectAdminDialog();
+    this.projectAdminOp = 'rename';
+    this.projectAdminWorkspaceId = item.workspaceId;
+    this.projectAdminName = item.title;
+    this.projectAdminPath = item.path;
+    this.projectAdminMemberCount = item.sessionIds.length;
+    this.projectAdminInput = item.title;
+    this.projectAdminPhase = 'idle';
+    this.projectAdminOpen = true;
+  }
+
+  private beginProjectMove(direction: string): void {
+    if (this.projectAdminBusy) {
+      return;
+    }
+    const item: WorkspaceProjectSummary | null = this.projectMenuItem();
+    if (item === null) {
+      return;
+    }
+    const plan: WorkspaceMovePlan | null = planWorkspaceMove(this.wsItems, item.workspaceId, direction);
+    if (plan === null) {
+      return;
+    }
+    this.projectMenuOpen = false;
+    this.projectMenuWorkspaceId = '';
+    this.projectNoticeMessage = '';
+    this.clearProjectAdminDialog();
+    this.projectAdminOp = direction === 'up' ? 'move-up' : 'move-down';
+    this.projectAdminWorkspaceId = item.workspaceId;
+    this.projectAdminName = item.title;
+    this.projectAdminPath = item.path;
+    this.projectAdminMemberCount = item.sessionIds.length;
+    this.projectAdminExpectedOrder = plan.expectedOrder.slice();
+    this.projectAdminBeforeId = plan.beforeWorkspaceId;
+    this.projectAdminPhase = 'idle';
+    this.projectAdminOpen = true;
+  }
+
+  private beginProjectDelete(): void {
+    if (this.projectAdminBusy) {
+      return;
+    }
+    const item: WorkspaceProjectSummary | null = this.projectMenuItem();
+    if (item === null) {
+      return;
+    }
+    this.projectMenuOpen = false;
+    this.projectMenuWorkspaceId = '';
+    this.projectNoticeMessage = '';
+    this.clearProjectAdminDialog();
+    this.projectAdminOp = 'delete';
+    this.projectAdminWorkspaceId = item.workspaceId;
+    this.projectAdminName = item.title;
+    this.projectAdminPath = item.path;
+    this.projectAdminMemberCount = item.sessionIds.length;
+    this.projectAdminPhase = 'idle';
+    this.projectAdminOpen = true;
+  }
+
+  private closeProjectAdminDialog(): void {
+    if (this.projectAdminBusy) {
+      return;
+    }
+    this.clearProjectAdminDialog();
+    this.projectAdminOp = 'create';
+  }
+
+  private dismissProjectNotice(): void {
+    this.projectNoticeMessage = '';
+  }
+
+  private projectAdminPrimaryAction(): void {
+    if (this.projectAdminReadbackOnly()) {
+      this.retryProjectAdminReadback();
+    } else {
+      this.submitProjectAdmin();
+    }
+  }
+
+  private submitProjectAdmin(): void {
+    if (this.projectAdminBusy) {
+      return;
+    }
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed) {
+      return;
+    }
+    const op: WorkspaceAdminOp = this.projectAdminTargetOp();
+    let endpoint: string = '';
+    let args: Object | null = null;
+    let pendingTitle: string = '';
+    let pendingPath: string = '';
+    let pendingBefore: string = '';
+    let pendingOrder: string[] = [];
+    if (op === 'create') {
+      const error: string = workspaceCreatePathInputError(this.projectAdminInput);
+      if (error.length > 0) {
+        this.projectAdminError = error;
+        return;
+      }
+      const path: string = this.projectAdminInput.trim();
+      endpoint = 'workspace/create';
+      args = buildWorkspaceCreateArgs(path);
+      pendingTitle = '';
+      pendingPath = path;
+    } else if (op === 'rename') {
+      const check: WorkspaceRenameCheck = this.projectAdminRenameCheck();
+      if (check.error.length > 0 || check.unchanged || this.projectAdminWorkspaceId.length === 0) {
+        this.projectAdminError = check.error.length > 0 ? check.error : '项目名未变化或目标缺失；请修改项目名。';
+        return;
+      }
+      endpoint = 'workspace/rename';
+      args = buildWorkspaceRenameArgs(this.projectAdminWorkspaceId, check.title);
+      pendingTitle = check.title;
+      pendingPath = this.projectAdminPath;
+    } else if (op === 'move-up' || op === 'move-down') {
+      const direction: string = op === 'move-up' ? 'up' : 'down';
+      const plan: WorkspaceMovePlan | null = planWorkspaceMove(this.wsItems, this.projectAdminWorkspaceId, direction);
+      if (plan === null) {
+        this.projectAdminError = '当前 Host 项目顺序不允许该移动（可能已被其他客户端改变）；请关闭后重新打开项目操作。';
+        return;
+      }
+      endpoint = 'workspace/insertBefore';
+      args = plan.args;
+      pendingBefore = plan.beforeWorkspaceId;
+      pendingOrder = plan.expectedOrder.slice();
+    } else if (op === 'delete') {
+      if (this.projectAdminWorkspaceId.length === 0) {
+        return;
+      }
+      endpoint = 'workspace/delete';
+      args = buildWorkspaceDeleteArgs(this.projectAdminWorkspaceId);
+    } else {
+      return;
+    }
+    this.projectAdminPendingWorkspaceId = this.projectAdminWorkspaceId;
+    this.projectAdminPendingTitle = pendingTitle;
+    this.projectAdminPendingPath = pendingPath;
+    this.projectAdminPendingCreated = false;
+    this.projectAdminPendingExpectedOrder = pendingOrder.slice();
+    this.projectAdminPendingDelete = op === 'delete';
+    this.projectAdminBusy = true;
+    this.projectAdminPhase = 'submitting';
+    this.projectAdminError = '';
+    this.projectAdminMessage = `正在${this.projectAdminOpLabel()}（只发一次 ${endpoint}，不自动重试）…`;
+    this.projectAdminStartedAt = Date.now();
+    this.projectNoticeMessage = '';
+    sdk.call(endpoint, args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed) {
+        return;
+      }
+      if (!outcome.ok) {
+        this.projectAdminBusy = false;
+        this.projectAdminMessage = '';
+        const error = outcome.businessError;
+        if (error !== null) {
+          this.projectAdminPhase = 'rejected';
+          this.projectAdminError = describeWorkspaceAdminFailure(op, error.code, error.message);
+        } else {
+          this.projectAdminPhase = 'uncertain';
+          this.projectAdminError = `${this.projectAdminOpLabel()}回执不确定（${outcome.message}）；未自动重试。请点「重新读取项目状态」核对 workspace/follow 基线。`;
+        }
+        hilog.warn(DOMAIN, TAG, 'native project admin write failed: op=%{public}s phase=%{public}s status=%{public}d', op, outcome.phase, outcome.status);
+        return;
+      }
+      if (op === 'create') {
+        const parsed = parseWorkspaceCreateValue(outcome.value);
+        if (parsed === null) {
+          this.projectAdminBusy = false;
+          this.projectAdminPhase = 'uncertain';
+          this.projectAdminMessage = '';
+          this.projectAdminError = 'workspace/create 响应缺少有效 {workspace,created}（协议异常）；未自动重试。请点「重新读取项目状态」核对当前 Host 项目。';
+          hilog.warn(DOMAIN, TAG, 'native project admin create invalid response shape');
+          return;
+        }
+        this.projectAdminPendingWorkspaceId = parsed.workspace.workspaceId;
+        this.projectAdminPendingTitle = parsed.workspace.title;
+        this.projectAdminPendingPath = parsed.workspace.path;
+        this.projectAdminPendingCreated = parsed.created;
+        this.projectAdminWorkspaceId = parsed.workspace.workspaceId;
+        this.projectAdminName = parsed.workspace.title;
+        this.projectAdminPath = parsed.workspace.path;
+        this.projectAdminMessage = `服务端已接受注册（created:${parsed.created ? 'true' : 'false'}；workspaceId ${this.shortProjectId(parsed.workspace.workspaceId)}）；正在用 workspace/follow 新基线回读核对…`;
+      } else if (op === 'rename') {
+        const parsedItem = parseWorkspaceValue(outcome.value);
+        if (parsedItem === null) {
+          this.projectAdminBusy = false;
+          this.projectAdminPhase = 'uncertain';
+          this.projectAdminMessage = '';
+          this.projectAdminError = 'workspace/rename 响应缺少有效 workspace（协议异常）；未自动重试。请点「重新读取项目状态」核对当前 Host 项目。';
+          hilog.warn(DOMAIN, TAG, 'native project admin rename invalid response shape');
+          return;
+        }
+        this.projectAdminPendingTitle = parsedItem.title;
+        this.projectAdminPendingPath = parsedItem.path;
+        this.projectAdminName = parsedItem.title;
+        this.projectAdminPath = parsedItem.path;
+        this.projectAdminMessage = '服务端已接受重命名；正在用 workspace/follow 新基线回读核对…';
+      } else if (op === 'move-up' || op === 'move-down') {
+        const returnedOrder = parseWorkspaceOrderValue(outcome.value);
+        if (returnedOrder === null) {
+          this.projectAdminBusy = false;
+          this.projectAdminPhase = 'uncertain';
+          this.projectAdminMessage = '';
+          this.projectAdminError = 'workspace/insertBefore 响应缺少有效 workspaceIds（协议异常）；未自动重试。请点「重新读取项目状态」核对当前 Host 项目顺序。';
+          hilog.warn(DOMAIN, TAG, 'native project admin order invalid response shape');
+          return;
+        }
+        const returnedNames: string[] = [];
+        for (let i = 0; i < returnedOrder.length; i++) {
+          returnedNames.push(this.projectNameById(returnedOrder[i]));
+        }
+        this.projectAdminMessage = `服务端已接受顺序调整（回执 workspaceIds：${returnedNames.join(' → ')}）；正在用 workspace/follow 新基线回读核对…`;
+      } else if (op === 'delete') {
+        if (!parseWorkspaceDeleteValue(outcome.value)) {
+          this.projectAdminBusy = false;
+          this.projectAdminPhase = 'uncertain';
+          this.projectAdminMessage = '';
+          this.projectAdminError = 'workspace/delete 响应不是有效 {deleted:true}（协议异常）；未自动重试。请点「重新读取项目状态」核对当前 Host 项目。';
+          hilog.warn(DOMAIN, TAG, 'native project admin delete invalid response shape');
+          return;
+        }
+        this.projectAdminMessage = '服务端已接受删除项目注册；正在用 workspace/follow 新基线回读核对…';
+      }
+      this.projectAdminPhase = 'readback';
+      this.startWorkspaceFollow();
+      if (this.wsFollowState === 'off') {
+        this.failProjectAdminReadback('workspace/follow 未能启动');
+      }
+    }).catch(() => {
+      if (this.disposed) {
+        return;
+      }
+      this.projectAdminBusy = false;
+      this.projectAdminPhase = 'uncertain';
+      this.projectAdminMessage = '';
+      this.projectAdminError = `${endpoint} 调用异常（未收到有效回执）；未自动重试。请点「重新读取项目状态」核对 workspace/follow 基线。`;
+      hilog.warn(DOMAIN, TAG, 'native project admin write rejected');
+    });
+  }
+
+  private failProjectAdminReadback(reason: string): void {
+    if (!this.projectAdminBusy || this.projectAdminPhase !== 'readback') {
+      return;
+    }
+    this.projectAdminBusy = false;
+    this.projectAdminPhase = 'uncertain';
+    this.projectAdminMessage = '';
+    this.projectAdminError = `已提交${this.projectAdminOpLabel()}请求，但 workspace/follow 回读失败（${reason}）；未自动重试。请点「重新读取项目状态」核对。`;
+  }
+
+  private finishProjectAdminReadback(): void {
+    if (!this.projectAdminBusy || this.projectAdminPhase !== 'readback') {
+      return;
+    }
+    const op: WorkspaceAdminOp = this.projectAdminTargetOp();
+    const target: WorkspaceAdminTarget = {
+      op: op,
+      workspaceId: this.projectAdminPendingWorkspaceId,
+      expectedTitle: this.projectAdminPendingTitle,
+      expectedPath: this.projectAdminPendingPath,
+      created: this.projectAdminPendingCreated,
+      expectedOrder: this.projectAdminPendingExpectedOrder.slice(),
+    };
+    const result: WorkspaceAdminReadback = classifyWorkspaceReadback(this.wsFollow.items, target);
+    const elapsed: number = Math.max(0, Date.now() - this.projectAdminStartedAt);
+    this.projectAdminBusy = false;
+    if (result.kind === 'verified') {
+      const title: string = this.projectAdminPendingTitle.length > 0
+        ? this.projectAdminPendingTitle : this.projectAdminName;
+      let notice: string = '';
+      if (op === 'create') {
+        notice = `已注册 Host 项目并回读：${title}（created:${this.projectAdminPendingCreated ? 'true' : 'false'} · Host 项目 ${result.workspaceCount} 个 · ${elapsed} ms）`;
+      } else if (op === 'rename') {
+        notice = `已重命名 Host 项目并回读：${title}（Host 项目 ${result.workspaceCount} 个 · ${elapsed} ms）`;
+      } else if (op === 'move-up') {
+        notice = `已上移 Host 项目并回读：${title} → 第 ${result.workspaceIndex + 1} / ${result.workspaceCount} 位（${elapsed} ms）`;
+      } else if (op === 'move-down') {
+        notice = `已下移 Host 项目并回读：${title} → 第 ${result.workspaceIndex + 1} / ${result.workspaceCount} 位（${elapsed} ms）`;
+      } else {
+        notice = `已删除 Host 项目注册并回读：${title}（Host 项目 ${result.workspaceCount} 个 · ${elapsed} ms）`;
+      }
+      this.clearProjectAdminDialog();
+      this.projectAdminOp = 'create';
+      this.projectNoticeMessage = notice;
+      hilog.info(DOMAIN, TAG, 'native project admin verified: op=%{public}s count=%{public}d index=%{public}d', op, result.workspaceCount, result.workspaceIndex);
+      return;
+    }
+    this.projectAdminMessage = '';
+    if (result.kind === 'missing') {
+      this.projectAdminPhase = 'missing';
+      this.projectAdminError = `已提交${this.projectAdminOpLabel()}请求，但 workspace/follow 新基线未找到项目 ${this.shortProjectId(this.projectAdminPendingWorkspaceId)}（当前 ${result.workspaceCount} 个项目）；未自动重试。请点「重新读取项目状态」确认。`;
+      return;
+    }
+    this.projectAdminPhase = 'mismatch';
+    if (result.detail === 'still-present') {
+      this.projectAdminError = `已提交删除项目注册，但 workspace/follow 新基线仍包含该项目（当前 ${result.workspaceCount} 个项目）；未自动重试。请点「重新读取项目状态」确认。`;
+    } else if (result.detail === 'title') {
+      this.projectAdminError = `已提交${this.projectAdminOpLabel()}请求，但 workspace/follow 新基线中项目标题仍不符（期望 “${this.projectAdminPendingTitle}”）；未自动重试。请点「重新读取项目状态」确认。`;
+    } else if (result.detail === 'path') {
+      this.projectAdminError = `已提交${this.projectAdminOpLabel()}请求，但 workspace/follow 新基线中项目路径不符；未自动重试。请点「重新读取项目状态」确认。`;
+    } else if (result.detail === 'order') {
+      this.projectAdminError = `已提交${this.projectAdminOpLabel()}请求，但 workspace/follow 新基线项目顺序与预期不一致；未自动重试。请点「重新读取项目状态」确认。`;
+    } else {
+      this.projectAdminError = `已提交${this.projectAdminOpLabel()}请求，但 workspace/follow 新基线核对未通过（${result.detail}）；未自动重试。请点「重新读取项目状态」确认。`;
+    }
+  }
+
+  private retryProjectAdminReadback(): void {
+    if (this.projectAdminBusy) {
+      return;
+    }
+    if (this.projectAdminPhase === 'idle' || this.projectAdminPhase === 'rejected') {
+      this.submitProjectAdmin();
+      return;
+    }
+    this.projectAdminBusy = true;
+    this.projectAdminPhase = 'readback';
+    this.projectAdminError = '';
+    this.projectAdminMessage = '正在重新打开 workspace/follow 回读项目状态…';
+    this.startWorkspaceFollow();
+    if (this.wsFollowState === 'off') {
+      this.failProjectAdminReadback('workspace/follow 未能启动');
+    }
+  }
+
   private closeRenameDialog(): void {
     if (this.renameBusy) {
       return;
@@ -1680,6 +2379,9 @@ export struct NativeWorkspacePage {
     if (this.archiveBusy && this.archivePhase === 'readback') {
       this.failArchiveReadback(reason);
     }
+    if (this.projectAdminBusy && this.projectAdminPhase === 'readback') {
+      this.failProjectAdminReadback(reason);
+    }
   }
 
   private handleWorkspaceFollowFrame(frame: MuxServerFrame, token: number): void {
@@ -1713,6 +2415,9 @@ export struct NativeWorkspacePage {
     }
     if ((applied.kind === 'baseline' || applied.kind === 'replace') && this.archiveBusy && this.archivePhase === 'readback') {
       this.finishArchiveReadback();
+    }
+    if ((applied.kind === 'baseline' || applied.kind === 'replace') && this.projectAdminBusy && this.projectAdminPhase === 'readback') {
+      this.finishProjectAdminReadback();
     }
     if (this.createPhase === 'success' && !this.createdMembershipVerified && this.createdSessionId.length > 0
       && this.pendingCreateWorkspaceId.length > 0) {
@@ -3037,7 +3742,26 @@ export struct NativeWorkspacePage {
               .padding({ left: 8, right: 8, top: 3, bottom: 3 })
               .backgroundColor($r('app.color.input_bg'))
               .borderRadius(999)
+            Blank()
+            Text('新项目')
+              .id('project-create-open')
+              .fontSize(12)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.brand_text'))
+              .height(40)
+              .padding({ left: 12, right: 12 })
+              .textAlign(TextAlign.Center)
+              .backgroundColor($r('app.color.brand_tint'))
+              .borderRadius(999)
+              .border({ width: 1, color: $r('app.color.brand_border') })
+              .opacity(this.canOpenProjectCreate() ? 1 : 0.45)
+              .enabled(this.canOpenProjectCreate())
+              .accessibilityText('新建 Host 项目（输入 Host 目录绝对路径，注册已有目录，不调用手机文件选择器）')
+              .onClick(() => {
+                this.openProjectCreateDialog();
+              })
           }
+          .width('100%')
           .alignItems(VerticalAlign.Center)
           Text(`${this.groupingModeLabel()} · 搜索/筛选仅作用于当前已加载列表`)
             .id('group-mode-label')
@@ -3220,6 +3944,43 @@ export struct NativeWorkspacePage {
             .fontColor($r('app.color.text_tertiary'))
             .lineHeight(16)
             .width('100%')
+        }
+
+        if (this.projectNoticeMessage.length > 0) {
+          Row({ space: 8 }) {
+            Column({ space: 2 }) {
+              Text('Host 项目已更新')
+                .fontSize(13)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.brand_text'))
+                .width('100%')
+              Text(this.projectNoticeMessage)
+                .fontSize(12)
+                .fontColor($r('app.color.text_secondary'))
+                .lineHeight(18)
+                .width('100%')
+            }
+            .layoutWeight(1)
+            .alignItems(HorizontalAlign.Start)
+            Text('知道了')
+              .id('project-notice-dismiss')
+              .fontSize(12)
+              .fontColor($r('app.color.brand_text'))
+              .height(44)
+              .padding({ left: 10, right: 10 })
+              .textAlign(TextAlign.Center)
+              .accessibilityText('关闭 Host 项目更新提示')
+              .onClick(() => {
+                this.dismissProjectNotice();
+              })
+          }
+          .width('100%')
+          .padding(12)
+          .backgroundColor($r('app.color.brand_tint'))
+          .borderRadius(14)
+          .border({ width: 1, color: $r('app.color.brand_border') })
+          .alignItems(VerticalAlign.Center)
+          .id('project-notice')
         }
 
         if (this.createPhase !== 'idle') {
@@ -3463,6 +4224,14 @@ export struct NativeWorkspacePage {
               }
               .layoutWeight(1)
               .alignItems(HorizontalAlign.Start)
+              .accessibilityText(isHostProjectGroupKey(group.key)
+                ? `Host 项目 ${group.name}，${group.matchedCount} 个会话，点按打开项目管理（重命名、上移、下移、删除注册）`
+                : (group.isNoProject ? `未分组会话，${group.matchedCount} 个会话` : `项目 ${group.name}，${group.matchedCount} 个会话`))
+              .onClick(() => {
+                if (isHostProjectGroupKey(group.key)) {
+                  this.openProjectMenu(group);
+                }
+              })
 
               if (!group.isNoProject) {
                 Text(this.createBusy && this.createTargetKey === group.key ? '新建中' : '新建')
@@ -3519,7 +4288,19 @@ export struct NativeWorkspacePage {
             .alignItems(VerticalAlign.Center)
 
             if (!group.collapsed) {
-              ForEach(group.sessions, (item: SessionSummary) => {
+              if (group.sessions.length === 0) {
+                Text('该项目暂无会话；点「新建」可按此 Host 项目 workspaceId 创建会话。')
+                  .fontSize(11)
+                  .fontColor($r('app.color.text_tertiary'))
+                  .lineHeight(16)
+                  .width('100%')
+                  .padding({ left: 12, right: 12, top: 10, bottom: 10 })
+                  .backgroundColor($r('app.color.bg_base'))
+                  .borderRadius(12)
+                  .border({ width: 1, color: $r('app.color.border') })
+                  .id('empty-project-hint-' + group.workspaceId)
+              } else {
+                ForEach(group.sessions, (item: SessionSummary) => {
                 Row({ space: 6 }) {
                   Column({ space: 5 }) {
                     Row({ space: 6 }) {
@@ -3585,7 +4366,8 @@ export struct NativeWorkspacePage {
                 .borderRadius(12)
                 .border({ width: 1, color: $r('app.color.border') })
                 .onClick(() => {
-                  if (this.sessionMenuOpen || this.renameOpen || this.archiveOpen || this.archiveBusy) {
+                  if (this.sessionMenuOpen || this.renameOpen || this.archiveOpen || this.archiveBusy
+                    || this.projectMenuOpen || this.projectAdminBusy || this.projectAdminOpen) {
                     return;
                   }
                   this.openHistory(item);
@@ -3597,7 +4379,8 @@ export struct NativeWorkspacePage {
                     })
                 )
                 .accessibilityText(`会话 ${sessionTitleOf(item)}，${this.archivedIds.includes(item.sessionId) ? '已归档' : (item.running ? '运行中' : (item.blank ? '空对话' : (item.agentAvailable ? '可继续' : '冷会话')))}，项目 ${group.name}，点按查看对话并发送文本，长按打开${this.archivedIds.includes(item.sessionId) ? '恢复' : '重命名/归档'}等会话操作`)
-              }, (item: SessionSummary) => item.sessionId)
+                }, (item: SessionSummary) => item.sessionId)
+              }
             }
           }
           .width('100%')
@@ -3608,7 +4391,7 @@ export struct NativeWorkspacePage {
           .alignItems(HorizontalAlign.Start)
         }, (group: SessionBrowserGroup) => this.projectRenderKey(group))
 
-        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）。项目树来自 workspace/follow 的 items/title/path/sessionIds；在 Host 项目点「新建」按该 workspaceId 调一次 session/create（cwd 回退时按 cwd），成功后回读 session/list cwd 并等待 workspace/follow 成员更新；长按会话行可重命名（一次 session/rename + session/list 回读）或归档（一次 workspace/archiveSession + workspace/follow 新基线回读；已归档视图内恢复走一次 workspace/unarchiveSession，均不自动重试）。归档状态来自 workspace/follow 的 archivedSessionIds，默认隐藏已归档行；未加入任何项目的会话列在未分组（按最近更新，置顶优先）。项目创建/重命名/删除/排序、远端项目置顶/会话手动排序、待处理/未读、分页懒加载与删除确认仍为后续 P1-03/04 完整项；rc.3 无 session/delete。')
+        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）。项目树来自 workspace/follow 的 items/title/path/sessionIds；默认未筛选视图也显示空的 Host 项目组（对齐 Web 默认树；搜索/状态筛选/已归档视图仍隐藏零匹配组）。点 Host 项目标题/路径可管理项目：新建项目（输入 Host 上已存在目录的绝对路径，不调用手机文件选择器）、重命名、上移/下移、删除注册；每个动作只发一次对应 workspace RPC，并用 workspace/follow 新基线回读项目状态/顺序，不自动重试；删除只删注册，不删目录/会话/消息。点「新建」仍按该 workspaceId 调一次 session/create；长按会话行可重命名或归档/恢复。仍未实现：远端项目置顶、会话手动排序（workspace/insertSessionBefore）、待处理/未读、分页懒加载、删除确认（rc.3 无 session/delete）。')
           .fontSize(11)
           .fontColor($r('app.color.text_tertiary'))
           .lineHeight(16)
@@ -4238,6 +5021,337 @@ export struct NativeWorkspacePage {
   }
 
   @Builder
+  ProjectMenuOverlay() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor($r('app.color.scrim'))
+        .onClick(() => {
+          this.closeProjectMenu();
+        })
+        .accessibilityText('关闭 Host 项目管理菜单')
+
+      Column({ space: 10 }) {
+        Row() {
+          Text('Host 项目管理')
+            .fontSize(TYPE_SUBTITLE.size)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+            .layoutWeight(1)
+          Text('关闭')
+            .id('project-menu-close')
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .height(44)
+            .padding({ left: 12, right: 12 })
+            .textAlign(TextAlign.Center)
+            .accessibilityText('关闭 Host 项目管理菜单')
+            .onClick(() => {
+              this.closeProjectMenu();
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Column({ space: 3 }) {
+          Text(this.projectMenuName())
+            .fontSize(16)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text(`Host 项目 · 第 ${this.projectMenuItemIndex() + 1} / ${this.wsItems.length} 位 · ${this.projectMenuMemberCount()} 个会话成员`)
+            .fontSize(11)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(16)
+            .width('100%')
+          Text(this.projectMenuPath())
+            .fontSize(11)
+            .fontColor($r('app.color.text_tertiary'))
+            .lineHeight(16)
+            .width('100%')
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .width('100%')
+        .padding(12)
+        .backgroundColor($r('app.color.bg_base'))
+        .borderRadius(12)
+        .border({ width: 1, color: $r('app.color.border') })
+        .alignItems(HorizontalAlign.Start)
+
+        Text('重命名项目')
+          .id('project-menu-rename')
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.brand_text'))
+          .height(48)
+          .width('100%')
+          .textAlign(TextAlign.Center)
+          .backgroundColor($r('app.color.brand_tint'))
+          .borderRadius(12)
+          .border({ width: 1, color: $r('app.color.brand_border') })
+          .accessibilityText('重命名 Host 项目')
+          .onClick(() => {
+            this.beginProjectRename();
+          })
+
+        Row({ space: 8 }) {
+          Text('上移项目')
+            .id('project-menu-move-up')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_secondary'))
+            .height(48)
+            .layoutWeight(1)
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.input_bg'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.border') })
+            .opacity(this.projectMenuCanMove('up') ? 1 : 0.4)
+            .enabled(this.projectMenuCanMove('up'))
+            .accessibilityText('上移 Host 项目一位')
+            .onClick(() => {
+              this.beginProjectMove('up');
+            })
+          Text('下移项目')
+            .id('project-menu-move-down')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_secondary'))
+            .height(48)
+            .layoutWeight(1)
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.input_bg'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.border') })
+            .opacity(this.projectMenuCanMove('down') ? 1 : 0.4)
+            .enabled(this.projectMenuCanMove('down'))
+            .accessibilityText('下移 Host 项目一位')
+            .onClick(() => {
+              this.beginProjectMove('down');
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Text('删除项目注册')
+          .id('project-menu-delete')
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.error'))
+          .height(48)
+          .width('100%')
+          .textAlign(TextAlign.Center)
+          .backgroundColor($r('app.color.error_bg'))
+          .borderRadius(12)
+          .border({ width: 1, color: $r('app.color.error_border') })
+          .accessibilityText('删除 Host 项目注册（不删除目录/会话/消息）')
+          .onClick(() => {
+            this.beginProjectDelete();
+          })
+
+        Text('每个动作都会再次确认：只发一次对应的 workspace RPC，再用 workspace/follow 新基线回读项目 title/path/顺序/删除结果；不自动重试。删除仅移除项目注册，不删除目录、会话或消息。')
+          .fontSize(11)
+          .fontColor($r('app.color.text_tertiary'))
+          .lineHeight(16)
+          .width('100%')
+      }
+      .width('100%')
+      .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 16, bottom: 20 + this.safeBottom })
+      .backgroundColor($r('app.color.card'))
+      .borderRadius({ topLeft: 20, topRight: 20 })
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  @Builder
+  ProjectAdminDialogOverlay() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor($r('app.color.scrim'))
+        .onClick(() => {
+          this.closeProjectAdminDialog();
+        })
+        .accessibilityText('关闭 Host 项目操作对话框')
+
+      Column({ space: 8 }) {
+        Text(this.projectAdminTitle())
+          .fontSize(17)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.text_primary'))
+          .width('100%')
+
+        if (this.projectAdminOp === 'create') {
+          Text('注册 Host 上已存在的目录为新项目；不调用手机文件选择器，也不创建目录。')
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(18)
+            .width('100%')
+          TextInput({ text: this.projectAdminInput, placeholder: 'Host 上已存在目录的绝对路径，例如 D:\\dsh-fixtures\\p1-03d\\alpha' })
+            .id('project-create-input')
+            .fontSize(14)
+            .fontColor($r('app.color.text_primary'))
+            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor($r('app.color.input_bg'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.border') })
+            .height(48)
+            .width('100%')
+            .enabled(!this.projectAdminBusy)
+            .onChange((value: string) => {
+              if (this.projectAdminBusy) {
+                return;
+              }
+              this.projectAdminInput = value;
+              if (this.projectAdminPhase === 'idle' || this.projectAdminPhase === 'rejected') {
+                this.projectAdminError = '';
+              }
+            })
+        } else if (this.projectAdminOp === 'rename') {
+          Text(`当前：${this.projectAdminName} · ${sessionDisplayPath(this.projectAdminPath)}`)
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(18)
+            .width('100%')
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          TextInput({ text: this.projectAdminInput, placeholder: '输入新的项目名（留空/未变化不提交）' })
+            .id('project-rename-input')
+            .fontSize(15)
+            .fontColor($r('app.color.text_primary'))
+            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor($r('app.color.input_bg'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.border') })
+            .height(48)
+            .width('100%')
+            .enabled(!this.projectAdminBusy)
+            .onChange((value: string) => {
+              if (this.projectAdminBusy) {
+                return;
+              }
+              this.projectAdminInput = value;
+              if (this.projectAdminPhase === 'idle' || this.projectAdminPhase === 'rejected') {
+                this.projectAdminError = '';
+              }
+            })
+        } else {
+          Text(`目标：${this.projectAdminName} · ${sessionDisplayPath(this.projectAdminPath)}`)
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(18)
+            .width('100%')
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+
+        if (this.projectAdminOp === 'delete' && (this.projectAdminPhase === 'idle' || this.projectAdminPhase === 'rejected')) {
+          Text(this.projectAdminDeleteMemberText())
+            .fontSize(12)
+            .fontColor(this.projectAdminMemberCount > 0 ? $r('app.color.warning') : $r('app.color.text_secondary'))
+            .lineHeight(18)
+            .width('100%')
+            .padding(10)
+            .backgroundColor(this.projectAdminMemberCount > 0 ? $r('app.color.warning_bg') : $r('app.color.input_bg'))
+            .borderRadius(10)
+            .border({ width: 1, color: this.projectAdminMemberCount > 0 ? $r('app.color.warning') : $r('app.color.border') })
+        }
+
+        if (this.projectAdminOp !== 'delete') {
+          Text(this.projectAdminHintText())
+            .id('project-admin-hint')
+            .fontSize(11)
+            .fontColor(this.projectAdminOp === 'rename' && this.projectAdminRenameCheck().error.length > 0
+              ? $r('app.color.error') : $r('app.color.text_tertiary'))
+            .lineHeight(16)
+            .width('100%')
+        }
+
+        if (this.projectAdminMessage.length > 0) {
+          Text(this.projectAdminMessage)
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(18)
+            .width('100%')
+        }
+        if (this.projectAdminError.length > 0) {
+          Text(this.projectAdminError)
+            .id('project-admin-error')
+            .fontSize(12)
+            .fontColor($r('app.color.error'))
+            .lineHeight(18)
+            .width('100%')
+            .padding(10)
+            .backgroundColor($r('app.color.error_bg'))
+            .borderRadius(10)
+            .border({ width: 1, color: $r('app.color.error_border') })
+        }
+
+        Row({ space: 8 }) {
+          Text(this.projectAdminPrimaryLabel())
+            .id('project-admin-submit')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .height(48)
+            .layoutWeight(1)
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.brand_border') })
+            .opacity(this.projectAdminPrimaryEnabled() ? 1 : 0.45)
+            .enabled(this.projectAdminPrimaryEnabled())
+            .accessibilityText(this.projectAdminPrimaryLabel())
+            .onClick(() => {
+              this.projectAdminPrimaryAction();
+            })
+          Text('取消')
+            .id('project-admin-cancel')
+            .fontSize(14)
+            .fontColor($r('app.color.text_secondary'))
+            .height(48)
+            .width(88)
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.input_bg'))
+            .borderRadius(12)
+            .border({ width: 1, color: $r('app.color.border') })
+            .opacity(this.projectAdminBusy ? 0.45 : 1)
+            .enabled(!this.projectAdminBusy)
+            .accessibilityText('取消 Host 项目操作')
+            .onClick(() => {
+              this.closeProjectAdminDialog();
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Text(`Workspace ID：${this.projectAdminWorkspaceId.length > 0 ? this.shortProjectId(this.projectAdminWorkspaceId) : '（注册成功后回填）'}`)
+          .fontSize(10)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      }
+      .width('100%')
+      .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 16, bottom: 20 + this.safeBottom })
+      .backgroundColor($r('app.color.card'))
+      .borderRadius({ topLeft: 20, topRight: 20 })
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  @Builder
   RenameDialogOverlay() {
     Stack({ alignContent: Alignment.Bottom }) {
       Column()
@@ -4765,6 +5879,12 @@ export struct NativeWorkspacePage {
       }
       if (this.archiveOpen) {
         this.ArchiveDialogOverlay()
+      }
+      if (this.projectMenuOpen) {
+        this.ProjectMenuOverlay()
+      }
+      if (this.projectAdminOpen) {
+        this.ProjectAdminDialogOverlay()
       }
     }
     .width('100%')

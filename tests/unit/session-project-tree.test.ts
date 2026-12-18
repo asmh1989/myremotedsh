@@ -230,3 +230,57 @@ test('inputs are not mutated and returned arrays are fresh', () => {
   const rebuilt = buildOfficialProjectBrowser(sessions, '', 'all', [], [], items, pinned);
   assert.deepEqual(rebuilt.groups[0].sessions.map((row) => row.sessionId), ['b2', 'b1']);
 });
+
+test('P1-03d: includeEmptyProjects keeps empty Host projects in default order without changing session counts', () => {
+  const { sessions, items } = fixture();
+  const withEmpty: WorkspaceProjectSummary[] = [
+    project('ws-alpha', 'alpha', 'D:\\dsh-fixtures\\p1-03d\\alpha', []),
+    ...items,
+  ];
+  const defaultView = buildOfficialProjectBrowser(sessions, '', 'all', [], [], withEmpty, [], true);
+  assert.deepEqual(defaultView.groups.map((group) => group.key), ['ws:ws-alpha', 'ws:ws-b', 'ws:ws-a', HOST_UNGROUPED_KEY]);
+  assert.equal(defaultView.groups[0].matchedCount, 0);
+  assert.equal(defaultView.groups[0].sessions.length, 0);
+  assert.equal(defaultView.groups[0].name, 'alpha');
+  assert.equal(defaultView.groups[0].duplicateName, false);
+  assert.equal(defaultView.matched, sessions.length);
+  assert.equal(defaultView.total, sessions.length);
+  assert.equal(defaultView.blank, 3);
+  assert.equal(defaultView.running, 1);
+
+  // Explicit opt-in is required: the legacy 7-arg call keeps empty groups hidden.
+  const legacy = buildOfficialProjectBrowser(sessions, '', 'all', [], [], withEmpty, []);
+  assert.deepEqual(legacy.groups.map((group) => group.key), ['ws:ws-b', 'ws:ws-a', HOST_UNGROUPED_KEY]);
+
+  // Search / status filter / archived views opt out and hide zero-match groups.
+  const searched = buildOfficialProjectBrowser(sessions, 'alpha', 'all', [], [], withEmpty, [], false);
+  assert.equal(searched.groups.length, 0);
+  assert.equal(searched.hasNoMatch, true);
+  const filtered = buildOfficialProjectBrowser(sessions, '', 'blank', [], [], withEmpty, [], false);
+  assert.deepEqual(filtered.groups.map((group) => group.key), ['ws:ws-b', 'ws:ws-a', HOST_UNGROUPED_KEY]);
+  const archived = buildOfficialProjectBrowser([], '', 'all', [], [], withEmpty, [], false);
+  assert.equal(archived.groups.length, 0);
+  assert.equal(archived.emptyAll, true);
+});
+
+test('P1-03d: empty project pinned locally leads the Host groups; duplicate names still flag across all projects', () => {
+  const { sessions, items } = fixture();
+  const withEmpty: WorkspaceProjectSummary[] = [
+    ...items,
+    project('ws-alpha', 'alpha', 'D:\\dsh-fixtures\\p1-03d\\alpha', []),
+  ];
+  const pinned = buildOfficialProjectBrowser(sessions, '', 'all', [], ['ws:ws-alpha'], withEmpty, [], true);
+  assert.equal(pinned.groups[0].key, 'ws:ws-alpha');
+  assert.equal(pinned.groups[0].pinned, true);
+  assert.equal(pinned.groups[0].sessions.length, 0);
+
+  const duplicateEmpty: WorkspaceProjectSummary[] = [
+    ...items,
+    project('ws-alpha', 'same-name', 'D:\\dsh-fixtures\\p1-03d\\alpha', []),
+  ];
+  const dup = buildOfficialProjectBrowser(sessions, '', 'all', [], [], duplicateEmpty, [], true);
+  assert.equal(dup.groups[0].name, 'same-name');
+  assert.equal(dup.groups[0].duplicateName, true);
+  assert.equal(dup.groups[1].duplicateName, true);
+  assert.equal(dup.groups[2].duplicateName, true);
+});

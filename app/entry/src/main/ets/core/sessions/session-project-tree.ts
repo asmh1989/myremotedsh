@@ -195,6 +195,7 @@ export function buildOfficialProjectBrowser(
   pinnedKeys: readonly string[],
   items: readonly WorkspaceProjectSummary[],
   pinnedSessionIds: readonly string[],
+  includeEmptyProjects: boolean = false,
 ): SessionBrowserView {
   const query: string = normalizeSessionQuery(rawQuery);
   const filter: SessionStatusFilter = normalizeStatusFilter(rawFilter);
@@ -242,7 +243,11 @@ export function buildOfficialProjectBrowser(
       }
       matched.push(row);
     }
-    if (matched.length === 0) {
+    // P1-03d: the default unfiltered Host tree mirrors Web's deriveGroups by
+    // keeping empty Workspace groups visible (so a newly registered empty
+    // project can be managed). Search/filter/archived views pass false and
+    // continue to hide groups without matched rows.
+    if (matched.length === 0 && !includeEmptyProjects) {
       continue;
     }
     const ordered: SessionSummary[] = orderPinnedFirst(matched, item.sessionIds, pinnedSessionIds);

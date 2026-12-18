@@ -1,5 +1,5 @@
 == P1-03a author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T12:12:38.471Z
+generatedAt: 2026-12-18T12:52:19.998Z
 text files scanned: 27 (P1-03a evidence + changed docs/sources; excludes scanner output and manifest)
 images in P1-03a: 13 (final-01-grouped-initial.jpeg, final-02-search-keyboard.jpeg, final-02b-search-p0-05.jpeg, final-02c-search-fallback-label.jpeg, final-03-no-match.jpeg, final-04-filter-blank.jpeg, final-05-filter-running-empty.jpeg, final-06-collapsed-a.jpeg, final-07-pinned-b.jpeg, final-08-refresh-keeps-prefs.jpeg, final-09-open-history-from-group.jpeg, final-10-back-list-keeps-state.jpeg, final-11-restored-default.jpeg)
 image bytes are not text-scanned; all 13 retained screenshots were manually reviewed: only fixture session titles/paths, truncated session UUIDs, the seeded %TEMP% cwd, test search strings (P0-05, 新会话, zzz-no-such) and localhost/2.0.1.2 origin; no owner URL/token/cookie/pairing code/full deviceId/local user-profile path.

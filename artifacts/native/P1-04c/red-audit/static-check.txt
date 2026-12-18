@@ -1,0 +1,24 @@
+== P1-04c red independent static/contract checks ==
+capturedAt: 2026-12-18T12:43:09.252Z
+ok   session-rename.ts 122 lines; test 132 lines / 11 tests; page 3946 lines
+ok   session-rename.ts only imports type SessionSummary; pure (no RPC/network/credentials/storage/timers)
+ok   page sdk.call set exactly create + rename + prompt + cancel (4) :: session/create,session/rename,session/prompt,session/cancel
+ok   only one sdk.call('session/rename') in whole page; exactly one call inside submitRename; one .then/.catch; no loop/auto retry
+ok   no other write RPC / workspace write / delete/archive/pin/search calls; rename target only one
+ok   long-press: 500ms LongPressGesture on session row -> openSessionMenu; row onClick guarded by sessionMenuOpen||renameOpen; accessibility text mentions long press
+ok   menu overlay: 会话操作/重命名会话/取消/关闭/note; no RPC in openSessionMenu/closeSessionMenu/beginRenameFromMenu; root Stack renders overlay independent of listLoaded
+ok   rename dialog: raw Host title prefill (no fallback title), empty/whitespace validation, TextInput id/value, primary .enabled(...) + opacity + busy disable; cancel busy-disabled
+ok   submitRename: busy guard + canSubmitRename guard; target missing errors pre-POST; sets busy/phase submitting; clears pending; no auto retry; .then handles ok=false business vs uncertain; valid parse -> pending accepted title/seq -> phase readback -> loadSessions()
+ok   loadSessions success -> finishRenameReadback(parsed.items); failure/exception/invalid -> failRenameReadback (3 call sites); both create/rename handled
+ok   finishRenameReadback: classify with pending sid/accepted title; verified only if kind verified + item; closes dialog, success, notice message seq/elapsed; mismatch/missing keep dialog error and no success; clears pending before; never calls create/rename/load
+ok   failRenameReadback keeps pending + sets uncertain; retryRenameReadback only loadSessions (pending branch) or close+reload; no create/rename calls
+ok   prevent double submit: isCreateBlocked includes renameBusy/renameOpen/sessionMenuOpen; new button enabled(!isCreateBlocked()); submit/cancel/input disabled while busy; phase+menu in projectRenderKey
+ok   success notice: only when renamePhase==="success"; title 会话已重命名, msg, 打开会话/关闭 44vp; return/refresh don't clear; dismiss only success; new create/rename begin clears notice
+ok   history empty-state wording changed to 初始化与标题等元事件 + event count; no title event treated as message
+ok   local-only rename state; no new deps/WebView/credentials/persistence; feat source diff only 3 files (session-rename.ts, test, page); composer/EntryAbility/ConversationView untouched; hunk old-line set matches expected
+ok   README states pending red + limits; P1/P2 boxes still unchecked; history not claimed as rewritten
+low note (static): existing non-empty Host title prefill (renameInput=sessionMenuRawTitle) is code-reviewed only; device test opened menu/cancelled on existing P2-04a row but did not open the rename dialog on a non-empty-title session (only blank 新会话 was renamed). acceptance §4L.4/README limits do not explicitly list this sub-case; not a must-fix, flag as device-coverage reservation.
+low note (static): openSessionMenu is allowed while createPhase is error/uncertain (only createBusy/renameBusy/renameOpen/sessionMenuOpen block); create pending remains and a later loadSessions success may reclassify it. Not device-injected, no extra write path; low edge.
+low note (static): openRenamedSession missing-item path changes renameNoticeMessage to an error while renamePhase stays success (heading 会话已重命名 remains); low untested edge; dismiss still available.
+low note (static): parseSessionRenameValue keeps dto.title verbatim (trim only for emptiness); exact readback equality means whitespace-wrapped Host title would not false-positive. Low edge only.
+FAIL count=0

@@ -1,0 +1,15 @@
+== P1-04c red independent pure-logic / session-rename contract checks ==
+capturedAt: 2026-12-18T12:42:13.771Z
+ok   buildSessionRenameArgs: exact one-key nested {request:{sessionId,title:trim}}; no extra fields; fresh objects
+ok   buildSessionRenameArgs: preserves internal whitespace/tab for Host normalization; doesn't invent fields
+ok   validate/canSubmit: empty and all-whitespace drafts (incl. tabs/newlines/full-width) rejected; nonempty accepted; trim allowed
+ok   parseSessionRenameValue: accepts non-empty title + non-negative integer seq 0/3, ignores extra fields
+ok   parseSessionRenameValue: rejects null/undefined/array/string/number/{}, empty/whitespace/non-string title, missing/negative/fractional/string/NaN/Infinity seq
+ok   classifyRenameReadback: verified only when sessionId found and row title exactly equals accepted title; returns item/actualTitle
+ok   classifyRenameReadback: stale old title, different title, whitespace/case difference -> title-mismatch, never verified
+ok   classifyRenameReadback: missing id/empty list -> missing, never success
+ok   classifyRenameReadback: duplicate id first wins; stale first + matching later -> mismatch (no scan-for-later false success)
+ok   describeRenameFailure: title-invalid visible-char hint, no success wording; not-found/bad-request/internal/generic all say 未自动重试
+ok   describeRenameFailure: generic/internal detail bounded to 120 chars, message remains bounded
+note: parseSessionRenameValue keeps the returned title verbatim (only checks trim non-empty); readback compares exact equality, so whitespace-wrapped Host titles would not false-positive. Empty/whitespace acceptedTitle is rejected by parser before pending; classifier alone would trivially match empty titles but is not reachable via submit path.
+FAIL count=0

@@ -1,0 +1,39 @@
+P1-04c red independent read-only device / Host / runtime / workspace checks (captured 2026-12-18 20:40–20:46 +08)
+No UI input; no write RPC by red (no session/rename, create, prompt, cancel, workspace, archive/delete); no Host start/stop; no install/reinstall; no cwd/full deviceId/credentials printed.
+
+== Local HAP ==
+app/entry/build/default/outputs/default/entry-default-unsigned.hap
+  sha256 86b647dc4cb71d75004dd0ac6a6cdca4a70a190b3c2276b7cab3b17643893369
+  size 3,281,324 B; mtime 2026-12-18 20:30:40.544 +08 (filesystem 12:30:40.545Z = 20:30:40.545 rounded display)
+  matches hap-facts.txt; build.txt BUILD SUCCESSFUL in 9 s 229 ms (33 tasks: 17 executed / 16 up-to-date; only pre-existing warnings); candidate count 1.
+  Red did NOT rebuild HAP and did NOT read installed package bytes (no hdc file recv); installed-byte hash is not claimed.
+
+== hdc (read-only; only target 127.0.0.1:5555) ==
+`hdc -t 127.0.0.1:5555 shell bm dump -n com.asmh1989.dshremote`:
+  firstInstallTime=1797501348643; installTime=1797582584917 (unchanged since P1-04b); updateTime=1797597059052 (= 20:30:59.052 +08); debug=true.
+`aa dump -l`: Mission ID #130, ability com.asmh1989.dshremote:entry:EntryAbility, state #FOREGROUND, AbilityRecord ID #222.
+`hdc shell date` at review: Fri Dec 18 20:41:37 CST 2026.
+P1-04b evidence's Mission #129 was a different mission at its 20:08 time; mission ids are not stable across force-stop/start.
+
+== Fresh read-only Host session/list (red; cwd values not printed) ==
+`node tools/native-p05/reference.mjs --list --runtime %TEMP%\dsh-native-p04` -> exit 0, 8,377 bytes; raw output kept only in %TEMP%, not retained in repo.
+  count=23, sessions=23; cwd group counts [2,21] (2 distinct cwds); blank=10; running=0.
+  target session session-0eedc011-2f71-421d-880d-a47817f1bb04: title="P1-04c 重命名核对", blank=true, running=false, agentAvailable=true, updatedAt=1797595725027, projectionsKind=sequenced, projectionsAsOfSeq=3, formatStatus=current.
+  P2-04a main session-cd93f221-...: title="对话阅读器就绪", blank=false, updatedAt=1797592681492, projectionsAsOfSeq=161; runtime unchanged (below).
+  After normalizing raw cwd prefix to %TEMP%, every fresh row deep-equals author sanitized host-list-after.json row (23/23).
+  Author snapshots: before 23 / after 23; both cwd groups 21+2, blank 10, running 0; diff added=0, changedExisting=1, removed=0; changed only target title null→P1-04c 重命名核对 and projectionsAsOfSeq 2→3; updatedAt/blank/running/agentAvailable/formatStatus/cwd unchanged.
+
+== workspace.json (read-only file; no write) ==
+%TEMP%\dsh-native-p04\home\storages\workspace.json
+  size 1,243 B; sha256 ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517; mtime 2026-12-17T15:34:16.226Z (unchanged; author .225 rounding).
+  global.workspaceIds=2; archivedSessionIds=[]; pinnedSessionIds=[]; tables.workspaces: same-name members 3 + 2.
+  Target session is NOT in official workspace.sessionIds; P2-04a main is also not a member. Rename is cwd-local; no workspace.json write.
+
+== Independent runtime JSONL decode (read-only; no cwd printed; see runtime-check.txt captured 20:41:56) ==
+P2-04a main session-cd93f221-...: 59 zstd frames / 163 lines / 162 events / seq 0..161 contiguous; extractHistoryView 162/18/15/0/123; entries 49; user/message total 26 with 18 human, 18 distinct rpcIds all count=1; last two humans seq149 (19 chars)->turnEnd seq152 completed, seq157 (89 chars)->turnEnd seq161 aborted; offline draft humanHits=0 and absent.
+P1-04c target session-0eedc011-...: file 490 B, mtime 2026-12-18T12:33:06.128Z; 3 zstd frames / 5 lines (1 header + 4 events); seq 0..3 contiguous; event types permission/preset, sandbox/mode, approval/policy, session/title each 1; event order 0:permission/preset,1:sandbox/mode,2:approval/policy,3:session/title; session/title seq=3 title="P1-04c 重命名核对" source={"kind":"user"} messageSeqs=[]; extractHistoryView events 4 / user 0 / assistant 0 / reasoning 0 / toolCalls 0 / toolResults 0 / errors 0 / notices 0 / unknownBlocks 0 / hiddenEvents 4; entries 0; header cwd equals fresh-list target cwd (compared, not printed). Author runtime-readback.txt has same main/new numbers.
+P1-04b historical note: its frozen 20:08 evidence (2 frames / 4 lines / 3 init events, title null) is unchanged; P1-04c's single rename added seq 3 session/title and changed title/seq only. Red did NOT rerun P1-04b's live-reading runtime script to contradict its historical snapshot.
+
+== Causality / boundary ==
+HAP mtime 20:30:40.544; bm updateTime 20:30:59.052 (18.5 s later); UI baseline 20:31:19; rename accepted banner 20:33:09 with seq 3 · 181 ms; JSONL title event file mtime 20:33:06.128; after-host snapshot 20:34:16; cold restart generation 20:34:12 (Device clock; file mtime/device time ordering uses dump Generated + host snapshot times). One added session/title event and title/seq3 diff confirm one rename; no new/removed sessions; main runtime unchanged; workspace unchanged.
+Red did not operate UI, send any write RPC, install, delete, or modify Host state. Live JSONL/workspace/Host can change if the user later uses Host; this is a point-in-time read-only snapshot. No build rerun; no installed-byte hash read.

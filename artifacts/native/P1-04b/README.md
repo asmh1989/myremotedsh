@@ -2,6 +2,8 @@
 
 > **状态：lead 自测完成 → red 独立复核：通过（有保留，仅切片）；无未决 must-fix（2026-12-18 20:20 +08；对象 HEAD `5ad1e4d` / HAP `21bd2af2…`）。** 本切片仅覆盖 P1-03 的「按项目创建后回读 cwd」与 P1-04 的「新建」、cwd 本机降级路径；**P1-03/04/05 完整项仍未通过，三框保持 `[ ]`**。历史 P0/P1-01/P1-02/P2-01/02/03 及 P1-03a/04a/05a、P2-04a 结论不变；原生仍实验预览、未默认切 Web。
 
+> **后续状态（P1-04c 重命名切片起，2026-12-18 20:33 +08；只补充当前状态，不改本切片 20:08 证据与 red 结论）**：设备与本机 HAP 已换为 P1-04c **`86b647dc…`**（3,281,324 B；mtime 20:30:40.544；updateTime 20:30:59.052；Mission #130）。P1-04c 用本切片新建的同一空白会话（`session-0eedc011…`）做了一次真实 `session/rename` → 当前 Host title **`P1-04c 重命名核对`**（非 null）；JSONL 追加 seq 3 `session/title` → 当前 **3 帧 / 1 header + 4 事件**（3 init + 1 title；history view 4/0/0/0/4、entries 0），空态文案更新为「初始化与标题等元事件」。`updatedAt 1797595725027`、blank true、running false 不变；Host 仍 23 会话 / 2 项目（A 21/9、B 2/1（Host）；0 running）。本目录 7 图 / 7 dump / 3 事件 JSONL 快照 / red 结论是 **20:08 历史封存、不改**；`runtime-readback.mjs` 读 live JSONL，重跑会看到 4 事件（不代表原记录错误；当前只读回读见 `artifacts/native/P1-04c/runtime-readback.txt`、`host-list-*.json`、`host-readback.txt`）。P1-04c 仍仅切片（长按菜单当前仅重命名 + rename 回读）；**P1-03/04/05 完整仍未通过、三框仍 `[ ]`；P2 六框仍 `[ ]`**；本次仅追加本说明、重算 manifest（**44 = 28 作者 + 16 red-audit**）、leak-scan；受审 7 图/7 dump/JSONL/red-audit 不变。
+
 ## 0. 结论
 
 在真实 Host `http://2.0.1.2:3092` 与已安装 P1-04b HAP 的 HarmonyOS 模拟器 `dsh_remote_api26` 上，纯 ArkUI 会话列表新增每个有 cwd 的项目组各一个 44vp **「新建」** 按钮：

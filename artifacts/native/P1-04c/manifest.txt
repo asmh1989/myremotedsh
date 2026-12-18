@@ -1,17 +1,17 @@
 == P1-04c long-press session menu + session/rename readback slice evidence manifest ==
-generatedAt: 2026-12-18T20:39:33.559+08:00 (author interim before red review; red-audit not yet present)
-status: lead self-test complete, awaiting red independent review; baseline HEAD fba640bc8838b8ba75bc2e19cac38ab918f0b638 (P1-04b closure); final HAP 86b647dc4cb71d75004dd0ac6a6cdca4a70a190b3c2276b7cab3b17643893369 (3,281,324 B, mtime 2026-12-18 20:30:40.544 +08); device updateTime 1797597059052 = 20:30:59.052 +08; Mission #130 FOREGROUND; 12 screenshots + 12 ui-*.txt dumps; 133/133 unit tests. P1-03/04/05 full items NOT passed; P1 three boxes remain [ ]; P2 six boxes [ ]; P0/P1-01/P1-02/P2-01/02/03/P2-04a and P1-03a/04a/05a and P1-03b/04b history unchanged.
+generatedAt: 2026-12-18T20:52:36.846+08:00 (closure: includes red-audit files + closure README/leak-scan/manifest/docs; no code/HAP/device change)
+status: red independent review (see red-audit/review.md; closure state recorded in README SS7/SS8 and docs/native-acceptance.md SS4L.6/SS4L.7); baseline HEAD fba640bc8838b8ba75bc2e19cac38ab918f0b638 (P1-04b closure); final HAP 86b647dc4cb71d75004dd0ac6a6cdca4a70a190b3c2276b7cab3b17643893369 (3,281,324 B, mtime 2026-12-18 20:30:40.544 +08); device updateTime 1797597059052 = 20:30:59.052 +08; Mission #130 FOREGROUND; 12 screenshots + 12 ui-*.txt dumps; 133/133 unit tests. P1-03/04/05 full items NOT passed; P1 three boxes remain [ ]; P2 six boxes [ ]; P0/P1-01/P1-02/P2-01/02/03/P2-04a and P1-03a/04a/05a and P1-03b/04b history unchanged (P1-04b 20:08 blank 3-event snapshot is historical; same session now 4 events).
 scope: slice only (P1-04 long-press menu CURRENTLY rename-only + session/rename + session/list title readback; cwd local fallback). NOT P1-04 complete; archive/restore/delete confirmation/other long-press actions/pending/unread/lazy loading/project search/workspace/follow NOT implemented; only 440vp dark single-column success path device-tested; rename error paths code+unit only; empty-input-disabled + cancel device-tested.
 host state: 23 sessions / 2 projects (A 21 / blank 9, B 2 / blank 1, 0 running) before and after; added 0 / changed existing 1 / removed 0; changed only session-0eedc011-2f71-421d-880d-a47817f1bb04: title null -> P1-04c 重命名核对, projectionsAsOfSeq 2 -> 3; updatedAt 1797595725027, blank true, running false unchanged. P2-04a main session runtime 162/18/15/0/123 unchanged. workspace.json 1,243 B / sha256 ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517 unchanged; members 3/2, archived/pinned 0; new session not an official workspace member.
 new-session runtime: JSONL 3 zstd frames / 5 lines (1 header + 4 events), seq 0..3 contiguous; permission/preset, sandbox/mode, approval/policy, session/title each 1; session/title at seq 3 title P1-04c 重命名核对, source user, messageSeqs []; extractHistoryView events 4 / user 0 / assistant 0 / toolCalls 0 / toolResults 0 / hiddenEvents 4 / entries 0. P1-04b 20:08 snapshot (3 init events, title null) is historical and unchanged; P1-04b runtime-readback.mjs reads live JSONL and would now see 4 events.
 sanitization: host-list-before.json and host-list-after.json are sanitized copies (23 rows each); every cwd user-profile prefix replaced with %TEMP%; raw --list outputs and raw uitest dumpLayout JSON stayed in %TEMP%. Author leak-scan checks local user-profile paths incl JSON-escaped C:\\Users\\...; no runtime credentials loaded.
-author files: 39; red-audit files: 0 (pending red independent review); manifest.txt is not listed in itself; frozen red-audit files are listed by worktree bytes (committed blobs follow .gitattributes eol=lf).
+author files: 39; red-audit files: 16 (included below unchanged by lead at closure); manifest.txt is not listed in itself; frozen red-audit files are listed by worktree bytes (committed blobs follow .gitattributes eol=lf).
 limits: rename errors (title-invalid/not-found/bad-request/internal), transport/protocol uncertainty, missing {title,seq}, title-mismatch, missing, list readback failure, retry, double-tap are code+unit only (NOT device-injected); success path, empty-input disabled state and menu cancel are device-tested; only 440vp dark single-column; no P1-05 regression; archive/restore/delete-confirm/other long-press actions/pending/unread/lazy/project search/workspace/follow not done.
 
-files: 39
-f70ea49a830ca8888a57e570038dc97a3cb702798e38af867da55ab164ccccac      20674  README.md
+files: 55
+ee95d38af8d4df42de2e1218ff6425853e76f7216a2a2ea17d7d95ff15bae239      27520  README.md
 6822a0c06f7a7cd1fc7cb25f266b4ef0419e9e8bcd6faa40b9fdd00d9acb92cc       4383  build.txt
-fe1cb9a88f7845f1a4eabb91a102d89de06cde986d5e7a574d05f5712e7e9b1d       6218  device-facts.txt
+d25768d9aa9bbf5e9d866e40e3c1dd985e4f0d32a864c178f237a62505b23fc7       7225  device-facts.txt
 37c81696c5a618500ca5449e9ee269fc693a0b3614f788ba9b91c5e65edfd623     202847  final-01-baseline.jpeg
 683884ce7f608a62e122ab9f61e3b62205ea6b212b11e64849409e70c80a15c0     130621  final-02-longpress-menu.jpeg
 a63e998ac50503fd15685d173e696603b0ef484c7ed6726cfeb0075997aa02ca     139151  final-03-rename-empty-disabled.jpeg
@@ -30,7 +30,23 @@ e838e8c25ec62e01873ce4f671d57df0bfdd726b171df8a018765f1be2e8025c     205981  fin
 4028d85b5304573b0a34e61865d595549340165f1be6f49a8c4f36e3405ced27       3847  host-readback.txt
 477efede3dd580697ae7ec4568c98c62d222fae597cbe42df9e366918b7d41a4       2683  host-rename-readback.json
 f4960a34ea123a171409c40cdfcd2187d2a0ef4f0f89a4f0935a8ae43e5fb867       6201  leak-scan.cjs
-81c71765fa39082681bd3cdecabb394151f224e31ade78bb046c39c06c7da093       2384  leak-scan.txt
+4bbc536f554cd3355811b5a59f331e7ff3c0012449bac0f968ff20c71947bba4       2384  leak-scan.txt
+6aa991fa6dbac00e3347f09d0b3c20f1b5d96dbd7efa8fd32f75cfe01e98185b      20172  red-audit/evidence-check.mjs
+3ba2d002f5c87ed13eb36de101038aa816bb3d95d9df96cb67e1b8d448b397a6       5129  red-audit/evidence-check.txt
+af72cf5691992fa80927f78d78f67a19c4bbbd3f9a17144277cd9c989da8bd7a      10751  red-audit/hash-check.mjs
+b5fbb63d7a50b17fab8ba0efdd7f9f96adb090765cce8cdb833dd889da743b7d       8547  red-audit/hash-check.txt
+95a251bfaa738b51937c1ee1852552b4640ce36e44489c96cde4b06654c09418       5230  red-audit/host-device-check.txt
+f7f88fd5bfbb488c85b74d0370f5baedbb1482ea6f95c2b3603a319caf1623de      19435  red-audit/leak-audit.cjs
+ee258b0ed20bb450ed5a112346c3536f929af49d45dcdc599a9ef185bc5b810f       3146  red-audit/leak-audit.json
+9c6d25a47d34421ef9958564c098dcc161726b86d2377b89b0b13e33df38960b       2966  red-audit/leak-audit.txt
+5fa63a94862cf06daa0af5f95ab108e752d415558a505c28b82156ec12c6bd65       6560  red-audit/logic-check.mjs
+6f7ba8aa261c7b26bc4d1ef9a89b4c3bd69a6e49c6e71e70a90f166900df7cc1       1803  red-audit/logic-check.txt
+2851c1e6301fce469cfd0b48630de7e618aa6e01c88dfdf0a36931cbb22f650e      24023  red-audit/review.md
+3a1f5b694a1e68de0bac55a2036588e573e8cbd224c48112ca8eb7d98db609c3       8403  red-audit/runtime-check.mjs
+57c197ef3f19642a2fe3410b637293949c9703922ec2ca290d1b26dc2c6e5e6f       2322  red-audit/runtime-check.txt
+8f36a76c2c11fcc7fb370b9f27ecf519d10fe25d79f78e8435f00ad628eafe7b      13270  red-audit/static-check.mjs
+7b05db9785f308d1abb8db5fb73ab6761670f3d449a958db361427435b02293b       3951  red-audit/static-check.txt
+ecf4b0dae556b30623de09fc367cf52adcb8bd53fb746dc5afbc80eb56c617cd      11288  red-audit/unit-tests-red.txt
 f2940f09da7fc87a1cea7489abe990241a3fd2dcdd879aaa286673a3d3ddba0b      10557  runtime-readback.mjs
 c13d3fa2f405d259b65cb617b0dd45d4fd5e8377c64bd0cfe21da578fccbca63       7824  runtime-readback.txt
 d1005492058d071f0f40e98eb92554ac8d5642873af9eb8d48e70f8e1b5e4608       9327  ui-01-baseline.txt
@@ -46,5 +62,5 @@ d280218b3ef8f8e75efeb7e480a5eaca6d525248c4aa11c39b82b6b29e9e48c8       8490  ui-
 54392705363beb1848f0a7a53fb9d25e63659e8f150cd633651edaf0e44f6a15       9401  ui-11-menu-cancelled.txt
 03067919002dfdb928eed8347005b23d9cfc500ccb7a438b56416677e1011341       9340  ui-12-after-restart.txt
 792471f7c6f963d93f06a133b7b57e7771ac52be18b25d69812f391076063113       2874  ui-dump.cjs
-8c96d1975e591eaeddbbed7985d553989f50b32f3f65723306bc0fdf7f6cdcf5       6315  ui-evidence-summary.txt
+7a1a7ca55c0e3bcc0b65f71cb81cbcdef4bbf9ad51d86093fcc022d0e92533c2       7102  ui-evidence-summary.txt
 53b81185129450bde23085ec073fc8a0151e8f821ef6ed32745322b00cd585fd      11424  unit-tests.txt

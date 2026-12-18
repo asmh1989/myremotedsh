@@ -1,6 +1,6 @@
 # P1-04d — 会话归档/恢复 + `workspace/follow` 归档状态回读（单切片）
 
-> **状态：lead 自测完成 → 待 red 独立复核（2026-12-18 21:08 +08；基线 HEAD `2834024`；最终 HAP `98d7a7ba…`）。** 本切片仅覆盖 P1-04 的「归档/恢复」：长按菜单增加一次 `workspace/archiveSession` 归档，`workspace/follow` 基线回读 `archivedSessionIds` 后默认列表隐藏已归档行，提供 `已归档` 视图，并在其中用一次 `workspace/unarchiveSession` 恢复；**不删除会话/消息**（rc.3 无 `session/delete`）。仍为 cwd 本机降级列表；官方项目成员语义/项目树、置顶/手动排序、待处理/未读、分页懒加载和删除确认仍为后续 P1-03/04 完整项。P1-03/04/05 完整未通过、P1 三框与 P2 六框仍未勾选。
+> **状态：lead 自测完成 → red 独立复核通过（有保留，仅切片；未决 must-fix 0 项）→ lead 收口（2026-12-18 21:22 +08；基线 HEAD `2834024`；最终 HAP `98d7a7ba…`；收口提交见 §8）。** 本切片仅覆盖 P1-04 的「归档/恢复」：长按菜单增加一次 `workspace/archiveSession` 归档，`workspace/follow` 基线回读 `archivedSessionIds` 后默认列表隐藏已归档行，提供 `已归档` 视图，并在其中用一次 `workspace/unarchiveSession` 恢复；**不删除会话/消息**（rc.3 无 `session/delete`）。仍为 cwd 本机降级列表；官方项目成员语义/项目树、置顶/手动排序、待处理/未读、分页懒加载和删除确认仍为后续 P1-03/04 完整项。P1-03/04/05 完整未通过、P1 三框与 P2 六框仍未勾选。
 
 ## 0. 结论
 
@@ -17,7 +17,7 @@
 
 ## 1. 行为与规则
 
-1. **`workspace/follow` 订阅**（`startWorkspaceFollow`）：`NativeMuxClient` 新开 `/api/remote.mux`；`onOpen` 后发送 `buildMuxOpen(wsFollowId, 'workspace/follow', {})`（即 `payload.args = {}`，不是 `{request:{}}`、也不再被 `{args:{}}` 双层包装）。首帧/新连接首帧必须是 `baseline`（或 `replace`）；`archived`/`pinned` 增量按合同解析，未知未来帧类型安全忽略。`applyWorkspaceFollowFrame` 校验 `items[{workspaceId,path,title,sessionIds,createdAt,updatedAt}]`、`archivedSessionIds`/`pinnedSessionIds` 字符串数组；畸形帧 → `onWorkspaceFollowFailure`。本切片只消费 `archivedSessionIds`（pinned 仅解析保存在私有 state，不用于 UI；项目 items 只校验、不渲染项目树）。
+1. **`workspace/follow` 订阅**（`startWorkspaceFollow`）：`NativeMuxClient` 新开 `/api/remote.mux`；`onOpen` 后发送 `buildMuxOpen(wsFollowId, 'workspace/follow', {})`（即 `payload.args = {}`，不是 `{request:{}}`、也不再被 `{args:{}}` 双层包装）。首帧/新连接首帧必须是 `baseline`（或 `replace`）；`archived`/`pinned` 增量按合同解析，未知未来帧类型安全忽略。`applyWorkspaceFollowFrame` 校验 items：`workspaceId`/`path`/`title` 非空、`sessionIds` 字符串数组必填；`createdAt`/`updatedAt` 可缺省或非字符串时归空串（仅校验、不渲染/不参与归档判断；red R-L3），并校验 `archivedSessionIds`/`pinnedSessionIds` 字符串数组；畸形帧 → `onWorkspaceFollowFailure`。本切片只消费 `archivedSessionIds`（pinned 仅解析保存在私有 state，不用于 UI；项目 items 只校验、不渲染项目树）。
 2. **何时连接/重连**：`aboutToAppear` → 自检 `ready` 时 `startWorkspaceFollow()`；顶栏刷新（`refreshCurrent` 列表分支）、`backToList` 后（非 archiveBusy）也会 `startWorkspaceFollow()`；归档/恢复被接受后**重开连接取 fresh baseline** 作为回读（不依赖增量事件到达）。`aboutToDisappear` 调 `stopWorkspaceFollow()` 停连；旧代次 callbacks 以 `wsToken` 忽略。
 3. **状态显示**：`归档状态：workspace/follow 已连通 · 已归档 N`；连接中显示 `workspace/follow 连接中…`；失败显示 `workspace/follow 回读失败（刷新可重试）`（保留最后已知 `archivedIds`；不自动重连/重试）。失败只影响归档集合展示的可信度，不阻塞普通列表；归档写后的回读失败按 §1.8 处理。
 4. **默认列表与已归档视图**：`partitionSessionsByArchived(sessions, archivedIds)` 把当前 `session/list` 快照分成 active/archived；默认 `showArchived=false` → `buildSessionBrowser(active, query, sessionFilter, ...)`，已归档行**不出现也不计入默认组/匹配数**；第四个小 chip `已归档 N`（`session-filter-archived`）切换 `showArchived=true` → `buildSessionBrowser(archived, query, 'all', ...)`（仅已归档、状态筛选强制 all；搜索仍生效）。`运行中`/`空对话`/`全部` 只作用 active；切换状态 chip 或清除会退出已归档视图。摘要：默认无归档时保持原 `共 23 个会话 · 2 个项目`；有归档时 `共 22 个活跃会话 · 已归档 1 · 2 个项目`；已归档视图 `已归档 1 个会话 · 1 个项目`；筛选/搜索时 `匹配 X / Y …`。组计数、组 key、`projectRenderKey` 均包含 `showArchived`/`archivedIds`/archive phase，确保 ArkUI 子树重绘（旧版曾因同 key 内容变化出现陈旧子节点）。
@@ -75,6 +75,8 @@ Node 合约预检（`pairRemote` + `createRpcClient`，凭据只存内存）对�
 
 > 时间 = 截图采集时间（原始 screenCap 文件 mtime，+08）；每个 `ui-*.txt` 的 `Generated` 与之一致。全部 1320×2232 JPEG；`ui-dump.cjs` 为 dump 文本转换器（与 P1-04c 相同；可见 Text/TextInput/Button/Image/Row/Scroll + 有文本/id 节点；`[id]` 为 raw accessibilityId）。B 组在全部截图视口下方——A 21 行时需滚动才可见 B，本切片未滚到 B；B 2/1 仅来自 Host 快照。
 
+> **时间证据限制（red R-L2）**：表内毫秒级采集时间来自作者记录的原始 `screenCap` 输出 mtime、`device-facts` 与 dump 秒级时间；最终 JPEG 在本目录的 mtime 为 21:04:17–21:04:19（转码/复制时间），不能由当前文件 mtime 独立复原毫秒；`ui-*.txt` 的 `Generated` 只有秒级。秒级时间、截图状态栏（09:01/09:02/09:03）、HAP/updateTime 与阶段顺序互不矛盾。
+
 | 图 / dump | 实测 |
 |---|---|
 | `final-01-baseline.jpeg` / `ui-01-baseline.txt` | 最终 HAP 冷启动基线（21:01:45.100）：23/2；A 21/9；`已归档 0`；`归档状态：workspace/follow 已连通 · 已归档 0`；A 首行 `P1-04c 重命名核对`（row bounds top 1433 height 173）；无横幅/菜单；键盘收起。 |
@@ -105,7 +107,7 @@ Node 合约预检（`pairRemote` + `createRpcClient`，凭据只存内存）对�
 - `workspace/follow` 增量帧（`archived`/`pinned`/`upsert` 等）未在真实 Host 上逐一 wire 观察（本切片每次写后重连取 baseline；增量解析仅单测）；`workspace/follow` 其他字段/流特性未全部验证。
 - `session/list` 是 23 条全量，归档后仍 23 条（归档不改变 `session/list`）；默认列表由本机 archived 集合过滤。
 
-## 6. 低项 / 披露（lead 自测阶段已识别，待 red 复核）
+## 6. 低项 / 披露（lead 自测阶段已识别 + red 复核追加）
 
 - **L1（预检写）**：设备前 Node 预检对同一目标执行 archive + unarchive 各一次（§2）；不在设备证据内，before 快照在预检恢复后；`workspace.json` mtime 由预检更新为 20:57:44.943，内容 sha 仍 `ae59e6da…`。设备证据期间的写只有一次 archive + 一次 unarchive。
 - **L2（首构建被拒）**：首构建 `d3ee0b07…` 因 `workspace/follow` args 被双重包装在首次启动即显示回读失败；未发写 RPC、无截图/dump 保留；修后重建最终 HAP `98d7a7ba…`；全部证据来自最终 HAP。`build-first-rejected.txt` 保留首构建记录；候选数实际为 2（非 1）。
@@ -116,11 +118,24 @@ Node 合约预检（`pairRemote` + `createRpcClient`，凭据只存内存）对�
 - **L7（workspace/follow 失败）**：连接/解析失败只置 `wsFollowState='error'` 并保留最后已知 `archivedIds`；不会自动重连；需刷新/返回/冷启动或写后回读重开。非回读期失败时归档集合可能显示为旧值但状态行明示 `回读失败（刷新可重试）`；设备已实测初始成功与刷新/冷启动成功，未实测中途断连。
 - **L8（B 组不在视口 / 未做滚动）**：13 图/dump 均只显示 A 组；B 2/1 仅 Host 快照与 `workspace/follow` items=2 确认；未滚到 B 截图。
 - **L9（其他小项）**：`archiveNoticeCount` state 已赋值但横幅只显示文本/未单独展示；`workspace/follow` 的 `pinnedSessionIds` 解析但不展示；`startWorkspaceFollow` 在 `phase !== 'ready'` 时直接不启动（状态 off）；归档成功横幅的 `查看全部会话` 在恢复后默认视图点击仅清提示并设 `showArchived=false`；这些不影响设备主路径。
+- **L10（red R-L1，证据观感）**：`final-09-notice-dismissed.jpeg` 与 `final-11-cleared-all-view.jpeg` **字节完全相同**（sha `1b9c761c3db39958…`，227,779 B；均为默认列表、无横幅）；`final-11` 不能凭像素独立证明“清除”发生了独立跳转，只能结合 `final-10 → final-11` 的序列、dump `Generated`/节点 id 差异与代码（`clearSessionFilters`）说明回到同一默认态。未改图（不改历史证据），在 `ui-evidence-summary.txt` 第 11 行加注。
+- **L11（red R-L5，计数口径边缘）**：`已归档 N` chip 用 `archivedIds.length`，已归档视图摘要 `archivedCount` 用与当前 `session/list` 可见行的交集；若归档集合含已不存在于列表的 ID，二者可能不同。rc.3 无删除、设备目标始终在列表，未触发；沿用“仅当前已加载列表”的搜索/摘要口径。
+- **red R-L4（确认回执）**：`parseArchiveValue` 仅严格校验 `{archivedSessionIds:string[]}` 形状，未与 desired 逐项比较；成功完全由 fresh baseline 的 `classifyArchiveReadback === verified` 判定，即使回执数组与预期不一致也会继续回读并在 baseline 不符时 `mismatch`，无 false success。**R-L6**：作者 L1–L9 经 red 核与源码/证据一致，均接受为切片限制；**R-L7**：B 归属已正确为 Host-only，未做项未夸大。
 
 ## 7. red 独立复核结果
 
-（待 red 复核后回填；red 写域：`artifacts/native/P1-04d/red-audit/` 与 `docs/native-acceptance.md` 的 P1-04d 段，不改本 README/源码/证据。）
+**red-verifier 只读独立复核（2026-12-18 21:12–21:21 +08；对象 HEAD `0534c82` / feat `bfe3300` / 基线 `2834024`；HAP `98d7a7ba…`）：通过（有保留，仅切片）；未决 must-fix 0 项。** 详 [`red-audit/review.md`](red-audit/review.md)（16 文件：[清单](red-audit/review.md) 见其 §6）与 [`docs/native-acceptance.md` §4M.5](../../../docs/native-acceptance.md)。
+
+- **独立复核**：单测 **143/143**；静态/纯逻辑/证据/Host/runtime/hash 全部 0 FAIL；fresh Host 23 行（A 21/9、B 2/1 仅 Host）与 after 23/23；before/archived/after 23 行 byte-identical；archived `[]→[target]→[]`、pinned `[]`；workspace live 1243 B/`ae59e6da…`，按 archived `[target]` **内存重构**恰为 1301 B/`98a500b5…`（未落盘）；目标 JSONL 490 B/`4997bb46…`/3 帧/5 行/4 事件、主会话 162/18/15/0/123 未动；13 图逐张目视 + 13 dump 程序化一致；全仓泄漏扫描 pass（0 已知秘密命中、0 新增高风险、0 新增用户路径、13 图字节 0 命中；既有基线 acceptance 21/capabilities 1 处不算新增）。历史清单 P1-04c 55/55、P1-03a 52/52、P2-04 48/48、P1-04b 44/44、P2-01 66/66 均一致；作者 manifest 43/43。
+- **透明披露判断**：① 设备前 Node 预检 archive+unarchive 各一次 → **披露充分**（before 在恢复后，mtime 20:57:44.943 早于首构建/首证据，未发现未披露写）；② 2 次构建/首构建 `d3ee0b07…` 被拒 → **披露充分**（无写/无证据、旧 HAP 已被覆盖不可字节复核、最终证据全来自最终 HAP）。
+- **red 低项（不阻断）**：R-L1 09/11 同图（L10）；R-L2 毫秒为作者记录（§4 注）；R-L3 createdAt/updatedAt 宽松容忍（§1.1 已澄清）；R-L4 回执仅形状校验（L11/R-L4）；R-L5 chip 与可见交集口径边缘（L11）；R-L6 作者 L1–L9 均已核接受；R-L7 B 归属已正确 Host-only、未做项未夸大。
+- **产物**：red-audit **16 文件**（unit-tests-red、logic/static/runtime/evidence/hash 各 mjs+txt、leak-audit cjs/json/txt、host-device-check.txt、review.md），已原样纳入收口 manifest；red 未改本 README/源码/作者证据/HAP/manifest。
 
 ## 8. 收口记录
 
-（待 feat + docs 提交、red 复核、低项处置/微回填后按实际时间回填；不提前填未来时间。）
+**2026-12-18 21:22 +08 收口（lead；仅 docs/README/证据文本/leak-scan/manifest/red-audit 原样纳入；无代码/HAP/设备/Host 变更）。** 结论保持 **通过（有保留，仅切片）；未决 must-fix 0 项**；P1-03/04/05 完整仍未通过，P1 三框 `[ ]`、P2 六框 `[ ]`。
+
+- 提交链：基线 `2834024`（P1-04c 终稿）→ feat `bfe3300`（3 files +1279/−32）→ 交付 docs `0534c82`（59 files，含 P1-04d 作者 44 文件与 manifest、P1-04c/P1-03a/P2-04/P1-04b README 后续状态/leak-scan/manifest 同步）→ 收口提交见下项回填。
+- 收口改动：`README.md` 状态/§1.1/§4 时间证据注/§6 L10–L11/§7/§8；`device-facts.txt` 时间证据注（R-L2）；`ui-evidence-summary.txt` 第 11 行（R-L1）与 09/11 同图注；`red-audit/` 16 文件**原样**纳入（不修改红队结论）；`leak-scan.cjs/.txt` 重跑；`manifest.txt` 重算 **59 entries = 43 作者 + 16 red-audit**（按工作树字节；red 文件原样）；`docs/native-acceptance.md` §4M.6/§8；`docs/native-capabilities.md` §14 red/收口结论；`docs/native-workspace.md` P1-04d 注 red/收口结论。
+- 未改：源码/测试/HAP/设备/Host/13 图/13 dump/JSONL/Host 快照/red-audit 文件内容；历史 P1-03a 52/52、P2-04 48/48、P1-04b 44/44、P2-01 66/66、P1-04c 55/55 清单与历史证据封存（本切片交付 commit 仅同步 README 后续状态/leak-scan/manifest；收口未再改历史目录）；P1-04d 作者 43 项中除 `device-facts.txt`/`ui-evidence-summary.txt` 收口文字增补（重算哈希）外均不变。
+- 收口提交：`（提交后由微回填记录，见 docs/native-acceptance.md §4M.6/§8）`；最终记录见后续记录提交与 `git log`。

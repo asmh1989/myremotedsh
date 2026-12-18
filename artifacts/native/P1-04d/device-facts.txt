@@ -12,6 +12,8 @@ Timeline / interactions
 -----------------------
 Times are screenshot capture times (file mtime of the original screenCap output); each ui-*.txt `Generated` matches its screenshot. Tap coordinates are physical pixels.
 
+Timestamp evidence limit (red R-L2): the millisecond values below were recorded by the author from the original screenCap output mtime; they cannot be re-derived from the final tree. Final JPEG file mtimes are 21:04:17-21:04:19 (encode/package time); ui-*.txt `Generated` retains second precision only (21:01:45 -> 21:03:51). Second-level times, status-bar clock (09:01/09:02/09:03), HAP mtime/updateTime and stage order are consistent.
+
 21:01:45.100  final-01 / ui-01: final HAP installed, force-stop + start; baseline.
               `刷新于 12-18 21:01 · 60 ms`; 共 23 个会话 · 2 个项目; A same-name 共 21 个会话 · 空对话 9;
               已归档 0; 归档状态：workspace/follow 已连通 · 已归档 0；归档/恢复只改 workspace 归档集合，不删除会话或消息；默认列表隐藏已归档行，「已归档」视图可查看并恢复。;

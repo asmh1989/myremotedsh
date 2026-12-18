@@ -1,0 +1,28 @@
+== P1-04d red independent runtime / Host / workspace audit (read-only snapshot) ==
+capturedAt: 2026-12-18T13:15:35.367Z
+access: fresh read-only reference --list; read-only decode of isolated %TEMP% Host files; no Host write, no UI input, no credentials/cwd printed by red.
+ok   fresh read-only reference --list exits 0 :: status=0 stdoutBytes=8377
+fresh list: count=23 sessions=23 blank=10 running=0
+ok   fresh list 23 rows, 2 cwd groups (21+2), blank 10, running 0
+ok   fresh normalised rows == author host-list-after rows 23/23 (field-for-field)
+ok   author three snapshots: 23 rows each; sessions byte-identical before==archived==after
+ok   target row unchanged across snapshots: title P1-04c 重命名核对 / blank / not running / agentAvailable / updatedAt 1797595725027 / projectionsAsOfSeq 3
+ok   main row: title 对话阅读器就绪, blank false, not running, updatedAt 1797592681492, projectionsAsOfSeq 161
+author baseline before: items=2 members=2/3 archived=[] pinned=[]
+author baseline archived: items=2 members=2/3 archived=["session-0eedc011-2f71-421d-880d-a47817f1bb04"] pinned=[]
+author baseline after: items=2 members=2/3 archived=[] pinned=[]
+ok   author baseline items: 2; members B=2 then A=3; same-name both; order B->A; target not an official member; target archived only in archived snapshot
+ok   workspace items identical in all three snapshots; archived sets [] -> [target] -> []; pinned [] throughout
+workspace.json live: bytes=1243 sha256=ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517 mtime=2026-12-18T13:02:59.939Z archived=[] pinned=[]
+ok   live workspace.json: 1243 B / sha ae59e6da... / mtime 21:02:59.939+08 / archived [] / pinned [] / 2 workspace entries with 2+3 members / target not member
+ok   in-memory archived reconstruction matches author archived fact 1301 B / sha 98a500b5...; after content == before content (ae59e6da)
+ok   author host-archive-readback.json matches snapshots: counts 23/23/23; identical flags true; archived sets; pinned; workspace counts 2,3; target/main rows; workspace facts
+[target session-0eedc011-2f71-421d-880d-a47817f1bb04] bytes=490 sha256=4997bb46c79af24ddfb0cfa85fdacad0db7764f20d9a9e3cdfa37fbc5e3967c9 mtime=2026-12-18T12:33:06.128Z frames=3 lines=5 events=4 types={"permission/preset":1,"sandbox/mode":1,"approval/policy":1,"session/title":1}
+  view={"events":4,"user":0,"assistant":0,"reasoning":0,"toolCalls":0,"toolResults":0,"errors":0,"notices":0,"unknownBlocks":0,"hiddenEvents":4} entries=0
+ok   target JSONL unchanged: 490 B / sha 4997bb46... / mtime 20:33:06.128; 3 frames / 5 lines / 4 events seq 0..3; 3 init + session/title seq3; title P1-04c 重命名核对 user messageSeqs []; view 4/0/0/0/4 entries 0
+[main session-cd93f221-697e-4115-b83d-986506a8bf80] bytes=92673 sha256=e7356a75f1802077910af86d87c0157e76d60debe992d5aa6cbce4f649e4db3a mtime=2026-12-18T11:18:03.828Z frames=59 lines=163 events=162 view={"events":162,"user":18,"assistant":15,"reasoning":13,"toolCalls":0,"toolResults":0,"errors":0,"notices":3,"unknownBlocks":0,"hiddenEvents":123} entries=49
+ok   main JSONL unchanged: 92673 B / sha e7356a75... / mtime 19:18:03.828; 59 frames / 163 lines / 162 events seq 0..161; view 162/18/15/0/123 entries 49
+ok   author runtime-readback.txt carries same numbers/facts (target 490/4997bb46/3-5-4/view 4-0-0-0-4; main 92673/e7356a75/59-163-162/view 162-18-15-0-123; workspace 1243/1301/1243 + mtimes; match true)
+ok   build-first-rejected.txt exists with rejected-first-build header, double-wrap reason, no-write/no-evidence statement, fix to {}; final build transcript is 2nd
+note: live JSONL/workspace/list can change if Host is used later; this is a point-in-time read-only snapshot; red sent no write RPC and performed no UI input. First-build old HAP/d3ee0b07 bytes are not kept (overwritten by final build), so first-build claims rest on disclosed transcript + timeline, not red byte verification.
+FAIL count=0

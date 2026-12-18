@@ -1,20 +1,20 @@
 == P1-04d session archive/restore + workspace/follow archived-set readback slice evidence manifest ==
-generatedAt: 2026-12-18T21:09:37.776+08:00 (author interim before red review; red-audit not yet included)
-status: lead self-test complete, awaiting red independent review; baseline HEAD 2834024 (P1-04c closure); final HAP 98d7a7baaffc54b0fa78d9ba45b74573d36b15c8d1e396049fd6fee2943b05ce / 3,398,419 B / mtime 2026-12-18 21:01:37.329 +08
+generatedAt: 2026-12-18T21:21:49.938+08:00 (closure: red-audit files + closure README/leak-scan/manifest/docs included; no code/HAP/device change)
+status: red independent review (see red-audit/review.md; closure state recorded in README SS7/SS8 and docs/native-acceptance.md SS4M.5/SS4M.6); baseline HEAD 2834024 (P1-04c closure); final HAP 98d7a7baaffc54b0fa78d9ba45b74573d36b15c8d1e396049fd6fee2943b05ce / 3,398,419 B / mtime 2026-12-18 21:01:37.329 +08
 scope: slice only (P1-04 archive/restore + workspace/follow archivedSessionIds baseline; cwd local fallback grouping). NOT P1-04 complete; project tree/members, pinned UI, delete confirmation (no session/delete in rc.3), pending/unread, stable-key lazy loading, archiveAll/pin/insert are not done; P1-03/04/05 remain incomplete; P1/P2 boxes unchecked.
 builds: 2 (transparent). First HAP d3ee0b07979f3bee6a8bc37c4add9ae480e374b787d1d4d6a3645bbc55cf3c7c (21:00:47) was rejected on first launch: workspace/follow open args were double-wrapped; no write RPC and no screenshot/dump retained; build-first-rejected.txt kept. Final HAP 98d7a7ba... built 21:01:37.329 (BUILD SUCCESSFUL in 9 s 255 ms; 33 tasks).
 host state: 23 sessions / 2 projects (A 21 / blank 9, B 2 / blank 1, 0 running) in all three host snapshots; sessions byte-identical before/archived/after; workspace items identical (3/2 members, B then A); archivedSessionIds [] -> [session-0eedc011-2f71-421d-880d-a47817f1bb04] -> []; pinnedSessionIds [] throughout; workspace.json 1243 B/ae59e6da... -> 1301 B/98a500b5... -> 1243 B/ae59e6da... (content restored identical; mtime 20:57:44.943 -> 21:02:23.165 -> 21:02:59.939).
 writes: device = one workspace/archiveSession + one workspace/unarchiveSession (each behind one explicit confirm; no auto retry) + session/list reads; disclosed pre-device Node contract probe = one archive + one unarchive on the same target before any device evidence (archived state restored to []; raw responses kept in %TEMP% only). No session/prompt/cancel/rename/create calls in this slice.
 target/runtime: session-0eedc011-2f71-421d-880d-a47817f1bb04 JSONL untouched: 3 zstd frames / 5 lines / 4 events, seq 0..3, 3 init + session/title seq3 title P1-04c 重命名核对 source user messageSeqs [], history 4/0/0/0/4, entries 0, 490 B / 4997bb46... / mtime 20:33:06.128. P2-04a main session-cd93f221-697e-4115-b83d-986506a8bf80 still 162/18/15/0/123, mtime 19:18:03.828.
 sanitization: host-list-before/archived/after.json are sanitized copies (23 rows each); every cwd user-profile prefix replaced with %TEMP%; raw captures and raw uitest dumpLayout JSON are not retained. 13 screenshots are JPEG evidence from the final HAP; no secrets or credential values are written; author leak-scan = 0 high-risk (1 pre-existing P0-06 baseline line).
-author files: 43; red-audit files: 0 (pending red independent review); manifest.txt is not listed in itself; rows are SHA-256 + decimal bytes + two spaces + relative path from worktree bytes.
+author files: 43; red-audit files: 16 (included below unchanged by lead at closure); manifest.txt is not listed in itself; rows are SHA-256 + decimal bytes + two spaces + relative path from worktree bytes.
 limits: archive errors (rejected), transport/protocol uncertainty, readback mismatch/missing/failure, retry and double-tap are code+unit-tested but not device-injected; workspace/follow incremental frames not wire-observed (fresh baseline after each write); B 2/1 only Host snapshot (not in screenshots); archived view empty state is a bare summary/footer (L3); group header controls remain in archived view (L4); only 440vp dark single-column emulator; P1-05 multi-viewport/theme/a11y regression not done.
 
-files: 43
-5e683c814f6db39b08f1418c79be3a4e308f15d1e096a2c0978e1e27d97e8ded      29906  README.md
+files: 59
+8bd8bea0cd8e496526d6321afbb8fc15c8706e1bf5042e6fb4a90762a806b2ff      35616  README.md
 444ee028c59a71709f068d84764d10ecc5b1793aa0e326535b988ab236ab8097       4261  build-first-rejected.txt
 65f568e346ea8b94b0db38293d69c4918c5ae7e1faa5cd4253057bb514b08591       4164  build.txt
-23b540de373c6ba0f2bbfb8c1211959581ba64554a2c58e85198d16b2e50bb4c       8955  device-facts.txt
+58a592c76ef341cc6bcefde379918a6eba1508c7b7f0d08be593f1c0de0f4788       9393  device-facts.txt
 3187285231afce1d0017ab9891ca280015ccb62f7f3c21c9e4f3cdaaa32baad8     227738  final-01-baseline.jpeg
 811b78ca991ef8dc395b6f1b37a14fff142460d7dadf87ef25faa5bc21b20cdf     151903  final-02-menu-archive-action.jpeg
 0018425a50a78f85b505dac8084dfe548a5ba39bad6b7a0d3ffa4b3cd151e91f     185401  final-03-archive-confirm.jpeg
@@ -35,7 +35,23 @@ ac9d1b94d5e20426d852728c4154f004dd4f3e8f90fc61955aa030b2477239da      11327  hos
 9b2622575dc46c99ab0cb8d2b87b6c3af923a57e56645246cf1f8ba75937848e      11269  host-list-before.json
 ce97f334eca1a35e24f0207d15013bd143704e054a76fa0a072402cd3288937c       6554  host-readback.txt
 79f2eae6e95af530c0ceda6435c68fd813e50d1bcd7c969f99c2ad3885ce54e3       6387  leak-scan.cjs
-7ade1db664ebca89dd7d8328348d11e537809b8d1976a78f2ab3a53ca7526539       2556  leak-scan.txt
+796bba248d0bebadc457d29249d1b242f2f304eedc95cd9f919d8444b5cd1b85       2556  leak-scan.txt
+939ff6a61d41c1da2be3271aa9e173b9546358cf8779922ebdd2133975d5d9a3      14942  red-audit/evidence-check.mjs
+0b0effc4fc8684d90ef7c23a68bcddc3cdd7552d62d168a892d1caa8e7e484f3       4186  red-audit/evidence-check.txt
+60a06f2e386fa45190a77d1f1dc9f5b709b6e5bb6681376ad7d41ae81d97c5ec       8827  red-audit/hash-check.mjs
+0c1b2a9e316d6e904eb4d77910c045db83c29cdb7b3e5070c18498a175c2b67e       2648  red-audit/hash-check.txt
+d0302bc79053f6a3cb5927a80e437a78da3d944a87cca20293a0622eda3e7fec       7251  red-audit/host-device-check.txt
+17d8e3d0ab90e13aed9c72c5dc05bd79eeb1c627fefdd2910e45e9ce4e179a68      19445  red-audit/leak-audit.cjs
+8f502c6ef06b5cc5d0db8202ebcf6c1810f72a70af7828dd9fc4e18489985501       3868  red-audit/leak-audit.json
+42ffad19ada7aeb14a4ddb611636603201f23390b1996d7ae8f9b02ac2b7625a       3120  red-audit/leak-audit.txt
+23b4a64c1b84758370b94be89e6fa044a6ceed609aa3171585480699ce70f51a      13188  red-audit/logic-check.mjs
+e6f332b97a571e41c8c30542e899c63fda1ae6ad74f98dca15f4552b0ce116e8       2532  red-audit/logic-check.txt
+3abdf2f565ee76595e2282d6283d170b68ab8572d3b08dd43ee7142b813f28f1      13968  red-audit/review.md
+c1196eee57d9037a8ca0834b6198ab7f33bd3f312e5988cc6ce5d6f4a5801b0b      13734  red-audit/runtime-check.mjs
+d750a0eb5fd4ac05e8a316dfbfbd28250b61f01b8e3b6f2f49d1224cd8fc687e       3931  red-audit/runtime-check.txt
+d1b45dcd3f57fdb21b0e4f33096e1a5023c1470e4334827501ab3042ecb05148      21005  red-audit/static-check.mjs
+33abfbdafa6d73f3c312ca583d453a177b8ce6c6b02cf634867bd4494807aed7       6158  red-audit/static-check.txt
+0c8ad3ff20e2d6f4dcb1d82a8e1f28a6267edcf1f65acde79647e728943aac90      12194  red-audit/unit-tests-red.txt
 d8c34066e4bd45dde07c643bfcd60d6e4190ecb9ce8072f07b74167b435ac23f       8765  runtime-readback.mjs
 416488be748213f2a92f475295e2546445e0e3ed40ff1756d8b2fd67812950e5       3990  runtime-readback.txt
 1b6b91e653cf1124285b96cbf25f44a7b5fb1bb326d689d4dabcbafe43d41908       9317  ui-01-baseline.txt
@@ -52,5 +68,5 @@ be1908cbb8b76e3e9d55f08140a753c1cd04f1645b58524497b7fe1bc40009fc       9356  ui-
 a89eb928ed8fd76ee45b5fc4379473502e57c94621085ba0848399bba58a4588       9359  ui-12-refreshed.txt
 26380d8ba84ad2b388eb9a8ea866c6366fb114e55300bcaa261e9c5a8aaf670c       9317  ui-13-after-cold-restart.txt
 792471f7c6f963d93f06a133b7b57e7771ac52be18b25d69812f391076063113       2874  ui-dump.cjs
-851e57f9aa3f88bff513a26c2822d00c19b2edb9520b845eb3cfdc4af900c1a2       3921  ui-evidence-summary.txt
+c005b35143c6c6ef50389779c6b25b783958840d088134397e4a529bcc39e75d       4592  ui-evidence-summary.txt
 7153d642ea34644496ca97361343b03eb0e2f8bce6a1839765383eee9c3be42f      12185  unit-tests.txt

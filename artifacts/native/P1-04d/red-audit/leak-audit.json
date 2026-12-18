@@ -1,0 +1,133 @@
+{
+  "generatedAt": "2026-12-18T13:19:50.232Z",
+  "base": "2834024e1ab97209fb9e2158e3fe54eaf39300cd",
+  "classifyBase": "2834024e1ab97209fb9e2158e3fe54eaf39300cd",
+  "scannedRepoTextFiles": 1356,
+  "p13TextFiles": 45,
+  "scopeTextFiles": 76,
+  "p13ScreenshotFiles": [
+    "final-01-baseline.jpeg",
+    "final-02-menu-archive-action.jpeg",
+    "final-03-archive-confirm.jpeg",
+    "final-04-archived-success.jpeg",
+    "final-05-archived-view.jpeg",
+    "final-06-archived-menu-restore.jpeg",
+    "final-07-restore-confirm.jpeg",
+    "final-08-restored-success.jpeg",
+    "final-09-notice-dismissed.jpeg",
+    "final-10-archived-empty-view.jpeg",
+    "final-11-cleared-all-view.jpeg",
+    "final-12-refreshed.jpeg",
+    "final-13-after-cold-restart.jpeg"
+  ],
+  "runtimeDirs": [
+    "dsh-native-p04",
+    "dsh-remote-e2e",
+    "dsh-remote-e2e-401"
+  ],
+  "knownSecrets": 467,
+  "knownSecretKinds": {
+    "owner-token": 3,
+    "credential-secret": 9,
+    "cookie-fingerprint-key": 225,
+    "deviceId": 223,
+    "generic-credential-scalar": 2,
+    "anonymous-user-id": 3,
+    "p07-node-owner-cookie": 1,
+    "temp-cookie-literal": 1
+  },
+  "knownSecretHits": 0,
+  "screenshotSecretHits": 0,
+  "screenshotPathHits": 0,
+  "highRiskMatches": 0,
+  "baselineHighRiskMatches": 0,
+  "newHighRiskMatches": 0,
+  "baselineHighRiskByFile": {},
+  "highRiskDetail": [],
+  "pathRuleTotals": {
+    "windows-user-root-generic": 12,
+    "literal-user-path": 9,
+    "dash-encoded-user-path": 1
+  },
+  "scopePathFiles": [
+    {
+      "file": "docs/native-acceptance.md",
+      "matches": 21,
+      "baselineMatches": 21,
+      "newMatches": 0,
+      "ruleCounts": {
+        "windows-user-root-generic": 11,
+        "literal-user-path": 9,
+        "dash-encoded-user-path": 1
+      },
+      "lines": [
+        109,
+        110,
+        258,
+        317,
+        345,
+        376,
+        427,
+        1197,
+        1199,
+        1287,
+        1339,
+        1356
+      ]
+    },
+    {
+      "file": "docs/native-capabilities.md",
+      "matches": 1,
+      "baselineMatches": 1,
+      "newMatches": 0,
+      "ruleCounts": {
+        "windows-user-root-generic": 1
+      },
+      "lines": [
+        230
+      ]
+    }
+  ],
+  "newPathMatches": 0,
+  "hex40Literals": 467,
+  "hex40Files": [
+    "artifacts/native/P1-04d/device-facts.txt",
+    "artifacts/native/P1-04d/hap-facts.txt",
+    "artifacts/native/P1-04d/host-archive-readback.json",
+    "artifacts/native/P1-04d/host-readback.txt",
+    "artifacts/native/P1-04d/manifest.txt",
+    "artifacts/native/P1-04d/README.md",
+    "artifacts/native/P1-04d/red-audit/hash-check.mjs",
+    "artifacts/native/P1-04d/red-audit/hash-check.txt",
+    "artifacts/native/P1-04d/red-audit/host-device-check.txt",
+    "artifacts/native/P1-04d/red-audit/leak-audit.cjs",
+    "artifacts/native/P1-04d/red-audit/review.md",
+    "artifacts/native/P1-04d/red-audit/runtime-check.mjs",
+    "artifacts/native/P1-04d/red-audit/runtime-check.txt",
+    "artifacts/native/P1-04d/runtime-readback.mjs",
+    "artifacts/native/P1-04d/runtime-readback.txt",
+    "artifacts/native/P1-04d/ui-evidence-summary.txt",
+    "artifacts/native/P1-03a/README.md",
+    "artifacts/native/P1-03a/manifest.txt",
+    "artifacts/native/P1-04b/README.md",
+    "artifacts/native/P1-04b/manifest.txt",
+    "artifacts/native/P1-04c/README.md",
+    "artifacts/native/P1-04c/manifest.txt",
+    "artifacts/native/P2-04/README.md",
+    "artifacts/native/P2-04/manifest.txt",
+    "docs/native-acceptance.md",
+    "docs/native-capabilities.md"
+  ],
+  "duplicateP13ScreenshotGroups": [
+    {
+      "sha256": "1b9c761c3db39958504f1213e1bfa37f3288f55483842b4e004f32c076d5f9c0",
+      "files": [
+        "artifacts/native/P1-04d/final-09-notice-dismissed.jpeg",
+        "artifacts/native/P1-04d/final-11-cleared-all-view.jpeg"
+      ]
+    }
+  ],
+  "extraScreens": [],
+  "missingScreens": [],
+  "pass": true
+}

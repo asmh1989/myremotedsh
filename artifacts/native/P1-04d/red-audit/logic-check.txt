@@ -1,0 +1,20 @@
+== P1-04d red independent pure-logic / archive + workspace/follow contract checks ==
+capturedAt: 2026-12-18T13:13:56.678Z
+ok   endpoints: desired true -> workspace/archiveSession; false -> workspace/unarchiveSession; no extra endpoints
+ok   buildArchiveSessionArgs: exact one-key nested {request:{sessionId:trimmed}}; fresh object; no extra fields
+ok   buildArchiveSessionArgs: trims only ends; internal whitespace kept; no title/cwd/extra fields
+ok   parseArchiveValue: accepts {archivedSessionIds:string[]} (empty/nonempty, extra keys ignored), returns fresh copy
+ok   parseArchiveValue: rejects null/undefined/array/string/number/{}/nested value/missing or non-array archivedSessionIds/non-string/empty entries
+ok   apply baseline: valid baseline/replace -> ok, fresh copies, archived/pinned/items validated; input immutable
+ok   apply baseline: malformed items/ids rejected and keep previous state; no partial acceptance; missing type/nonobject rejected
+ok   apply baseline: item createdAt/updatedAt are optional and coerced to "" (documented items are less strict than strict wording; items not consumed by UI)
+ok   upsert/remove/order only touch items; archived/pinned preserved; upsert replaces or appends; remove by id; order known-first then leftovers
+ok   incremental archived/pinned: direct or nested value; only own set changes; invalid struct rejected and keeps prev; unknown types ignored (same state) and do not fail
+ok   readback classification: verified only when target membership equals desired and target present
+ok   readback: missing target/empty id or sessionPresent=false -> missing even if archived membership matches; counts are archived set length
+ok   describeArchiveFailure: all branch messages contain 未自动重试, never success wording; bounded detail; code-specific wording
+ok   partition: active/archived pools disjoint, preserve input order, archivedCount is visible intersection; unknown archived ids ignored for rows
+ok   empty state is fresh per call (no shared arrays)
+note: parseArchiveValue is used only as an acceptance-ack shape check; submitArchive does not compare the accepted array to the desired state; success is decided solely by fresh workspace/follow baseline in classifyArchiveReadback (author README says this; no false success because readback is authoritative).
+note: archived ids absent from session/list count in the chip (archivedIds.length) but not in archivedCount (visible intersection); not exercised by device (target present); no delete path in rc.3.
+FAIL count=0

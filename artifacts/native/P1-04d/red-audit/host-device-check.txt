@@ -1,0 +1,43 @@
+P1-04d red independent Host / device / runtime / disclosure check (read-only)
+================================================================================
+reviewer: red-verifier (subagent of lead); time: 2026-12-18 ~21:12-21:19 +08
+scope: P1-04 archive/restore cwd-local fallback slice + first workspace/follow archivedSessionIds wire readback. Slice only; NOT P1-04 complete; P1-03/04/05 remain incomplete. No UI input, no write RPC, no Host restart/reinstall, no author file changed.
+
+Read-only commands run by red
+-----------------------------
+- `hdc list targets` -> 127.0.0.1:5555
+- `hdc -t 127.0.0.1:5555 shell bm dump -n com.asmh1989.dshremote` -> firstInstallTime 1797501348643; installTime 1797582584917; updateTime 1797598899320 (= 2026-12-18 21:01:39.320 +08)
+- `hdc -t 127.0.0.1:5555 shell aa dump -l` -> Mission ID #136 EntryAbility, state #FOREGROUND, AbilityRecord ID #233
+- `hdc -t 127.0.0.1:5555 shell date` -> Fri Dec 18 21:10:25 CST 2026 (clock consistent with evidence timeline)
+- local HAP stat/sha: app/entry/build/default/outputs/default/entry-default-unsigned.hap = sha256 98d7a7baaffc54b0fa78d9ba45b74573d36b15c8d1e396049fd6fee2943b05ce, 3,398,419 B, mtime 2026-12-18T21:01:37.329+08
+  => HAP build 21:01:37.329 -> install/update 21:01:39.320 -> first screenshot 21:01:45.100: consistent.
+- fresh read-only `node tools/native-p05/reference.mjs --list --runtime %TEMP%\dsh-native-p04` (output stored only in %TEMP%\p1-04d-red-list.json): 23 sessions, blank 10, running 0, cwd groups A=21 / B=2.
+  Normalised rows equal author host-list-after.json 23/23 field-for-field. Author before==archived==after rows are byte-identical JSON (23 each); target and main rows unchanged; workspace items identical; pinned [] throughout; archivedSessionIds [] -> [session-0eedc011-2f71-421d-880d-a47817f1bb04] -> [].
+- live workspace.json (read-only): 1243 B, sha256 ae59e6da257da903ed61b6bf064c0ecadb626b7759807dfa8f0a3ed31dfb7517, mtime 21:02:59.939+08, archivedSessionIds [], pinnedSessionIds [], 2 workspace entries with 2+3 members (B then A; target not an official member).
+  Red reconstructed the archived state only in memory (2-space JSON + LF, archivedSessionIds=[target]): exactly 1301 B, sha256 98a500b5d2f9f18dd88b3b56370c8d5de4abba04601bc89e8be1da86a88e66df, matching author archived fact. No file was written.
+- target JSONL session-0eedc011-2f71-421d-880d-a47817f1bb04: 490 B / sha 4997bb46c79af24ddfb0cfa85fdacad0db7764f20d9a9e3cdfa37fbc5e3967c9 / mtime 20:33:06.128; 3 zstd frames, 5 lines, 4 events seq 0..3 (3 init + session/title seq 3 title P1-04c 重命名核对, source user, messageSeqs []); history view 4/0/0/0/4, entries 0. Unchanged.
+- main JSONL session-cd93f221-697e-4115-b83d-986506a8bf80: 92,673 B / sha e7356a75f1802077910af86d87c0157e76d60debe992d5aa6cbce4f649e4db3a / mtime 19:18:03.828; 59 frames, 163 lines, 162 events seq 0..161; view 162/18/15/0/123, entries 49. Unchanged.
+  Details in red-audit/runtime-check.mjs/.txt.
+
+Timeline / write-count check
+----------------------------
+- pre-device Node contract probe: disclosed; one workspace/archiveSession then one workspace/unarchiveSession on the same target; responses {archivedSessionIds:[target]} / []; archived set restored [] before any device evidence; before snapshot taken after restore. workspace.json content after probe already baseline sha ae59e6da...; mtime 20:57:44.943 +08 records the probe's write; before/after content identical.
+- first candidate build d3ee0b07... at 21:00:47: rejected before evidence; workspace/follow open args double-wrapped; first launch showed 回读失败; no write RPC; no screenshot/dump retained. build-first-rejected.txt preserved; hap-facts says candidate count 2. Final HAP 98d7a7ba... built 21:01:37.329; installed 21:01:39.320; all 13 JPEG/13 dumps are from 21:01:45-21:03:51 and final tree; no first-build evidence mixed in.
+- device evidence: one explicit archive (21:02:22.644 hilog ready archived=1; banner archived 1 · 146 ms) + one explicit unarchive (21:02:59.308 ready archived=0; banner archived 0 · 41 ms); refresh and cold start read-only/reconnect. Workspace mtime 21:02:23.165 -> 21:02:59.939; 1301 B archived -> 1243 B after; content restored identical. Host session/list rows never changed (23/23/23 byte-identical); JSONL untouched.
+- workspace mtime 20:57:44.943 (after probe) precedes first build 21:00:47 and first baseline 21:01:45, so it is consistent with the disclosed probe and with no workspace write from first build/baseline.
+
+Independent judgment on the two transparent disclosures
+--------------------------------------------------------
+1) Pre-device Node preflight writes (archive+unarchive once each on same target): SUFFICIENTLY DISCLOSED, not must-fix.
+   Disclosed in README §0/§2/§6 L1, host-readback.txt lines 7-14, host-archive-readback.json preflightProbe, acceptance §4M.2/4M.3; exact calls, responses, target, restored state, workspace mtime effect and "before snapshot after probe" stated. It is kept separate from device evidence. Red found no undisclosed write: three host snapshots + fresh list + workspace content/hash + JSONL + timeline self-consistent; only workspace archive state changed on device (archive then unarchive). Residual limitation: preflight raw responses live only in %TEMP%; red did not replay writes.
+2) Two builds / rejected first build: SUFFICIENTLY DISCLOSED, not must-fix.
+   Disclosed in README §0/§2/§6 L2, hap-facts.txt candidate count 2, build-first-rejected.txt, device-facts.txt line 9, acceptance §4M.1/§4M.3. First HAP d3ee0b07979f3bee6a8bc37c4add9ae480e374b787d1d4d6a3645bbc55cf3c7c / 3,397,717 B / 21:00:47.361 is explicitly rejected; reason double-wrapped payload.args; no write/no screenshots/no dumps; final HAP fixed to payload.args={} and all evidence from final HAP. Red cannot byte-verify the overwritten first HAP, but no first-build artifact is presented as final evidence and transcript/timeline are consistent. Not a must-fix.
+
+Other observations (non-blocking; no undisclosed write found)
+-----------------------------------------------------------
+- final-09 and final-11 JPEG are byte-identical (1b9c761c3db39958..., 227,779 B); their dumps differ in Generated time and raw ids. Both show the same default list; final-11 does not visually demonstrate a separate transition beyond state identity. final-10 empty archived view is as disclosed (L3 no dedicated empty card).
+- Capture millisecond times in ui-evidence-summary/device-facts are author-reported timeline; final JPEG mtimes are 21:04:17-19 (copy/package time) and dumps have seconds only. Seconds/screens (09:01/09:02/09:03) and HAP/updateTime timeline agree; no contradiction.
+- B group 2/1 is Host-only: all 13 dumps only show A group (10 is empty), no B path/header; docs correctly say B below viewport/Host-only.
+- No red write RPC; no UI input; no Host start/stop; no reinstall; no commit; author README/source/evidence/manifest/HAP untouched. Red only wrote its own red-audit/ files and docs/native-acceptance.md backfill.
+
+Conclusion input to lead: independent pass with reservations (slice only); unresolved must-fix = 0; 16 red-audit files expected; author manifest 43 + red 16 = 59 entries after lead closure. See review.md.

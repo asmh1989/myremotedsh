@@ -1,0 +1,38 @@
+== P1-04d red independent static / state-machine audit (source only) ==
+capturedAt: 2026-12-18T13:14:52.768Z
+ok   source sizes: session-archive.ts 333, session-archive.test.ts 212 (10 tests), NativeWorkspacePage.ets 4648
+ok   helper imports only type SessionSummary (pure TS: no RPC/network/storage/UI/credential imports)
+ok   helper exports expected 8 functions (empty state, args, endpoint, frame, parse, classify, failure, partition)
+ok   page imports helper symbols (args/endpoint/parse/classify/partition/frame/empty state), not a second copy
+ok   all sdk.call sites = 5 (existing create/rename/prompt/cancel + exactly one archive call); archive write via dynamic endpoint only :: 959:sdk.call('session/create', buildSessionCreateArgs(group | 1220:sdk.call(endpoint, buildArchiveSessionArgs(targetId), 1 | 1424:sdk.call('session/rename', buildSessionRenameArgs(targe | 2173:sdk.call('session/prompt', args, 20000).then((outcome:  | 2249:sdk.call('session/cancel', args, 10000).then((outcome: 
+ok   submitArchive: one explicit sdk.call, one .then, one .catch, no loop/timer/auto-retry wording
+ok   submitArchive: guards archiveBusy/sdk/disposed, exact targetId, desired captured before call; no target truncation
+ok   submitArchive: outcome branches rejected/uncertain/malformed/readback; accepted array only shape-checked (not used as success); no optimistic close/hide
+ok   submitArchive: accepted ack used only for count message; fresh baseline is the readback (comment + call); wsFollow off -> failArchiveReadback
+ok   failArchiveReadback: only during busy+readback; sets uncertain and clears busy; says 未自动重试 + not success
+ok   finishArchiveReadback: guard busy+readback; present=!listLoaded||row present; classify with fresh wsFollow; verified-only success branch
+ok   finish verified: phase success + notice fields; archive does not switch view; restore last archived auto-returns default; no list reload/rename/delete
+ok   finish non-verified: missing -> missing; otherwise mismatch; still-archived/not-archived messages; no success wording in those branches
+ok   retryArchiveReadback: rejected/idle re-submits only via explicit call; uncertain/mismatch/missing only reopen follow (no sdk.call); no loop
+ok   retry label/click: rejected shows 重新归档/恢复; uncertain/mismatch/missing show 重新读取归档状态; readback-only gates click; primary disabled while busy; cancel disabled/guarded while busy
+ok   beginArchiveFromMenu: no RPC; desired=!sessionMenuArchived; closes menu, opens dialog, clears notice; no archivedIds/showArchived mutation
+ok   menu: archived rows hide rename and show 恢复会话/恢复说明; default rows show 重命名会话 + 归档会话; notes mention 无 session/delete (doc only); menu has no pin/archive-all/delete action
+ok   openSessionMenu guard includes archiveBusy/archiveOpen and archived flag from archivedIds; closeSessionMenu blocks while archive busy/open
+ok   row tap guard includes archiveOpen/archiveBusy; create blocked includes archiveBusy/archiveOpen; projectRenderKey includes showArchived/archivedIds/archiveBusy/archiveOpen/archivePhase
+ok   sessionBrowser: partition archived set; showArchived selects archived pool else active; archived view forces all filter; search still applied via buildSessionBrowser; setFilter/clear exit archived view
+ok   lists/summary: default total+projects; archived>0 variant active+archived+projects; archived view count; archived view filter line; empty archived view falls through to summary/footer only (ui-10)
+ok   success banner only archivePhase=success; title/message/buttons: 查看已归档 or 查看全部会话, 关闭; dismiss resets notice; notice view mutates only notice/showArchived/filter
+ok   menu overlays at root independent of listLoaded; archive dialog root after content; no new router/page/WebView component
+ok   workspace/follow open: buildMuxOpen(wsFollowId, "workspace/follow", {}) exactly; no {args:{}} double wrap; only 2 buildMuxOpen calls in page
+ok   startWorkspaceFollow: stops old first, guards disposed/phase, resets wsFollow empty + connecting, creates mux, unique stream id, sends on open, all callbacks token-guarded; failure only sets error
+ok   onWorkspaceFollowFailure: sets error, logs; only fails a readback; does NOT auto-reconnect or clear archivedIds
+ok   stopWorkspaceFollow: bumps wsToken, disposes mux once, clears id, state off; aboutToDisappear calls it; no timer/reconnect
+ok   handleWorkspaceFollowFrame: token/disposed guard; error/end fail; non-item ignored; invalid frame -> failure; only valid apply updates state/archivedIds; finish only baseline/replace during readback; archivedIds only from applied state
+ok   wiring: applyReport ready starts follow; refreshCurrent and backToList start follow only when !archiveBusy; refresh still loads session/list read-only; submit/retry start follow
+ok   pinnedSessionIds is never read/used by page UI (0 occurrences in page); only helper/tests consume it; local pin remains local
+ok   archiveNoticeCount only assigned/reset, never rendered (disclosed L9); no hidden success derived from it
+ok   existing source files/deps unchanged: feat diff = exactly 3 intended files; baseline..HEAD app/tests diff = same 3; no EntryAbility/ConversationView/composer/session-rename/session-browser/mux/deps touched
+ok   no new delete/pin/archive-all API calls in changed page: mentions only say rc.3 无 session/delete; archive endpoints live only in helper endpoint mapping
+ok   helper readback/failure copy says 未自动重试; page uncertain/mismatch/missing/retry paths also say 未自动重试; dialog says 只发一次 ... 拒绝/不确定不会自动重试
+note: static audit is source/regex-level (not a type-check/build); red did not rebuild. Known low observations: archived item timestamps are coerced to "" rather than strictly rejected (items not rendered); accepted ack array is not compared to desired (fresh baseline decides success); archiveNoticeCount assigned but not shown; archived chip count uses archivedIds.length while archived view summary uses visible intersection; final-09 and final-11 JPEG are byte-identical.
+FAIL count=0

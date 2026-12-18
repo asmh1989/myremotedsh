@@ -1,0 +1,23 @@
+== P1-04d red independent hash / manifest / history-seal audit ==
+capturedAt: 2026-12-18T13:19:58.714Z
+HEAD=0534c82df9fe8788c0f915e906e91cb65d852985 parent=bfe3300e6a4c80bf9b8b36910ead6b5e68f29962 baseline=2834024e1ab97209fb9e2158e3fe54eaf39300cd
+status="M docs/native-acceptance.md | ?? artifacts/native/P1-04d/red-audit/"
+commit=2026-12-18 21:09:54 +0800 docs(native): record P1 archive slice evidence
+ok   HEAD 0534c82; parent feat bfe3300; feat parent == baseline 2834024
+ok   baseline..HEAD 62 files: P1-04d 44 + 3 source/test + docs 3 + P1-03a/P1-04b/P1-04c/P2-04 only 3 files each (README/leak-scan/manifest); P2-01 untouched
+ok   HAP sha 98d7a7ba... / 3,398,419 B / mtime 21:01:37.329+08
+ok   hap-facts/device-facts/build carry final HAP, 9 s 255 ms/33 tasks 17+16, updateTime 1797598899320=21:01:39.320, Mission #136, 143/143; first build disclosed 2 candidates
+ok   red independent unit run 143 tests / 143 pass / 0 fail
+ok   source sizes/lines: archive 333, test 212/10 tests, page 4648; feat page numstat +734/-32; feat adds archive 333 + test 212
+P1-03a closure: entries=52 files=52 redEntries=16 bad=0 blobExact=52 blobLF=0 blobBad=0 uncovered=[] missing=[]
+P2-04 closure: entries=48 files=48 redEntries=12 bad=0 blobExact=43 blobLF=5 blobBad=0 uncovered=[] missing=[]
+P2-01 sealed: entries=66 files=66 redEntries=35 bad=0 blobExact=50 blobLF=16 blobBad=0 uncovered=[] missing=[]
+P1-04b closure: entries=44 files=44 redEntries=16 bad=0 blobExact=43 blobLF=1 blobBad=0 uncovered=[] missing=[]
+P1-04c closure: entries=55 files=55 redEntries=16 bad=0 blobExact=53 blobLF=2 blobBad=0 uncovered=[] missing=[]
+P1-04d author-only interim (red-audit excluded): entries=43 files=43 redEntries=0 bad=0 blobExact=43 blobLF=0 blobBad=0 uncovered=[] missing=[]
+ok   manifest counts/integrity: P1-03a 52, P2-04 48, P2-01 66, P1-04b 44, P1-04c 55, P1-04d author-only 43; all bad=0/blobBad=0/uncovered=0/missing=0
+ok   historical manifests unchanged except allowed README/leak-scan/manifest: diff vs baseline shows only those 3 files in P1-03a/P1-04b/P1-04c/P2-04, no evidence/red entries altered
+ok   P1-03/P1-04/P1-05 and all six P2 boxes remain unchecked; §4M added; prior §4L text not deleted (P1-04d only adds after it)
+ok   worktree only expected: M docs/native-acceptance.md (red backfill) + ?? artifacts/native/P1-04d/red-audit/; author files/HAP clean :: M docs/native-acceptance.md | ?? artifacts/native/P1-04d/red-audit/
+note: hash-check is run before/after red acceptance backfill; red-audit files and acceptance are uncommitted expected red products (43 author entries + red file count will be the lead closure manifest).
+FAIL count=0

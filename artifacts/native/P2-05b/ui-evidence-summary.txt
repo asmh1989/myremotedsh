@@ -8,7 +8,7 @@ device: HarmonyOS emulator dsh_remote_api26; 1320x2232; app com.asmh1989.dshremo
 - XML 84,411 B sha256 9371e207cc9c954f…; JPEG 202,001 B sha256 1e915770a4e8cd58….
 
 02-b-open (XML 03:41:57.548 +08; JPEG 03:41:58.002)
-- tapped B row (645,1953): header 撰写《排队》中文文章 / %TEMP%\dsh-p0-test\native-p04\b\same-name; 实时流 · 可发送; 事件 119 · 用户 7 · 助手 5 · 工具 14 · 隐藏 86; 第 1 页 · 67 ms; 实时连接; Session ID session-a2962f22-26a1-48ed-9564-266919f1d270.
+- tapped B row (645,1953): header 撰写《排队》中文文章 / %TEMP%\dsh-p0-test\native-p04\b\same-name; 实时流 · 可发送; 事件 119 · 用户 7 · 助手 5 · 工具 14 · 隐藏 86; 第 1 页 · 63 ms; 实时连接; Session ID session-a2962f22-26a1-48ed-9564-266919f1d270.
 - bottom: a 思考过程 row (展开) at y809; then **group summary `工具 · pwsh ×2`** @235,966 with badge **完成 2** @438,966 and 展开 @1209,966; then user bubble 请只回复：P2-04F 最终注入成功。 and reply P2-04F 最终注入成功。. No separate second pwsh card at this level; no `已调用`.
 - XML 84,992 B sha256 1fc78a253b2cb8aa…; JPEG 146,351 B sha256 76f4e88e856cc324….
 
@@ -26,5 +26,5 @@ device: HarmonyOS emulator dsh_remote_api26; 1320x2232; app com.asmh1989.dshremo
 
 notes:
 - Tap times not logged; XML/JPEG mtimes are after each ordered action (open B → 02; tap summary → 03; tap child → 04; back → 05). Do not infer exact tap timestamps.
-- No credentials/tokens/pairing code in captures; expected strings only (titles, session id, callId call_324881207fca483c9d8081e4, model vigo-dsv41-flash, preset standard, %TEMP% placeholder).
+- **D-2 capture scope**: B 完整模型（normalized surfaceOp）有 3 组同名 run ×2：[47,54,55]（tool47,reasoning54,tool55）、[72,80,81]（tool72,reasoning80,tool81）、[99,107,108]（tool99,reasoning107,tool108），另有单 tool23；5 捕获只覆盖底部 [99,107,108] 一组，其余两组未入捕获；分组同一纯函数/单测覆盖，设备仅证实底部一组。`n- No credentials/tokens/pairing code in captures; expected strings only (titles, session id, callId call_324881207fca483c9d8081e4, model vigo-dsv41-flash, preset standard, %TEMP% placeholder).
 - Device covers B two bottom pwsh cards folded across one 思考过程 row, all success (`完成 2`); mixed error/canceled/unknown/running group summaries are unit-test evidence only.

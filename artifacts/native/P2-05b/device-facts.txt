@@ -11,12 +11,12 @@ build/install/coldstart (+08):
 
 device/UI facts (final build2 captures):
 - 5 captures: 01-coldstart-list (XML 03:41:54.584/JPEG 55.042), 02-b-open (57.548/58.002), 03-group-expanded (03:42:02.294/02.750), 04-card-expanded (07.275/07.760), 05-final-list (10.177/10.652). 5 JPEG + 5 XML; all JPEG 1320x2232; 5/5 unique; no PNG. See ui-evidence-summary.txt for sizes/sha.
-- B: session-a2962f22-26a1-48ed-9564-266919f1d270; title 撰写《排队》中文文章; events 119/用户 7/助手 5/工具 14/隐藏 86; 实时流 · 可发送; 实时连接; 第 1 页 · 67 ms; Preset standard · 已锁定; vigo-dsv41-flash · Low; empty composer; 发送 disabled.
+- B: session-a2962f22-26a1-48ed-9564-266919f1d270; title 撰写《排队》中文文章; events 119/用户 7/助手 5/工具 14/隐藏 86; 实时流 · 可发送; 实时连接; 第 1 页 · 63 ms; Preset standard · 已锁定; vigo-dsv41-flash · Low; empty composer; 发送 disabled.
 - 02: bottom shows 思考过程 @809, then group summary `工具 · pwsh ×2` @235,966 with `完成 2` @438,966 and 展开 @1209,966; user bubble + reply below; no separate second pwsh card, no 已调用.
 - 03: tap summary (250,966) → summary 收起; children: 工具 · pwsh @233,1105 完成 展开; 思考过程 @207,1238 展开; 工具 · pwsh @233,1371 完成 展开; parent 思考过程 @183,809 above; events 119 unchanged. Reasoning between tools is folded into group and restored in order.
 - 04: tap first child (250,1105) → child 收起; 调用 ID call_324881207fca483c9d8081e4 @108,1212; 参数 @108,1275; group still expanded. Host baseline P2-04f/host-after.json: tool/call seq99 callId call_324881207fca483c9d8081e4, tool/result seq102 same toolCallId isError=false; 7 pwsh calls (seq23/47/55/72/81/99/108)+7 results (seq26/50/58/75/84/102/111), all success = 14 tool entries.
 - 05: back → list 24 会话; B title unchanged; 刷新于 12-19 03:42 · 53 ms. 01 list: 24 会话; 刷新于 12-19 03:41 · 124 ms.
-- 设备动作仅：冷启动、打开 B、展开摘要、展开首个子卡、返回；无 prompt/steer/stop/remove/edit/rename/model/preset/workspace 写、无 Toggle、无草稿/Asset Store、A 未动；无队列/草稿新建。
+- **D-2 捕获范围**：B 完整模型（normalized surfaceOp）有 3 组同名 run ×2：[47,54,55]（tool47,reasoning54,tool55）、[72,80,81]（tool72,reasoning80,tool81）、[99,107,108]（tool99,reasoning107,tool108），另有单 tool23；5 捕获只覆盖底部 [99,107,108] 一组，其余两组未入捕获；分组同一纯函数/单测覆盖，设备仅证实底部一组。`n- 设备动作仅：冷启动、打开 B、展开摘要、展开首个子卡、返回；无 prompt/steer/stop/remove/edit/rename/model/preset/workspace 写、无 Toggle、无草稿/Asset Store、A 未动；无队列/草稿新建。
 
 Host/home facts:
 - no new Host snapshot; baseline P2-04f/host-after.json (B events 119, idle, queue []); P2-05b sends 0 app RPC writes; UI events 119 matches baseline. No helper pairing; no new pairRemote/credential journal write expected. P2-05a R-L1 historical; not repeated.

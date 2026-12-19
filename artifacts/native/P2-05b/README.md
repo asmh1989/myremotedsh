@@ -1,6 +1,6 @@
 # P2-05b / P2-05 — 连续同类工具调用摘要合并（可展开）作者证据（P2-05 切片；实验预览；不勾 P2-05）
 
-> **状态（author v1；2026-12-19 03:43 +08；待 red 独立复核；仅切片；不计完成）**：仅 P2-05 切片；**不计 P2-05 完整 / P2-04 完成**；P2/P1-05 复选框保持 `[ ]`；不默认 native。在 P2-05a（callId 精确配对 + 五态 + turnRunning 接线）之上新增**连续同类工具摘要合并（可展开）**：B 底部两张 `工具 · pwsh` 卡（中间夹 1 条 `思考过程`）折叠为 `工具 · pwsh ×2` + `完成 2`；点摘要展开恢复原顺序（工具、思考、工具）；点首个子卡仍显示 `调用 ID call_324881207fca483c9d8081e4` + 参数。**view-only grouping**：`buildConversation`/模型 items/keys/toolCount 不变；不新增 RPC/Host 写。2 builds / 2 installs / 2 cold starts；build1（仅严格相邻分组）在 B 上不触发→作者改为折叠中间 reasoning 行后 build2 最终；build1 不保留为最终证据。最终 HAP `f34676a6…` / 4,067,229 B / 03:41:47.280；5 捕获 03:41:54–03:42:10 全 build2；单测 **260/260（25 文件）**、focused **23/23**；leak 0/1（19 文本；5 JPEG+5 XML 1320×2232/5 唯一）；无 Host 写/新快照/pairing；home stat-only 57/57 同。**待 red 独立复核**。
+> **状态（author v2（D-1/D-2/D-3 doc 修正）；2026-12-19 03:54 +08；red 复核中（checks 0 must-fix；待 red 终稿/notes）；仅切片；不计完成）**：仅 P2-05 切片；**不计 P2-05 完整 / P2-04 完成**；P2/P1-05 复选框保持 `[ ]`；不默认 native。在 P2-05a（callId 精确配对 + 五态 + turnRunning 接线）之上新增**连续同类工具摘要合并（可展开）**：B 底部两张 `工具 · pwsh` 卡（中间夹 1 条 `思考过程`）折叠为 `工具 · pwsh ×2` + `完成 2`；点摘要展开恢复原顺序（工具、思考、工具）；点首个子卡仍显示 `调用 ID call_324881207fca483c9d8081e4` + 参数。**view-only grouping**：`buildConversation`/模型 items/keys/toolCount 不变；不新增 RPC/Host 写。2 builds / 2 installs / 2 cold starts；build1（仅严格相邻分组）在 B 上不触发→作者改为折叠中间 reasoning 行后 build2 最终；build1 不保留为最终证据。最终 HAP `f34676a6…` / 4,067,229 B / 03:41:47.280；5 捕获 03:41:54–03:42:10 全 build2；单测 **260/260（25 文件）**、focused **23/23**；leak 0/1（19 文本；5 JPEG+5 XML 1320×2232/5 唯一）；无 Host 写/新快照/pairing；home stat-only 57/57 同。**待 red 独立复核**。
 
 ## 1. 实现
 - `app/entry/src/main/ets/core/protocol/conversation.ts`：新增 export `ConversationToolGroup { key; name; count; summary; items }` 与 `groupConversationItems(items)`（view-only）。规则：从 tool 开始收集同名 tool run；**允许中间 `reasoning` 行**（折叠进 group，展开按原顺序渲染）；其他 kind 或不同工具名中断；**尾部 reasoning 不吞**（trim 回最后一个 tool）。run 内 tool 数≥2 → group；否则单行。`count` = tool 数（不含 reasoning）；`items` = 原 item 顺序（tool + 折叠的 reasoning）；`name` = 工具名；`key = toolgroup-<name>-<firstSeq>-<toolCount>-<runLength>-<running,error,canceled,unknown,success counts>`（状态变化→key 变→摘要行重建）。`summary` = 运行中/失败/已取消/未知/完成 的非零计数（固定顺序；如 `完成 2`、`失败 1 · 完成 1`），基于 `ConversationTool.state` 五态，不发明状态。非 group 行（单 tool/非 tool）key = 原 `item.key` 完全一致，count=1，items=[item]。
@@ -22,7 +22,7 @@
 | # | 文件 | XML mtime / JPEG mtime (+08) | JPEG / XML size | JPEG sha256 prefix / XML sha256 prefix | 实见 |
 |---|---|---|---|---|---|
 | 01 | `01-coldstart-list.jpeg/.xml` | 03:41:54.584 / 55.042 | 202,001 / 84,411 | `1e915770a4e8cd58` / `9371e207cc9c954f` | 冷启动列表：共 24 个会话 · Host 项目 2 个 · 未分组 18；`刷新于 12-19 03:41 · 124 ms`；B 行 `撰写《排队》中文文章`；P2-04C 模型行存在 |
-| 02 | `02-b-open.jpeg/.xml` | 03:41:57.548 / 58.002 | 146,351 / 84,992 | `76f4e88e856cc324` / `1fc78a253b2cb8aa` | 打开 B：事件 119 · 用户 7 · 助手 5 · 工具 14 · 隐藏 86；`第 1 页 · 67 ms`；底部 `思考过程` @809，然后 **`工具 · pwsh ×2` @966 + `完成 2` + `展开`**；下方 user bubble `请只回复：P2-04F 最终注入成功。` + 回复；无第二张独立 pwsh 卡 |
+| 02 | `02-b-open.jpeg/.xml` | 03:41:57.548 / 58.002 | 146,351 / 84,992 | `76f4e88e856cc324` / `1fc78a253b2cb8aa` | 打开 B：事件 119 · 用户 7 · 助手 5 · 工具 14 · 隐藏 86；`第 1 页 · 63 ms`；底部 `思考过程` @809，然后 **`工具 · pwsh ×2` @966 + `完成 2` + `展开`**；下方 user bubble `请只回复：P2-04F 最终注入成功。` + 回复；无第二张独立 pwsh 卡 |
 | 03 | `03-group-expanded.jpeg/.xml` | 03:42:02.294 / 02.750 | 145,322 / 96,205 | `35b4130deb7c39a1` / `c165e39f7e801f75` | 点摘要 (250,966)：摘要 `收起`；原顺序子项：`工具 · pwsh` @1105 完成 展开；`思考过程` @1238 展开；`工具 · pwsh` @1371 完成 展开；父 `思考过程` @809 仍在；events 119 |
 | 04 | `04-card-expanded.jpeg/.xml` | 03:42:07.275 / 07.760 | 202,432 / 94,535 | `2249e3c7e5188a72` / `635ab2a1e2214e92` | 点首个子卡 (250,1105)：子卡 `收起`；`调用 ID call_324881207fca483c9d8081e4` + `参数`；group 仍展开；callId 对应 Host seq99/102 同 id；长参数使结果区在视口下方 |
 | 05 | `05-final-list.jpeg/.xml` | 03:42:10.177 / 10.652 | 201,934 / 84,535 | `5efbf8bc2b69bb9b` / `de272134c87f5ccf` | 返回列表：24 会话；`刷新于 12-19 03:42 · 53 ms`；B 标题不变；无 prompt/队列/草稿/Toggle |
@@ -38,10 +38,10 @@
 - **R-L1 同族**：group 展开态为局部 `@State`；group key 含状态计数，状态变化会折叠 group；子卡展开态局部、状态变化重建折叠（P2-05a R-L1 已接受）。静态 02/03/04 不受影响；后续可提升展开态。
 - **折叠 reasoning**：为在 B 上可演示，同名工具间仅 `reasoning` 行折叠进 group（展开按原顺序恢复）；assistant/user/notice/error/unknown 或不同工具名会中断。折叠时 reasoning 不可见（展开可见），已披露。
 - **设备覆盖**：仅 B 底部 2 张 pwsh（中间 1 条思考），全成功 `完成 2`；混合 error/canceled/unknown/running 摘要、不同名/分隔/尾部 reasoning 仅单测；无失败注入/Host 写/实时 pending group 捕获。
-- **未做（P2-05 完整）**：问题单选/多选/文字/跳过、Agent 审批、跨名/全局同 turn 分组、耗时/重试/取消工具、组级复制/重跑；P2-05 不勾；P2-04 完整未完成。
+- **D-2 捕获范围披露**：B 完整模型（normalized surfaceOp）有 3 组同名 run ×2：[47,54,55]（tool47,reasoning54,tool55）、[72,80,81]（tool72,reasoning80,tool81）、[99,107,108]（tool99,reasoning107,tool108），另有单 tool23；5 捕获只覆盖底部 [99,107,108] 一组，其余两组未入捕获；分组同一纯函数/单测覆盖，设备仅证实底部一组。`n- **未做（P2-05 完整）**：问题单选/多选/文字/跳过、Agent 审批、跨名/全局同 turn 分组、耗时/重试/取消工具、组级复制/重跑；P2-05 不勾；P2-04 完整未完成。
 - build1 为作者设计迭代（非 red must-fix；无 Host 写）；不保留为最终证据；2 builds/2 installs/2 cold starts 已披露；build1 01/02 captures 不保留，最终 01–05 全 build2。
 
-## 7. 提交链（author v1 state）
+## 7. 提交链（author v2 state）
 - 基线 `f39bef3e00f4fe335d1c7b4fe676705c57c016ab`（P2-05a final record，03:39:46；P2-05a 完整收口/红队两轮/closure/final 历史见 `../P2-05a/README.md`，不改）
 - feat `3b95e74d20032b30be72336244fc7971f2268ed2`（03:42:20；3 files +282/−3：conversation.ts、ConversationView.ets、conversation.test.ts）
 - author v1 证据（本提交；docs/evidence + P2-05b 证据 + manifest；待 red 独立复核）→ red 首轮 → 修复（如有）→ red 终稿 → lead closure → red closure-check → final record。

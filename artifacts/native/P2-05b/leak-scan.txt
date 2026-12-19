@@ -1,5 +1,5 @@
 == P2-05b author leak / evidence-hygiene scan ==
-generatedAt: 2026-12-18T19:44:21.899Z
+generatedAt: 2026-12-19T09:14:20.367Z
 text files scanned: 19 (P2-05b evidence + changed docs/sources/tests; excludes scanner output, manifest, XML dumps and red-audit)
 images in P2-05b: 5 JPEG; PNG in dir: 0; XML dumps: 5
 image bytes are not text-scanned; retained build2 JPEGs show session B list/open, two completed pwsh tool cards, expanded tool card with callId call_324881207fca483c9d8081e4, and list after back; model vigo-dsv41-flash / preset standard; no credentials/tokens

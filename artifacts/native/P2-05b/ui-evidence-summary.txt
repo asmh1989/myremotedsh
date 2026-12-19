@@ -26,5 +26,6 @@ device: HarmonyOS emulator dsh_remote_api26; 1320x2232; app com.asmh1989.dshremo
 
 notes:
 - Tap times not logged; XML/JPEG mtimes are after each ordered action (open B → 02; tap summary → 03; tap child → 04; back → 05). Do not infer exact tap timestamps.
-- **D-2 capture scope**: B 完整模型（normalized surfaceOp）有 3 组同名 run ×2：[47,54,55]（tool47,reasoning54,tool55）、[72,80,81]（tool72,reasoning80,tool81）、[99,107,108]（tool99,reasoning107,tool108），另有单 tool23；5 捕获只覆盖底部 [99,107,108] 一组，其余两组未入捕获；分组同一纯函数/单测覆盖，设备仅证实底部一组。`n- No credentials/tokens/pairing code in captures; expected strings only (titles, session id, callId call_324881207fca483c9d8081e4, model vigo-dsv41-flash, preset standard, %TEMP% placeholder).
+- **D-2 capture scope**: B 完整模型（normalized surfaceOp）有 3 组同名 run ×2：[47,54,55]（tool47,reasoning54,tool55）、[72,80,81]（tool72,reasoning80,tool81）、[99,107,108]（tool99,reasoning107,tool108），另有单 tool23；5 捕获只覆盖底部 [99,107,108] 一组，其余两组未入捕获；分组同一纯函数/单测覆盖，设备仅证实底部一组。
+- No credentials/tokens/pairing code in captures; expected strings only (titles, session id, callId call_324881207fca483c9d8081e4, model vigo-dsv41-flash, preset standard, %TEMP% placeholder).
 - Device covers B two bottom pwsh cards folded across one 思考过程 row, all success (`完成 2`); mixed error/canceled/unknown/running group summaries are unit-test evidence only.

@@ -132,6 +132,11 @@ a8f0180dec2ee99bea0ddb89cc0e0842781a364f8e4f5e3bb1bd172514932b65  p1-05-r18-812-
 f6d6f1d53fbbce04a6731fc3de180526d4cad4635bebbaa3ca2a3f1c1a149564  p1-05-r18-812-theme-light-history.png
 e9a3d48f37e0fa67fb2ef1f629ed67ec573d7037ef7fcb7e895580ca071a0500  p1-05-r18-812-theme-light-history.xml
 a927a36ccb8cfb383bc99e2b699af90c287d404440e501404a675f8ed8f53688  p1-05-r18-812-theme-light-settings.xml
+e293454e9fc1e63258f69cee47cc8b308096d99e2cbb6dec2e346763c62a99a5  p1-05-r18-anchor-foreground-after.png
+d183da7e8b9af1ea809867810d2bf5bfbde81551b3e814ebc6a0d20f560f1bdc  p1-05-r18-anchor-foreground-after.xml
+8e1158a80070bc2a2fa47d1fde178c1081b9ed91382e5f5305d51edf7ac73dd7  p1-05-r18-anchor-foreground-before.xml
+f31c04733b6b27105bc0e2bdc7ef12d8d177c920595f6204e6d03061c6770960  p1-05-r18-anchor-foreground-ledger.txt
+da17924657f1beab8c8ab8c5552244288cf6f825c2b85323f7bc77c86f1fefda  p1-05-r18-anchor-foreground-times.txt
 b8f4c9502706fb27a31d263d8663405353154033c7e5e3291c99bde0fe96cfba  p1-05-r18-darkfont-baseline.xml
 ade3748fc5987209d1eac3040116bea0a3e4f521f2e50532e63b4e652d3d1b1b  p1-05-r18-darkfont-font145.png
 c5ad4aab81f7cb83022f2bb51bbdc6722db9949d201e15fe640ddda28b7da5ae  p1-05-r18-darkfont-font145.xml

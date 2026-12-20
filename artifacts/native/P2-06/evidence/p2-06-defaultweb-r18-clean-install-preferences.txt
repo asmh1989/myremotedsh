@@ -1,0 +1,4 @@
+{"recent":1,"lastOrigin":"http://2.0.1.2:3093","lastAuthority":"2.0.1.2:3093","autoReconnect":true,"workspaceMode":"web","loginTag":"<12hex redacted>","themeMode":"system","reduceMotion":false,"saveDraftsLocal":false}
+prefsBytes=603
+prefsSHA256=cc923d1bfcd4e3f561a89de5c79ed6d50c73e0fd98cdf49c7702fe24ad7b4fc3
+preferencesDir=only dsh_remote_preferences + .lock; dsh_remote_composer_drafts absent

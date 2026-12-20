@@ -1,0 +1,16 @@
+P2-04 r22 large-file memory-safety fix — build / install / unit facts
+
+Date 2026-12-20 15:07–15:12 +08 (Round54). Windows, original3093 host running not restarted.
+Source commit c978f9c (7 files, +365/-30): fix(native): bound ordinary-file reads and upload memory. HEAD after code commit c978f9c. No docs/artifacts or tools/native-p105 included. Source follows R53 cff72fe/r21 5865fa9.
+
+Unit: `node C:\Users\sun\AppData\Roaming\fnm\aliases\default\node.exe --test tests/unit/*.test.ts` exit0; tests494/pass494/fail0/cancelled0/skipped0/todo0; duration_ms655.7489. Full log p2-04-file-memory-r22-unit-tests.log. Independent read-only audit reran494 pass and no static must-fix in fix (notes included).
+
+Build cwd D:\git\myremotedsh\app:
+`hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon -p properties.enableSignTask=false`
+exit0; hvigor BUILD SUCCESSFUL in 10 s 962 ms (outer elapsed11691ms); final log p2-04-file-memory-r22-hvigor-build.log. The final candidate removed an explicit fileIo.ReadOptions annotation that ArkTS kit namespace does not export and uses an inline `{ length: want }` object; compile then succeeded with only pre-existing warnings. An intermediate offset:total was also removed because SDK ReadOptions.offset is relative to the advancing filePointer; device 2.5MiB multi-read hash below confirms sequential no-offset reading works.
+
+HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap; size5,053,515 bytes; mtime2026-12-20 15:09:17.612; SHA-256 321b251d494a7704dcdcfee0583ccf54bc3206031c540daff0936b9253f2e6f4. Previous installed r21 was a8e61284…/5,042,767 bytes; replaced, not removed from evidence.
+
+Install: `hdc install -r app\entry\build\default\outputs\default\entry-default-unsigned.hap` exit0, wall1164ms, completion15:09:24.694; "install bundle successfully". Cold `aa start -a EntryAbility -b com.asmh1989.dshremote` success. r54-00 device dump original3093 list20, so pairing/list preserved across r21→r22. Original3093 PID6344 remained alive pending0.
+
+Final after-test state: r22 installed (321b251d); device back original3093 list20 (r54-13), eth0 inet10.0.2.15, c6a session183 events unchanged; device fixtures removed; original Host PID6344 alive pending0. P2-04 remains NOT ACCEPTED (r22 closes the static large-file memory must-fix but other acceptance gaps and remote-reference definition remain).

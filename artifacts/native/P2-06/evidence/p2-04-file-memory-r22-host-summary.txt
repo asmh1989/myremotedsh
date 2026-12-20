@@ -1,0 +1,9 @@
+P2-04 r22 large-file focused test — Host summary (Round54)
+
+Original3093 Host PID6344 alive pending0, session c6a99749. No new message/turn in R54; before and after device tests c6a records183 cursor182 lastSeq182 hasMorefalse (turn14 ended seq182). Host snapshot saved host-after.json.
+
+Host attachments/v1 file-object inventory before rejected oversized/aggregate attempts and after successful uploads:
+- p2-04-file-memory-r22-host-attachments-before.txt: 5 files — R52 original JPG c5c423d8… (536871B file + file-objects), R53 original txt4dba3a26… (116B file + file-objects), R49 normalized image d3a5360e… (230330B objects).
+- After successful r54-large-2m.txt upload:7 files. Added attachments/v1/files/b4/b446e18920a06df023cc0fec2d7adab8f6d171a116188f2e8582c4684c87e3a2/r54-large-2m.txt and attachments/v1/file-objects/b4/b446e189… each2621440B mtime2026-12-20 15:10:18.864 local-time, both SHA256 b446e18920a06df023cc0fec2d7adab8f6d171a116188f2e8582c4684c87e3a2 equal local fixture.
+- After selecting oversized r54-over50m.txt (52428801B), inventory remained5 (byte-for-byte names/lengths equal before); after49MiB aggregate rejection with2.5MiB ready draft present, inventory remained7 equal. No file/file-object or event for rejected inputs. Final host-attachments-after.txt7. ls of device Documents confirmed all three r54-* removed before final state.
+- Original session events unchanged183; no upload request/response/model turn was issued by accepted draft because it was removed locally before send. No auto retry or message appears.

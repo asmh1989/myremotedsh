@@ -1,0 +1,11 @@
+R54 independent read-only audit — r22 large-file memory/timeout fix (not device evidence)
+
+Agent p204-file-memory-fix-audit reviewed uncommitted diff at cff72fe (now committed c978f9c), reran full unit tests independently 494/494 pass, and checked the recorded r22 HAP SHA-256 321b251d… exists. It did not edit files or operate device.
+
+Conclusion: no correctness / regression / static must-fix found. R53 MF-1 can be closed with reservations.
+Confirmed by reading NativeWorkspacePage6860-6920: stat and budget check happen before one stat.size buffer allocation; one reused1MiB async fileIo.read without offset; each await has dispose/pick-token/session/screen guards; short read/EOF rejected, zero-byte valid, finally closes fd. Local budget covers every kind:file draft across all sessions and every status; budget rechecked synchronously at add point. SDK only ordinary-file upload uses size-aware timeout; image path remains60s.50MiB→620s,780s cap.
+Caveats:
+-50MiB per-file /50MiB total /20 drafts are extra CLIENT local feature limits, not Host admission; copy says so. Must get product acceptance; cannot claim every file Host would accept can be picked/sent via phone.
+- Ready drafts with no retained source bytes still count toward total (conservative); images do not count in file budget.
+-620s is also used as connectTimeout; offline/drop could wait ~10min. readTimeout is not an application-level hard total-duration deadline.
+-The independent494 tests cover helper boundaries and static wiring (ordering/copy/no readSync/no offset etc.), not runtime race/short-read/zero-byte/fault behavior. Device R54 covered only successful2.5MiB multi-chunk hash, >50MiB rejection and aggregate-budget rejection, not every defensive branch.

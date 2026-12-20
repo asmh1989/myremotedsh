@@ -1,0 +1,8 @@
+R46 canceled-state fix HAP installation / device package record
+
+Build/source: 7418171; HAP SHA-256 116dc1d218005c2e6ea8ad74f0d3789451c09fb6cf4be2d18fb9830911e5dd81; 5,010,862 bytes.
+Command: hdc install -r app\entry\build\default\outputs\default\entry-default-unsigned.hap
+Result: exitCode 0, elapsedMs 950; device message "install bundle successfully." over the previous installed package (old f86db89f HAP).
+Package: com.asmh1989.dshremote; EntryAbility. bm dump versionName 0.1.0; updateTime 1797747035591 = 2026-12-20 14:10:35.591 +08.
+Post-install launch: EntryAbility started; native list r46-00 showed original3093 2.0.1.2:3093, 共 20 个会话 · 未分组 20, 空对话 9. No re-pair. Original Host PID6344 stayed alive, pending0.
+This record reflects the observed install/launch commands (not a new release acceptance).

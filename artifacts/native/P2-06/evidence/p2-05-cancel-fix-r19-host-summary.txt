@@ -1,0 +1,11 @@
+R46 current r19 HAP canceled-state fix — Host event summary (sanitized)
+session-c6a99749-de0f-4e58-95c6-dba6e19ea108; final records 112, hasMore false, cursor 111. New HAP 116dc1d218005c2e6ea8ad74f0d3789451c09fb6cf4be2d18fb9830911e5dd81 built from 7418171 and installed at updateTime1797747035591. 
+PRE-FIX reference (same session, R45 HAP f86db89f): seq97 tool/result call_5a7aed196cdc438abdef07f1 isError=true "Error: tool call aborted" error AbortError/ABORTED; seq99 turn/end aborted/user; previous HAP UI showed 失败.
+POST-FIX historical reread (no Host rewrite; record count stayed100 before turn7): r46-01 shows 工具·pwsh / 已取消 for seq97; r46-02 expanded the same call_5a7aed196cdc438abdef07f1, args Start-Sleep -Seconds 30 + Write-Output R45-CANCEL-DONE, 错误结果 Error: tool call aborted.
+  seq94 2026-12-20T06:06:47.210Z tool/call {"turn":6,"step":1,"callId":"call_5a7aed196cdc438abdef07f1","name":"pwsh","arguments":"{\"command\":\"Start-Sleep -Seconds 30; Write-Output R45-CANCEL-DONE\",\"description\":\"Sleep thirty seconds then output marker\",\"timeoutMs\":60000}"}
+  seq97 2026-12-20T06:06:52.358Z tool/result isError=true error={"name":"AbortError","code":"ABORTED"}
+NEW live turn7 after fixed HAP: seq106 2026-12-20T06:11:21.451Z tool/call {"turn":7,"step":1,"callId":"call_c853c8e33710433fb2c68c49","name":"pwsh","arguments":"{\"command\":\"Start-Sleep -Seconds 30; Write-Output R46-CANCEL-DONE\",\"description\":\"Sleep thirty seconds then output marker\",\"timeoutMs\":60000}"}
+  seq109 2026-12-20T06:11:25.787Z tool/result isError=true text="Error: tool call aborted" error={"name":"AbortError","code":"ABORTED"}
+  seq111 2026-12-20T06:11:25.788Z turn/end {"turn":7,"reason":{"kind":"aborted","reason":{"kind":"user"}}}
+UI after stopping turn7: r46-04 at~2.01s event108 user7 assistant5 tool13 hidden79 shows 工具·pwsh / 运行中 + DSH正在回复·可停止 + 停止; after clicking stop r46-05/.06 stable event112 user7 assistant5 tool14 hidden81 page46ms shows 工具·pwsh / 已取消 (not 失败), preview 错误：Error: tool call aborted, plus 本轮已停止 notices; r46-07 expanded shows callId call_c853c8e33710433fb2c68c49 + Start-Sleep30 args + Error result.
+Result: Host ABORTED tool/result now maps to distinct 已取消 on current r19 HAP; other isError codes remain 失败 (unit test) and previous five-state paths remain tested (487/487). Original3093 returned to list20, pending0, PID6344 alive.

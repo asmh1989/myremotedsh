@@ -1,0 +1,23 @@
+MF-2 A5 A/B draft-isolation switching timing (2026-12-20, +08)
+========================================================================
+Windows file mtimes. No send or Host mutation happened in this run.
+
+Session A = session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 (MF2-SAFE-20261220-1606), event151 / human15 baseline.
+Session B = session-c6a99749-de0f-4e58-95c6-dba6e19ea108 (Approval-gated pwsh temp file write), event183 / human14 baseline.
+Both on the same ba2990d HAP / isolated Host / app PID 4202; saving ON.
+
+ 17:18:25.864  start-ui: A loaded, TextArea empty, Toggle ON
+ 17:18:34.686  01-a-saved-ui / 17:18:35.064 png: A TextArea MF2-ISOA-A2-20261220T1723 (25 chars), footer 已加密保存
+ 17:18:35.278  host-a-00-baseline: cursor150 records151 human15 marker0, 15 rpcIds all 1
+ 17:18:40.702  02-list-ui / 17:18:41.063 png: Back to list (MF2 session row + B row)
+ 17:18:50.495  03-b-start-ui / 17:18:50.811 png: opened B using its row center; TextArea empty; 本机保存已开启
+ 17:18:55.263  host-b-00-baseline: cursor182 records183 human14 marker0, 14 rpcIds all 1
+ 17:19:01.539  04-b-saved-ui / 17:19:01.929 png: B TextArea MF2-ISOB-B2-20261220T1724 (25 chars), footer 已加密保存
+ 17:19:08.727  05-list-after-b-ui: Back to list
+ 17:19:11.831  06-a-restored-ui / 17:19:12.212 png: reopened A; only MF2-ISOA-A2-20261220T1723; no B text
+ 17:19:14.722  07-list-after-a-ui: Back to list
+ 17:19:17.820  08-b-restored-ui / 17:19:18.214 png: reopened B; only MF2-ISOB-B2-20261220T1724; no A text
+ 17:19:22.667/.818  host-a/b-01-after: both unchanged from baselines; marker0; all rpcIds 1
+ 17:19:29.053  09-b-cleared-ui: tapped 清除 in B; B TextArea empty; 已清除本机保存的草稿; Toggle ON
+ 17:19:33.254  10-a-after-clear-ui / 17:19:33.569 png: A reopened; TextArea empty; 本机保存已开启 · 草稿将按会话加密保存
+ 17:19:36.303/.437  host-a/b-02-final: zero Host delta throughout

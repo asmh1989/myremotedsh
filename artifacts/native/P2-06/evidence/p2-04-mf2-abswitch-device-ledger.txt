@@ -1,0 +1,121 @@
+MF-2 A5 A/B session draft-isolation — device subcase
+Author self-test, NOT independent acceptance. MF-2 remains OPEN.
+============================================================================
+When: 2026-12-20 17:18:25–17:19:36 +08 (Asia/Shanghai)
+Candidate: production source ba2990d; docs HEAD was 97538fe before this addendum.
+HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+     sha256 9731dd8aef5edbc0be58db14c6c5ae5a74237f7bc994576420342d862bd0f455
+     5,160,631 B. No source, build or install change was made for this run.
+Device: emulator hdc target 127.0.0.1:5555, package com.asmh1989.dshremote,
+        app PID 4202 throughout.
+Host: isolated http://2.0.1.2:3093, PID 6344, runtime %TEMP%\dsh-native-p205.
+Same login/connection throughout; no logout or re-pair.
+Session A: session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 (MF2-SAFE-20261220-1606).
+           Baseline cursor150 / records151 / human15, all15 rpcIds=1, event151 loaded.
+Session B: session-c6a99749-de0f-4e58-95c6-dba6e19ea108
+           (Approval-gated pwsh temp file write), a different existing session.
+           Baseline cursor182 / records183 / human14, all14 rpcIds=1, event183 loaded.
+本机保存 ON throughout this run. No send was invoked and no Host count changed.
+Count-only snapshots use tools/native-p206/mf2-truth.mjs; no credentials appear.
+
+What was tested
+---------------
+This is an A5 A/B session-switch isolation instance with two distinct saved
+drafts on the same login. It checks that switching A→B→A→B through the real
+session list restores only the selected session's saved draft, does not show
+the other session's text, and that clearing drafts does not revive old text.
+It does NOT cover an uncertain/pending guard across sessions, attachments,
+logout/re-pair, save-off across sessions, or a 20-switch stress run.
+
+Sequence
+--------
+A) 17:18:25.864 start-ui: session A loaded (event151), empty TextArea,
+   Toggle 本机保存 checked=true.
+   At 17:18:34.686 A's draft was saved after UI input:
+     TextArea exactly "MF2-ISOA-A2-20261220T1723" (25 chars)
+     footer "25 字 · 已加密保存本机（超长/超量仅本次运行）"
+     Toggle checked=true.
+   Files p2-04-mf2-abswitch-01-a-saved-ui.json / -01-a-saved.png.
+   host-a-00-baseline at 17:18:35.278: cursor150/records151/human15, marker0,
+   15 rpcIds all 1. (The test marker is not a Host marker; no prompt.)
+
+B) 17:18:40.702: Back returned to the real session list (02-list-ui/.png).
+   We tapped the actual clickable row for B (bounds [87,1846][1233,2015],
+   title Approval-gated pwsh temp file write) at center (660,1930).
+   At 17:18:50.495 B loaded (event183/用户14/助手12/工具18/隐藏133) and its
+   TextArea was EMPTY: no A marker. Footer was
+   "本机保存已开启 · 草稿将按会话加密保存", Toggle true
+   (03-b-start-ui.json/.png).
+   host-b-00-baseline at 17:18:55.263: cursor182/records183/human14, marker0,
+   14 rpcIds all 1.
+
+C) At 17:19:01.539 B's own draft was saved:
+     TextArea exactly "MF2-ISOB-B2-20261220T1724" (25 chars)
+     footer "25 字 · 已加密保存本机（超长/超量仅本次运行）", Toggle true
+   (04-b-saved-ui.json/.png).
+
+D) 17:19:08.727 Back to list; reopened A through its row center (660,1737) at
+   17:19:11.831. A shows event151, TextArea exactly its A marker and footer
+   25字 saved; B marker does not appear (06-a-restored-ui.json/.png).
+   Then Back (17:19:14.722) and reopened B at 17:19:17.820: B shows event183,
+   TextArea exactly its B marker and footer 25字 saved; A marker does not
+   appear (08-b-restored-ui.json/.png).
+   Host snapshots at 17:19:22.667/.818 (host-a/b-01-after) are identical to
+   their baselines: A cursor150/records151/human15, B cursor182/records183/
+   human14, marker0, each session's rpcIds all 1.
+
+E) Cleanup: in B, at 17:19:29.053 after tapping the visible 清除 control, B's
+   TextArea is empty, UI shows "已清除本机保存的草稿", Toggle true
+   (09-b-cleared-ui.json). We then reopened A at 17:19:33.254: A's TextArea
+   is also empty, UI shows "本机保存已开启 · 草稿将按会话加密保存", Toggle
+   true (10-a-after-clear-ui.json/.png). Clearing did not revive the old A
+   text; both drafts were removed from the saved set.
+   host-a/b-02-final at 17:19:36.303/.437 are still A cursor150/records151/
+   human15 and B cursor182/records183/human14, all rpcIds=1.
+
+What this establishes
+---------------------
+On the same final HAP/login, a saved draft in session A is not shown when B is
+opened through the session list, and vice versa; after switching back, each
+session restores exactly its own 25-char draft and saved footer. The four
+Host snapshots (before/after for both sessions) are unchanged, since this run
+only typed locally and never tapped Send. After 清除 in B, reopening A shows
+empty input rather than the old saved A text. This is device evidence for
+per-session draft selection isolation on a normal A/B switch, and for no
+resurrection after clear.
+
+Limits
+------
+- Only saved-draft text isolation for two sessions (A↔B, three UI switches:
+  A→B→A→B) is covered. It is NOT the full A5 matrix: no pending/unconfirmed
+  guard in A while operating B, no attachment draft isolation, no save-off
+  memory handoff between sessions, no old-snapshot/async overlap, no 20-switch
+  stress, no logout/re-pair or account authorization check.
+- We did not click Send or observe a prompt in this run; Host counts staying
+  the same confirm no new human message. No hilog was cleared/captured for
+  this no-send run.
+- This is author self-test, not independent acceptance. No source/HAP/unit
+  tests/acceptance boxes changed. A1 write-failure, the rest of A5 and A3/A4
+  still lack device evidence. MF-2 remains OPEN; P2-04/P1-05/P2-06 remain NOT
+  ACCEPTED; Native stays experimental preview and Web remains default.
+
+Files
+-----
+p2-04-mf2-abswitch-timings.txt
+p2-04-mf2-abswitch-00-start-ui.json
+p2-04-mf2-abswitch-01-a-saved-ui.json / -01-a-saved.png
+p2-04-mf2-abswitch-02-list-ui.json / -02-list.png
+p2-04-mf2-abswitch-03-b-start-ui.json / -03-b-start.png
+p2-04-mf2-abswitch-04-b-saved-ui.json / -04-b-saved.png
+p2-04-mf2-abswitch-05-list-after-b-ui.json
+p2-04-mf2-abswitch-06-a-restored-ui.json / -06-a-restored.png
+p2-04-mf2-abswitch-07-list-after-a-ui.json
+p2-04-mf2-abswitch-08-b-restored-ui.json / -08-b-restored.png
+p2-04-mf2-abswitch-09-b-cleared-ui.json
+p2-04-mf2-abswitch-10-a-after-clear-ui.json / -10-a-after-clear.png
+p2-04-mf2-abswitch-host-a-00-baseline.json
+p2-04-mf2-abswitch-host-b-00-baseline.json
+p2-04-mf2-abswitch-host-a-01-after.json
+p2-04-mf2-abswitch-host-b-01-after.json
+p2-04-mf2-abswitch-host-a-02-final.json
+p2-04-mf2-abswitch-host-b-02-final.json

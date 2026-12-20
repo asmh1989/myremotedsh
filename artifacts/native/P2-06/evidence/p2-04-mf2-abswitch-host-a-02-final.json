@@ -1,0 +1,154 @@
+{
+  "origin": "http://2.0.1.2:3093",
+  "sessionId": "session-c68a2aa6-54dd-413f-bbd1-c665f4a28688",
+  "cursor": 150,
+  "recordCount": 151,
+  "hasMore": false,
+  "eventTypes": {
+    "permission/preset": 1,
+    "sandbox/mode": 1,
+    "approval/policy": 1,
+    "session/title": 1,
+    "agent/inbox/spliced": 30,
+    "turn/start": 15,
+    "step/start": 17,
+    "system/message": 1,
+    "user/message": 23,
+    "request/header": 1,
+    "request/context": 1,
+    "assistant/message": 17,
+    "tool/call": 3,
+    "job/registered": 2,
+    "job/settled": 2,
+    "tool/result": 3,
+    "step/end": 17,
+    "turn/end": 15
+  },
+  "humanMessageCount": 15,
+  "humanByRpcId": {
+    "475cd160-a1c8-4bf1-916c-7fcc5509cf5a": 1,
+    "ca44e0ed-42dd-403c-bf53-bff40eb7cead": 1,
+    "03f9dcff-8680-4ab5-a638-0ae4a47ebc33": 1,
+    "a92084b8-fddf-4059-9d75-2b5037d048fa": 1,
+    "6043bcf3-96be-4850-88b8-5970c2252a98": 1,
+    "734882f3-0679-41d5-b37a-b936dceab03f": 1,
+    "82e5eb6d-3186-4ac2-ae91-03805ad91658": 1,
+    "950b3f18-fdbf-4f0f-aec7-daaaa045fa23": 1,
+    "65b60939-b7a4-442c-bf0c-04ea293f736e": 1,
+    "d2974c26-0149-4b82-84b1-78278ec27be0": 1,
+    "a876ff38-b6ed-4879-8ccc-b5b644483e4e": 1,
+    "a094bb8f-424c-4c85-a257-3cc216bcfbb8": 1,
+    "e335e7c6-2a0e-43ca-a291-4da999f40272": 1,
+    "d88ec7fb-d0ba-40a8-a615-17e9abdcb7db": 1,
+    "6b325705-6df3-4fa1-bb8c-5b9b8a6268b4": 1
+  },
+  "human": [
+    {
+      "seq": 9,
+      "rpcId": "475cd160-a1c8-4bf1-916c-7fcc5509cf5a",
+      "chars": 25,
+      "sha256": "aa978c24e8ff9063f7b77a081bb78783dd96e494cd063520fbc1c9f628f49a73",
+      "marker": false
+    },
+    {
+      "seq": 31,
+      "rpcId": "ca44e0ed-42dd-403c-bf53-bff40eb7cead",
+      "chars": 25,
+      "sha256": "0dd23a79935a27862fb4a8a34604613fe81c84919f4e60d345cfa24beff9db12",
+      "marker": false
+    },
+    {
+      "seq": 39,
+      "rpcId": "03f9dcff-8680-4ab5-a638-0ae4a47ebc33",
+      "chars": 26,
+      "sha256": "b8cfa44f31f22750d47baa3d43aae55c23699d50de943e01056c2748a28250bd",
+      "marker": false
+    },
+    {
+      "seq": 54,
+      "rpcId": "a92084b8-fddf-4059-9d75-2b5037d048fa",
+      "chars": 26,
+      "sha256": "7edbea56c9b333e9e7bc7db9fdbdd1e0cd87751cd58153d2b9fc7946f1053e31",
+      "marker": false
+    },
+    {
+      "seq": 63,
+      "rpcId": "6043bcf3-96be-4850-88b8-5970c2252a98",
+      "chars": 25,
+      "sha256": "4c4b0657b21f7c1533522eec95eb4b1de72f66b91c45704afaad1ad8e53569f2",
+      "marker": false
+    },
+    {
+      "seq": 71,
+      "rpcId": "734882f3-0679-41d5-b37a-b936dceab03f",
+      "chars": 26,
+      "sha256": "2415fc30e78d718aacdb9c4226bba221d34c5cf9abfe131b62588b6cdd40658c",
+      "marker": false
+    },
+    {
+      "seq": 80,
+      "rpcId": "82e5eb6d-3186-4ac2-ae91-03805ad91658",
+      "chars": 26,
+      "sha256": "c5abd12dad6b88fc50376d4929758852c1f888ff7b13de1459478ab8b0cd59c1",
+      "marker": false
+    },
+    {
+      "seq": 88,
+      "rpcId": "950b3f18-fdbf-4f0f-aec7-daaaa045fa23",
+      "chars": 26,
+      "sha256": "5db5e8bf5441869c48772a8eccdd73b364d091dbb0e1d9aaaeffc6dd786c86f8",
+      "marker": false
+    },
+    {
+      "seq": 96,
+      "rpcId": "65b60939-b7a4-442c-bf0c-04ea293f736e",
+      "chars": 26,
+      "sha256": "de509559ad4b66a45742c2c96ef21a271f3334f2d44a45574011f2d60bf0f74c",
+      "marker": false
+    },
+    {
+      "seq": 104,
+      "rpcId": "d2974c26-0149-4b82-84b1-78278ec27be0",
+      "chars": 26,
+      "sha256": "e10d4df7505778251b97028078d1b5626a20ba5bc221dc826e4ded1dcaef36c7",
+      "marker": false
+    },
+    {
+      "seq": 112,
+      "rpcId": "a876ff38-b6ed-4879-8ccc-b5b644483e4e",
+      "chars": 26,
+      "sha256": "1c4095fb5927f21e2ac28bf06e1d77b9474a2680789b5decbd183dbddf4fb866",
+      "marker": false
+    },
+    {
+      "seq": 121,
+      "rpcId": "a094bb8f-424c-4c85-a257-3cc216bcfbb8",
+      "chars": 26,
+      "sha256": "10c7e6cbd6e1a7594e7fed4e66d001baf0274b0abca4720d3f2e024c698f755f",
+      "marker": false
+    },
+    {
+      "seq": 129,
+      "rpcId": "e335e7c6-2a0e-43ca-a291-4da999f40272",
+      "chars": 26,
+      "sha256": "4b89ad896e4e1af0a8fea7d4ac2b29ea6e8cd7b26de1b0b068aeeddce49b16f2",
+      "marker": false
+    },
+    {
+      "seq": 138,
+      "rpcId": "d88ec7fb-d0ba-40a8-a615-17e9abdcb7db",
+      "chars": 26,
+      "sha256": "52c492cae9c3b07658b3f19e356faf8a3eaa6f7052f4d0b1c790c264ce1e221f",
+      "marker": false
+    },
+    {
+      "seq": 146,
+      "rpcId": "6b325705-6df3-4fa1-bb8c-5b9b8a6268b4",
+      "chars": 26,
+      "sha256": "f5ac5474d1a9762c8a6b96a49a863489081e3fae047542203ec55e9d7cf1d361",
+      "marker": false
+    }
+  ],
+  "markerSha256": "e8b07a258beecfeca600d5175dc06a92b49ada61e67f5a80eb18a3c0cf231e10",
+  "markerHumanCount": 0
+}

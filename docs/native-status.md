@@ -1,6 +1,6 @@
 # Native workspace — current status
 
-更新：2026-12-20 17:17 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
+更新：2026-12-20 17:20 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
 [原生工作台开发手册](native-workspace.md)为准，逐项证据以
 [原生验收台账](native-acceptance.md)和 `artifacts/native/P2-06/` 为准。
 
@@ -18,6 +18,7 @@
 | 17:07 补证 | 关闭“本机保存”并清旧库后，同进程页面重挂仍靠内存恢复 `unconfirmed`（Button `enabled=false`）；Host 14 个 rpcId 各 1；作者自测 |
 | 17:12 补证 | 保存 ON 时 1001 字草稿超过 journal 预算，footer 明示“未保存”；点 Send 被预检拒绝、无新 prompt，Host human14 不变；清除后文本为空；作者自测 |
 | 17:15 补证 | A3 改字再改回：unconfirmed 期间实际改字/删回原 26 字，Send 仍禁用；history 对账后提示“已回读确认”，但新版本正文未被清空；Host human15、15 个 rpcId 各 1；作者自测 |
+| 17:18 补证 | A5 普通 A/B 会话切换：两个会话各存一份草稿，来回切换只显示本会话草稿；清除后不复活；两次 Host 计数均未变；作者自测 |
 | 整体发布验收 | **NOT ACCEPTED**；原生实验预览，不能切换默认 |
 
 ## Accepted / still open
@@ -146,6 +147,24 @@
    测试装置，版本号本身未从内部 dump；仍非独立验收。A1、A3 其余、A4 与 A5 其余仍缺；
    MF-2 仍开放，P2-04/P2-06 仍未接受，默认仍 Web。证据见
    [`p2-04-mf2-editrev-device-ledger.txt`](../artifacts/native/P2-06/evidence/p2-04-mf2-editrev-device-ledger.txt)。
+10. **17:18 A5 普通 A/B 会话切换的草稿隔离（作者自测，仍非独立验收）**：同一
+    `ba2990d` HAP / PID 4202、同登录、保存 ON。会话 A=MF2-SAFE-20261220-1606
+    （event151 / human15），B=Approval-gated pwsh temp file write
+    （session-c6a99749…，event183 / human14）。A 输入 25 字
+    `MF2-ISOA-A2-20261220T1723` 并已加密保存；Back→会话列表→B：B 的 TextArea
+    为空、footer 为“本机保存已开启 · 草稿将按会话加密保存”，不显示 A 的内容；
+    B 输入 25 字 `MF2-ISOB-B2-20261220T1724` 并保存。再 A→B 来回切换：A 只恢复
+    A 的 25 字并显示已加密保存；B 只恢复 B 的 25 字（06/08 证据）。
+    host-a/b 的 00 baseline、01 after、02 final 均不变（A cursor150/records151/
+    human15，B cursor182/records183/human14，全部 rpcId 各 1）；本轮未点 Send。
+    在 B 点“清除”后 B 输入为空、“已清除本机保存的草稿”；切回 A 也为空
+    （“本机保存已开启 · 草稿将按会话加密保存”），旧 A 文本不复活。
+    **限制**：只覆盖保存 ON 下普通草稿在两个会话间切换（A→B→A→B）与清除后
+    不复活；**未覆盖** pending/unconfirmed 跨会话、附件草稿、关闭保存的内存
+    跨会话、旧快照/并发、20 次切换压力、退出再配对与授权；未清日志/未发请求。
+    A1、A3 其余、A4 与 A5 其余仍缺；MF-2 仍开放，P2-04/P2-06 仍未接受，默认仍
+    Web。证据见
+    [`p2-04-mf2-abswitch-device-ledger.txt`](../artifacts/native/P2-06/evidence/p2-04-mf2-abswitch-device-ledger.txt)。
 
 ## 此前 r23 做了什么（历史）
 
@@ -178,7 +197,8 @@
 1. **MF-2 仍是开放阻断项**：对 `ba2990d` 做独立复核；A2 冷启动、同进程页面重挂与
     关闭保存的纯内存路径已有 16:51 / 17:02 / 17:07 作者补证，但仍需补 A1
     写入失败/标记落盘后未发请求退出、A3 乱序/晚到（17:15 只覆盖编辑改回子例）、
-    A4 附件与 A5 其余（旧快照、20 条/配额边界、退出再配对、A/B）的矩阵；17:12
+    A4 附件与 A5 其余（旧快照、20 条/配额边界、退出再配对，以及 pending/附件/
+    关保存的跨会话与更多 A/B 组合；17:18 只覆盖普通草稿切换）的矩阵；17:12
     只覆盖超 journal 预算的单草稿提交拒绝。再用主机人类消息计数而非
     单测总数结案。不得把部分 A2 自测写成 MF-2 通过。
 2. **补 P2-04 仍缺的真实时序验证**：带附件明确拒绝 vs 丢回执、已上传附件 + 明确发送

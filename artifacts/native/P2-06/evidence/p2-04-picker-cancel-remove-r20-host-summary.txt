@@ -1,0 +1,7 @@
+P2-04 r20 HAP — picker cancel / ready-draft remove Host check
+Original3093 PID6344, session c6a99749, r20 HAP73668a94. Host never restarted.
+Baseline (same as R50 final): records=153 cursor=152 lastSeq=152 recordsSha256=6f79878ae039fe4b506719004f4a0b546f2ce51b6e0945eafdde715daa64b363
+After picker X cancel, re-pick/upload/ready and Remove: records=153 cursor=152 lastSeq=152 recordsSha256=6f79878ae039fe4b506719004f4a0b546f2ce51b6e0945eafdde715daa64b363
+Records arrays identical: true
+No user/message/rpcId/turn after baseline; no send occurred.
+Host attachments/v1/objects still contains exactly one object d3a5360e1fac05e133201ab4ff4191eecf84f50ab00f155082d96c97de4dba6f (230330B, mtime14:38:03.001), unchanged by this second upload/remove. Same-screenshot upload deduplicated to the R49 content-addressed object; local removal does not delete Host object. No claim about Host cleanup/expiry.

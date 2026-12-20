@@ -185,6 +185,10 @@ d667f441d5943cea2cdc4e93747bba54134d2bef13e9bb365f185f50b3f905d6  p1-05-widefold
 4bb1921e3e64495e0ae121faf972890dec7bd51afc6a3e6fefcea4bdeebc606c  p2-04-ctrl-enter-sent.xml
 ddce40853d4ecc96bea987bd00481031f1c74fc2a3bdcd175d190eda51f14b7e  p2-04-draft-truth-cleared.xml
 62544da243867c1b6eae2c0d67bec6466d6240cc837f43e701a45b141fa250b6  p2-04-draft-truth-memory-only.xml
+422132c62deb3a85021c619a008e5062e1b3fa822044fcb0981faaad09bd21a2  p2-04-draft-truth-r18-cleared.xml
+5b48c280e552b4d33f9cb7fc3c454926941a45cfe4b34c1f6260bbb768a1387c  p2-04-draft-truth-r18-current-ledger.txt
+3db361a8ec45bd320abbde18bec88871762ab288c8fae9d013b320720f98a1da  p2-04-draft-truth-r18-memory-only.xml
+2e3b03413339c60e7dc4c23e9c24ea5e717691ee86bdedde92fa0145904cad0e  p2-04-draft-truth-r18-saved.xml
 f6f0ae608fb5cf3032f1c27b5c8b961efc1dc2ee7ae34659279336fdca4c66c4  p2-04-draft-truth-saved.xml
 3146430760b1202b33ff880fe610e4299225e8c996f2bd3f1c68251cc4757fe6  p2-05-timed-e2e.txt
 5d178ed40e1f425ff8828857e2a3381e7b39d5b89aef91e5169e7d22f3d8d808  p2-05-timed-engaged.xml

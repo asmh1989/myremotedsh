@@ -1,0 +1,18 @@
+P2-04 R56/r23 50 MiB fixture facts (2026-12-20)
+
+Generated locally with Node: Buffer.alloc(50*1024*1024, byte) with an ASCII tail marker of the form
+"R56x-INFLIGHT-CANCEL-50M-END\n" at the end. Each temp binary was not committed. All four were
+pushed with hdc file send to /storage/cloud/100/files/Docs/<name> (device ls showed 52,428,800 B).
+DocumentViewPicker My Phone root displays them under docs/storage/Users/currentUser/<name>.
+
+name                     | bytes    | sha256 (local, matches bytes sent)                                               | Host outcome
+r56-inflight-50m.txt      | 52428800 | 6a2b7872732ef44172eea2ceaad55f7e5322e974d4b979202aa7cea7a0a82add | persisted pair, mtime 15:33:54.268
+r56b-inflight-50m.txt     | 52428800 | 941e8f2c05962332f27bc43c91c6fc0fddaa3c61a9184a38c2a083ad4f3617de | persisted pair, mtime 15:34:55.031
+r56c-inflight-50m.txt     | 52428800 | d3836e813c7c9cf6b5906baa14221a15c71ecb0e411cd75df18d258b9e0f973c | persisted pair, mtime 15:35:32.094
+r56d-inflight-50m.txt     | 52428800 | 46c135a7bf51e9c58a7087eeccf2ed1931245da7e76d50235755fa3f9de8c526 | persisted pair, mtime 15:36:06.838 (target r22 probe)
+
+Host paths are home/attachments/v1/files/<hash prefix>/<name> and file-objects/<hash prefix>/<hash>.
+The attachmentId/hash for each pair is the local sha256 above. The r56d pair was re-used during the
+r23 notice check: its mtime stayed 15:36:06.838 and the Host inventory remained 17 entries.
+Device-side fixtures were removed after the test; the r56d absence in the Documents listing was checked.
+These were temporary test fixtures; only this facts file and the recorded results are in the repository.

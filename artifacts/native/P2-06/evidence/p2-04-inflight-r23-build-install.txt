@@ -1,0 +1,31 @@
+P2-04 R56/r23 build, unit and install facts (2026-12-20, Asia/Shanghai)
+
+Source: commit 2df79f3 on b99583c. Six files changed, +205/-10.
+Unit: node --test tests/unit/*.test.ts
+  exit 0; tests 497, pass 497, fail 0, skipped 0; duration ≈ 0.7 s.
+  Log: p2-04-inflight-r23-unit-tests.log (93,902 B as archived).
+
+Build: child PowerShell (exit 0) invoked:
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/env/Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned
+  [build] BUILD SUCCESSFUL
+  hvigor: BUILD SUCCESSFUL in 13 s 488 ms; 33 tasks total, 17 executed, 16 up-to-date.
+  stdout: p2-04-inflight-r23-hvigor-build.log (5,866 B).
+  stderr: p2-04-inflight-r23-hvigor-build-warnings.log (4,128 B; ArkTS deprecation warnings
+  animateTo/getContext, module-semver warning, signingConfig warning; no error).
+  An earlier command that redirected native stderr inside PowerShell printed a terminal
+  NativeCommandError even though a HAP was produced; that attempt was discarded. The clean
+  child-process build above is the one archived and installed. No source edits followed it.
+
+HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+  bytes: 5,057,558
+  mtime: 2026-12-20 15:38:32.249 +08
+  sha256: 561f508dc3a4ab639f9f912af19c1bbfa0c409174fcfd025e5bbfcce59733b3a
+
+Install: hdc -t 127.0.0.1:5555 install -r <HAP>
+  output: "[Info]App install path:... msg:install bundle successfully." + "AppMod finish"
+  invoke: 15:38:36.379 +08
+  bm dump updateTime: 1797752316521 = 2026-12-20 15:38:36.521 +08 (p2-04-inflight-r23-bm.txt)
+  package entry versionName 0.1.0; hapPath /data/app/el1/bundle/public/com.asmh1989.dshremote/entry.hap.
+
+Device after launch: original 3093 list20 (p2-04-inflight-r23-00-list20-after-install.xml),
+then c6a99749 event 183 (p2-04-inflight-r23-01-c6a-baseline.xml).

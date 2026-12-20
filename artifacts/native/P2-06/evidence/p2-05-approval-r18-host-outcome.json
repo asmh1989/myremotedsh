@@ -1,0 +1,9 @@
+{
+    "id":  "04be9e09-322a-43cd-a7d2-ef7890e202ab",
+    "kind":  "approval",
+    "variant":  "full",
+    "phase":  "settled",
+    "startedAt":  1797743435103,
+    "elapsedMs":  15380,
+    "outcome":  "rejected"
+}

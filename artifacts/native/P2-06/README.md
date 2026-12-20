@@ -4,21 +4,23 @@
 only an interim evidence bundle; it is not the final release sign-off and none
 of the P2-04 / P2-05 / P1-05 / P2-06 acceptance boxes may be ticked from it.
 
-## Candidate facts (latest, 10:56)
+## Candidate facts (latest, 11:01)
 
-- App code: main `3103903` on top of `fc1397c`; it switches keyboard avoidance
-  from RESIZE to OFFSET because the landscape keyboard previously squeezed the
-  TextArea/draft/send completely out of the 654px-high tree.
+- App code: main `566ec3e` on top of `3103903`; it adds the compact
+  large-font landscape composer (one-line Preset/model options, hide only
+  helper/limit copy, keep add-image) so the history strip and primary composer
+  no longer overlap at system font 1.45 in 744×440vp.
 - Installed HAP: SHA-256
+  `c08281240343891ca323b4a82586fc8716061bf3476b3123cf6c46348fddfa63`,
+  4,988,227 bytes, mtime 2026-12-20 11:01:51.959. Device `127.0.0.1:5555`,
+  package `com.asmh1989.dshremote`, EntryAbility; coldstart after install was
+  followed by DMS Rotation 3/landscape, and it was returned to Rotation 0 and
+  标准 font after the test.
+- Unit tests: **480 pass, 0 fail** (`evidence/p2-06-unit-480.txt`);
+  `hvigorw assembleHap` succeeded in 12.252 s (`evidence/p2-06-build-566ec3e.txt`).
+- Previous candidate (kept as provenance for rows below): main `3103903`, HAP
   `cf446b8b93ee959f7da40894ce087975c8ea9623bb4007f4cc4ba55fc434fe3e`,
-  4,982,376 bytes, mtime 2026-12-20 10:56:20.231, coldstart
-  10:56:21.917–10:56:22.248. Device `127.0.0.1:5555`, package
-  `com.asmh1989.dshremote`, EntryAbility.
-- Unit tests: **479 pass, 0 fail** (`evidence/p2-06-unit-479.txt`);
-  `hvigorw assembleHap` succeeded in 6.479 s (`evidence/p2-06-build-3103903.txt`).
-- Previous candidate (kept as provenance for rows below): main `fc1397c`, HAP
-  `666129858ec6921824db63c062efc632a9a29d26b90a1f105196e97c8220e4c0`,
-  4,982,340 bytes, mtime 10:54:08.397, 478 tests. Evidence captured on that or
+  4,982,376 bytes, mtime 10:56:20.231, 479 tests. Evidence captured on that or
   earlier HAPs is not a current-candidate gate result unless re-run above.
 - Host used for the T5 / draft / timed work: isolated 3093 runtime
   `%TEMP%\dsh-native-p205` (no real API key).
@@ -37,6 +39,7 @@ of the P2-04 / P2-05 / P1-05 / P2-06 acceptance boxes may be ticked from it.
 | P2-04 Ctrl+Enter | `p2-04-ctrl-enter-sent.xml` | After `uitest uiInput keyEvent 2072 2054` (Ctrl then Enter), UI showed the sent `CtrlEnterSmoke` user bubble and a Host prompt log with 15 chars; the Host has no API key so the following model call failed as expected. The plain-Enter attempt inserted a newline. No physical keyboard was tested. |
 | P1-05 sensor rotation on fc1397c | `p1-05-rotation-ledger.txt`, `p1-05-rotation-landscape-list.xml`, `p1-05-rotation-landscape-draft.xml`, `p1-05-rotation-portrait-return.xml`, `p1-05-rotation-dms.txt`, `p1-05-rotation-hilog.txt` | After adding `orientation: auto_rotation`, emulator rotation actually changed DMS from rotation 0 (440x744) to 90 (2232x1320) and the app's dump coordinates showed the landscape layout. In landscape the filtered list showed 55f; the 55f history showed header/events/composer/send within 1320px height, accepted draft `ROT20`, and the draft survived rotation 90→180→270→0 (portrait return). Before the config change repeated emulator rotation commands left DMS at 0. Only one light session at standard font was tested; keyboard-open landscape, 1.45+rotation, foldable widths, TalkBack and per-orientation scroll anchor remain untested. |
 | P1-05 landscape keyboard on 3103903 | `p1-05-keyboard-offset-ledger.txt`, `p1-05-keyboard-resize-failure.xml`, `p1-05-keyboard-offset-landscape-open.xml`, `p1-05-keyboard-offset-landscape-typed.xml`, `p1-05-keyboard-offset-landscape-closed.xml`, `p1-05-keyboard-offset-portrait-return.xml`, `p1-05-keyboard-offset-portrait-keyboard.xml` | Found a real regression on fc1397c: with RESIZE, opening the landscape keyboard cut the tree at 654px and the TextArea/draft/send disappeared. Switched EntryAbility to OFFSET (main 3103903). Retest: landscape TextArea stayed at y490–634 with send at 536–589 above the keyboard; typed `ROT21`, footer `5 字`; Back restored the layout; portrait rotation kept `ROT21`, and opening portrait keyboard kept the TextArea at y1129–1273 with send visible. Still one baseline device/light session/standard font; not foldable, 1.45+keyboard, TalkBack or rotation-while-keyboard-open. |
+| P1-05 font 1.45 + landscape on 566ec3e | `p1-05-font145-landscape-ledger.txt`, `p1-05-font145-landscape-overlap.xml`, `p1-05-font145-landscape-overlap.png`, `p1-05-font145-landscape-compact.xml`, `p1-05-font145-landscape-compact.png`, `p1-05-font145-landscape-compact-scrolled.xml`, `p1-05-font145-landscape-compact-keyboard.xml`, `p1-05-font145-landscape-compact-keyboard.png`, `p1-05-font145-landscape-portrait-return.xml`, `p1-05-font-standard-restored.xml` | Found a real 1.45-font landscape overlap: Session ID hit the preset row and the conversation disappeared. Final fix adds compact-large-font landscape mode: one clickable Preset/model line plus add-image, hides only helper/limit copy. Retest: header/live/footer/options/add-image/TextArea/send all non-overlapping; error message reachable by scrolling; keyboard open leaves TextArea/send/compact controls visible, `FNT145` entered (`6 字`); compact Preset/model both open their pickers; rotation back to portrait keeps the draft. Restored 标准 via Settings: normal preset/model rows and limits text return, compact options gone, draft kept. Only one light session/440vp phone; attachment drafts, queue, streaming, TalkBack not covered in compact mode. |
 | P1-05 rapid draft/anchor switching on f237 | `p1-05-switch-loop-ledger.txt`, `p1-05-switch-loop-A11.xml`, `p1-05-switch-loop-B10.xml` | 21 visits across two light sessions (20 transitions = 10 A→B→A round trips): every visit re-read the exact TextArea text (A: 0→11 `a`; B: 0→10 `b`), confirmed the top message anchor (`P204pendingcheck` / `CtrlEnterSmoke`), appended exactly one ASCII char, and returned to the list. Counts stayed 20 (A) and 22 (B); no message was sent. This was portrait 440vp/default font with non-scrolled light sessions, so it does not prove T5 scrolled-anchor isolation, other widths, fonts or TalkBack. |
 | T4 write freeze on f237 | `p2-06-t4-write-freeze-f237.xml` | With the Host stopped and draft `FreezeRO17` present, the read-reconnect banner showed; the send Button was disabled (`enabled=false` in the dump) and Ctrl+Enter showed `实时通道正在重连，暂时不能发送；草稿已保留，恢复后请再确认发送。` while the draft stayed. This was the first subsequent Host restart that produced the 401 row below, not a successful recovery. |
 | T4 401 / re-pair on f237 | `p2-06-t4-401-connect-page.xml`, `p2-06-t4-401-re-paired.xml`, `p2-06-t4-401-hilog.txt` | After stop/start of the same isolated 3093 runtime, the next auth check logged `phase=unauthorized status=401`; no further read reconnect attempts followed. The app cleared its stale credential, showed `登录状态已失效，请重新申请配对以继续。`, issued a one-time pairing request approved via owner-rpc, and returned to session 55f connected after re-pair. Draft `FreezeRO17` was not present after the re-pair flow. This is one 401 path only; 403 was not exercised. |

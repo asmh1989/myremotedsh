@@ -389,6 +389,12 @@ function parseV2(parsed: StoredEnvelopeShape): ComposerJournalParseResult {
   if (!Array.isArray(rawSends)) {
     return { ok: false, state: emptyState(), migratedLegacy: false };
   }
+  if (parsed.d.length > COMPOSER_JOURNAL_MAX_DRAFTS
+    || rawSends.length > COMPOSER_JOURNAL_MAX_DRAFTS) {
+    // The writer has the same cap. More entries than it can ever produce is
+    // ambiguous/tampered vault state, not something to silently truncate.
+    return { ok: false, state: emptyState(), migratedLegacy: false };
+  }
   const drafts: ComposerJournalDraft[] = [];
   const draftSessions: string[] = [];
   for (let i: number = 0; i < parsed.d.length; i++) {

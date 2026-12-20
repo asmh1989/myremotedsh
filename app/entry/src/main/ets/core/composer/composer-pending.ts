@@ -222,6 +222,39 @@ export function isDurableSendPhase(phase: ComposerSendPhase): boolean {
 }
 
 /**
+ * True when the map contains at least one send whose guard still needs the
+ * protected journal. "清除本机草稿" may erase ordinary drafts, but while this is
+ * true it must not erase the vault: that would silently unlock the attempt on
+ * the next cold start.
+ */
+export function hasDurableComposerSend(map: ComposerPendingMap): boolean {
+  for (let i: number = 0; i < map.length; i++) {
+    const entry: ComposerSessionPending = map[i];
+    if (isDurableSendPhase(entry.phase) && entry.requestId.length > 0
+      && entry.draftVersion.length > 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * A persisted send with this attempt is stale for a session that the current
+ * process already reconciled to idle at the same or a newer attempt. This lets
+ * the page drop a draft version bound to the consumed send when a cleanup save
+ * failed and a later remount reads the old vault, instead of reviving the text
+ * beside an idle (apparently sendable) guard with no pending marker.
+ */
+export function isConsumedJournalSendInMemory(
+  map: ComposerPendingMap,
+  sessionId: string,
+  attempt: number,
+): boolean {
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  return current.phase === 'idle' && attempt > 0 && attempt <= current.attempt;
+}
+
+/**
  * MF-2 save-before-send gate. The page calls this only after awaiting the
  * protected journal write and re-checking all identities. Every term is an
  * independent veto: a failed save, different login/origin/generation, a guard
@@ -234,8 +267,10 @@ export function composerSaveAllowsDispatch(
   stillPosting: boolean,
   writeStateCurrent: boolean,
   attachmentsStillSending: boolean,
+  readLinkWritable: boolean,
 ): boolean {
-  return saveOk && identitySame && stillPosting && writeStateCurrent && attachmentsStillSending;
+  return saveOk && identitySame && stillPosting && writeStateCurrent
+    && attachmentsStillSending && readLinkWritable;
 }
 
 /**
@@ -641,15 +676,17 @@ export function clearStopFeedback(map: ComposerPendingMap, sessionId: string): C
 }
 
 /**
- * Release a queue-mode attempt after the Host strictly accepted it into the
- * runtime queue (`mode=queue` prompt sent while a turn was running). This is
- * NOT sent-message rpcId reconciliation: a queued prompt has not produced a
- * user/message yet, and the page must not claim that it did. Only an
- * `accepted` attempt that was started with `queued=true` and still carries
- * this exact requestId + attempt is released (to idle, with queued=false and
- * the send fields cleared, attempt kept monotonic); anything else is a no-op.
- * Normal accepted sends stay blocked until `reconcileSentRpcId`. Stop fields
- * are untouched.
+ * Release a queue-mode attempt only after the Host confirms explicit removal
+ * of that exact queued item (`session/updateQueue {kind:'remove'}` accepted).
+ * Merely accepting it into the turn queue is NOT enough: it has not produced a
+ * user/message yet, so it is still a durable unconfirmed intent and the page
+ * keeps it blocked. A confirmed removal may arrive after a remount/cold start
+ * has conservatively rehydrated the attempt to `unconfirmed`, or while the
+ * original HTTP receipt is still unknown. Therefore every durable queued
+ * phase (posting/accepted/uncertain/unconfirmed) with this exact requestId +
+ * attempt can be released to idle (queued=false, send fields cleared, attempt
+ * kept monotonic); anything else is a no-op. The page invokes this only after
+ * a matching `{accepted:true}` removal receipt. Stop fields are untouched.
  */
 export function releaseQueuedSend(
   map: ComposerPendingMap,
@@ -658,7 +695,7 @@ export function releaseQueuedSend(
   attempt: number,
 ): ComposerPendingMap {
   const current: ComposerSessionPending = composerStateFor(map, sessionId);
-  if (current.phase !== 'accepted' || !current.queued || current.requestId.length === 0
+  if (!isDurableSendPhase(current.phase) || !current.queued || current.requestId.length === 0
     || current.requestId !== requestId || current.attempt !== attempt) {
     return map;
   }

@@ -103,7 +103,8 @@ test('P2-04 pending wiring: send / stop callbacks write the origin session and n
   assert.ok(send.includes('draftVersion, attachmentIds.length > 0);'));
   assert.match(dispatch, /markSendOutcome\(\s*this\.composerPending, sessionId, requestId, attempt, decision\.phase, errorText\)/);
   assert.match(dispatch, /markSendOutcome\(\s*this\.composerPending, sessionId, requestId, attempt, 'uncertain', errorText\)/);
-  assert.ok(dispatch.includes('releaseQueuedSend('));
+  assert.equal(dispatch.includes('releaseQueuedSend('), false,
+    'accepted:true in a queue-mode send still waits for user/message or confirmed queue removal');
   assert.ok(send.includes('composerStateFor(nextPending, sessionId).attempt'));
 
   assert.ok(stop.includes('canBeginStop(composerStateFor(this.composerPending, sessionId), this.composerTurnRunning)'));
@@ -160,12 +161,21 @@ test('P2-04 pending wiring: UI derives send/stop/queue labels from the per-sessi
   assert.ok(page.includes('return canSendForSession(this.composerPendingForCurrent(), this.composerDraft);'));
   assert.ok(page.includes('return canBeginStop(this.composerPendingForCurrent(), this.composerTurnRunning);'));
 
-  // queueMode is recorded per attempt; only the strict accepted branch releases it.
+  // queueMode is recorded per attempt; queue acceptance remains guarded and
+  // its note is shown. Only the confirmed queue-removal path may release it.
   const send: string = methodBody(page, 'private sendComposer(): void {');
   const dispatch: string = methodBody(page, 'private dispatchComposerPrompt(');
   assert.ok(send.includes('const queueMode: boolean = this.composerTurnRunning;'));
-  assert.match(dispatch, /if \(decision\.phase === 'accepted'\) \{[\s\S]*?if \(queueMode\) \{[\s\S]*?releaseQueuedSend\(/);
+  assert.ok(!dispatch.includes('releaseQueuedSend('));
+  assert.ok(dispatch.includes('if (queueMode) {'));
   assert.ok(dispatch.includes("this.composerQueueNote = '已加入排队（Host 已受理；待当前轮结束后按序发送）。';"));
+  const remove: string = methodBody(page, 'private removeQueuedItem(');
+  assert.ok(remove.includes('this.releaseQueueGuardAfterConfirmedRemoval(sessionId, item.rpcId);'));
+  const helper: string = methodBody(page, 'private releaseQueueGuardAfterConfirmedRemoval(');
+  assert.ok(helper.includes('!isDurableSendPhase(pending.phase) || !pending.queued'));
+  assert.ok(helper.includes('pending.requestId !== rpcId'));
+  assert.ok(helper.includes('releaseQueuedSend('));
+  assert.ok(helper.includes('this.flushPersistedDrafts()'));
 });
 
 test('P2-04 pending wiring: only real TextArea changes call markDraftEdited (never session open/restore)', () => {

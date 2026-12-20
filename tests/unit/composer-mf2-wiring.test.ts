@@ -70,6 +70,9 @@ test('MF-2 page: opt-in load restores guards before enabling sends and merges dr
   const load: string = methodBody(page, 'private loadPersistedComposerDrafts(): void {');
   assert.ok(load.includes('this.draftStore.loadJournalResult(this.loginTag)'));
   assert.ok(load.includes('this.composerDrafts = mergeComposerJournalDrafts('));
+  assert.ok(load.includes('this.dropConsumedPersistedDrafts(result.state.drafts, result.state.sends)'));
+  assert.ok(load.indexOf('dropConsumedPersistedDrafts(') < load.indexOf('mergeComposerJournalDrafts('),
+    'a memory-reconciled draft version must be dropped before old-vault merge');
   assert.ok(load.indexOf('mergeComposerJournalDrafts(') < load.indexOf('restorePersistedSendGuards('));
   assert.ok(load.indexOf('this.restorePersistedSendGuards(result.state.sends);')
     < load.indexOf('this.draftSaveState = markDraftLoadSucceeded(this.draftSaveState);'));
@@ -141,6 +144,7 @@ test('MF-2 page: send locks request+draft version, preflights a bounded marker, 
   assert.ok(send.includes('this.origin === captureOrigin'));
   assert.ok(send.includes('this.generation === captureGeneration'));
   assert.ok(send.includes('this.composerAttachmentAttemptStillSending(attachmentIds)'));
+  assert.ok(send.includes('!this.readLinkWriteFrozen()'));
   assert.ok(send.includes('this.abortUnsentComposerSend('));
   assert.equal(send.includes('setTimeout'), false);
   const dispatch: string = methodBody(page, 'private dispatchComposerPrompt(');
@@ -171,9 +175,23 @@ test('MF-2 page: pending/uncertain/clear/load-failure cannot bypass the journal-
   assert.ok(toggle.includes('this.draftSafetyEpoch += 1;'));
   assert.ok(toggle.includes('this.clearStoredDrafts(this.draftSaveState.revision);'));
   const clear: string = methodBody(page, 'private clearSavedDrafts(): void {');
+  const loadGuardAt: number = clear.indexOf(
+    "this.draftSaveState.enabled && this.draftSaveState.loadPhase === 'loading'");
+  assert.ok(loadGuardAt >= 0 && loadGuardAt < clear.indexOf('this.draftSafetyEpoch += 1;'),
+    'do not cancel an in-flight load / wedge pending saves when clear is tapped');
+  assert.ok(clear.slice(loadGuardAt).includes('请等待读取完成后再清除'));
   assert.ok(clear.includes('this.draftSafetyEpoch += 1;'));
   assert.ok(clear.includes('this.draftStore') === false);
   assert.ok(clear.includes("markDraftEdited(this.composerPending, this.historySessionId, '')"));
+  assert.ok(clear.includes('if (!this.draftLoadUnsafe && hasDurableComposerSend(this.composerPending)) {'));
+  assert.ok(clear.includes('this.flushPersistedDrafts();'));
+  const durableBranchAt: number = clear.indexOf('hasDurableComposerSend(this.composerPending)');
+  assert.ok(durableBranchAt >= 0 && durableBranchAt < clear.indexOf('beginDraftClear('),
+    'marker-preserving branch must run before whole-vault clear');
+  assert.ok(clear.includes('markDraftSaveEdited(this.draftSaveState)'));
+  const drop: string = methodBody(page, 'private dropConsumedPersistedDrafts(');
+  assert.ok(drop.includes('isConsumedJournalSendInMemory('));
+  assert.ok(drop.includes('clearComposerJournalDraftIfVersion('));
 });
 
 test('MF-2 page: unconfirmed text exposes reason, last-check, manual path, attachment disclosure and button label', () => {

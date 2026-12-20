@@ -137,7 +137,7 @@ test('P2-04 draft-save wiring: load result, in-memory overlay and stale-load gua
   assert.ok(load.includes('this.draftSaveState = markDraftLoadSucceeded(this.draftSaveState);'));
   assert.ok(load.includes('this.composerDrafts = mergeComposerJournalDrafts('),
     'in-memory overlay must remain');
-  assert.ok(load.includes('result.state.drafts, this.composerDrafts'),
+  assert.ok(load.includes('usableLoadedDrafts, this.composerDrafts'),
     'versioned in-memory drafts must overlay loaded drafts');
   assert.ok(load.includes('this.restorePersistedSendGuards(result.state.sends);'),
     'guards must be restored before the load finishes');

@@ -21,6 +21,10 @@ export interface ComposerMemorySnapshot {
 }
 
 const snapshots: Map<string, ComposerMemorySnapshot> = new Map<string, ComposerMemorySnapshot>();
+// A logout/unpair forgets a tag permanently (the login tag is never reused).
+// Keep it tombstoned so a late aboutToDisappear/flush from the old page cannot
+// repopulate plaintext drafts or guards after the explicit logout clear.
+const forgottenTags: Set<string> = new Set<string>();
 
 function cloneDrafts(drafts: ComposerJournalDraft[]): ComposerJournalDraft[] {
   const copy: ComposerJournalDraft[] = [];
@@ -69,6 +73,9 @@ export function rememberComposerMemory(
   if (loginTag.length === 0) {
     return;
   }
+  if (forgottenTags.has(loginTag)) {
+    return;
+  }
   snapshots.set(loginTag, { drafts: cloneDrafts(drafts), pending: clonePending(pending) });
 }
 
@@ -87,9 +94,13 @@ export function recallComposerMemory(loginTag: string): ComposerMemorySnapshot |
 /** Logout/unpair: that login tag can never be reused, but clear memory too. */
 export function forgetComposerMemory(loginTag: string): void {
   snapshots.delete(loginTag);
+  if (loginTag.length > 0) {
+    forgottenTags.add(loginTag);
+  }
 }
 
 /** Test/diagnostic helper: only memory, never any persistent store. */
 export function forgetAllComposerMemory(): void {
   snapshots.clear();
+  forgottenTags.clear();
 }

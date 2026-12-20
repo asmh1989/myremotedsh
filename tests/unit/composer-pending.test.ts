@@ -14,6 +14,7 @@ import {
   markSendOutcome,
   onTurnEnded,
   reconcileSentRpcId,
+  rehydrateComposerPendingForMount,
   releaseQueuedSend,
 } from '../../app/entry/src/main/ets/core/composer/composer-pending.ts';
 import {
@@ -541,7 +542,7 @@ test('composer-pending: rpcId reconcile requires the persisted user/message carr
   assert.equal(canSendForSession(composerStateFor(reconciled, 'sess-a'), 'hello'), true);
 });
 
-test('composer-pending: queued sends get an explicit accepted release; normal accepted stays locked', () => {
+test('composer-pending: only a confirmed explicit queue removal releases a queued send; accepted stays locked', () => {
   let map: ComposerPendingMap = beginSend(emptyComposerPendingMap(), 'sess-a', 'req-q1', 'queued one', true);
   assert.equal(composerStateFor(map, 'sess-a').phase, 'posting');
   assert.equal(composerStateFor(map, 'sess-a').queued, true, 'mode=queue is recorded per attempt');
@@ -563,7 +564,7 @@ test('composer-pending: queued sends get an explicit accepted release; normal ac
   assert.equal(releaseQueuedSend(normal, 'sess-a', 'req-n1', 1), normal, 'normal accepted stays locked');
   assert.equal(canSendForSession(composerStateFor(normal, 'sess-a'), 'normal'), false);
 
-  // Matching queued accepted receipt releases only that attempt.
+  // The page calls this reducer only after Host confirms removal of this item.
   const released: ComposerPendingMap = releaseQueuedSend(map, 'sess-a', 'req-q1', 1);
   assert.notEqual(released, map);
   const a: ComposerSessionPending = composerStateFor(released, 'sess-a');
@@ -573,17 +574,22 @@ test('composer-pending: queued sends get an explicit accepted release; normal ac
   assert.equal(a.queued, false);
   assert.equal(a.error, '');
   assert.equal(a.attempt, 1, 'attempt stays monotonic');
-  assert.equal(canSendForSession(a, 'queued two'), true, 'another queued prompt can be sent');
+  assert.equal(canSendForSession(a, 'queued two'), true, 'after confirmed removal another prompt can be sent');
   assert.equal(releaseQueuedSend(released, 'sess-a', 'req-q1', 1), released, 'second release is a no-op');
   assert.equal(markSendOutcome(released, 'sess-a', 'req-q1', 1, 'failed', 'late'), released);
 
   // A new queued attempt bumps attempt; its stale predecessor cannot release it.
   let retry: ComposerPendingMap = beginSend(released, 'sess-a', 'req-q2', 'queued two', true);
   assert.equal(composerStateFor(retry, 'sess-a').attempt, 2);
-  assert.equal(releaseQueuedSend(retry, 'sess-a', 'req-q2', 2), retry,
-    'a still-posting attempt is not released (strict accepted first)');
+  assert.equal(releaseQueuedSend(retry, 'sess-a', 'req-q1', 1), retry);
+  assert.equal(releaseQueuedSend(retry, 'sess-a', 'req-q2', 3), retry);
   retry = markSendOutcome(retry, 'sess-a', 'req-q1', 1, 'accepted');
   assert.equal(releaseQueuedSend(retry, 'sess-a', 'req-q1', 1), retry);
+  // A confirmed removal may arrive before the original HTTP receipt: the
+  // exact queued posting attempt is still definitively removed.
+  const removedWhilePosting: ComposerPendingMap = releaseQueuedSend(retry, 'sess-a', 'req-q2', 2);
+  assert.notEqual(removedWhilePosting, retry);
+  assert.equal(composerStateFor(removedWhilePosting, 'sess-a').phase, 'idle');
 
   // queued survives an uncertain edit; only reconciliation/release turns it idle.
   let unsure: ComposerPendingMap = beginSend(emptyComposerPendingMap(), 'sess-a', 'req-q3', 'queued text', true);
@@ -594,6 +600,15 @@ test('composer-pending: queued sends get an explicit accepted release; normal ac
   assert.equal(edited, unsure, 'uncertain queued attempt cannot be unlocked by an edit');
   assert.equal(composerStateFor(edited, 'sess-a').phase, 'uncertain');
   assert.equal(composerStateFor(edited, 'sess-a').queued, true);
+  assert.equal(releaseQueuedSend(edited, 'sess-a', 'req-q3', 1).length, 1);
+  assert.equal(composerStateFor(releaseQueuedSend(edited, 'sess-a', 'req-q3', 1), 'sess-a').phase, 'idle');
+
+  // After remount/cold start the attempt is unconfirmed, not accepted; a
+  // Host-confirmed removal of the same queue item must still release it.
+  const cold: ComposerPendingMap = rehydrateComposerPendingForMount(map, 'awaiting');
+  assert.equal(composerStateFor(cold, 'sess-a').phase, 'unconfirmed');
+  assert.equal(composerStateFor(cold, 'sess-a').queued, true);
+  assert.equal(composerStateFor(releaseQueuedSend(cold, 'sess-a', 'req-q1', 1), 'sess-a').phase, 'idle');
 
   // The queue release never touches stop pending state.
   let withStop: ComposerPendingMap = beginStop(map, 'sess-a', 5, true);

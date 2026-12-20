@@ -158,7 +158,9 @@ import {
   composerSaveAllowsDispatch,
   composerStateFor,
   emptyComposerPendingMap,
+  hasDurableComposerSend,
   isDurableSendPhase,
+  isConsumedJournalSendInMemory,
   markCancelAccepted,
   markCancelFailure,
   markDraftEdited,
@@ -952,6 +954,27 @@ export struct NativeWorkspacePage {
     }
   }
 
+  /**
+   * A memory idle entry at the same or newer attempt means this process
+   * already consumed/reconciled that persisted send. If a cleanup save failed,
+   * the old vault can still contain both the send marker and its bound draft;
+   * drop that consumed draft version instead of reviving old text beside an
+   * idle (apparently sendable) guard. A newer edited version never matches.
+   */
+  private dropConsumedPersistedDrafts(
+    drafts: ComposerJournalDraft[],
+    sends: ComposerJournalSend[],
+  ): ComposerJournalDraft[] {
+    let next: ComposerJournalDraft[] = drafts;
+    for (let i: number = 0; i < sends.length; i++) {
+      if (isConsumedJournalSendInMemory(this.composerPending, sends[i].sessionId, sends[i].attempt)) {
+        next = clearComposerJournalDraftIfVersion(
+          next, sends[i].sessionId, sends[i].draftVersion);
+      }
+    }
+    return next;
+  }
+
   private loadPersistedComposerDrafts(): void {
     if (!this.draftSaveState.enabled) {
       return;
@@ -977,8 +1000,10 @@ export struct NativeWorkspacePage {
       this.draftLoadUnsafe = false;
       // Overlay drafts already in memory (typed while the opt-in loaded) on
       // top of restored ones. Every record keeps its version token.
+      const usableLoadedDrafts: ComposerJournalDraft[] =
+        this.dropConsumedPersistedDrafts(result.state.drafts, result.state.sends);
       this.composerDrafts = mergeComposerJournalDrafts(
-        result.state.drafts, this.composerDrafts);
+        usableLoadedDrafts, this.composerDrafts);
       // Restore the send guard BEFORE the page lets any new submission in.
       // canSendComposer stays false while loadPhase is loading.
       this.restorePersistedSendGuards(result.state.sends);
@@ -1171,6 +1196,12 @@ export struct NativeWorkspacePage {
   }
 
   private clearSavedDrafts(): void {
+    if (this.draftSaveState.enabled && this.draftSaveState.loadPhase === 'loading') {
+      // The vault may contain guards not in memory yet. Do not cancel the load
+      // and overwrite it; let the read finish, then the user can clear again.
+      this.composerNotice = '本机草稿仍在读取，请等待读取完成后再清除。';
+      return;
+    }
     this.draftSafetyEpoch += 1;
     this.clearDraftSaveTimer();
     this.draftLoadToken += 1;
@@ -1185,6 +1216,16 @@ export struct NativeWorkspacePage {
     }
     this.composerNotice = '';
     this.rememberComposerState();
+    if (!this.draftLoadUnsafe && hasDurableComposerSend(this.composerPending)) {
+      // Clearing ordinary draft text must NOT delete the protected journal:
+      // it also carries unresolved send guards. Write a draft-less journal and
+      // keep the guard until rpcId reconciliation or an explicit removal.
+      this.composerNotice = '当前输入框中的草稿文字已清空；未决发送的本机发送守卫仍保留，需按原请求核对后释放。';
+      this.draftSaveState = markDraftSaveEdited(this.draftSaveState);
+      this.draftSavedPayload = '';
+      this.flushPersistedDrafts();
+      return;
+    }
     this.draftSaveState = beginDraftClear(this.draftSaveState);
     this.draftSavedPayload = '';
     const revision: number = this.draftSaveState.revision;
@@ -6390,7 +6431,8 @@ export struct NativeWorkspacePage {
         && this.draftSafetyEpoch === sendEpoch;
       const canDispatch: boolean = composerSaveAllowsDispatch(
         ok, identitySame, stillPosting, writeStillCurrent,
-        this.composerAttachmentAttemptStillSending(attachmentIds));
+        this.composerAttachmentAttemptStillSending(attachmentIds),
+        !this.readLinkWriteFrozen());
       if (!canDispatch) {
         if (stillPosting) {
           this.abortUnsentComposerSend(
@@ -6480,12 +6522,10 @@ export struct NativeWorkspacePage {
         this.attachmentDrafts = settleDraftsAccepted(this.attachmentDrafts, attachmentIds);
         this.takeAttachmentAttempt(sessionId, requestId);
         if (queueMode) {
-          // mode=queue accepted means the Host enqueued this prompt (not a
-          // persisted user/message yet). This explicit reducer releases ONLY
-          // this queue-mode attempt so more prompts can be queued; a normal
-          // accepted prompt stays blocked until its rpcId is reconciled.
-          this.composerPending = releaseQueuedSend(
-            this.composerPending, sessionId, requestId, attempt);
+          // mode=queue accepted means the Host enqueued this prompt, not that
+          // a user/message exists. Keep the exact durable guard until that
+          // rpcId appears in Host history, or the user gets a confirmed
+          // explicit removal of this queue item below.
           if (this.historySessionId === sessionId) {
             this.composerQueueNote = '已加入排队（Host 已受理；待当前轮结束后按序发送）。';
             this.refreshComposerQueue(sessionId);
@@ -6748,6 +6788,7 @@ export struct NativeWorkspacePage {
       }
       this.composerQueueRemovingId = '';
       this.composerQueueNote = '已移除排队项（Host 已确认）。';
+      this.releaseQueueGuardAfterConfirmedRemoval(sessionId, item.rpcId);
       this.refreshComposerQueue(sessionId);
       this.scheduleComposerQueueRefresh(sessionId, 600);
     }).catch(() => {
@@ -6759,6 +6800,31 @@ export struct NativeWorkspacePage {
       this.composerQueueError = '移除结果未知：RPC 异常（回执不确定）。已重读队列；不会自动重试。';
       this.refreshComposerQueue(sessionId);
     });
+  }
+
+  /**
+   * Host confirmation that this exact queued item was removed ends the
+   * request guard: no user/message will arrive for it. It applies to every
+   * durable queued phase, including an `unconfirmed` guard rehydrated after
+   * remount/cold start (or a posting attempt whose HTTP receipt was lost).
+   * Acceptance into the queue alone is NOT enough (see dispatchComposerPrompt).
+   * Unknown/other rpcIds are a no-op; the ordinary reconciliation path stays
+   * authoritative.
+   */
+  private releaseQueueGuardAfterConfirmedRemoval(sessionId: string, rpcId: string): void {
+    const pending: ComposerSessionPending = composerStateFor(this.composerPending, sessionId);
+    if (!isDurableSendPhase(pending.phase) || !pending.queued || pending.requestId.length === 0
+      || pending.requestId !== rpcId) {
+      return;
+    }
+    const before: ComposerPendingMap = this.composerPending;
+    this.composerPending = releaseQueuedSend(
+      this.composerPending, sessionId, pending.requestId, pending.attempt);
+    if (this.composerPending === before) {
+      return;
+    }
+    this.rememberComposerState();
+    this.flushPersistedDrafts();
   }
 
   private composerQueueBusy(): boolean {

@@ -20,6 +20,8 @@ import {
   composerSaveAllowsDispatch,
   composerStateFor,
   emptyComposerPendingMap,
+  hasDurableComposerSend,
+  isConsumedJournalSendInMemory,
   isDurableSendPhase,
   markDraftEdited,
   markSendOutcome,
@@ -199,22 +201,85 @@ test('MF-2 A1: marker persisted then exit before request leaves an explicit unco
   assert.equal(composerStateFor(rebuilt.pending, sessionId).phase, 'unconfirmed');
 });
 
-test('MF-2 A1 gate: every failed save/identity/state/attachment check independently vetoes the RPC', () => {
-  assert.equal(composerSaveAllowsDispatch(true, true, true, true, true), true);
+test('MF-2 A1 gate: every failed save/identity/state/attachment/link check independently vetoes the RPC', () => {
+  assert.equal(composerSaveAllowsDispatch(true, true, true, true, true, true), true);
   const vetoes: boolean[][] = [
-    [false, true, true, true, true],
-    [true, false, true, true, true],
-    [true, true, false, true, true],
-    [true, true, true, false, true],
-    [true, true, true, true, false],
+    [false, true, true, true, true, true],
+    [true, false, true, true, true, true],
+    [true, true, false, true, true, true],
+    [true, true, true, false, true, true],
+    [true, true, true, true, false, true],
+    [true, true, true, true, true, false],
   ];
   for (const gates of vetoes) {
     assert.equal(
-      composerSaveAllowsDispatch(gates[0], gates[1], gates[2], gates[3], gates[4]),
+      composerSaveAllowsDispatch(
+        gates[0], gates[1], gates[2], gates[3], gates[4], gates[5]),
       false,
       JSON.stringify(gates),
     );
   }
+});
+
+test('MF-2 clear text: durable send guards force a marker-only save; only definite failed is not durable', () => {
+  const sessionId: string = 'session-mf2-clear';
+  const version: string = 'v-clear';
+  let pending: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), sessionId, 'rpc-clear', 'draft text', false, version);
+  assert.equal(hasDurableComposerSend(pending), true);
+  // This is the only safe shape after "清除草稿": drafts gone, marker retained.
+  const markerOnly: string = serializeComposerJournal({
+    drafts: [],
+    sends: persistedSends(pending),
+  });
+  assert.ok(markerOnly.includes('rpc-clear'));
+  const rebuilt = rebuildPage(markerOnly);
+  assert.equal(composerStateFor(rebuilt.pending, sessionId).phase, 'unconfirmed');
+  assert.equal(canSendForSession(composerStateFor(rebuilt.pending, sessionId), 'draft text'), false);
+
+  const failed: ComposerPendingMap = markSendOutcome(
+    pending, sessionId, 'rpc-clear', 1, 'failed', 'explicit reject');
+  assert.equal(hasDurableComposerSend(failed), false,
+    'a definite failed attempt may be cleared/unlocked; unresolved phases may not');
+  assert.equal(hasDurableComposerSend(emptyComposerPendingMap()), false);
+});
+
+test('MF-2 memory tombstone: an idle attempt rejects stale persisted draft+marker after a failed cleanup save', () => {
+  const sessionId: string = 'session-mf2-stale-disk';
+  const text: string = 'already reconciled host text';
+  const version: string = 'v-consumed';
+  const sent: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), sessionId, 'rpc-consumed', text, false, version);
+  const oldVault: string = diskSnapshot([draft(sessionId, text, version)], sent);
+  let memory: ComposerPendingMap = markSendOutcome(
+    sent, sessionId, 'rpc-consumed', 1, 'accepted');
+  memory = reconcileSentRpcId(memory, sessionId, 'rpc-consumed');
+  assert.equal(composerStateFor(memory, sessionId).phase, 'idle');
+  assert.equal(composerStateFor(memory, sessionId).attempt, 1);
+  assert.equal(isConsumedJournalSendInMemory(memory, sessionId, 1), true);
+
+  const parsed = parseComposerJournal(oldVault);
+  assert.equal(parsed.ok, true);
+  let loadedDrafts: ComposerJournalDraft[] = parsed.state.drafts;
+  for (const send of parsed.state.sends) {
+    if (isConsumedJournalSendInMemory(memory, send.sessionId, send.attempt)) {
+      loadedDrafts = clearComposerJournalDraftIfVersion(
+        loadedDrafts, send.sessionId, send.draftVersion);
+    }
+  }
+  assert.equal(composerJournalDraftFor(loadedDrafts, sessionId), null,
+    'the old version must not be revived beside an idle attempt in this process');
+  assert.equal(canSendForSession(composerStateFor(memory, sessionId), ''), false,
+    'there is no old text left to resend');
+
+  // A user edit with the same characters is a NEW version and is not dropped.
+  const edited: ComposerJournalDraft[] = [draft(sessionId, text, 'v-new-edit')];
+  assert.equal(clearComposerJournalDraftIfVersion(edited, sessionId, version), edited);
+  // Cold memory has no tombstone: the old vault is conservative unconfirmed.
+  assert.equal(isConsumedJournalSendInMemory(emptyComposerPendingMap(), sessionId, 1), false);
+  const cold = rebuildPage(oldVault);
+  assert.equal(composerStateFor(cold.pending, sessionId).phase, 'unconfirmed');
+  assert.equal(composerJournalDraftFor(cold.drafts, sessionId)?.version, version);
 });
 
 test('MF-2 A3: history-first, HTTP-first and late old receipts converge without clearing a new version', () => {
@@ -358,6 +423,9 @@ test('MF-2 A5: save-off memory handoff is login-scoped, copy-safe, and never a d
   // draft clear (markDraftEdited with empty text) does not unlock unconfirmed.
   forgetComposerMemory('login-a');
   assert.equal(recallComposerMemory('login-a'), null);
+  rememberComposerMemory('login-a', drafts, pending);
+  assert.equal(recallComposerMemory('login-a'), null,
+    'a late aboutToDisappear from the logged-out page must not repopulate memory');
   const unconfirmed: ComposerPendingMap = restoreUnconfirmedSend(
     emptyComposerPendingMap(), persistedSends(pending)[0], 'memory only', UNSAFE);
   assert.equal(markDraftEdited(unconfirmed, sessionId, ''), unconfirmed);
@@ -372,7 +440,7 @@ function beginStopForTest(map: ComposerPendingMap): ComposerPendingMap {
   return beginStop(map, 'session-mf2-a5', 9, true);
 }
 
-test('MF-2 A5: stale markers cannot override a newer attempt and queued acceptance releases only itself', () => {
+test('MF-2 A5: stale markers cannot override a newer attempt; queue acceptance stays guarded until explicit removal', () => {
   let map: ComposerPendingMap = beginSend(
     emptyComposerPendingMap(), 's', 'r-old', 'old', false, 'v-old');
   map = markSendOutcome(map, 's', 'r-old', 1, 'failed', 'reject');
@@ -399,6 +467,21 @@ test('MF-2 A5: stale markers cannot override a newer attempt and queued acceptan
     emptyComposerPendingMap(), 's', 'r-q', 'queued', true, 'vq');
   queued = markSendOutcome(queued, 's', 'r-q', 1, 'accepted');
   assert.equal(isDurableSendPhase(composerStateFor(queued, 's').phase), true);
+  assert.equal(hasDurableComposerSend(queued), true);
+  assert.equal(canSendForSession(composerStateFor(queued, 's'), 'queued'), false,
+    'queue accepted:true has not produced a Host user/message yet');
+  const queuedVault: string = diskSnapshot([draft('s', 'queued', 'vq')], queued);
+  assert.equal(composerStateFor(rebuildPage(queuedVault).pending, 's').phase, 'unconfirmed',
+    'a rebuilt page keeps queue acceptance unconfirmed until rpcId is seen');
+  const coldQueued: ComposerPendingMap = rebuildPage(queuedVault).pending;
+  assert.equal(composerStateFor(releaseQueuedSend(
+    coldQueued, 's', 'r-q', 1), 's').phase, 'idle',
+  'a Host-confirmed removal of this queue item also releases a rehydrated unconfirmed guard');
+  assert.equal(releaseQueuedSend(queued, 's', 'wrong', 1), queued);
+  assert.equal(releaseQueuedSend(queued, 's', 'r-q', 2), queued);
+
+  // This reducer is now reachable only after the Host confirms explicit
+  // removal of this exact queued item (asserted by the page wiring test).
   const released: ComposerPendingMap = releaseQueuedSend(queued, 's', 'r-q', 1);
   assert.equal(composerStateFor(released, 's').phase, 'idle');
   assert.equal(persistedSends(released).length, 0);

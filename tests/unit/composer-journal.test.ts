@@ -113,6 +113,21 @@ test('MF-2 journal fails closed for corrupt, unsupported or ambiguous payloads',
     '{"v":2,"d":[],"p":[{"s":"a","r":"r1","a":0,"g":"v1"}]}',
     '{"v":2,"d":[],"p":[{"s":"a","r":"r1","a":1,"g":"v1","q":"yes"}]}',
   ];
+  // Over the documented entry cap fails closed even when the raw byte size is
+  // under budget: the writer can never produce these, so do not truncate them.
+  const rawDraftsOver: string = '{"v":2,"d":['
+    + Array.from({ length: COMPOSER_JOURNAL_MAX_DRAFTS + 1 },
+      (_, i) => '{"s":"s' + i + '","t":"x","g":"v' + i + '"}').join(',')
+    + ']}';
+  const rawSendsOver: string = '{"v":2,"d":[],"p":['
+    + Array.from({ length: COMPOSER_JOURNAL_MAX_DRAFTS + 1 },
+      (_, i) => '{"s":"s' + i + '","r":"r' + i + '","a":1,"g":"v' + i + '"}').join(',')
+    + ']}';
+  for (const raw of [rawDraftsOver, rawSendsOver]) {
+    assert.ok(Buffer.byteLength(raw, 'utf8') <= COMPOSER_JOURNAL_BUDGET_BYTES,
+      'the count cap, not the byte budget, must be what rejects this payload');
+    bad.push(raw);
+  }
   for (const raw of bad) {
     const parsed = parseComposerJournal(raw);
     assert.equal(parsed.ok, false, raw);

@@ -632,6 +632,37 @@ export function validateFileCandidate(bytes: number): AttachmentCheck {
   return acceptCheck('not-applicable');
 }
 
+// ---------------------------------------------------------------------------
+// Local transport timeout budget for one ordinary-file raw upload.
+//
+// This is a CLIENT-side request budget, NOT a Host admission limit. The image
+// upload path keeps its existing fixed NATIVE_UPLOAD_TIMEOUT_MS (60 s)
+// unchanged; only ordinary-file uploads use this wider, bounded budget.
+// ---------------------------------------------------------------------------
+
+/** Minimum file-upload budget (2 min), already wider than the 60 s image budget. */
+export const FILE_UPLOAD_BASE_TIMEOUT_MS: number = 120000;
+/** Extra client budget for each started MiB of ordinary-file bytes. */
+export const FILE_UPLOAD_PER_MIB_TIMEOUT_MS: number = 10000;
+/** Hard upper bound for one ordinary-file upload attempt (13 min). */
+export const FILE_UPLOAD_MAX_TIMEOUT_MS: number = 780000;
+
+/**
+ * Size-aware, strictly bounded timeout for one ordinary-file upload:
+ * 120 s base + 10 s per started MiB, capped at 780 s. A 50 MiB local file
+ * therefore gets 620 s instead of the fixed 60 s image budget. Invalid byte
+ * counts fall back to the base. This helper only computes a timeout and never
+ * schedules or starts a retry.
+ */
+export function fileUploadTimeoutMs(bytes: number): number {
+  if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes <= 0) {
+    return FILE_UPLOAD_BASE_TIMEOUT_MS;
+  }
+  const mib: number = Math.ceil(bytes / (1024 * 1024));
+  const computed: number = FILE_UPLOAD_BASE_TIMEOUT_MS + mib * FILE_UPLOAD_PER_MIB_TIMEOUT_MS;
+  return computed > FILE_UPLOAD_MAX_TIMEOUT_MS ? FILE_UPLOAD_MAX_TIMEOUT_MS : computed;
+}
+
 /** Browser-submitted prompt content (displayed for both prompt and commands). */
 export interface PromptTextPart {
   readonly type: 'text';

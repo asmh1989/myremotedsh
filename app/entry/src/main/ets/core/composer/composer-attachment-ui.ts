@@ -165,6 +165,78 @@ export function attachmentDraftKindLabel(draft: AttachmentDraft): string {
   return draft.kind === 'file' ? '文件' : '图片';
 }
 
+// ---------------------------------------------------------------------------
+// Ordinary-file local memory-safety budget.
+//
+// These caps are a CLIENT-side memory bound, NOT Host admission limits:
+// ordinary files have no Host byte/count limit. They exist so a picked file
+// (and failed drafts that keep their retry bytes across sessions) cannot hold
+// unbounded bytes in memory. Host-authoritative imageLimits stay unchanged.
+// ---------------------------------------------------------------------------
+
+/** One ordinary file read: local memory-safety cap (50 MiB), NOT a Host limit. */
+export const LOCAL_FILE_MAX_BYTES: number = 50 * 1024 * 1024;
+/** All kind:'file' drafts in the whole state (all sessions): local cap (50 MiB), NOT a Host limit. */
+export const LOCAL_FILE_TOTAL_MAX_BYTES: number = 50 * 1024 * 1024;
+/** All kind:'file' drafts in the whole state: local cap (20), NOT a Host limit. */
+export const LOCAL_FILE_MAX_DRAFTS: number = 20;
+/** One reused read buffer for ordinary files; never allocate per remaining chunk. */
+export const LOCAL_FILE_READ_CHUNK_BYTES: number = 1024 * 1024;
+
+export interface LocalFileDraftUsage {
+  readonly count: number;
+  readonly bytes: number;
+}
+
+/**
+ * Count every kind:'file' draft in the whole state, across all sessions and
+ * all statuses (uploading, failed, ready, ...). Failed drafts keep their
+ * local retry bytes, so excluding failed drafts or other sessions would let
+ * memory grow past the local cap. Image drafts never count against this
+ * ordinary-file budget.
+ */
+export function localFileDraftUsage(state: AttachmentDraftState): LocalFileDraftUsage {
+  let count: number = 0;
+  let bytes: number = 0;
+  for (let index: number = 0; index < state.drafts.length; index++) {
+    const draft: AttachmentDraft = state.drafts[index];
+    if (draft.kind !== 'file') {
+      continue;
+    }
+    count += 1;
+    if (typeof draft.bytes === 'number' && Number.isFinite(draft.bytes) && draft.bytes > 0) {
+      bytes += draft.bytes;
+    }
+  }
+  return { count: count, bytes: bytes };
+}
+
+/**
+ * Empty when one new ordinary file of `size` bytes fits the local memory
+ * budget; otherwise explicit Chinese copy. Call after stat and before
+ * allocating the file's ArrayBuffer (and before adding the draft/upload).
+ * These limits are local memory-safety caps, never Host admission limits.
+ */
+export function localFileAddBlockReason(state: AttachmentDraftState, size: number): string {
+  if (typeof size !== 'number' || !Number.isSafeInteger(size) || size < 0) {
+    return '无法确认文件大小，请重新选择文件。';
+  }
+  if (size > LOCAL_FILE_MAX_BYTES) {
+    return '单个文件超过本机 ' + (LOCAL_FILE_MAX_BYTES / (1024 * 1024))
+      + ' MiB 内存安全上限（不是 Host 限制），已跳过；请分拆文件或改用电脑端上传。';
+  }
+  const usage: LocalFileDraftUsage = localFileDraftUsage(state);
+  if (usage.count >= LOCAL_FILE_MAX_DRAFTS) {
+    return '本机最多保留 ' + LOCAL_FILE_MAX_DRAFTS
+      + ' 个文件草稿（所有会话合计；本机内存安全上限，不是 Host 限制），请先移除部分文件。';
+  }
+  if (usage.bytes > LOCAL_FILE_TOTAL_MAX_BYTES - size) {
+    return '所有会话的文件草稿合计不能超过本机 ' + (LOCAL_FILE_TOTAL_MAX_BYTES / (1024 * 1024))
+      + ' MiB 内存安全上限（不是 Host 限制），请先移除部分文件或分拆后再选。';
+  }
+  return '';
+}
+
 /**
  * ForEach item identity: mutable status/receipt/message fields are part of
  * the key so ArkUI does not reuse a row's stale label/action after an async
@@ -303,7 +375,7 @@ export function attachmentSendBlockReason(entry: SessionImageLimits, drafts: Att
     return '仍有 ' + uploading + ' 张图片正在上传，请等待上传完成后再发送。';
   }
   if (uploadFailed > 0) {
-    return '有图片上传失败：请点“重试”重新上传，或移除后再发送。';
+    return '有图片上传失败：请点“重新上传”重新上传，或移除后再发送。';
   }
   if (sendFailedDead > 0) {
     return '有图片上次发送失败且上传凭据已失效：请移除后重新选择图片。';

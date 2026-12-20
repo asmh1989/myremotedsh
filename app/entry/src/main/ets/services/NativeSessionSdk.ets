@@ -30,7 +30,7 @@ import {
 import {
   SessionEventsQuery,
 } from '../core/protocol/history';
-import { buildBinaryUploadPath } from '../core/composer/composer-attachments';
+import { buildBinaryUploadPath, fileUploadTimeoutMs } from '../core/composer/composer-attachments';
 
 export type ProbeFaultMode = 'none' | 'cross-site';
 
@@ -340,7 +340,7 @@ export class NativeSessionSdk {
     }
     const result: NativeHttpResult = await NativeHttp.postBinaryUpload(
       this.origin, path, credential.cookie.pair, bytes.buffer as ArrayBuffer,
-      NATIVE_UPLOAD_TIMEOUT_MS, cancelToken,
+      fileUploadTimeoutMs(bytes.byteLength), cancelToken,
     );
     if (!result.ok) {
       return {

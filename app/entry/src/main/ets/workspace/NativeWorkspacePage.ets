@@ -284,6 +284,10 @@ import {
 } from '../core/composer/composer-attachments';
 import {
   ATTACHMENT_ONLY_SENT_TEXT,
+  LOCAL_FILE_MAX_BYTES,
+  LOCAL_FILE_MAX_DRAFTS,
+  LOCAL_FILE_READ_CHUNK_BYTES,
+  LOCAL_FILE_TOTAL_MAX_BYTES,
   SessionImageLimits,
   attachmentAddBlockReason,
   attachmentDraftCanRetry,
@@ -299,6 +303,7 @@ import {
   imageLimitsReadApplied,
   imageLimitsReadFailed,
   imageLimitsReadStarted,
+  localFileAddBlockReason,
 } from '../core/composer/composer-attachment-ui';
 import {
   SessionBrowserGroup,
@@ -6448,6 +6453,14 @@ export struct NativeWorkspacePage {
       : '尚未读到 Host 的图片限额：暂不能添加或发送图片；可先重试读取，或去电脑端发送。';
   }
 
+  /** Local ordinary-file memory-safety limits; explicitly NOT Host limits. */
+  private attachmentFileLimitsText(): string {
+    return '普通文件本机内存安全上限（不是 Host 准入限制）：单个 ≤ '
+      + (LOCAL_FILE_MAX_BYTES / (1024 * 1024)) + ' MiB，所有会话的文件草稿合计 ≤ '
+      + (LOCAL_FILE_TOTAL_MAX_BYTES / (1024 * 1024)) + ' MiB，最多 '
+      + LOCAL_FILE_MAX_DRAFTS + ' 个文件草稿。';
+  }
+
   private refreshAttachmentLimits(sessionId: string): void {
     const sdk: NativeSessionSdk | null = this.sdk;
     if (sdk === null || this.disposed || sessionId.length === 0) {
@@ -6766,7 +6779,7 @@ export struct NativeWorkspacePage {
       this.removeAttachmentUploadHandle(handle);
       this.attachmentDrafts = markDraftUploadFailed(
         this.attachmentDrafts, draftId, 'transport',
-        '图片上传连接异常、回执未知；请点“重试”重新上传，或移除。');
+        '图片上传连接异常、回执未知；请点“重新上传”，或移除。');
     });
   }
 
@@ -6800,7 +6813,8 @@ export struct NativeWorkspacePage {
         return;
       }
       this.acceptPickedFileUris(sessionId, token, uris).catch((error: Object) => {
-        if (this.disposed || token !== this.attachmentPickToken) {
+        if (this.disposed || token !== this.attachmentPickToken
+          || this.historySessionId !== sessionId || this.screen !== 'history') {
           return;
         }
         this.attachmentFilePicking = false;
@@ -6817,10 +6831,15 @@ export struct NativeWorkspacePage {
   }
 
   /**
-   * Read the picked document's exact bytes, apply only the local byte-count
-   * sanity check (files have no Host admission limit), then add one file draft
-   * and start exactly one raw upload without a mediaType. Never logs URIs,
-   * names or bytes.
+   * Read the picked document's exact bytes with async fileIo.read calls into
+   * ONE stat.size ArrayBuffer, reusing one fixed-size small read buffer. The
+   * local memory-safety budget (NOT a Host admission limit) is checked after
+   * stat and before that ArrayBuffer allocation; an over-limit file creates
+   * no draft, starts no upload and allocates no large buffer. After every
+   * await the dispose/pick-token/session/screen guard runs; a stale read
+   * returns safely and its finally still closes the fd without touching the
+   * new screen's notice. Zero-byte files are valid, short reads and read
+   * errors create no draft. Never logs URIs, names or bytes.
    */
   private async acceptPickedFileUris(sessionId: string, token: number, uris: string[]): Promise<void> {
     let firstProblem: string = '';
@@ -6845,23 +6864,47 @@ export struct NativeWorkspacePage {
           if (!sizeCheck.ok) {
             problem = sizeCheck.message;
           } else {
-            const buffer: ArrayBuffer = new ArrayBuffer(size);
-            let total: number = 0;
-            while (total < size) {
-              const chunk: ArrayBuffer = new ArrayBuffer(size - total);
-              const got: number = fileIo.readSync(file.fd, chunk);
-              if (got <= 0) {
-                problem = '读取所选文件不完整，已跳过；可重新选择。';
-                break;
+            // Local memory-safety budget, NOT a Host admission limit. Checked
+            // after stat and before any stat.size-sized ArrayBuffer exists.
+            const budgetBlock: string = localFileAddBlockReason(this.attachmentDrafts, size);
+            if (budgetBlock.length > 0) {
+              problem = budgetBlock;
+            } else if (size === 0) {
+              // A zero-byte file is valid: no read loop or sized buffer needed.
+              bytes = new Uint8Array(0);
+            } else {
+              const buffer: ArrayBuffer = new ArrayBuffer(size);
+              const target: Uint8Array = new Uint8Array(buffer);
+              const chunk: ArrayBuffer = new ArrayBuffer(LOCAL_FILE_READ_CHUNK_BYTES);
+              const chunkBytes: Uint8Array = new Uint8Array(chunk);
+              let total: number = 0;
+              while (total < size) {
+                const remaining: number = size - total;
+                const want: number = remaining < LOCAL_FILE_READ_CHUNK_BYTES
+                  ? remaining : LOCAL_FILE_READ_CHUNK_BYTES;
+                // ReadOptions.offset is relative to the file's current pointer,
+                // which advances after every read. Omit it so each chunk
+                // continues exactly where the previous async read stopped.
+                const got: number = await fileIo.read(file.fd, chunk, { length: want });
+                // Every await re-checks ownership before touching state/UI.
+                if (this.disposed || token !== this.attachmentPickToken
+                  || this.historySessionId !== sessionId || this.screen !== 'history') {
+                  return;
+                }
+                if (got <= 0) {
+                  problem = '读取所选文件不完整，已跳过；可重新选择。';
+                  break;
+                }
+                const copy: number = got > want ? want : got;
+                target.set(chunkBytes.subarray(0, copy), total);
+                total += copy;
               }
-              new Uint8Array(buffer, total, got).set(new Uint8Array(chunk, 0, got));
-              total += got;
-            }
-            if (problem.length === 0) {
-              if (total !== size) {
-                problem = '读取所选文件不完整，已跳过；可重新选择。';
-              } else {
-                bytes = new Uint8Array(buffer);
+              if (problem.length === 0) {
+                if (total !== size) {
+                  problem = '读取所选文件不完整，已跳过；可重新选择。';
+                } else {
+                  bytes = target;
+                }
               }
             }
           }
@@ -6879,6 +6922,16 @@ export struct NativeWorkspacePage {
         if (problem.length > 0 || bytes === null) {
           if (firstProblem.length === 0 && problem.length > 0) {
             firstProblem = problem;
+          }
+          continue;
+        }
+        // Re-check the local budget at the actual add point: state can change
+        // while async reads yield. If it is now full, drop the read bytes
+        // without creating a draft or starting an upload.
+        const finalBudgetBlock: string = localFileAddBlockReason(this.attachmentDrafts, size);
+        if (finalBudgetBlock.length > 0) {
+          if (firstProblem.length === 0) {
+            firstProblem = finalBudgetBlock;
           }
           continue;
         }
@@ -6902,7 +6955,8 @@ export struct NativeWorkspacePage {
         this.startFileUpload(draftId, sessionId, bytes, safeName);
       }
     } finally {
-      if (!this.disposed && token === this.attachmentPickToken) {
+      if (!this.disposed && token === this.attachmentPickToken
+        && this.historySessionId === sessionId && this.screen === 'history') {
         this.attachmentFilePicking = false;
         if (firstProblem.length > 0) {
           this.attachmentNotice = firstProblem;
@@ -6996,7 +7050,7 @@ export struct NativeWorkspacePage {
       this.removeAttachmentUploadHandle(handle);
       this.attachmentDrafts = markDraftUploadFailed(
         this.attachmentDrafts, draftId, 'transport',
-        '文件上传连接异常、回执未知；请点“重试”重新上传，或移除。');
+        '文件上传连接异常、回执未知；请点“重新上传”，或移除。');
     });
   }
 
@@ -8976,7 +9030,8 @@ export struct NativeWorkspacePage {
           .borderRadius(8)
           .backgroundColor($r('app.color.input_bg'))
           .border({ width: 1, color: $r('app.color.border') })
-          .accessibilityText('添加文件（普通文件原样上传，不占用图片限额）')
+          .accessibilityText('添加文件（普通文件原样上传，不占用图片限额；'
+            + this.attachmentFileLimitsText() + '）')
           .onClick(() => {
             this.pickFiles();
           })
@@ -8990,6 +9045,15 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .alignItems(VerticalAlign.Center)
+      Text(this.attachmentFileLimitsText())
+        .id('composer-attachment-file-limits')
+        .fontSize(TYPE_MICRO.size)
+        .fontColor($r('app.color.text_tertiary'))
+        .lineHeight(17)
+        .width('100%')
+        .maxLines(3)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
       Text(this.attachmentLimitsText())
         .id('composer-attachment-limits')
         .fontSize(TYPE_MICRO.size)

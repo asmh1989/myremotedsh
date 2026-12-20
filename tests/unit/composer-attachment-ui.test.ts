@@ -4,6 +4,10 @@ import assert from 'node:assert/strict';
 import {
   ATTACHMENT_ONLY_SENT_TEXT,
   IMAGE_LIMITS_UNKNOWN_NOTE,
+  LOCAL_FILE_MAX_BYTES,
+  LOCAL_FILE_MAX_DRAFTS,
+  LOCAL_FILE_READ_CHUNK_BYTES,
+  LOCAL_FILE_TOTAL_MAX_BYTES,
   attachmentAddBlockReason,
   attachmentDraftCanRetry,
   attachmentDraftKindLabel,
@@ -19,6 +23,8 @@ import {
   imageLimitsReadApplied,
   imageLimitsReadFailed,
   imageLimitsReadStarted,
+  localFileAddBlockReason,
+  localFileDraftUsage,
 } from '../../app/entry/src/main/ets/core/composer/composer-attachment-ui.ts';
 import type { SessionImageLimits } from '../../app/entry/src/main/ets/core/composer/composer-attachment-ui.ts';
 import {
@@ -193,6 +199,9 @@ test('ready attachments with no text are submittable; blocked states never are',
   assert.deepEqual(attachmentReadyIds([failed]), null);
   assert.ok(attachmentSendBlockReason(readyEntry(), [uploading]).length > 0);
   assert.ok(attachmentSendBlockReason(readyEntry(), [failed]).length > 0);
+  const imageUploadFailed: string = attachmentSendBlockReason(readyEntry(), [failed]);
+  assert.ok(imageUploadFailed.includes('请点“重新上传”'));
+  assert.ok(!imageUploadFailed.includes('“重试”'), 'image upload-failed copy matches the 重新上传 button');
   assert.ok(attachmentSendBlockReason(readyEntry(), readyDrafts()).length === 0);
   assert.ok(attachmentSendBlockReason(unknownEntry(), readyDrafts()).length > 0);
   assert.ok(attachmentSendBlockReason(unknownEntry(), []).length === 0);
@@ -269,4 +278,84 @@ test('ordinary files send without imageLimits; images still need Host limits and
   const content = buildPromptContentParts('', parts || []);
   assert.equal(content.length, 1);
   assert.equal(content[0].type, 'file');
+});
+
+test('local file memory-safety constants are bounded and separate from Host image limits', () => {
+  assert.equal(LOCAL_FILE_MAX_BYTES, 50 * 1024 * 1024);
+  assert.equal(LOCAL_FILE_TOTAL_MAX_BYTES, 50 * 1024 * 1024);
+  assert.equal(LOCAL_FILE_MAX_DRAFTS, 20);
+  assert.equal(LOCAL_FILE_READ_CHUNK_BYTES, 1024 * 1024);
+  assert.ok(LOCAL_FILE_READ_CHUNK_BYTES < LOCAL_FILE_MAX_BYTES);
+  // Existing Host image limits are not changed by the local ordinary-file caps.
+  assert.equal(LIMITS.maxImagesPerMessage, 2);
+  assert.equal(LIMITS.maxImageBytes, 50 * 1024 * 1024);
+  assert.equal(LIMITS.maxMessageImageBytes, 60 * 1024 * 1024);
+});
+
+test('local file usage counts every kind:file draft across all sessions and statuses, never images', () => {
+  let state: AttachmentDraftState = emptyAttachmentDraftState();
+  state = addUploadingDraft(state, {
+    id: 'fa', sessionId: 'session-a', kind: 'file', name: 'a.bin', mediaType: '', bytes: 10,
+  });
+  state = addUploadingDraft(state, {
+    id: 'fb', sessionId: 'session-b', kind: 'file', name: 'b.bin', mediaType: '', bytes: 20,
+  });
+  state = markDraftUploadFailed(state, 'fb', 'upload', 'x');
+  state = addUploadingDraft(state, {
+    id: 'ia', sessionId: 'session-a', kind: 'image', name: 'a.png', mediaType: 'image/png', bytes: 4096,
+  });
+  state = addUploadingDraft(state, {
+    id: 'fc', sessionId: 'session-c', kind: 'file', name: 'c.bin', mediaType: '', bytes: 30,
+  });
+  state = markDraftUploadReady(state, 'fc', { receiptId: 'receipt-fc', storedBytes: 30 });
+  assert.deepEqual(localFileDraftUsage(state), { count: 3, bytes: 60 });
+});
+
+test('local file budget rejects oversize/count/all-session total with local-only copy', () => {
+  const empty: AttachmentDraftState = emptyAttachmentDraftState();
+  // Exactly 50 MiB is allowed; one byte more is a local memory-safety refusal.
+  assert.equal(localFileAddBlockReason(empty, LOCAL_FILE_MAX_BYTES), '');
+  const singleBlocked: string = localFileAddBlockReason(empty, LOCAL_FILE_MAX_BYTES + 1);
+  assert.ok(singleBlocked.includes('本机'));
+  assert.ok(singleBlocked.includes('50 MiB'));
+  assert.ok(singleBlocked.includes('不是 Host 限制'));
+  assert.ok(localFileAddBlockReason(empty, NaN).length > 0);
+  assert.ok(localFileAddBlockReason(empty, -1).length > 0);
+  assert.ok(localFileAddBlockReason(empty, 1.5).length > 0);
+
+  // A failed file draft in another session still counts toward the 50 MiB total.
+  let otherSession: AttachmentDraftState = addUploadingDraft(empty, {
+    id: 'other', sessionId: 'session-b', kind: 'file', name: 'b.bin', mediaType: '',
+    bytes: 30 * 1024 * 1024,
+  });
+  otherSession = markDraftUploadFailed(otherSession, 'other', 'upload', 'x');
+  assert.equal(localFileAddBlockReason(otherSession, 20 * 1024 * 1024), '');
+  const totalBlocked: string = localFileAddBlockReason(otherSession, 20 * 1024 * 1024 + 1);
+  assert.ok(totalBlocked.includes('所有会话'));
+  assert.ok(totalBlocked.includes('不是 Host 限制'));
+  // Image drafts never consume ordinary-file budget.
+  const withImage: AttachmentDraftState = addUploadingDraft(otherSession, {
+    id: 'img', sessionId: 'session-b', kind: 'image', name: 'b.png', mediaType: 'image/png',
+    bytes: 30 * 1024 * 1024,
+  });
+  assert.equal(localFileAddBlockReason(withImage, 20 * 1024 * 1024), '');
+
+  // 19 file drafts across sessions allow the 20th; at 20 the next one is refused.
+  let many: AttachmentDraftState = empty;
+  for (let i: number = 0; i < LOCAL_FILE_MAX_DRAFTS - 1; i++) {
+    many = addUploadingDraft(many, {
+      id: 'f' + i, sessionId: i % 2 === 0 ? 'session-a' : 'session-b', kind: 'file',
+      name: 'f' + i + '.bin', mediaType: '', bytes: 0,
+    });
+  }
+  assert.equal(localFileDraftUsage(many).count, LOCAL_FILE_MAX_DRAFTS - 1);
+  assert.equal(localFileAddBlockReason(many, 0), '');
+  many = addUploadingDraft(many, {
+    id: 'f-last', sessionId: 'session-c', kind: 'file', name: 'last.bin', mediaType: '', bytes: 0,
+  });
+  assert.equal(localFileDraftUsage(many).count, LOCAL_FILE_MAX_DRAFTS);
+  const countBlocked: string = localFileAddBlockReason(many, 0);
+  assert.ok(countBlocked.includes('20'));
+  assert.ok(countBlocked.includes('所有会话'));
+  assert.ok(countBlocked.includes('不是 Host 限制'));
 });

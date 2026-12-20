@@ -180,6 +180,8 @@ test('P2-04 attachment UI: raw binary upload path, content type, cancel token an
   assert.ok(uploadStart.includes('parseBinaryUploadResponse('));
   assert.ok(uploadStart.includes("'image'"));
   assert.ok(!uploadStart.includes('hilog.'), 'upload result handling must not log the raw body/name');
+  assert.ok(!uploadStart.includes('点“重试”重新上传'),
+    'image upload-failed copy must match the 重新上传 button');
   assert.equal((page.match(/sdk\.uploadImageBinary\(/g) || []).length, 1, 'one raw upload call site');
 });
 
@@ -246,9 +248,43 @@ test('P2-04 file attachment UI: DocumentViewPicker + verbatim raw upload, manual
     'private async acceptPickedFileUris(sessionId: string, token: number, uris: string[]): Promise<void> {');
   assert.ok(acceptFile.includes('token !== this.attachmentPickToken'));
   assert.ok(acceptFile.includes('fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY)'));
-  assert.ok(acceptFile.includes('fileIo.readSync(file.fd, chunk)'));
+  assert.ok(!acceptFile.includes('readSync'), 'ordinary files must not use blocking readSync');
+  assert.ok(acceptFile.includes('await fileIo.read(file.fd, chunk, { length: want })'),
+    'ordinary files use the Promise fileIo.read');
+  assert.ok(!acceptFile.includes('offset: total'),
+    'ReadOptions.offset is relative to the advancing filePointer; chunks must continue sequentially');
+  assert.ok(acceptFile.includes('const chunk: ArrayBuffer = new ArrayBuffer(LOCAL_FILE_READ_CHUNK_BYTES)'),
+    'one fixed-size small chunk buffer is reused for every read');
+  assert.ok(!acceptFile.includes('new ArrayBuffer(size - total)'),
+    'never allocate a remaining-size chunk per read');
   assert.ok(acceptFile.includes('fileIo.closeSync(file)'));
   assert.ok(acceptFile.includes('validateFileCandidate(size)'));
+  assert.ok(acceptFile.includes('localFileAddBlockReason(this.attachmentDrafts, size)'));
+  const statAt: number = acceptFile.indexOf('fileIo.statSync(file.fd)');
+  const validateAt: number = acceptFile.indexOf('validateFileCandidate(size)');
+  const budgetAt: number = acceptFile.indexOf('localFileAddBlockReason(this.attachmentDrafts, size)');
+  const allocationAt: number = acceptFile.indexOf('new ArrayBuffer(size)');
+  assert.ok(statAt >= 0 && validateAt > statAt && budgetAt > validateAt && allocationAt > budgetAt,
+    'stat -> local validation -> local memory budget -> ONE stat.size allocation');
+  assert.ok(acceptFile.indexOf('addUploadingDraft(this.attachmentDrafts') > allocationAt);
+  assert.equal((acceptFile.match(/new ArrayBuffer\(/g) || []).length, 2,
+    'only the single stat.size target buffer and one fixed small chunk buffer are allocated');
+  const awaitAt: number = acceptFile.indexOf('await fileIo.read(');
+  assert.ok(awaitAt >= 0);
+  const copyAt: number = acceptFile.indexOf('target.set(', awaitAt);
+  assert.ok(copyAt > awaitAt);
+  const afterAwait: string = acceptFile.slice(awaitAt, copyAt);
+  assert.ok(afterAwait.includes('this.disposed'));
+  assert.ok(afterAwait.includes('token !== this.attachmentPickToken'));
+  assert.ok(afterAwait.includes('this.historySessionId !== sessionId'));
+  assert.ok(afterAwait.includes("this.screen !== 'history'"));
+  assert.ok(afterAwait.includes('return;'),
+    'a stale pick returns before copying/writing state after the awaited read');
+  assert.ok(acceptFile.includes('size === 0'), 'zero-byte files are handled explicitly');
+  assert.ok(acceptFile.includes('got <= 0'));
+  assert.ok(acceptFile.includes('total !== size'));
+  assert.ok(acceptFile.includes("this.historySessionId === sessionId && this.screen === 'history'"),
+    'the finally resets picking/notice only for the still-current pick');
   assert.ok(acceptFile.includes("attachmentNameFromUri(uri, '文件')"));
   assert.ok(acceptFile.includes('attachmentDisplayName(leafName)'));
   assert.ok(acceptFile.includes('addUploadingDraft(this.attachmentDrafts'));
@@ -260,6 +296,8 @@ test('P2-04 file attachment UI: DocumentViewPicker + verbatim raw upload, manual
   assert.ok(!acceptFile.includes('validateImageBatch'));
   assert.ok(!acceptFile.includes('validateImageCandidate'));
   assert.ok(!acceptFile.includes('hilog.'));
+  assert.ok(page.includes('LOCAL_FILE_READ_CHUNK_BYTES'));
+  assert.ok(page.includes('localFileAddBlockReason,'));
 
   const uploadFileStart: string = methodBody(page, 'private startFileUpload(');
   assert.ok(uploadFileStart.includes('this.disposed || !handle.active'));
@@ -275,6 +313,8 @@ test('P2-04 file attachment UI: DocumentViewPicker + verbatim raw upload, manual
   assert.ok(uploadFileStart.includes('this.removeAttachmentSource(draftId)'));
   assert.ok(uploadFileStart.includes('this.removeAttachmentUploadHandle(handle)'));
   assert.ok(!uploadFileStart.includes('setTimeout'), 'file uploads never auto-retry');
+  assert.ok(!uploadFileStart.includes('点“重试”重新上传'),
+    'file upload-failed copy must match the 重新上传 button');
   assert.ok(!uploadFileStart.includes('hilog.'));
   assert.equal((page.match(/sdk\.uploadFileBinary\(/g) || []).length, 1, 'one raw file upload call site');
   assert.equal((page.match(/sdk\.uploadImageBinary\(/g) || []).length, 1, 'image flow call site is unchanged');
@@ -307,13 +347,29 @@ test('P2-04 file attachment UI: DocumentViewPicker + verbatim raw upload, manual
   assert.ok(uploadFile.includes('credential.cookie.pair'));
   assert.ok(uploadFile.includes('NativeHttp.postBinaryUpload('));
   assert.ok(uploadFile.includes('bytes.buffer as ArrayBuffer'));
-  assert.ok(uploadFile.includes('NATIVE_UPLOAD_TIMEOUT_MS'));
+  assert.ok(uploadFile.includes('fileUploadTimeoutMs(bytes.byteLength)'));
+  assert.ok(!uploadFile.includes('NATIVE_UPLOAD_TIMEOUT_MS'),
+    'file upload does not reuse the fixed 60 s image timeout');
   assert.ok(uploadFile.includes('cancelToken'));
   assert.ok(!uploadFile.includes('hilog.'));
+  assert.ok(!uploadFile.includes('setTimeout'), 'no automatic file upload retry');
 
   const uploadImage: string = methodBody(sdk, '  async uploadImageBinary(');
   assert.ok(uploadImage.includes('mediaType: mediaType'));
   assert.ok(uploadImage.includes("'image'") || uploadImage.includes('图片'));
+  assert.ok(uploadImage.includes('NATIVE_UPLOAD_TIMEOUT_MS'),
+    'the image upload timeout/behavior stays unchanged');
+  assert.ok(!uploadImage.includes('fileUploadTimeoutMs'));
+
+  const fileLimits: string = methodBody(page, 'private attachmentFileLimitsText(): string {');
+  assert.ok(fileLimits.includes('不是 Host 准入限制'));
+  assert.ok(fileLimits.includes('LOCAL_FILE_MAX_BYTES'));
+  assert.ok(fileLimits.includes('LOCAL_FILE_TOTAL_MAX_BYTES'));
+  assert.ok(fileLimits.includes('LOCAL_FILE_MAX_DRAFTS'));
+  assert.ok(page.includes(".id('composer-attachment-file-limits')"));
+  assert.ok(page.includes('this.attachmentFileLimitsText()'));
+  const limitsText: string = methodBody(page, 'private attachmentLimitsText(): string {');
+  assert.ok(limitsText.includes('Host 图片限额'), 'image Host limits copy is unchanged');
 
   const disappear: string = methodBody(page, 'aboutToDisappear(): void {');
   assert.ok(disappear.includes('this.attachmentFilePicking = false'));

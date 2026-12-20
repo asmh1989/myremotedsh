@@ -2,9 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  FILE_UPLOAD_BASE_TIMEOUT_MS,
   FILE_UPLOAD_CONTENT_TYPE,
+  FILE_UPLOAD_MAX_TIMEOUT_MS,
   FILE_UPLOAD_METHOD,
   FILE_UPLOAD_PATH,
+  FILE_UPLOAD_PER_MIB_TIMEOUT_MS,
   FILE_UPLOAD_ROUTE,
   HOST_DEFAULT_IMAGE_LIMITS,
   IMAGE_MEDIA_TYPES,
@@ -26,6 +29,7 @@ import {
   canBeginSendingDrafts,
   describeAttachmentRpcFailure,
   emptyAttachmentDraftState,
+  fileUploadTimeoutMs,
   findAttachmentDraft,
   httpUploadStatusMessage,
   imageLimitsSummary,
@@ -387,6 +391,25 @@ test('validateFileCandidate only sanity-checks byte counts because files have no
   expectInvalid('invalid-size', validateFileCandidate(-1));
   expectInvalid('invalid-size', validateFileCandidate(NaN));
   expectInvalid('invalid-size', validateFileCandidate(1.2));
+});
+
+test('ordinary file upload timeout is size-aware, strictly bounded and wider than the 60s image timeout', () => {
+  assert.equal(FILE_UPLOAD_BASE_TIMEOUT_MS, 120000);
+  assert.equal(FILE_UPLOAD_PER_MIB_TIMEOUT_MS, 10000);
+  assert.equal(FILE_UPLOAD_MAX_TIMEOUT_MS, 780000);
+  assert.ok(FILE_UPLOAD_BASE_TIMEOUT_MS > 60000, 'file budget is wider than the fixed image 60 s budget');
+  assert.ok(FILE_UPLOAD_MAX_TIMEOUT_MS > FILE_UPLOAD_BASE_TIMEOUT_MS);
+  assert.equal(fileUploadTimeoutMs(0), FILE_UPLOAD_BASE_TIMEOUT_MS);
+  assert.equal(fileUploadTimeoutMs(-1), FILE_UPLOAD_BASE_TIMEOUT_MS);
+  assert.equal(fileUploadTimeoutMs(NaN), FILE_UPLOAD_BASE_TIMEOUT_MS);
+  assert.equal(fileUploadTimeoutMs(Number.POSITIVE_INFINITY), FILE_UPLOAD_BASE_TIMEOUT_MS);
+  assert.equal(fileUploadTimeoutMs(MB), FILE_UPLOAD_BASE_TIMEOUT_MS + FILE_UPLOAD_PER_MIB_TIMEOUT_MS);
+  const at50MiB: number = fileUploadTimeoutMs(50 * MB);
+  assert.equal(at50MiB, FILE_UPLOAD_BASE_TIMEOUT_MS + 50 * FILE_UPLOAD_PER_MIB_TIMEOUT_MS);
+  assert.ok(at50MiB > 60000 && at50MiB <= FILE_UPLOAD_MAX_TIMEOUT_MS);
+  assert.ok(fileUploadTimeoutMs(2 * MB) >= fileUploadTimeoutMs(MB));
+  assert.ok(fileUploadTimeoutMs(10 * 1024 * MB) <= FILE_UPLOAD_MAX_TIMEOUT_MS);
+  assert.equal(fileUploadTimeoutMs(Number.MAX_SAFE_INTEGER), FILE_UPLOAD_MAX_TIMEOUT_MS);
 });
 
 // ---------------------------------------------------------------------------

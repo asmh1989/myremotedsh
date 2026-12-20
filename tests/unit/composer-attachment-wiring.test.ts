@@ -95,6 +95,7 @@ test('P2-04 attachment UI: limits reuse session/projections and unknown limits r
 test('P2-04 attachment UI: send uses receipt content + text builder and settles each outcome once', () => {
   const page: string = read(PAGE_RELATIVE);
   const send: string = methodBody(page, 'private sendComposer(): void {');
+  const dispatch: string = methodBody(page, 'private dispatchComposerPrompt(');
   assert.ok(send.includes('attachmentDraftsForSession(this.attachmentDrafts, sessionId)'));
   assert.ok(send.includes('attachmentReadyIds(visibleDrafts)'));
   assert.ok(send.includes('buildReceiptContentParts(this.attachmentDrafts, sessionId, readyIds)'));
@@ -106,33 +107,35 @@ test('P2-04 attachment UI: send uses receipt content + text builder and settles 
   assert.ok(send.includes('this.rememberAttachmentAttempt(sessionId, requestId, attachmentIds)'));
   assert.ok(send.includes('const text: string = uiText.trim().length === 0 && attachmentIds.length > 0'));
   assert.ok(send.includes('? ATTACHMENT_ONLY_SENT_TEXT : uiText;'));
-  assert.ok(send.includes('settleDraftsAccepted(this.attachmentDrafts, attachmentIds)'));
-  assert.ok(send.includes('settleDraftsRejected('));
-  assert.ok(send.includes('settleDraftsUncertain('));
-  assert.ok(send.includes('getSessionDraft(this.composerDrafts, sessionId) === uiText'));
-  assert.ok(send.includes('this.composerDraft === uiText'));
-  assert.ok(send.includes('describeAttachmentRpcFailure('));
-  assert.ok(send.includes('attachmentInvalidReasonFromDetails(outcome.businessError.details)'));
-  assert.equal((send.match(/sdk\.call\('session\/prompt'/g) || []).length, 1, 'exactly one prompt POST per attempt');
+  assert.ok(dispatch.includes('settleDraftsAccepted(this.attachmentDrafts, attachmentIds)'));
+  assert.ok(dispatch.includes('settleDraftsRejected('));
+  assert.ok(dispatch.includes('settleDraftsUncertain('));
+  assert.ok(dispatch.includes('clearComposerJournalDraftIfVersion('));
+  assert.ok(!send.includes('getSessionDraft(this.composerDrafts, sessionId) === uiText'));
+  assert.ok(dispatch.includes('describeAttachmentRpcFailure('));
+  assert.ok(dispatch.includes('attachmentInvalidReasonFromDetails(outcome.businessError.details)'));
+  assert.equal((dispatch.match(/sdk\.call\('session\/prompt'/g) || []).length, 1, 'exactly one prompt POST per attempt');
   assert.ok(!send.includes('setTimeout'), 'no automatic attachment resend timer');
-  assert.ok(!send.includes('historySessionId !== sessionId'), 'late receipts still settle their origin session');
+  assert.ok(!dispatch.includes('setTimeout'), 'no automatic attachment resend timer');
+  assert.ok(!dispatch.includes('historySessionId !== sessionId'), 'late receipts still settle their origin session');
 
-  const catchPart: string = send.slice(send.lastIndexOf('}).catch(() => {'));
+  const catchPart: string = dispatch.slice(dispatch.lastIndexOf('}).catch(() => {'));
   assert.ok(catchPart.includes("'uncertain', errorText"));
   assert.ok(catchPart.includes('settleDraftsUncertain('));
 
   const reconcile: string = methodBody(page, 'private refreshComposerAfterRecords(): void {');
   assert.ok(reconcile.includes('const attemptIds: string[] = this.takeAttachmentAttempt(sessionId, entry.requestId);'));
   assert.ok(reconcile.includes('settleDraftsAccepted(this.attachmentDrafts, attemptIds)'));
-  assert.ok(reconcile.includes('const draftStillMatches: boolean = composerDraftMatchesReconciledSend(sentBefore, this.composerDraft);'));
+  assert.ok(reconcile.includes('currentDraft.version === entry.draftVersion'));
   const clearAt: number = reconcile.indexOf('if (draftStillMatches) {');
-  const failedNoteAt: number = reconcile.indexOf("if (phaseBefore === 'failed' || phaseBefore === 'uncertain') {");
+  const failedNoteAt: number = reconcile.indexOf("if (phaseBefore === 'failed' || phaseBefore === 'uncertain' || phaseBefore === 'unconfirmed') {");
   assert.ok(clearAt >= 0 && failedNoteAt > clearAt,
     'rpcId reconciliation must clear a matching draft before the phase-specific note');
   const clearBlock: string = reconcile.slice(clearAt, failedNoteAt);
   assert.ok(clearBlock.includes('this.composerDraft = \'\''));
-  assert.ok(clearBlock.includes("this.composerDrafts = setSessionDraft(this.composerDrafts, sessionId, '');"));
-  assert.ok(clearBlock.includes('this.flushPersistedDrafts();'));
+  assert.ok(clearBlock.includes('clearComposerJournalDraftIfVersion('));
+  assert.ok(reconcile.includes('if (reconciledAny) {'));
+  assert.ok(reconcile.includes('this.flushPersistedDrafts();'));
   const attemptStore: string = methodBody(page, 'private takeAttachmentAttempt(sessionId: string, requestId: string): string[] {');
   assert.ok(attemptStore.includes('attempt.sessionId === sessionId && attempt.requestId === requestId'));
 });

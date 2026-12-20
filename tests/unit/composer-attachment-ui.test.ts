@@ -190,7 +190,8 @@ test('ready attachments with no text are submittable; blocked states never are',
   const uncertain = markSendOutcome(pendingSending, 'session-a', 'request-1', 1, 'uncertain', 'unknown');
   assert.equal(canSendForSession(composerStateFor(uncertain, 'session-a'), ATTACHMENT_ONLY_SENT_TEXT), false);
   const edited = markDraftEdited(uncertain, 'session-a', 'new text');
-  assert.equal(canSendForSession(composerStateFor(edited, 'session-a'), ATTACHMENT_ONLY_SENT_TEXT), true);
+  assert.equal(edited, uncertain, 'editing cannot release an uncertain attachment attempt');
+  assert.equal(canSendForSession(composerStateFor(edited, 'session-a'), 'new text'), false);
 
   const uploading = addUploadingDraft(emptyAttachmentDraftState(), {
     id: 'u1', sessionId: 'session-a', kind: 'image', name: 'u1.png', mediaType: 'image/png', bytes: 1,

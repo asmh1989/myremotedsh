@@ -62,7 +62,10 @@ test('P2-04 draft-save wiring: one state + pure footer helper; the page never wr
 test('P2-04 draft-save wiring: flush is revision/token guarded and honest about failures', () => {
   const page: string = read(PAGE);
   const flush: string = methodBody(page, 'private flushPersistedDrafts(): void {');
-  assert.ok(flush.includes('const serialized: string = serializeComposerDrafts(snapshot);'));
+  assert.ok(flush.includes('const journal: ComposerJournalState = this.persistedComposerJournal();'));
+  assert.ok(flush.includes('const serialized: string = serializeComposerJournal(journal);'));
+  assert.ok(flush.includes('this.draftStore.saveJournal(this.loginTag, journal)'));
+  assert.ok(flush.includes('this.rememberComposerState();'));
   assert.ok(flush.includes('const before: ComposerDraftSaveState = this.draftSaveState;'));
   assert.ok(flush.includes('this.draftSaveState = beginDraftSave(before);'));
   assert.ok(flush.includes('if (this.draftSaveState === before)'),
@@ -73,6 +76,9 @@ test('P2-04 draft-save wiring: flush is revision/token guarded and honest about 
   assert.ok(flush.includes('markDraftSaved(beforeApply, revision, saveToken)'));
   assert.ok(flush.includes('if (applied !== beforeApply)'));
   assert.ok(flush.includes('this.draftSavedPayload = serialized;'));
+  assert.ok(flush.includes("if (serialized.length === 0)"),
+    'an unpersistable journal must fail without overwriting the vault');
+  assert.ok(flush.includes('未决发送记录无法安全保存'));
   assert.ok(flush.includes('markDraftSaveFailed(this.draftSaveState, revision, saveToken, reason)'));
   assert.ok(flush.includes("'本机草稿保存异常'"));
   assert.ok((flush.match(/if \(this\.disposed\)/g) || []).length >= 2,
@@ -109,16 +115,17 @@ test('P2-04 draft-save wiring: saved claim is coverage-checked for the visible d
 
   const coverage: string = methodBody(page,
     'private draftSaveSnapshotUnsavedReason(serialized: string, sessionId: string, text: string): string {');
-  assert.ok(coverage.includes('composerDraftPayloadContains(serialized, sessionId, text)'));
+  assert.ok(coverage.includes('composerJournalDraftFor(this.composerDrafts, sessionId)'));
+  assert.ok(coverage.includes('composerJournalPayloadContainsDraft(serialized, sessionId, text, current.version)'));
   assert.ok(coverage.includes("'超过本机保存上限'"));
   assert.ok(coverage.includes("'空白草稿不写入本机'"));
-  assert.ok(coverage.includes('composerDraftPayloadContains'));
+  assert.ok(coverage.includes('composerJournalPayloadContainsDraft'));
 });
 
 test('P2-04 draft-save wiring: load result, in-memory overlay and stale-load guard are wired', () => {
   const page: string = read(PAGE);
   const load: string = methodBody(page, 'private loadPersistedComposerDrafts(): void {');
-  assert.ok(load.includes('this.draftStore.loadResult(this.loginTag)'));
+  assert.ok(load.includes('this.draftStore.loadJournalResult(this.loginTag)'));
   assert.ok(load.includes('if (!this.draftSaveState.enabled)'));
   assert.ok(load.includes('token !== this.draftLoadToken'));
   assert.equal((load.match(/token !== this\.draftLoadToken/g) || []).length, 2,
@@ -128,8 +135,16 @@ test('P2-04 draft-save wiring: load result, in-memory overlay and stale-load gua
   assert.equal((load.match(/markDraftLoadFailed\(/g) || []).length, 2,
     'both failure paths (result.ok false and promise catch) must surface a status');
   assert.ok(load.includes('this.draftSaveState = markDraftLoadSucceeded(this.draftSaveState);'));
-  assert.ok(load.includes('this.composerDrafts = merged;'), 'in-memory overlay must remain');
-  assert.ok(load.includes('for (let i = 0; i < this.composerDrafts.length; i++)'), 'overlay loop must remain');
+  assert.ok(load.includes('this.composerDrafts = mergeComposerJournalDrafts('),
+    'in-memory overlay must remain');
+  assert.ok(load.includes('result.state.drafts, this.composerDrafts'),
+    'versioned in-memory drafts must overlay loaded drafts');
+  assert.ok(load.includes('this.restorePersistedSendGuards(result.state.sends);'),
+    'guards must be restored before the load finishes');
+  assert.ok(load.indexOf('this.restorePersistedSendGuards(result.state.sends);')
+    < load.indexOf('this.draftSaveState = markDraftLoadSucceeded(this.draftSaveState);'),
+  'restore guard before enabling submissions');
+  assert.ok(load.includes('if (this.historyLoaded) {'), 're-read loaded history after restoring a guard');
   assert.ok(load.includes('this.schedulePersistedDrafts();'), 'merged snapshot still has to be saved');
   assert.ok(load.indexOf('this.draftSaveState = markDraftLoadSucceeded') < load.indexOf('this.schedulePersistedDrafts();'));
 
@@ -143,6 +158,8 @@ test('P2-04 draft-save wiring: toggle/clear wait for storage confirmation and cl
   const page: string = read(PAGE);
   const toggle: string = methodBody(page, 'private onToggleDraftSave(isOn: boolean): void {');
   assert.ok(toggle.includes('if (isOn === this.draftSaveState.enabled)'));
+  assert.ok(toggle.includes('this.draftSafetyEpoch += 1;'),
+    'toggle must invalidate a marker-save send awaiting storage');
   assert.ok(toggle.includes('this.onSetDraftsSaveLocal(isOn);'));
   assert.ok(toggle.includes('this.draftSaveState = enableDraftSave(this.draftSaveState);'));
   assert.ok(toggle.includes('this.draftSaveState = disableDraftSave(this.draftSaveState);'));
@@ -161,6 +178,7 @@ test('P2-04 draft-save wiring: toggle/clear wait for storage confirmation and cl
   assert.ok((clearStore.match(/if \(this\.disposed\)/g) || []).length >= 2);
 
   const clear: string = methodBody(page, 'private clearSavedDrafts(): void {');
+  assert.ok(clear.includes('this.draftSafetyEpoch += 1;'));
   assert.ok(clear.includes('this.draftSaveState = beginDraftClear(this.draftSaveState);'));
   assert.ok(clear.includes('const revision: number = this.draftSaveState.revision;'));
   assert.ok(clear.includes('this.clearStoredDrafts(revision);'));
@@ -173,22 +191,28 @@ test('P2-04 draft-save wiring: store exposes result-bearing load/clear while kee
   const store: string = read(STORE);
   assert.ok(store.includes('export interface ComposerDraftLoadResult {'));
   assert.ok(store.includes('readonly ok: boolean;'));
-  assert.ok(store.includes('async load(loginTag: string): Promise<SessionDraft[]> {'));
-  assert.ok(store.includes('await this.loadResult(loginTag)'));
-  assert.ok(store.includes('async loadResult(loginTag: string): Promise<ComposerDraftLoadResult> {'));
-  assert.ok(store.includes('private async readDrafts(aliasBytes: Uint8Array): Promise<SessionDraft[] | null> {'));
+  assert.ok(store.includes('readonly state: ComposerJournalState;'));
+  assert.ok(store.includes('readonly migratedLegacy: boolean;'));
+  assert.ok(store.includes('async saveJournal(loginTag: string, state: ComposerJournalState): Promise<boolean> {'));
+  assert.ok(store.includes('private async writeJournal(secretBytes: Uint8Array, aliasBytes: Uint8Array): Promise<boolean> {'));
+  assert.ok(store.includes('async loadJournalResult(loginTag: string): Promise<ComposerDraftLoadResult> {'));
+  assert.ok(store.includes('private async readJournal(aliasBytes: Uint8Array): Promise<ComposerDraftLoadResult | null> {'));
   assert.ok(store.includes('async clear(loginTag: string): Promise<void> {'));
   assert.ok(store.includes('await this.clearResult(loginTag);'));
   assert.ok(store.includes('async clearResult(loginTag: string): Promise<boolean> {'));
-  assert.ok(store.includes('private async removeDrafts(aliasBytes: Uint8Array): Promise<boolean> {'));
+  assert.ok(store.includes('private async removeJournal(aliasBytes: Uint8Array): Promise<boolean> {'));
   assert.ok(store.includes('clearForLogout(loginTag: string): Promise<void> {'));
   assert.ok(store.includes('revokedLoginTags.add(loginTag);'));
   assert.ok(store.includes('return this.clear(loginTag);'));
+  assert.ok(store.includes('forgetComposerMemory(loginTag);'));
 
-  const loadResult: string = methodBody(store, 'async loadResult(loginTag: string): Promise<ComposerDraftLoadResult> {');
+  const loadResult: string = methodBody(store, 'async loadJournalResult(loginTag: string): Promise<ComposerDraftLoadResult> {');
   assert.ok(loadResult.includes('revokedLoginTags.has(loginTag)'));
   assert.ok(loadResult.includes('await enqueueLoginWork(loginTag'));
   assert.ok(loadResult.includes('ok: false'), 'load failures must be signalled, not reported as empty');
+  const readJournal: string = methodBody(store,
+    'private async readJournal(aliasBytes: Uint8Array): Promise<ComposerDraftLoadResult | null> {');
+  assert.ok(readJournal.includes('parsed.ok'), 'corrupt journals must be ok:false, not empty');
 
   const clearResult: string = methodBody(store, 'async clearResult(loginTag: string): Promise<boolean> {');
   assert.ok(clearResult.includes('await enqueueLoginWork(loginTag'));
@@ -196,9 +220,9 @@ test('P2-04 draft-save wiring: store exposes result-bearing load/clear while kee
     'ordinary in-page clear must not revoke the login tag');
   assert.ok(clearResult.includes('return removed;'));
 
-  const removeDrafts: string = methodBody(store, 'private async removeDrafts(aliasBytes: Uint8Array): Promise<boolean> {');
-  assert.ok(removeDrafts.includes('return true;'));
-  assert.ok(removeDrafts.includes('return false;'));
+  const removeJournal: string = methodBody(store, 'private async removeJournal(aliasBytes: Uint8Array): Promise<boolean> {');
+  assert.ok(removeJournal.includes('return true;'));
+  assert.ok(removeJournal.includes('return false;'));
 
   const logoutClear: string = methodBody(store, 'clearForLogout(loginTag: string): Promise<void> {');
   assert.ok(logoutClear.indexOf('revokedLoginTags.add(loginTag)') >= 0);

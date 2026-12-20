@@ -34,8 +34,11 @@
  *   `failed` / `uncertain`.
  * - `failed` and `uncertain` keep `requestId` / `sentText` / `error` for the
  *   page's draft handling. `failed` is explicitly retryable with the same or
- *   edited text; `uncertain` blocks only the exact sent text until the user
- *   edits it (`markDraftEdited`) or a matching rpcId is reconciled.
+ *   edited text. `uncertain` blocks EVERY text until a matching persisted
+ *   user/message rpcId is reconciled: an edit, clearing text, revisiting the
+ *   page or time passing is not evidence that the Host rejected the prompt.
+ *   `unconfirmed` is the cold-start/remount form of a durable send marker; it
+ *   likewise blocks every text, even after edits, until rpcId reconciliation.
  * - `queued` records that the current attempt was submitted as mode=queue
  *   while a turn was running. After a strict accepted receipt for such an
  *   attempt the page calls `releaseQueuedSend` (queue-accepted, not a
@@ -89,6 +92,13 @@ export interface ComposerSessionPending {
   /** Per-session monotonic send sequence; guards against late receipts of older attempts. */
   readonly attempt: number;
   /**
+   * Opaque version of the draft revision bound to this attempt (MF-2). Empty
+   * only for legacy in-memory callers/tests that did not pass one.
+   */
+  readonly draftVersion: string;
+  /** Whether this attempt carried any attachment; never persisted bytes/ids. */
+  readonly hadAttachments: boolean;
+  /**
    * True when this attempt was submitted as mode=queue while a turn was
    * running. Meaningful for posting/accepted/failed/uncertain; false in idle.
    */
@@ -121,6 +131,8 @@ function idleState(sessionId: string): ComposerSessionPending {
     requestId: '',
     sentText: '',
     attempt: 0,
+    draftVersion: '',
+    hadAttachments: false,
     queued: false,
     error: '',
     stopState: 'idle',
@@ -178,7 +190,7 @@ function replaceState(
  * Node unit tests can load it directly):
  * - non-blank text only;
  * - `posting` / `accepted` block every text (`accepted` waits for rpcId reconcile);
- * - `uncertain` blocks only the exact text that was sent; an edit unlocks it;
+ * - `uncertain` and `unconfirmed` block every text until rpcId reconciliation;
  * - `failed` keeps the draft but allows an explicit retry (same or edited text);
  * - `idle` allows any non-blank draft.
  * Stop state is orthogonal: queueing a prompt while a stop is pending is still
@@ -191,10 +203,39 @@ export function canSendForSession(state: ComposerSessionPending, text: string): 
   if (state.phase === 'posting' || state.phase === 'accepted') {
     return false;
   }
-  if (state.phase === 'uncertain' && text === state.sentText) {
+  if (state.phase === 'uncertain' || state.phase === 'unconfirmed') {
     return false;
   }
   return true;
+}
+
+/**
+ * Phases whose attempt can still reach (or already reached) the Host and
+ * therefore need a durable marker + bound draft version while local saving is
+ * enabled. `failed` is an explicit non-acceptance contract; idle has no
+ * attempt. posting/accepted/uncertain/unconfirmed survive page or process
+ * rebuilds as unconfirmed until exact rpcId reconciliation.
+ */
+export function isDurableSendPhase(phase: ComposerSendPhase): boolean {
+  return phase === 'posting' || phase === 'accepted'
+    || phase === 'uncertain' || phase === 'unconfirmed';
+}
+
+/**
+ * MF-2 save-before-send gate. The page calls this only after awaiting the
+ * protected journal write and re-checking all identities. Every term is an
+ * independent veto: a failed save, different login/origin/generation, a guard
+ * that is no longer the captured posting attempt, local save state changed
+ * while waiting, or an attachment removed/changed mid-wait means NO RPC.
+ */
+export function composerSaveAllowsDispatch(
+  saveOk: boolean,
+  identitySame: boolean,
+  stillPosting: boolean,
+  writeStateCurrent: boolean,
+  attachmentsStillSending: boolean,
+): boolean {
+  return saveOk && identitySame && stillPosting && writeStateCurrent && attachmentsStillSending;
 }
 
 /**
@@ -212,6 +253,8 @@ export function beginSend(
   requestId: string,
   text: string,
   queued: boolean = false,
+  draftVersion: string = '',
+  hadAttachments: boolean = false,
 ): ComposerPendingMap {
   if (sessionId.length === 0 || requestId.length === 0) {
     return map;
@@ -226,6 +269,8 @@ export function beginSend(
     requestId: requestId,
     sentText: text,
     attempt: current.attempt + 1,
+    draftVersion: draftVersion,
+    hadAttachments: hadAttachments,
     queued: queued,
     error: '',
     stopState: current.stopState,
@@ -272,6 +317,8 @@ export function markSendOutcome(
     requestId: current.requestId,
     sentText: current.sentText,
     attempt: current.attempt,
+    draftVersion: current.draftVersion,
+    hadAttachments: current.hadAttachments,
     queued: current.queued,
     error: outcome === 'accepted' ? '' : error,
     stopState: current.stopState,
@@ -312,6 +359,8 @@ export function reconcileSentRpcId(
     requestId: '',
     sentText: '',
     attempt: current.attempt,
+    draftVersion: '',
+    hadAttachments: false,
     queued: false,
     error: '',
     stopState: current.stopState,
@@ -325,15 +374,15 @@ export function reconcileSentRpcId(
 }
 
 /**
- * The user explicitly edited the draft (TextArea onChange only!). For a
- * `failed` or `uncertain` send whose preserved text differs from `text`, this
- * turns the draft into a new idle draft and clears the previous error, so the
- * edited text may be sent as a new attempt. The same text is a no-op (an
- * uncertain send must never be unlocked by echoing its old text), and
- * `posting` / `accepted` are never unlocked by an edit. `requestId` and
- * `sentText` are cleared; `attempt` is kept monotonic. Never call this for a
- * programmatic draft restore (e.g. reopening a session): that would wrongly
- * release an uncertain send.
+ * The user explicitly edited the draft (TextArea onChange only!). ONLY a
+ * definitely `failed` send (explicit Host/business rejection, no acceptance
+ * evidence) may be turned into a new idle draft so edited text can be sent as
+ * a new attempt. The same text is a no-op. `posting` / `accepted` /
+ * `uncertain` / `unconfirmed` are NEVER unlocked by an edit: changing or
+ * clearing text does not prove the old request was not accepted. `requestId`,
+ * `sentText`, `draftVersion` and `hadAttachments` are cleared only for
+ * `failed`; `attempt` stays monotonic. Never call this for a programmatic
+ * draft restore.
  */
 export function markDraftEdited(
   map: ComposerPendingMap,
@@ -341,7 +390,7 @@ export function markDraftEdited(
   text: string,
 ): ComposerPendingMap {
   const current: ComposerSessionPending = composerStateFor(map, sessionId);
-  if (current.phase !== 'failed' && current.phase !== 'uncertain') {
+  if (current.phase !== 'failed') {
     return map;
   }
   if (text === current.sentText) {
@@ -353,6 +402,8 @@ export function markDraftEdited(
     requestId: '',
     sentText: '',
     attempt: current.attempt,
+    draftVersion: '',
+    hadAttachments: false,
     queued: false,
     error: '',
     stopState: current.stopState,
@@ -402,6 +453,8 @@ export function beginStop(
     requestId: current.requestId,
     sentText: current.sentText,
     attempt: current.attempt,
+    draftVersion: current.draftVersion,
+    hadAttachments: current.hadAttachments,
     queued: current.queued,
     error: current.error,
     stopState: 'requesting',
@@ -437,6 +490,8 @@ export function markCancelAccepted(
     requestId: current.requestId,
     sentText: current.sentText,
     attempt: current.attempt,
+    draftVersion: current.draftVersion,
+    hadAttachments: current.hadAttachments,
     queued: current.queued,
     error: current.error,
     stopState: 'wait-end',
@@ -489,6 +544,8 @@ export function markCancelFailure(
     requestId: current.requestId,
     sentText: current.sentText,
     attempt: current.attempt,
+    draftVersion: current.draftVersion,
+    hadAttachments: current.hadAttachments,
     queued: current.queued,
     error: current.error,
     stopState: outcome,
@@ -537,6 +594,8 @@ export function onTurnEnded(
     requestId: current.requestId,
     sentText: current.sentText,
     attempt: current.attempt,
+    draftVersion: current.draftVersion,
+    hadAttachments: current.hadAttachments,
     queued: current.queued,
     error: current.error,
     stopState: 'idle',
@@ -567,6 +626,8 @@ export function clearStopFeedback(map: ComposerPendingMap, sessionId: string): C
     requestId: current.requestId,
     sentText: current.sentText,
     attempt: current.attempt,
+    draftVersion: current.draftVersion,
+    hadAttachments: current.hadAttachments,
     queued: current.queued,
     error: current.error,
     stopState: current.stopState,
@@ -607,6 +668,8 @@ export function releaseQueuedSend(
     requestId: '',
     sentText: '',
     attempt: current.attempt,
+    draftVersion: '',
+    hadAttachments: false,
     queued: false,
     error: '',
     stopState: current.stopState,
@@ -617,4 +680,154 @@ export function releaseQueuedSend(
     stopBaselineSeq: current.stopBaselineSeq,
   };
   return replaceState(map, sessionId, next);
+}
+
+/**
+ * Minimal durable send shape (matches composer-journal's send record without
+ * importing it, keeping this reducer module dependency-free for Node tests).
+ */
+export interface ComposerRestorableSend {
+  readonly sessionId: string;
+  readonly requestId: string;
+  readonly attempt: number;
+  readonly draftVersion: string;
+  readonly queued: boolean;
+  readonly hadAttachments: boolean;
+}
+
+/**
+ * Restore one persisted/remembered send guard for a rebuilt page. It is
+ * intentionally conservative: a non-idle live entry is never downgraded and a
+ * marker whose attempt is not newer than the page's retained monotonic
+ * counter is stale (already reconciled/released in this page) and is ignored.
+ * The phase becomes `unconfirmed`, which blocks every new send (button,
+ * shortcut, queue) until the exact session+rpcId is seen in Host history.
+ */
+export function restoreUnconfirmedSend(
+  map: ComposerPendingMap,
+  send: ComposerRestorableSend,
+  sentText: string,
+  error: string,
+): ComposerPendingMap {
+  if (send.sessionId.length === 0 || send.requestId.length === 0 || send.attempt < 1
+    || send.draftVersion.length === 0) {
+    return map;
+  }
+  const current: ComposerSessionPending = composerStateFor(map, send.sessionId);
+  if (current.phase !== 'idle') {
+    return map;
+  }
+  if (send.attempt <= current.attempt) {
+    return map;
+  }
+  const next: ComposerSessionPending = {
+    sessionId: send.sessionId,
+    phase: 'unconfirmed',
+    requestId: send.requestId,
+    sentText: sentText,
+    attempt: send.attempt,
+    draftVersion: send.draftVersion,
+    hadAttachments: send.hadAttachments,
+    queued: send.queued,
+    error: error,
+    stopState: current.stopState,
+    stopAttempt: current.stopAttempt,
+    cancelAccepted: current.cancelAccepted,
+    stopNote: current.stopNote,
+    stopError: current.stopError,
+    stopBaselineSeq: current.stopBaselineSeq,
+  };
+  return replaceState(map, send.sessionId, next);
+}
+
+/** Update only the explanatory error for a still-unconfirmed entry. */
+export function updateUnconfirmedSendError(
+  map: ComposerPendingMap,
+  sessionId: string,
+  error: string,
+): ComposerPendingMap {
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  if (current.phase !== 'unconfirmed' || current.error === error) {
+    return map;
+  }
+  const next: ComposerSessionPending = {
+    sessionId: current.sessionId,
+    phase: current.phase,
+    requestId: current.requestId,
+    sentText: current.sentText,
+    attempt: current.attempt,
+    draftVersion: current.draftVersion,
+    hadAttachments: current.hadAttachments,
+    queued: current.queued,
+    error: error,
+    stopState: current.stopState,
+    stopAttempt: current.stopAttempt,
+    cancelAccepted: current.cancelAccepted,
+    stopNote: current.stopNote,
+    stopError: current.stopError,
+    stopBaselineSeq: current.stopBaselineSeq,
+  };
+  return replaceState(map, sessionId, next);
+}
+
+/**
+ * Rehydrate a previous page's in-memory pending map for a NEW page/component
+ * instance in the same process. No old HTTP/stop callbacks can survive that
+ * remount, so every in-flight/accepted/uncertain/unconfirmed send becomes
+ * `unconfirmed` (never a directly sendable ordinary draft). A definite
+ * `failed` outcome remains retryable because its contract already proved no
+ * acceptance. Stop RPC truth is transient and reset; history-derived turn
+ * state is recomputed by the new page. Idle entries are retained only so
+ * their monotonic attempt counters continue to reject stale markers.
+ */
+export function rehydrateComposerPendingForMount(
+  map: ComposerPendingMap,
+  error: string,
+): ComposerPendingMap {
+  const nextMap: ComposerPendingMap = [];
+  for (let i: number = 0; i < map.length; i++) {
+    const current: ComposerSessionPending = map[i];
+    let phase: ComposerSendPhase = current.phase;
+    let requestId: string = current.requestId;
+    let sentText: string = current.sentText;
+    let draftVersion: string = current.draftVersion;
+    let hadAttachments: boolean = current.hadAttachments;
+    let queued: boolean = current.queued;
+    let sendError: string = current.error;
+    if (current.phase === 'posting' || current.phase === 'accepted'
+      || current.phase === 'uncertain' || current.phase === 'unconfirmed') {
+      phase = 'unconfirmed';
+      sendError = error;
+    } else if (current.phase === 'idle' || current.phase === 'failed') {
+      phase = current.phase;
+    } else {
+      continue;
+    }
+    if (phase === 'idle' || phase === 'failed') {
+      requestId = phase === 'idle' ? '' : requestId;
+      sentText = phase === 'idle' ? '' : sentText;
+      draftVersion = phase === 'idle' ? '' : draftVersion;
+      hadAttachments = phase === 'idle' ? false : hadAttachments;
+      queued = phase === 'idle' ? false : queued;
+      sendError = phase === 'idle' ? '' : sendError;
+    }
+    nextMap.push({
+      sessionId: current.sessionId,
+      phase: phase,
+      requestId: requestId,
+      sentText: sentText,
+      attempt: current.attempt,
+      draftVersion: draftVersion,
+      hadAttachments: hadAttachments,
+      queued: queued,
+      error: sendError,
+      stopState: 'idle',
+      stopAttempt: 0,
+      cancelAccepted: false,
+      stopNote: '',
+      stopError: '',
+      stopBaselineSeq: -1,
+    });
+  }
+  return nextMap;
 }

@@ -137,40 +137,56 @@ import {
 } from '../core/design/shell-layout';
 import {
   ComposerCancelArgs,
-  SessionDraft,
   buildCancelArgs,
   classifyPromptOutcome,
   composerHeightVp,
-  getSessionDraft,
   isAcceptedValue,
   isTurnRunningFromRecords,
   latestTurnEndKind,
   latestTurnEndSeq,
-  setSessionDraft,
   userMessageHasRpcId,
 } from '../core/composer/composer';
 import {
   ComposerPendingMap,
+  ComposerRestorableSend,
   ComposerSessionPending,
   beginSend,
   beginStop,
   canBeginStop,
   canSendForSession,
   clearStopFeedback,
+  composerSaveAllowsDispatch,
   composerStateFor,
   emptyComposerPendingMap,
+  isDurableSendPhase,
   markCancelAccepted,
   markCancelFailure,
   markDraftEdited,
   markSendOutcome,
   onTurnEnded,
   reconcileSentRpcId,
+  rehydrateComposerPendingForMount,
   releaseQueuedSend,
+  restoreUnconfirmedSend,
+  updateUnconfirmedSendError,
 } from '../core/composer/composer-pending';
 import {
-  composerDraftPayloadContains,
-  serializeComposerDrafts,
-} from '../core/composer/composer-drafts';
+  ComposerJournalDraft,
+  ComposerJournalSend,
+  ComposerJournalState,
+  clearComposerJournalDraftIfVersion,
+  composerJournalDraftFor,
+  composerJournalDraftText,
+  composerJournalPayloadContainsDraft,
+  composerJournalPayloadContainsSend,
+  mergeComposerJournalDrafts,
+  serializeComposerJournal,
+  setComposerJournalDraft,
+} from '../core/composer/composer-journal';
+import {
+  recallComposerMemory,
+  rememberComposerMemory,
+} from '../core/composer/composer-memory';
 import {
   ComposerDraftSaveState,
   beginDraftClear,
@@ -301,7 +317,6 @@ import {
   attachmentReadyIds,
   attachmentSendBlockReason,
   attachmentUploadRemoveNotice,
-  composerDraftMatchesReconciledSend,
   imageLimitsEntryFor,
   imageLimitsReadApplied,
   imageLimitsReadFailed,
@@ -468,6 +483,12 @@ interface UserQuestionsAnswerArgs {
   readonly agentId: string;
   readonly callId: string;
   readonly answer: RemoteQuestionAnswerValue;
+}
+
+/** Page-local "last read-only check" stamp for an unconfirmed restored send. */
+interface ComposerUnconfirmedCheck {
+  readonly sessionId: string;
+  readonly at: number;
 }
 
 const USER_QUESTIONS_PROJECTION_DELAY_MS: number = 300;
@@ -689,6 +710,9 @@ export struct NativeWorkspacePage {
   // P2-04 IME: ArkUI reports previewText while a candidate composition is in
   // flight. A preview is not yet committed text, so it must never be sent.
   @State composerImePreviewActive: boolean = false;
+  // MF-2: restored send guards show when the page last checked the loaded
+  // history window (not a claim about the whole session or Host truth).
+  @State composerUnconfirmedChecks: ComposerUnconfirmedCheck[] = [];
   private composerSendShortcutAt: number = 0;
   // P2-04 draft-save truth: single source for the opt-in enable flag and the
   // save/load/clear footer truth (pure reducers in
@@ -743,10 +767,20 @@ export struct NativeWorkspacePage {
   private composerQueueRemoveToken: number = 0;
   private composerQueueRefreshTimer: number = -1;
   private composerLastRunningForQueue: boolean = false;
-  private composerDrafts: SessionDraft[] = [];
+  private composerDrafts: ComposerJournalDraft[] = [];
   private draftStore: ComposerDraftStore = new ComposerDraftStore();
   private draftSaveTimer: number = -1;
   private draftLoadToken: number = 0;
+  // Bumped by toggle-off/on, explicit clear and load completion. A send that
+  // began its marker save before any of those must not issue its RPC after
+  // the awaiting save resolves (the vault/guard may now belong to a different
+  // local state).
+  private draftSafetyEpoch: number = 0;
+  // Set when the opt-in vault could not be read/parsed. While true, edits must
+  // not overwrite a vault that may contain guards we failed to read and sends
+  // stay blocked. Only a storage-confirmed user clear releases this block,
+  // with an explicit warning that old sends may still have reached the Host.
+  private draftLoadUnsafe: boolean = false;
   // Serialized payload of the last save acknowledged for the current revision
   // ('' unless draftSaveState.savePhase === 'saved'). Used to verify that the
   // bounded snapshot actually kept the currently visible draft.
@@ -823,6 +857,11 @@ export struct NativeWorkspacePage {
     this.foregroundSeenTick = this.appForegroundTick;
     this.sdk = new NativeSessionSdk(this.origin);
     this.backController.setHandler(() => this.handleNativeBack());
+    // MF-2: a same-process page remount gets the previous page's guards from
+    // memory only (no new disk writes, especially when local saving is off).
+    // Every in-flight/accepted/uncertain send becomes unconfirmed; it is never
+    // restored as a directly sendable ordinary draft.
+    this.restoreRememberedComposerState();
     if (this.draftsSaveLocal) {
       // A stored opt-in starts in pending+loading: nothing was acknowledged
       // for this page instance yet, so the footer must not claim "saved".
@@ -832,50 +871,148 @@ export struct NativeWorkspacePage {
     this.runProbe('none');
   }
 
+  private newDraftVersion(): string {
+    return util.generateRandomUUID(false);
+  }
+
+  private unconfirmedSendError(hadAttachments: boolean): string {
+    let text: string = '发送结果待确认：本机保存了原请求，但尚未在已加载历史中看到对应的人类消息；'
+      + '未确认前不会重发，改字、切页或超时也不会解锁。请刷新或打开该会话核对，也可到电脑端查看。';
+    if (hadAttachments) {
+      text += ' 原尝试含附件，但本机没有保存附件内容，无法恢复或重发该附件。';
+    }
+    return text;
+  }
+
+  private rememberComposerState(): void {
+    rememberComposerMemory(this.loginTag, this.composerDrafts, this.composerPending);
+  }
+
+  private restoreRememberedComposerState(): void {
+    const snapshot = recallComposerMemory(this.loginTag);
+    if (snapshot === null) {
+      return;
+    }
+    this.composerDrafts = snapshot.drafts;
+    this.composerPending = rehydrateComposerPendingForMount(
+      snapshot.pending, this.unconfirmedSendError(false));
+    const visible: ComposerSessionPending = this.composerPendingForCurrent();
+    if (visible.phase === 'unconfirmed' && visible.hadAttachments) {
+      this.composerPending = updateUnconfirmedSendError(
+        this.composerPending, visible.sessionId,
+        this.unconfirmedSendError(true));
+    }
+  }
+
+  /** Build the disk-only journal: failed/idle sends are definitely not pending. */
+  private buildComposerJournal(
+    drafts: ComposerJournalDraft[],
+    pending: ComposerPendingMap,
+  ): ComposerJournalState {
+    const sends: ComposerJournalSend[] = [];
+    for (let i: number = 0; i < pending.length; i++) {
+      const entry: ComposerSessionPending = pending[i];
+      if (entry.requestId.length === 0 || entry.draftVersion.length === 0) {
+        continue;
+      }
+      if (!isDurableSendPhase(entry.phase)) {
+        continue;
+      }
+      sends.push({
+        sessionId: entry.sessionId,
+        requestId: entry.requestId,
+        attempt: entry.attempt,
+        draftVersion: entry.draftVersion,
+        queued: entry.queued,
+        hadAttachments: entry.hadAttachments,
+      });
+    }
+    return { drafts: drafts, sends: sends };
+  }
+
+  private persistedComposerJournal(): ComposerJournalState {
+    return this.buildComposerJournal(this.composerDrafts, this.composerPending);
+  }
+
+  private restorePersistedSendGuards(sends: ComposerJournalSend[]): void {
+    for (let i: number = 0; i < sends.length; i++) {
+      const send: ComposerJournalSend = sends[i];
+      const current: ComposerSessionPending = composerStateFor(this.composerPending, send.sessionId);
+      if (current.phase !== 'idle') {
+        continue;
+      }
+      let sentText: string = '';
+      const draft: ComposerJournalDraft | null =
+        composerJournalDraftFor(this.composerDrafts, send.sessionId);
+      if (draft !== null && draft.version === send.draftVersion) {
+        sentText = draft.text;
+      }
+      this.composerPending = restoreUnconfirmedSend(
+        this.composerPending, send, sentText, this.unconfirmedSendError(send.hadAttachments));
+    }
+  }
+
   private loadPersistedComposerDrafts(): void {
     if (!this.draftSaveState.enabled) {
       return;
     }
     const token: number = this.draftLoadToken + 1;
     this.draftLoadToken = token;
-    this.draftStore.loadResult(this.loginTag).then((result: ComposerDraftLoadResult) => {
+    this.draftStore.loadJournalResult(this.loginTag).then((result: ComposerDraftLoadResult) => {
       if (this.disposed || !this.draftSaveState.enabled || token !== this.draftLoadToken) {
         return;
       }
+      this.draftSafetyEpoch += 1;
       if (!result.ok) {
+        // ok:false is "could not tell", never "empty". Keep memory guards and
+        // block submissions (canSendComposer checks loadPhase) so a corrupt
+        // vault cannot be overwritten by an unguarded snapshot.
         this.draftSaveState = markDraftLoadFailed(this.draftSaveState, '本机草稿读取失败');
-        hilog.warn(DOMAIN, TAG, 'load composer drafts failed: storage read error');
+        this.draftLoadUnsafe = true;
+        this.composerNotice = this.draftJournalSendBlockText();
+        this.rememberComposerState();
+        hilog.warn(DOMAIN, TAG, 'load composer journal failed: storage read/parse error');
         return;
       }
-      const loaded: SessionDraft[] = result.drafts;
-      // Overlay in-memory drafts (if any) on top of restored ones.
-      let merged: SessionDraft[] = [];
-      for (let i = 0; i < loaded.length; i++) {
-        merged = setSessionDraft(merged, loaded[i].sessionId, loaded[i].text);
-      }
-      for (let i = 0; i < this.composerDrafts.length; i++) {
-        merged = setSessionDraft(merged, this.composerDrafts[i].sessionId, this.composerDrafts[i].text);
-      }
-      this.composerDrafts = merged;
+      this.draftLoadUnsafe = false;
+      // Overlay drafts already in memory (typed while the opt-in loaded) on
+      // top of restored ones. Every record keeps its version token.
+      this.composerDrafts = mergeComposerJournalDrafts(
+        result.state.drafts, this.composerDrafts);
+      // Restore the send guard BEFORE the page lets any new submission in.
+      // canSendComposer stays false while loadPhase is loading.
+      this.restorePersistedSendGuards(result.state.sends);
       if (this.screen === 'history' && this.historySessionId.length > 0 && this.composerDraft.length === 0) {
-        const restored: string = getSessionDraft(this.composerDrafts, this.historySessionId);
+        const restored: string = composerJournalDraftText(this.composerDrafts, this.historySessionId);
         if (restored.length > 0) {
           this.composerDraft = restored;
           this.composerImePreviewActive = false;
         }
       }
+      if (result.migratedLegacy) {
+        this.composerNotice = '已迁移旧版本机草稿：旧版没有发送标记，无法证明这些草稿尚未发送；'
+          + '请先在 Host 会话内核对，再决定是否发送。';
+      }
       // The merge changes the map: bump the revision so any save of the
       // pre-merge snapshot can never be shown as saved for it. The merged map
       // still has to be saved and acknowledged before "已加密保存本机".
       this.draftSaveState = markDraftLoadSucceeded(this.draftSaveState);
+      this.rememberComposerState();
+      if (this.historyLoaded) {
+        this.refreshComposerAfterRecords();
+      }
       // Persist the merged map (covers a draft typed while the opt-in loaded).
       this.schedulePersistedDrafts();
     }).catch((error: Object) => {
       if (this.disposed || !this.draftSaveState.enabled || token !== this.draftLoadToken) {
         return;
       }
+      this.draftSafetyEpoch += 1;
+      this.draftLoadUnsafe = true;
       this.draftSaveState = markDraftLoadFailed(this.draftSaveState, '本机草稿读取异常');
-      hilog.warn(DOMAIN, TAG, 'load composer drafts failed: %{public}s', JSON.stringify(error));
+      this.composerNotice = this.draftJournalSendBlockText();
+      this.rememberComposerState();
+      hilog.warn(DOMAIN, TAG, 'load composer journal failed: %{public}s', JSON.stringify(error));
     });
   }
 
@@ -890,6 +1027,11 @@ export struct NativeWorkspacePage {
     if (!this.draftSaveState.enabled) {
       return;
     }
+    if (this.draftLoadUnsafe) {
+      // Do not overwrite an unreadable vault: it may contain a send guard we
+      // could not load. Only an explicit, confirmed clear (below) releases it.
+      return;
+    }
     this.clearDraftSaveTimer();
     this.draftSaveTimer = setTimeout(() => {
       this.draftSaveTimer = -1;
@@ -899,11 +1041,17 @@ export struct NativeWorkspacePage {
 
   private flushPersistedDrafts(): void {
     this.clearDraftSaveTimer();
+    this.rememberComposerState();
     if (!this.draftSaveState.enabled) {
       return;
     }
-    const snapshot: SessionDraft[] = this.composerDrafts.slice();
-    const serialized: string = serializeComposerDrafts(snapshot);
+    if (this.draftLoadUnsafe) {
+      // Direct flushes (retry/outcome paths) must obey the same block as the
+      // timer: an unreadable vault may hold a guard we failed to load.
+      return;
+    }
+    const journal: ComposerJournalState = this.persistedComposerJournal();
+    const serialized: string = serializeComposerJournal(journal);
     const before: ComposerDraftSaveState = this.draftSaveState;
     this.draftSaveState = beginDraftSave(before);
     if (this.draftSaveState === before) {
@@ -914,7 +1062,12 @@ export struct NativeWorkspacePage {
     const revision: number = this.draftSaveState.revision;
     const saveToken: number = this.draftSaveState.saveToken;
     this.draftSavedPayload = '';
-    this.draftStore.save(this.loginTag, snapshot).then((ok: boolean) => {
+    if (serialized.length === 0) {
+      this.draftSaveState = markDraftSaveFailed(
+        this.draftSaveState, revision, saveToken, '未决发送记录无法安全保存（超出容量或格式无效）');
+      return;
+    }
+    this.draftStore.saveJournal(this.loginTag, journal).then((ok: boolean) => {
       if (this.disposed) {
         return;
       }
@@ -954,8 +1107,11 @@ export struct NativeWorkspacePage {
     if (text.length === 0) {
       return '';
     }
-    if (composerDraftPayloadContains(serialized, sessionId, text)) {
-      return '';
+    const current: ComposerJournalDraft | null =
+      composerJournalDraftFor(this.composerDrafts, sessionId);
+    if (current !== null
+      && composerJournalPayloadContainsDraft(serialized, sessionId, text, current.version)) {
+        return '';
     }
     return text.trim().length === 0 ? '空白草稿不写入本机' : '超过本机保存上限';
   }
@@ -969,6 +1125,8 @@ export struct NativeWorkspacePage {
     if (isOn === this.draftSaveState.enabled) {
       return;
     }
+    // Any in-flight marker-save send must not issue its RPC after this point.
+    this.draftSafetyEpoch += 1;
     this.onSetDraftsSaveLocal(isOn);
     if (isOn) {
       this.draftSaveState = enableDraftSave(this.draftSaveState);
@@ -983,6 +1141,7 @@ export struct NativeWorkspacePage {
       // as a failure that may have left old drafts on this device.
       this.clearStoredDrafts(this.draftSaveState.revision);
     }
+    this.rememberComposerState();
   }
 
   private clearStoredDrafts(revision: number): void {
@@ -991,7 +1150,14 @@ export struct NativeWorkspacePage {
         return;
       }
       if (cleared) {
+        const beforeClearState: ComposerDraftSaveState = this.draftSaveState;
         this.draftSaveState = markDraftClearSucceeded(this.draftSaveState, revision);
+        if (this.draftLoadUnsafe && this.draftSaveState !== beforeClearState) {
+          this.draftLoadUnsafe = false;
+          this.composerNotice = '本机草稿库读取失败，已按你的操作清除本机草稿。'
+            + '这不等于确认旧发送未受理；请先核对 Host 会话，再继续发送。';
+          this.rememberComposerState();
+        }
       } else {
         this.draftSaveState = markDraftClearFailed(this.draftSaveState, revision, '本机存储删除失败');
       }
@@ -1005,17 +1171,20 @@ export struct NativeWorkspacePage {
   }
 
   private clearSavedDrafts(): void {
+    this.draftSafetyEpoch += 1;
     this.clearDraftSaveTimer();
     this.draftLoadToken += 1;
     this.composerDrafts = [];
     this.composerDraft = '';
     this.composerImePreviewActive = false;
     if (this.historySessionId.length > 0) {
-      // Explicit user action: only failed/uncertain become an idle draft again;
-      // posting/accepted (and stop truth) are not unlocked by clearing drafts.
+      // Explicit user action: only a definitely failed attempt becomes an idle
+      // draft again. Posting/accepted/uncertain/unconfirmed attempts (and stop
+      // truth) are not unlocked by clearing ordinary drafts.
       this.composerPending = markDraftEdited(this.composerPending, this.historySessionId, '');
     }
     this.composerNotice = '';
+    this.rememberComposerState();
     this.draftSaveState = beginDraftClear(this.draftSaveState);
     this.draftSavedPayload = '';
     const revision: number = this.draftSaveState.revision;
@@ -1032,6 +1201,7 @@ export struct NativeWorkspacePage {
   }
 
   aboutToDisappear(): void {
+    this.rememberComposerState();
     this.flushPersistedDrafts();
     this.clearDraftSaveTimer();
     // In-flight image uploads never outlive the page; their late receipts are
@@ -5565,7 +5735,7 @@ export struct NativeWorkspacePage {
     // Drafts are per session. P2-04b: the map is updated on every edit and
     // saved to app-local preferences (login-scoped, bounded); opening another
     // session never clears or crosses drafts within or across app restarts.
-    this.composerDraft = getSessionDraft(this.composerDrafts, item.sessionId);
+    this.composerDraft = composerJournalDraftText(this.composerDrafts, item.sessionId);
     this.composerImePreviewActive = false;
     this.composerTurnRunning = false;
     this.composerNotice = '';
@@ -5627,7 +5797,6 @@ export struct NativeWorkspacePage {
 
   private backToList(): void {
     if (this.historySessionId.length > 0) {
-      this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, this.composerDraft);
       this.flushPersistedDrafts();
     }
     this.releaseAllInteractionAuxAndTimers(true);
@@ -5762,6 +5931,7 @@ export struct NativeWorkspacePage {
     // entries of other sessions are untouched because these records belong to
     // historySessionId only. A read-only refresh never resets a pending entry.
     const entries: ComposerSessionPending[] = this.composerPending;
+    let reconciledAny: boolean = false;
     for (let index: number = 0; index < entries.length; index++) {
       const entry: ComposerSessionPending = entries[index];
       if (entry.sessionId !== sessionId || entry.requestId.length === 0 || entry.phase === 'idle') {
@@ -5771,9 +5941,16 @@ export struct NativeWorkspacePage {
         continue;
       }
       const phaseBefore: string = entry.phase;
-      const sentBefore: string = entry.sentText;
-      const draftStillMatches: boolean = composerDraftMatchesReconciledSend(sentBefore, this.composerDraft);
+      const currentDraft: ComposerJournalDraft | null =
+        composerJournalDraftFor(this.composerDrafts, sessionId);
+      // MF-2/A3: identity is the bound draft VERSION, not text equality. An
+      // edit-and-revert produces a new version, so a late/old reconciliation
+      // can never clear the newer draft.
+      const draftStillMatches: boolean = currentDraft !== null
+        && entry.draftVersion.length > 0 && currentDraft.version === entry.draftVersion;
       this.composerPending = reconcileSentRpcId(this.composerPending, sessionId, entry.requestId);
+      reconciledAny = true;
+      this.removeComposerUnconfirmedCheck(sessionId);
       // Persisted user/message for this exact rpcId proves the attempt was
       // accepted. Retire only the attachment ids snapshotted for that attempt;
       // a newer draft added while waiting has a different id and is untouched.
@@ -5786,15 +5963,17 @@ export struct NativeWorkspacePage {
       // arrived. Clear the preserved text even when reconciliation beats a
       // still-posting/accepted callback; otherwise that late callback becomes
       // a no-op and the same text could be sent again under a new requestId.
-      // Only the exact sent text (or the whitespace of an attachment-only
-      // message) is cleared, so a later user edit is never discarded.
+      // Only the exact bound draft VERSION is cleared, so a later user edit
+      // (including one that happened to restore the old text) is preserved.
       if (draftStillMatches) {
-        this.composerDraft = '';
-        this.composerImePreviewActive = false;
-        this.composerDrafts = setSessionDraft(this.composerDrafts, sessionId, '');
-        this.flushPersistedDrafts();
+        this.composerDrafts = clearComposerJournalDraftIfVersion(
+          this.composerDrafts, sessionId, entry.draftVersion);
+        if (this.historySessionId === sessionId) {
+          this.composerDraft = '';
+          this.composerImePreviewActive = false;
+        }
       }
-      if (phaseBefore === 'failed' || phaseBefore === 'uncertain') {
+      if (phaseBefore === 'failed' || phaseBefore === 'uncertain' || phaseBefore === 'unconfirmed') {
         this.composerNotice = '已回读确认：消息已受理（未重复发送）。';
       }
     }
@@ -5811,6 +5990,62 @@ export struct NativeWorkspacePage {
           this.composerPending, sessionId, turnEndSeq, latestTurnEndKind(this.historyRecords));
       }
     }
+    if (composerStateFor(this.composerPending, sessionId).phase === 'unconfirmed') {
+      this.setComposerUnconfirmedCheck(sessionId, Date.now());
+    } else {
+      this.removeComposerUnconfirmedCheck(sessionId);
+    }
+    this.rememberComposerState();
+    if (reconciledAny) {
+      this.flushPersistedDrafts();
+    }
+  }
+
+  private composerUnconfirmedCheckAt(sessionId: string): number {
+    for (let i: number = 0; i < this.composerUnconfirmedChecks.length; i++) {
+      if (this.composerUnconfirmedChecks[i].sessionId === sessionId) {
+        return this.composerUnconfirmedChecks[i].at;
+      }
+    }
+    return 0;
+  }
+
+  private setComposerUnconfirmedCheck(sessionId: string, at: number): void {
+    const next: ComposerUnconfirmedCheck[] = [];
+    let replaced: boolean = false;
+    for (let i: number = 0; i < this.composerUnconfirmedChecks.length; i++) {
+      if (this.composerUnconfirmedChecks[i].sessionId === sessionId) {
+        next.push({ sessionId: sessionId, at: at });
+        replaced = true;
+      } else {
+        next.push(this.composerUnconfirmedChecks[i]);
+      }
+    }
+    if (!replaced) {
+      next.push({ sessionId: sessionId, at: at });
+    }
+    this.composerUnconfirmedChecks = next;
+  }
+
+  private removeComposerUnconfirmedCheck(sessionId: string): void {
+    const next: ComposerUnconfirmedCheck[] = [];
+    let changed: boolean = false;
+    for (let i: number = 0; i < this.composerUnconfirmedChecks.length; i++) {
+      if (this.composerUnconfirmedChecks[i].sessionId === sessionId) {
+        changed = true;
+      } else {
+        next.push(this.composerUnconfirmedChecks[i]);
+      }
+    }
+    if (changed) {
+      this.composerUnconfirmedChecks = next;
+    }
+  }
+
+  private clockText(at: number): string {
+    const date: Date = new Date(at);
+    const pad = (value: number): string => value < 10 ? '0' + value : '' + value;
+    return pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds());
   }
 
   private composerFailureDetail(outcome: RpcCallOutcome): string {
@@ -5849,16 +6084,53 @@ export struct NativeWorkspacePage {
     this.draftSaveState = markDraftSaveEdited(this.draftSaveState);
     this.draftSavedPayload = '';
     if (this.historySessionId.length > 0) {
-      this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, value);
+      // Every real edit gets a fresh opaque draft version. Clearing and
+      // retyping the same characters is still a new revision and must never be
+      // cleared by an old attempt's reconciliation.
+      this.composerDrafts = setComposerJournalDraft(
+        this.composerDrafts, this.historySessionId, value, this.newDraftVersion());
       this.schedulePersistedDrafts();
-      // Real user edit only (never a programmatic draft restore): a failed /
-      // uncertain send with changed text becomes a new idle draft; posting /
-      // accepted are never unlocked here. Stop truth is untouched; only the
-      // stop banner (note/error) is cleared, as before.
+      // Real user edit only (never a programmatic draft restore): only an
+      // explicitly failed attempt may become a new idle draft. Posting,
+      // accepted, uncertain and unconfirmed attempts are never unlocked by
+      // editing text. Stop truth is untouched; only the stop banner
+      // (note/error) is cleared, as before.
       this.composerPending = markDraftEdited(this.composerPending, this.historySessionId, value);
       this.composerPending = clearStopFeedback(this.composerPending, this.historySessionId);
+      this.rememberComposerState();
     }
     this.composerNotice = '';
+  }
+
+  private draftJournalReadyForSend(): boolean {
+    if (this.draftLoadUnsafe) {
+      return false;
+    }
+    if (!this.draftSaveState.enabled) {
+      return true;
+    }
+    return (this.draftSaveState.loadPhase === 'done' || this.draftSaveState.loadPhase === 'idle')
+      && this.draftSaveState.clearPhase !== 'clearing';
+  }
+
+  private draftJournalSendBlockText(): string {
+    if (this.draftLoadUnsafe) {
+      return '本机草稿库读取失败，无法排除未决发送；为防重复执行，当前禁止发送。'
+        + '可在确认风险后清除本机草稿，或关闭本机保存以清除该库，再核对 Host 会话。';
+    }
+    if (!this.draftSaveState.enabled) {
+      return '';
+    }
+    if (this.draftSaveState.loadPhase === 'loading') {
+      return '本机草稿仍在读取；先等待未决发送记录恢复完成，才能安全发送。';
+    }
+    if (this.draftSaveState.loadPhase === 'failed') {
+      return '本机草稿读取失败，无法确认是否存在未决发送；请关闭本机保存（会清除本机草稿）后再发送。';
+    }
+    if (this.draftSaveState.clearPhase === 'clearing') {
+      return '本机草稿清除尚未确认；完成前不能发送。';
+    }
+    return '本机草稿尚未就绪；未决发送记录恢复前不能发送。';
   }
 
   private canSendComposer(): boolean {
@@ -5866,6 +6138,9 @@ export struct NativeWorkspacePage {
       return false;
     }
     if (this.readLinkWriteFrozen()) {
+      return false;
+    }
+    if (!this.draftJournalReadyForSend()) {
       return false;
     }
     if (this.attachmentBlockText().length > 0) {
@@ -5879,6 +6154,50 @@ export struct NativeWorkspacePage {
     return canSendForSession(this.composerPendingForCurrent(), this.composerDraft);
   }
 
+  private composerAttachmentAttemptStillSending(attachmentIds: string[]): boolean {
+    for (let i: number = 0; i < attachmentIds.length; i++) {
+      const draft: AttachmentDraft | null = findAttachmentDraft(this.attachmentDrafts, attachmentIds[i]);
+      if (draft === null || draft.status !== 'sending') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * The marker was persisted (or its save returned false) but this page did
+   * NOT issue the prompt. This is a definite local non-send, not a Host
+   * uncertainty: move only this attempt to retryable `failed` and keep the
+   * original text/attachments. When the marker may have been written, flush a
+   * snapshot without the failed guard so a later cold start does not treat a
+   * request that never left the device as pending. If that cleanup write
+   * fails, the old marker remains conservatively unconfirmed.
+   */
+  private abortUnsentComposerSend(
+    sessionId: string,
+    requestId: string,
+    attempt: number,
+    attachmentIds: string[],
+    errorText: string,
+    clearPersistedMarker: boolean,
+  ): void {
+    const before: ComposerPendingMap = this.composerPending;
+    this.composerPending = markSendOutcome(
+      this.composerPending, sessionId, requestId, attempt, 'failed', errorText);
+    if (this.composerPending === before) {
+      return;
+    }
+    if (attachmentIds.length > 0) {
+      this.attachmentDrafts = settleDraftsRejected(
+        this.attachmentDrafts, attachmentIds, '', errorText);
+      this.takeAttachmentAttempt(sessionId, requestId);
+    }
+    this.rememberComposerState();
+    if (clearPersistedMarker && this.draftSaveState.enabled) {
+      this.flushPersistedDrafts();
+    }
+  }
+
   private sendComposer(): void {
     if (this.readLinkWriteFrozen()) {
       // P2-06 T4 write freeze: an entry-point refusal, not just a disabled
@@ -5888,6 +6207,10 @@ export struct NativeWorkspacePage {
     }
     if (this.composerImePreviewActive) {
       this.composerNotice = '输入法仍在组合文字，请先确认候选内容再发送；草稿已保留。';
+      return;
+    }
+    if (!this.draftJournalReadyForSend()) {
+      this.composerNotice = this.draftJournalSendBlockText();
       return;
     }
     const sdk: NativeSessionSdk | null = this.sdk;
@@ -5930,38 +6253,193 @@ export struct NativeWorkspacePage {
       ? ATTACHMENT_ONLY_SENT_TEXT : uiText;
     const requestId: string = util.generateRandomUUID(false);
     const args: ComposerContentPromptArgs = buildPromptArgsWithContent(requestId, sessionId, content);
+
+    // Bind this attempt to an opaque draft version. Programmatic open/restore
+    // never changes it; every real edit (including edit-then-revert) does.
+    let nextDrafts: ComposerJournalDraft[] = this.composerDrafts;
+    let draftVersion: string = '';
+    const currentRecord: ComposerJournalDraft | null =
+      composerJournalDraftFor(this.composerDrafts, sessionId);
+    if (currentRecord !== null && currentRecord.text === uiText
+      && (uiText.length > 0 || attachmentIds.length > 0)) {
+      draftVersion = currentRecord.version;
+    } else {
+      draftVersion = this.newDraftVersion();
+      nextDrafts = setComposerJournalDraft(
+        nextDrafts, sessionId, uiText, draftVersion, false, attachmentIds.length > 0);
+    }
+    if (draftVersion.length === 0) {
+      return;
+    }
     const beforeSend: ComposerPendingMap = this.composerPending;
-    const nextPending: ComposerPendingMap = beginSend(this.composerPending, sessionId, requestId, text, queueMode);
+    let nextPending: ComposerPendingMap = beginSend(
+      this.composerPending, sessionId, requestId, text, queueMode,
+      draftVersion, attachmentIds.length > 0);
     if (nextPending === beforeSend) {
-      // The pure guard refused (posting/accepted/uncertain same text): never
+      // The pure guard refused (posting/accepted/uncertain/unconfirmed): never
       // issue a second POST for a state the map did not move to posting.
+      return;
+    }
+    nextPending = clearStopFeedback(nextPending, sessionId);
+    const attempt: number = composerStateFor(nextPending, sessionId).attempt;
+    const candidateJournal: ComposerJournalState =
+      this.buildComposerJournal(nextDrafts, nextPending);
+    const candidatePayload: string = serializeComposerJournal(candidateJournal);
+    const candidateSend: ComposerJournalSend = {
+      sessionId: sessionId,
+      requestId: requestId,
+      attempt: attempt,
+      draftVersion: draftVersion,
+      queued: queueMode,
+      hadAttachments: attachmentIds.length > 0,
+    };
+    const candidateDraft: ComposerJournalDraft | null =
+      composerJournalDraftFor(nextDrafts, sessionId);
+    // Save-before-send preflight. Both the exact pending marker and the draft
+    // record with the bound version/text must fit the protected payload. If
+    // not, refuse BEFORE changing any guard or issuing a request.
+    if (candidatePayload.length === 0 || candidateDraft === null
+      || !composerJournalPayloadContainsSend(candidatePayload, candidateSend, candidateDraft.text)) {
+      this.composerNotice = '发送已阻止：未决发送标记或草稿版本无法安全保存（容量/格式），没有发出请求。请缩短草稿或清理草稿后重试。';
       return;
     }
     const beforeDraftState: AttachmentDraftState = this.attachmentDrafts;
     const nextDraftState: AttachmentDraftState = attachmentIds.length > 0
       ? beginSendingDrafts(this.attachmentDrafts, sessionId, attachmentIds) : beforeDraftState;
     if (attachmentIds.length > 0 && nextDraftState === beforeDraftState) {
-      // The all-or-nothing draft guard disagreed with canSendComposer
-      // (defensive): issue no RPC and do not commit the pending transition.
       return;
     }
+
+    // Synchronously lock this attempt and the draft version before any await.
     this.composerPending = nextPending;
+    this.composerDrafts = nextDrafts;
+    if (draftVersion.length > 0 && (currentRecord === null || currentRecord.version !== draftVersion)) {
+      this.draftSaveState = markDraftSaveEdited(this.draftSaveState);
+    }
     this.attachmentDrafts = nextDraftState;
     this.rememberAttachmentAttempt(sessionId, requestId, attachmentIds);
-    const attempt: number = composerStateFor(this.composerPending, sessionId).attempt;
     this.composerQueueError = '';
     if (queueMode) {
       this.composerQueueNote = '';
     }
     this.composerNotice = '';
     this.attachmentNotice = '';
-    this.composerPending = clearStopFeedback(this.composerPending, sessionId);
+    this.rememberComposerState();
+
+    if (!this.draftSaveState.enabled) {
+      // Opt-in off: no new disk write; the in-process memory handoff above
+      // keeps the guard across same-process page remounts.
+      this.dispatchComposerPrompt(
+        sdk, args, sessionId, requestId, attempt, uiText, draftVersion,
+        attachmentIds, queueMode);
+      return;
+    }
+
+    this.clearDraftSaveTimer();
+    const sendEpoch: number = this.draftSafetyEpoch;
+    const captureLoginTag: string = this.loginTag;
+    const captureOrigin: string = this.origin;
+    const captureGeneration: number = this.generation;
+    const beforeSave: ComposerDraftSaveState = this.draftSaveState;
+    this.draftSaveState = beginDraftSave(beforeSave);
+    if (this.draftSaveState === beforeSave) {
+      this.abortUnsentComposerSend(
+        sessionId, requestId, attempt, attachmentIds,
+        '未发送：本机保存当前不可用，已取消本次发送。原文已保留，请稍后重试。', false);
+      return;
+    }
+    const revision: number = this.draftSaveState.revision;
+    const saveToken: number = this.draftSaveState.saveToken;
+    this.draftSavedPayload = '';
+    // The awaited write is the send barrier: no prompt RPC is issued anywhere
+    // before the journal save resolves true and every post-save check passes.
+    this.draftStore.saveJournal(captureLoginTag, candidateJournal).then((ok: boolean) => {
+      if (this.disposed) {
+        return;
+      }
+      if (ok) {
+        if (this.draftSaveState.revision === revision && this.draftSaveState.saveToken === saveToken) {
+          this.draftSaveState = markDraftSaved(this.draftSaveState, revision, saveToken);
+          this.draftSavedPayload = candidatePayload;
+        }
+      } else if (this.draftSaveState.revision === revision
+        && this.draftSaveState.saveToken === saveToken) {
+        this.draftSaveState = markDraftSaveFailed(
+          this.draftSaveState, revision, saveToken, '未决发送标记未写入本机，本次没有发送');
+      }
+      const identitySame: boolean = this.loginTag === captureLoginTag
+        && this.origin === captureOrigin && this.generation === captureGeneration;
+      if (!identitySame) {
+        // Never fall through to an RPC (or write a cleanup marker) under a
+        // different pairing/connection identity than the capture.
+        return;
+      }
+      const currentPending: ComposerSessionPending =
+        composerStateFor(this.composerPending, sessionId);
+      const stillPosting: boolean = currentPending.phase === 'posting'
+        && currentPending.requestId === requestId && currentPending.attempt === attempt;
+      if (!ok) {
+        if (stillPosting) {
+          this.abortUnsentComposerSend(
+            sessionId, requestId, attempt, attachmentIds,
+            '未发送：未决发送标记未能安全写入本机，本次没有发出请求。原文已保留，请重试。', false);
+        }
+        return;
+      }
+      const writeStillCurrent: boolean = this.draftSaveState.enabled
+        && this.draftSafetyEpoch === sendEpoch;
+      const canDispatch: boolean = composerSaveAllowsDispatch(
+        ok, identitySame, stillPosting, writeStillCurrent,
+        this.composerAttachmentAttemptStillSending(attachmentIds));
+      if (!canDispatch) {
+        if (stillPosting) {
+          this.abortUnsentComposerSend(
+            sessionId, requestId, attempt, attachmentIds,
+            '未发送：本机保存期间草稿或连接状态已变化，已取消本次发送。原文已保留，请重新确认。', true);
+        }
+        return;
+      }
+      this.dispatchComposerPrompt(
+        sdk, args, sessionId, requestId, attempt, uiText, draftVersion,
+        attachmentIds, queueMode);
+    }).catch(() => {
+      if (this.disposed) {
+        return;
+      }
+      if (this.draftSaveState.revision === revision && this.draftSaveState.saveToken === saveToken) {
+        this.draftSaveState = markDraftSaveFailed(
+          this.draftSaveState, revision, saveToken, '未决发送标记写入异常，本次没有发送');
+      }
+      const currentPending: ComposerSessionPending =
+        composerStateFor(this.composerPending, sessionId);
+      if (currentPending.phase === 'posting' && currentPending.requestId === requestId
+        && currentPending.attempt === attempt) {
+        this.abortUnsentComposerSend(
+          sessionId, requestId, attempt, attachmentIds,
+          '未发送：未决发送标记写入异常，本次没有发出请求。原文已保留，请重试。', false);
+      }
+    });
+  }
+
+  /**
+   * Issue exactly one prompt RPC after the local marker is durable (or opt-in
+   * saving is explicitly off). The single POST is never retried automatically.
+   * Every outcome is written back to the ORIGIN session via captured
+   * sessionId/requestId/attempt; stale callbacks are ignored by the reducer.
+   */
+  private dispatchComposerPrompt(
+    sdk: NativeSessionSdk,
+    args: ComposerContentPromptArgs,
+    sessionId: string,
+    requestId: string,
+    attempt: number,
+    uiText: string,
+    draftVersion: string,
+    attachmentIds: string[],
+    queueMode: boolean,
+  ): void {
     hilog.info(DOMAIN, TAG, 'native composer prompt: session=%{public}s chars=%{public}d images=%{public}d requestId=%{public}s',
       sessionId, uiText.length, attachmentIds.length, requestId);
-    // One POST, never retried automatically. The draft is cleared only on a
-    // strict accepted:true (or after rpcId reconciliation below). The pending
-    // state is written back to the ORIGIN session by its captured
-    // sessionId/requestId/attempt; the reducer ignores stale receipts.
     sdk.call('session/prompt', args, 20000).then((outcome: RpcCallOutcome) => {
       if (this.disposed) {
         return;
@@ -5976,7 +6454,7 @@ export struct NativeWorkspacePage {
         errorText = actionLabel + '失败：' + detail + '。原文已保留，可修改后重试。';
       } else if (decision.phase === 'uncertain') {
         errorText = actionLabel + '结果未知：' + detail
-          + '。原文已保留，不会自动重发；可查看实时流确认，确认前请勿重复发送同一内容。';
+          + '。原文已保留，不会自动重发；确认前本会话不会解锁，改字或切页也不会重发；请刷新核对历史。';
       }
       // No visible-session early return: a late A receipt must still land in
       // A's pending entry while the user looks at B.
@@ -5984,18 +6462,16 @@ export struct NativeWorkspacePage {
       this.composerPending = markSendOutcome(
         this.composerPending, sessionId, requestId, attempt, decision.phase, errorText);
       if (this.composerPending === beforeOutcome) {
-        // Stale requestId/attempt (or an already resolved attempt): ignore the
-        // receipt completely, including any draft/queue UI side effects.
         return;
       }
       if (decision.phase === 'accepted') {
-        // Clear the originating session's stored draft even if the user has
-        // already navigated elsewhere; never touch another session's draft.
-        if (getSessionDraft(this.composerDrafts, sessionId) === uiText) {
-          this.composerDrafts = setSessionDraft(this.composerDrafts, sessionId, '');
-          this.flushPersistedDrafts();
-        }
-        if (this.historySessionId === sessionId && this.composerDraft === uiText) {
+        // Clear only the draft version bound to this attempt. A newer edit
+        // (even one that restored the old characters) and other sessions are
+        // untouched.
+        const beforeDrafts: ComposerJournalDraft[] = this.composerDrafts;
+        this.composerDrafts = clearComposerJournalDraftIfVersion(
+          this.composerDrafts, sessionId, draftVersion);
+        if (this.composerDrafts !== beforeDrafts && this.historySessionId === sessionId) {
           this.composerDraft = '';
           this.composerImePreviewActive = false;
         }
@@ -6015,8 +6491,12 @@ export struct NativeWorkspacePage {
             this.refreshComposerQueue(sessionId);
             this.scheduleComposerQueueRefresh(sessionId, 700);
           }
+          this.rememberComposerState();
+          this.flushPersistedDrafts();
           return;
         }
+        this.rememberComposerState();
+        this.flushPersistedDrafts();
         this.refreshComposerAfterRecords();
         return;
       }
@@ -6042,8 +6522,13 @@ export struct NativeWorkspacePage {
         // consume them; a failed/uncertain outcome never triggers a resend.
         this.attachmentDrafts = settleDraftsUncertain(
           this.attachmentDrafts, attachmentIds,
-          '发送结果未知：附件已保留并锁定，确认前不会自动重发；可移除后重新添加。');
+          '发送结果待确认：附件已保留并锁定，确认前不会自动重发；可移除后重新添加。');
       }
+      // A definite failure removes the durable marker (buildComposerJournal
+      // excludes failed); uncertain/accepted keep it. If cleanup fails the old
+      // marker remains and a restart safely stays unconfirmed.
+      this.rememberComposerState();
+      this.flushPersistedDrafts();
       if (decision.phase === 'failed' && (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden')) {
         this.handleAuthOutcome(outcome);
         return;
@@ -6055,7 +6540,7 @@ export struct NativeWorkspacePage {
       }
       const errorText: string = (queueMode ? '排队结果未知：' : '发送结果未知：')
         + 'RPC 异常（回执不确定）。原文已保留，不会自动重发；'
-        + '可查看实时流确认，确认前请勿重复发送同一内容。';
+        + '确认前本会话不会解锁，改字或切页也不会重发；请刷新核对历史。';
       const beforeOutcome: ComposerPendingMap = this.composerPending;
       this.composerPending = markSendOutcome(
         this.composerPending, sessionId, requestId, attempt, 'uncertain', errorText);
@@ -6064,7 +6549,9 @@ export struct NativeWorkspacePage {
       }
       this.attachmentDrafts = settleDraftsUncertain(
         this.attachmentDrafts, attachmentIds,
-        '发送结果未知：附件已保留并锁定，确认前不会自动重发；可移除后重新添加。');
+        '发送结果待确认：附件已保留并锁定，确认前不会自动重发；可移除后重新添加。');
+      this.rememberComposerState();
+      this.flushPersistedDrafts();
       this.refreshComposerAfterRecords();
     });
   }
@@ -6368,6 +6855,21 @@ export struct NativeWorkspacePage {
 
   private composerStatusText(): string {
     const pending: ComposerSessionPending = this.composerPendingForCurrent();
+    if (pending.phase === 'unconfirmed') {
+      const checkedAt: number = this.composerUnconfirmedCheckAt(pending.sessionId);
+      let text: string = '发送结果待确认：本机保存的原请求尚未在当前历史窗口看到对应人类消息'
+        + '（未看到不等于未发送）。未确认前不会重发；改字、切页或超时也不会解锁。';
+      if (checkedAt > 0) {
+        text += ' 最后核对：' + this.clockText(checkedAt) + '（仅已加载历史窗口）。';
+      } else {
+        text += ' 尚未完成历史核对。';
+      }
+      text += ' 请刷新或查看该会话，也可到电脑端核对。';
+      if (pending.hadAttachments) {
+        text += ' 原尝试含附件，但本机没有保存附件内容，无法恢复或重发该附件。';
+      }
+      return text;
+    }
     if (pending.error.length > 0) {
       return pending.error;
     }
@@ -6395,6 +6897,11 @@ export struct NativeWorkspacePage {
     if (pending.phase === 'accepted') {
       return '已受理，等待 Host 开始本轮…';
     }
+    const draftRecord: ComposerJournalDraft | null =
+      composerJournalDraftFor(this.composerDrafts, this.historySessionId);
+    if (draftRecord !== null && draftRecord.legacy) {
+      return '旧版本机草稿没有发送标记，无法证明尚未发送；请先在 Host 会话核对，再决定是否发送。';
+    }
     if (this.composerTurnRunning) {
       return 'DSH 正在回复 · 可停止'
         + (this.composerQueueItems.length > 0 ? ' · 已排队 ' + this.composerQueueItems.length + ' 条' : '');
@@ -6404,7 +6911,7 @@ export struct NativeWorkspacePage {
 
   private composerStatusIsError(): boolean {
     const pending: ComposerSessionPending = this.composerPendingForCurrent();
-    return pending.error.length > 0 || pending.stopError.length > 0;
+    return pending.phase === 'unconfirmed' || pending.error.length > 0 || pending.stopError.length > 0;
   }
 
   // ---------------------------------------------------------------------------
@@ -9383,15 +9890,18 @@ export struct NativeWorkspacePage {
               color: this.canSendComposer() && !this.composerQueuePostingNow()
                 ? $r('app.color.brand') : $r('app.color.border'),
             })
-            .enabled(this.canSendComposer() && !this.composerQueuePostingNow())
-            .accessibilityText(this.composerQueuePostingNow() ? '正在加入排队' : '排队发送（当前轮结束后发送）')
+              .enabled(this.canSendComposer() && !this.composerQueuePostingNow())
+            .accessibilityText(this.composerPhaseNow() === 'unconfirmed'
+              ? '发送结果待确认，未确认前不能重发'
+              : (this.composerQueuePostingNow() ? '正在加入排队' : '排队发送（当前轮结束后发送）'))
             .onClick(() => {
               this.sendComposer();
             })
           }
         } else {
           Button({ type: ButtonType.Capsule, stateEffect: true }) {
-            Text(this.composerPhaseNow() === 'posting' ? '发送中' : '发送')
+            Text(this.composerPhaseNow() === 'posting'
+              ? '发送中' : (this.composerPhaseNow() === 'unconfirmed' ? '待确认' : '发送'))
               .fontSize(15)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.canSendComposer() ? $r('app.color.on_brand') : $r('app.color.text_tertiary'))
@@ -9405,7 +9915,9 @@ export struct NativeWorkspacePage {
             color: this.canSendComposer() ? $r('app.color.brand') : $r('app.color.border'),
           })
           .enabled(this.canSendComposer())
-          .accessibilityText(this.composerPhaseNow() === 'posting' ? '正在发送消息' : '发送消息')
+          .accessibilityText(this.composerPhaseNow() === 'posting'
+            ? '正在发送消息'
+            : (this.composerPhaseNow() === 'unconfirmed' ? '发送结果待确认，未确认前不能重发' : '发送消息'))
           .onClick(() => {
             this.sendComposer();
           })

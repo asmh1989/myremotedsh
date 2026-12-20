@@ -286,13 +286,12 @@ export function attachmentDraftCanRetry(draft: AttachmentDraft): boolean {
 }
 
 /**
- * Whether the visible draft is still exactly what a now-reconciled prompt
- * attempt carried. The pending machine stores a non-blank sentinel for an
- * attachment-only prompt; any whitespace-only visible draft is that message's
- * text. For ordinary text the match must be literal: a user edit must never
- * be erased by an older rpcId confirmation. Callers use this before clearing
- * the visible/stored text after positive user/message reconciliation,
- * including when that reconciliation beats the HTTP accepted receipt.
+ * Legacy pre-MF-2 text-equality helper, retained only for older pure-module
+ * tests. The page no longer uses it to decide what an old reconciliation may
+ * clear: text equality cannot distinguish "same draft" from "edited and
+ * reverted". The page binds an opaque draft version at send time and clears
+ * only that version (composer-journal.ts). Do not wire this helper back into
+ * the send/reconcile path.
  */
 export function composerDraftMatchesReconciledSend(sentText: string, currentDraft: string): boolean {
   if (sentText === ATTACHMENT_ONLY_SENT_TEXT) {

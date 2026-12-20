@@ -87,20 +87,24 @@ test('P2-04 pending wiring: navigation / follow stop / load / foreground resync 
 test('P2-04 pending wiring: send / stop callbacks write the origin session and never drop by visible session', () => {
   const page: string = readPage();
   const send: string = methodBody(page, 'private sendComposer(): void {');
+  const dispatch: string = methodBody(page, 'private dispatchComposerPrompt(');
   const stop: string = methodBody(page, 'private stopComposerTurn(): void {');
-  const callbacks: string = send + '\n' + stop;
+  const callbacks: string = send + '\n' + dispatch + '\n' + stop;
 
   assert.ok(!callbacks.includes('historySessionId !== sessionId'), 'must not discard a late receipt by visible session');
   assert.ok(!callbacks.includes('sameSession'), 'must not use the old sameSession drop guard');
   assert.ok(!callbacks.includes('historySessionId !== sid'), 'must not discard a late receipt by visible session');
   // Only disposed is allowed to stop the callback before the reducer writes back.
   assert.match(send, /if \(this\.disposed\) \{\s*return;\s*\}/);
+  assert.match(dispatch, /if \(this\.disposed\) \{\s*return;\s*\}/);
   assert.match(stop, /if \(this\.disposed\) \{\s*return;\s*\}/);
-  assert.ok(send.includes('beginSend(this.composerPending, sessionId, requestId, text, queueMode)'));
-  assert.match(send, /markSendOutcome\(\s*this\.composerPending, sessionId, requestId, attempt, decision\.phase, errorText\)/);
-  assert.match(send, /markSendOutcome\(\s*this\.composerPending, sessionId, requestId, attempt, 'uncertain', errorText\)/);
-  assert.ok(send.includes('releaseQueuedSend('));
-  assert.ok(send.includes('composerStateFor(this.composerPending, sessionId).attempt'));
+  assert.ok(send.includes('beginSend('));
+  assert.ok(send.includes('this.composerPending, sessionId, requestId, text, queueMode,'));
+  assert.ok(send.includes('draftVersion, attachmentIds.length > 0);'));
+  assert.match(dispatch, /markSendOutcome\(\s*this\.composerPending, sessionId, requestId, attempt, decision\.phase, errorText\)/);
+  assert.match(dispatch, /markSendOutcome\(\s*this\.composerPending, sessionId, requestId, attempt, 'uncertain', errorText\)/);
+  assert.ok(dispatch.includes('releaseQueuedSend('));
+  assert.ok(send.includes('composerStateFor(nextPending, sessionId).attempt'));
 
   assert.ok(stop.includes('canBeginStop(composerStateFor(this.composerPending, sessionId), this.composerTurnRunning)'));
   assert.ok(stop.includes('beginStop(this.composerPending, sessionId, observedSeq, this.composerTurnRunning)'));
@@ -110,7 +114,7 @@ test('P2-04 pending wiring: send / stop callbacks write the origin session and n
   assert.match(stop, /markCancelFailure\(\s*this\.composerPending, sessionId, stopAttempt, 'uncertain'/);
   assert.ok(stop.includes('this.composerLatestObservedSeq()'));
   // A late stale outcome must not run draft/queue side effects.
-  assert.match(send, /if \(this\.composerPending === beforeOutcome\) \{\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*return;\s*\}/);
+  assert.match(dispatch, /if \(this\.composerPending === beforeOutcome\) \{\s*return;\s*\}/);
 });
 
 test('P2-04 pending wiring: refresh reconciles persisted rpcIds and confirms stop only from fresh turn/end seq', () => {
@@ -123,6 +127,11 @@ test('P2-04 pending wiring: refresh reconciles persisted rpcIds and confirms sto
   assert.ok(refresh.includes('latestTurnEndSeq(this.historyRecords)'));
   assert.ok(refresh.includes('latestTurnEndKind(this.historyRecords)'));
   assert.ok(refresh.includes('onTurnEnded('));
+  assert.ok(refresh.includes('currentDraft.version === entry.draftVersion'),
+    'reconciliation must use the bound draft version, not text equality');
+  assert.ok(refresh.includes('clearComposerJournalDraftIfVersion('));
+  assert.ok(refresh.includes('this.setComposerUnconfirmedCheck(sessionId, Date.now());'),
+    'unconfirmed must show a last checked time, not imply Host failure');
   assert.ok(refresh.includes('entry.sessionId !== sessionId'), 'only this history window\'s session may be reconciled');
   assert.ok(!refresh.includes('emptyComposerPendingMap'));
   assert.ok(!refresh.includes('this.composerPending = [];'));
@@ -146,16 +155,17 @@ test('P2-04 pending wiring: UI derives send/stop/queue labels from the per-sessi
   assert.ok(page.includes("this.composerStoppingNow() ? '正在停止本轮' : '停止本轮'"));
   assert.ok(page.includes("Text(this.composerQueuePostingNow() ? '排队中' : '排队')"));
   assert.ok(page.includes('.enabled(this.canSendComposer() && !this.composerQueuePostingNow())'));
-  assert.ok(page.includes("Text(this.composerPhaseNow() === 'posting' ? '发送中' : '发送')"));
-  assert.ok(page.includes("this.composerPhaseNow() === 'posting' ? '正在发送消息' : '发送消息'"));
+  assert.ok(page.includes("? '发送中' : (this.composerPhaseNow() === 'unconfirmed' ? '待确认' : '发送')"));
+  assert.ok(page.includes("this.composerPhaseNow() === 'unconfirmed' ? '发送结果待确认，未确认前不能重发' : '发送消息'"));
   assert.ok(page.includes('return canSendForSession(this.composerPendingForCurrent(), this.composerDraft);'));
   assert.ok(page.includes('return canBeginStop(this.composerPendingForCurrent(), this.composerTurnRunning);'));
 
   // queueMode is recorded per attempt; only the strict accepted branch releases it.
   const send: string = methodBody(page, 'private sendComposer(): void {');
+  const dispatch: string = methodBody(page, 'private dispatchComposerPrompt(');
   assert.ok(send.includes('const queueMode: boolean = this.composerTurnRunning;'));
-  assert.match(send, /if \(decision\.phase === 'accepted'\) \{[\s\S]*?if \(queueMode\) \{[\s\S]*?releaseQueuedSend\(/);
-  assert.ok(send.includes("this.composerQueueNote = '已加入排队（Host 已受理；待当前轮结束后按序发送）。';"));
+  assert.match(dispatch, /if \(decision\.phase === 'accepted'\) \{[\s\S]*?if \(queueMode\) \{[\s\S]*?releaseQueuedSend\(/);
+  assert.ok(dispatch.includes("this.composerQueueNote = '已加入排队（Host 已受理；待当前轮结束后按序发送）。';"));
 });
 
 test('P2-04 pending wiring: only real TextArea changes call markDraftEdited (never session open/restore)', () => {

@@ -122,7 +122,7 @@ test('composer: prompt outcomes are conservative and never clear on uncertainty'
   }
 });
 
-  test('composer: send guard blocks blank, in-flight/accepted-awaiting-follow, and an unchanged uncertain draft', () => {
+  test('composer: send guard blocks blank, in-flight/accepted-awaiting-follow, and every uncertain/unconfirmed draft', () => {
   assert.equal(canSendDraft('', 'idle', ''), false);
   assert.equal(canSendDraft(' \n\t ', 'idle', ''), false);
   assert.equal(canSendDraft('hello', 'idle', ''), true);
@@ -131,7 +131,8 @@ test('composer: prompt outcomes are conservative and never clear on uncertainty'
       'accepted waits until the Host user/message is observed before another send');
   assert.equal(canSendDraft('hello', 'failed', 'hello'), true, 'manual retry after definite failure');
   assert.equal(canSendDraft('hello', 'uncertain', 'hello'), false, 'never resend the uncertain text');
-  assert.equal(canSendDraft('hello!', 'uncertain', 'hello'), true, 'user edited it deliberately');
+  assert.equal(canSendDraft('hello!', 'uncertain', 'hello'), false, 'editing is not acceptance evidence');
+  assert.equal(canSendDraft('hello!', 'unconfirmed', 'hello'), false, 'restored guard blocks any text');
 });
 
 test('composer: open turn vs completed snapshot and hidden control events', () => {

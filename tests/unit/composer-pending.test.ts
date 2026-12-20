@@ -84,7 +84,7 @@ test('composer-pending: empty map reads idle per session without inserting', () 
 
 test('composer-pending: canSendForSession keeps canSendDraft semantics for every phase', () => {
   const base: ComposerSessionPending = composerStateFor(emptyComposerPendingMap(), 'sess-a');
-  const phases: ComposerSendPhase[] = ['idle', 'posting', 'accepted', 'failed', 'uncertain'];
+  const phases: ComposerSendPhase[] = ['idle', 'posting', 'accepted', 'failed', 'uncertain', 'unconfirmed'];
   const texts: string[] = ['', '  \n ', 'same', 'edited'];
   for (const phase of phases) {
     const state: ComposerSessionPending = {
@@ -185,8 +185,10 @@ test('composer-pending: late outcomes for an older requestId/attempt or another 
   map = markSendOutcome(map, 'sess-a', 'req-a-1', 1, 'uncertain', 'timeout');
   assert.equal(composerStateFor(map, 'sess-a').phase, 'uncertain');
 
-  // Explicit edit unlocks; attempt 2 must not be touched by attempt 1 receipts.
-  map = markDraftEdited(map, 'sess-a', 'second');
+  // Editing does not unlock an uncertain attempt. Only positive rpcId
+  // reconciliation releases it; attempt 2 then must ignore attempt 1 receipts.
+  assert.equal(markDraftEdited(map, 'sess-a', 'second'), map);
+  map = reconcileSentRpcId(map, 'sess-a', 'req-a-1');
   assert.equal(composerStateFor(map, 'sess-a').phase, 'idle');
   map = beginSend(map, 'sess-a', 'req-a-2', 'second');
   const posting: ComposerPendingMap = map;
@@ -213,7 +215,7 @@ test('composer-pending: late outcomes for an older requestId/attempt or another 
   assert.equal(composerStateFor(both, 'sess-a').phase, 'accepted');
 });
 
-test('composer-pending: uncertain blocks only its text; editing unlocks; failed keeps draft and retries', () => {
+test('composer-pending: uncertain blocks all text and editing never unlocks; failed keeps draft and retries', () => {
   let map: ComposerPendingMap = beginSend(emptyComposerPendingMap(), 'sess-a', 'req-u', 'same text');
   map = markSendOutcome(map, 'sess-a', 'req-u', 1, 'uncertain', '发送结果未知：timeout');
   const u: ComposerSessionPending = composerStateFor(map, 'sess-a');
@@ -223,33 +225,24 @@ test('composer-pending: uncertain blocks only its text; editing unlocks; failed 
   assert.equal(u.error, '发送结果未知：timeout');
   assert.equal(canSendForSession(u, 'same text'), false);
   assert.equal(beginSend(map, 'sess-a', 'req-u2', 'same text'), map, 'uncertain same text cannot be resent');
-  assert.equal(canSendForSession(u, 'same text!'), true, 'an edited text is allowed');
+  assert.equal(canSendForSession(u, 'same text!'), false,
+    'editing text is not proof the old request was not accepted');
   assert.equal(markDraftEdited(map, 'sess-a', 'same text'), map, 'echoing the same text never unlocks');
   assert.equal(markDraftEdited(map, 'sess-b', 'same text'), map, 'editing another session is ignored');
-
-  // A new explicit attempt with edited text is allowed even without the edit helper.
-  const direct: ComposerPendingMap = beginSend(map, 'sess-a', 'req-u2', 'same text edited');
-  assert.equal(composerStateFor(direct, 'sess-a').phase, 'posting');
-  assert.equal(composerStateFor(direct, 'sess-a').attempt, 2);
-  assert.equal(composerStateFor(direct, 'sess-a').sentText, 'same text edited');
-  assert.equal(composerStateFor(direct, 'sess-a').error, '');
-
-  // The edit helper turns it into a plain idle draft and clears the old error.
   const edited: ComposerPendingMap = markDraftEdited(map, 'sess-a', 'edited text');
-  const e: ComposerSessionPending = composerStateFor(edited, 'sess-a');
-  assert.equal(e.phase, 'idle');
-  assert.equal(e.requestId, '');
-  assert.equal(e.sentText, '');
-  assert.equal(e.error, '');
-  assert.equal(e.attempt, 1, 'attempt stays monotonic');
-  const editedSend: ComposerPendingMap = beginSend(edited, 'sess-a', 'req-u3', 'edited text');
-  assert.equal(composerStateFor(editedSend, 'sess-a').attempt, 2);
+  assert.equal(edited, map, 'even a differently edited text cannot unlock uncertain');
+  assert.equal(beginSend(map, 'sess-a', 'req-u2', 'same text edited'), map);
 
   // Reconciling the uncertain send's rpcId also resolves it without resending.
   const reconciled: ComposerPendingMap = reconcileSentRpcId(map, 'sess-a', 'req-u');
   assert.equal(composerStateFor(reconciled, 'sess-a').phase, 'idle');
   assert.equal(composerStateFor(reconciled, 'sess-a').error, '');
   assert.equal(canSendForSession(composerStateFor(reconciled, 'sess-a'), 'same text'), true);
+  const next: ComposerPendingMap = beginSend(reconciled, 'sess-a', 'req-u3', 'same text edited');
+  assert.equal(composerStateFor(next, 'sess-a').phase, 'posting');
+  assert.equal(composerStateFor(next, 'sess-a').attempt, 2);
+  assert.equal(composerStateFor(next, 'sess-a').sentText, 'same text edited');
+  assert.equal(composerStateFor(next, 'sess-a').error, '');
 
   // failed: draft (sentText) and rpcId are preserved; same-text explicit retry is allowed.
   let failed: ComposerPendingMap = beginSend(emptyComposerPendingMap(), 'sess-a', 'req-f1', 'keep me');
@@ -592,14 +585,15 @@ test('composer-pending: queued sends get an explicit accepted release; normal ac
   retry = markSendOutcome(retry, 'sess-a', 'req-q1', 1, 'accepted');
   assert.equal(releaseQueuedSend(retry, 'sess-a', 'req-q1', 1), retry);
 
-  // queued survives failed/uncertain for labels; a real edit turns it idle/false.
+  // queued survives an uncertain edit; only reconciliation/release turns it idle.
   let unsure: ComposerPendingMap = beginSend(emptyComposerPendingMap(), 'sess-a', 'req-q3', 'queued text', true);
   unsure = markSendOutcome(unsure, 'sess-a', 'req-q3', 1, 'uncertain', 'err');
   assert.equal(composerStateFor(unsure, 'sess-a').queued, true);
   assert.equal(canSendForSession(composerStateFor(unsure, 'sess-a'), 'queued text'), false);
   const edited: ComposerPendingMap = markDraftEdited(unsure, 'sess-a', 'queued text changed');
-  assert.equal(composerStateFor(edited, 'sess-a').phase, 'idle');
-  assert.equal(composerStateFor(edited, 'sess-a').queued, false);
+  assert.equal(edited, unsure, 'uncertain queued attempt cannot be unlocked by an edit');
+  assert.equal(composerStateFor(edited, 'sess-a').phase, 'uncertain');
+  assert.equal(composerStateFor(edited, 'sess-a').queued, true);
 
   // The queue release never touches stop pending state.
   let withStop: ComposerPendingMap = beginStop(map, 'sess-a', 5, true);

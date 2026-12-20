@@ -42,7 +42,8 @@ export interface ComposerCancelArgs {
   readonly request: { readonly sessionId: string };
 }
 
-export type ComposerSendPhase = 'idle' | 'posting' | 'accepted' | 'failed' | 'uncertain';
+export type ComposerSendPhase =
+  'idle' | 'posting' | 'accepted' | 'failed' | 'uncertain' | 'unconfirmed';
 
 export interface PromptOutcomeDecision {
   /** `accepted` clears the draft; `failed` / `uncertain` keep it. */
@@ -213,11 +214,12 @@ export function classifyPromptOutcome(
 }
 
 /**
- * Send button guard: non-blank, not while a prompt RPC is in flight or has
- * been accepted but the Host's user/message has not been observed yet (the
- * accepted guard is released by rpcId reconciliation), and not the exact text
- * whose previous outcome stayed uncertain (the user must edit it or reconcile
- * before trying again).
+ * Legacy send guard retained for older callers/tests. The page uses
+ * `canSendForSession` in composer-pending.ts, which MF-2 makes stricter:
+ * `uncertain` and `unconfirmed` block every text until positive rpcId
+ * reconciliation, while only an explicit `failed` outcome may be retried.
+ * Editing/overwriting an uncertain attempt's text is NOT proof that it was
+ * not accepted, so text equality cannot release it.
  */
 export function canSendDraft(text: string, phase: ComposerSendPhase, sentText: string): boolean {
   if (isBlankDraft(text)) {
@@ -226,7 +228,7 @@ export function canSendDraft(text: string, phase: ComposerSendPhase, sentText: s
   if (phase === 'posting' || phase === 'accepted') {
     return false;
   }
-  if (phase === 'uncertain' && text === sentText) {
+  if (phase === 'uncertain' || phase === 'unconfirmed') {
     return false;
   }
   return true;

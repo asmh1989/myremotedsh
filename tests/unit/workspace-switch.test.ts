@@ -349,17 +349,17 @@ test('P2-06 T10: ComposerDraftStore revokes the login tag on logout before any a
   assert.match(store, /const revokedLoginTags: Set<string> = new Set<string>\(\);/);
   assert.match(store, /function enqueueLoginWork\(loginTag: string, work: \(\) => Promise<void>\): Promise<void>/);
   // clearForLogout: synchronous revoke, then queue the clear for that same tag.
-  const logoutClear = sliceBetween(store, 'clearForLogout(loginTag: string): Promise<void> {', 'private async removeDrafts(');
+  const logoutClear = sliceBetween(store, 'clearForLogout(loginTag: string): Promise<void> {', 'private async removeJournal(');
   assert.ok(logoutClear.indexOf('revokedLoginTags.add(loginTag)') !== -1);
   assert.ok(logoutClear.indexOf('revokedLoginTags.add(loginTag)') < logoutClear.indexOf('return this.clear(loginTag)'));
   assert.equal(logoutClear.includes('await'), false, 'revocation must happen synchronously before the first await');
   // Even an empty tag is revoked/cleared: composerDraftStorageKey('') maps to 'default'.
   assert.equal(logoutClear.includes('loginTag.length === 0'), false);
-  // save refuses revoked tags both before enqueueing and again when its queued turn starts.
-  const save = sliceBetween(store, 'async save(loginTag: string, drafts: SessionDraft[]): Promise<boolean> {', 'private async writeDrafts(');
+  // saveJournal refuses revoked tags both before enqueueing and again when its queued turn starts.
+  const save = sliceBetween(store, 'async saveJournal(loginTag: string, state: ComposerJournalState): Promise<boolean> {', 'private async writeJournal(');
   assert.ok((save.match(/revokedLoginTags\.has\(loginTag\)/g) || []).length >= 2);
   assert.match(save, /await enqueueLoginWork\(loginTag/);
-  const load = sliceBetween(store, 'async load(loginTag: string): Promise<SessionDraft[]> {', 'private async readDrafts(');
+  const load = sliceBetween(store, 'async loadJournalResult(loginTag: string): Promise<ComposerDraftLoadResult> {', 'private async readJournal(');
   assert.match(load, /revokedLoginTags\.has\(loginTag\)/);
   assert.match(load, /await enqueueLoginWork\(loginTag/);
   const clear = sliceBetween(store, 'async clear(loginTag: string): Promise<void> {', 'clearForLogout(');

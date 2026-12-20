@@ -677,6 +677,7 @@ export struct NativeWorkspacePage {
   // P2-04 IME: ArkUI reports previewText while a candidate composition is in
   // flight. A preview is not yet committed text, so it must never be sent.
   @State composerImePreviewActive: boolean = false;
+  private composerSendShortcutAt: number = 0;
   // P2-04 draft-save truth: single source for the opt-in enable flag and the
   // save/load/clear footer truth (pure reducers in
   // core/composer/composer-draft-save). "已加密保存本机" is only produced by
@@ -3730,6 +3731,35 @@ export struct NativeWorkspacePage {
     }
   }
 
+  /** A recovered read link makes the "reconnecting" write-freeze notices stale. */
+  private clearReadLinkFreezeNotices(): void {
+    const prefix: string = '实时通道正在重连，暂时不能';
+    if (this.createMessage.startsWith(prefix)) {
+      this.createMessage = '';
+    }
+    if (this.archiveError.startsWith(prefix)) {
+      this.archiveError = '';
+    }
+    if (this.projectAdminError.startsWith(prefix)) {
+      this.projectAdminError = '';
+    }
+    if (this.renameError.startsWith(prefix)) {
+      this.renameError = '';
+    }
+    if (this.modelSelectError.startsWith(prefix)) {
+      this.modelSelectError = '';
+    }
+    if (this.presetSelectError.startsWith(prefix)) {
+      this.presetSelectError = '';
+    }
+    if (this.composerNotice.startsWith(prefix)) {
+      this.composerNotice = '';
+    }
+    if (this.composerQueueError.startsWith(prefix)) {
+      this.composerQueueError = '';
+    }
+  }
+
   private syncReadReconnectUi(): void {
     const snapshot: ReadReconnectSnapshot = this.readReconnect.snapshot();
     this.readReconnectPhase = snapshot.phase;
@@ -3935,6 +3965,7 @@ export struct NativeWorkspacePage {
       const recovered: boolean = this.readReconnect.onSuccess();
       this.syncReadReconnectUi();
       if (recovered) {
+        this.clearReadLinkFreezeNotices();
         this.performReadRecoveryReadback();
         this.scheduleReadRecoveredDismiss();
       }
@@ -8882,13 +8913,9 @@ export struct NativeWorkspacePage {
             this.composerImePreviewActive = previewText !== undefined && previewText.value.length > 0;
             this.onComposerChange(value);
           })
-          .onEditChange((isEditing: boolean) => {
-            if (!isEditing) {
-              this.composerImePreviewActive = false;
-            }
-          })
           .onKeyPreIme((event: KeyEvent): boolean => {
-            if (event.type !== KeyType.Down || event.keyCode !== KeyCode.KEYCODE_ENTER) {
+            if (event.type !== KeyType.Down
+              || (event.keyCode !== KeyCode.KEYCODE_ENTER && event.keyCode !== KeyCode.KEYCODE_NUMPAD_ENTER)) {
               return false;
             }
             const ctrl: boolean = event.getModifierKeyState !== undefined
@@ -8896,6 +8923,11 @@ export struct NativeWorkspacePage {
             if (!ctrl && event.metaKey <= 0) {
               return false;
             }
+            const now: number = Date.now();
+            if (now - this.composerSendShortcutAt < 750) {
+              return true;
+            }
+            this.composerSendShortcutAt = now;
             this.sendComposer();
             return true;
           })

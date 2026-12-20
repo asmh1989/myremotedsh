@@ -261,7 +261,7 @@ test('T4 wiring: generation is bumped per events mux and the channel recovers th
   // ready -> onSuccess -> recovery readback + transient recovered banner.
   const ready = sliceBetween(page, "if (parsed.kind === 'ready' && parsed.ready !== null) {", "if (this.eventsClientId.length === 0) {");
   assert.match(ready, /const recovered: boolean = this\.readReconnect\.onSuccess\(\);/);
-  assert.match(ready, /if \(recovered\) \{\s*this\.performReadRecoveryReadback\(\);\s*this\.scheduleReadRecoveredDismiss\(\);\s*\}/);
+  assert.match(ready, /if \(recovered\) \{\s*(?:this\.clearReadLinkFreezeNotices\(\);\s*)?this\.performReadRecoveryReadback\(\);\s*this\.scheduleReadRecoveredDismiss\(\);\s*\}/);
 
   const readback = sliceBetween(page, 'private performReadRecoveryReadback(): void {', 'private scheduleReadRecoveredDismiss(): void {');
   assert.match(readback, /planReadRecoveryReadback\(/);

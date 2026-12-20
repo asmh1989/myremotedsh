@@ -43,6 +43,17 @@ import {
   planForegroundResync,
 } from '../core/protocol/foreground-resync';
 import {
+  READ_RECOVERED_VISIBLE_MS,
+  ReadReconnectMachine,
+  ReadReconnectSchedule,
+  ReadReconnectSnapshot,
+  ReadRecoveryReadbackPlan,
+  isReadLinkWriteFrozen,
+  isRetryableRemoteEventsErrorCode,
+  planReadRecoveryReadback,
+  readReconnectLabel,
+} from '../core/protocol/read-reconnect';
+import {
   MuxCallbacks,
   MuxConnectOptions,
   NativeMuxClient,
@@ -719,6 +730,15 @@ export struct NativeWorkspacePage {
   private eventsToken: number = 0;
   private eventsClientId: string = '';
   private eventsOrder: number = 0;
+  // P2-06 T4: automatic read-channel reconnect. The machine is pure/testable
+  // (core/protocol/read-reconnect.ts); the page only owns the timer/UI mirror.
+  @State readReconnectPhase: string = 'idle';
+  @State readReconnectAttempt: number = 0;
+  @State readReconnectDelayMs: number = 0;
+  private readReconnect: ReadReconnectMachine = new ReadReconnectMachine();
+  private readReconnectTimer: number = -1;
+  private readRecoveredDismissTimer: number = -1;
+  private readRecoveryReadbackCount: number = 0;
   // P2-05 timed / continued user questions: local timer/claim bookkeeping and
   // the authoritative `session/projections` continued-question view.
   @State continuedQuestions: ContinuedQuestionEntry[] = [];
@@ -1006,6 +1026,10 @@ export struct NativeWorkspacePage {
       this.releaseAllInteractionAuxAndTimers(true);
       this.clearContinuedQuestionsState();
       this.screen = 'list';
+      // A fresh initial channel start: backoff state starts at zero and no
+      // "reconnecting" banner is shown for this first connection.
+      this.readReconnect.reset();
+      this.syncReadReconnectUi();
       this.loadSessions();
       this.startWorkspaceFollow();
       this.startRemoteEvents();
@@ -1096,6 +1120,17 @@ export struct NativeWorkspacePage {
    */
   private onAppForegroundTick(propName: string): void {
     const foreground: boolean = AppStorage.get<boolean>('appForeground') ?? true;
+    // P2-06 T4: a reconnect waiting on the backoff timer must not wait any
+    // longer once the app is back in the foreground. Cancel the remaining
+    // wait, retry the read channel now, and let the recovery readback do the
+    // re-read after `ready` (it covers list/history/workspace/projections).
+    // A background tick never does this (nor does it claim reconciliation).
+    if (foreground && this.tryReadReconnectNow()) {
+      this.foregroundSeenTick = this.appForegroundTick;
+      this.foregroundResyncTick = this.appForegroundTick;
+      hilog.info(DOMAIN, TAG, 'foreground immediate read reconnect: tick=%{public}d', this.appForegroundTick);
+      return;
+    }
     const decision: ForegroundResyncDecision = planForegroundResync({
       disposed: this.disposed,
       foreground: foreground,
@@ -1882,6 +1917,10 @@ export struct NativeWorkspacePage {
   }
 
   private newSessionInGroup(group: SessionBrowserGroup): void {
+    if (this.readLinkWriteFrozen()) {
+      this.createMessage = '实时通道正在重连，暂时不能新建会话；恢复后会重新读取列表，请稍后重试。';
+      return;
+    }
     if (this.isCreateBlocked()) {
       return;
     }
@@ -2173,6 +2212,10 @@ export struct NativeWorkspacePage {
   }
 
   private submitArchive(): void {
+    if (this.readLinkWriteFrozen()) {
+      this.archiveError = '实时通道正在重连，暂时不能提交归档操作；恢复后再试。';
+      return;
+    }
     if (this.archiveBusy) {
       return;
     }
@@ -2730,6 +2773,10 @@ export struct NativeWorkspacePage {
   }
 
   private submitProjectAdmin(): void {
+    if (this.readLinkWriteFrozen()) {
+      this.projectAdminError = '实时通道正在重连，暂时不能提交项目变更；已保留输入，恢复后再试。';
+      return;
+    }
     if (this.projectAdminBusy) {
       return;
     }
@@ -3024,6 +3071,10 @@ export struct NativeWorkspacePage {
   }
 
   private submitRename(): void {
+    if (this.readLinkWriteFrozen()) {
+      this.renameError = '实时通道正在重连，暂时不能提交重命名；已保留输入，恢复后再试。';
+      return;
+    }
     if (this.renameBusy || !canSubmitRename(this.renameInput)) {
       return;
     }
@@ -3354,11 +3405,41 @@ export struct NativeWorkspacePage {
   // pending untouched for the Web owner.
   // ---------------------------------------------------------------------------
 
+  /**
+   * Entry to the `$events` channel. applyReport() resets the reconnect machine
+   * just before the first start (phase idle => no recovery banner). Any other
+   * call is a manual reconnect after a loss/permanent error: it cancels a
+   * pending backoff timer and runs the next attempt now.
+   */
   private startRemoteEvents(): void {
-    this.stopRemoteEvents();
+    this.clearReadReconnectTimer();
+    this.clearReadRecoveredDismissTimer();
+    if (this.readReconnect.snapshot().phase === 'idle') {
+      this.readReconnect.reset();
+    } else {
+      this.readReconnect.manualAttempt();
+    }
+    this.syncReadReconnectUi();
+    this.teardownRemoteEvents();
     if (this.disposed || this.phase !== 'ready' || this.sdk === null) {
       return;
     }
+    this.openRemoteEventsMux();
+  }
+
+  /** Auto or foreground-forced retry: the reconnect machine validated the token. */
+  private beginRemoteEventsAttempt(): void {
+    this.teardownRemoteEvents();
+    if (this.disposed || this.phase !== 'ready' || this.sdk === null) {
+      this.readReconnect.stop();
+      this.syncReadReconnectUi();
+      return;
+    }
+    this.openRemoteEventsMux();
+  }
+
+  /** Open one fresh `$events` mux with a new eventsToken generation. */
+  private openRemoteEventsMux(): void {
     const token: number = this.eventsToken;
     this.remoteEventState = 'connecting';
     this.remoteEventMessage = '';
@@ -3445,7 +3526,17 @@ export struct NativeWorkspacePage {
     });
   }
 
+  /** Full stop: cancel the auto-reconnect timer and tear the channel down. */
   private stopRemoteEvents(): void {
+    this.clearReadReconnectTimer();
+    this.clearReadRecoveredDismissTimer();
+    this.readReconnect.stop();
+    this.syncReadReconnectUi();
+    this.teardownRemoteEvents();
+  }
+
+  /** Drop the current events mux/state without touching retry scheduling. */
+  private teardownRemoteEvents(): void {
     this.eventsToken += 1;
     this.releaseAllInteractionAuxAndTimers(true);
     const mux: NativeMuxClient | null = this.eventsMux;
@@ -3463,10 +3554,13 @@ export struct NativeWorkspacePage {
 
   /**
    * Event-stream loss (closed/error/end/protocol error): keep the pending
-   * cards, clear the event clientId, disable all answer controls and wait for
-   * an explicit reconnect. No automatic reconnect and no automatic result.
+   * cards, clear the event clientId and disable all answer controls. A
+   * transient loss schedules ONE automatic, read-only retry with the recovery
+   * backoff; auth-expired (phase != ready) and permanent gateway refusals
+   * (`autoRetry=false`) stop the loop and keep only the manual button. No
+   * automatic result is ever sent.
    */
-  private failRemoteEvents(token: number, message: string): void {
+  private failRemoteEvents(token: number, message: string, autoRetry: boolean = true): void {
     if (this.disposed || token !== this.eventsToken) {
       return;
     }
@@ -3483,6 +3577,199 @@ export struct NativeWorkspacePage {
     this.remoteEventState = 'error';
     this.remoteEventMessage = message;
     hilog.warn(DOMAIN, TAG, 'native remote events lost: %{public}s', message);
+    // Locally generated protocol errors are not transient network losses: a
+    // reconnect would only repeat the same bad frame, so keep them manual.
+    const protocolStop: boolean = message.indexOf('交互通道协议错误') >= 0
+      || message.indexOf('交互通道收到无法识别的数据') >= 0;
+    this.scheduleReadReconnect(autoRetry && !protocolStop && this.phase === 'ready' && !this.disposed);
+    if (this.phase === 'ready' && !this.disposed) {
+      // 401/403 on the events channel is not always distinguishable from a
+      // transport loss. A cheap read-only list call lets the existing auth
+      // handler stop the loop and take the re-pair path instead of retrying.
+      this.verifyReadAuthAfterLoss();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // P2-06 T4: read-channel auto-reconnect loop + readback reconciliation
+  // ---------------------------------------------------------------------------
+
+  private clearReadReconnectTimer(): void {
+    if (this.readReconnectTimer !== -1) {
+      clearTimeout(this.readReconnectTimer);
+      this.readReconnectTimer = -1;
+    }
+  }
+
+  private clearReadRecoveredDismissTimer(): void {
+    if (this.readRecoveredDismissTimer !== -1) {
+      clearTimeout(this.readRecoveredDismissTimer);
+      this.readRecoveredDismissTimer = -1;
+    }
+  }
+
+  private syncReadReconnectUi(): void {
+    const snapshot: ReadReconnectSnapshot = this.readReconnect.snapshot();
+    this.readReconnectPhase = snapshot.phase;
+    this.readReconnectAttempt = snapshot.attempt;
+    this.readReconnectDelayMs = snapshot.delayMs;
+  }
+
+  /** Banner text for the read-channel reconnect state ('' = hidden). */
+  private readReconnectBannerText(): string {
+    if (this.disposed || this.phase !== 'ready') {
+      return '';
+    }
+    return readReconnectLabel(this.readReconnectPhase, this.readReconnectAttempt, this.readReconnectDelayMs);
+  }
+
+  /**
+   * Schedule the one pending retry timer. The machine refuses a second timer
+   * while one is armed/in flight; an ineligible loss stops the loop.
+   */
+  private scheduleReadReconnect(eligible: boolean): void {
+    this.clearReadRecoveredDismissTimer();
+    const plan: ReadReconnectSchedule | null = this.readReconnect.onLost(eligible, Math.random());
+    this.syncReadReconnectUi();
+    if (this.readReconnectPhase !== 'waiting') {
+      // Ineligible: machine stopped; make sure no old timer survives.
+      this.clearReadReconnectTimer();
+      return;
+    }
+    if (plan === null) {
+      // Already waiting/in flight: single-task lock, keep the existing timer.
+      return;
+    }
+    this.clearReadReconnectTimer();
+    const token: number = plan.token;
+    hilog.info(DOMAIN, TAG, 'read reconnect scheduled: attempt=%{public}d delayMs=%{public}d',
+      plan.attempt, plan.delayMs);
+    this.readReconnectTimer = setTimeout(() => {
+      this.readReconnectTimer = -1;
+      this.onReadReconnectTimer(token);
+    }, plan.delayMs);
+  }
+
+  private onReadReconnectTimer(token: number): void {
+    this.readReconnectTimer = -1;
+    if (this.disposed || this.phase !== 'ready') {
+      this.readReconnect.stop();
+      this.syncReadReconnectUi();
+      return;
+    }
+    const fired: number = this.readReconnect.fire(token);
+    this.syncReadReconnectUi();
+    if (fired === 0) {
+      // Stale timer from a cancelled/superseded epoch: never start a mux.
+      hilog.info(DOMAIN, TAG, 'read reconnect stale timer ignored');
+      return;
+    }
+    hilog.info(DOMAIN, TAG, 'read reconnect attempt: attempt=%{public}d', this.readReconnectAttempt);
+    this.beginRemoteEventsAttempt();
+  }
+
+  /**
+   * Foreground fast retry: cancel the remaining backoff and try now. Returns
+   * true when an immediate attempt was started (the recovery readback covers
+   * the re-read after `ready`, so the caller must not double the resync work).
+   */
+  private tryReadReconnectNow(): boolean {
+    if (this.disposed || this.phase !== 'ready' || this.remoteEventState !== 'error') {
+      return false;
+    }
+    const token: number = this.readReconnect.retryNow(true);
+    this.syncReadReconnectUi();
+    if (token === 0) {
+      return false;
+    }
+    this.clearReadReconnectTimer();
+    this.clearReadRecoveredDismissTimer();
+    hilog.info(DOMAIN, TAG, 'read reconnect immediate retry: attempt=%{public}d', this.readReconnectAttempt);
+    this.beginRemoteEventsAttempt();
+    return true;
+  }
+
+  /**
+   * Read-only reconciliation after the `$events` channel recovered. Re-reads
+   * sessions, workspace/follow baseline, history, composer projections and
+   * attachment limits for the current screen. It never clears drafts,
+   * composer pending state, reading anchors or the history model by itself;
+   * loadHistory() already preserves those through the P1-05 anchor path.
+   */
+  private performReadRecoveryReadback(): void {
+    if (this.disposed || this.phase !== 'ready') {
+      return;
+    }
+    const plan: ReadRecoveryReadbackPlan = planReadRecoveryReadback({
+      phase: this.phase,
+      screen: this.screen,
+      historySessionId: this.historySessionId,
+      workspaceFollowState: this.wsFollowState,
+    });
+    if (!plan.reloadList && !plan.reloadHistory && !plan.restartWorkspaceFollow) {
+      return;
+    }
+    this.readRecoveryReadbackCount += 1;
+    hilog.info(DOMAIN, TAG, 'read recovery readback: count=%{public}d screen=%{public}s ws=%{public}s',
+      this.readRecoveryReadbackCount, this.screen, this.wsFollowState);
+    if (plan.reloadList) {
+      this.loadSessions();
+    }
+    if (plan.restartWorkspaceFollow) {
+      this.startWorkspaceFollow();
+    }
+    if (plan.reloadHistory) {
+      const sessionId: string = this.historySessionId;
+      this.loadHistory();
+      if (plan.reloadProjections) {
+        this.refreshModelSelection(sessionId);
+        this.refreshPresetState(sessionId);
+        this.refreshComposerQueue(sessionId);
+        this.scheduleUserQuestionsProjectionRefresh();
+        this.refreshAttachmentLimits(sessionId);
+      }
+    }
+  }
+
+  private scheduleReadRecoveredDismiss(): void {
+    this.clearReadRecoveredDismissTimer();
+    this.readRecoveredDismissTimer = setTimeout(() => {
+      this.readRecoveredDismissTimer = -1;
+      this.readReconnect.dismissRecovered();
+      this.syncReadReconnectUi();
+    }, READ_RECOVERED_VISIBLE_MS);
+  }
+
+  /** True while a write that depends on live state must be refused. */
+  private readLinkWriteFrozen(): boolean {
+    return isReadLinkWriteFrozen({
+      disposed: this.disposed,
+      phase: this.phase,
+      readReconnectPhase: this.readReconnectPhase,
+    });
+  }
+
+  /**
+   * Read-only auth check after an events-channel loss. It does not touch the
+   * list UI state; only an unauthorized/forbidden outcome is forwarded to the
+   * existing handleAuthOutcome (which stops auto reconnect; 401 keeps the
+   * existing re-pair hand-off and 403 keeps the credential).
+   */
+  private verifyReadAuthAfterLoss(): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed) {
+      return;
+    }
+    sdk.listSessions().then((outcome: RpcCallOutcome) => {
+      if (this.disposed || this.phase !== 'ready') {
+        return;
+      }
+      if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+        hilog.warn(DOMAIN, TAG, 'read auth check after events loss: phase=%{public}s status=%{public}d',
+          outcome.phase, outcome.status);
+        this.handleAuthOutcome(outcome);
+      }
+    }).catch(() => {});
   }
 
   private handleRemoteEventsFrame(frame: MuxServerFrame, token: number): void {
@@ -3490,7 +3777,8 @@ export struct NativeWorkspacePage {
       return;
     }
     if (frame.type === 'error' && frame.error !== null) {
-      this.failRemoteEvents(token, describeRemoteEventsStreamError(frame.error.code, frame.error.message));
+      this.failRemoteEvents(token, describeRemoteEventsStreamError(frame.error.code, frame.error.message),
+        isRetryableRemoteEventsErrorCode(frame.error.code));
       return;
     }
     if (frame.type === 'end') {
@@ -3520,6 +3808,14 @@ export struct NativeWorkspacePage {
       this.releaseAllInteractionAuxAndTimers(true);
       this.remoteInteractions = [];
       this.scheduleUserQuestionsProjectionRefresh();
+      // P2-06 T4: a recovered channel ends the retry loop, resets the backoff
+      // and triggers one read-only reconciliation of the main page state.
+      const recovered: boolean = this.readReconnect.onSuccess();
+      this.syncReadReconnectUi();
+      if (recovered) {
+        this.performReadRecoveryReadback();
+        this.scheduleReadRecoveredDismiss();
+      }
       return;
     }
     if (this.eventsClientId.length === 0) {
@@ -4702,6 +4998,10 @@ export struct NativeWorkspacePage {
   }
 
   private selectModelOption(option: ModelSelectOption): void {
+    if (this.readLinkWriteFrozen()) {
+      this.modelSelectError = '实时通道正在重连，暂时不能切换模型；恢复后可重试。';
+      return;
+    }
     if (this.modelSelectingKey.length > 0) {
       return;
     }
@@ -4952,6 +5252,10 @@ export struct NativeWorkspacePage {
   }
 
   private selectPresetOption(option: PresetSelectOption): void {
+    if (this.readLinkWriteFrozen()) {
+      this.presetSelectError = '实时通道正在重连，暂时不能切换 Preset；恢复后可重试。';
+      return;
+    }
     if (this.presetSelectingId.length > 0) {
       return;
     }
@@ -5314,6 +5618,9 @@ export struct NativeWorkspacePage {
   }
 
   private canSendComposer(): boolean {
+    if (this.readLinkWriteFrozen()) {
+      return false;
+    }
     if (this.attachmentBlockText().length > 0) {
       return false;
     }
@@ -5326,6 +5633,12 @@ export struct NativeWorkspacePage {
   }
 
   private sendComposer(): void {
+    if (this.readLinkWriteFrozen()) {
+      // P2-06 T4 write freeze: an entry-point refusal, not just a disabled
+      // button. The draft/attachments/pending state are untouched.
+      this.composerNotice = '实时通道正在重连，暂时不能发送；草稿已保留，恢复后请再确认发送。';
+      return;
+    }
     const sdk: NativeSessionSdk | null = this.sdk;
     if (sdk === null || this.disposed) {
       return;
@@ -5505,6 +5818,10 @@ export struct NativeWorkspacePage {
   }
 
   private stopComposerTurn(): void {
+    if (this.readLinkWriteFrozen()) {
+      this.composerNotice = '实时通道正在重连，暂时不能停止本轮；恢复后请再确认当前状态。';
+      return;
+    }
     const sdk: NativeSessionSdk | null = this.sdk;
     if (sdk === null || this.disposed || this.historySessionId.length === 0) {
       return;
@@ -5647,6 +5964,10 @@ export struct NativeWorkspacePage {
    * queue and reports what is known; it is never retried automatically.
    */
   private removeQueuedItem(item: ComposerQueueItem): void {
+    if (this.readLinkWriteFrozen()) {
+      this.composerQueueError = '实时通道正在重连，暂时不能修改排队队列；恢复后可重试。';
+      return;
+    }
     const sdk: NativeSessionSdk | null = this.sdk;
     const sessionId: string = this.historySessionId;
     if (sdk === null || this.disposed || sessionId.length === 0
@@ -5709,6 +6030,10 @@ export struct NativeWorkspacePage {
    * are reported and followed by a state re-read.
    */
   private steerQueuedItem(item: ComposerQueueItem): void {
+    if (this.readLinkWriteFrozen()) {
+      this.composerQueueError = '实时通道正在重连，暂时不能修改排队队列；恢复后可重试。';
+      return;
+    }
     const sdk: NativeSessionSdk | null = this.sdk;
     const sessionId: string = this.historySessionId;
     if (sdk === null || this.disposed || sessionId.length === 0
@@ -9622,6 +9947,40 @@ export struct NativeWorkspacePage {
     return countOtherOpenInteractions(this.remoteInteractions, sessionId) > 0;
   }
 
+  /**
+   * P2-06 T4: read-channel reconnect status. Shown on list + history while the
+   * channel is waiting for the backoff retry / reconnecting, and briefly after
+   * it recovers; hidden when the channel is healthy again.
+   */
+  @Builder
+  ReadReconnectBanner() {
+    Row({ space: 8 }) {
+      Circle()
+        .width(7)
+        .height(7)
+        .fill(this.readReconnectPhase === 'recovered' ? $r('app.color.brand') : $r('app.color.warning'))
+      Text(this.readReconnectBannerText())
+        .id('read-reconnect-text')
+        .fontSize(TYPE_CAPTION_SM.size)
+        .fontColor($r('app.color.text_primary'))
+        .lineHeight(18)
+        .layoutWeight(1)
+    }
+    .id('read-reconnect-banner')
+    .width('100%')
+    .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+    .backgroundColor(this.readReconnectPhase === 'recovered'
+      ? $r('app.color.brand_tint') : $r('app.color.warning_bg'))
+    .border({
+      width: 1,
+      color: this.readReconnectPhase === 'recovered'
+        ? $r('app.color.brand_border') : $r('app.color.warning_border'),
+    })
+    .alignItems(VerticalAlign.Center)
+    .accessibilityGroup(true)
+    .accessibilityText(this.readReconnectBannerText())
+  }
+
   @Builder
   ShellMain() {
     Column() {
@@ -10342,6 +10701,9 @@ export struct NativeWorkspacePage {
         AmbientBackground()
         Column() {
           this.ShellTopBar()
+          if (this.readReconnectBannerText().length > 0) {
+            this.ReadReconnectBanner()
+          }
           Stack({ alignContent: Alignment.TopStart }) {
             if (this.shellFixed()) {
               Row() {

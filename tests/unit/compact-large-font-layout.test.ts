@@ -9,6 +9,6 @@ test('large-font landscape keeps compact Preset/model/add-image controls and rec
   assert.match(source, /compactLargeFontLandscape\(\): boolean \{\s*return this\.shellWidth > 600 && this\.layoutFontScale\(\) >= 1\.25;/);
   assert.match(source, /id\('composer-compact-options'\)/);
   assert.match(source, /&& !this\.compactLargeFontLandscape\(\)\) \{\s*Row\(\{ space: 6 \}\) \{\s*Text\('Preset'\)/);
-  assert.match(source, /Text\('仅图片；其他文件请在电脑端上传'\)[\s\S]*?visibility\(this\.compactLargeFontLandscape\(\) \? Visibility\.None : Visibility\.Visible\)/);
+  assert.match(source, /Text\('普通文件请用“添加文件”；图片遵守 Host 限额'\)[\s\S]*?visibility\(this\.compactLargeFontLandscape\(\) \? Visibility\.None : Visibility\.Visible\)/);
   assert.match(source, /Text\(this\.attachmentLimitsText\(\)\)[\s\S]*?visibility\(this\.compactLargeFontLandscape\(\) \? Visibility\.None : Visibility\.Visible\)/);
 });

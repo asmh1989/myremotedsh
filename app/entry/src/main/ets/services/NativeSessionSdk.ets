@@ -46,8 +46,8 @@ export interface RpcCallOutcome {
 }
 
 /**
- * Raw outcome of one image binary upload attempt. `received` is true when an
- * HTTP response was received (any status); the page parses `status`+`body`
+ * Raw outcome of one image/file binary upload attempt. `received` is true when
+ * an HTTP response was received (any status); the page parses `status`+`body`
  * with the pure parser (which applies the Host imageLimits messages). A
  * transport failure has received=false and only a safe local message.
  */
@@ -278,6 +278,57 @@ export class NativeSessionSdk {
       return {
         received: false, status: 0, body: '', phase: 'protocol-error',
         message: '图片上传参数无效，请移除后重新选择图片。',
+      };
+    }
+    const credential: StoredCredential | null = await this.ensureCredential();
+    if (credential === null) {
+      return {
+        received: false, status: 0, body: '', phase: 'unauthorized',
+        message: '本机没有该地址的配对凭据，请重新配对。',
+      };
+    }
+    const result: NativeHttpResult = await NativeHttp.postBinaryUpload(
+      this.origin, path, credential.cookie.pair, bytes.buffer as ArrayBuffer,
+      NATIVE_UPLOAD_TIMEOUT_MS, cancelToken,
+    );
+    if (!result.ok) {
+      return {
+        received: false, status: 0, body: '',
+        phase: phaseForTransportFailure(result),
+        message: describeTransportFailure(result),
+      };
+    }
+    const statusPhase: ConnectionPhase | null = phaseForHttpOutcome(classifyHttpOutcome(result.status));
+    return {
+      received: true,
+      status: result.status,
+      body: result.body,
+      phase: statusPhase === null ? 'ready' : statusPhase,
+      message: statusPhase === null ? '' : describeTransportFailure(result),
+    };
+  }
+
+  /**
+   * Upload one picked ordinary file as verbatim raw octets through the same
+   * `/api/session/uploadFileBinary` route, with no mediaType query. Omitting
+   * mediaType makes the Host store the bytes as an ordinary file instead of
+   * normalizing them as an image. The page parses the response with
+   * parseBinaryUploadResponse(..., 'file'). Never log the path, name, bytes
+   * or cookie.
+   */
+  async uploadFileBinary(
+    sessionId: string,
+    name: string,
+    bytes: Uint8Array,
+    cancelToken: NativeHttpCancelToken | null = null,
+  ): Promise<BinaryUploadCallResult> {
+    const path: string | null = buildBinaryUploadPath({
+      sessionId: sessionId, name: name,
+    });
+    if (path === null) {
+      return {
+        received: false, status: 0, body: '', phase: 'protocol-error',
+        message: '文件上传参数无效，请移除后重新选择文件。',
       };
     }
     const credential: StoredCredential | null = await this.ensureCredential();

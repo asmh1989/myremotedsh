@@ -7,6 +7,7 @@
  */
 import type {
   AttachmentDraft,
+  AttachmentDraftKind,
   AttachmentDraftState,
   ImageLimitsView,
 } from './composer-attachments';
@@ -148,6 +149,22 @@ export function attachmentDraftsForSession(state: AttachmentDraftState, sessionI
   return result;
 }
 
+/** Drafts of one kind: image limits must not count ordinary files. */
+export function attachmentDraftsOfKind(drafts: AttachmentDraft[], kind: AttachmentDraftKind): AttachmentDraft[] {
+  const result: AttachmentDraft[] = [];
+  for (let index: number = 0; index < drafts.length; index++) {
+    if (drafts[index].kind === kind) {
+      result.push(drafts[index]);
+    }
+  }
+  return result;
+}
+
+/** Tray/accessibility noun; image copy stays exactly as before. */
+export function attachmentDraftKindLabel(draft: AttachmentDraft): string {
+  return draft.kind === 'file' ? '文件' : '图片';
+}
+
 /**
  * ForEach item identity: mutable status/receipt/message fields are part of
  * the key so ArkUI does not reuse a row's stale label/action after an async
@@ -204,7 +221,8 @@ export function attachmentAddBlockReason(entry: SessionImageLimits, drafts: Atta
   if (entry.phase !== 'ready' || entry.limits === null) {
     return entry.note.length > 0 ? entry.note : IMAGE_LIMITS_UNKNOWN_NOTE;
   }
-  if (drafts.length >= entry.limits.maxImagesPerMessage) {
+  const imageDrafts: AttachmentDraft[] = attachmentDraftsOfKind(drafts, 'image');
+  if (imageDrafts.length >= entry.limits.maxImagesPerMessage) {
     return '一条消息最多 ' + entry.limits.maxImagesPerMessage + ' 张图片，请先移除部分图片。';
   }
   return '';
@@ -212,14 +230,25 @@ export function attachmentAddBlockReason(entry: SessionImageLimits, drafts: Atta
 
 /**
  * Why the visible attachment set cannot be sent right now. Empty means every
- * visible draft is ready and (when images exist) the Host limits are known.
+ * visible draft is ready and (only when images exist) the Host limits are
+ * known. Ordinary files have no Host admission limit and do not need
+ * imageLimits; a mixed set still requires them because of its images.
  * Byte-size and pixel checks stay authoritative in validateImageBatch.
  */
 export function attachmentSendBlockReason(entry: SessionImageLimits, drafts: AttachmentDraft[]): string {
   if (drafts.length === 0) {
     return '';
   }
-  if (entry.phase !== 'ready' || entry.limits === null) {
+  let hasImage: boolean = false;
+  let hasFile: boolean = false;
+  for (let index: number = 0; index < drafts.length; index++) {
+    if (drafts[index].kind === 'image') {
+      hasImage = true;
+    } else if (drafts[index].kind === 'file') {
+      hasFile = true;
+    }
+  }
+  if (hasImage && (entry.phase !== 'ready' || entry.limits === null)) {
     return '未读到 Host 的图片限额，不能发送图片。请先重试读取限额；也可移除图片后只发送文字，或去电脑端发送。';
   }
   let uploading: number = 0;
@@ -247,6 +276,28 @@ export function attachmentSendBlockReason(entry: SessionImageLimits, drafts: Att
     } else {
       notReady += 1;
     }
+  }
+  if (hasFile) {
+    const word: string = hasImage ? '附件' : '文件';
+    if (uploading > 0) {
+      return '仍有 ' + uploading + ' 个' + word + '正在上传，请等待上传完成后再发送。';
+    }
+    if (uploadFailed > 0) {
+      return '有' + word + '上传失败：请点“重新上传”重新上传，或移除后再发送。';
+    }
+    if (sendFailedDead > 0) {
+      return '有' + word + '上次发送失败且上传凭据已失效：请移除后重新选择' + word + '。';
+    }
+    if (sendFailed > 0) {
+      return '有' + word + '上次发送失败：请点“重试”恢复后再发送，或移除。';
+    }
+    if (uncertain > 0) {
+      return '上次发送结果未知：相关' + word + '已锁定，确认前不会自动重发；可移除后重新添加。';
+    }
+    if (notReady > 0) {
+      return '有' + word + '尚未就绪，请稍后重试或移除。';
+    }
+    return '';
   }
   if (uploading > 0) {
     return '仍有 ' + uploading + ' 张图片正在上传，请等待上传完成后再发送。';

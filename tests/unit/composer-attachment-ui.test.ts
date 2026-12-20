@@ -6,10 +6,12 @@ import {
   IMAGE_LIMITS_UNKNOWN_NOTE,
   attachmentAddBlockReason,
   attachmentDraftCanRetry,
+  attachmentDraftKindLabel,
   attachmentDraftRenderKey,
   attachmentDraftSizeText,
   attachmentDraftStatusLabel,
   attachmentDraftsForSession,
+  attachmentDraftsOfKind,
   attachmentReadyIds,
   attachmentSendBlockReason,
   emptySessionImageLimits,
@@ -69,6 +71,18 @@ function readyDraft(id: string, sessionId: string = 'session-a', bytes: number =
   state = markDraftUploadReady(state, id, { receiptId: 'receipt-' + id, storedBytes: bytes });
   const draft = state.drafts[0];
   assert.equal(draft.status, 'ready');
+  return draft;
+}
+
+function readyFileDraft(id: string, sessionId: string = 'session-a', bytes: number = 12): AttachmentDraft {
+  let state: AttachmentDraftState = addUploadingDraft(emptyAttachmentDraftState(), {
+    id, sessionId, kind: 'file', name: id + '.txt', mediaType: '', bytes,
+  });
+  state = markDraftUploadReady(state, id, { receiptId: 'receipt-' + id, storedBytes: bytes });
+  const draft = state.drafts[0];
+  assert.equal(draft.status, 'ready');
+  assert.equal(draft.kind, 'file');
+  assert.equal(draft.mediaType, '');
   return draft;
 }
 
@@ -211,4 +225,48 @@ test('send-failed can reset to ready; uncertain must not be auto-retried', () =>
   assert.equal(uncertain.drafts[0].status, 'uncertain');
   assert.equal(attachmentDraftCanRetry(uncertain.drafts[0]), false);
   assert.ok(attachmentSendBlockReason(readyEntry(), uncertain.drafts).length > 0);
+});
+
+test('ordinary files send without imageLimits; images still need Host limits and count only images', () => {
+  const file: AttachmentDraft = readyFileDraft('f1');
+  assert.equal(attachmentDraftKindLabel(file), '文件');
+  assert.equal(attachmentDraftKindLabel(readyDraft('i1')), '图片');
+  assert.deepEqual(attachmentDraftsOfKind([file, readyDraft('i1')], 'file').map(d => d.id), ['f1']);
+  assert.deepEqual(attachmentDraftsOfKind([file, readyDraft('i1')], 'image').map(d => d.id), ['i1']);
+
+  // File-only: unknown Host image limits neither block sending nor make the draft unready.
+  assert.equal(attachmentSendBlockReason(unknownEntry(), [file]), '');
+  assert.equal(attachmentSendBlockReason(readyEntry(), [file]), '');
+  assert.deepEqual(attachmentReadyIds([file]), ['f1']);
+
+  // The image picker still refuses unknown limits, and files do not consume the image quota.
+  assert.ok(attachmentAddBlockReason(unknownEntry(), [file]).length > 0);
+  assert.equal(attachmentAddBlockReason(readyEntry(), [readyDraft('i1'), file]), '');
+  assert.ok(attachmentAddBlockReason(readyEntry(), [readyDraft('i1'), readyDraft('i2'), file]).length > 0);
+
+  // A mixed set still needs imageLimits because of its image.
+  assert.ok(attachmentSendBlockReason(unknownEntry(), [readyDraft('i1'), file]).length > 0);
+
+  // File-only status copy is file-specific and still blocks until ready.
+  const uploading: AttachmentDraft = addUploadingDraft(emptyAttachmentDraftState(), {
+    id: 'fu', sessionId: 'session-a', kind: 'file', name: 'fu.txt', mediaType: '', bytes: 3,
+  }).drafts[0];
+  const failed: AttachmentDraft = markDraftUploadFailed(addUploadingDraft(emptyAttachmentDraftState(), {
+    id: 'ff', sessionId: 'session-a', kind: 'file', name: 'ff.txt', mediaType: '', bytes: 3,
+  }), 'ff', 'upload', 'x').drafts[0];
+  assert.ok(attachmentSendBlockReason(unknownEntry(), [uploading]).includes('文件正在上传'));
+  assert.ok(attachmentSendBlockReason(unknownEntry(), [failed]).includes('重新上传'));
+  assert.deepEqual(attachmentReadyIds([uploading]), null);
+
+  // File-only attachment content is still an ordinary {type:'file',receiptId} part.
+  let state: AttachmentDraftState = addUploadingDraft(emptyAttachmentDraftState(), {
+    id: 'f2', sessionId: 'session-a', kind: 'file', name: 'f2.txt', mediaType: '', bytes: 5,
+  });
+  state = markDraftUploadReady(state, 'f2', { receiptId: 'receipt-f2', storedBytes: 5 });
+  const sending: AttachmentDraftState = beginSendingDrafts(state, 'session-a', ['f2']);
+  const parts = buildReceiptContentParts(sending, 'session-a', ['f2']);
+  assert.deepEqual(parts, [{ type: 'file', receiptId: 'receipt-f2' }]);
+  const content = buildPromptContentParts('', parts || []);
+  assert.equal(content.length, 1);
+  assert.equal(content[0].type, 'file');
 });

@@ -42,7 +42,7 @@ test('P2-04 attachment UI: image-only tray wired above composer input with statu
   assert.ok(page.includes('@State attachmentPicking: boolean = false;'));
   assert.ok(page.includes('@Builder\n  ComposerAttachmentTray() {'));
   assert.ok(page.includes('this.ComposerAttachmentTray()'));
-  assert.ok(page.includes("Text('仅图片；其他文件请在电脑端上传')"));
+  assert.ok(page.includes("Text('普通文件请用“添加文件”；图片遵守 Host 限额')"));
   assert.ok(page.includes("this.attachmentPicking ? '正在选择图片…' : '添加图片'"));
   assert.ok(page.includes('.id(\'composer-add-image\')'));
   assert.ok(page.includes('(draft: AttachmentDraft) => attachmentDraftRenderKey(draft)'));
@@ -211,4 +211,112 @@ test('P2-04 attachment UI: explicit retry, removal cancel, logout/dispose cleanu
   const auth: string = methodBody(page, 'private handleAuthOutcome(outcome: RpcCallOutcome): void {');
   assert.ok(auth.includes('this.cancelAllAttachmentUploads()'));
   assert.ok(auth.includes('this.attachmentPickToken += 1'));
+});
+
+test('P2-04 file attachment UI: DocumentViewPicker + verbatim raw upload, manual retry, no auto resend', () => {
+  const page: string = read(PAGE_RELATIVE);
+  const sdk: string = read(SDK_RELATIVE);
+
+  assert.ok(page.includes("import { fileIo, picker } from '@kit.CoreFileKit';"));
+  assert.ok(page.includes('@State attachmentFilePicking: boolean = false;'));
+  assert.ok(page.includes("Text(this.attachmentFilePicking ? '正在选择文件…' : '添加文件')"));
+  assert.ok(page.includes(".id('composer-add-file')"));
+  const tray: string = methodBody(page, '  ComposerAttachmentTray() {');
+  assert.ok(tray.includes('this.attachmentFilePicking'));
+  assert.ok(tray.includes('this.pickFiles();'));
+  assert.ok(tray.includes('attachmentDraftKindLabel(draft)'));
+  // Existing image button/text/id/limits stay exactly as before.
+  assert.ok(tray.includes("Text(this.attachmentPicking ? '正在选择图片…' : '添加图片')"));
+  assert.ok(tray.includes(".id('composer-add-image')"));
+  assert.ok(page.includes("Text('普通文件请用“添加文件”；图片遵守 Host 限额')"));
+
+  const pick: string = methodBody(page, 'private pickFiles(): void {');
+  assert.ok(pick.includes('picker.DocumentViewPicker'));
+  assert.ok(pick.includes('picker.DocumentSelectOptions'));
+  assert.ok(pick.includes('pickerInstance.select(options)'));
+  assert.ok(pick.includes('token !== this.attachmentPickToken'));
+  assert.ok(pick.includes('this.historySessionId !== sessionId'));
+  assert.ok(pick.includes('uris.length === 0'));
+  assert.ok(!pick.includes('addUploadingDraft'), 'picker cancellation creates no draft');
+  assert.ok(!pick.includes('startFileUpload'), 'nothing uploads until the result is accepted');
+  assert.ok(!pick.includes('hilog.'));
+  assert.ok(!pick.includes('mediaType'), 'file picker never opens the image path');
+
+  const acceptFile: string = methodBody(page,
+    'private async acceptPickedFileUris(sessionId: string, token: number, uris: string[]): Promise<void> {');
+  assert.ok(acceptFile.includes('token !== this.attachmentPickToken'));
+  assert.ok(acceptFile.includes('fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY)'));
+  assert.ok(acceptFile.includes('fileIo.readSync(file.fd, chunk)'));
+  assert.ok(acceptFile.includes('fileIo.closeSync(file)'));
+  assert.ok(acceptFile.includes('validateFileCandidate(size)'));
+  assert.ok(acceptFile.includes("attachmentNameFromUri(uri, '文件')"));
+  assert.ok(acceptFile.includes('attachmentDisplayName(leafName)'));
+  assert.ok(acceptFile.includes('addUploadingDraft(this.attachmentDrafts'));
+  assert.ok(acceptFile.includes("kind: 'file'"));
+  assert.ok(acceptFile.includes("mediaType: ''"));
+  assert.ok(acceptFile.includes('this.attachmentSources.push({ draftId: draftId, bytes: bytes })'));
+  assert.ok(acceptFile.includes('this.startFileUpload(draftId, sessionId, bytes, safeName)'));
+  assert.ok(!acceptFile.includes('sniffImageMediaType'));
+  assert.ok(!acceptFile.includes('validateImageBatch'));
+  assert.ok(!acceptFile.includes('validateImageCandidate'));
+  assert.ok(!acceptFile.includes('hilog.'));
+
+  const uploadFileStart: string = methodBody(page, 'private startFileUpload(');
+  assert.ok(uploadFileStart.includes('this.disposed || !handle.active'));
+  assert.ok(uploadFileStart.includes('sdk.uploadFileBinary(sessionId, name, bytes, token)'));
+  assert.ok(uploadFileStart.includes('parseBinaryUploadResponse('));
+  assert.ok(uploadFileStart.includes("result.status, result.body, 'file'"));
+  assert.ok(uploadFileStart.includes('const uploaded = outcome.file;'));
+  assert.ok(uploadFileStart.includes('this.attachmentDrafts = markDraftUploadReady(this.attachmentDrafts, draftId, {'));
+  assert.ok(uploadFileStart.includes('receiptId: uploaded.receiptId'));
+  assert.ok(uploadFileStart.includes('storedBytes: uploaded.file.bytes'));
+  assert.ok(uploadFileStart.includes('name: uploaded.file.name'));
+  assert.ok(uploadFileStart.includes('markDraftUploadFailed('));
+  assert.ok(uploadFileStart.includes('this.removeAttachmentSource(draftId)'));
+  assert.ok(uploadFileStart.includes('this.removeAttachmentUploadHandle(handle)'));
+  assert.ok(!uploadFileStart.includes('setTimeout'), 'file uploads never auto-retry');
+  assert.ok(!uploadFileStart.includes('hilog.'));
+  assert.equal((page.match(/sdk\.uploadFileBinary\(/g) || []).length, 1, 'one raw file upload call site');
+  assert.equal((page.match(/sdk\.uploadImageBinary\(/g) || []).length, 1, 'image flow call site is unchanged');
+
+  const retry: string = methodBody(page, 'private retryAttachmentDraft(draftId: string): void {');
+  assert.ok(retry.includes('resetUploadFailedDraft(this.attachmentDrafts, draftId)'));
+  assert.ok(retry.includes('attachmentSourceBytes(draftId)'));
+  assert.ok(retry.includes("if (draft.kind === 'file')"));
+  assert.ok(retry.includes('this.startFileUpload(draftId, draft.sessionId, source, draft.name)'));
+  assert.ok(retry.includes('this.startImageUpload(draftId, draft.sessionId, source, draft.mediaType, draft.name)'));
+  assert.ok(!retry.includes('markDraftUploadReady'));
+  assert.ok(!retry.includes('setTimeout'), 'retry is user-initiated only');
+
+  const block: string = methodBody(page, 'private attachmentBlockText(): string {');
+  assert.ok(block.includes("attachmentDraftsOfKind(drafts, 'image')"));
+  assert.ok(block.includes("if (imageDrafts.length === 0)"));
+  assert.ok(!block.includes('for (let index: number = 0; index < drafts.length; index++)'),
+    'image byte validation must exclude file drafts');
+  const candidates: string = methodBody(page, 'private attachmentCandidatesWith(');
+  assert.ok(candidates.includes("drafts[index].kind === 'image'"));
+  const acceptImage: string = methodBody(page,
+    'private async acceptPickedImageUris(sessionId: string, token: number, uris: string[]): Promise<void> {');
+  assert.ok(acceptImage.includes('validateImageBatch('));
+  assert.ok(acceptImage.includes('this.attachmentCandidatesWith(this.visibleAttachmentDrafts()'));
+
+  const uploadFile: string = methodBody(sdk, '  async uploadFileBinary(');
+  assert.ok(uploadFile.includes('buildBinaryUploadPath({'));
+  assert.ok(uploadFile.includes('sessionId: sessionId, name: name,'));
+  assert.ok(!uploadFile.includes('mediaType'), 'ordinary file raw route omits mediaType');
+  assert.ok(uploadFile.includes('credential.cookie.pair'));
+  assert.ok(uploadFile.includes('NativeHttp.postBinaryUpload('));
+  assert.ok(uploadFile.includes('bytes.buffer as ArrayBuffer'));
+  assert.ok(uploadFile.includes('NATIVE_UPLOAD_TIMEOUT_MS'));
+  assert.ok(uploadFile.includes('cancelToken'));
+  assert.ok(!uploadFile.includes('hilog.'));
+
+  const uploadImage: string = methodBody(sdk, '  async uploadImageBinary(');
+  assert.ok(uploadImage.includes('mediaType: mediaType'));
+  assert.ok(uploadImage.includes("'image'") || uploadImage.includes('图片'));
+
+  const disappear: string = methodBody(page, 'aboutToDisappear(): void {');
+  assert.ok(disappear.includes('this.attachmentFilePicking = false'));
+  const auth: string = methodBody(page, 'private handleAuthOutcome(outcome: RpcCallOutcome): void {');
+  assert.ok(auth.includes('this.attachmentFilePicking = false'));
 });

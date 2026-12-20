@@ -1,0 +1,1 @@
+const fs=require('fs');for(const f of ['r32-08.png','r32-09.png','r32-10.png','r32-11.png']){const b=fs.readFileSync(process.env.TEMP+'\\'+f);console.log(f, b.readUInt32BE(16)+'x'+b.readUInt32BE(20));}

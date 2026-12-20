@@ -1,0 +1,4 @@
+﻿[12-20 13:15:06.706]: screenId: 0 rotation: 0 width: 3184 height: 2232 type: UNSPECIFIED
+[12-20 13:16:21.381]: screenId: 0 rotation: 0 width: 1008 height: 2232 type: UNSPECIFIED
+[12-20 13:16:29.403]: screenId: 0 rotation: 0 width: 2048 height: 2232 type: UNSPECIFIED
+[12-20 13:16:38.137]: screenId: 0 rotation: 0 width: 3184 height: 2232 type: UNSPECIFIED

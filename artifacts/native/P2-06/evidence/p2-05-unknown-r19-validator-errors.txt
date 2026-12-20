@@ -1,0 +1,21 @@
+Round47 P2-05 unknown-state device attempt — isolated3095 Host validator errors (sanitized; no owner URL/token/cookie)
+
+Runtime: %TEMP%\dsh-native-p205-r42 (disposable; restarted on 2.0.1.2:3095, launcher PID32096, control49557, ready2518ms; no key-bearing env). Original3093 PID6344 was not stopped/restarted.
+Method: synthetic stored-session JSONL (session.v4.jsonl.zstd) written only under the isolated runtime, then owner session/events called directly. Session/list did index the file (count3), so this is Host storage-format validation, not a missing-file issue.
+
+Variant 1: normal turn + assistant text + matching assistant tool-call block? first attempt omitted the tool-call block; tool/call present; no tool/result; turn/end interrupted; step/end absent. session/list showed the fixture. Phone r47-06 showed 会话历史读取失败 / DSH 业务错误：gateway/internal (r47-06.xml/png).
+Direct owner session/events response (result.ok=false):
+{"code":"gateway/internal","message":"stored session \"session-519082a9-b4cd-4c54-b0e3-420cb3dd10ff\" is corrupt: session \"session-519082a9-b4cd-4c54-b0e3-420cb3dd10ff\": stored log is corrupt: SessionFormatError: tool/call call_r47_unknown_625905dfb237 has no advertised tool lifecycle (raw log: <isolated runtime session path>)"}
+
+Variant 2: added the matching assistant/message content block {type:"tool-call",id:<callId>,name:"pwsh",arguments:...} so the call was advertised. turn/end interrupted, step/end absent.
+{"code":"gateway/internal","message":"stored session \"session-04800a5d-397f-4b15-9539-5dd4f593f7f9\" is corrupt: ... SessionFormatError: turn/end does not match the open turn with no open step (raw log: <isolated runtime session path>)"}
+
+Variant 3: added step/end after the unmatched tool/call. turn/end interrupted.
+{"code":"gateway/internal","message":"stored session \"session-b8843196-bfc0-4e9c-b36c-bb96a676be8a\" is corrupt: ... SessionFormatError: step/end leaves unresolved tool call call_r47_unknown_ecbe75be46b8 (raw log: <isolated runtime session path>)"}
+
+Variant 4: same interrupted lifecycle but tool/call callId empty (and no advertised block) to test whether an identity-less pending call is accepted.
+{"code":"gateway/internal","message":"stored session \"session-70e0c4ce-a913-4738-8cd1-8a1478abf73e\" is corrupt: ... SessionFormatError: tool call id requires a nonempty string (raw log: <isolated runtime session path>)"}
+
+After each rejection the invalid fixture directory was verified under the isolated runtime's home\sessions and removed. The final isolated session count returned to the two valid R42 sessions. No current-HAP unknown card was observed. Phone was returned via drawer/leave -> address field -> original2.0.1.2:3093 normal owner approval; r47-14/15 original3093 native list20. stop-host stopped isolated3095 PID32096; port3095 not listening; original PID6344 alive, original control pending0.
+
+Interpretation for acceptance: Host's stored-log validator refuses to persist or serve a turn containing an unresolved tool call without a result. Therefore the app's 未知 arm (unmatched pending call with turnRunning=false / interrupted notice) could not be exercised via a valid Host session. It remains unit-tested defensive behavior only. Do not record a device unknown-state PASS from this attempt. A formal reclassification (unknown is only for malformed/partial in-memory data) or a genuine Host-produced interrupted-recovery path would be needed before treating 未知 as device-verified. This does not invalidate the r19 PASS for running/success/failure/canceled or the R46 fix.

@@ -1,0 +1,24 @@
+P2-05 R47 current r19 HAP — device attempt to exercise 未知 tool state via an isolated stored-session fixture — NOT A PASS (Host stored-log validator rejects unresolved call)
+
+Date 2026-12-20 ~14:14–14:19 +08. Installed HAP is the R46 r19 fix 116dc1d2 (source7418171); no app/code change in R47. Goal was the one remaining state device gap: an unmatched pending tool call with no result and no running turn should show 工具卡状态 未知 (and an interrupted notice if present). See docs/native-workspace.md line116 requiring running/success/failure/canceled/unknown separately.
+
+Safety boundary / fixture Host
+- Reused the disposable R42 runtime %TEMP%\dsh-native-p205-r42 (stopped after R42; no model key) and restarted it with tools/native-p205/start-host.mjs --host 2.0.1.2 --port 3095 --runtime %TEMP%\dsh-native-p205-r42. start-host printed launcherPid32096, controlPort49557, ready2518ms. Original3093 PID6344 was never stopped or restarted.
+- Phone at original3093 list20 standard/light/portrait. Left via drawer 离开工作台 → dialog 离开 → connect page; replaced the prefilled address with2.0.1.2:3095, requested pairing, and approved its one-time code on the isolated3095 Host with owner-rpc. No token/cookie printed. Landed on3095 native list3 (two valid R42 sessions + the new synthetic fixture), then opened the fixture (r47-05/r47-06 context).
+- Wrote synthetic stored sessions only under the isolated runtime home\sessions (generator used zstd JSONL header + synthetic events; no model/tool/network execution). First fixture session-519082a9… had a turn with one assistant text, then tool/call call_r47_unknown_625905dfb237 name pwsh, no tool/result, turn/end interrupted (and permission/sandbox/approval/title metadata). Session/list indexed it, but opening it on the phone showed 会话历史读取失败 / DSH 业务错误：gateway/internal — no tool card / no 未知 state (r47-06.xml/png).
+- Direct owner session/events returned result.ok=false, code gateway/internal:
+  Variant1 (no assistant tool-call block): SessionFormatError: tool/call call_r47_unknown_625905dfb237 has no advertised tool lifecycle.
+  Variant2 (added matching assistant/message {type:tool-call} block, no step/end): SessionFormatError: turn/end does not match the open turn with no open step.
+  Variant3 (added step/end): SessionFormatError: step/end leaves unresolved tool call call_r47_unknown_ecbe75be46b8.
+  Variant4 (empty callId lifecycle): SessionFormatError: tool call id requires a nonempty string.
+  The exact sanitized response messages are in p2-05-unknown-r19-validator-errors.txt. Each invalid fixture dir was verified to be under the isolated runtime home\sessions and removed; final isolated session count returned to the two valid R42 sessions. These failures are not evidence for a 未知 PASS.
+- Returned cleanly: phone drawer 离开工作台 → dialog 离开 → connect page address2.0.1.2:3093 → normal owner approval on ORIGINAL3093 → 2.0.1.2:3093 native list20 unfiltered (r47-14/15.xml, r47-15.png), standard/light/portrait. stop-host on r42 runtime printed stopped:true pid32096; port3095 no longer listening; original PID6344 still alive and original control pending0.
+- Final state original3093 native list20; r19 HAP unchanged.
+
+Interpretation / acceptance caution
+- Host's stored-log validator refuses to persist or serve an unresolved tool call in a closed turn. A fixture cannot make the app display the 未知 state through a valid Host session/events response; all four attempts returned gateway/internal before any history rows reached the UI.
+- The app's 未知 arm remains covered by pure unit tests only (conversation.ts state logic: unmatched no-result call with turnRunning=false or interrupted notice; existing tests). R47 found no legitimate device path and did not create a new code change.
+- Do NOT record a current-HAP 未知 PASS. For P2-05 completeness either (a) formally reclassify 未知 as a defensive/local-partial-history state not producible from a valid Host-stored session with unit coverage, or (b) find/construct a genuine Host-produced interrupted-recovery path that presents an unmatched call without corrupting the stored log. This is a documentation/acceptance decision, not a reason to alter the R46 canceled fix or the other four device state passes.
+- Other r19 state evidence unchanged: R45 grouping/expand/child callId PASS; running→success PASS; isError=true failure PASS; R46 ABORTED→已取消 targeted PASS. Prior r18 baseline caveat still applies (r19 only targeted retests). Do not declare full P2-05 accepted from this attempt.
+
+Artifacts: p2-05-unknown-r19-validator-errors.txt; r47-06.xml/png (phone history error), r47-05.xml and r47-07.xml (list3 before/after fixture removal), r47-00..03.xml / r47-14.xml / r47-15.xml final original list context (pairing screen/code files r47-04 and r47-12 deliberately not copied), r47-15.png; this ledger.

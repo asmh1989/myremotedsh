@@ -1,0 +1,13 @@
+{
+    "id":  "d1c91ec9-5d54-45f1-ae82-b0e71d0e14d7",
+    "kind":  "question",
+    "variant":  "deadline",
+    "phase":  "error",
+    "startedAt":  1797742983842,
+    "elapsedMs":  8006,
+    "error":  {
+                  "name":  "UserQuestionError",
+                  "code":  "ASK_TIMED_OUT",
+                  "message":  "user question timed out before the user answered"
+              }
+}

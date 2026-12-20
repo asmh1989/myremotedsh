@@ -190,6 +190,12 @@ ddce40853d4ecc96bea987bd00481031f1c74fc2a3bdcd175d190eda51f14b7e  p2-04-draft-tr
 3db361a8ec45bd320abbde18bec88871762ab288c8fae9d013b320720f98a1da  p2-04-draft-truth-r18-memory-only.xml
 2e3b03413339c60e7dc4c23e9c24ea5e717691ee86bdedde92fa0145904cad0e  p2-04-draft-truth-r18-saved.xml
 f6f0ae608fb5cf3032f1c27b5c8b961efc1dc2ee7ae34659279336fdca4c66c4  p2-04-draft-truth-saved.xml
+34f25528d2ea7d770322317cc8e3772d47e7778f9fb682380f6d091146b6f609  p2-05-deadline-expire-r18-expired.png
+d54cf93eba4378d2ae450bfb4ffc8d634e6273f27f5e16c4845fa2676681224d  p2-05-deadline-expire-r18-expired.xml
+3f90f1c95e8348947141020d365895053475268c8dfac37301790cb0d5f73168  p2-05-deadline-expire-r18-host-outcome.json
+d54cf93eba4378d2ae450bfb4ffc8d634e6273f27f5e16c4845fa2676681224d  p2-05-deadline-expire-r18-idle-before.xml
+1a55cb0d1c9979dabc81fed3b3e947524da059f70c0501783907c18f1c5681fc  p2-05-deadline-expire-r18-ledger.txt
+3d52b5f63dda6fb6f860db625fb3f24c585d5613c1c2821185de63bdf5dfc7f4  p2-05-deadline-expire-r18-pending.xml
 fa0fdd66f68ddbdf2d13bc919ff66b3ad6b90699aa0ea02edd72414c70940cf1  p2-05-deadline-r18-e2e.txt
 a7056184503d186ac469e4cbbca8bd7c3ba00b0cb4622ecb29be8645f181e343  p2-05-deadline-r18-held.xml
 9a0e333cdd26b060f98aa2de387dc3529e9aa5288f2888858cf23a62dd515576  p2-05-deadline-r18-host-outcome.json

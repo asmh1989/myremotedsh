@@ -1,0 +1,15 @@
+P2-04 r20 real image upload — Host attachment object / client size facts (2026-12-20 14:38:03 +08)
+
+Host home: %TEMP%\dsh-native-p205\home (original3093, not printed as owner URL/token)
+Relative object: attachments\v1\objects\d3\d3a5360e1fac05e133201ab4ff4191eecf84f50ab00f155082d96c97de4dba6f
+Object length: 230330 bytes
+Object mtime: 2026-12-20 14:38:03.001
+SHA-256: d3a5360e1fac05e133201ab4ff4191eecf84f50ab00f155082d96c97de4dba6f
+First bytes: FF-D8-FF-DB (JPEG)
+Objects under attachments\v1\objects after upload: 1
+
+Host user/message attachment metadata (seq148):
+  attachmentId sha256:d3a5360e1fac05e133201ab4ff4191eecf84f50ab00f155082d96c97de4dba6f
+  mediaType image/jpeg; width1320; height2232; bytes230330; name screenshot_20261220_092905.jpg
+
+UI after confirm: filename screenshot_20261220_092905.jpg; status 已就绪; local draft size 524.3 KB; tray text 附件仅本次运行，不会随文字草稿保存; 移除 control enabled. The UI size helper uses draft.bytes (original local file bytes), while Host attachment metadata reports its stored size 230330. The evidence does not claim these two values are equal.

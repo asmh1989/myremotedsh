@@ -1,0 +1,160 @@
+MF-2 same-process page-remount device evidence — final candidate ba2990d
+Author self-test, NOT independent acceptance. MF-2 remains OPEN.
+============================================================================
+When: 2026-12-20 17:00:29–17:02:17 +08 (Asia/Shanghai)
+Candidate: production source ba2990d; docs HEAD was 0a97a8c before this addendum.
+HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+     sha256 9731dd8aef5edbc0be58db14c6c5ae5a74237f7bc994576420342d862bd0f455
+     5,160,631 B. No source, build or install change was made for this run.
+Device: emulator hdc target 127.0.0.1:5555, package com.asmh1989.dshremote,
+        app PID 4202 before and after the page unmount (no force-stop, no
+        aa start).
+Host: isolated http://2.0.1.2:3093, PID 6344, same runtime %TEMP%\dsh-native-p205.
+Session: session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 (MF2-SAFE-20261220-1606).
+Count-only Host snapshots use tools/native-p206/mf2-truth.mjs; the owner URL
+token is read into memory only and is not printed or written to evidence.
+
+Why this addendum exists
+------------------------
+The 16:51 gate8 run captured cold-start `unconfirmed`, the disabled Send button
+and Ctrl+Enter. It left same-process page remount without device evidence.
+This run covers the page-remount path on the same final HAP. It adds one new
+harmless 26-char marker, MF2-REMNT-A2-20261220T1701. Starting point is the
+16:51 state (cursor124 / records125 / human12, all 12 rpcIds=1). After this
+run: cursor133 / records134 / human13, all 13 rpcIds exactly 1. No other
+session was written.
+
+Controlled timing method (disclosed)
+------------------------------------
+To obtain "Host records the intent, but the old page never gets a successful
+receipt" without a process kill, the temporary test helper suspended ONLY
+the isolated Host process with NtSuspendProcess (returned 0) and later called
+NtResumeProcess (returned 0). It did not restart the Host. This is an
+intentional timing injection, not a real network fault or a naturally lost
+packet. The pause also makes pending follow/read requests time out in hilog;
+those are test-induced connection warnings, not candidate failures. See
+p2-04-mf2-remount-timings.txt for the exact file/log times.
+
+Sequence
+--------
+A) 17:00:29: with 本机保存 ON, a 26-char marker was typed and the draft-saved
+   UI dump was captured (p2-04-mf2-remount-00-draft-saved-ui.json):
+   TextArea="MF2-REMNT-A2-20261220T1701"; footer 26 字; Toggle checked=true.
+   Host-00-baseline: cursor124, records125, human12, markerHumanCount=0,
+   12 rpcIds, all 1.
+
+B) 17:01:03.881 Host #1 paused. At device 17:01:04.044–04.240 (raw epoch
+   1797757264044–1797757264240) `uitest uiInput click 1182 1935` sent the
+   marker. The app wrote its guard and logged the single prompt:
+     17:01:04.258 PID 4202 ... native composer prompt: ... chars=26 images=0
+     requestId=e335e7c6-2a0e-43ca-a291-4da999f40272
+   (p2-04-mf2-remount-hilog-after-send.txt).
+   At 17:01:06.939 the posting UI dump and screenshot show
+   Text "正在发送…（只提交一次，不会自动重发）", TextArea enabled=false
+   but still holding the 26-char text, and Send Button enabled=false.
+   (p2-04-mf2-remount-01-posting-ui.json / -01-posting.png)
+   The Host was still paused, so this is an in-flight/posting state, not an
+   accepted response.
+
+C) Without resuming Host, we did Back -> list (list UI 17:01:18.628),
+   then Back again -> AlertDialog "离开 DSH？ 将返回连接页。本机登录状态会保留，
+   下次可以继续上次会话。" (dialog UI 17:01:21.225, screenshot 21.995).
+   We tapped 离开 (center 948,1244) and got the ConnectView covered by
+   p2-04-mf2-remount-03-connect*. At 17:01:28.075/28.928 the UI was the
+   connect page, not the native workspace: the NativeWorkspacePage was
+   unmounted (aboutToDisappear), while the app process/PID 4202 remained.
+
+D) Host #1 resumed: sentinel written 17:01:38.193; host-resumed mtime
+   17:01:38.230. During this pause the old page had been unloaded; the prompt
+   request that had been in flight was then recorded by Host. The count-only
+   snapshot at 17:01:39.002 (host-01-after-first-resume) is:
+     cursor133 / records134 / human13 / markerHumanCount1
+     rpc e335e7c6-2a0e-43ca-a291-4da999f40272 = 1; 13 rpcIds, all 1.
+   No UI send was issued after the unmount; this is the same in-flight attempt.
+   Then we tapped 继续上次会话 (center 315,1690). By 17:01:48.166/48.924 the
+   remounted page showed the session list (p2-04-mf2-remount-04-remounted-list*).
+   The app is still PID 4202 (see later hilog). This is an in-process page
+   component remount via the normal leave/continue flow, not a cold start.
+
+E) To observe the restored guard before history cleared it, Host #2 was paused
+   at 17:01:59.672. At console time 17:02:00.378 we tapped the
+   MF2-SAFE-20261220-1606 list row. At 17:02:02.444 the pre-history UI dump
+   (screenshot 17:02:03.264) shows the remounted page with:
+     * "正在读取会话历史…" (history request is pending because Host is paused);
+     * red "发送结果待确认：本机保存的原请求尚未在当前历史窗口看到对应人类
+       消息（未看到不等于未发送）。未确认前不会重发；改字、切页或超时也不会
+       解锁。 尚未完成历史核对。 请刷新或查看该会话，也可到电脑端核对。";
+     * TextArea enabled=true, focused=false, exactly
+       "MF2-REMNT-A2-20261220T1701" (26 chars; no newline);
+     * Send Button enabled=false; child text "待确认";
+     * Toggle 本机保存 checked=true; footer "26 字 · 已加密保存本机".
+   Files: p2-04-mf2-remount-05-prehistory-ui.json / -05-prehistory.png.
+   This dump is ~9.5 s before the first history log and while Host is
+   deliberately paused. At this point the guard is `unconfirmed` after
+   aboutToAppear; this is the same state the 16:51 cold-start run found.
+
+F) Host #2 resumed (host-resumed2 mtime 17:02:12.471). The device hilog
+   recorded at 17:02:11.999: `native history loaded: events=134 pages=1
+   hasMore=false elapsedMs=12226` (PID 4202), and a second load at 17:02:13.135
+   elapsedMs=16. At 17:02:15.820 the final UI dump (screenshot 17:02:16.671)
+   shows:
+     * 事件 134 · 用户 13 · 助手 13 · 工具 6 · 隐藏 100
+     * 已回读确认：消息已受理（未重复发送）。
+     * TextArea placeholder 发送消息给 DSH… (old text did not revive)
+     * Toggle 本机保存 checked=true.
+   Host-02-final at 17:02:17.138: cursor133 / records134 / human13 /
+   markerHumanCount1, new rpc e335...=1 and all 13 rpcIds exactly 1.
+   p2-04-mf2-remount-hilog-after-final.txt (buffer cleared just before step E)
+   has zero `native composer prompt` lines; the only prompt line of the run
+   is the original 17:01:04.258 one saved in hilog-after-send.txt.
+
+What this establishes
+---------------------
+On the same final HAP, same app process (PID 4202), after a real UI leave of
+the native workspace and "继续上次会话" remount, then re-entering the same
+session before history returned, the page restored the existing guard as
+`unconfirmed` and the Send Button was directly observed enabled=false. Host
+had already recorded the original intent exactly once after the old page
+unmounted. On Host resume, rpcId reconciliation cleared the old draft and
+showed 已回读确认 without any second prompt: Host human count stayed 13 and
+all 13 rpcIds remained exactly 1. This closes the page-remount scenario that
+the 16:51 addendum could not yet device-show.
+
+Limits (do not over-read this run)
+----------------------------------
+- The timing was produced by deliberately suspending the isolated Host process
+  (NtSuspendProcess), not by a real network failure; this is still a valid
+  test of a pending request whose old page no longer owns the receipt.
+- 本机保存 was ON. This run does NOT isolate the same-process memory-only
+  handoff when saving is OFF; it covers the page-remount path with saving ON.
+- In this remount window we did not tap Send or send Ctrl+Enter again; we
+  observed the Send Button directly as enabled=false. The actual disabled-
+  button tap and Ctrl+Enter input were exercised in the 16:51 cold-start run
+  (p2-04-mf2-unconf-*). Read this addendum together with that run; it does not
+  re-drive the two input paths.
+- A1 (write failure / marker saved then exit before request), A3 (late or
+  out-of-order receipts, edit then revert), A4 (attachment rejection vs lost
+  receipt), A5 (save on/off, old snapshot, capacity, logout/re-pair, A/B) and
+  attachments remain without device evidence. A2 is still an author-run
+  partial matrix and has no independent acceptance.
+- No source, HAP, unit tests or acceptance boxes changed. MF-2 remains OPEN;
+  P2-04/P1-05/P2-06 remain NOT ACCEPTED; Native stays experimental preview;
+  default remains Web. The 16:51 status text saying same-process remount was
+  not yet device-covered is historical (this addendum supersedes that point).
+
+Files
+-----
+p2-04-mf2-remount-timings.txt
+p2-04-mf2-remount-00-draft-saved-ui.json
+p2-04-mf2-remount-01-posting-ui.json / -01-posting.png
+p2-04-mf2-remount-01b-list-after-back-ui.json
+p2-04-mf2-remount-02-leave-dialog-ui.json / -02-leave-dialog.png
+p2-04-mf2-remount-03-connect-ui.json / -03-connect.png
+p2-04-mf2-remount-04-remounted-list-ui.json / -04-remounted-list.png
+p2-04-mf2-remount-05-prehistory-ui.json / -05-prehistory.png
+p2-04-mf2-remount-06-final-ui.json / -06-final.png
+p2-04-mf2-remount-host-00-baseline.json
+p2-04-mf2-remount-host-01-after-first-resume.json
+p2-04-mf2-remount-host-02-final.json
+p2-04-mf2-remount-hilog-after-send.txt
+p2-04-mf2-remount-hilog-after-final.txt

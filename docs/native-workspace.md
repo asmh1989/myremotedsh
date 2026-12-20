@@ -12,6 +12,8 @@
 
 > **2026-12-20 16:51 补证（同一 `ba2990d` HAP / `9731dd8a…`；作者自测，非独立验收；MF-2 仍开放）：** 此前 16:27 的“未捕捉到对账前 `unconfirmed`”已由设备证据补上。用只读并发 `session/events` 把 history 回调拉长到 1688 ms，并在 16:51:03.550 prompt 后由设备端 hilog watcher 执行 `aa force-stop`；冷启动新 PID 4202 在 history 到达前显示红色“发送结果待确认”。16:51:21.203 点的禁用发送按钮在 22.630 的 UI dump 中为 `enabled=false`（文字“待确认”）；TextArea `focused=true`，26 字原样未改，键盘面板建立后 Ctrl+Enter 也在 history（22.768）前到达，之后无第二次 prompt、Host human 保持 12、rpcId `a094bb8f…` 恰 1，12 个 rpcId 各 1；history 到达后显示“已回读确认：消息已受理（未重复发送）。”且输入框为空。**校准披露：** 此前 final 结束时该隔离会话 human=4；为调宽窗口先加了 7 条无害 marker 到 11，选中运行再到 12（均计入 Host，全部 rpcId 各 1，无其他会话写入）。这只补 A2 冷启动丢回执的单个实例；同进程重挂、A1、A3–A5 仍未设备覆盖。证据 `artifacts/native/P2-06/evidence/p2-04-mf2-unconf-*` 与 §4AE；**不关闭 MF-2，不勾 P2-04/P2-06，默认仍 Web。** 最新简洁状态见 [native-status.md](native-status.md)。
 
+> **2026-12-20 17:02 同进程页面重挂补证（同一 `ba2990d` HAP；作者自测，非独立验收；MF-2 仍开放）：** 同一 app PID 4202 未强杀，经“离开 DSH → Connect 页 → 继续上次会话”真实卸载并重挂 Native 页面。为控时序临时暂挂隔离 Host（NtSuspendProcess / NtResumeProcess 均返回 0；不是网络故障）：17:01:04.258 prompt `e335e7c6…`（26 字 `MF2-REMNT-A2-20261220T1701`，human 12→13）时旧页面已卸载；恢复 Host 后该在途请求恰记 1 次。重挂后在 Host 暂挂下打开同会话，17:02:02.444 的 UI dump（history 到 17:02:11.999）显示 `unconfirmed` 文案、26 字未改、发送 Button `enabled=false`（待确认）。history 到后“已回读确认：消息已受理（未重复发送）。”且输入为空；host-02 仍 human13、13 个 rpcId 各 1、无第二次 prompt。**限制**：暂挂 Host 是测试装置；本机保存 ON，未隔离关闭保存的纯内存路径；重挂窗口只直接观察 Button disabled，未再次点按钮/Ctrl+Enter（16:51 已做输入尝试）。此时只补 A2 页面重挂路径；A1、A3–A5 仍未设备覆盖。证据 `artifacts/native/P2-06/evidence/p2-04-mf2-remount-*` 与 §4AE；**仍不关闭 MF-2，不勾 P2-04/P2-06，默认仍 Web。** 最新简洁状态见 [native-status.md](native-status.md)。
+
 ## 1. 二次复核结论与范围
 
 | 依据 | 可以依赖 | 不可推断 |

@@ -1,0 +1,33 @@
+MF-2 same-process page-remount timing file (2026-12-20, +08)
+======================================================================
+All file times below are Windows local file mtimes; device hilog times are as printed by the device. Cross-host timestamps may differ by subsecond.
+
+Before send:
+  17:00:29.066  draft-saved UI (26-char marker, save ON; baseline host human=12)
+
+Host #1 paused, send in flight:
+  17:01:03.881  host-suspended.txt (NtSuspendProcess returned 0)
+  device send_s=1797757264044 -> 17:01:04.044
+  device send_e=1797757264240 -> 17:01:04.240
+  17:01:04.258  hilog native composer prompt PID 4202 requestId e335e7c6-2a0e-43ca-a291-4da999f40272
+  17:01:06.939  posting UI dump; 17:01:07.804 posting screenshot
+  17:01:18.628  list UI after first Back
+  17:01:21.225  leave dialog UI; 17:01:21.995 dialog screenshot
+  17:01:28.075  ConnectView UI; 17:01:28.928 ConnectView screenshot (NativeWorkspacePage unmounted)
+
+Host #1 resumed and original in-flight request recorded:
+  17:01:38.193  resume sentinel; 17:01:38.230 host-resumed.txt (NtResumeProcess returned 0)
+  17:01:39.002  host-01 snapshot: cursor 133 / records 134 / human 13 / marker 1
+  17:01:48.166  list UI after tapping 继续上次会话 (remounted page); 17:01:48.924 screenshot
+
+Host #2 paused; guard inspected on remounted page:
+  17:01:59.672  host-suspended2.txt (NtSuspendProcess returned 0)
+  17:02:00.378  console time of test-session row tap (uinput)
+  17:02:02.444  pre-history UI dump; 17:02:03.264 screenshot
+                (still 正在读取会话历史; warning text; TextArea original 26 chars; Send button enabled=false/待确认)
+
+Host #2 resumed; history arrived and reconciled:
+  17:02:11.999  hilog history loaded events=134 elapsedMs=12226 (PID 4202)
+  17:02:13.135  hilog history loaded events=134 elapsedMs=16 (second load)
+  17:02:15.820  final UI dump; 17:02:16.671 final screenshot
+  17:02:17.138  host-02 final snapshot: cursor 133 / records 134 / human 13 / marker 1

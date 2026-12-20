@@ -1,6 +1,6 @@
 # Native workspace — current status
 
-更新：2026-12-20 16:52 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
+更新：2026-12-20 17:03 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
 [原生工作台开发手册](native-workspace.md)为准，逐项证据以
 [原生验收台账](native-acceptance.md)和 `artifacts/native/P2-06/` 为准。
 
@@ -14,6 +14,7 @@
 | 当前 HAP | `9731dd8aef5edbc0be58db14c6c5ae5a74237f7bc994576420342d862bd0f455`，5,160,631 B，安装在 16:24:36.153 |
 | 纯逻辑测试 | 521 通过 / 0 失败 / 0 跳过 |
 | 16:51 补证 | 最终 HAP 上已设备捕捉 `unconfirmed` 窗口、`待确认` 按钮 `enabled=false`、聚焦后 Ctrl+Enter 与 Host 计数；仍是作者自测，不是独立验收 |
+| 17:02 补证 | 同一 HAP 上经“离开→继续上次会话”完成同进程页面重挂；history 前恢复 `unconfirmed`、Button `enabled=false`，Host 13 个 rpcId 各 1；作者自测 |
 | 整体发布验收 | **NOT ACCEPTED**；原生实验预览，不能切换默认 |
 
 ## Accepted / still open
@@ -69,9 +70,26 @@
    `a094bb8f…` 恰 1，全部 12 个 rpcId 各 1，且没有第二次 prompt。
    **校准说明**：此前 final 证据结束时该会话 human=4；调宽窗口先在同一隔离会话
    加 7 条无害 marker 到 human=11，选中运行再加 1 条到 human=12，全部计入计数，
-   没有写其他会话。**这只补 A2 的冷启动丢回执一个实例；同进程重挂、A1、A3–A5
-   仍未设备覆盖，MF-2 仍开放，P2-04/P2-06 仍未接受，Web 仍默认。** 证据见
+   没有写其他会话。**这只补 A2 的冷启动丢回执一个实例；同进程重挂当时未覆盖
+    （17:02 补证见下一项），A1、A3–A5 仍未设备覆盖，MF-2 仍开放，P2-04/P2-06
+    仍未接受，Web 仍默认。** 证据见
    [`p2-04-mf2-unconf-device-ledger.txt`](../artifacts/native/P2-06/evidence/p2-04-mf2-unconf-device-ledger.txt)。
+6. **17:02 同进程页面重挂补证（作者自测，仍非独立验收）**：同一 `ba2990d` HAP、
+   同一 app PID 4202，未强杀或重启。用临时 helper 暂挂隔离 Host（NtSuspendProcess
+   返回 0，之后 NtResumeProcess 返回 0；这是受控时序，不是网络故障）。17:01:04.258
+   prompt `e335e7c6-2a0e-43ca-a291-4da999f40272`（26 字
+   `MF2-REMNT-A2-20261220T1701`，基线 human=12）后 UI 为“正在发送…”。随后
+   Back 回列表 → “离开 DSH？”确认 → Connect 页（Native 页面已卸载）；恢复 Host
+   后旧在途请求被记录，17:01:39 的 host-01 为 cursor133 / records134 / human13，
+   新 rpcId 恰 1、13 个 rpcId 全 1。再点“继续上次会话”在同一 PID 重挂 Native 页；
+   随后暂挂 Host 并打开同会话：17:02:02.444 的 UI dump（history 到 17:02:11.999 才落地）
+   显示“发送结果待确认…尚未完成历史核对”、原 26 字未改、发送 Button `enabled=false`
+   （待确认）。history 到达后显示“已回读确认…”且输入为空；host-02 仍 human13、
+   13 个 rpcId 各 1、无第二次 prompt。**限制**：Host 暂挂是测试装置；本机保存 ON，
+   未单独隔离“关闭本机保存的纯内存重挂”；此次重挂窗口只直接观察了 Button disabled，
+   未再次点按钮/Ctrl+Enter（实际输入尝试见 16:51 项）。这只补 A2 页面重挂路径；
+   A1、A3–A5、关保存与独立验收仍缺，MF-2 仍开放，P2-04/P2-06 仍未接受，默认仍 Web。
+   证据见 [`p2-04-mf2-remount-device-ledger.txt`](../artifacts/native/P2-06/evidence/p2-04-mf2-remount-device-ledger.txt)。
 
 ## 此前 r23 做了什么（历史）
 
@@ -101,9 +119,9 @@
 
 ## 下一步（按优先级，沿原计划）
 
-1. **MF-2 仍是开放阻断项**：对 `ba2990d` 做独立复核；A2 冷启动丢回执的
-    `unconfirmed` 窗口/禁用按钮/Ctrl+Enter 已有 16:51 补证（作者自测），但仍需补
-    同进程重挂，以及 A1 写入失败/标记落盘后未发请求退出、A3 乱序/晚到/编辑改回、
+1. **MF-2 仍是开放阻断项**：对 `ba2990d` 做独立复核；A2 冷启动与同进程页面重挂
+    已有 16:51 / 17:02 作者补证，但仍需补关闭本机保存的纯内存路径，以及 A1
+    写入失败/标记落盘后未发请求退出、A3 乱序/晚到/编辑改回、
     A4 附件与 A5 保存开/关、旧快照、容量、重配对的矩阵；再用主机人类消息计数而非
     单测总数结案。不得把部分 A2 自测写成 MF-2 通过。
 2. **补 P2-04 仍缺的真实时序验证**：带附件明确拒绝 vs 丢回执、已上传附件 + 明确发送

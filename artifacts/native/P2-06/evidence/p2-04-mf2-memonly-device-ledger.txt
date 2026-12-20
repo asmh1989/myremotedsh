@@ -1,0 +1,154 @@
+MF-2 save-OFF same-process (memory-only) remount device evidence — ba2990d
+Author self-test, NOT independent acceptance. MF-2 remains OPEN.
+============================================================================
+When: 2026-12-20 17:05:57–17:07:21 +08 (Asia/Shanghai)
+Candidate: production source ba2990d; docs HEAD was c2d0a54 before this addendum.
+HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+     sha256 9731dd8aef5edbc0be58db14c6c5ae5a74237f7bc994576420342d862bd0f455
+     5,160,631 B. No source, build or install change was made for this run.
+Device: emulator hdc target 127.0.0.1:5555, package com.asmh1989.dshremote,
+        app PID 4202 throughout (no force-stop/aa start).
+Host: isolated http://2.0.1.2:3093, PID 6344, runtime %TEMP%\dsh-native-p205.
+Session: session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 (MF2-SAFE-20261220-1606).
+Count-only Host snapshots use tools/native-p206/mf2-truth.mjs; the owner URL
+token is read into memory only and is not printed or written to evidence.
+
+Why this addendum exists
+------------------------
+The 17:02 page-remount device run used 本机保存 ON. Its remaining limitation
+was the save-OFF / in-memory guard path. This run repeats the same-process
+leave/remount timing with 本机保存 OFF, so the restored `unconfirmed` guard
+cannot come from the draft vault and must rely on the in-process memory
+handoff. It adds one harmless 26-char marker,
+MF2-MEMRY-A2-20261220T1706. Starting state after 17:02: cursor133 / records134
+/ human13, all 13 rpcIds=1. After this run: cursor141 / records142 / human14,
+all 14 rpcIds=1. No other session was written.
+
+State before send
+-----------------
+At 17:06:03 the 本机保存 Toggle was switched OFF on the clean, reconciled
+session. The UI reported "已关闭并清除本机保存的草稿" and Toggle checked=false
+(p2-04-mf2-memonly-01-saveoff-ui.json / -01-saveoff.png). Thus the old draft
+vault was cleared before this test, and subsequent typing showed:
+  TextArea="MF2-MEMRY-A2-20261220T1706"
+  footer "26 字 · 草稿仅本次运行（未开启本机保存）"
+  Toggle 本机保存 checked=false
+(p2-04-mf2-memonly-02-draft-ui.json).
+Host-00-baseline: cursor133, records134, human13, markerHumanCount0,
+13 rpcIds, all 1.
+
+Controlled timing method
+------------------------
+Only the isolated Host process was temporarily suspended with
+NtSuspendProcess (returned 0), then resumed with NtResumeProcess (returned 0).
+It was not restarted. This holds the prompt/history responses at the Host so
+we can observe the posting -> unmount -> remount path. This is a test
+injection, not a real network failure; the pause also makes follow requests
+timeout, which is visible as normal connection warnings in hilog. No source
+or test hook was added to the app.
+
+Sequence
+--------
+A) 17:06:21.474 Host #1 suspended. Device send_s=1797757581540 = 17:06:21.540;
+   send_e=1797757581728 = 17:06:21.728 (`uitest uiInput click 1182 1935`).
+   At 17:06:21.723 the single prompt log appeared (PID 4202, chars=26,
+   requestId=d88ec7fb-d0ba-40a8-a615-17e9abdcb7db):
+   p2-04-mf2-memonly-hilog-after-send.txt.
+   The 17:06:24.526 posting UI / 17:06:24.843 screenshot show
+   "正在发送…（只提交一次，不会自动重发）", TextArea still 26 chars, Send
+   Button enabled=false (p2-04-mf2-memonly-03-posting-ui.json / .png).
+
+B) Still with Host paused: Back -> list (17:06:27.617), Back -> AlertDialog
+   "离开 DSH？ 将返回连接页。本机登录状态会保留，下次可以继续上次会话。"
+   (dialog UI 17:06:30.338 / screenshot 17:06:30.717), tap 离开 -> ConnectView
+   (17:06:33.523 / screenshot 17:06:33.918; p2-04-mf2-memonly-06-connect*).
+   The UI left the native workspace, so NativeWorkspacePage was unmounted
+   (aboutToDisappear) while the app PID 4202 remained.
+
+C) Host #1 resumed: sentinel 17:06:51.946; host-resumed mtime 17:06:51.968.
+   The old in-flight prompt was then recorded by Host. Snapshot
+   17:06:52.957 (host-01-after-first-resume) is:
+     cursor141 / records142 / human14 / markerHumanCount1
+     rpc d88ec7fb-d0ba-40a8-a615-17e9abdcb7db = 1; all 14 rpcIds = 1.
+   This is still the same request; no UI send was issued after the unmount.
+   Tapping 继续上次会话 remounted the save-OFF Native page; the session list
+   was visible at 17:07:00.494 (screenshot 17:07:00.903), same app PID 4202.
+
+D) Host #2 suspended at 17:07:05.591. At console time 17:07:06.371 we tapped
+   the MF2-SAFE-20261220-1606 row. The pre-history UI dump at 17:07:08.669
+   (screenshot 17:07:09.140), while Host was paused, shows:
+     * "正在读取会话历史…"
+     * red "发送结果待确认：本机保存的原请求尚未在当前历史窗口看到对应人类
+       消息（未看到不等于未发送）。未确认前不会重发；改字、切页或超时也不会
+       解锁。 尚未完成历史核对。 请刷新或查看该会话，也可到电脑端核对。"
+     * TextArea enabled=true, focused=false, exactly
+       "MF2-MEMRY-A2-20261220T1706" (26 chars, no newline)
+     * Send Button enabled=false; child text "待确认"
+     * Toggle 本机保存 checked=false; footer
+       "26 字 · 草稿仅本次运行（未开启本机保存）"
+   Files: p2-04-mf2-memonly-08-prehistory-ui.json / -08-prehistory.png.
+   The save-off guard was recovered after the page remount from the
+   in-process memory handoff, without the vault (which had been cleared when
+   saving was turned off). The dump is before any history could arrive.
+
+E) Host #2 resumed (host-resumed2 mtime 17:07:16.714). Device hilog shows
+   17:07:16.232 `read recovery readback: count=1 screen=history ws=error`,
+   and 17:07:16.268 `native history loaded: events=142 pages=1 hasMore=false
+   elapsedMs=36` (PID 4202). The elapsedMs=36 is the post-resume recovery
+   readback; the app had also logged the expected connection warnings while
+   the Host was paused (see hilog-after-final.txt). Final UI at 17:07:20.136
+   (screenshot 17:07:20.483) shows 事件 142 / 用户 14 / 助手 14 / 工具 6 /
+   隐藏 106, "已回读确认：消息已受理（未重复发送）。" and an empty TextArea.
+   Host-02-final at 17:07:21.017: cursor141/records142/human14/
+   markerHumanCount1, rpc d88ec7fb...=1, all 14 rpcIds=1. The captured
+   hilog-after-final has zero prompt lines; the only prompt of the run is the
+   original 17:06:21.723 one.
+
+What this establishes
+---------------------
+On the same final HAP and same app PID 4202, with 本机保存 OFF (and the
+stored vault explicitly cleared), a same-process page unmount/remount while
+the Host held the in-flight request restored the guard as `unconfirmed`
+before history, and the Send Button was disabled. After history readback the
+same rpcId cleared the draft and showed 已回读确认; the Host human count stayed
+14 and all 14 rpcIds remained exactly 1, with no second prompt. This is
+device evidence for the save-off in-memory handoff across page remount,
+which the 17:02 run did not isolate.
+
+Limits (do not over-read this run)
+----------------------------------
+- The timing uses a temporary Host suspension (NtSuspendProcess), not a real
+  network failure; the Host was resumed and never restarted.
+- This proves the guard is restored while saving is OFF. It is not a
+  filesystem write audit: "no new persistent write" is inferred from the
+  save-OFF UI/clearing message and code path, not instrumented at the file
+  layer. We did not test a cold start while saving is OFF (the design says it
+  intentionally does not restore old body text across process death), nor
+  save-ON/OFF old snapshot, capacity, logout/re-pair, or A/B switching.
+- In this remount window we only observed the disabled Send Button. We did
+  not re-tap Send or send Ctrl+Enter here; those input attempts were done in
+  the 16:51 cold-start window (save ON). A2 still lacks independent
+  acceptance.
+- A1 (write failure / marker saved then exit before request), A3 (late or
+  out-of-order receipts, edit/revert), A4 (attachments) and the rest of A5
+  still lack device evidence. No source, HAP, unit tests or acceptance boxes
+  changed. MF-2 remains OPEN; P2-04/P1-05/P2-06 remain NOT ACCEPTED; Native is
+  experimental preview and Web remains default.
+
+Files
+-----
+p2-04-mf2-memonly-timings.txt
+p2-04-mf2-memonly-01-saveoff-ui.json / -01-saveoff.png
+p2-04-mf2-memonly-02-draft-ui.json
+p2-04-mf2-memonly-03-posting-ui.json / -03-posting.png
+p2-04-mf2-memonly-04-list-ui.json
+p2-04-mf2-memonly-05-dialog-ui.json / -05-dialog.png
+p2-04-mf2-memonly-06-connect-ui.json / -06-connect.png
+p2-04-mf2-memonly-07-remounted-list-ui.json / -07-remounted-list.png
+p2-04-mf2-memonly-08-prehistory-ui.json / -08-prehistory.png
+p2-04-mf2-memonly-09-final-ui.json / -09-final.png
+p2-04-mf2-memonly-host-00-baseline.json
+p2-04-mf2-memonly-host-01-after-first-resume.json
+p2-04-mf2-memonly-host-02-final.json
+p2-04-mf2-memonly-hilog-after-send.txt
+p2-04-mf2-memonly-hilog-after-final.txt

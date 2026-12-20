@@ -1,0 +1,9 @@
+12-20 17:07:09.563  4202  4202 W A0d5a0/DshRemoteNative: native workspace follow failed: 连接错误（200）
+12-20 17:07:09.564  4202  4202 W A0d5a0/DshRemoteNative: native remote events lost: 交互通道连接错误（200）
+12-20 17:07:09.564  4202  4202 I A0d5a0/DshRemoteNative: read reconnect scheduled: attempt=1 delayMs=938
+12-20 17:07:09.565  4202  4202 W A0d5a0/DshRemoteNative: native workspace follow failed: 连接关闭（0）
+12-20 17:07:10.509  4202  4202 I A0d5a0/DshRemoteNative: read reconnect attempt: attempt=1
+12-20 17:07:16.232  4202  4202 I A0d5a0/DshRemoteNative: read recovery readback: count=1 screen=history ws=error
+12-20 17:07:16.247  4202  4202 I A0d5a0/DshRemoteNative: native workspace follow ready: items=0 archived=0
+12-20 17:07:16.268  4202  4202 I A0d5a0/DshRemoteNative: native history loaded: events=142 pages=1 hasMore=false elapsedMs=36
+12-20 17:07:16.272  4202  4202 I A0d5a0/DshRemoteNative: native list loaded: count=21 elapsedMs=40

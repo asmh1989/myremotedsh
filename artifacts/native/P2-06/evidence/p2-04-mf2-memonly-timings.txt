@@ -1,0 +1,35 @@
+MF-2 save-OFF same-process memory-only remount timing (2026-12-20, +08)
+========================================================================
+Windows file mtimes and device hilog times; cross-host subsecond skew is possible.
+
+Before the send:
+  17:06:03.409  saveoff-ui captured; 17:06:04.103 saveoff.png (Toggle OFF, 已关闭并清除本机保存的草稿)
+  17:06:13.458  draft UI: 26-char marker, 草稿仅本次运行（未开启本机保存）, Toggle checked=false
+  17:06:13.675  host-00: cursor133 records134 human13 marker0
+
+Host #1 paused, send in flight:
+  17:06:21.474  host-suspended.txt (NtSuspendProcess returned 0)
+  17:06:21.540  device send_s=1797757581540
+  17:06:21.723  hilog prompt PID4202 chars=26 requestId=d88ec7fb-d0ba-40a8-a615-17e9abdcb7db
+  17:06:21.728  device send_e=1797757581728
+  17:06:24.526  posting UI; 17:06:24.843 posting.png
+  17:06:27.617  list UI after Back
+  17:06:30.338  leave dialog UI; 17:06:30.717 dialog.png
+  17:06:33.523  ConnectView UI; 17:06:33.918 ConnectView.png (native page unmounted)
+
+Host #1 resumed:
+  17:06:51.946  resume sentinel; 17:06:51.968 host-resumed.txt (NtResumeProcess returned 0)
+  17:06:52.957  host-01 snapshot: cursor141 records142 human14 marker1 (new rpc=1, all 14 rpcIds=1)
+  17:07:00.494  remounted list UI; 17:07:00.903 screenshot (after 继续上次会话)
+
+Host #2 paused; memory guard checked before history:
+  17:07:05.591  host-suspended2.txt (NtSuspendProcess returned 0)
+  17:07:06.371  console time of session-row tap (uinput)
+  17:07:08.669  pre-history UI; 17:07:09.140 screenshot
+                (正在读取会话历史; unconfirmed warning; 26 chars; Send enabled=false/待确认; Toggle OFF)
+
+Host #2 resumed; recovery readback loaded history:
+  17:07:16.268  hilog history loaded events=142 pages=1 hasMore=false elapsedMs=36
+                (also 17:07:16.232 recovery readback count=1 screen=history ws=error)
+  17:07:20.136  final UI; 17:07:20.483 final screenshot
+  17:07:21.017  host-02 final: cursor141 records142 human14 marker1

@@ -1,0 +1,1 @@
+12-20 17:06:21.723  4202  4202 I A0d5a0/DshRemoteNative: native composer prompt: session=session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 chars=26 images=0 requestId=d88ec7fb-d0ba-40a8-a615-17e9abdcb7db

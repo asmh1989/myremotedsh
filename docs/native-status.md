@@ -1,6 +1,6 @@
 # Native workspace — current status
 
-更新：2026-12-20 17:03 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
+更新：2026-12-20 17:08 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
 [原生工作台开发手册](native-workspace.md)为准，逐项证据以
 [原生验收台账](native-acceptance.md)和 `artifacts/native/P2-06/` 为准。
 
@@ -15,6 +15,7 @@
 | 纯逻辑测试 | 521 通过 / 0 失败 / 0 跳过 |
 | 16:51 补证 | 最终 HAP 上已设备捕捉 `unconfirmed` 窗口、`待确认` 按钮 `enabled=false`、聚焦后 Ctrl+Enter 与 Host 计数；仍是作者自测，不是独立验收 |
 | 17:02 补证 | 同一 HAP 上经“离开→继续上次会话”完成同进程页面重挂；history 前恢复 `unconfirmed`、Button `enabled=false`，Host 13 个 rpcId 各 1；作者自测 |
+| 17:07 补证 | 关闭“本机保存”并清旧库后，同进程页面重挂仍靠内存恢复 `unconfirmed`（Button `enabled=false`）；Host 14 个 rpcId 各 1；作者自测 |
 | 整体发布验收 | **NOT ACCEPTED**；原生实验预览，不能切换默认 |
 
 ## Accepted / still open
@@ -86,10 +87,28 @@
    显示“发送结果待确认…尚未完成历史核对”、原 26 字未改、发送 Button `enabled=false`
    （待确认）。history 到达后显示“已回读确认…”且输入为空；host-02 仍 human13、
    13 个 rpcId 各 1、无第二次 prompt。**限制**：Host 暂挂是测试装置；本机保存 ON，
-   未单独隔离“关闭本机保存的纯内存重挂”；此次重挂窗口只直接观察了 Button disabled，
+   未单独隔离“关闭本机保存的纯内存重挂”（17:07 见下一项）；此次重挂窗口只直接观察了 Button disabled，
    未再次点按钮/Ctrl+Enter（实际输入尝试见 16:51 项）。这只补 A2 页面重挂路径；
-   A1、A3–A5、关保存与独立验收仍缺，MF-2 仍开放，P2-04/P2-06 仍未接受，默认仍 Web。
+   A1、A3–A5 等与独立验收仍缺，MF-2 仍开放，P2-04/P2-06 仍未接受，默认仍 Web。
    证据见 [`p2-04-mf2-remount-device-ledger.txt`](../artifacts/native/P2-06/evidence/p2-04-mf2-remount-device-ledger.txt)。
+7. **17:07 关闭本机保存的同进程纯内存重挂补证（作者自测，仍非独立验收）**：同
+   `ba2990d` HAP / app PID 4202。先在已对账状态把“本机保存”切 OFF：UI 显示
+   “已关闭并清除本机保存的草稿”（Toggle checked=false），旧草稿库被清空。随后输入
+   26 字 `MF2-MEMRY-A2-20261220T1706`，footer 为“26 字 · 草稿仅本次运行（未开启本机
+   保存）”，基线 human=13。用临时 helper 暂挂/恢复隔离 Host 控时序：17:06:21.723
+   prompt `d88ec7fb-d0ba-40a8-a615-17e9abdcb7db` 后 UI 为“正在发送…”，随后
+   Back → “离开 DSH？” → Connect 页（Native 页卸载）；恢复 Host 后旧在途请求被记录，
+   host-01 为 cursor141 / records142 / human14（新 rpc 1、14 个 rpcId 全 1）。再点
+   “继续上次会话”同 PID 重挂后，再次暂挂 Host 并打开同会话：17:07:08.669 的 UI dump
+   （history 到 17:07:16.268 才返回）显示“发送结果待确认…尚未完成历史核对”、原 26 字
+   未改、发送 Button `enabled=false`（待确认），Toggle 仍 OFF、footer 仍为“草稿仅本次
+   运行（未开启本机保存）”。host 恢复后 read recovery readback 在 17:07:16.268 加载
+   events142（elapsedMs=36）；最终显示“已回读确认…”且输入空，host-02 仍 human14、
+   14 个 rpcId 各 1、无第二次 prompt。**限制**：Host 暂挂为测试装置；“无新增落盘”
+   由 Toggle OFF/清空提示与代码路径支持，未做文件层 instrument；未测保存 OFF 冷启动
+   语义（设计为不恢复旧正文）、旧快照、容量、退出再配对、A/B；重挂窗口未再次点按钮/
+   Ctrl+Enter。A1、A3、A4 等仍缺；MF-2 仍开放，P2-04/P2-06 仍未接受，默认仍 Web。
+   证据见 [`p2-04-mf2-memonly-device-ledger.txt`](../artifacts/native/P2-06/evidence/p2-04-mf2-memonly-device-ledger.txt)。
 
 ## 此前 r23 做了什么（历史）
 
@@ -119,8 +138,8 @@
 
 ## 下一步（按优先级，沿原计划）
 
-1. **MF-2 仍是开放阻断项**：对 `ba2990d` 做独立复核；A2 冷启动与同进程页面重挂
-    已有 16:51 / 17:02 作者补证，但仍需补关闭本机保存的纯内存路径，以及 A1
+1. **MF-2 仍是开放阻断项**：对 `ba2990d` 做独立复核；A2 冷启动、同进程页面重挂与
+    关闭保存的纯内存路径已有 16:51 / 17:02 / 17:07 作者补证，但仍需补 A1
     写入失败/标记落盘后未发请求退出、A3 乱序/晚到/编辑改回、
     A4 附件与 A5 保存开/关、旧快照、容量、重配对的矩阵；再用主机人类消息计数而非
     单测总数结案。不得把部分 A2 自测写成 MF-2 通过。

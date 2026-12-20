@@ -328,3 +328,12 @@ d47040a3a27f079fb9854cc359e5adae39512b43f93ce0f4bd535b9ece035f7b  p2-06-vigo-rou
 dcc6c3759642c980f1e7a12464f6a546213c16a582684bc17c85c73b5369266b  p2-06-vigo-route-ledger.txt
 ddf24e2745b2751b553baa51784dee3ffcfc6cf950bb518fc35f4a814b7c6a89  p2-06-vigo-route-new-session.xml
 fb15b0d0ba32bf827422299f327fc3ff370896f12bbedce03f7a94ee2d786291  p2-06-vigo-route-prompt.xml
+2ac7413080aa8fd7b62e18201b509d05de5658f142cfaa663ba5071b82695642  p2-06-vigo-tool-stop-host-events.json
+1768732ea3a392fb50c72b6c8c0ecf2df1007a90b7826cf261f0f2cfb6a893a0  p2-06-vigo-tool-stop-host-events.txt
+71bc61ab056825529bbca29b93332a10497dc2c93c74f56b2c768d6284932c75  p2-06-vigo-tool-stop-ledger.txt
+2d3fec0283e1be15c39563c13f68539e0caacdee6a5f9c5ef5dc31285a78ddfa  p2-06-vigo-tool-stop-prompt-stop.xml
+19cee1d471e60e691466685e09352b9cf9cdf880b5e9f8fbbf9623c75762d775  p2-06-vigo-tool-stop-prompt-tool.xml
+153abbd39a02aaf6c0d0c0ea2d6ba0d09f0f603bd111a2a4c13e49121db3500e  p2-06-vigo-tool-stop-stopped.xml
+5d419fc543de70c3c3b5f54f2f549d62c7a2124a81495cbb7e6f22ca9455a287  p2-06-vigo-tool-stop-streaming.xml
+a47bd27add9c38cda2db2dec22e26527320878c462962845c86b0abcf09a1e1d  p2-06-vigo-tool-stop-tool-complete.png
+7e06978ae415aa2a35ef845d0d9acd5014ae6aca63d2bbbec12381409948f61e  p2-06-vigo-tool-stop-tool-complete.xml

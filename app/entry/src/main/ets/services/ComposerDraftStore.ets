@@ -16,6 +16,12 @@ const ACCESSIBILITY: asset.Accessibility = asset.Accessibility.DEVICE_FIRST_UNLO
 const ASSET_NOT_FOUND: number = 24000002;
 const ALIAS_MAX_BYTES: number = 256;
 
+/** Result of a stored-draft load: `ok: false` means "could not tell", not "empty". */
+export interface ComposerDraftLoadResult {
+  readonly ok: boolean;
+  readonly drafts: SessionDraft[];
+}
+
 /**
  * P2-06 T10: logout must win over the unmounting page's draft flush.
  *
@@ -26,8 +32,9 @@ const ALIAS_MAX_BYTES: number = 256;
  *      never reused: a re-pair generates a new random loginTag);
  *   2. per-login work is serialized, so the asset remove runs after any save
  *      that had already started and cannot be overwritten by it.
- * Deliberate in-page "清除"/toggle-off keeps using clear(), which does not
- * revoke the tag and can be followed by a new save for the same login.
+ * Deliberate in-page "清除"/toggle-off uses clear()/clearResult() (the latter
+ * reports whether the removal was confirmed), which does not revoke the tag
+ * and can be followed by a new save for the same login.
  */
 const revokedLoginTags: Set<string> = new Set<string>();
 const loginQueues: Map<string, Promise<void>> = new Map<string, Promise<void>>();
@@ -100,26 +107,46 @@ export class ComposerDraftStore {
     }
   }
 
+  /**
+   * Read the login-scoped stored drafts. Kept for callers that only want the
+   * list (a failed read yields []); use loadResult() when the difference
+   * between "nothing stored" and "read failed" matters for the UI.
+   */
   async load(loginTag: string): Promise<SessionDraft[]> {
+    const result: ComposerDraftLoadResult = await this.loadResult(loginTag);
+    return result.ok ? result.drafts : [];
+  }
+
+  /**
+   * Read with an explicit failure signal: revoked tag, unusable alias, or an
+   * asset read error (anything other than "not found") yields ok:false. The
+   * page must not treat a failed read as an empty store.
+   */
+  async loadResult(loginTag: string): Promise<ComposerDraftLoadResult> {
     if (revokedLoginTags.has(loginTag)) {
-      return [];
+      return { ok: false, drafts: [] };
     }
     const aliasBytes: Uint8Array = encodeText(composerDraftStorageKey(loginTag));
     if (aliasBytes.length < 1 || aliasBytes.length > ALIAS_MAX_BYTES) {
-      return [];
+      return { ok: false, drafts: [] };
     }
-    let loaded: SessionDraft[] = [];
+    let result: ComposerDraftLoadResult = { ok: true, drafts: [] };
     await enqueueLoginWork(loginTag, async (): Promise<void> => {
       if (revokedLoginTags.has(loginTag)) {
-        loaded = [];
+        result = { ok: false, drafts: [] };
         return;
       }
-      loaded = await this.readDrafts(aliasBytes);
+      const loaded: SessionDraft[] | null = await this.readDrafts(aliasBytes);
+      if (loaded === null) {
+        result = { ok: false, drafts: [] };
+      } else {
+        result = { ok: true, drafts: loaded };
+      }
     });
-    return revokedLoginTags.has(loginTag) ? [] : loaded;
+    return revokedLoginTags.has(loginTag) ? { ok: false, drafts: [] } : result;
   }
 
-  private async readDrafts(aliasBytes: Uint8Array): Promise<SessionDraft[]> {
+  private async readDrafts(aliasBytes: Uint8Array): Promise<SessionDraft[] | null> {
     try {
       const query: asset.AssetMap = new Map();
       query.set(asset.Tag.ALIAS, aliasBytes);
@@ -132,26 +159,39 @@ export class ComposerDraftStore {
       const secretRaw: asset.Value | undefined = rows[0].get(asset.Tag.SECRET);
       if (!(secretRaw instanceof Uint8Array)) {
         hilog.warn(DOMAIN, TAG, 'stored draft payload is missing secret bytes');
-        return [];
+        return null;
       }
       return parseComposerDrafts(decodeText(secretRaw as Uint8Array));
     } catch (error) {
       const err = error as BusinessError;
-      if (err.code !== ASSET_NOT_FOUND) {
-        hilog.warn(DOMAIN, TAG, 'asset load failed: code=%{public}d', err.code ?? 0);
+      if (err.code === ASSET_NOT_FOUND) {
+        return [];
       }
-      return [];
+      hilog.warn(DOMAIN, TAG, 'asset load failed: code=%{public}d', err.code ?? 0);
+      return null;
     }
   }
 
   async clear(loginTag: string): Promise<void> {
+    await this.clearResult(loginTag);
+  }
+
+  /**
+   * Same queued removal as clear(), reporting whether the asset is confirmed
+   * gone. ASSET_NOT_FOUND already means nothing is stored -> true. A failed
+   * asset remove (or an unusable alias) -> false; the caller must not claim
+   * "已清除". This never revokes the login tag (that is clearForLogout only).
+   */
+  async clearResult(loginTag: string): Promise<boolean> {
     const aliasBytes: Uint8Array = encodeText(composerDraftStorageKey(loginTag));
     if (aliasBytes.length < 1 || aliasBytes.length > ALIAS_MAX_BYTES) {
-      return;
+      return false;
     }
+    let removed: boolean = false;
     await enqueueLoginWork(loginTag, async (): Promise<void> => {
-      await this.removeDrafts(aliasBytes);
+      removed = await this.removeDrafts(aliasBytes);
     });
+    return removed;
   }
 
   /**
@@ -166,17 +206,20 @@ export class ComposerDraftStore {
     return this.clear(loginTag);
   }
 
-  private async removeDrafts(aliasBytes: Uint8Array): Promise<void> {
+  private async removeDrafts(aliasBytes: Uint8Array): Promise<boolean> {
     try {
       const query: asset.AssetMap = new Map();
       query.set(asset.Tag.ALIAS, aliasBytes);
       query.set(asset.Tag.ACCESSIBILITY, ACCESSIBILITY);
       await asset.remove(query);
+      return true;
     } catch (error) {
       const err = error as BusinessError;
-      if (err.code !== ASSET_NOT_FOUND) {
-        hilog.warn(DOMAIN, TAG, 'asset remove failed: code=%{public}d', err.code ?? 0);
+      if (err.code === ASSET_NOT_FOUND) {
+        return true;
       }
+      hilog.warn(DOMAIN, TAG, 'asset remove failed: code=%{public}d', err.code ?? 0);
+      return false;
     }
   }
 }

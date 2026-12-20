@@ -1,0 +1,6 @@
+WS_OPEN
+READY
+TRIGGERED 5ddb4fb5-3b8a-4a7f-bc3d-cf24504d5f39 pending
+WATERFALL user-questions/request [{"id":"p205-single","options":["P2-05 Option A","P2-05 Option B"]},{"id":"p205-multi","multi":true,"options":["P2-05 Multi A","P2-05 Multi B","P2-05 Multi C"]}]
+RESULT 200 {"type":"server-response","rpcId":"4762fe5c-2481-4f53-996f-53e60c88f832","result":{"ok":true}}
+TRIGGER settled elapsed 1817 {"answers":[{"id":"p205-single","selected":["P2-05 Option A"]},{"id":"p205-multi","selected":[]}]}

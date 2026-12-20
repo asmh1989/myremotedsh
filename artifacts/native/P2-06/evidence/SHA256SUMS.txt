@@ -250,6 +250,11 @@ ee00cdc4af7df2bbdc78c88c6fc87d79dd3f67cd54c8418230fe159f3337ff7e  p2-06-t3-concu
 9a25d65744255653ee4c0bfb5aaffa80eb0d14f74413f75bd875abe99199a709  p2-06-t3-concurrent-ledger.txt
 0451725f4d6483442f5f053a2edf253a87f6ddad48c9ced31233581fe13f632d  p2-06-t3-concurrent-list-running-pending.xml
 57ab42abaa96fd65da081cfbc689dcf9f612e34eac021bf6e6ea7a973d94358d  p2-06-t3-concurrent-run-log.txt
+4ce46a6998d8f618ef36756e54c05f2d80d0ae87f29882ff2c945539ace3d8c3  p2-06-t3-external-after.xml
+36f03b28ceb8f43669231e1743b3e75bf551b71cf30e3b646dae04f321c7eb30  p2-06-t3-external-alt.txt
+ea4788e51b3a588775f8867d168148171e2b0b70eb0df32682d13b4601ba298b  p2-06-t3-external-ledger.txt
+2b87dd9b8e409a02c18cdf888a28330bd0640df0660668c6fd80a5da4c1fd5af  p2-06-t3-external-outcome.json
+8a40391368fd5cace238a3b898ce499ac8cc244ae8b637cfb174b17f3be1e674  p2-06-t3-external-pending.xml
 5ce71cdf5948d7d07a925ca475a28670bc2f6a7ac71038af5558793a1f52f8eb  p2-06-t3-multi-pending-3509-disabled-tap.xml
 5ce71cdf5948d7d07a925ca475a28670bc2f6a7ac71038af5558793a1f52f8eb  p2-06-t3-multi-pending-3509-other-settled.xml
 bb48d7ae8b6f2b1ee415b15da35719b950d5f983235341ddc7c05d6be8b2ef4f  p2-06-t3-multi-pending-3509-question.xml

@@ -1,0 +1,214 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  ATTACHMENT_ONLY_SENT_TEXT,
+  IMAGE_LIMITS_UNKNOWN_NOTE,
+  attachmentAddBlockReason,
+  attachmentDraftCanRetry,
+  attachmentDraftRenderKey,
+  attachmentDraftSizeText,
+  attachmentDraftStatusLabel,
+  attachmentDraftsForSession,
+  attachmentReadyIds,
+  attachmentSendBlockReason,
+  emptySessionImageLimits,
+  imageLimitsEntryFor,
+  imageLimitsReadApplied,
+  imageLimitsReadFailed,
+  imageLimitsReadStarted,
+} from '../../app/entry/src/main/ets/core/composer/composer-attachment-ui.ts';
+import type { SessionImageLimits } from '../../app/entry/src/main/ets/core/composer/composer-attachment-ui.ts';
+import {
+  addUploadingDraft,
+  beginSendingDrafts,
+  buildPromptContentParts,
+  buildReceiptContentParts,
+  emptyAttachmentDraftState,
+  markDraftUploadFailed,
+  markDraftUploadReady,
+  parseImageLimitsProjection,
+  settleDraftsRejected,
+  settleDraftsUncertain,
+} from '../../app/entry/src/main/ets/core/composer/composer-attachments.ts';
+import type {
+  AttachmentDraft,
+  AttachmentDraftState,
+  ImageLimitsView,
+} from '../../app/entry/src/main/ets/core/composer/composer-attachments.ts';
+import {
+  beginSend,
+  canSendForSession,
+  composerStateFor,
+  emptyComposerPendingMap,
+  markDraftEdited,
+  markSendOutcome,
+} from '../../app/entry/src/main/ets/core/composer/composer-pending.ts';
+
+const LIMITS: ImageLimitsView = {
+  maxImageBytes: 50 * 1024 * 1024,
+  maxImagesPerMessage: 2,
+  maxMessageImageBytes: 60 * 1024 * 1024,
+  maxImagePixels: 64000000,
+  maxImageDimension: 65535,
+  mediaTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'],
+};
+
+function readyEntry(sessionId: string = 'session-a'): SessionImageLimits {
+  return { sessionId, phase: 'ready', limits: LIMITS, note: '' };
+}
+
+function unknownEntry(sessionId: string = 'session-a'): SessionImageLimits {
+  return { sessionId, phase: 'unknown', limits: null, note: '' };
+}
+
+function readyDraft(id: string, sessionId: string = 'session-a', bytes: number = 12): AttachmentDraft {
+  let state: AttachmentDraftState = addUploadingDraft(emptyAttachmentDraftState(), {
+    id, sessionId, kind: 'image', name: id + '.png', mediaType: 'image/png', bytes,
+  });
+  state = markDraftUploadReady(state, id, { receiptId: 'receipt-' + id, storedBytes: bytes });
+  const draft = state.drafts[0];
+  assert.equal(draft.status, 'ready');
+  return draft;
+}
+
+test('imageLimits cache is per-session and never substitutes Host defaults', () => {
+  let entries: SessionImageLimits[] = [];
+  entries = imageLimitsReadStarted(entries, 'session-a');
+  assert.equal(imageLimitsEntryFor(entries, 'session-a').phase, 'loading');
+  assert.equal(imageLimitsEntryFor(entries, 'session-a').limits, null);
+  assert.equal(imageLimitsEntryFor(entries, 'session-b').phase, 'unknown');
+
+  entries = imageLimitsReadApplied(entries, 'session-a', LIMITS);
+  assert.equal(imageLimitsEntryFor(entries, 'session-a').phase, 'ready');
+  assert.equal(imageLimitsEntryFor(entries, 'session-a').limits?.maxImagesPerMessage, 2);
+  // Session B did not inherit A's limits.
+  assert.equal(imageLimitsEntryFor(entries, 'session-b').limits, null);
+  assert.equal(attachmentAddBlockReason(imageLimitsEntryFor(entries, 'session-b'), []), IMAGE_LIMITS_UNKNOWN_NOTE);
+  assert.ok(attachmentSendBlockReason(imageLimitsEntryFor(entries, 'session-b'), [readyDraft('d1')]).length > 0);
+
+  // A refresh keeps the same session's last Host-read limits.
+  entries = imageLimitsReadStarted(entries, 'session-a');
+  assert.equal(imageLimitsEntryFor(entries, 'session-a').phase, 'ready');
+  entries = imageLimitsReadFailed(entries, 'session-a');
+  assert.equal(imageLimitsEntryFor(entries, 'session-a').phase, 'ready');
+  assert.equal(imageLimitsEntryFor(entries, 'session-a').limits?.maxImagesPerMessage, 2);
+
+  // A session with no prior limits stays unusable after a failed read.
+  entries = imageLimitsReadFailed(entries, 'session-b');
+  assert.equal(imageLimitsEntryFor(entries, 'session-b').phase, 'failed');
+  assert.equal(imageLimitsEntryFor(entries, 'session-b').limits, null);
+
+  // A projection that declares no imageLimits explicitly refuses selection.
+  entries = imageLimitsReadApplied(entries, 'session-c', null);
+  assert.equal(imageLimitsEntryFor(entries, 'session-c').phase, 'unavailable');
+  assert.ok(imageLimitsReadApplied(entries, 'session-c', parseImageLimitsProjection({ values: {} })).length > 0);
+  assert.equal(emptySessionImageLimits().limits, null);
+});
+
+test('draft tray helpers filter by session and keys include mutable fields', () => {
+  let state: AttachmentDraftState = addUploadingDraft(emptyAttachmentDraftState(), {
+    id: 'a1', sessionId: 'session-a', kind: 'image', name: 'a1.png', mediaType: 'image/png', bytes: 20,
+  });
+  state = addUploadingDraft(state, {
+    id: 'b1', sessionId: 'session-b', kind: 'image', name: 'b1.png', mediaType: 'image/png', bytes: 30,
+  });
+  assert.deepEqual(attachmentDraftsForSession(state, 'session-a').map(d => d.id), ['a1']);
+  assert.deepEqual(attachmentDraftsForSession(state, 'session-b').map(d => d.id), ['b1']);
+  assert.deepEqual(attachmentDraftsForSession(state, 'session-c'), []);
+
+  const uploading = state.drafts[0];
+  const keyUploading: string = attachmentDraftRenderKey(uploading);
+  const failedState: AttachmentDraftState = markDraftUploadFailed(state, 'a1', 'upload', '网络失败');
+  const failed: AttachmentDraft = failedState.drafts[0];
+  assert.notEqual(attachmentDraftRenderKey(failed), keyUploading);
+  assert.ok(attachmentDraftRenderKey(failed).includes('upload-failed'));
+  assert.ok(attachmentDraftRenderKey(failed).includes('网络失败'));
+  assert.equal(attachmentDraftStatusLabel(uploading), '上传中…');
+  assert.equal(attachmentDraftStatusLabel(failed), '上传失败');
+  assert.equal(attachmentDraftCanRetry(failed), true);
+  assert.equal(attachmentDraftCanRetry(uploading), false);
+  assert.equal(attachmentDraftStatusLabel(readyDraft('a2')), '已就绪');
+  assert.equal(attachmentDraftSizeText(0), '0 B');
+  assert.equal(attachmentDraftSizeText(1024), '1.0 KB');
+  assert.equal(attachmentDraftSizeText(2 * 1024 * 1024), '2.0 MB');
+});
+
+test('picker is refused while limits are unknown; max count is enforced from Host limits', () => {
+  assert.ok(attachmentAddBlockReason(unknownEntry(), []).length > 0);
+  assert.equal(attachmentAddBlockReason(readyEntry(), []), '');
+  assert.equal(attachmentAddBlockReason(readyEntry(), [readyDraft('d1'), readyDraft('d2')]).length > 0, true);
+  assert.equal(attachmentAddBlockReason(readyEntry(), [readyDraft('d1')]), '');
+});
+
+test('ready attachments with no text are submittable; blocked states never are', () => {
+  // An empty text draft normally cannot send through the pending guard.
+  const emptyPending = emptyComposerPendingMap();
+  assert.equal(canSendForSession(composerStateFor(emptyPending, 'session-a'), ''), false);
+  assert.equal(canSendForSession(composerStateFor(emptyPending, 'session-a'), ATTACHMENT_ONLY_SENT_TEXT), true);
+  assert.ok(ATTACHMENT_ONLY_SENT_TEXT.trim().length > 0);
+
+  const readyIds: string[] | null = attachmentReadyIds([readyDraft('d1'), readyDraft('d2')]);
+  assert.deepEqual(readyIds, ['d1', 'd2']);
+  // Build the real attachment-only content through the public helpers.
+  let state: AttachmentDraftState = addUploadingDraft(emptyAttachmentDraftState(), {
+    id: 'd1', sessionId: 'session-a', kind: 'image', name: 'd1.png', mediaType: 'image/png', bytes: 12,
+  });
+  state = markDraftUploadReady(state, 'd1', { receiptId: 'receipt-d1', storedBytes: 12 });
+  const sending = beginSendingDrafts(state, 'session-a', ['d1']);
+  const receiptParts = buildReceiptContentParts(sending, 'session-a', ['d1']);
+  assert.ok(receiptParts !== null);
+  const content = buildPromptContentParts('', receiptParts || []);
+  assert.equal(content.length, 1);
+  assert.equal(content[0].type, 'file');
+
+  const pendingSending = beginSend(emptyPending, 'session-a', 'request-1', ATTACHMENT_ONLY_SENT_TEXT, false);
+  assert.equal(canSendForSession(composerStateFor(pendingSending, 'session-a'), ATTACHMENT_ONLY_SENT_TEXT), false);
+  const uncertain = markSendOutcome(pendingSending, 'session-a', 'request-1', 1, 'uncertain', 'unknown');
+  assert.equal(canSendForSession(composerStateFor(uncertain, 'session-a'), ATTACHMENT_ONLY_SENT_TEXT), false);
+  const edited = markDraftEdited(uncertain, 'session-a', 'new text');
+  assert.equal(canSendForSession(composerStateFor(edited, 'session-a'), ATTACHMENT_ONLY_SENT_TEXT), true);
+
+  const uploading = addUploadingDraft(emptyAttachmentDraftState(), {
+    id: 'u1', sessionId: 'session-a', kind: 'image', name: 'u1.png', mediaType: 'image/png', bytes: 1,
+  }).drafts[0];
+  const failed = markDraftUploadFailed(addUploadingDraft(emptyAttachmentDraftState(), {
+    id: 'f1', sessionId: 'session-a', kind: 'image', name: 'f1.png', mediaType: 'image/png', bytes: 1,
+  }), 'f1', 'upload', 'x').drafts[0];
+  assert.deepEqual(attachmentReadyIds([uploading]), null);
+  assert.deepEqual(attachmentReadyIds([failed]), null);
+  assert.ok(attachmentSendBlockReason(readyEntry(), [uploading]).length > 0);
+  assert.ok(attachmentSendBlockReason(readyEntry(), [failed]).length > 0);
+  assert.ok(attachmentSendBlockReason(readyEntry(), readyDrafts()).length === 0);
+  assert.ok(attachmentSendBlockReason(unknownEntry(), readyDrafts()).length > 0);
+  assert.ok(attachmentSendBlockReason(unknownEntry(), []).length === 0);
+});
+
+function readyDrafts(): AttachmentDraft[] {
+  let state: AttachmentDraftState = addUploadingDraft(emptyAttachmentDraftState(), {
+    id: 's1', sessionId: 'session-a', kind: 'image', name: 's1.png', mediaType: 'image/png', bytes: 1,
+  });
+  state = markDraftUploadReady(state, 's1', { receiptId: 'receipt-s1', storedBytes: 1 });
+  return state.drafts;
+}
+
+test('send-failed can reset to ready; uncertain must not be auto-retried', () => {
+  let state: AttachmentDraftState = addUploadingDraft(emptyAttachmentDraftState(), {
+    id: 'x1', sessionId: 'session-a', kind: 'image', name: 'x1.png', mediaType: 'image/png', bytes: 4,
+  });
+  state = markDraftUploadReady(state, 'x1', { receiptId: 'receipt-x1', storedBytes: 4 });
+  const sending = beginSendingDrafts(state, 'session-a', ['x1']);
+  const rejected = settleDraftsRejected(sending, ['x1'], 'MODEL_DOES_NOT_SUPPORT_IMAGES', 'model');
+  assert.equal(rejected.drafts[0].status, 'send-failed');
+  assert.equal(rejected.drafts[0].receiptId, 'receipt-x1');
+  assert.ok(attachmentSendBlockReason(readyEntry(), rejected.drafts).length > 0);
+  const dead = settleDraftsRejected(sending, ['x1'], 'FILE_NOT_STAGED', 'staged');
+  assert.equal(dead.drafts[0].status, 'send-failed');
+  assert.equal(dead.drafts[0].receiptId, '');
+  assert.ok(attachmentSendBlockReason(readyEntry(), dead.drafts).includes('凭据已失效'));
+
+  const uncertain = settleDraftsUncertain(sending, ['x1'], '结果未知');
+  assert.equal(uncertain.drafts[0].status, 'uncertain');
+  assert.equal(attachmentDraftCanRetry(uncertain.drafts[0]), false);
+  assert.ok(attachmentSendBlockReason(readyEntry(), uncertain.drafts).length > 0);
+});

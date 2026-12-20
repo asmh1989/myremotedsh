@@ -20,6 +20,49 @@ export interface NativeHttpResult {
 
 export const NATIVE_PROBE_TIMEOUT_MS: number = 6000;
 export const NATIVE_RPC_TIMEOUT_MS: number = 15000;
+export const NATIVE_UPLOAD_TIMEOUT_MS: number = 60000;
+
+/**
+ * One-shot cancellation for a single native HTTP request. A binary upload can
+ * be large, so removing its draft / leaving the page destroys the underlying
+ * HttpRequest and ignores its late result. No credential or body is kept here.
+ */
+export class NativeHttpCancelToken {
+  private cancelled: boolean = false;
+  private listeners: Array<() => void> = [];
+
+  isCancelled(): boolean {
+    return this.cancelled;
+  }
+
+  onCancel(listener: () => void): void {
+    if (this.cancelled) {
+      listener();
+      return;
+    }
+    this.listeners.push(listener);
+  }
+
+  cancel(): void {
+    if (this.cancelled) {
+      return;
+    }
+    this.cancelled = true;
+    const snapshot: Array<() => void> = this.listeners.slice();
+    this.listeners = [];
+    for (let index: number = 0; index < snapshot.length; index++) {
+      try {
+        snapshot[index]();
+      } catch (error) {
+        // Cancellation is best effort; the request owner ignores its result.
+      }
+    }
+  }
+
+  clear(): void {
+    this.listeners = [];
+  }
+}
 
 function headerTextOf(response: http.HttpResponse): string {
   try {
@@ -76,6 +119,9 @@ export class NativeHttp {
     jsonBody: boolean,
     timeoutMs: number,
     secFetchSite: string = 'same-origin',
+    binaryBody: ArrayBuffer | null = null,
+    contentType: string = '',
+    cancelToken: NativeHttpCancelToken | null = null,
   ): Promise<NativeHttpResult> {
     if (!origin.startsWith('http://') || !path.startsWith('/')) {
       return {
@@ -84,11 +130,29 @@ export class NativeHttp {
       };
     }
     const request = http.createHttp();
+    let cancelListener: (() => void) | null = null;
+    if (cancelToken !== null) {
+      if (cancelToken.isCancelled()) {
+        request.destroy();
+        return {
+          ok: false, status: 0, body: '', contentType: '', failureKind: 'other',
+          errorMessage: 'request cancelled',
+        };
+      }
+      cancelListener = () => {
+        try {
+          request.destroy();
+        } catch (error) {
+          // The request may already have completed.
+        }
+      };
+      cancelToken.onCancel(cancelListener);
+    }
     const headers: Record<string, string> = {
       'Origin': origin,
       'Referer': origin + '/',
       'Sec-Fetch-Site': secFetchSite,
-      'Accept': jsonBody ? 'application/json' : 'text/html',
+      'Accept': (jsonBody || binaryBody !== null) ? 'application/json' : 'text/html',
       'Cache-Control': 'no-cache',
     };
     if (cookiePair.length > 0) {
@@ -96,11 +160,13 @@ export class NativeHttp {
     }
     if (jsonBody) {
       headers['Content-Type'] = 'application/json';
+    } else if (binaryBody !== null && contentType.length > 0) {
+      headers['Content-Type'] = contentType;
     }
     const options: http.HttpRequestOptions = {
       method: method,
       header: headers,
-      body: jsonBody ? body : undefined,
+      body: binaryBody !== null ? binaryBody : (jsonBody ? body : undefined),
       expectDataType: http.HttpDataType.STRING,
       usingCache: false,
       connectTimeout: timeoutMs,
@@ -126,18 +192,24 @@ export class NativeHttp {
       };
     } catch (error) {
       const err = error as BusinessError;
+      const cancelled: boolean = cancelToken !== null && cancelToken.isCancelled();
       const kind: NativeTransportFailure = failureKindOf(err);
-      hilog.warn(DOMAIN, TAG, 'native http failed: kind=%{public}s code=%{public}d',
-        kind, err.code ?? 0);
+      if (!cancelled) {
+        hilog.warn(DOMAIN, TAG, 'native http failed: kind=%{public}s code=%{public}d',
+          kind, err.code ?? 0);
+      }
       return {
         ok: false,
         status: 0,
         body: '',
         contentType: '',
         failureKind: kind,
-        errorMessage: err.message ?? 'network error',
+        errorMessage: cancelled ? 'request cancelled' : (err.message ?? 'network error'),
       };
     } finally {
+      if (cancelToken !== null) {
+        cancelToken.clear();
+      }
       request.destroy();
     }
   }
@@ -160,6 +232,27 @@ export class NativeHttp {
     timeoutMs: number = NATIVE_RPC_TIMEOUT_MS,
   ): Promise<NativeHttpResult> {
     return NativeHttp.send(origin, path, http.RequestMethod.POST, cookiePair, body, true, timeoutMs);
+  }
+
+  /**
+   * POST raw image bytes to `/api/session/uploadFileBinary` with the exact
+   * application/octet-stream content type the RC3 Host requires. The response
+   * is still a JSON envelope; callers parse it with parseBinaryUploadResponse.
+   * The path must already be validated/encoded by buildBinaryUploadPath; this
+   * transport never logs the path, its query, cookie or body.
+   */
+  static async postBinaryUpload(
+    origin: string,
+    path: string,
+    cookiePair: string,
+    bytes: ArrayBuffer,
+    timeoutMs: number = NATIVE_UPLOAD_TIMEOUT_MS,
+    cancelToken: NativeHttpCancelToken | null = null,
+  ): Promise<NativeHttpResult> {
+    return NativeHttp.send(
+      origin, path, http.RequestMethod.POST, cookiePair, '', false, timeoutMs,
+      'same-origin', bytes, 'application/octet-stream', cancelToken,
+    );
   }
 
   /**

@@ -1,5 +1,7 @@
 import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { fileIo } from '@kit.CoreFileKit';
+import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { AmbientBackground } from '../components/AmbientBackground';
 import { StreamProbeView } from '../views/StreamProbeView';
 import { SessionRunView } from '../views/SessionRunView';
@@ -9,11 +11,13 @@ import { InteractionPromptView } from '../components/InteractionPromptView';
 import { NativeBackController } from './NativeBackController';
 import { ConnectionPhase, canRetryPhase, describeConnectionPhase } from '../core/connection/session-context';
 import {
+  BinaryUploadCallResult,
   NativeProbeReport,
   NativeSessionSdk,
   ProbeFaultMode,
   RpcCallOutcome,
 } from '../services/NativeSessionSdk';
+import { NativeHttpCancelToken } from '../services/NativeHttp';
 import { SessionSummary, parseSessionListValue } from '../core/protocol/session';
 import {
   HistoryEntry,
@@ -102,10 +106,8 @@ import {
 } from '../core/design/shell-layout';
 import {
   ComposerCancelArgs,
-  ComposerPromptArgs,
   SessionDraft,
   buildCancelArgs,
-  buildPromptArgs,
   classifyPromptOutcome,
   composerHeightVp,
   getSessionDraft,
@@ -188,6 +190,62 @@ import {
   queueItemPreview,
   queuePlacementLabel,
 } from '../core/composer/composer-queue';
+import {
+  AttachmentCheck,
+  AttachmentDraft,
+  AttachmentDraftState,
+  AttachmentFailureView,
+  ComposerContentPromptArgs,
+  ImageBatchCandidate,
+  ImageLimitsView,
+  ImageMediaType,
+  PromptContentPart,
+  PromptFilePart,
+  UploadOutcome,
+  addUploadingDraft,
+  attachmentDisplayName,
+  attachmentInvalidReasonFromDetails,
+  attachmentNameFromUri,
+  beginSendingDrafts,
+  buildPromptArgsWithContent,
+  buildPromptContentParts,
+  buildReceiptContentParts,
+  describeAttachmentRpcFailure,
+  emptyAttachmentDraftState,
+  findAttachmentDraft,
+  imageMediaTypeForName,
+  imageSizeText,
+  isPromptContentSubmittable,
+  markDraftUploadFailed,
+  markDraftUploadReady,
+  parseBinaryUploadResponse,
+  parseImageLimitsProjection,
+  removeAttachmentDraft,
+  resetRejectedDrafts,
+  resetUploadFailedDraft,
+  settleDraftsAccepted,
+  settleDraftsRejected,
+  settleDraftsUncertain,
+  sniffImageMediaType,
+  validateImageBatch,
+  validateImageCandidate,
+} from '../core/composer/composer-attachments';
+import {
+  ATTACHMENT_ONLY_SENT_TEXT,
+  SessionImageLimits,
+  attachmentAddBlockReason,
+  attachmentDraftCanRetry,
+  attachmentDraftRenderKey,
+  attachmentDraftSizeText,
+  attachmentDraftStatusLabel,
+  attachmentDraftsForSession,
+  attachmentReadyIds,
+  attachmentSendBlockReason,
+  imageLimitsEntryFor,
+  imageLimitsReadApplied,
+  imageLimitsReadFailed,
+  imageLimitsReadStarted,
+} from '../core/composer/composer-attachment-ui';
 import {
   SessionBrowserGroup,
   SessionBrowserView,
@@ -296,6 +354,27 @@ interface ConvFollowFrameShape {
 interface ConvFollowValueShape {
   readonly type?: string;
   readonly frame?: ConvFollowFrameShape;
+}
+
+/** One in-flight raw image upload, owned by a draft id and origin session. */
+interface AttachmentUploadHandle {
+  readonly draftId: string;
+  readonly sessionId: string;
+  readonly token: NativeHttpCancelToken;
+  active: boolean;
+}
+
+/** Retryable original bytes; dropped on upload-ready/accepted/removal. */
+interface AttachmentUploadSource {
+  readonly draftId: string;
+  readonly bytes: Uint8Array;
+}
+
+/** Maps a prompt requestId to the attachment ids sent with that attempt. */
+interface AttachmentSendAttempt {
+  readonly sessionId: string;
+  readonly requestId: string;
+  readonly ids: string[];
 }
 
 /**
@@ -564,6 +643,17 @@ export struct NativeWorkspacePage {
   private draftStore: ComposerDraftStore = new ComposerDraftStore();
   private draftSaveTimer: number = -1;
   private draftLoadToken: number = 0;
+  // P2-04 image attachments: per-session drafts, per-session Host imageLimits,
+  // and page-local upload/send attempt bookkeeping (never persisted).
+  @State attachmentDrafts: AttachmentDraftState = emptyAttachmentDraftState();
+  @State attachmentLimits: SessionImageLimits[] = [];
+  @State attachmentNotice: string = '';
+  @State attachmentPicking: boolean = false;
+  private attachmentPickToken: number = 0;
+  private attachmentLimitToken: number = 0;
+  private attachmentUploads: AttachmentUploadHandle[] = [];
+  private attachmentSources: AttachmentUploadSource[] = [];
+  private attachmentAttempts: AttachmentSendAttempt[] = [];
   private convMux: NativeMuxClient | null = null;
   private convFollowId: string = '';
   private convFollow: FollowStreamState = createFollowState();
@@ -734,6 +824,17 @@ export struct NativeWorkspacePage {
   aboutToDisappear(): void {
     this.flushPersistedDrafts();
     this.clearDraftSaveTimer();
+    // In-flight image uploads never outlive the page; their late receipts are
+    // ignored because the handle is deactivated/cancelled and disposed is set.
+    this.cancelAllAttachmentUploads();
+    this.attachmentPickToken += 1;
+    this.attachmentLimitToken += 1;
+    this.attachmentPicking = false;
+    this.attachmentNotice = '';
+    this.attachmentSources = [];
+    this.attachmentAttempts = [];
+    this.attachmentDrafts = emptyAttachmentDraftState();
+    this.attachmentLimits = [];
     this.resetComposerQueue();
     this.modelPickerOpen = false;
     this.modelSelectionToken += 1;
@@ -1171,6 +1272,11 @@ export struct NativeWorkspacePage {
 
   private handleAuthOutcome(outcome: RpcCallOutcome): void {
     if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+      // An auth loss cancels/freezes all in-flight image requests; their late
+      // results must not re-enable or mutate the composer on the auth screen.
+      this.cancelAllAttachmentUploads();
+      this.attachmentPickToken += 1;
+      this.attachmentPicking = false;
       this.stopConversationFollow();
       this.stopRemoteEvents();
       this.phase = outcome.phase;
@@ -3841,10 +3947,15 @@ export struct NativeWorkspacePage {
         return;
       }
       if (!outcome.ok) {
+        this.attachmentLimits = imageLimitsReadFailed(this.attachmentLimits, sessionId);
         this.modelReadState = 'failed';
         this.applyModelState();
         return;
       }
+      // The same session/projections baseline carries Host imageLimits; reuse
+      // it instead of issuing a second (potentially large) projections read.
+      this.attachmentLimits = imageLimitsReadApplied(
+        this.attachmentLimits, sessionId, parseImageLimitsProjection(outcome.value));
       this.modelView = parseModelSelectionProjection(outcome.value);
       this.modelReadState = 'ok';
       this.applyModelState();
@@ -3852,6 +3963,7 @@ export struct NativeWorkspacePage {
       if (this.disposed || token !== this.modelSelectionToken || this.historySessionId !== sessionId) {
         return;
       }
+      this.attachmentLimits = imageLimitsReadFailed(this.attachmentLimits, sessionId);
       this.modelReadState = 'failed';
       this.applyModelState();
     });
@@ -4046,11 +4158,14 @@ export struct NativeWorkspacePage {
         return;
       }
       if (!outcome.ok) {
+        this.attachmentLimits = imageLimitsReadFailed(this.attachmentLimits, sessionId);
         this.presetView = emptyPresetState();
         this.presetReadState = 'failed';
         this.applyPresetState();
         return;
       }
+      this.attachmentLimits = imageLimitsReadApplied(
+        this.attachmentLimits, sessionId, parseImageLimitsProjection(outcome.value));
       const view: PresetStateView = parsePresetStateProjection(outcome.value);
       this.presetView = view;
       this.presetReadState = view.known ? 'ok' : 'failed';
@@ -4059,6 +4174,7 @@ export struct NativeWorkspacePage {
       if (this.disposed || token !== this.presetStateToken || this.historySessionId !== sessionId) {
         return;
       }
+      this.attachmentLimits = imageLimitsReadFailed(this.attachmentLimits, sessionId);
       this.presetView = emptyPresetState();
       this.presetReadState = 'failed';
       this.applyPresetState();
@@ -4210,6 +4326,14 @@ export struct NativeWorkspacePage {
     this.draftSaveNote = '';
     this.composerTurnRunning = false;
     this.composerNotice = '';
+    // P2-04 image attachments: the picker result belongs to the session it was
+    // opened from. Invalidate any pending picker callback, keep other
+    // sessions' drafts/limits, and mark this session's limits for a re-read.
+    this.attachmentPickToken += 1;
+    this.attachmentPicking = false;
+    this.attachmentNotice = '';
+    this.attachmentLimitToken += 1;
+    this.attachmentLimits = imageLimitsReadStarted(this.attachmentLimits, item.sessionId);
     this.modelPickerOpen = false;
     this.modelSelectError = '';
     this.modelSelectingKey = '';
@@ -4275,6 +4399,9 @@ export struct NativeWorkspacePage {
     this.resetComposerQueue();
     this.stopConversationFollow();
     this.historyToken += 1;
+    this.attachmentPickToken += 1;
+    this.attachmentPicking = false;
+    this.attachmentNotice = '';
     this.historyLoading = false;
     this.historyOlderLoading = false;
     this.screen = 'list';
@@ -4392,6 +4519,13 @@ export struct NativeWorkspacePage {
       const phaseBefore: string = entry.phase;
       const sentBefore: string = entry.sentText;
       this.composerPending = reconcileSentRpcId(this.composerPending, sessionId, entry.requestId);
+      // Persisted user/message for this exact rpcId proves the attempt was
+      // accepted. Retire only the attachment ids snapshotted for that attempt;
+      // a newer draft added while waiting has a different id and is untouched.
+      const attemptIds: string[] = this.takeAttachmentAttempt(sessionId, entry.requestId);
+      if (attemptIds.length > 0) {
+        this.attachmentDrafts = settleDraftsAccepted(this.attachmentDrafts, attemptIds);
+      }
       if (phaseBefore === 'failed' || phaseBefore === 'uncertain') {
         // The Host actually persisted a prompt whose rpc outcome was failed /
         // uncertain: keep the old confirmation note and clear the preserved
@@ -4464,6 +4598,14 @@ export struct NativeWorkspacePage {
   }
 
   private canSendComposer(): boolean {
+    if (this.attachmentBlockText().length > 0) {
+      return false;
+    }
+    if (this.composerDraft.trim().length === 0 && this.visibleAttachmentDrafts().length > 0) {
+      // Attachment-only message: submit via the pending machine's
+      // non-whitespace sentinel; the prompt content itself has no text part.
+      return canSendForSession(this.composerPendingForCurrent(), ATTACHMENT_ONLY_SENT_TEXT);
+    }
     return canSendForSession(this.composerPendingForCurrent(), this.composerDraft);
   }
 
@@ -4480,25 +4622,62 @@ export struct NativeWorkspacePage {
     if (!this.canSendComposer()) {
       return;
     }
-    const text: string = this.composerDraft;
+    const uiText: string = this.composerDraft;
+    const visibleDrafts: AttachmentDraft[] = attachmentDraftsForSession(this.attachmentDrafts, sessionId);
+    let attachmentIds: string[] = [];
+    let receiptParts: PromptFilePart[] = [];
+    if (visibleDrafts.length > 0) {
+      const readyIds: string[] | null = attachmentReadyIds(visibleDrafts);
+      if (readyIds === null) {
+        return;
+      }
+      const builtParts: PromptFilePart[] | null =
+        buildReceiptContentParts(this.attachmentDrafts, sessionId, readyIds);
+      if (builtParts === null) {
+        this.attachmentNotice = '图片附件已变化，请移除后重新选择并上传。';
+        return;
+      }
+      attachmentIds = readyIds;
+      receiptParts = builtParts;
+    }
+    const content: PromptContentPart[] = buildPromptContentParts(uiText, receiptParts);
+    if (!isPromptContentSubmittable(content)) {
+      return;
+    }
+    // canSendForSession() needs non-blank text; an attachment-only message
+    // carries a non-whitespace sentinel only inside the pending state machine.
+    const text: string = uiText.trim().length === 0 && attachmentIds.length > 0
+      ? ATTACHMENT_ONLY_SENT_TEXT : uiText;
     const requestId: string = util.generateRandomUUID(false);
-    const args: ComposerPromptArgs = buildPromptArgs(requestId, sessionId, text);
+    const args: ComposerContentPromptArgs = buildPromptArgsWithContent(requestId, sessionId, content);
     const beforeSend: ComposerPendingMap = this.composerPending;
-    this.composerPending = beginSend(this.composerPending, sessionId, requestId, text, queueMode);
-    if (this.composerPending === beforeSend) {
+    const nextPending: ComposerPendingMap = beginSend(this.composerPending, sessionId, requestId, text, queueMode);
+    if (nextPending === beforeSend) {
       // The pure guard refused (posting/accepted/uncertain same text): never
       // issue a second POST for a state the map did not move to posting.
       return;
     }
+    const beforeDraftState: AttachmentDraftState = this.attachmentDrafts;
+    const nextDraftState: AttachmentDraftState = attachmentIds.length > 0
+      ? beginSendingDrafts(this.attachmentDrafts, sessionId, attachmentIds) : beforeDraftState;
+    if (attachmentIds.length > 0 && nextDraftState === beforeDraftState) {
+      // The all-or-nothing draft guard disagreed with canSendComposer
+      // (defensive): issue no RPC and do not commit the pending transition.
+      return;
+    }
+    this.composerPending = nextPending;
+    this.attachmentDrafts = nextDraftState;
+    this.rememberAttachmentAttempt(sessionId, requestId, attachmentIds);
     const attempt: number = composerStateFor(this.composerPending, sessionId).attempt;
     this.composerQueueError = '';
     if (queueMode) {
       this.composerQueueNote = '';
     }
     this.composerNotice = '';
+    this.attachmentNotice = '';
     this.composerPending = clearStopFeedback(this.composerPending, sessionId);
-    hilog.info(DOMAIN, TAG, 'native composer prompt: session=%{public}s chars=%{public}d requestId=%{public}s',
-      sessionId, text.length, requestId);
+    hilog.info(DOMAIN, TAG, 'native composer prompt: session=%{public}s chars=%{public}d images=%{public}d requestId=%{public}s',
+      sessionId, uiText.length, attachmentIds.length, requestId);
     // One POST, never retried automatically. The draft is cleared only on a
     // strict accepted:true (or after rpcId reconciliation below). The pending
     // state is written back to the ORIGIN session by its captured
@@ -4532,13 +4711,17 @@ export struct NativeWorkspacePage {
       if (decision.phase === 'accepted') {
         // Clear the originating session's stored draft even if the user has
         // already navigated elsewhere; never touch another session's draft.
-        if (getSessionDraft(this.composerDrafts, sessionId) === text) {
+        if (getSessionDraft(this.composerDrafts, sessionId) === uiText) {
           this.composerDrafts = setSessionDraft(this.composerDrafts, sessionId, '');
           this.flushPersistedDrafts();
         }
-        if (this.historySessionId === sessionId && this.composerDraft === text) {
+        if (this.historySessionId === sessionId && this.composerDraft === uiText) {
           this.composerDraft = '';
         }
+        // accepted:true consumes this message's receipts. Retire only the
+        // attachment ids snapshotted for this attempt; a newer draft is safe.
+        this.attachmentDrafts = settleDraftsAccepted(this.attachmentDrafts, attachmentIds);
+        this.takeAttachmentAttempt(sessionId, requestId);
         if (queueMode) {
           // mode=queue accepted means the Host enqueued this prompt (not a
           // persisted user/message yet). This explicit reducer releases ONLY
@@ -4555,6 +4738,30 @@ export struct NativeWorkspacePage {
         }
         this.refreshComposerAfterRecords();
         return;
+      }
+      if (decision.phase === 'failed') {
+        if (outcome.businessError !== null) {
+          const failure: AttachmentFailureView = describeAttachmentRpcFailure(
+            outcome.businessError.code, outcome.businessError.details,
+            imageLimitsEntryFor(this.attachmentLimits, sessionId).limits);
+          // Only the one reason the draft reducer acts on is kept. Unknown
+          // Host detail strings are never copied into draft state/render keys;
+          // the mapped message above is already the sanitized user-facing copy.
+          const rawReason: string = attachmentInvalidReasonFromDetails(outcome.businessError.details);
+          const reason: string = rawReason === 'FILE_NOT_STAGED' ? 'FILE_NOT_STAGED' : '';
+          this.attachmentDrafts = settleDraftsRejected(
+            this.attachmentDrafts, attachmentIds, reason, failure.message);
+        } else {
+          this.attachmentDrafts = settleDraftsRejected(
+            this.attachmentDrafts, attachmentIds, '',
+            actionLabel + '失败：' + detail + '。附件已保留，可重试或移除。');
+        }
+      } else if (decision.phase === 'uncertain') {
+        // Keep receipts but lock them: only a later rpcId reconciliation may
+        // consume them; a failed/uncertain outcome never triggers a resend.
+        this.attachmentDrafts = settleDraftsUncertain(
+          this.attachmentDrafts, attachmentIds,
+          '发送结果未知：附件已保留并锁定，确认前不会自动重发；可移除后重新添加。');
       }
       if (decision.phase === 'failed' && (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden')) {
         this.handleAuthOutcome(outcome);
@@ -4574,6 +4781,9 @@ export struct NativeWorkspacePage {
       if (this.composerPending === beforeOutcome) {
         return;
       }
+      this.attachmentDrafts = settleDraftsUncertain(
+        this.attachmentDrafts, attachmentIds,
+        '发送结果未知：附件已保留并锁定，确认前不会自动重发；可移除后重新添加。');
       this.refreshComposerAfterRecords();
     });
   }
@@ -4897,6 +5107,504 @@ export struct NativeWorkspacePage {
   private composerStatusIsError(): boolean {
     const pending: ComposerSessionPending = this.composerPendingForCurrent();
     return pending.error.length > 0 || pending.stopError.length > 0;
+  }
+
+  // ---------------------------------------------------------------------------
+  // P2-04 image attachments (images only; other files stay on the desktop UI)
+  // ---------------------------------------------------------------------------
+
+  private attachmentLimitsNow(): SessionImageLimits {
+    return imageLimitsEntryFor(this.attachmentLimits, this.historySessionId);
+  }
+
+  private visibleAttachmentDrafts(): AttachmentDraft[] {
+    return attachmentDraftsForSession(this.attachmentDrafts, this.historySessionId);
+  }
+
+  /**
+   * Empty only when this session's visible images may be sent: every draft
+   * ready, Host limits known, and the batch still passes the pure validator.
+   * A text-only send never depends on attachment limits.
+   */
+  private attachmentBlockText(): string {
+    if (this.historySessionId.length === 0) {
+      return '';
+    }
+    const drafts: AttachmentDraft[] = this.visibleAttachmentDrafts();
+    if (drafts.length === 0) {
+      return '';
+    }
+    const entry: SessionImageLimits = this.attachmentLimitsNow();
+    const basic: string = attachmentSendBlockReason(entry, drafts);
+    if (basic.length > 0) {
+      return basic;
+    }
+    if (entry.phase !== 'ready' || entry.limits === null) {
+      return '未读到 Host 的图片限额，不能发送图片。可重试读取，或移除图片后只发送文字。';
+    }
+    const candidates: ImageBatchCandidate[] = [];
+    for (let index: number = 0; index < drafts.length; index++) {
+      candidates.push({ mediaType: drafts[index].mediaType, bytes: drafts[index].bytes });
+    }
+    const check: AttachmentCheck = validateImageBatch(entry.limits, candidates);
+    return check.ok ? '' : check.message;
+  }
+
+  private attachmentLimitsText(): string {
+    const entry: SessionImageLimits = this.attachmentLimitsNow();
+    if (entry.limits !== null) {
+      const limits: ImageLimitsView = entry.limits;
+      return 'Host 图片限额：最多 ' + limits.maxImagesPerMessage + ' 张，单张 ≤ '
+        + imageSizeText(limits.maxImageBytes) + '，单条合计 ≤ '
+        + imageSizeText(limits.maxMessageImageBytes) + '；单张 ≤ '
+        + limits.maxImagePixels + ' 像素，宽高 ≤ ' + limits.maxImageDimension + 'px。';
+    }
+    return entry.note.length > 0 ? entry.note
+      : '尚未读到 Host 的图片限额：暂不能添加或发送图片；可先重试读取，或去电脑端发送。';
+  }
+
+  private refreshAttachmentLimits(sessionId: string): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed || sessionId.length === 0) {
+      return;
+    }
+    this.attachmentLimitToken += 1;
+    const token: number = this.attachmentLimitToken;
+    this.attachmentLimits = imageLimitsReadStarted(this.attachmentLimits, sessionId);
+    const args: SessionProjectionsArgs = { request: { sessionId: sessionId } };
+    sdk.call('session/projections', args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.attachmentLimitToken) {
+        return;
+      }
+      if (!outcome.ok) {
+        this.attachmentLimits = imageLimitsReadFailed(this.attachmentLimits, sessionId);
+        return;
+      }
+      this.attachmentLimits = imageLimitsReadApplied(
+        this.attachmentLimits, sessionId, parseImageLimitsProjection(outcome.value));
+    }).catch((error: Object) => {
+      if (this.disposed || token !== this.attachmentLimitToken) {
+        return;
+      }
+      this.attachmentLimits = imageLimitsReadFailed(this.attachmentLimits, sessionId);
+    });
+  }
+
+  private retryAttachmentLimits(): void {
+    if (this.disposed || this.screen !== 'history' || this.historySessionId.length === 0) {
+      return;
+    }
+    this.attachmentNotice = '';
+    this.refreshAttachmentLimits(this.historySessionId);
+  }
+
+  private attachmentCandidatesWith(
+    drafts: AttachmentDraft[], mediaType: string, bytes: number,
+  ): ImageBatchCandidate[] {
+    const candidates: ImageBatchCandidate[] = [];
+    for (let index: number = 0; index < drafts.length; index++) {
+      candidates.push({ mediaType: drafts[index].mediaType, bytes: drafts[index].bytes });
+    }
+    candidates.push({ mediaType: mediaType, bytes: bytes });
+    return candidates;
+  }
+
+  private pickImages(): void {
+    if (this.disposed || this.screen !== 'history' || this.historySessionId.length === 0) {
+      return;
+    }
+    if (this.attachmentPicking) {
+      return;
+    }
+    const sessionId: string = this.historySessionId;
+    const entry: SessionImageLimits = this.attachmentLimitsNow();
+    const drafts: AttachmentDraft[] = this.visibleAttachmentDrafts();
+    const block: string = attachmentAddBlockReason(entry, drafts);
+    if (block.length > 0) {
+      // Unknown/unavailable Host limits are a hard refusal, never a default.
+      this.attachmentNotice = block;
+      return;
+    }
+    if (entry.limits === null) {
+      return;
+    }
+    const remaining: number = entry.limits.maxImagesPerMessage - drafts.length;
+    if (remaining <= 0) {
+      this.attachmentNotice = '一条消息最多 ' + entry.limits.maxImagesPerMessage + ' 张图片，请先移除部分图片。';
+      return;
+    }
+    this.attachmentNotice = '';
+    this.attachmentPicking = true;
+    this.attachmentPickToken += 1;
+    const token: number = this.attachmentPickToken;
+    const picker: photoAccessHelper.PhotoViewPicker = new photoAccessHelper.PhotoViewPicker();
+    const options: photoAccessHelper.PhotoSelectOptions = new photoAccessHelper.PhotoSelectOptions();
+    options.MIMEType = photoAccessHelper.PhotoViewMIMETypes.IMAGE_TYPE;
+    options.maxSelectNumber = remaining > 500 ? 500 : remaining;
+    picker.select(options).then((result: photoAccessHelper.PhotoSelectResult) => {
+      if (this.disposed || token !== this.attachmentPickToken
+        || this.historySessionId !== sessionId || this.screen !== 'history') {
+        return;
+      }
+      const picked: string[] = result.photoUris === undefined ? [] : result.photoUris;
+      if (picked.length === 0) {
+        this.attachmentPicking = false;
+        return;
+      }
+      this.acceptPickedImageUris(sessionId, token, picked).catch((error: Object) => {
+        if (this.disposed || token !== this.attachmentPickToken) {
+          return;
+        }
+        this.attachmentPicking = false;
+        this.attachmentNotice = '读取所选图片失败；本机未上传这些图片，可重新选择或去电脑端。';
+      });
+    }).catch((error: Object) => {
+      if (this.disposed || token !== this.attachmentPickToken
+        || this.historySessionId !== sessionId || this.screen !== 'history') {
+        return;
+      }
+      this.attachmentPicking = false;
+      this.attachmentNotice = '未选择图片（已取消，或未获得相册访问权限）。可重试，或改在电脑端发送图片。';
+    });
+  }
+
+  /**
+   * Read each picked URI locally (bounded by the Host byte limit before
+   * allocating), sniff the allowed container, validate the whole proposed
+   * batch through the pure Host-limits rules, then add one uploading draft and
+   * start exactly one raw upload. Never logs URIs, names, bytes or tokens.
+   */
+  private async acceptPickedImageUris(sessionId: string, token: number, uris: string[]): Promise<void> {
+    let firstProblem: string = '';
+    try {
+      for (let index: number = 0; index < uris.length; index++) {
+        if (this.disposed || token !== this.attachmentPickToken
+          || this.historySessionId !== sessionId || this.screen !== 'history') {
+          return;
+        }
+        const entry: SessionImageLimits = this.attachmentLimitsNow();
+        const limitsValue: ImageLimitsView | null = entry.limits;
+        if (entry.phase !== 'ready' || limitsValue === null) {
+          firstProblem = attachmentAddBlockReason(entry, this.visibleAttachmentDrafts());
+          break;
+        }
+        const limits: ImageLimitsView = limitsValue;
+        const uri: string = uris[index];
+        const leafName: string = attachmentNameFromUri(uri, '图片');
+        const safeName: string = attachmentDisplayName(leafName) === undefined ? '图片' : leafName;
+
+        let file: fileIo.File | null = null;
+        let problem: string = '';
+        let bytes: Uint8Array | null = null;
+        let size: number = 0;
+        try {
+          file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+          const stat: fileIo.Stat = fileIo.statSync(file.fd);
+          size = stat.size;
+          if (size <= 0) {
+            problem = validateImageCandidate(limits, limits.mediaTypes[0], 0).message;
+          } else {
+            const guessed: ImageMediaType | null = imageMediaTypeForName(safeName);
+            const sizeType: string = guessed !== null ? guessed : limits.mediaTypes[0];
+            if (size > limits.maxImageBytes || size > limits.maxMessageImageBytes) {
+              const early: AttachmentCheck = validateImageBatch(
+                limits, this.attachmentCandidatesWith(this.visibleAttachmentDrafts(), sizeType, size));
+              problem = early.ok ? '所选图片超过 Host 图片限额，已跳过。' : early.message;
+            } else {
+              const buffer: ArrayBuffer = new ArrayBuffer(size);
+              let total: number = 0;
+              while (total < size) {
+                const chunk: ArrayBuffer = new ArrayBuffer(size - total);
+                const got: number = fileIo.readSync(file.fd, chunk);
+                if (got <= 0) {
+                  problem = '读取所选图片不完整，已跳过；可重新选择。';
+                  break;
+                }
+                new Uint8Array(buffer, total, got).set(new Uint8Array(chunk, 0, got));
+                total += got;
+              }
+              if (problem.length === 0) {
+                if (total !== size) {
+                  problem = '读取所选图片不完整，已跳过；可重新选择。';
+                } else {
+                  bytes = new Uint8Array(buffer);
+                }
+              }
+            }
+          }
+        } catch (error) {
+          problem = '无法读取所选图片（文件不可访问或读取失败），已跳过；可重新选择。';
+        } finally {
+          if (file !== null) {
+            try {
+              fileIo.closeSync(file);
+            } catch (error) {
+              // Closing a failed read must not replace the user-facing reason.
+            }
+          }
+        }
+        if (problem.length > 0 || bytes === null) {
+          if (firstProblem.length === 0 && problem.length > 0) {
+            firstProblem = problem;
+          }
+          continue;
+        }
+        let mediaType: ImageMediaType | null = sniffImageMediaType(bytes);
+        if (mediaType === null) {
+          mediaType = imageMediaTypeForName(safeName);
+        }
+        if (mediaType === null) {
+          const unsupported: AttachmentCheck =
+            validateImageCandidate(limits, 'application/octet-stream', size);
+          if (firstProblem.length === 0) {
+            firstProblem = '「' + safeName + '」：' + unsupported.message;
+          }
+          continue;
+        }
+        const batch: AttachmentCheck = validateImageBatch(
+          limits, this.attachmentCandidatesWith(this.visibleAttachmentDrafts(), mediaType, size));
+        if (!batch.ok) {
+          if (firstProblem.length === 0) {
+            firstProblem = '「' + safeName + '」：' + batch.message;
+          }
+          continue;
+        }
+        const draftId: string = 'image-' + util.generateRandomUUID(false);
+        const beforeCount: number = this.attachmentDrafts.drafts.length;
+        this.attachmentDrafts = addUploadingDraft(this.attachmentDrafts, {
+          id: draftId,
+          sessionId: sessionId,
+          kind: 'image',
+          name: safeName,
+          mediaType: mediaType,
+          bytes: size,
+        });
+        if (this.attachmentDrafts.drafts.length === beforeCount) {
+          if (firstProblem.length === 0) {
+            firstProblem = '无法添加所选图片，请重新选择。';
+          }
+          continue;
+        }
+        this.attachmentSources.push({ draftId: draftId, bytes: bytes });
+        this.startImageUpload(draftId, sessionId, bytes, mediaType, safeName);
+      }
+    } finally {
+      if (!this.disposed && token === this.attachmentPickToken) {
+        this.attachmentPicking = false;
+        if (firstProblem.length > 0) {
+          this.attachmentNotice = firstProblem;
+        }
+      }
+    }
+  }
+
+  private startImageUpload(
+    draftId: string, sessionId: string, bytes: Uint8Array, mediaType: string, name: string,
+  ): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed) {
+      return;
+    }
+    const token: NativeHttpCancelToken = new NativeHttpCancelToken();
+    const handle: AttachmentUploadHandle = {
+      draftId: draftId,
+      sessionId: sessionId,
+      token: token,
+      active: true,
+    };
+    this.attachmentUploads.push(handle);
+    sdk.uploadImageBinary(sessionId, mediaType, name, bytes, token).then((result: BinaryUploadCallResult) => {
+      if (this.disposed || !handle.active) {
+        return;
+      }
+      handle.active = false;
+      this.removeAttachmentUploadHandle(handle);
+      if (!result.received) {
+        this.attachmentDrafts = markDraftUploadFailed(
+          this.attachmentDrafts, draftId, 'transport',
+          result.message.length > 0 ? result.message : '图片上传失败，请重试或移除。');
+        if (result.phase === 'unauthorized' || result.phase === 'forbidden') {
+          const authOutcome: RpcCallOutcome = {
+            ok: false,
+            value: null,
+            businessError: null,
+            phase: result.phase,
+            status: result.status,
+            message: result.message,
+          };
+          this.handleAuthOutcome(authOutcome);
+        }
+        return;
+      }
+      const limitsEntry: SessionImageLimits = imageLimitsEntryFor(this.attachmentLimits, sessionId);
+      const outcome: UploadOutcome = parseBinaryUploadResponse(
+        result.status, result.body, 'image', limitsEntry.limits);
+      const uploaded = outcome.image;
+      if (outcome.ok && uploaded !== null) {
+        this.attachmentDrafts = markDraftUploadReady(this.attachmentDrafts, draftId, {
+          receiptId: uploaded.receiptId,
+          storedBytes: uploaded.image.bytes,
+          name: uploaded.image.name,
+          mediaType: uploaded.image.mediaType,
+        });
+        // No re-upload can be needed after a receipt exists; drop the bytes.
+        this.removeAttachmentSource(draftId);
+        if (this.historySessionId === sessionId) {
+          this.attachmentNotice = '';
+        }
+        return;
+      }
+      const reason: string = outcome.reason.length > 0 ? outcome.reason
+        : (outcome.code.length > 0 ? outcome.code : 'upload');
+      this.attachmentDrafts = markDraftUploadFailed(
+        this.attachmentDrafts, draftId, reason,
+        outcome.message.length > 0 ? outcome.message : '图片上传失败，请重试或移除。');
+      if (result.phase === 'unauthorized' || result.phase === 'forbidden') {
+        const authOutcome: RpcCallOutcome = {
+          ok: false,
+          value: null,
+          businessError: null,
+          phase: result.phase,
+          status: result.status,
+          message: result.message,
+        };
+        this.handleAuthOutcome(authOutcome);
+      }
+    }).catch((error: Object) => {
+      if (this.disposed || !handle.active) {
+        return;
+      }
+      handle.active = false;
+      this.removeAttachmentUploadHandle(handle);
+      this.attachmentDrafts = markDraftUploadFailed(
+        this.attachmentDrafts, draftId, 'transport',
+        '图片上传连接异常、回执未知；请点“重试”重新上传，或移除。');
+    });
+  }
+
+  /** Explicit retry only: upload-failed re-uploads same bytes, never a new card. */
+  private retryAttachmentDraft(draftId: string): void {
+    const draft: AttachmentDraft | null = findAttachmentDraft(this.attachmentDrafts, draftId);
+    if (draft === null || draft.sessionId !== this.historySessionId) {
+      return;
+    }
+    if (draft.status === 'upload-failed') {
+      const source: Uint8Array | null = this.attachmentSourceBytes(draftId);
+      if (source === null) {
+        this.attachmentDrafts = markDraftUploadFailed(
+          this.attachmentDrafts, draftId, 'source-missing',
+          '原图数据已不在内存中，请移除后重新选择图片。');
+        return;
+      }
+      const before: AttachmentDraftState = this.attachmentDrafts;
+      this.attachmentDrafts = resetUploadFailedDraft(this.attachmentDrafts, draftId);
+      if (this.attachmentDrafts === before) {
+        return;
+      }
+      this.startImageUpload(draftId, draft.sessionId, source, draft.mediaType, draft.name);
+      return;
+    }
+    if (draft.status === 'send-failed') {
+      const before: AttachmentDraftState = this.attachmentDrafts;
+      this.attachmentDrafts = resetRejectedDrafts(this.attachmentDrafts, [draftId]);
+      if (this.attachmentDrafts !== before) {
+        this.attachmentNotice = '已恢复为待发送；请再次点“发送”重试（不会自动发送）。';
+      } else {
+        this.attachmentNotice = '该图片的上传凭据已失效，不能重试发送；请移除后重新选择图片。';
+      }
+    }
+    // uncertain is intentionally not retryable: only remove/reconcile.
+  }
+
+  private removeAttachmentDraftById(draftId: string): void {
+    const draft: AttachmentDraft | null = findAttachmentDraft(this.attachmentDrafts, draftId);
+    if (draft === null || draft.sessionId !== this.historySessionId) {
+      return;
+    }
+    this.deactivateAttachmentUpload(draftId);
+    this.removeAttachmentSource(draftId);
+    this.attachmentDrafts = removeAttachmentDraft(this.attachmentDrafts, draftId);
+    this.attachmentNotice = '';
+  }
+
+  private attachmentSourceBytes(draftId: string): Uint8Array | null {
+    for (let index: number = 0; index < this.attachmentSources.length; index++) {
+      if (this.attachmentSources[index].draftId === draftId) {
+        return this.attachmentSources[index].bytes;
+      }
+    }
+    return null;
+  }
+
+  private removeAttachmentSource(draftId: string): void {
+    const next: AttachmentUploadSource[] = [];
+    for (let index: number = 0; index < this.attachmentSources.length; index++) {
+      if (this.attachmentSources[index].draftId !== draftId) {
+        next.push(this.attachmentSources[index]);
+      }
+    }
+    this.attachmentSources = next;
+  }
+
+  private deactivateAttachmentUpload(draftId: string): void {
+    const remaining: AttachmentUploadHandle[] = [];
+    for (let index: number = 0; index < this.attachmentUploads.length; index++) {
+      const handle: AttachmentUploadHandle = this.attachmentUploads[index];
+      if (handle.draftId === draftId) {
+        handle.active = false;
+        handle.token.cancel();
+      } else {
+        remaining.push(handle);
+      }
+    }
+    this.attachmentUploads = remaining;
+  }
+
+  private removeAttachmentUploadHandle(handle: AttachmentUploadHandle): void {
+    const remaining: AttachmentUploadHandle[] = [];
+    for (let index: number = 0; index < this.attachmentUploads.length; index++) {
+      if (this.attachmentUploads[index] !== handle) {
+        remaining.push(this.attachmentUploads[index]);
+      }
+    }
+    this.attachmentUploads = remaining;
+  }
+
+  private cancelAllAttachmentUploads(): void {
+    for (let index: number = 0; index < this.attachmentUploads.length; index++) {
+      const handle: AttachmentUploadHandle = this.attachmentUploads[index];
+      handle.active = false;
+      handle.token.cancel();
+    }
+    this.attachmentUploads = [];
+  }
+
+  private rememberAttachmentAttempt(sessionId: string, requestId: string, ids: string[]): void {
+    const next: AttachmentSendAttempt[] = [];
+    for (let index: number = 0; index < this.attachmentAttempts.length; index++) {
+      if (this.attachmentAttempts[index].sessionId !== sessionId) {
+        next.push(this.attachmentAttempts[index]);
+      }
+    }
+    if (ids.length > 0) {
+      next.push({ sessionId: sessionId, requestId: requestId, ids: ids.slice() });
+    }
+    this.attachmentAttempts = next;
+  }
+
+  private takeAttachmentAttempt(sessionId: string, requestId: string): string[] {
+    const next: AttachmentSendAttempt[] = [];
+    let found: string[] = [];
+    for (let index: number = 0; index < this.attachmentAttempts.length; index++) {
+      const attempt: AttachmentSendAttempt = this.attachmentAttempts[index];
+      if (attempt.sessionId === sessionId && attempt.requestId === requestId) {
+        found = attempt.ids;
+      } else {
+        next.push(attempt);
+      }
+    }
+    this.attachmentAttempts = next;
+    return found;
   }
 
   /** First history page: no throughSeq/beforeSeq; cursor becomes the fixed cut. */
@@ -6641,6 +7349,146 @@ export struct NativeWorkspacePage {
   }
 
   @Builder
+  ComposerAttachmentTray() {
+    Column({ space: 4 }) {
+      ForEach(this.visibleAttachmentDrafts(), (draft: AttachmentDraft) => {
+        Column({ space: 2 }) {
+          Row({ space: 6 }) {
+            Text(draft.name.length > 0 ? draft.name : '图片')
+              .fontSize(TYPE_CAPTION_SM.size)
+              .fontColor($r('app.color.text_primary'))
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .layoutWeight(1)
+            Text(attachmentDraftStatusLabel(draft))
+              .fontSize(TYPE_MICRO.size)
+              .fontColor(draft.status === 'upload-failed' || draft.status === 'send-failed'
+                || draft.status === 'uncertain' ? $r('app.color.error') : $r('app.color.text_secondary'))
+            Text(attachmentDraftSizeText(draft.bytes))
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.text_tertiary'))
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+          if (draft.message.length > 0) {
+            Text(draft.message)
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.error'))
+              .lineHeight(17)
+              .width('100%')
+              .maxLines(3)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
+          Row({ space: 6 }) {
+            if (attachmentDraftCanRetry(draft)
+              && (draft.status === 'upload-failed' || draft.receiptId.length > 0)) {
+              Text(draft.status === 'upload-failed' ? '重新上传' : '重试')
+                .id('composer-attachment-retry-' + draft.id)
+                .fontSize(TYPE_MICRO.size)
+                .fontColor($r('app.color.brand_text'))
+                .padding({ left: 8, right: 8, top: 6, bottom: 6 })
+                .accessibilityText((draft.status === 'upload-failed' ? '重新上传图片：' : '恢复待发送图片：') + draft.name)
+                .onClick(() => {
+                  this.retryAttachmentDraft(draft.id);
+                })
+            }
+            Text('移除')
+              .id('composer-attachment-remove-' + draft.id)
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.brand_text'))
+              .padding({ left: 8, right: 8, top: 6, bottom: 6 })
+              .accessibilityText('移除图片：' + draft.name)
+              .onClick(() => {
+                this.removeAttachmentDraftById(draft.id);
+              })
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.End)
+          .alignItems(VerticalAlign.Center)
+        }
+        .id('composer-attachment-row-' + draft.id)
+        .width('100%')
+        .padding({ left: 8, right: 4, top: 6, bottom: 6 })
+        .borderRadius(8)
+        .backgroundColor($r('app.color.input_bg'))
+        .border({ width: 1, color: $r('app.color.border') })
+      }, (draft: AttachmentDraft) => attachmentDraftRenderKey(draft))
+      Row({ space: 6 }) {
+        Text(this.attachmentPicking ? '正在选择图片…' : '添加图片')
+          .id('composer-add-image')
+          .fontSize(TYPE_MICRO.size)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(this.attachmentPicking ? $r('app.color.text_tertiary') : $r('app.color.brand_text'))
+          .padding({ left: 10, right: 10, top: 8, bottom: 8 })
+          .borderRadius(8)
+          .backgroundColor($r('app.color.input_bg'))
+          .border({ width: 1, color: $r('app.color.border') })
+          .accessibilityText('添加图片（仅支持图片；其他文件请在电脑端上传）')
+          .onClick(() => {
+            this.pickImages();
+          })
+        Text('仅图片；其他文件请在电脑端上传')
+          .fontSize(TYPE_MICRO.size)
+          .fontColor($r('app.color.text_tertiary'))
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .layoutWeight(1)
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+      Text(this.attachmentLimitsText())
+        .id('composer-attachment-limits')
+        .fontSize(TYPE_MICRO.size)
+        .fontColor($r('app.color.text_tertiary'))
+        .lineHeight(17)
+        .width('100%')
+        .maxLines(3)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+      if (this.attachmentLimitsNow().limits === null) {
+        Text('重试读取图片限额')
+          .id('composer-attachment-limits-retry')
+          .fontSize(TYPE_MICRO.size)
+          .fontColor($r('app.color.brand_text'))
+          .padding({ left: 8, right: 8, top: 6, bottom: 6 })
+          .accessibilityText('重新读取当前会话的 Host 图片限额')
+          .onClick(() => {
+            this.retryAttachmentLimits();
+          })
+      }
+      if (this.visibleAttachmentDrafts().length > 0) {
+        Text('附件仅本次运行，不会随文字草稿保存。')
+          .fontSize(TYPE_MICRO.size)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+      }
+      if (this.attachmentNotice.length > 0) {
+        Text(this.attachmentNotice)
+          .id('composer-attachment-notice')
+          .fontSize(TYPE_MICRO.size)
+          .fontColor($r('app.color.error'))
+          .lineHeight(17)
+          .width('100%')
+          .maxLines(4)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      }
+      if (this.attachmentBlockText().length > 0) {
+        Text(this.attachmentBlockText())
+          .id('composer-attachment-block')
+          .fontSize(TYPE_MICRO.size)
+          .fontColor($r('app.color.error'))
+          .lineHeight(17)
+          .width('100%')
+          .maxLines(4)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      }
+    }
+    .id('composer-attachment-tray')
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .padding({ left: 4, right: 4 })
+  }
+
+  @Builder
   ComposerBar() {
     Column({ space: 6 }) {
       if (this.composerStatusText().length > 0) {
@@ -6792,6 +7640,9 @@ export struct NativeWorkspacePage {
         .width('100%')
         .alignItems(HorizontalAlign.Start)
       }
+      if (this.screen === 'history' && this.historySessionId.length > 0) {
+        this.ComposerAttachmentTray()
+      }
       Row({ space: 8 }) {
         TextArea({ text: this.composerDraft, placeholder: '发送消息给 DSH…' })
           .fontSize(15)
@@ -6828,7 +7679,8 @@ export struct NativeWorkspacePage {
           .onClick(() => {
             this.stopComposerTurn();
           })
-          if (this.composerDraft.length > 0 || this.composerQueuePostingNow() || this.composerPhaseNow() === 'posting') {
+          if (this.composerDraft.length > 0 || this.visibleAttachmentDrafts().length > 0
+            || this.composerQueuePostingNow() || this.composerPhaseNow() === 'posting') {
             Button({ type: ButtonType.Capsule, stateEffect: true }) {
               Text(this.composerQueuePostingNow() ? '排队中' : '排队')
                 .fontSize(15)
@@ -6877,7 +7729,8 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .alignItems(VerticalAlign.Bottom)
-      if (this.composerDraft.length > 0 || this.composerTurnRunning || this.draftSaveEnabled) {
+      if (this.composerDraft.length > 0 || this.visibleAttachmentDrafts().length > 0
+        || this.composerTurnRunning || this.draftSaveEnabled) {
         Row({ space: 6 }) {
           Text(this.draftFooterText())
             .fontSize(TYPE_MICRO.size)

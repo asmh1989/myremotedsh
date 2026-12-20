@@ -2,9 +2,11 @@ import { util } from '@kit.ArkTS';
 import { credentialStore, StoredCredential } from './CredentialStore';
 import {
   NativeHttp,
+  NativeHttpCancelToken,
   NativeHttpResult,
   NATIVE_PROBE_TIMEOUT_MS,
   NATIVE_RPC_TIMEOUT_MS,
+  NATIVE_UPLOAD_TIMEOUT_MS,
 } from './NativeHttp';
 import {
   RpcErrorInfo,
@@ -28,6 +30,7 @@ import {
 import {
   SessionEventsQuery,
 } from '../core/protocol/history';
+import { buildBinaryUploadPath } from '../core/composer/composer-attachments';
 
 export type ProbeFaultMode = 'none' | 'cross-site';
 
@@ -39,6 +42,20 @@ export interface RpcCallOutcome {
   readonly businessError: RpcErrorInfo | null;
   readonly phase: ConnectionPhase;
   readonly status: number;
+  readonly message: string;
+}
+
+/**
+ * Raw outcome of one image binary upload attempt. `received` is true when an
+ * HTTP response was received (any status); the page parses `status`+`body`
+ * with the pure parser (which applies the Host imageLimits messages). A
+ * transport failure has received=false and only a safe local message.
+ */
+export interface BinaryUploadCallResult {
+  readonly received: boolean;
+  readonly status: number;
+  readonly body: string;
+  readonly phase: ConnectionPhase;
   readonly message: string;
 }
 
@@ -236,6 +253,58 @@ export class NativeSessionSdk {
       phase: 'ready',
       status: result.status,
       message: '',
+    };
+  }
+
+  /**
+   * Upload one locally validated image as raw octets through the RC3
+   * `/api/session/uploadFileBinary` route. The route returns a JSON envelope
+   * (even on business/HTTP-level failure), so the page owns parsing it with
+   * parseBinaryUploadResponse and the current session's Host imageLimits.
+   * Only the one HttpRequest is cancelled; never log the path, name, bytes or
+   * cookie. The credential comes only from the origin-bound store.
+   */
+  async uploadImageBinary(
+    sessionId: string,
+    mediaType: string,
+    name: string,
+    bytes: Uint8Array,
+    cancelToken: NativeHttpCancelToken | null = null,
+  ): Promise<BinaryUploadCallResult> {
+    const path: string | null = buildBinaryUploadPath({
+      sessionId: sessionId, name: name, mediaType: mediaType,
+    });
+    if (path === null) {
+      return {
+        received: false, status: 0, body: '', phase: 'protocol-error',
+        message: '图片上传参数无效，请移除后重新选择图片。',
+      };
+    }
+    const credential: StoredCredential | null = await this.ensureCredential();
+    if (credential === null) {
+      return {
+        received: false, status: 0, body: '', phase: 'unauthorized',
+        message: '本机没有该地址的配对凭据，请重新配对。',
+      };
+    }
+    const result: NativeHttpResult = await NativeHttp.postBinaryUpload(
+      this.origin, path, credential.cookie.pair, bytes.buffer as ArrayBuffer,
+      NATIVE_UPLOAD_TIMEOUT_MS, cancelToken,
+    );
+    if (!result.ok) {
+      return {
+        received: false, status: 0, body: '',
+        phase: phaseForTransportFailure(result),
+        message: describeTransportFailure(result),
+      };
+    }
+    const statusPhase: ConnectionPhase | null = phaseForHttpOutcome(classifyHttpOutcome(result.status));
+    return {
+      received: true,
+      status: result.status,
+      body: result.body,
+      phase: statusPhase === null ? 'ready' : statusPhase,
+      message: statusPhase === null ? '' : describeTransportFailure(result),
     };
   }
 

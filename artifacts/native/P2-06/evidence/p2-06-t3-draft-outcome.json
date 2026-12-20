@@ -1,0 +1,24 @@
+{
+    "id":  "d8ce4088-f1c2-400f-9dcb-d677b16aede3",
+    "kind":  "question",
+    "variant":  "mixed",
+    "phase":  "settled",
+    "startedAt":  1797742759918,
+    "elapsedMs":  70687,
+    "outcome":  {
+                    "answers":  [
+                                    {
+                                        "id":  "p205-single",
+                                        "selected":  [
+                                                         "P2-05 Option A"
+                                                     ]
+                                    },
+                                    {
+                                        "id":  "p205-multi",
+                                        "selected":  [
+
+                                                     ]
+                                    }
+                                ]
+                }
+}

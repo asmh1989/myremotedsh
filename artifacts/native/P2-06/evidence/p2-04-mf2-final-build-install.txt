@@ -1,0 +1,29 @@
+MF-2 final candidate build/install facts (author self-test, 2026-12-20 +08)
+=====================================================================
+Source: ba2990df52c7bc7ea524218e4ed5542dabe079c7
+        on top of 36ee20a, b977e2d and red reproducer 79902a4.
+Command: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/env/Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned
+Result: BUILD SUCCESSFUL in 14 s 53 ms; 33 tasks: 17 executed / 16 up-to-date.
+Warnings: existing ArkTS warning classes only (PairingApi, MarkdownView,
+ConversationView, NativeWorkspacePage animateTo, Index getContext) + existing
+"No signingConfig found for product default"; no ERROR/FAILED in the build.
+HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+     5,160,631 B
+     mtime 2026-12-20 16:24:31.787 +08
+     sha256 9731dd8aef5edbc0be58db14c6c5ae5a74237f7bc994576420342d862bd0f455
+Installed: hdc -t 127.0.0.1:5555 install -r <HAP>
+           -> "install bundle successfully." / "AppMod finish"
+bm (com.asmh1989.dshremote) after install:
+     updateTime 1797755076153 = 16:24:36.153 +08
+     installTime 1797745102235 = 13:38:22.235 +08 (unchanged)
+     firstInstallTime 1797501348643 (unchanged)
+App launched for the final run with `aa start -a EntryAbility -b com.asmh1989.dshremote`;
+the post-kill restart used the same command. All final-run observations are
+in p2-04-mf2-final-device-ledger.txt.
+
+The HAP was built from the worktree content committed as ba2990d after all
+review-driven fixes; no production source was edited after the build.
+Unit result for the same tree: p2-04-mf2-final-unit-521.txt (521 pass / 0 fail /
+0 skipped). The earlier 519-pass log and b977e2d device evidence are kept as
+historical first-pass artifacts, not as the final HAP claim.
+No independent review/acceptance is implied by this file.

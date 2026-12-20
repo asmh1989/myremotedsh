@@ -1,5 +1,7 @@
 MF-2 candidate build/install facts (author self-test, 2026-12-20 +08)
 ====================================================================
+HISTORICAL first-pass b977e2d facts. Superseded by
+p2-04-mf2-final-build-install.txt for the current ba2990d candidate.
 Source: b977e2dc37af739f5b21ddaad221877379696781
 Command: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/env/Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned
 Result: BUILD SUCCESSFUL in 10 s 998 ms; 33 tasks: 17 executed / 16 up-to-date.

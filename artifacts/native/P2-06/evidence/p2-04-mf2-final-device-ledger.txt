@@ -1,0 +1,102 @@
+MF-2 final-candidate device evidence ledger (author self-test, NOT acceptance)
+==========================================================================
+When: 2026-12-20 16:24-16:27 +08 (Asia/Shanghai)
+Source: ba2990df52c7bc7ea524218e4ed5542dabe079c7 (all review-driven fixes)
+HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+     sha256 9731dd8aef5edbc0be58db14c6c5ae5a74237f7bc994576420342d862bd0f455
+     5,160,631 B; mtime 2026-12-20 16:24:31.787 +08
+Build: BUILD SUCCESSFUL in 14 s 53 ms (33 tasks, 17 executed / 16 up-to-date)
+Install: hdc -t 127.0.0.1:5555 install -r <HAP> -> install bundle successfully
+         updateTime 1797755076153 = 16:24:36.153 +08; installTime/firstInstallTime
+         unchanged (1797745102235 / 1797501348643).
+Device: emulator 127.0.0.1:5555, package com.asmh1989.dshremote, EntryAbility.
+Scope: isolated Host http://2.0.1.2:3093 (listener PID 6344, not restarted),
+       runtime %TEMP%\dsh-native-p205.
+       Reused test session session-c68a2aa6-54dd-413f-bbd1-c665f4a28688
+       ("MF2-SAFE-20261220-1606"). Its first three human messages came from the
+       earlier b977e2d run; this run adds one harmless ASCII marker prompt.
+       No other session or Host was written. The helper reads owner-url.txt
+       only into memory and never prints/writes its token or cookie.
+
+The Host snapshots below are event summaries, not message bodies: body-derived
+fields are length, SHA-256 and the equal-to-known-marker boolean only. All
+human counts are user/message records with data.source.kind == "user".
+
+1. Baseline before this run (p2-04-mf2-final-host-00-baseline.json)
+   cursor 49, recordCount 50, humanMessageCount 3; the three old rpcIds are
+   475cd160...=1, ca44e0ed...=1, 03f9dcff...=1. markerHumanCount 0.
+
+2. Saved draft before the kill test
+   - TextArea text: "MF2-FINAL-A2-20261220T1625" (26 chars).
+   - p2-04-mf2-final-01-draft-saved.json/.png: toggle 本机保存 checked=true;
+     footer "26 字 · 已加密保存本机（超长/超量仅本次运行）".
+   - This was on the final HAP, after the app had cold-started with local save
+     already enabled (so the storage-encryption path was active).
+
+3. Send once and kill the client (same A2 lost-receipt scenario on final HAP)
+   - Local clock send/kill command start 16:25:50.572; device command:
+       uitest uiInput click 1182 1935; sleep 0.12;
+       aa force-stop com.asmh1989.dshremote
+     Output: "No Error" and "force stop process successfully"; pidof empty.
+   - hilog (old PID 14886, p2-04-mf2-final-hilog-after-kill.txt):
+       12-20 16:25:50.630 ... native composer prompt: session=session-c68a...
+       chars=26 images=0 requestId=a92084b8-fddf-4059-9d75-2b5037d048fa
+     The post-kill buffer contained exactly one composer prompt line.
+   - Host snapshot taken after the kill (host-01-after-kill.json): cursor 58,
+     recordCount 59, humanMessageCount 4 (3 -> 4), markerHumanCount 1 for
+     marker sha256 7edbea56...; a92084b8...=1, and each earlier rpcId still 1.
+     So the client was gone after one attempt while the Host already has its
+     single human record; no client receipt handling is claimed before the kill.
+
+4. Cold start and read-only history reconciliation
+   - `aa start -a EntryAbility -b com.asmh1989.dshremote` at 16:25:58.162;
+     new PID 16053. hilog: 16:25:58.176 probe ready count=21 rpcOk=true;
+     16:25:58.221 list loaded count=21 elapsedMs=45; 16:25:58.278 follow ready.
+     p2-04-mf2-final-02-cold-list.json: all 21 sessions still listed, including
+     MF2-SAFE-20261220-1606.
+   - Opened that session. hilog: 16:26:06.045 (PID 16053) native history loaded:
+     events=59 pages=1 hasMore=false elapsedMs=62.
+     p2-04-mf2-final-02-after-cold-open.json/.png show 事件 59 · 用户 4 · 助手 4
+     · 工具 6 · 隐藏 43; TextArea shows the placeholder "发送消息给 DSH…"
+     (old text not revived), Toggle 本机保存 checked=true, footer
+     "本机保存已开启 · 草稿将按会话加密保存".
+   - Host after cold open and after a later observation
+     (host-02-after-cold-open.json, host-03-after-observation.json):
+     cursor 58, recordCount 59, humanMessageCount 4, markerHumanCount 1;
+     a92084b8...=1 and all three earlier rpcIds=1. hilog after cold open
+     (and after the later observation) has no prompt line from PID 16053 and
+     no second prompt at all; the only prompt line remains 16:25:50.630.
+
+5. What this final-HAP run does and does not demonstrate
+   - Demonstrated (A2 partial): with local save ON, one saved draft became one
+     Host human message with this rpcId; after process death and cold start,
+     the same session's history load reconciled it and the old text did not
+     become an ordinary sendable draft. Host human message count rose exactly
+     3 -> 4, and each of the four rpcIds occurs exactly once. No automatic
+     retry or second prompt was logged. This is only the lost-receipt/cold-start
+     counting portion.
+   - NOT device-observed: the transient "发送结果待确认" screen before the
+     62 ms history load, or any Send/Ctrl+Enter attempt while that state exists.
+     p2-04-mf2-final-hilog shows the history reply at 62 ms; no rapid layout dump
+     caught a pre-reconciliation page. The button/shortcut block is pure and
+     wiring-tested, not a device gate proof.
+   - A1 was not device-injected (no save failure, no marker-persisted-then-exit
+     before request). A3-A5, attachment rejection/lost-receipt with attachments,
+     clear-draft guard preservation, stale-vault remount recovery, queue guard
+     and queue-removal paths are unit/static wiring evidence for this round,
+     not device results.
+   - No independent acceptance sign-off exists. A read-only code review found
+     gaps that were fixed in 36ee20a and ba2990d; its conclusions are not an
+     acceptance. MF-2 remains OPEN; P2-04/P2-06 remain unchecked; Web stays
+     default. The prior b977e2d 519-test/device artifacts are kept as history.
+   - Final device state: final HAP installed; app on the reconciled test session
+     after the 4th user message; 本机保存 remains ON. No further prompt was sent.
+
+6. Files
+   - p2-04-mf2-final-host-00..03-*.json: exact Host count snapshots.
+   - p2-04-mf2-final-01-draft-saved.{json,png}: saved draft/UI before send.
+   - p2-04-mf2-final-02-cold-list.json: list after cold start.
+   - p2-04-mf2-final-02-after-cold-open.{json,png}: reconciled page/UI.
+   - p2-04-mf2-final-hilog-*.txt: DshRemoteNative hilog captures.
+   - p2-04-mf2-final-unit-521.txt: 521 pass / 0 fail / 0 skipped for ba2990d.
+   - p2-04-mf2-final-build-install.txt: build/install facts and hash.

@@ -1,5 +1,8 @@
 MF-2 device evidence ledger (author self-test, NOT independent acceptance)
 =======================================================================
+SUPERSEDED (16:27 +08): first-pass b977e2d evidence (519 tests, HAP f8c2...).
+The current final candidate is ba2990d / HAP 9731... / 521 tests; its run is
+p2-04-mf2-final-device-ledger.txt. This file remains as historical evidence.
 When: 2026-12-20 16:01-16:09 +08 (Asia/Shanghai)
 Source: b977e2d ("fix(native): persist MF-2 send guard across rebuilds")
 HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap

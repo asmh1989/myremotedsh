@@ -1,0 +1,14 @@
+Alternate owner $events probe (temporary script, no cookies/tokens written):
+WS_OPEN
+READY type,clientId,host
+WATERFALL user-questions/request agent=3509c108 eventId8=8d5a5ae8 keys=questions
+WATERFALL approval/request agent=55f69cd0 eventId8=1b7397ca keys=toolName,callId,reason,displayReason
+WATERFALL user-questions/request agent=810cdb5b eventId8=fd5ef29a keys=questions
+RESULT_RPC 200 ok=true hasValue=false err=
+TRIGGER settled answerCount=2 elapsedMs=115115
+--- cleanup ---
+GOT 55f69cd0 approval/request event=1b7397ca
+GOT 810cdb5b user-questions/request event=fd5ef29a
+RESULT 200 ok=true event=1b7397ca
+RESULT 200 ok=true event=fd5ef29a
+STATUS question:settled,approval:settled,question:settled

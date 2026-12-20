@@ -56,18 +56,21 @@ Rows whose Area says **on 566ec3e** are current-candidate evidence. Rows without
 | P1-05 loading/host-down recovery on 566ec3e | `p1-05-loading-disconnect-current-ledger.txt`, `p1-05-loading-hostdown-{banner,loading,error}.xml`, matching `.png`, `p1-05-loading-after-restart-list.xml/.png`, `p1-05-loading-repeat-error.xml`, `p2-06-t4-auth-expired-after-restart-current.xml`, `p2-06-t4-auth-repaired-current.xml` | Host stopped on native list: after 1s read-reconnect banner attempt1; tapping refresh showed 正在读取会话列表… at +0.25s (still at 3.5s in repeat) then after request timeout 会话列表加载失败 + 重试（重新读取 session/list）; workspace/follow 回读失败. After Host restart the list was healthy again (11 sessions, 13ms, banner cleared) — auto retry may have beaten the manual click, so retry-button success is not isolated. Second Host restart led to `登录状态已失效，请重新申请配对以继续。`; 申请配对+owner approval restored native list11. UI-level only, no raw HTTP/hilog status, no in-flight prompt. |
 | P1-05 scroll-anchor state retention on 566ec3e | `p1-05-anchor-state-current-ledger.txt`, `p1-05-anchor-state-{portrait,landscape,rotate-back,font145,font145-settings,font-standard-return,font-standard-settings,theme-light,theme-light-settings,theme-dark-return,theme-dark-settings}.xml`, matching `.png` where captured | T5 810 page1 tail anchor (360 events, a26..a29/末尾锚点/还有更早 footer). Rotate to 2232×1320: no message row visible (only footer) in the short landscape view; rotate back restored exactly the prior anchor rows/positions and 131ms. Font 标准→特大 1.45→标准 kept the same anchor (text moved by font size; timing label updated 131→56→64ms). App 外观 深色→浅色→深色 kept the same anchor at identical positions. Limits: page1 only, no fold/2-page/TalkBack/1.45+landscape in this run; visible-row comparison not an instrumented offset. |
 | P1-05 true zero-session Host on 566ec3e | `p1-05-empty-host-current-ledger.txt`, `p1-05-empty-host-state.xml`, `p1-05-empty-host-state.png`, `p1-05-empty-host-after-refresh.xml`, `p1-05-empty-host-after-refresh.png`, `p1-05-empty-host-restored-3093.xml` | Fresh isolated 3094 Host (`--runtime %TEMP%\dsh-native-p205-empty`) paired after leaving 3093: group-mode Host0+ungrouped0, `暂无会话`, explanation “电脑端这个账号下还没有可见的会话…”, 刷新会话列表 button. Tapped it; state stayed empty with no error. Then returned to 3093 (11 sessions) and stopped 3094. True empty unfiltered state, distinct from filtered zero-result. Limits: fresh empty host only, no project/session creation there, no loading/error combination. |
+| P2-06 **partial T3** — three pending interactions / switching on 566ec3e | `p2-06-t3-multi-pending-current-ledger.txt`, `p2-06-t3-multi-pending-alt-client-summary.txt`, `p2-06-t3-multi-pending-{3509-question,55f-before-trigger,55f-approval,list2,810-before-trigger,810-question,list3,55f-return,3509-return,3509-other-settled,3509-disabled-tap,all-settled-3509,list-cleared,restored-list}.xml`, `p2-06-t3-multi-pending-restored-list.png` | Three live sessions each had a distinct synthetic pending waterfall: 3509 mixed question, 55f approval/full, 810 freeform question. Switch 3509→55f→810→55f→3509 showed only that session's card plus other-count 1/2/2/3/2 (banner `其他会话还有 N 个待处理交互…`); no question/approval text crossed sessions. A separate owner `$events` connection settled 3509 via `$events/result` (plugin settled, answerCount2); phone changed to `已撤销或已在别处处理` and option rows `(disabled)`; tapping an old disabled option did nothing. Same alternate owner then rejected 55f and answered 810; plugin showed all three settled and the list banner disappeared. **Limits:** no active model output or real tool execution (approval had no allow/deny button because no callId tool/call is in loaded history), no draft/scroll-in-pending, no background task. This does not close T3. |
 
 ## Still required before release acceptance
 
 - Real Chinese IME candidate/preview verification (the `previewText` guard is
   only compiled + static-tested); real hardware keyboard; TalkBack. Remaining
-  cross-feature matrix: e.g. scroll-anchor retention across rotation/theme/font
-  (current anchor evidence is same-orientation pagination), 1.45 font on
-  foldables, dark/font combinations.
-- Current-HAP T1/T2/T3 integration: clean-start pairing/port change/401/exit;
-  project create→send→stream→tool→stop→reopen; three concurrent sessions with
-  A output, B tool and C pending question, external handling, stale-button and
-  draft/scroll isolation. T3 has not been re-run on 566ec3e.
+  cross-feature matrix: 20-round A/B switching, scroll-anchor retention on
+  foldables, 1.45 font + dark, 1.45+landscape combinations. T5 page1-tail
+  anchor on rotation-back/font/theme is now recorded, but landscape itself
+  showed no message row in the short viewport.
+- Current-HAP T1/T2/T3 integration: clean-start pairing/port change; project
+  create→send→stream→tool→stop→reopen; three concurrent sessions with **A
+  streaming output, B real tool execution and C pending question, external
+  handling, stale-button and draft/scroll isolation**. 566ec3e still only has
+  the partial synthetic three-pending-interaction probe above; T3 is not complete.
 - T5 unknown event kind beyond the current page1 sample, duplicate/reconciled
   revision injection, frame/memory metrics and a formal p50/p95 run.
 - T4 403 paths beyond the built-in cross-site HEAD probe (no write endpoint or

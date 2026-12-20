@@ -28,6 +28,16 @@ import {
 } from '../core/protocol/history';
 import { mergeConversationRecords } from '../core/protocol/conversation';
 import {
+  ReadingAnchor,
+  ReadingAnchorStoreEntry,
+  getSessionReadingAnchor,
+  setSessionReadingAnchor,
+} from '../core/protocol/reading-anchor';
+import {
+  ForegroundResyncDecision,
+  planForegroundResync,
+} from '../core/protocol/foreground-resync';
+import {
   MuxCallbacks,
   MuxConnectOptions,
   NativeMuxClient,
@@ -263,6 +273,13 @@ export struct NativeWorkspacePage {
   backController: NativeBackController = new NativeBackController();
   // P2-04b: explicit opt-in stored in app preferences; off by default.
   @Prop draftsSaveLocal: boolean = false;
+  // P1-05: EntryAbility publishes the shared foreground tick on BOTH
+  // onForeground and onBackground; the boolean disambiguates the direction.
+  // Do not rename: RecoveryProbeView polls the same AppStorage keys (P0-07).
+  @StorageProp('appForegroundTick') @Watch('onAppForegroundTick') appForegroundTick: number = 0;
+  // P1-05: EntryAbility publishes Configuration.fontSizeScale after applying
+  // AppScope's configuration.json followSystem setting.
+  @StorageProp('fontSizeScale') fontSizeScale: number = 1;
 
   onBack: () => void = () => {};
   onOpenSettings: () => void = () => {};
@@ -519,8 +536,14 @@ export struct NativeWorkspacePage {
   private historyRecords: SessionEventRecord[] = [];
   private historyThroughSeq: number = -1;
   private historyStartedAt: number = 0;
+  // P1-05: reading anchors persist per sessionId for this page instance (not
+  // across cold starts) and survive list <-> history navigation / re-mounts.
+  private readingAnchors: ReadingAnchorStoreEntry[] = [];
+  private foregroundSeenTick: number = -1;
+  private foregroundResyncTick: number = -1;
 
   aboutToAppear(): void {
+    this.foregroundSeenTick = this.appForegroundTick;
     this.sdk = new NativeSessionSdk(this.origin);
     this.backController.setHandler(() => this.handleNativeBack());
     this.draftSaveEnabled = this.draftsSaveLocal;
@@ -800,6 +823,110 @@ export struct NativeWorkspacePage {
       }
     } else {
       this.retry();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // P1-05: per-session reading-anchor store + font-scale helpers
+  // ---------------------------------------------------------------------------
+
+  private readingAnchorFor(sessionId: string): ReadingAnchor | null {
+    return getSessionReadingAnchor(this.readingAnchors, sessionId);
+  }
+
+  private readingAnchorKeyFor(sessionId: string): string {
+    const anchor: ReadingAnchor | null = this.readingAnchorFor(sessionId);
+    return anchor === null ? '' : anchor.key;
+  }
+
+  private readingAnchorOffsetFor(sessionId: string): number {
+    const anchor: ReadingAnchor | null = this.readingAnchorFor(sessionId);
+    return anchor === null ? 0 : anchor.offset;
+  }
+
+  private readingAnchorIndexFor(sessionId: string): number {
+    const anchor: ReadingAnchor | null = this.readingAnchorFor(sessionId);
+    return anchor === null ? -1 : anchor.index;
+  }
+
+  private storeReadingAnchor(sessionId: string, anchor: ReadingAnchor | null): void {
+    if (sessionId.length === 0) {
+      return;
+    }
+    this.readingAnchors = setSessionReadingAnchor(this.readingAnchors, sessionId, anchor);
+  }
+
+  private layoutFontScale(): number {
+    const value: number = Number(this.fontSizeScale);
+    if (!Number.isFinite(value) || value < 1) {
+      return 1;
+    }
+    return value > 3.2 ? 3.2 : value;
+  }
+
+  /**
+   * P1-05 foreground resync. One pass per foreground tick, guarded by the
+   * tick value + disposed + phase + write-busy. Read-only: it re-reads
+   * sessions/projections/the history window and lets the existing
+   * session/follow + workspace/follow start paths reconnect. It never sends
+   * a prompt and never touches composerDraft/composerDrafts.
+   */
+  private onAppForegroundTick(propName: string): void {
+    const foreground: boolean = AppStorage.get<boolean>('appForeground') ?? true;
+    const decision: ForegroundResyncDecision = planForegroundResync({
+      disposed: this.disposed,
+      foreground: foreground,
+      tick: this.appForegroundTick,
+      lastTick: this.foregroundSeenTick,
+      phase: this.phase,
+      screen: this.screen,
+      historySessionId: this.historySessionId,
+      historyLoaded: this.historyLoaded,
+      listLoaded: this.listLoaded,
+      hasSessions: this.sessions.length > 0,
+      writeBusy: this.createBusy || this.renameBusy || this.archiveBusy || this.projectAdminBusy,
+      conversationLiveState: this.convLiveState,
+      workspaceFollowState: this.wsFollowState,
+      resyncInFlightTick: this.foregroundResyncTick,
+    });
+    if (decision.consume) {
+      this.foregroundSeenTick = this.appForegroundTick;
+    }
+    if (decision.action === 'none') {
+      if (decision.reason === 'background' || decision.reason === 'phase-not-ready') {
+        hilog.info(DOMAIN, TAG, 'foreground tick consumed without resync: reason=%{public}s tick=%{public}d',
+          decision.reason, this.appForegroundTick);
+      }
+      return;
+    }
+    this.foregroundResyncTick = this.appForegroundTick;
+    hilog.info(DOMAIN, TAG, 'foreground resync: action=%{public}s tick=%{public}d screen=%{public}s live=%{public}s ws=%{public}s',
+      decision.action, this.appForegroundTick, this.screen, this.convLiveState, this.wsFollowState);
+    if (decision.action === 'history') {
+      const sessionId: string = this.historySessionId;
+      // loadHistory() stops the old follow, re-reads the newest session/events
+      // window and (on success) starts one clean session/follow subscription.
+      this.loadHistory();
+      if (decision.reloadList) {
+        this.loadSessions();
+      }
+      if (decision.restartWorkspaceFollow) {
+        this.startWorkspaceFollow();
+      }
+      if (decision.reloadProjections) {
+        this.refreshModelSelection(sessionId);
+        this.refreshPresetState(sessionId);
+        this.refreshComposerQueue(sessionId);
+      }
+      return;
+    }
+    if (decision.action === 'list') {
+      if (decision.reloadList) {
+        this.loadSessions();
+      }
+      if (decision.restartWorkspaceFollow) {
+        this.startWorkspaceFollow();
+      }
     }
   }
 
@@ -4326,7 +4453,13 @@ export struct NativeWorkspacePage {
   }
 
   private composerInputHeight(): number {
-    return composerHeightVp(this.composerDraft);
+    // composerHeightVp() is measured in vp at font scale 1; the text itself
+    // is fp, so scale the estimate by the live system font ratio (1..3.2).
+    return Math.ceil(composerHeightVp(this.composerDraft) * this.layoutFontScale());
+  }
+
+  private composerInputMaxHeight(): number {
+    return Math.ceil(132 * this.layoutFontScale());
   }
 
   private composerStatusText(): string {
@@ -4611,8 +4744,8 @@ export struct NativeWorkspacePage {
         })
       }
       .width('100%')
-      .height(56)
-      .padding({ left: 4, right: 4 })
+      .constraintSize({ minHeight: 56 })
+      .padding({ left: 4, right: 4, top: 4, bottom: 4 })
       .alignItems(VerticalAlign.Center)
       .backgroundColor($r('app.color.card'))
 
@@ -5919,8 +6052,8 @@ export struct NativeWorkspacePage {
         }
       }
       .width('100%')
-      .height(TOUCH.topBar)
-      .padding({ left: 16, right: 8 })
+      .constraintSize({ minHeight: TOUCH.topBar })
+      .padding({ left: 16, right: 8, top: 4, bottom: 4 })
       .alignItems(VerticalAlign.Center)
 
       Divider()
@@ -6090,8 +6223,8 @@ export struct NativeWorkspacePage {
         })
       }
       .width('100%')
-      .height(TOUCH.topBar)
-      .padding({ left: 4, right: 4 })
+      .constraintSize({ minHeight: TOUCH.topBar })
+      .padding({ left: 4, right: 4, top: 4, bottom: 4 })
       .alignItems(VerticalAlign.Center)
       .backgroundColor($r('app.color.card'))
 
@@ -6138,8 +6271,8 @@ export struct NativeWorkspacePage {
         }
         .id('composer-preset-row')
         .width('100%')
-        .height(32)
-        .padding({ left: 8, right: 8 })
+        .constraintSize({ minHeight: 32 })
+        .padding({ left: 8, right: 8, top: 4, bottom: 4 })
         .alignItems(VerticalAlign.Center)
         .accessibilityText('选择 Agent Preset：' + this.presetChipText())
         .onClick(() => {
@@ -6172,8 +6305,8 @@ export struct NativeWorkspacePage {
             .fontColor($r('app.color.brand_text'))
         }
         .width('100%')
-        .height(32)
-        .padding({ left: 8, right: 8 })
+        .constraintSize({ minHeight: 32 })
+        .padding({ left: 8, right: 8, top: 4, bottom: 4 })
         .alignItems(VerticalAlign.Center)
         .accessibilityText('选择模型与推理等级：' + this.modelChipText())
         .onClick(() => {
@@ -6263,7 +6396,10 @@ export struct NativeWorkspacePage {
           .padding({ left: 14, right: 14, top: 11, bottom: 11 })
           .layoutWeight(1)
           .height(this.composerInputHeight())
-          .constraintSize({ minHeight: TOUCH.primary, maxHeight: 132 })
+          .constraintSize({
+            minHeight: Math.ceil(TOUCH.primary * this.layoutFontScale()),
+            maxHeight: this.composerInputMaxHeight(),
+          })
           .enabled(this.composerPhase !== 'posting')
           .borderRadius(SHELL.composerRadius)
           .border({ width: 1, color: $r('app.color.border') })
@@ -6278,8 +6414,8 @@ export struct NativeWorkspacePage {
               .fontColor($r('app.color.error'))
               .maxLines(1)
           }
-          .height(TOUCH.primary)
-          .padding({ left: 14, right: 14 })
+          .constraintSize({ minHeight: TOUCH.primary })
+          .padding({ left: 14, right: 14, top: 8, bottom: 8 })
           .backgroundColor($r('app.color.error_bg'))
           .border({ width: 1, color: $r('app.color.error_border') })
           .enabled(!this.composerStopping && !this.composerCancelAccepted)
@@ -6297,8 +6433,8 @@ export struct NativeWorkspacePage {
                 .maxLines(1)
             }
             .id('composer-queue-send')
-            .height(TOUCH.primary)
-            .padding({ left: 12, right: 12 })
+            .constraintSize({ minHeight: TOUCH.primary })
+            .padding({ left: 12, right: 12, top: 8, bottom: 8 })
             .backgroundColor(this.canSendComposer() && !this.composerQueuePosting
               ? $r('app.color.brand') : $r('app.color.input_bg'))
             .border({
@@ -6320,8 +6456,8 @@ export struct NativeWorkspacePage {
               .fontColor(this.canSendComposer() ? $r('app.color.on_brand') : $r('app.color.text_tertiary'))
               .maxLines(1)
           }
-          .height(TOUCH.primary)
-          .padding({ left: 14, right: 14 })
+          .constraintSize({ minHeight: TOUCH.primary })
+          .padding({ left: 14, right: 14, top: 8, bottom: 8 })
           .backgroundColor(this.canSendComposer() ? $r('app.color.brand') : $r('app.color.input_bg'))
           .border({
             width: 1,
@@ -7581,6 +7717,10 @@ export struct NativeWorkspacePage {
           .alignItems(HorizontalAlign.Start)
         } else {
           ConversationView({
+            sessionId: this.historySessionId,
+            initialAnchorKey: this.readingAnchorKeyFor(this.historySessionId),
+            initialAnchorOffset: this.readingAnchorOffsetFor(this.historySessionId),
+            initialAnchorIndex: this.readingAnchorIndexFor(this.historySessionId),
             entries: this.historyEntries,
             streamingText: this.convStreamingText,
             streamingReasoning: this.convStreamingReasoning,
@@ -7594,6 +7734,9 @@ export struct NativeWorkspacePage {
               ? `还有更早的消息未加载（已加载 ${this.historyEventCount} 条事件；第 ${this.historyPages} 页）。`
               : `已到最早：共 ${this.historyPages} 页、${this.historyEventCount} 条事件（隐藏 ${this.historyHiddenCount} 条控制/上下文事件）。`,
             updateTick: this.convTick,
+            onAnchorChange: (sessionId: string, anchor: ReadingAnchor | null) => {
+              this.storeReadingAnchor(sessionId, anchor);
+            },
             onLoadOlder: () => {
               this.loadOlderHistory();
             },

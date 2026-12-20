@@ -45,3 +45,51 @@ mark T5 fully accepted from this fixture alone.
 
 No runtime secrets, cookies, owner URLs or session content from real users
 belong in this directory.
+
+## MF-2 timing automation (2026-12-20)
+
+The manual Host-suspend runs are now encoded as a reusable driver instead of
+being repeated click-by-click:
+
+- `mf2-host-hold.ps1` — the isolated-Host timing control. It calls
+  `NtSuspendProcess`/`NtResumeProcess`, signals ready/done files, and resumes
+  at its timeout if the driver fails. Only use it with the isolated test Host,
+  never the user's real Host.
+- `mf2-device-driver.mjs` — HDC/uitest wrapper with UI-tree parsers and
+  **text/bounds-based selectors** (`tapButton`, `tapClickableText`,
+  `tapRowContaining`, `waitFor`), named UI captures, JSONL trace, and
+  count-only Host snapshots via `mf2-truth.mjs`. Use `inspect` to print the
+  current TextArea/save-toggle/event/button state read-only. The driver does
+  not read or print the owner URL/token.
+- `mf2-scenario-remount-edit-revert.mjs` — the automated A3 subcase: save a
+  marker, hold Host, Send, unmount via the real dialog → Connect page, resume
+  and check exactly one new rpcId/human; continue/reopen, hold Host again,
+  assert the unconfirmed guard, insert `X`, KEYCODE_DEL back to the original
+  text, resume, assert “已回读确认” preserves the newer-version draft, check
+  Host counts, then clear. It reaches the controls by their current text and
+  bounds, not fixed coordinates.
+
+Example final smoke (isolated runtime and session only):
+
+```
+node tools/native-p206/mf2-scenario-remount-edit-revert.mjs \
+  --session session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 \
+  --marker MF2-AUTO-A3-20261220T1734 \
+  --runtime %TEMP%\dsh-native-p205 --host-pid 6344 \
+  --out %TEMP%\mf2-auto-a3-4 --expected-human 19
+```
+
+Result on the `ba2990d` HAP: 18 checks passed, baseline human19 → human20,
+exactly one added rpcId (`e446a1c4-e635-4de2-b7a2-fac028756ba2`), event192,
+and the scenario ended after the real 清除. This validates the driver; it is
+still author-run timing evidence, not independent acceptance, and the
+candidate is not changed by the run. The script runs one request, so never
+run it against a real user session.
+
+The driver has its own Node parser tests:
+`node --test tools/native-p206/mf2-device-driver.test.mjs`.
+
+Known limit: scripted ACK/history ordering uses Host suspend time windows, not
+a deterministic virtual clock. D1/D2 independent-review defects are code
+defects in the current candidate, not drivers; they require code fixes and
+new regression tests before another candidate is built.

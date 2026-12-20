@@ -190,13 +190,19 @@ import {
   rememberComposerMemory,
 } from '../core/composer/composer-memory';
 import {
+  ComposerDraftFlushBarrier,
+  ComposerDraftFlushEnd,
   ComposerDraftSaveState,
+  beginComposerSendSave,
   beginDraftClear,
   beginDraftSave,
   composerDraftSaveFooterText,
+  deferComposerDraftFlush,
   disableDraftSave,
+  emptyComposerDraftFlushBarrier,
   emptyComposerDraftSaveState,
   enableDraftSave,
+  endComposerSendSave,
   markDraftClearFailed,
   markDraftClearSucceeded,
   markDraftLoadFailed,
@@ -252,8 +258,8 @@ import {
   buildQueueStateArgs,
   canSteerQueueItem,
   parseComposerQueueState,
-  parseQueueRemoveAccepted,
   parseQueueSteerAccepted,
+  queueRemoveReceiptConfirmsAccepted,
   queueCountText,
   queueItemAccessibilityText,
   queueItemPreview,
@@ -783,6 +789,13 @@ export struct NativeWorkspacePage {
   // stay blocked. Only a storage-confirmed user clear releases this block,
   // with an explicit warning that old sends may still have reached the Host.
   private draftLoadUnsafe: boolean = false;
+  // MF-2 D1: while the send saveJournal(marker snapshot) is unresolved, a
+  // flush snapshot captured from posting state must not be queued behind it:
+  // if the marker save returns false/rejects, that snapshot would still write
+  // the marker for a request that was never dispatched. Ordinary flushes are
+  // deferred and rebuilt from the post-settlement state once the barrier is
+  // empty (pure transitions in composer-draft-save.ts).
+  private draftFlushBarrier: ComposerDraftFlushBarrier = emptyComposerDraftFlushBarrier();
   // Serialized payload of the last save acknowledged for the current revision
   // ('' unless draftSaveState.savePhase === 'saved'). Used to verify that the
   // bounded snapshot actually kept the currently visible draft.
@@ -1078,6 +1091,14 @@ export struct NativeWorkspacePage {
     if (this.draftLoadUnsafe) {
       // Direct flushes (retry/outcome paths) must obey the same block as the
       // timer: an unreadable vault may hold a guard we failed to load.
+      return;
+    }
+    if (this.draftFlushBarrier.sendSavesInFlight > 0) {
+      // MF-2 D1: a send-marker save is unresolved. Do not queue a snapshot
+      // built from the still-posting pending map (or from any state captured
+      // before the result of that save is known); remember the flush and let the
+      // send-save settlement rebuild it from current state.
+      this.draftFlushBarrier = deferComposerDraftFlush(this.draftFlushBarrier);
       return;
     }
     const journal: ComposerJournalState = this.persistedComposerJournal();
@@ -6399,71 +6420,120 @@ export struct NativeWorkspacePage {
     this.draftSavedPayload = '';
     // The awaited write is the send barrier: no prompt RPC is issued anywhere
     // before the journal save resolves true and every post-save check passes.
+    // D1: while it is unresolved, ordinary flush snapshots are deferred (see
+    // flushPersistedDrafts); a failed/rejected save therefore has no queued
+    // posting-state snapshot that could still persist this marker.
+    this.draftFlushBarrier = beginComposerSendSave(this.draftFlushBarrier);
+    let sendSaveSettled: boolean = false;
     this.draftStore.saveJournal(captureLoginTag, candidateJournal).then((ok: boolean) => {
-      if (this.disposed) {
-        return;
-      }
-      if (ok) {
-        if (this.draftSaveState.revision === revision && this.draftSaveState.saveToken === saveToken) {
-          this.draftSaveState = markDraftSaved(this.draftSaveState, revision, saveToken);
-          this.draftSavedPayload = candidatePayload;
+      const identitySame: boolean = this.loginTag === captureLoginTag
+        && this.origin === captureOrigin && this.generation === captureGeneration;
+      let flushAfter: boolean = false;
+      try {
+        if (this.disposed) {
+          return;
         }
-      } else if (this.draftSaveState.revision === revision
-        && this.draftSaveState.saveToken === saveToken) {
-        this.draftSaveState = markDraftSaveFailed(
-          this.draftSaveState, revision, saveToken, '未决发送标记未写入本机，本次没有发送');
+        if (ok) {
+          if (this.draftSaveState.revision === revision && this.draftSaveState.saveToken === saveToken) {
+            this.draftSaveState = markDraftSaved(this.draftSaveState, revision, saveToken);
+            this.draftSavedPayload = candidatePayload;
+          }
+        } else if (this.draftSaveState.revision === revision
+          && this.draftSaveState.saveToken === saveToken) {
+          this.draftSaveState = markDraftSaveFailed(
+            this.draftSaveState, revision, saveToken, '未决发送标记未写入本机，本次没有发送');
+        }
+        if (!identitySame) {
+          // Never fall through to an RPC (or write a cleanup marker) under a
+          // different pairing/connection identity than the capture.
+          return;
+        }
+        const currentPending: ComposerSessionPending =
+          composerStateFor(this.composerPending, sessionId);
+        const stillPosting: boolean = currentPending.phase === 'posting'
+          && currentPending.requestId === requestId && currentPending.attempt === attempt;
+        if (!ok) {
+          // D1: another in-flight send save (or an already-queued snapshot)
+          // may still have captured this posting marker. The barrier drains in
+          // `finally`, which then flushes the already-failed state without it.
+          flushAfter = true;
+          if (stillPosting) {
+            this.abortUnsentComposerSend(
+              sessionId, requestId, attempt, attachmentIds,
+              '未发送：未决发送标记未能安全写入本机，本次没有发出请求。原文已保留，请重试。', false);
+          }
+          return;
+        }
+        const writeStillCurrent: boolean = this.draftSaveState.enabled
+          && this.draftSafetyEpoch === sendEpoch;
+        const canDispatch: boolean = composerSaveAllowsDispatch(
+          ok, identitySame, stillPosting, writeStillCurrent,
+          this.composerAttachmentAttemptStillSending(attachmentIds),
+          !this.readLinkWriteFrozen());
+        if (!canDispatch) {
+          // The marker may already be durable although no prompt was issued:
+          // drain the barrier and write the non-marker state afterwards.
+          flushAfter = true;
+          if (stillPosting) {
+            this.abortUnsentComposerSend(
+              sessionId, requestId, attempt, attachmentIds,
+              '未发送：本机保存期间草稿或连接状态已变化，已取消本次发送。原文已保留，请重新确认。', true);
+          }
+          return;
+        }
+        this.dispatchComposerPrompt(
+          sdk, args, sessionId, requestId, attempt, uiText, draftVersion,
+          attachmentIds, queueMode);
+      } finally {
+        if (!sendSaveSettled) {
+          sendSaveSettled = true;
+          const ended: ComposerDraftFlushEnd = endComposerSendSave(this.draftFlushBarrier, flushAfter);
+          this.draftFlushBarrier = ended.barrier;
+          if (ended.flush && identitySame && !this.disposed) {
+            this.flushPersistedDrafts();
+          }
+        }
+      }
+    }).catch(() => {
+      if (sendSaveSettled) {
+        // The save itself already resolved and the barrier was settled in
+        // `finally`; this catch only sees an exception thrown while applying
+        // that result. Treating it as a save rejection would wrongly move a
+        // possibly-dispatched attempt to failed and double-settle the barrier.
+        hilog.warn(DOMAIN, TAG, 'composer result handling threw after save settlement');
+        return;
       }
       const identitySame: boolean = this.loginTag === captureLoginTag
         && this.origin === captureOrigin && this.generation === captureGeneration;
-      if (!identitySame) {
-        // Never fall through to an RPC (or write a cleanup marker) under a
-        // different pairing/connection identity than the capture.
-        return;
-      }
-      const currentPending: ComposerSessionPending =
-        composerStateFor(this.composerPending, sessionId);
-      const stillPosting: boolean = currentPending.phase === 'posting'
-        && currentPending.requestId === requestId && currentPending.attempt === attempt;
-      if (!ok) {
-        if (stillPosting) {
+      let flushAfter: boolean = false;
+      try {
+        if (this.disposed) {
+          return;
+        }
+        if (this.draftSaveState.revision === revision && this.draftSaveState.saveToken === saveToken) {
+          this.draftSaveState = markDraftSaveFailed(
+            this.draftSaveState, revision, saveToken, '未决发送标记写入异常，本次没有发送');
+        }
+        const currentPending: ComposerSessionPending =
+          composerStateFor(this.composerPending, sessionId);
+        if (currentPending.phase === 'posting' && currentPending.requestId === requestId
+          && currentPending.attempt === attempt) {
           this.abortUnsentComposerSend(
             sessionId, requestId, attempt, attachmentIds,
-            '未发送：未决发送标记未能安全写入本机，本次没有发出请求。原文已保留，请重试。', false);
+            '未发送：未决发送标记写入异常，本次没有发出请求。原文已保留，请重试。', false);
         }
-        return;
-      }
-      const writeStillCurrent: boolean = this.draftSaveState.enabled
-        && this.draftSafetyEpoch === sendEpoch;
-      const canDispatch: boolean = composerSaveAllowsDispatch(
-        ok, identitySame, stillPosting, writeStillCurrent,
-        this.composerAttachmentAttemptStillSending(attachmentIds),
-        !this.readLinkWriteFrozen());
-      if (!canDispatch) {
-        if (stillPosting) {
-          this.abortUnsentComposerSend(
-            sessionId, requestId, attempt, attachmentIds,
-            '未发送：本机保存期间草稿或连接状态已变化，已取消本次发送。原文已保留，请重新确认。', true);
+        // D1: a rejection can also follow a snapshot queued while this marker
+        // was posting. Flush the failed/no-marker state once the barrier drains.
+        flushAfter = true;
+      } finally {
+        if (!sendSaveSettled) {
+          sendSaveSettled = true;
+          const ended: ComposerDraftFlushEnd = endComposerSendSave(this.draftFlushBarrier, flushAfter);
+          this.draftFlushBarrier = ended.barrier;
+          if (ended.flush && identitySame && !this.disposed) {
+            this.flushPersistedDrafts();
+          }
         }
-        return;
-      }
-      this.dispatchComposerPrompt(
-        sdk, args, sessionId, requestId, attempt, uiText, draftVersion,
-        attachmentIds, queueMode);
-    }).catch(() => {
-      if (this.disposed) {
-        return;
-      }
-      if (this.draftSaveState.revision === revision && this.draftSaveState.saveToken === saveToken) {
-        this.draftSaveState = markDraftSaveFailed(
-          this.draftSaveState, revision, saveToken, '未决发送标记写入异常，本次没有发送');
-      }
-      const currentPending: ComposerSessionPending =
-        composerStateFor(this.composerPending, sessionId);
-      if (currentPending.phase === 'posting' && currentPending.requestId === requestId
-        && currentPending.attempt === attempt) {
-        this.abortUnsentComposerSend(
-          sessionId, requestId, attempt, attachmentIds,
-          '未发送：未决发送标记写入异常，本次没有发出请求。原文已保留，请重试。', false);
       }
     });
   }
@@ -6769,6 +6839,35 @@ export struct NativeWorkspacePage {
     this.composerQueueRemovingId = item.id;
     this.composerQueueError = '';
     sdk.call('session/updateQueue', args, 15000).then((outcome: RpcCallOutcome) => {
+      const acceptedRemoval: boolean = queueRemoveReceiptConfirmsAccepted(outcome.ok, outcome.value);
+      if (acceptedRemoval) {
+        // MF-2 D2: a Host-confirmed accepted removal ends the exact queued-send
+        // guard for the origin session even if Back/openHistory/reset already
+        // invalidated this view token while the page is still live. The helper
+        // only touches composerPending/attachment attempts for that
+        // session+rpcId and then remembers/flushes that state; unrelated queue
+        // view fields must stay untouched when the view has moved on.
+        // A disposed page must not run that release or write its dead map into
+        // the shared memory handoff/vault: a replacement page can already own
+        // a newer snapshot for the same login. This late path yields before
+        // any mutation; cross-page release remains unresolved for now.
+        if (this.disposed) {
+          return;
+        }
+        this.releaseQueueGuardAfterConfirmedRemoval(sessionId, item.rpcId);
+        if (this.historySessionId !== sessionId || this.screen !== 'history'
+          || removeToken !== this.composerQueueRemoveToken) {
+          return;
+        }
+        this.composerQueueRemovingId = '';
+        this.composerQueueNote = '已移除排队项（Host 已确认）。';
+        this.refreshComposerQueue(sessionId);
+        this.scheduleComposerQueueRefresh(sessionId, 600);
+        return;
+      }
+      // Failed, malformed and non-accepted receipts are view-scoped: they may
+      // update the still-current view error/removing state but never release
+      // a guard or alter another view after navigation.
       if (this.disposed || this.historySessionId !== sessionId || this.screen !== 'history'
         || removeToken !== this.composerQueueRemoveToken) {
         return;
@@ -6785,17 +6884,9 @@ export struct NativeWorkspacePage {
         this.refreshComposerQueue(sessionId);
         return;
       }
-      if (!parseQueueRemoveAccepted(outcome.value)) {
-        this.composerQueueRemovingId = '';
-        this.composerQueueError = '移除回执异常（缺少 accepted:true）。已重读队列，不自动重试。';
-        this.refreshComposerQueue(sessionId);
-        return;
-      }
       this.composerQueueRemovingId = '';
-      this.composerQueueNote = '已移除排队项（Host 已确认）。';
-      this.releaseQueueGuardAfterConfirmedRemoval(sessionId, item.rpcId);
+      this.composerQueueError = '移除回执异常（缺少 accepted:true）。已重读队列，不自动重试。';
       this.refreshComposerQueue(sessionId);
-      this.scheduleComposerQueueRefresh(sessionId, 600);
     }).catch(() => {
       if (this.disposed || this.historySessionId !== sessionId || this.screen !== 'history'
         || removeToken !== this.composerQueueRemoveToken) {
@@ -6810,15 +6901,19 @@ export struct NativeWorkspacePage {
   /**
    * Host confirmation that this exact queued item was removed ends the
    * request guard: no user/message will arrive for it. It applies to every
-   * durable queued phase, including an `unconfirmed` guard rehydrated after
-   * remount/cold start (or a posting attempt whose HTTP receipt was lost).
+   * durable phase, including an `unconfirmed` guard rehydrated after
+   * remount/cold start (or a posting attempt whose HTTP receipt was lost), and
+   * even when the local `queued` guess was false (composerTurnRunning
+   * can lag while the Host enqueues every prompt mode:'queue'). The exact
+   * non-empty rpcId is the identity; a queue row without rpcId cannot match,
+   * and no text/position guess is made, so that guard stays in place.
    * Acceptance into the queue alone is NOT enough (see dispatchComposerPrompt).
    * Unknown/other rpcIds are a no-op; the ordinary reconciliation path stays
    * authoritative.
    */
   private releaseQueueGuardAfterConfirmedRemoval(sessionId: string, rpcId: string): void {
     const pending: ComposerSessionPending = composerStateFor(this.composerPending, sessionId);
-    if (!isDurableSendPhase(pending.phase) || !pending.queued || pending.requestId.length === 0
+    if (!isDurableSendPhase(pending.phase) || pending.requestId.length === 0
       || pending.requestId !== rpcId) {
       return;
     }

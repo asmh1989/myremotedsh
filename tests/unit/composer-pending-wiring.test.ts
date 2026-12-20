@@ -172,7 +172,9 @@ test('P2-04 pending wiring: UI derives send/stop/queue labels from the per-sessi
   const remove: string = methodBody(page, 'private removeQueuedItem(');
   assert.ok(remove.includes('this.releaseQueueGuardAfterConfirmedRemoval(sessionId, item.rpcId);'));
   const helper: string = methodBody(page, 'private releaseQueueGuardAfterConfirmedRemoval(');
-  assert.ok(helper.includes('!isDurableSendPhase(pending.phase) || !pending.queued'));
+  assert.ok(helper.includes('!isDurableSendPhase(pending.phase) || pending.requestId.length === 0'));
+  assert.equal(helper.includes('!pending.queued'), false,
+    'the local queued guess is not the identity; a Host-confirmed removal uses the exact rpcId');
   assert.ok(helper.includes('pending.requestId !== rpcId'));
   assert.ok(helper.includes('releaseQueuedSend('));
   assert.ok(helper.includes('this.flushPersistedDrafts()'));

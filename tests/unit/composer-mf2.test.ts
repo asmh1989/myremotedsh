@@ -42,6 +42,13 @@ import {
 } from '../../app/entry/src/main/ets/core/composer/composer-memory.ts';
 import { userMessageHasRpcId } from '../../app/entry/src/main/ets/core/composer/composer.ts';
 import type { SessionEventRecord } from '../../app/entry/src/main/ets/core/protocol/history.ts';
+import {
+  beginComposerSendSave,
+  deferComposerDraftFlush,
+  emptyComposerDraftFlushBarrier,
+  endComposerSendSave,
+} from '../../app/entry/src/main/ets/core/composer/composer-draft-save.ts';
+import type { ComposerDraftFlushBarrier } from '../../app/entry/src/main/ets/core/composer/composer-draft-save.ts';
 
 const UNSAFE: string = '发送结果待确认：未确认前不会重发。';
 
@@ -486,4 +493,109 @@ test('MF-2 A5: stale markers cannot override a newer attempt; queue acceptance s
   assert.equal(composerStateFor(released, 's').phase, 'idle');
   assert.equal(persistedSends(released).length, 0);
   assert.equal(releaseQueuedSend(released, 's', 'r-q', 1), released);
+});
+
+test('MF-2 D1 regression: a flush deferred during a failed marker save persists the post-failure state, never the marker', () => {
+  const sessionId: string = 'session-mf2-d1';
+  const text: string = 'MF-2 D1 marker must not outlive its failed save';
+  const version: string = 'v-d1';
+  const drafts: ComposerJournalDraft[] = [draft(sessionId, text, version)];
+  let pending: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), sessionId, 'rpc-d1', text, false, version);
+  const markerSnapshot: string = diskSnapshot(drafts, pending);
+  assert.ok(markerSnapshot.includes('rpc-d1'));
+
+  // Send starts: its marker save is the barrier. While it is unresolved,
+  // Back / aboutToDisappear / a timer flush only marks the flush pending; no
+  // second snapshot captured from posting state is queued.
+  let barrier: ComposerDraftFlushBarrier = beginComposerSendSave(emptyComposerDraftFlushBarrier());
+  barrier = deferComposerDraftFlush(barrier);
+  assert.equal(barrier.sendSavesInFlight, 1);
+  assert.equal(barrier.flushPending, true);
+
+  // The save resolves false: the page marks this exact attempt failed (not a
+  // durable phase), asks the barrier for the cleanup flush, and the fresh
+  // snapshot is rebuilt from current state -> no marker.
+  pending = markSendOutcome(pending, sessionId, 'rpc-d1', 1, 'failed', 'save false');
+  const failed: ComposerDraftFlushBarrier = deferComposerDraftFlush(barrier);
+  const ended = endComposerSendSave(failed, true);
+  assert.equal(ended.flush, true);
+  const cleanup: string = diskSnapshot(drafts, pending);
+  assert.equal(cleanup.includes('rpc-d1'), false);
+  assert.equal(composerJournalDraftFor(rebuildPage(cleanup).drafts, sessionId)?.version, version,
+    'the draft survives as an ordinary, retryable draft');
+  assert.equal(rebuildPage(cleanup).pending.length, 0,
+    'cold start must not restore an unconfirmed guard for a request that never left the device');
+  // Control: writing the captured posting snapshot would have left the false guard.
+  assert.equal(rebuildPage(markerSnapshot).pending.length, 1);
+
+  // Same conclusion for a rejected save (also handled as failed + cleanup).
+  const rejected = endComposerSendSave(deferComposerDraftFlush(beginComposerSendSave(emptyComposerDraftFlushBarrier())), true);
+  assert.equal(rejected.flush, true);
+});
+
+test('MF-2 D1 regression: another session\'s successful snapshot that captured A posting is cleaned once A failed', () => {
+  const sessionA: string = 'session-mf2-d1-a';
+  const sessionB: string = 'session-mf2-d1-b';
+  let pending: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), sessionA, 'rpc-d1-a', 'A text', false, 'v-a');
+  let barrier: ComposerDraftFlushBarrier = beginComposerSendSave(emptyComposerDraftFlushBarrier());
+  // B sends while A's marker save is unresolved; B's snapshot is captured from
+  // the map where BOTH sessions are posting.
+  pending = beginSend(pending, sessionB, 'rpc-d1-b', 'B text', true, 'v-b');
+  const bothPostingSnapshot: string = diskSnapshot(
+    [draft(sessionA, 'A text', 'v-a'), draft(sessionB, 'B text', 'v-b')], pending);
+  assert.ok(bothPostingSnapshot.includes('rpc-d1-a'));
+  barrier = beginComposerSendSave(barrier);
+
+  // A's save returns false -> A becomes failed; B's save is still unresolved.
+  pending = markSendOutcome(pending, sessionA, 'rpc-d1-a', 1, 'failed', 'save false');
+  const first = endComposerSendSave(barrier, true);
+  assert.equal(first.flush, false, 'must not write while B still holds the captured A marker snapshot');
+  assert.equal(first.barrier.flushPending, true);
+  // B's save succeeded and wrote bothPostingSnapshot (including A's marker).
+  // The barrier now drains and the page flushes current state once.
+  const second = endComposerSendSave(first.barrier, false);
+  assert.equal(second.flush, true);
+  const cleanup: string = diskSnapshot(
+    [draft(sessionA, 'A text', 'v-a'), draft(sessionB, 'B text', 'v-b')], pending);
+  assert.equal(cleanup.includes('rpc-d1-a'), false, 'the failed A marker is cleaned');
+  assert.ok(cleanup.includes('rpc-d1-b'), 'B still posting keeps its marker');
+  const rebuilt = rebuildPage(cleanup);
+  assert.equal(composerStateFor(rebuilt.pending, sessionA).phase, 'idle');
+  assert.equal(composerStateFor(rebuilt.pending, sessionB).phase, 'unconfirmed');
+});
+
+test('MF-2 D2 regression: a confirmed removal releases only the exact durable queued attempt; late outcomes are inert', () => {
+  let pending: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), 's', 'rpc-q', 'queued', true, 'vq', true);
+  pending = markSendOutcome(pending, 's', 'rpc-q', 1, 'uncertain', 'lost receipt');
+  assert.equal(releaseQueuedSend(pending, 'other-session', 'rpc-q', 1), pending);
+  assert.equal(releaseQueuedSend(pending, 's', 'rpc-other', 1), pending);
+  assert.equal(releaseQueuedSend(pending, 's', '', 1), pending,
+    'a queue row without rpcId cannot be matched safely (no text/position guessing)');
+  assert.equal(releaseQueuedSend(pending, 's', 'rpc-q', 2), pending);
+  const released: ComposerPendingMap = releaseQueuedSend(pending, 's', 'rpc-q', 1);
+  assert.equal(composerStateFor(released, 's').phase, 'idle');
+  assert.equal(hasDurableComposerSend(released), false);
+  // The original HTTP outcome may still arrive after the Host-confirmed
+  // removal already released the attempt; none of it may resurrect the guard.
+  assert.equal(markSendOutcome(released, 's', 'rpc-q', 1, 'accepted'), released);
+  assert.equal(markSendOutcome(released, 's', 'rpc-q', 1, 'failed', 'late failure'), released);
+  assert.equal(markSendOutcome(released, 's', 'rpc-q', 1, 'uncertain', 'late unknown'), released);
+
+  // MF-2 F2: the local queued flag is only a composerTurnRunning guess. A
+  // Host-confirmed removal of this exact rpcId may release a durable attempt
+  // whose queued flag was false, but never another rpcId/attempt/session.
+  let nonQueued: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), 's', 'rpc-nq', 'normal', false, 'vn');
+  nonQueued = markSendOutcome(nonQueued, 's', 'rpc-nq', 1, 'uncertain', 'lost receipt');
+  assert.equal(releaseQueuedSend(nonQueued, 's', 'rpc-other', 1), nonQueued);
+  assert.equal(releaseQueuedSend(nonQueued, 's', 'rpc-nq', 2), nonQueued);
+  assert.equal(composerStateFor(releaseQueuedSend(nonQueued, 's', 'rpc-nq', 1), 's').phase, 'idle');
+  let queued: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), 's', 'rpc-new', 'newer queued', true, 'vnq');
+  queued = markSendOutcome(queued, 's', 'rpc-new', 1, 'accepted');
+  assert.equal(releaseQueuedSend(queued, 's', 'rpc-q', 1), queued,
+    'a late removal for an older rpcId must not release the newer attempt');
 });

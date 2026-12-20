@@ -17,5 +17,9 @@ test('queue remove receipts use a token so a late response cannot write a re-ope
   assert.ok(removeStart >= 0 && removeEnd > removeStart);
   const removeSource = source.slice(removeStart, removeEnd);
   assert.match(removeSource, /const removeToken: number = this\.composerQueueRemoveToken;/);
-  assert.equal((removeSource.match(/removeToken !== this\.composerQueueRemoveToken/g) ?? []).length, 2);
+  // MF-2 D2 adds an early, receipt-only accepted branch: it releases the
+  // origin-session guard before the view-token check, then still uses the
+  // token for every view field. Failed/malformed receipts and the catch stay
+  // behind the token too (three guarded view paths in total).
+  assert.equal((removeSource.match(/removeToken !== this\.composerQueueRemoveToken/g) ?? []).length, 3);
 });

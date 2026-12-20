@@ -16,6 +16,7 @@ import {
   queueItemAccessibilityText,
   queueItemPreview,
   queuePlacementLabel,
+  queueRemoveReceiptConfirmsAccepted,
 } from '../../app/entry/src/main/ets/core/composer/composer-queue.ts';
 import type {
   ComposerQueueItem,
@@ -248,4 +249,18 @@ test('P2-04f: canSteerQueueItem only offers steer for a running turn next-turn (
   assert.equal(canSteerQueueItem(item({ placement: 'context' }), true), false);
   assert.equal(canSteerQueueItem(item({ placement: '' }), true), false);
   assert.equal(canSteerQueueItem(item({ placement: 'queued', id: '' }), true), true);
+});
+
+test('MF-2 D2: only ok + accepted:true confirms a queue removal; errors and malformed receipts never do', () => {
+  assert.equal(queueRemoveReceiptConfirmsAccepted(true, { accepted: true }), true);
+  assert.equal(queueRemoveReceiptConfirmsAccepted(true, { accepted: false }), false);
+  assert.equal(queueRemoveReceiptConfirmsAccepted(true, { accepted: 'true' }), false);
+  assert.equal(queueRemoveReceiptConfirmsAccepted(true, { accepted: 1 }), false);
+  assert.equal(queueRemoveReceiptConfirmsAccepted(true, {}), false);
+  assert.equal(queueRemoveReceiptConfirmsAccepted(true, null), false);
+  assert.equal(queueRemoveReceiptConfirmsAccepted(true, undefined), false);
+  assert.equal(queueRemoveReceiptConfirmsAccepted(true, []), false);
+  assert.equal(queueRemoveReceiptConfirmsAccepted(false, { accepted: true }), false,
+    'an error outcome is never a confirmed removal even if its value carries accepted:true');
+  assert.equal(queueRemoveReceiptConfirmsAccepted(false, null), false);
 });

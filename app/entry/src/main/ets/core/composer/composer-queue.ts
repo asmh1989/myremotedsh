@@ -307,6 +307,20 @@ export function parseQueueRemoveAccepted(raw: Object | null | undefined): boolea
   return dto.accepted === true;
 }
 
+/**
+ * MF-2 D2: only an ok RPC whose value carries the explicit `{accepted:true}`
+ * contract confirms an updateQueue removal. This is the ONLY receipt allowed
+ * to release the origin session's queued-send guard, and it does so even when
+ * the originating view has moved on. Failed/malformed receipts stay
+ * view-scoped (they must not alter another view or guard state).
+ */
+export function queueRemoveReceiptConfirmsAccepted(
+  ok: boolean,
+  raw: Object | null | undefined,
+): boolean {
+  return ok && parseQueueRemoveAccepted(raw);
+}
+
 /** Strict receipt check for updateQueue steer: only {accepted:true} confirms. */
 export function parseQueueSteerAccepted(raw: Object | null | undefined): boolean {
   return parseQueueRemoveAccepted(raw);

@@ -557,12 +557,20 @@ test('composer-pending: only a confirmed explicit queue removal releases a queue
   assert.equal(releaseQueuedSend(map, 'sess-b', 'req-q1', 1), map);
   assert.equal(releaseQueuedSend(map, 'sess-a', 'req-q1', 1).length, 1);
 
-  // A normal (non-queue) accepted send can never use the queue escape hatch.
+  // MF-2 F2: queued=false is only the page's local composerTurnRunning guess
+  // (prompt args always use mode:'queue', so the Host may have enqueued it).
+  // A Host-confirmed removal of this exact requestId releases the durable
+  // attempt even with that flag false; stale sessions/rpcIds/attempts still
+  // cannot release it.
   let normal: ComposerPendingMap = beginSend(emptyComposerPendingMap(), 'sess-a', 'req-n1', 'normal');
   assert.equal(composerStateFor(normal, 'sess-a').queued, false);
   normal = markSendOutcome(normal, 'sess-a', 'req-n1', 1, 'accepted');
-  assert.equal(releaseQueuedSend(normal, 'sess-a', 'req-n1', 1), normal, 'normal accepted stays locked');
-  assert.equal(canSendForSession(composerStateFor(normal, 'sess-a'), 'normal'), false);
+  assert.equal(releaseQueuedSend(normal, 'sess-a', 'other', 1), normal);
+  assert.equal(releaseQueuedSend(normal, 'sess-a', 'req-n1', 2), normal);
+  assert.equal(releaseQueuedSend(normal, 'sess-b', 'req-n1', 1), normal);
+  const normalReleased: ComposerPendingMap = releaseQueuedSend(normal, 'sess-a', 'req-n1', 1);
+  assert.equal(composerStateFor(normalReleased, 'sess-a').phase, 'idle');
+  assert.equal(canSendForSession(composerStateFor(normalReleased, 'sess-a'), 'normal'), true);
 
   // The page calls this reducer only after Host confirms removal of this item.
   const released: ComposerPendingMap = releaseQueuedSend(map, 'sess-a', 'req-q1', 1);

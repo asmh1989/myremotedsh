@@ -685,8 +685,14 @@ export function clearStopFeedback(map: ComposerPendingMap, sessionId: string): C
  * original HTTP receipt is still unknown. Therefore every durable queued
  * phase (posting/accepted/uncertain/unconfirmed) with this exact requestId +
  * attempt can be released to idle (queued=false, send fields cleared, attempt
- * kept monotonic); anything else is a no-op. The page invokes this only after
- * a matching `{accepted:true}` removal receipt. Stop fields are untouched.
+ * kept monotonic); anything else is a no-op. `queued` is only the page's local
+ * `composerTurnRunning` guess at send time; prompt args always use
+ * mode:'queue', so the Host may enqueue while that guess was false. The
+ * non-empty requestId is the identity, not the local queued flag. The page
+ * invokes this only after a matching `{accepted:true}` removal receipt; a
+ * failed/uncertain/malformed receipt never calls it, and a queue row without
+ * rpcId cannot match (no text/position guessing -> guard stays). Stop fields
+ * are untouched.
  */
 export function releaseQueuedSend(
   map: ComposerPendingMap,
@@ -695,7 +701,7 @@ export function releaseQueuedSend(
   attempt: number,
 ): ComposerPendingMap {
   const current: ComposerSessionPending = composerStateFor(map, sessionId);
-  if (!isDurableSendPhase(current.phase) || !current.queued || current.requestId.length === 0
+  if (!isDurableSendPhase(current.phase) || current.requestId.length === 0
     || current.requestId !== requestId || current.attempt !== attempt) {
     return map;
   }

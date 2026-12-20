@@ -249,3 +249,103 @@ test('MF-2 store: journal write is serialized per login and duplicate callbacks 
   assert.ok(queue.includes('const run: Promise<void> = base.then(work, work);'),
     'per-login writes must stay FIFO so a delayed old snapshot cannot jump the queued marker');
 });
+
+test('MF-2 D1 page: the send-marker save barrier defers flushes; both save settlement paths rebuild a fresh snapshot', () => {
+  const page: string = read(PAGE);
+  const flush: string = methodBody(page, 'private flushPersistedDrafts(): void {');
+  const barrierAt: number = flush.indexOf('this.draftFlushBarrier.sendSavesInFlight > 0');
+  assert.ok(barrierAt >= 0, 'flushPersistedDrafts must check the send-save barrier');
+  assert.ok(barrierAt < flush.indexOf('this.persistedComposerJournal()'),
+    'no snapshot may be built/queued from posting state while the send save is unresolved');
+  assert.ok(barrierAt < flush.indexOf('beginDraftSave('));
+  const barrierReturn: number = flush.indexOf('return;', barrierAt);
+  assert.ok(flush.slice(barrierAt, barrierReturn).includes('deferComposerDraftFlush(this.draftFlushBarrier)'),
+    'a flush during the barrier is remembered, not discarded');
+  assert.equal(flush.slice(0, barrierAt).includes('saveJournal('), false,
+    'no save may be queued before the barrier check');
+
+  const send: string = methodBody(page, 'private sendComposer(): void {');
+  const beginAt: number = send.indexOf('this.draftFlushBarrier = beginComposerSendSave(this.draftFlushBarrier);');
+  const saveAt: number = send.indexOf('this.draftStore.saveJournal(captureLoginTag, candidateJournal)');
+  assert.ok(beginAt >= 0 && beginAt < saveAt,
+    'the barrier must be active before the marker save is queued');
+  assert.ok(send.includes('let sendSaveSettled: boolean = false;'));
+  assert.equal((send.match(/if \(!sendSaveSettled\) \{/g) || []).length, 2,
+    'resolve and reject paths must settle the barrier exactly once');
+  assert.equal((send.match(/endComposerSendSave\(this\.draftFlushBarrier, flushAfter\)/g) || []).length, 2);
+  assert.ok(send.includes('this.draftFlushBarrier = ended.barrier;'));
+  assert.ok(send.includes('if (ended.flush && identitySame && !this.disposed) {'));
+  assert.ok(send.includes('const ended: ComposerDraftFlushEnd = endComposerSendSave(this.draftFlushBarrier, flushAfter);'));
+
+  const notOkAt: number = send.indexOf('if (!ok) {');
+  assert.ok(notOkAt > saveAt);
+  const notOkBlock: string = send.slice(notOkAt, send.indexOf('return;', notOkAt));
+  assert.ok(notOkBlock.includes('flushAfter = true;'),
+    'a save resolving false must request the post-barrier cleanup flush even if the page changed');
+  assert.ok(notOkBlock.includes('this.abortUnsentComposerSend('));
+  assert.equal(notOkBlock.includes('this.flushPersistedDrafts();'), false,
+    'the cleanup flush waits for the barrier instead of racing the unresolved save');
+
+  const catchAt: number = send.indexOf('}).catch(() => {');
+  assert.ok(catchAt > notOkAt);
+  const catchBody: string = send.slice(catchAt);
+  assert.ok(catchBody.indexOf('if (sendSaveSettled) {') >= 0,
+    'a handler exception after the save settled must not be treated as a save rejection');
+  assert.ok(catchBody.includes('flushAfter = true;'), 'a rejected save must also request the cleanup flush');
+  assert.ok(catchBody.includes("'未发送：未决发送标记写入异常，本次没有发出请求。原文已保留，请重试。', false);"));
+  assert.ok(catchBody.includes('if (!sendSaveSettled) {'));
+  assert.equal((send.match(/this\.flushPersistedDrafts\(\);/g) || []).length, 2,
+    'only the resolved and rejected finally blocks flush, after the barrier drains');
+});
+
+test('MF-2 D2 page: Host-confirmed accepted removal releases the exact queued guard before view-token checks; other receipts stay view-scoped', () => {
+  const page: string = read(PAGE);
+  const remove: string = methodBody(page, 'private removeQueuedItem(');
+  const acceptedAt: number = remove.indexOf('queueRemoveReceiptConfirmsAccepted(outcome.ok, outcome.value)');
+  const releaseAt: number = remove.indexOf('this.releaseQueueGuardAfterConfirmedRemoval(sessionId, item.rpcId);');
+  const disposedGuardAt: number = remove.indexOf('if (this.disposed) {', acceptedAt);
+  const firstViewGuard: number = remove.indexOf(
+    "if (this.historySessionId !== sessionId || this.screen !== 'history'", releaseAt);
+  assert.ok(acceptedAt >= 0, 'the accepted receipt must be classified through the ok+accepted helper');
+  assert.ok(disposedGuardAt > acceptedAt && disposedGuardAt < releaseAt,
+    'a disposed page must yield before release/remember/flush (shared memory/vault may belong to a replacement page)');
+  const disposedBlock: string = remove.slice(disposedGuardAt, remove.indexOf('}', disposedGuardAt));
+  assert.ok(disposedBlock.includes('return;'));
+  assert.equal(disposedBlock.includes('releaseQueueGuardAfterConfirmedRemoval'), false,
+    'the disposed branch must not release');
+  assert.equal(disposedBlock.includes('rememberComposerState'), false);
+  assert.equal(disposedBlock.includes('flushPersistedDrafts'), false);
+  assert.ok(releaseAt > acceptedAt, 'the accepted branch must release the queued guard');
+  assert.ok(firstViewGuard > releaseAt,
+    'a live same-page navigation still releases before the view token/screen check');
+  const acceptedBlock: string = remove.slice(releaseAt, remove.indexOf('return;', releaseAt));
+  assert.ok(acceptedBlock.includes('historySessionId !== sessionId'));
+  assert.ok(acceptedBlock.includes("this.screen !== 'history'"));
+  assert.ok(acceptedBlock.includes('removeToken !== this.composerQueueRemoveToken'),
+    'view updates after a live accepted removal remain token-scoped');
+  assert.ok(remove.slice(firstViewGuard, firstViewGuard + 140).includes('removeToken !== this.composerQueueRemoveToken'));
+  assert.equal(remove.slice(acceptedAt, releaseAt).includes('composerQueueNote'), false);
+  assert.equal(remove.slice(acceptedAt, releaseAt).includes('composerQueueRemovingId'), false);
+  assert.equal((remove.match(/releaseQueueGuardAfterConfirmedRemoval\(/g) || []).length, 1,
+    'failed/malformed/non-accepted and rejected receipts must not release guard state');
+  const afterFirstGuard: string = remove.slice(firstViewGuard);
+  assert.ok(afterFirstGuard.includes('if (!outcome.ok) {'));
+  assert.ok(afterFirstGuard.includes("移除回执异常（缺少 accepted:true）"));
+  const catchAt: number = remove.indexOf('}).catch(() => {');
+  assert.ok(catchAt > firstViewGuard);
+  assert.equal(remove.slice(catchAt).includes('releaseQueueGuardAfterConfirmedRemoval('), false);
+  assert.equal(remove.includes('parseQueueRemoveAccepted'), false,
+    'the page must not use the raw parser without the outcome.ok conjunction');
+
+  const helper: string = methodBody(page, 'private releaseQueueGuardAfterConfirmedRemoval(');
+  assert.ok(helper.includes('isDurableSendPhase(pending.phase)'));
+  assert.equal(helper.includes('!pending.queued'), false,
+    'a stale local queued guess must not prevent release on the exact confirmed rpcId');
+  assert.ok(helper.includes('pending.requestId !== rpcId'));
+  assert.ok(helper.includes('releaseQueuedSend('));
+  assert.ok(helper.includes('pending.requestId, pending.attempt'));
+  assert.ok(helper.indexOf('releaseQueuedSend(') < helper.indexOf('this.takeAttachmentAttempt('),
+    'only a reducer-confirmed release settles the attachment attempt');
+  assert.ok(helper.includes('this.rememberComposerState();'));
+  assert.ok(helper.includes('this.flushPersistedDrafts();'));
+});

@@ -373,3 +373,65 @@ export function composerDraftSaveFooterText(
   }
   return '本机保存已开启 · 正在保存本机草稿…（尚未写入本机）';
 }
+
+/**
+ * MF-2 D1: page-level barrier for journal snapshots while a send's marker
+ * save is unresolved.
+ *
+ * The marker save is the save-before-send barrier. A draft flush started
+ * while that save is in flight would capture the still-posting pending map
+ * and be queued behind it in the store's FIFO. If the first save resolves
+ * false/rejects, that queued snapshot could still write the marker for a
+ * request that was never dispatched. Therefore any ordinary flush requested
+ * while one or more send-marker saves are unresolved is remembered, not
+ * queued. When the last send save settles, the page rebuilds the snapshot
+ * from the current (already-failed/no-marker) state and flushes once.
+ *
+ * Pure and tiny so the interleaving (including two sessions' sends, Back or
+ * unmount flushes) is unit-testable without a page or storage.
+ */
+export interface ComposerDraftFlushBarrier {
+  readonly sendSavesInFlight: number;
+  readonly flushPending: boolean;
+}
+
+export interface ComposerDraftFlushEnd {
+  readonly barrier: ComposerDraftFlushBarrier;
+  /** True when the page should flush a fresh snapshot now. */
+  readonly flush: boolean;
+}
+
+export function emptyComposerDraftFlushBarrier(): ComposerDraftFlushBarrier {
+  return { sendSavesInFlight: 0, flushPending: false };
+}
+
+/** A send's saveJournal(marker snapshot) is about to be queued. */
+export function beginComposerSendSave(barrier: ComposerDraftFlushBarrier): ComposerDraftFlushBarrier {
+  return { sendSavesInFlight: barrier.sendSavesInFlight + 1, flushPending: barrier.flushPending };
+}
+
+/** An ordinary flush was requested while a send-marker save is unresolved. */
+export function deferComposerDraftFlush(barrier: ComposerDraftFlushBarrier): ComposerDraftFlushBarrier {
+  if (barrier.sendSavesInFlight === 0 || barrier.flushPending) {
+    return barrier;
+  }
+  return { sendSavesInFlight: barrier.sendSavesInFlight, flushPending: true };
+}
+
+/**
+ * One send-marker save settled (resolved true/false or rejected). `requestFlush`
+ * is true when the caller knows the captured state may still be on disk or a
+ * queued snapshot captured while posting may have written. The flush is
+ * released only after every in-flight send save has settled, and only once.
+ */
+export function endComposerSendSave(
+  barrier: ComposerDraftFlushBarrier,
+  requestFlush: boolean,
+): ComposerDraftFlushEnd {
+  const inFlight: number = barrier.sendSavesInFlight > 0 ? barrier.sendSavesInFlight - 1 : 0;
+  const pending: boolean = barrier.flushPending || requestFlush;
+  if (inFlight > 0) {
+    return { barrier: { sendSavesInFlight: inFlight, flushPending: pending }, flush: false };
+  }
+  return { barrier: { sendSavesInFlight: 0, flushPending: false }, flush: pending };
+}

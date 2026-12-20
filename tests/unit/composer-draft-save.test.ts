@@ -2,12 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  beginComposerSendSave,
   beginDraftClear,
   beginDraftSave,
   composerDraftSaveFooterText,
+  deferComposerDraftFlush,
   disableDraftSave,
+  emptyComposerDraftFlushBarrier,
   emptyComposerDraftSaveState,
   enableDraftSave,
+  endComposerSendSave,
   markDraftClearFailed,
   markDraftClearSucceeded,
   markDraftLoadFailed,
@@ -16,7 +20,10 @@ import {
   markDraftSaveFailed,
   markDraftSaved,
 } from '../../app/entry/src/main/ets/core/composer/composer-draft-save.ts';
-import type { ComposerDraftSaveState } from '../../app/entry/src/main/ets/core/composer/composer-draft-save.ts';
+import type {
+  ComposerDraftFlushBarrier,
+  ComposerDraftSaveState,
+} from '../../app/entry/src/main/ets/core/composer/composer-draft-save.ts';
 
 const SAVED_PHRASE = '已加密保存本机';
 
@@ -272,4 +279,46 @@ test('P2-04 draft-save truth: no save starts over an in-flight load; the merged 
   assert.notEqual(started, merged);
   const done: ComposerDraftSaveState = markDraftSaved(started, started.revision, started.saveToken);
   assert.ok(composerDraftSaveFooterText(done, 3).includes(SAVED_PHRASE));
+});
+
+test('MF-2 D1: a flush requested while a send-marker save is unresolved is deferred, not queued', () => {
+  const idle: ComposerDraftFlushBarrier = emptyComposerDraftFlushBarrier();
+  assert.equal(deferComposerDraftFlush(idle), idle, 'nothing is deferred without an in-flight send save');
+
+  let barrier: ComposerDraftFlushBarrier = beginComposerSendSave(idle);
+  assert.equal(barrier.sendSavesInFlight, 1);
+  const deferred: ComposerDraftFlushBarrier = deferComposerDraftFlush(barrier);
+  assert.equal(deferred.sendSavesInFlight, 1);
+  assert.equal(deferred.flushPending, true);
+  assert.equal(deferComposerDraftFlush(deferred), deferred, 'a pending flush is idempotent');
+
+  // The save resolved false (or rejected): the page asks for the cleanup flush
+  // and the barrier releases it exactly once after draining.
+  const failed = endComposerSendSave(deferred, true);
+  assert.equal(failed.flush, true);
+  assert.equal(failed.barrier.sendSavesInFlight, 0);
+  assert.equal(failed.barrier.flushPending, false);
+  assert.equal(endComposerSendSave(failed.barrier, false).flush, false);
+
+  // A successful send save with no deferred/cleanup request does not write.
+  assert.equal(endComposerSendSave(beginComposerSendSave(idle), false).flush, false);
+  // Back/unmount deferred a flush; even a successful save must still release it.
+  const deferredSuccess = endComposerSendSave(deferComposerDraftFlush(beginComposerSendSave(idle)), false);
+  assert.equal(deferredSuccess.flush, true);
+  assert.equal(deferredSuccess.barrier.flushPending, false);
+});
+
+test('MF-2 D1: the barrier waits for every in-flight send save before flushing once', () => {
+  let barrier: ComposerDraftFlushBarrier = beginComposerSendSave(emptyComposerDraftFlushBarrier());
+  barrier = beginComposerSendSave(barrier); // another session's marker save
+  const first = endComposerSendSave(barrier, true); // first marker save failed
+  assert.equal(first.flush, false, 'the second send save still holds a snapshot captured while posting');
+  assert.equal(first.barrier.sendSavesInFlight, 1);
+  assert.equal(first.barrier.flushPending, true);
+  // The second save succeeds; the deferred flush is released only now, once.
+  const second = endComposerSendSave(first.barrier, false);
+  assert.equal(second.flush, true);
+  assert.equal(second.barrier.sendSavesInFlight, 0);
+  assert.equal(second.barrier.flushPending, false);
+  assert.equal(endComposerSendSave(second.barrier, false).flush, false);
 });

@@ -396,6 +396,34 @@ export function markSendOutcome(
 }
 
 /**
+ * MF-2 D1 disposed residual: at page teardown a still-posting attempt is
+ * definitely unsent only when its requestId was never handed to the prompt
+ * dispatch. A posting entry that was already dispatched may have an RPC in
+ * flight and must remain conservative. Mark only the undispatched posting
+ * entries failed (retryable, preserving text/attempt/draftVersion/flags) so a
+ * same-process remount cannot turn them into permanent unconfirmed guards.
+ * Accepted/uncertain/unconfirmed/failed/idle entries and dispatched posting
+ * entries stay unchanged.
+ */
+export function failUndispatchedPostingSends(
+  map: ComposerPendingMap,
+  dispatchedRequestIds: string[],
+  error: string,
+): ComposerPendingMap {
+  let next: ComposerPendingMap = map;
+  for (let i: number = 0; i < map.length; i++) {
+    const current: ComposerSessionPending = map[i];
+    if (current.phase !== 'posting' || current.requestId.length === 0
+      || dispatchedRequestIds.indexOf(current.requestId) >= 0) {
+      continue;
+    }
+    next = markSendOutcome(
+      next, current.sessionId, current.requestId, current.attempt, 'failed', error);
+  }
+  return next;
+}
+
+/**
  * The live/history window now contains the human `user/message` carrying this
  * prompt rpcId, so the Host demonstrably persisted the prompt. This is the only
  * way an `accepted` send is released (and it also resolves an in-flight or

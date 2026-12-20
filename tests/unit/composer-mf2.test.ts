@@ -21,6 +21,7 @@ import {
   composerSaveAllowsDispatch,
   composerStateFor,
   emptyComposerPendingMap,
+  failUndispatchedPostingSends,
   hasDurableComposerSend,
   isConsumedJournalSendInMemory,
   isDurableSendPhase,
@@ -566,6 +567,122 @@ test('MF-2 D1 regression: another session\'s successful snapshot that captured A
   const rebuilt = rebuildPage(cleanup);
   assert.equal(composerStateFor(rebuilt.pending, sessionA).phase, 'idle');
   assert.equal(composerStateFor(rebuilt.pending, sessionB).phase, 'unconfirmed');
+});
+
+test('MF-2 D1 disposed: only posting attempts never dispatched become failed; dispatched and settled phases stay untouched', () => {
+  const ERROR: string = '未发送：页面在保存完成前已离开，本次没有发出请求。原文已保留，请重新发送。';
+  let pending: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), 's-unsent', 'rpc-unsent', 'unsent text', true, 'v-unsent', true);
+  pending = beginSend(pending, 's-sent', 'rpc-sent', 'sent text', false, 'v-sent');
+  let accepted: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), 's-accepted', 'rpc-accepted', 'accepted text', false, 'v-accepted');
+  accepted = markSendOutcome(accepted, 's-accepted', 'rpc-accepted', 1, 'accepted');
+  let uncertain: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), 's-uncertain', 'rpc-uncertain', 'uncertain text', false, 'v-uncertain');
+  uncertain = markSendOutcome(
+    uncertain, 's-uncertain', 'rpc-uncertain', 1, 'uncertain', 'lost');
+  let unconfirmed: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), 's-unconfirmed', 'rpc-unconfirmed', 'maybe text', false, 'v-unconfirmed');
+  unconfirmed = markSendOutcome(unconfirmed, 's-unconfirmed', 'rpc-unconfirmed', 1, 'accepted');
+  unconfirmed = rehydrateComposerPendingForMount(unconfirmed, UNSAFE);
+  let failed: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), 's-failed', 'rpc-failed', 'failed text', false, 'v-failed');
+  failed = markSendOutcome(failed, 's-failed', 'rpc-failed', 1, 'failed', 'previous failure');
+  pending = pending.concat(accepted, uncertain, unconfirmed, failed);
+
+  const beforeUnsent: ComposerSessionPending = composerStateFor(pending, 's-unsent');
+  const next: ComposerPendingMap = failUndispatchedPostingSends(pending, ['rpc-sent'], ERROR);
+  assert.notEqual(next, pending, 'the undispatched posting entry was changed');
+  const unsent: ComposerSessionPending = composerStateFor(next, 's-unsent');
+  assert.equal(unsent.phase, 'failed');
+  assert.equal(unsent.requestId, beforeUnsent.requestId);
+  assert.equal(unsent.sentText, beforeUnsent.sentText, 'original text is preserved');
+  assert.equal(unsent.attempt, beforeUnsent.attempt);
+  assert.equal(unsent.draftVersion, beforeUnsent.draftVersion);
+  assert.equal(unsent.hadAttachments, true);
+  assert.equal(unsent.queued, true);
+  assert.equal(unsent.error, ERROR);
+  assert.equal(canSendForSession(unsent, 'unsent text'), true,
+    'a definitely unsent failed attempt is explicitly retryable');
+  assert.equal(composerStateFor(next, 's-sent').phase, 'posting',
+    'a dispatched posting attempt may have an RPC in flight and stays conservative');
+  for (const sessionId of ['s-accepted', 's-uncertain', 's-unconfirmed', 's-failed']) {
+    assert.equal(composerStateFor(next, sessionId), composerStateFor(pending, sessionId),
+      sessionId + ' must be untouched');
+  }
+  assert.equal(composerStateFor(pending, 's-unsent').phase, 'posting', 'input map is not mutated');
+  assert.equal(failUndispatchedPostingSends(next, ['rpc-sent'], ERROR), next,
+    'a second call is idempotent');
+  const remounted: ComposerPendingMap = rehydrateComposerPendingForMount(next, UNSAFE);
+  assert.equal(composerStateFor(remounted, 's-unsent').phase, 'failed',
+    'same-process remount keeps the definitely unsent attempt failed, not unconfirmed');
+  assert.equal(composerStateFor(remounted, 's-unsent').error, ERROR);
+  assert.equal(composerStateFor(remounted, 's-sent').phase, 'unconfirmed',
+    'a dispatched-in-flight posting attempt still rehydrates conservatively');
+  const cleanup: string = diskSnapshot(
+    [draft('s-unsent', 'unsent text', 'v-unsent')], next);
+  assert.equal(cleanup.includes('rpc-unsent'), false,
+    'a failed undispatched attempt has no durable marker');
+});
+
+test('MF-2 D1 disposed: failed memory is not overridden by a stale vault marker on the next page load', () => {
+  const ERROR: string = '未发送：页面在保存完成前已离开，本次没有发出请求。原文已保留，请重新发送。';
+  const sessionA: string = 'session-mf2-d1-dispose-a';
+  const sessionB: string = 'session-mf2-d1-dispose-b';
+  const drafts: ComposerJournalDraft[] = [
+    draft(sessionA, 'A text', 'v-dispose-a'),
+    draft(sessionB, 'B text', 'v-dispose-b'),
+  ];
+  let pending: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), sessionA, 'rpc-dispose-a', 'A text', false, 'v-dispose-a');
+  let barrier: ComposerDraftFlushBarrier = beginComposerSendSave(emptyComposerDraftFlushBarrier());
+  // B's journal snapshot is captured while A is still posting.
+  pending = beginSend(pending, sessionB, 'rpc-dispose-b', 'B text', true, 'v-dispose-b');
+  barrier = beginComposerSendSave(barrier);
+  assert.equal(barrier.sendSavesInFlight, 2);
+  const staleVault: string = diskSnapshot(drafts, pending);
+  assert.ok(staleVault.includes('rpc-dispose-a'));
+  assert.ok(staleVault.includes('rpc-dispose-b'));
+
+  // aboutToDisappear before either save settles and before either prompt was
+  // dispatched: both IDs are absent from the dispatched list. The memory
+  // remember that follows stores failed, not posting.
+  const failedAtDispose: ComposerPendingMap = failUndispatchedPostingSends(pending, [], ERROR);
+  assert.equal(composerStateFor(failedAtDispose, sessionA).phase, 'failed');
+  assert.equal(composerStateFor(failedAtDispose, sessionB).phase, 'failed');
+  const remounted: ComposerPendingMap = rehydrateComposerPendingForMount(failedAtDispose, UNSAFE);
+  assert.equal(composerStateFor(remounted, sessionA).phase, 'failed');
+  assert.equal(composerStateFor(remounted, sessionB).phase, 'failed');
+
+  // Vault load later returns the stale posting snapshot (B save wrote it).
+  // Mirror restorePersistedSendGuards: a non-idle current entry is never
+  // overwritten by a loaded send guard.
+  const parsed = parseComposerJournal(staleVault);
+  assert.equal(parsed.ok, true);
+  let afterLoad: ComposerPendingMap = remounted;
+  for (const send of parsed.state.sends) {
+    if (composerStateFor(afterLoad, send.sessionId).phase !== 'idle') {
+      continue;
+    }
+    let sentText: string = '';
+    const loadedDraft = composerJournalDraftFor(parsed.state.drafts, send.sessionId);
+    if (loadedDraft !== null && loadedDraft.version === send.draftVersion) {
+      sentText = loadedDraft.text;
+    }
+    afterLoad = restoreUnconfirmedSend(afterLoad, send, sentText, UNSAFE);
+  }
+  assert.equal(afterLoad, remounted, 'no stale vault guard overrides the failed memory entries');
+  assert.equal(composerStateFor(afterLoad, sessionA).phase, 'failed');
+  const cleanup: string = diskSnapshot(drafts, afterLoad);
+  assert.equal(cleanup.includes('rpc-dispose-a'), false,
+    'the next post-load schedule writes a marker-free journal for the unsent attempt');
+  assert.equal(cleanup.includes('rpc-dispose-b'), false);
+
+  // Control and remaining boundary: a fresh process (no process memory) that
+  // reads only the stale vault snapshot still rehydrates unconfirmed.
+  const trueColdVault = rebuildPage(staleVault);
+  assert.equal(composerStateFor(trueColdVault.pending, sessionA).phase, 'unconfirmed');
+  assert.equal(composerStateFor(trueColdVault.pending, sessionB).phase, 'unconfirmed');
 });
 
 test('MF-2 D2 regression: a confirmed removal releases only the exact durable queued attempt; late outcomes are inert', () => {

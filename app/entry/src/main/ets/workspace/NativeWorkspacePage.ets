@@ -158,6 +158,7 @@ import {
   composerSaveAllowsDispatch,
   composerStateFor,
   emptyComposerPendingMap,
+  failUndispatchedPostingSends,
   hasDurableComposerSend,
   isDurableSendPhase,
   isConsumedJournalSendInMemory,
@@ -718,6 +719,11 @@ export struct NativeWorkspacePage {
   // derive the visible session's phase/error/stop via composerStateFor().
   @State composerDraft: string = '';
   @State composerPending: ComposerPendingMap = emptyComposerPendingMap();
+  // MF-2 D1 disposed residual: requestIds already handed to the prompt RPC
+  // dispatch. Only still-posting entries absent from this list are certainly
+  // unsent and may become failed when the page disappears; dispatched ones
+  // stay conservative because an outcome can still be in flight.
+  private dispatchedComposerRequestIds: string[] = [];
   @State composerTurnRunning: boolean = false;
   // Page-local transient confirmation banner (e.g. rpcId reconcile note).
   @State composerNotice: string = '';
@@ -1330,6 +1336,7 @@ export struct NativeWorkspacePage {
 
   aboutToDisappear(): void {
     this.detachComposerQueueRemovalListener();
+    this.settleUnsentPostingOnDisappear();
     this.rememberComposerState();
     this.flushPersistedDrafts();
     this.clearDraftSaveTimer();
@@ -6336,6 +6343,41 @@ export struct NativeWorkspacePage {
     }
   }
 
+  /**
+   * MF-2 D1 disposed residual: before the final memory remember, move only
+   * still-posting attempts that were never handed to prompt dispatch to
+   * failed. Their save callback cannot dispatch after this page is disposed,
+   * so a same-process remount must not restore them as permanent unconfirmed
+   * guards. A dispatched posting attempt may have an RPC in flight and stays
+   * untouched. The failed attempt keeps its text and draft version for retry;
+   * only its exact attachment attempt is settled rejected.
+   */
+  private settleUnsentPostingOnDisappear(): void {
+    const before: ComposerPendingMap = this.composerPending;
+    const next: ComposerPendingMap = failUndispatchedPostingSends(
+      before, this.dispatchedComposerRequestIds,
+      '未发送：页面在保存完成前已离开，本次没有发出请求。原文已保留，请重新发送。');
+    if (next === before) {
+      return;
+    }
+    for (let i: number = 0; i < before.length; i++) {
+      const previous: ComposerSessionPending = before[i];
+      if (previous.phase !== 'posting') {
+        continue;
+      }
+      const after: ComposerSessionPending = composerStateFor(next, previous.sessionId);
+      if (after.phase !== 'failed') {
+        continue;
+      }
+      const ids: string[] = this.takeAttachmentAttempt(previous.sessionId, previous.requestId);
+      if (ids.length > 0) {
+        this.attachmentDrafts = settleDraftsRejected(
+          this.attachmentDrafts, ids, '', after.error);
+      }
+    }
+    this.composerPending = next;
+  }
+
   private sendComposer(): void {
     if (this.readLinkWriteFrozen()) {
       // P2-06 T4 write freeze: an entry-point refusal, not just a disabled
@@ -6626,6 +6668,13 @@ export struct NativeWorkspacePage {
     attachmentIds: string[],
     queueMode: boolean,
   ): void {
+    // MF-2 D1 disposed residual: record this dispatch before the RPC can be
+    // in flight. A posting entry in this list must stay conservative if the
+    // page disappears before the outcome callback.
+    if (this.dispatchedComposerRequestIds.indexOf(requestId) < 0) {
+      this.dispatchedComposerRequestIds =
+        this.dispatchedComposerRequestIds.concat([requestId]);
+    }
     hilog.info(DOMAIN, TAG, 'native composer prompt: session=%{public}s chars=%{public}d images=%{public}d requestId=%{public}s',
       sessionId, uiText.length, attachmentIds.length, requestId);
     sdk.call('session/prompt', args, 20000).then((outcome: RpcCallOutcome) => {

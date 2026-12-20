@@ -414,6 +414,34 @@ test('MF-2 D2 page: Host-confirmed accepted removal releases the exact queued gu
   assert.ok(helper.includes('return false;'));
 });
 
+test('MF-2 D1 disposed wiring: dispatch is recorded before the RPC; disappear settles only undispatched posting before remember', () => {
+  const page: string = read(PAGE);
+  const dispatch: string = methodBody(page, 'private dispatchComposerPrompt(');
+  const recordAt: number = dispatch.indexOf('this.dispatchedComposerRequestIds');
+  const callAt: number = dispatch.indexOf("sdk.call('session/prompt'");
+  assert.ok(recordAt >= 0 && recordAt < callAt,
+    'the requestId must be recorded before the prompt RPC can be in flight');
+  assert.ok(dispatch.includes('this.dispatchedComposerRequestIds.indexOf(requestId) < 0'));
+  assert.ok(dispatch.includes('this.dispatchedComposerRequestIds.concat([requestId])'));
+
+  const disappear: string = methodBody(page, 'aboutToDisappear(): void {');
+  const settleAt: number = disappear.indexOf('this.settleUnsentPostingOnDisappear();');
+  const rememberAt: number = disappear.indexOf('this.rememberComposerState();');
+  assert.ok(settleAt >= 0 && settleAt < rememberAt,
+    'the settled snapshot must be what remember/handoff stores on disappearance');
+
+  const helper: string = methodBody(page, 'private settleUnsentPostingOnDisappear(): void {');
+  assert.ok(helper.includes('failUndispatchedPostingSends('));
+  assert.ok(helper.includes('this.dispatchedComposerRequestIds'));
+  assert.ok(helper.includes("previous.phase !== 'posting'"));
+  assert.ok(helper.includes("after.phase !== 'failed'"));
+  assert.ok(helper.includes('this.takeAttachmentAttempt(previous.sessionId, previous.requestId)'));
+  assert.ok(helper.includes('settleDraftsRejected('));
+  assert.ok(helper.includes('this.composerPending = next;'));
+  assert.ok(helper.indexOf('failUndispatchedPostingSends(') < helper.indexOf('this.takeAttachmentAttempt('),
+    'attachment settlement follows only the pure transition that identified a failed unsent entry');
+});
+
 test('MF-2 D2 bridge wiring: listener registers before the first drain, unregisters on dispose and re-drains after vault guards restore', () => {
   const page: string = read(PAGE);
   const appear: string = methodBody(page, 'aboutToAppear(): void {');

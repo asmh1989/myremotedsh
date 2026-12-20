@@ -261,3 +261,32 @@ restores `unconfirmed` for a request never sent. This is conservative
 (blocks, no duplicate). Tests are meaningful pure-helper/reducer/disk checks;
 wiring remains source-string only and there is no dynamic page harness,
 HAP-specific D1 evidence, or formal acceptance. MF-2 stays OPEN.
+
+## 18:28 round-11 integration audit
+
+Read-only audit of HEAD `24ec4b1` (source identical to `1747876`) found **no
+new code defect or cross-fix integration regression**. It verified that
+`git diff 1747876..24ec4b1` is docs/artifacts only, that the on-disk HAP
+matches size 5,209,367, mtime 18:20:01 and SHA-256
+`964626BD8391E8D1EF2A21875FC3E3D109A47F5C1E6CD60470DAFE7D2A537A0B`, and
+that the suite is 550 pass / 0 fail / 0 skipped. It found one documentation
+identity defect: the current Snapshot still showed `ba2990d`, 521 tests and
+the old HAP while newer rows showed the current candidate. Fixed in
+`04d6db5` (top snapshot now `1747876`, 550 tests, `964626BD…`; old
+`ba2990d` 16:51–17:18 entries explicitly labelled historical). The duplicate
+next-step sentence was also removed.
+
+The audit rechecked D1 settle × D2 ledger/listener × F3 tombstones:
+`aboutToDisappear` detach → settle undispatched posting → remember → flush,
+with `disposed` set later and no await in between; `rememberComposerState`
+still carries cleared sessions; a D2 removal cannot release a D1-failed
+entry. No cross-clearing or path to dispatch an already-failed posting was
+found. Minor non-blocking residuals remain: dispatched ID list is not pruned
+within a page lifetime; safety relies on future prompt paths going through
+`dispatchComposerPrompt`.
+
+Still prevents acceptance: true process-death cold start can restore
+`unconfirmed` from an old posting marker (conservative, no duplicate); D2
+ledger is process-memory only; no dynamic page harness; automatic A3 on the
+new HAP is one author-run 18-check subcase, not D1-specific coverage; no
+independent acceptance and A1–A5 not overall validated. **MF-2 stays OPEN.**

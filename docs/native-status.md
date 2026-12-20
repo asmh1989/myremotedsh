@@ -22,6 +22,7 @@
 | 18:10 D2 跨页桥 | 提交 `bf6f5d1`：same-process 跨页移除回执（disposed 收据 + live 未载入 guard）经独立复审关闭；账本仅进程内；D1 disposed 残留仍在；547 tests；未构建新 HAP |
 | 18:13 新 HAP 自动 A3 | HEAD `3e573e3` 新建 HAP `A4BEA221…` / 5,205,286 B；安装后新 app PID 27986；自动场景 18 检查通过，human20→21、恰好 1 新 rpcId，结束自动清除；作者运行非独立验收；已被 18:20 候选超越 |
 | 18:20 D1 修复 + 最新 HAP | 提交 `1747876`：D1 同进程 disposed 残留关闭（只把未 dispatch 的 posting 置 failed）；新 HAP `964626BD…` / 5,209,367 B，app PID 2546；自动 A3 18 检查通过 human21→22；550 tests；真实冷启动残余仍 OPEN |
+| 18:28 整合复核 | 独立复审确认修复组合无新代码缺陷；发现并修正顶部候选身份过时（`ba2990d`/521 → `1747876`/550/`964626BD…`）；残余边界不变 |
 | 整体发布验收 | **NOT ACCEPTED**；原生实验预览，不能切换默认 |
 
 ## Accepted / still open

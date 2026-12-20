@@ -161,6 +161,7 @@ import {
   hasDurableComposerSend,
   isDurableSendPhase,
   isConsumedJournalSendInMemory,
+  isSupersededJournalSendInMemory,
   markCancelAccepted,
   markCancelFailure,
   markDraftEdited,
@@ -170,7 +171,6 @@ import {
   rehydrateComposerPendingForMount,
   releaseQueuedSend,
   restoreUnconfirmedSend,
-  updateUnconfirmedSendError,
 } from '../core/composer/composer-pending';
 import {
   ComposerJournalDraft,
@@ -779,6 +779,12 @@ export struct NativeWorkspacePage {
   private draftStore: ComposerDraftStore = new ComposerDraftStore();
   private draftSaveTimer: number = -1;
   private draftLoadToken: number = 0;
+  // MF-2 F3: sessions whose text was explicitly edited to empty while an
+  // opt-in journal load was pending. An empty edit removes the draft record
+  // from composerDrafts, so the load merge must suppress that session loaded
+  // base record (otherwise the old text is restored into the empty composer).
+  // Reset once a successful load has merged this state.
+  private draftLoadClearedSessions: string[] = [];
   // Bumped by toggle-off/on, explicit clear and load completion. A send that
   // began its marker save before any of those must not issue its RPC after
   // the awaiting save resolves (the vault/guard may now belong to a different
@@ -900,7 +906,8 @@ export struct NativeWorkspacePage {
   }
 
   private rememberComposerState(): void {
-    rememberComposerMemory(this.loginTag, this.composerDrafts, this.composerPending);
+    rememberComposerMemory(
+      this.loginTag, this.composerDrafts, this.composerPending, this.draftLoadClearedSessions);
   }
 
   private restoreRememberedComposerState(): void {
@@ -910,13 +917,10 @@ export struct NativeWorkspacePage {
     }
     this.composerDrafts = snapshot.drafts;
     this.composerPending = rehydrateComposerPendingForMount(
-      snapshot.pending, this.unconfirmedSendError(false));
-    const visible: ComposerSessionPending = this.composerPendingForCurrent();
-    if (visible.phase === 'unconfirmed' && visible.hadAttachments) {
-      this.composerPending = updateUnconfirmedSendError(
-        this.composerPending, visible.sessionId,
-        this.unconfirmedSendError(true));
-    }
+      snapshot.pending, this.unconfirmedSendError(false), this.unconfirmedSendError(true));
+    // Carry the edit-to-empty tombstones across the remount so the new page
+    // load still suppresses the old vault record for those sessions.
+    this.draftLoadClearedSessions = snapshot.clearedSessions;
   }
 
   /** Build the disk-only journal: failed/idle sends are definitely not pending. */
@@ -972,7 +976,11 @@ export struct NativeWorkspacePage {
    * already consumed/reconciled that persisted send. If a cleanup save failed,
    * the old vault can still contain both the send marker and its bound draft;
    * drop that consumed draft version instead of reviving old text beside an
-   * idle (apparently sendable) guard. A newer edited version never matches.
+   * idle (apparently sendable) guard. A non-idle live attempt also supersedes
+   * a strictly older persisted attempt, or the same attempt with another bound
+   * draft version; its old bound draft must not come back beside the newer
+   * guard and become sendable after that guard reconciles to idle. A newer
+   * edited version in memory is never touched here (only loaded drafts are).
    */
   private dropConsumedPersistedDrafts(
     drafts: ComposerJournalDraft[],
@@ -980,7 +988,9 @@ export struct NativeWorkspacePage {
   ): ComposerJournalDraft[] {
     let next: ComposerJournalDraft[] = drafts;
     for (let i: number = 0; i < sends.length; i++) {
-      if (isConsumedJournalSendInMemory(this.composerPending, sends[i].sessionId, sends[i].attempt)) {
+      if (isConsumedJournalSendInMemory(this.composerPending, sends[i].sessionId, sends[i].attempt)
+        || isSupersededJournalSendInMemory(
+          this.composerPending, sends[i].sessionId, sends[i].attempt, sends[i].draftVersion)) {
         next = clearComposerJournalDraftIfVersion(
           next, sends[i].sessionId, sends[i].draftVersion);
       }
@@ -1016,7 +1026,10 @@ export struct NativeWorkspacePage {
       const usableLoadedDrafts: ComposerJournalDraft[] =
         this.dropConsumedPersistedDrafts(result.state.drafts, result.state.sends);
       this.composerDrafts = mergeComposerJournalDrafts(
-        usableLoadedDrafts, this.composerDrafts);
+        usableLoadedDrafts, this.composerDrafts, this.draftLoadClearedSessions);
+      // The merge has consumed the explicit-empty tombstones: from here the
+      // in-memory map (minus the suppressed loaded records) is the truth.
+      this.draftLoadClearedSessions = [];
       // Restore the send guard BEFORE the page lets any new submission in.
       // canSendComposer stays false while loadPhase is loading.
       this.restorePersistedSendGuards(result.state.sends);
@@ -6156,6 +6169,15 @@ export struct NativeWorkspacePage {
       // cleared by an old attempt's reconciliation.
       this.composerDrafts = setComposerJournalDraft(
         this.composerDrafts, this.historySessionId, value, this.newDraftVersion());
+      if (value.length === 0 && this.draftSaveState.enabled
+        && this.draftSaveState.loadPhase === 'loading'
+        && this.draftLoadClearedSessions.indexOf(this.historySessionId) < 0) {
+        // MF-2 F3: an empty edit removes the record, so a pending load merge
+        // could not otherwise see this deletion and would restore the old
+        // loaded text. Remember the tombstone until that load result is merged.
+        this.draftLoadClearedSessions =
+          this.draftLoadClearedSessions.concat([this.historySessionId]);
+      }
       this.schedulePersistedDrafts();
       // Real user edit only (never a programmatic draft restore): only an
       // explicitly failed attempt may become a new idle draft. Posting,

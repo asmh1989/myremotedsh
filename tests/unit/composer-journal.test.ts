@@ -231,6 +231,32 @@ test('MF-2 merge: drafts typed during the opt-in load win while other loaded dra
   ]);
 });
 
+test('MF-2 F3 merge: an edit-to-empty tombstone suppresses only the loaded record for that session', () => {
+  const loaded: ComposerJournalDraft[] = [
+    draft('a', 'old-loaded-a', 'a1'),
+    draft('b', 'loaded-b', 'b1'),
+  ];
+  // The user typed and then deleted all text while the load was pending; the
+  // empty edit removed the overlay record. Without the tombstone the old
+  // loaded text would be restored into the empty composer.
+  const cleared: ComposerJournalDraft[] = mergeComposerJournalDrafts(loaded, [], ['a']);
+  assert.equal(composerJournalDraftFor(cleared, 'a'), null);
+  assert.equal(composerJournalDraftText(cleared, 'a'), '');
+  assert.equal(composerJournalDraftFor(cleared, 'b')?.text, 'loaded-b',
+    'other sessions still load normally');
+  // Control: no tombstone keeps the loaded text.
+  assert.equal(composerJournalDraftFor(mergeComposerJournalDrafts(loaded, []), 'a')?.text, 'old-loaded-a');
+  // Typing new text after the empty edit still wins over the suppressed load.
+  const typedAgain: ComposerJournalDraft[] = [draft('a', 'new-after-clear', 'a2')];
+  const merged: ComposerJournalDraft[] = mergeComposerJournalDrafts(loaded, typedAgain, ['a']);
+  assert.equal(composerJournalDraftFor(merged, 'a')?.text, 'new-after-clear');
+  assert.equal(composerJournalDraftFor(merged, 'a')?.version, 'a2');
+  // A cleared session that was not in the loaded base stays absent; unrelated
+  // tombstones never delete a live overlay for another session.
+  assert.equal(composerJournalDraftFor(
+    mergeComposerJournalDrafts(loaded, [draft('c', 'new-c', 'c1')], ['c']), 'c')?.text, 'new-c');
+});
+
 test('MF-2 payload coverage requires the exact version, text, request and flags', () => {
   const state: ComposerJournalState = {
     drafts: [draft('s', 'hello', 'v1')],

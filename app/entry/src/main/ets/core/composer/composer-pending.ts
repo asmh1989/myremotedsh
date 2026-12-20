@@ -255,6 +255,35 @@ export function isConsumedJournalSendInMemory(
 }
 
 /**
+ * MF-2 F3 version variant: a persisted send marker that is superseded by the
+ * live non-idle in-memory attempt for the same session. This is either a
+ * strictly older attempt or the same attempt carrying a different bound draft
+ * version (the live pending entry is authoritative). The draft record bound
+ * to that stale marker must not be revived by a load beside the newer
+ * attempt: after the newer attempt reconciles to idle, the old text would
+ * otherwise become sendable again.
+ *
+ * The current attempt's own bound draft version is NOT superseded (the
+ * unconfirmed guard still needs that text for display/versioned clearing).
+ * Idle memory is covered by isConsumedJournalSendInMemory instead.
+ */
+export function isSupersededJournalSendInMemory(
+  map: ComposerPendingMap,
+  sessionId: string,
+  attempt: number,
+  draftVersion: string,
+): boolean {
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  if (current.phase === 'idle' || attempt <= 0) {
+    return false;
+  }
+  if (attempt < current.attempt) {
+    return true;
+  }
+  return attempt === current.attempt && draftVersion !== current.draftVersion;
+}
+
+/**
  * MF-2 save-before-send gate. The page calls this only after awaiting the
  * protected journal write and re-checking all identities. Every term is an
  * independent veto: a failed save, different login/origin/generation, a guard
@@ -822,10 +851,14 @@ export function updateUnconfirmedSendError(
  * acceptance. Stop RPC truth is transient and reset; history-derived turn
  * state is recomputed by the new page. Idle entries are retained only so
  * their monotonic attempt counters continue to reject stale markers.
+ * `attachmentError` (when non-empty) is used for unconfirmed entries that
+ * carried attachments, so the restored error text does not depend on which
+ * session happens to be visible when the page is still mounting.
  */
 export function rehydrateComposerPendingForMount(
   map: ComposerPendingMap,
   error: string,
+  attachmentError: string = '',
 ): ComposerPendingMap {
   const nextMap: ComposerPendingMap = [];
   for (let i: number = 0; i < map.length; i++) {
@@ -840,7 +873,7 @@ export function rehydrateComposerPendingForMount(
     if (current.phase === 'posting' || current.phase === 'accepted'
       || current.phase === 'uncertain' || current.phase === 'unconfirmed') {
       phase = 'unconfirmed';
-      sendError = error;
+      sendError = current.hadAttachments && attachmentError.length > 0 ? attachmentError : error;
     } else if (current.phase === 'idle' || current.phase === 'failed') {
       phase = current.phase;
     } else {

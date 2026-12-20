@@ -18,6 +18,13 @@ import type { ComposerPendingMap, ComposerSessionPending } from './composer-pend
 export interface ComposerMemorySnapshot {
   readonly drafts: ComposerJournalDraft[];
   readonly pending: ComposerPendingMap;
+  /**
+   * MF-2 F3: sessions whose text was explicitly edited to empty while an
+   * opt-in journal load was still pending. The empty edit removes the draft
+   * record, so these tombstones must survive a same-process page remount and
+   * suppress the old loaded record in the new page's load merge.
+   */
+  readonly clearedSessions: string[];
 }
 
 const snapshots: Map<string, ComposerMemorySnapshot> = new Map<string, ComposerMemorySnapshot>();
@@ -64,11 +71,20 @@ function clonePending(pending: ComposerPendingMap): ComposerPendingMap {
   return copy;
 }
 
+function cloneSessionIds(ids: string[]): string[] {
+  const copy: string[] = [];
+  for (let i: number = 0; i < ids.length; i++) {
+    copy.push(ids[i]);
+  }
+  return copy;
+}
+
 /** Replace this login's memory-only snapshot. An empty loginTag is a no-op. */
 export function rememberComposerMemory(
   loginTag: string,
   drafts: ComposerJournalDraft[],
   pending: ComposerPendingMap,
+  clearedSessions: string[] = [],
 ): void {
   if (loginTag.length === 0) {
     return;
@@ -76,7 +92,11 @@ export function rememberComposerMemory(
   if (forgottenTags.has(loginTag)) {
     return;
   }
-  snapshots.set(loginTag, { drafts: cloneDrafts(drafts), pending: clonePending(pending) });
+  snapshots.set(loginTag, {
+    drafts: cloneDrafts(drafts),
+    pending: clonePending(pending),
+    clearedSessions: cloneSessionIds(clearedSessions),
+  });
 }
 
 /** Read a copy of this login's memory-only snapshot, or null for a fresh login. */
@@ -88,7 +108,11 @@ export function recallComposerMemory(loginTag: string): ComposerMemorySnapshot |
   if (snapshot === undefined) {
     return null;
   }
-  return { drafts: cloneDrafts(snapshot.drafts), pending: clonePending(snapshot.pending) };
+  return {
+    drafts: cloneDrafts(snapshot.drafts),
+    pending: clonePending(snapshot.pending),
+    clearedSessions: cloneSessionIds(snapshot.clearedSessions),
+  };
 }
 
 /** Logout/unpair: that login tag can never be reused, but clear memory too. */

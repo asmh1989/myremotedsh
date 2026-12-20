@@ -59,10 +59,18 @@ test('MF-2 page: memory guard restores before opt-in load; disappear remembers b
   assert.ok(disappear.indexOf('this.rememberComposerState();')
     < disappear.indexOf('this.flushPersistedDrafts();'));
   const remember: string = methodBody(page, 'private rememberComposerState(): void {');
-  assert.ok(remember.includes('rememberComposerMemory(this.loginTag, this.composerDrafts, this.composerPending)'));
+  assert.ok(remember.includes('rememberComposerMemory('));
+  assert.ok(remember.includes('this.composerDrafts, this.composerPending, this.draftLoadClearedSessions)'),
+    'the process memory handoff must carry the edit-to-empty tombstones across remount');
   const restore: string = methodBody(page, 'private restoreRememberedComposerState(): void {');
   assert.ok(restore.includes('recallComposerMemory(this.loginTag)'));
   assert.ok(restore.includes('rehydrateComposerPendingForMount('));
+  assert.ok(restore.includes('this.draftLoadClearedSessions = snapshot.clearedSessions;'),
+    'the new page must recall the tombstones with drafts/pending');
+  assert.ok(restore.includes('this.unconfirmedSendError(true)'),
+    'per-entry attachment wording must be chosen during rehydrate, not via the not-yet-open visible session');
+  assert.equal(restore.includes('composerPendingForCurrent'), false,
+    'at aboutToAppear historySessionId is not set yet; the visible-session lookup cannot apply the wording');
 });
 
 test('MF-2 page: opt-in load restores guards before enabling sends and merges draft versions by overlay', () => {
@@ -89,6 +97,40 @@ test('MF-2 page: opt-in load restores guards before enabling sends and merges dr
   const direct: string = methodBody(page, 'private restorePersistedSendGuards(sends: ComposerJournalSend[]): void {');
   assert.ok(direct.includes('restoreUnconfirmedSend('));
   assert.ok(direct.includes('this.unconfirmedSendError(send.hadAttachments)'));
+});
+
+test('MF-2 F3 page: empty edits during a pending load are tombstoned; superseded old-bound drafts are dropped before merge', () => {
+  const page: string = read(PAGE);
+  const change: string = methodBody(page, 'private onComposerChange(value: string): void {');
+  assert.ok(change.includes('value.length === 0'), 'only an edit-to-empty needs a tombstone');
+  assert.ok(change.includes("this.draftSaveState.loadPhase === 'loading'"),
+    'the tombstone is only needed while the opt-in load is pending');
+  assert.ok(change.includes('this.draftSaveState.enabled'));
+  const tombstoneAt: number = change.indexOf('this.draftLoadClearedSessions =');
+  assert.ok(tombstoneAt > change.indexOf('setComposerJournalDraft('),
+    'the tombstone is recorded with the same edit that removed the draft record');
+  assert.ok(change.indexOf('this.historySessionId]', tombstoneAt) > tombstoneAt);
+  assert.ok(change.includes('this.draftLoadClearedSessions.concat([this.historySessionId])'));
+
+  const load: string = methodBody(page, 'private loadPersistedComposerDrafts(): void {');
+  const mergeCallAt: number = load.indexOf('this.composerDrafts = mergeComposerJournalDrafts(');
+  const tombstoneArgAt: number = load.indexOf('this.draftLoadClearedSessions);', mergeCallAt);
+  assert.ok(mergeCallAt >= 0 && tombstoneArgAt > mergeCallAt,
+    'the load merge must receive the pending empty-edit tombstones');
+  const clearAt: number = load.indexOf('this.draftLoadClearedSessions = [];', tombstoneArgAt);
+  assert.ok(clearAt > tombstoneArgAt, 'tombstones are consumed after a successful merge');
+  assert.ok(clearAt < load.indexOf('this.restorePersistedSendGuards('));
+  assert.ok(clearAt < load.indexOf('this.schedulePersistedDrafts();'));
+  assert.ok(clearAt > load.indexOf('if (!result.ok) {'));
+  assert.ok(clearAt < load.lastIndexOf('this.rememberComposerState();'),
+    'the post-merge remember must persist the consumed tombstone list');
+  assert.ok((load.match(/this\.rememberComposerState\(\);/g) || []).length >= 3,
+    'failed, retried and successful loads remember the retained/consumed tombstones');
+
+  const drop: string = methodBody(page, 'private dropConsumedPersistedDrafts(');
+  assert.ok(drop.includes('isSupersededJournalSendInMemory('));
+  assert.ok(drop.includes('sends[i].attempt, sends[i].draftVersion'));
+  assert.ok(page.includes('isSupersededJournalSendInMemory,'));
 });
 
 test('MF-2 page: send locks request+draft version, preflights a bounded marker, then awaits the save barrier', () => {

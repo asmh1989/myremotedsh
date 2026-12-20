@@ -7,6 +7,7 @@ import {
   setComposerJournalDraft,
   clearComposerJournalDraftIfVersion,
   composerJournalDraftFor,
+  mergeComposerJournalDrafts,
 } from '../../app/entry/src/main/ets/core/composer/composer-journal.ts';
 import type {
   ComposerJournalDraft,
@@ -23,6 +24,7 @@ import {
   hasDurableComposerSend,
   isConsumedJournalSendInMemory,
   isDurableSendPhase,
+  isSupersededJournalSendInMemory,
   markDraftEdited,
   markSendOutcome,
   reconcileSentRpcId,
@@ -598,4 +600,151 @@ test('MF-2 D2 regression: a confirmed removal releases only the exact durable qu
   queued = markSendOutcome(queued, 's', 'rpc-new', 1, 'accepted');
   assert.equal(releaseQueuedSend(queued, 's', 'rpc-q', 1), queued,
     'a late removal for an older rpcId must not release the newer attempt');
+});
+
+test('MF-2 F3 version helper: a live non-idle attempt supersedes older or other-version persisted sends', () => {
+  let pending: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), 's', 'rpc-old', 'old text', false, 'v1');
+  pending = reconcileSentRpcId(pending, 's', 'rpc-old');
+  pending = beginSend(pending, 's', 'rpc-new', 'new text', false, 'v2');
+  pending = markSendOutcome(pending, 's', 'rpc-new', 2, 'accepted');
+  pending = rehydrateComposerPendingForMount(pending, UNSAFE);
+  assert.equal(composerStateFor(pending, 's').attempt, 2);
+  assert.equal(composerStateFor(pending, 's').draftVersion, 'v2');
+  assert.equal(isSupersededJournalSendInMemory(pending, 's', 1, 'v1'), true,
+    'a strictly older attempt is superseded');
+  assert.equal(isSupersededJournalSendInMemory(pending, 's', 2, 'v2'), false,
+    'the current attempt and its own bound version keep their draft');
+  assert.equal(isSupersededJournalSendInMemory(pending, 's', 2, 'v1'), true,
+    'the same attempt with another bound version is superseded by the live pending entry');
+  assert.equal(isSupersededJournalSendInMemory(pending, 'other', 1, 'v1'), false);
+  assert.equal(isSupersededJournalSendInMemory(emptyComposerPendingMap(), 's', 1, 'v1'), false,
+    'idle memory is handled by isConsumedJournalSendInMemory');
+  assert.equal(isSupersededJournalSendInMemory(pending, 's', 0, 'v1'), false);
+});
+
+test('MF-2 F3 version regression: a superseded vault draft is not revived beside a newer unconfirmed attempt', () => {
+  const sessionId: string = 'session-f3-version';
+  const oldText: string = 'MF-2 F3 text already accepted under the old request';
+  const staleVault: string = serializeComposerJournal({
+    drafts: [draft(sessionId, oldText, 'v1')],
+    sends: [{
+      sessionId, requestId: 'rpc-f3-old', attempt: 1, draftVersion: 'v1',
+      queued: false, hadAttachments: false,
+    }],
+  });
+  const parsed = parseComposerJournal(staleVault);
+  assert.equal(parsed.ok, true);
+
+  // Memory advanced past attempt 1: it was reconciled, then attempt 2 was
+  // sent bound to v2 and accepted (its draft v2 was cleared). After remount
+  // the pending is unconfirmed bound to v2 while the vault still holds the
+  // old attempt-1 marker + draft v1 because cleanup/edit saves never landed.
+  let memory: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), sessionId, 'rpc-f3-old', oldText, false, 'v1');
+  memory = reconcileSentRpcId(memory, sessionId, 'rpc-f3-old');
+  memory = beginSend(memory, sessionId, 'rpc-f3-new', oldText, false, 'v2');
+  assert.equal(composerStateFor(memory, sessionId).attempt, 2);
+  memory = markSendOutcome(memory, sessionId, 'rpc-f3-new', 2, 'accepted');
+  memory = rehydrateComposerPendingForMount(memory, UNSAFE);
+  assert.equal(composerStateFor(memory, sessionId).phase, 'unconfirmed');
+  assert.equal(composerStateFor(memory, sessionId).draftVersion, 'v2');
+
+  // Control (reported bug): without the superseded-send filter the loaded v1
+  // draft survives the empty memory overlay; reconciliation of the v2 pending
+  // keeps it by version mismatch and old text is sendable from idle state.
+  const naiveDraft = composerJournalDraftFor(parsed.state.drafts, sessionId);
+  assert.equal(naiveDraft?.version, 'v1');
+  const naiveIdle: ComposerPendingMap = reconcileSentRpcId(memory, sessionId, 'rpc-f3-new');
+  assert.equal(composerStateFor(naiveIdle, sessionId).phase, 'idle');
+  assert.equal(canSendForSession(composerStateFor(naiveIdle, sessionId), oldText), true);
+
+  // Fixed load path: drop drafts bound to persisted sends that memory already
+  // consumed or superseded, merge with the empty memory overlay, then reconcile.
+  let loadedDrafts: ComposerJournalDraft[] = parsed.state.drafts;
+  for (const send of parsed.state.sends) {
+    if (isConsumedJournalSendInMemory(memory, send.sessionId, send.attempt)
+      || isSupersededJournalSendInMemory(memory, send.sessionId, send.attempt, send.draftVersion)) {
+      loadedDrafts = clearComposerJournalDraftIfVersion(
+        loadedDrafts, send.sessionId, send.draftVersion);
+    }
+  }
+  const merged: ComposerJournalDraft[] = mergeComposerJournalDrafts(loadedDrafts, []);
+  assert.equal(composerJournalDraftFor(merged, sessionId), null);
+  // Restoring the stale vault marker must not downgrade the newer unconfirmed attempt.
+  let afterRestore: ComposerPendingMap = memory;
+  for (const send of parsed.state.sends) {
+    afterRestore = restoreUnconfirmedSend(afterRestore, send, '', UNSAFE);
+  }
+  assert.equal(composerStateFor(afterRestore, sessionId).requestId, 'rpc-f3-new');
+  assert.equal(composerStateFor(afterRestore, sessionId).draftVersion, 'v2');
+  const reconciled: ComposerPendingMap = reconcileSentRpcId(
+    afterRestore, sessionId, 'rpc-f3-new');
+  assert.equal(composerStateFor(reconciled, sessionId).phase, 'idle');
+  assert.equal(composerJournalDraftFor(merged, sessionId), null,
+    'the old accepted text is not left as a sendable draft');
+});
+
+test('MF-2 F5: remount rehydrate applies attachment wording per unconfirmed entry without a visible session', () => {
+  let pending: ComposerPendingMap = beginSend(
+    emptyComposerPendingMap(), 's-att', 'rpc-att', 'with attachment', false, 'v-att', true);
+  pending = markSendOutcome(pending, 's-att', 'rpc-att', 1, 'accepted');
+  pending = beginSend(pending, 's-plain', 'rpc-plain', 'plain', false, 'v-plain', false);
+  pending = markSendOutcome(pending, 's-plain', 'rpc-plain', 1, 'accepted');
+  const restored: ComposerPendingMap = rehydrateComposerPendingForMount(
+    pending, 'generic wording', 'attachment wording');
+  assert.equal(composerStateFor(restored, 's-att').phase, 'unconfirmed');
+  assert.equal(composerStateFor(restored, 's-att').hadAttachments, true);
+  assert.equal(composerStateFor(restored, 's-att').error, 'attachment wording');
+  assert.equal(composerStateFor(restored, 's-plain').error, 'generic wording');
+  // The existing two-argument API keeps its previous behavior.
+  const legacy: ComposerPendingMap = rehydrateComposerPendingForMount(pending, 'only generic');
+  assert.equal(composerStateFor(legacy, 's-att').error, 'only generic');
+});
+
+test('MF-2 F3 R1: edit-to-empty tombstones survive process-memory remount and merge consumes them', () => {
+  forgetAllComposerMemory();
+  const loginTag: string = 'login-f3-r1';
+  const clearedSession: string = 'session-f3-r1-cleared';
+  const otherSession: string = 'session-f3-r1-other';
+  const loaded: ComposerJournalDraft[] = [
+    draft(clearedSession, 'old accepted text', 'old-v1'),
+    draft(otherSession, 'other loaded text', 'o1'),
+  ];
+  // The pending load had an edit-to-empty (record removed); the page
+  // remembered empty drafts/pending plus the cleared session id.
+  rememberComposerMemory(loginTag, [], emptyComposerPendingMap(), [clearedSession]);
+  const snapshot = recallComposerMemory(loginTag);
+  assert.ok(snapshot !== null);
+  assert.deepEqual(snapshot!.clearedSessions, [clearedSession]);
+  assert.deepEqual(snapshot!.drafts, []);
+  // Copy safety: mutating the recalled list must not mutate the stored snapshot.
+  snapshot!.clearedSessions.push('intruder');
+  snapshot!.clearedSessions[0] = 'mutated';
+  const recalled = recallComposerMemory(loginTag);
+  assert.deepEqual(recalled!.clearedSessions, [clearedSession]);
+  // A new page after remount starts a new load and merges with the recalled
+  // tombstones: the old loaded text stays deleted; other sessions still load.
+  const merged: ComposerJournalDraft[] = mergeComposerJournalDrafts(
+    loaded, recalled!.drafts, recalled!.clearedSessions);
+  assert.equal(composerJournalDraftFor(merged, clearedSession), null,
+    'old loaded text stays deleted after unmount/remount');
+  assert.equal(composerJournalDraftFor(merged, otherSession)?.text, 'other loaded text');
+  // A newer non-empty overlay text still wins for the tombstoned session.
+  const typedAgain: ComposerJournalDraft[] = [draft(clearedSession, 'typed again', 'new-v2')];
+  assert.equal(composerJournalDraftFor(
+    mergeComposerJournalDrafts(loaded, typedAgain, recalled!.clearedSessions), clearedSession)?.text,
+    'typed again');
+  // A successful merge consumes the list; the later remember stores the empty list.
+  rememberComposerMemory(loginTag, merged, emptyComposerPendingMap(), []);
+  assert.deepEqual(recallComposerMemory(loginTag)!.clearedSessions, []);
+  // A failed/invalidated load retains the tombstones because the page remembers
+  // the unchanged list again.
+  rememberComposerMemory(loginTag, [], emptyComposerPendingMap(), [clearedSession]);
+  assert.deepEqual(recallComposerMemory(loginTag)!.clearedSessions, [clearedSession]);
+  // Logout/forget still blocks any late remember, including tombstones.
+  forgetComposerMemory(loginTag);
+  rememberComposerMemory(loginTag, [], emptyComposerPendingMap(), [clearedSession]);
+  assert.equal(recallComposerMemory(loginTag), null);
+  forgetAllComposerMemory();
 });

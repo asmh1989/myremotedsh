@@ -547,13 +547,24 @@ export function clearComposerJournalDraftIfVersion(
  * Loaded drafts merge under drafts already in memory (an edit made while the
  * opt-in load was running wins). The result preserves base order and appends
  * any new overlay records at the newest end.
+ *
+ * `clearedSessionIds` are sessions whose text was explicitly edited to empty
+ * while the async load was pending. An empty edit deletes the draft record,
+ * so the overlay alone cannot show that deletion; without this tombstone the
+ * old loaded text would be restored into the now-empty composer. A newer
+ * non-empty overlay record for the same session is still applied (typing
+ * again after clearing wins); only the loaded base record is suppressed.
  */
 export function mergeComposerJournalDrafts(
   base: ComposerJournalDraft[],
   overlay: ComposerJournalDraft[],
+  clearedSessionIds: string[] = [],
 ): ComposerJournalDraft[] {
   let merged: ComposerJournalDraft[] = [];
   for (let i: number = 0; i < base.length; i++) {
+    if (clearedSessionIds.indexOf(base[i].sessionId) >= 0) {
+      continue;
+    }
     merged = setComposerJournalDraft(
       merged, base[i].sessionId, base[i].text, base[i].version, base[i].legacy, true);
   }

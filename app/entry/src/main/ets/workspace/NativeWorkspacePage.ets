@@ -75,6 +75,7 @@ import {
   countOtherOpenInteractions,
   describeRemoteEventsStreamError,
   dropClosedWaitInteractions,
+  engageInteractionDeadline,
   findInteraction,
   findContinuedQuestion,
   interactionDeadlineFrom,
@@ -3643,7 +3644,8 @@ export struct NativeWorkspacePage {
       // the result callback clear the timer instead of flashing "lost".
       return;
     }
-    if (entry.timerState !== 'opening' && entry.timerState !== 'active') {
+    if (entry.timerState !== 'opening' && entry.timerState !== 'active'
+      && entry.timerState !== 'engaged') {
       return;
     }
     this.remoteInteractions = setInteractionTimer(this.remoteInteractions, entry.eventId, aux.kind, 'lost', 0);
@@ -3878,6 +3880,41 @@ export struct NativeWorkspacePage {
       this.fireInteractionTimeout(dueWait[index]);
     }
     this.ensureInteractionTick();
+  }
+
+  /**
+   * First edit on a timed wait question (option/free text/skip) freezes only
+   * the local deadline and stops our tick. It must NOT release or cancel the
+   * attachWait auxiliary stream: that claim is what keeps the Host timer paused
+   * until submit/leave/switch/cancel/disconnect follows the existing paths.
+   */
+  private onInteractionEngage(eventId: string): void {
+    if (this.disposed || this.screen !== 'history' || this.remoteEventState !== 'ready') {
+      return;
+    }
+    const entry: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, eventId);
+    if (entry === null || entry.kind !== 'questions' || entry.phase !== 'pending') {
+      return;
+    }
+    // watchTimeout is a Host-owned blocking deadline: editing must never freeze it.
+    if (entry.timerKind !== 'wait') {
+      return;
+    }
+    if (entry.agentId !== this.historySessionId || entry.clientId !== this.eventsClientId) {
+      return;
+    }
+    const now: number = Date.now();
+    const next: RemoteInteractionEntry[] =
+      engageInteractionDeadline(this.remoteInteractions, eventId, now);
+    if (next !== this.remoteInteractions) {
+      this.remoteInteractions = next;
+      this.ensureInteractionTick();
+      return;
+    }
+    if (entry.timerState === 'active' && entry.deadlineAt > 0 && entry.deadlineAt <= now) {
+      // The edit raced the deadline: do not turn it into a late engagement.
+      this.onInteractionTick();
+    }
   }
 
   /**
@@ -9560,6 +9597,9 @@ export struct NativeWorkspacePage {
       },
       onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => {
         this.onInteractionAnswer(eventId, answer);
+      },
+      onEngage: (eventId: string) => {
+        this.onInteractionEngage(eventId);
       },
       onContinuedAnswer: (callId: string, answer: RemoteQuestionAnswerValue) => {
         this.onContinuedAnswer(callId, answer);

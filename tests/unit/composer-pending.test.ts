@@ -14,11 +14,13 @@ import {
   markSendOutcome,
   onTurnEnded,
   reconcileSentRpcId,
+  releaseQueuedSend,
 } from '../../app/entry/src/main/ets/core/composer/composer-pending.ts';
 import {
   canSendDraft,
   classifyPromptOutcome,
   latestTurnEndKind,
+  latestTurnEndSeq,
   userMessageHasRpcId,
 } from '../../app/entry/src/main/ets/core/composer/composer.ts';
 import type {
@@ -37,6 +39,18 @@ function userRecord(seq: number, rpcId: string): SessionEventRecord {
     isAppendSurface: false,
     isReplacementSurface: false,
     data: { source: { kind: 'user', rpcId: rpcId }, content: [{ type: 'text', text: 'hello' }] },
+  };
+}
+
+function turnEndRecord(seq: number, kind: string): SessionEventRecord {
+  return {
+    type: 'turn/end',
+    seq: seq,
+    time: 1,
+    ignorable: false,
+    isAppendSurface: false,
+    isReplacementSurface: false,
+    data: { reason: { kind: kind } },
   };
 }
 
@@ -532,4 +546,89 @@ test('composer-pending: rpcId reconcile requires the persisted user/message carr
   const reconciled: ComposerPendingMap = reconcileSentRpcId(map, 'sess-a', 'req-a');
   assert.equal(composerStateFor(reconciled, 'sess-a').phase, 'idle');
   assert.equal(canSendForSession(composerStateFor(reconciled, 'sess-a'), 'hello'), true);
+});
+
+test('composer-pending: queued sends get an explicit accepted release; normal accepted stays locked', () => {
+  let map: ComposerPendingMap = beginSend(emptyComposerPendingMap(), 'sess-a', 'req-q1', 'queued one', true);
+  assert.equal(composerStateFor(map, 'sess-a').phase, 'posting');
+  assert.equal(composerStateFor(map, 'sess-a').queued, true, 'mode=queue is recorded per attempt');
+  assert.equal(composerStateFor(map, 'sess-a').attempt, 1);
+  map = markSendOutcome(map, 'sess-a', 'req-q1', 1, 'accepted');
+  assert.equal(composerStateFor(map, 'sess-a').phase, 'accepted');
+  assert.equal(composerStateFor(map, 'sess-a').queued, true);
+
+  // Stale tokens/sessions cannot release the queued attempt.
+  assert.equal(releaseQueuedSend(map, 'sess-a', 'other', 1), map);
+  assert.equal(releaseQueuedSend(map, 'sess-a', 'req-q1', 2), map);
+  assert.equal(releaseQueuedSend(map, 'sess-b', 'req-q1', 1), map);
+  assert.equal(releaseQueuedSend(map, 'sess-a', 'req-q1', 1).length, 1);
+
+  // A normal (non-queue) accepted send can never use the queue escape hatch.
+  let normal: ComposerPendingMap = beginSend(emptyComposerPendingMap(), 'sess-a', 'req-n1', 'normal');
+  assert.equal(composerStateFor(normal, 'sess-a').queued, false);
+  normal = markSendOutcome(normal, 'sess-a', 'req-n1', 1, 'accepted');
+  assert.equal(releaseQueuedSend(normal, 'sess-a', 'req-n1', 1), normal, 'normal accepted stays locked');
+  assert.equal(canSendForSession(composerStateFor(normal, 'sess-a'), 'normal'), false);
+
+  // Matching queued accepted receipt releases only that attempt.
+  const released: ComposerPendingMap = releaseQueuedSend(map, 'sess-a', 'req-q1', 1);
+  assert.notEqual(released, map);
+  const a: ComposerSessionPending = composerStateFor(released, 'sess-a');
+  assert.equal(a.phase, 'idle');
+  assert.equal(a.requestId, '');
+  assert.equal(a.sentText, '');
+  assert.equal(a.queued, false);
+  assert.equal(a.error, '');
+  assert.equal(a.attempt, 1, 'attempt stays monotonic');
+  assert.equal(canSendForSession(a, 'queued two'), true, 'another queued prompt can be sent');
+  assert.equal(releaseQueuedSend(released, 'sess-a', 'req-q1', 1), released, 'second release is a no-op');
+  assert.equal(markSendOutcome(released, 'sess-a', 'req-q1', 1, 'failed', 'late'), released);
+
+  // A new queued attempt bumps attempt; its stale predecessor cannot release it.
+  let retry: ComposerPendingMap = beginSend(released, 'sess-a', 'req-q2', 'queued two', true);
+  assert.equal(composerStateFor(retry, 'sess-a').attempt, 2);
+  assert.equal(releaseQueuedSend(retry, 'sess-a', 'req-q2', 2), retry,
+    'a still-posting attempt is not released (strict accepted first)');
+  retry = markSendOutcome(retry, 'sess-a', 'req-q1', 1, 'accepted');
+  assert.equal(releaseQueuedSend(retry, 'sess-a', 'req-q1', 1), retry);
+
+  // queued survives failed/uncertain for labels; a real edit turns it idle/false.
+  let unsure: ComposerPendingMap = beginSend(emptyComposerPendingMap(), 'sess-a', 'req-q3', 'queued text', true);
+  unsure = markSendOutcome(unsure, 'sess-a', 'req-q3', 1, 'uncertain', 'err');
+  assert.equal(composerStateFor(unsure, 'sess-a').queued, true);
+  assert.equal(canSendForSession(composerStateFor(unsure, 'sess-a'), 'queued text'), false);
+  const edited: ComposerPendingMap = markDraftEdited(unsure, 'sess-a', 'queued text changed');
+  assert.equal(composerStateFor(edited, 'sess-a').phase, 'idle');
+  assert.equal(composerStateFor(edited, 'sess-a').queued, false);
+
+  // The queue release never touches stop pending state.
+  let withStop: ComposerPendingMap = beginStop(map, 'sess-a', 5, true);
+  assert.equal(composerStateFor(withStop, 'sess-a').stopState, 'requesting');
+  const releasedStop: ComposerPendingMap = releaseQueuedSend(withStop, 'sess-a', 'req-q1', 1);
+  assert.equal(composerStateFor(releasedStop, 'sess-a').phase, 'idle');
+  assert.equal(composerStateFor(releasedStop, 'sess-a').stopState, 'requesting');
+  assert.equal(composerStateFor(releasedStop, 'sess-a').cancelAccepted, false);
+});
+
+test('composer: latestTurnEndSeq reports only the newest turn/end seq (stale snapshot evidence)', () => {
+  const records: SessionEventRecord[] = [
+    userRecord(1, 'req-a'),
+    turnEndRecord(2, 'aborted'),
+    userRecord(3, 'req-b'),
+    userRecord(4, 'req-c'),
+  ];
+  assert.equal(latestTurnEndSeq(records), 2);
+  assert.equal(latestTurnEndKind(records), 'aborted');
+  const endedTwice: SessionEventRecord[] = [turnEndRecord(5, 'completed'), turnEndRecord(9, 'error')];
+  assert.equal(latestTurnEndSeq(endedTwice), 9);
+  assert.equal(latestTurnEndSeq([]), -1);
+  assert.equal(latestTurnEndSeq([userRecord(1, 'req-a'), userRecord(2, 'req-b')]), -1);
+  // Only a seq greater than the stop baseline confirms a stop.
+  let map: ComposerPendingMap = beginStop(emptyComposerPendingMap(), 'sess-a', 4, true);
+  map = markCancelAccepted(map, 'sess-a', 1);
+  assert.equal(onTurnEnded(map, 'sess-a', latestTurnEndSeq(records), 'aborted'), map,
+    'turn/end at seq 2 <= baseline 4 is stale and cannot clear a wait-end stop');
+  const cleared: ComposerPendingMap = onTurnEnded(map, 'sess-a', 9, 'error');
+  assert.equal(composerStateFor(cleared, 'sess-a').stopState, 'idle');
+  assert.equal(composerStateFor(cleared, 'sess-a').stopNote, '本轮已结束（Host turn/end: error）。');
 });

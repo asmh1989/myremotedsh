@@ -23,7 +23,11 @@
  *   `accepted`, and while an `uncertain` send still carries exactly the same
  *   text, `canSendForSession` is false and `beginSend` is a no-op. `accepted`
  *   stays locked until `reconcileSentRpcId` observes the Host-persisted
- *   user/message for that rpcId; editing a draft does NOT unlock it.
+ *   user/message for that rpcId; editing a draft does NOT unlock it. The one
+ *   deliberate exception is a `queued=true` attempt that the Host strictly
+ *   accepted into its runtime queue: `releaseQueuedSend` releases only that
+ *   queue-mode attempt so several prompts can be queued (it never pretends a
+ *   user/message was persisted; see the queued bullet below).
  * - `markSendOutcome` applies only to the current `requestId` + `attempt` of a
  *   still-`posting` send. A late receipt from an older attempt (or another
  *   session) is ignored, and once `accepted` a send can never be downgraded to
@@ -32,6 +36,11 @@
  *   page's draft handling. `failed` is explicitly retryable with the same or
  *   edited text; `uncertain` blocks only the exact sent text until the user
  *   edits it (`markDraftEdited`) or a matching rpcId is reconciled.
+ * - `queued` records that the current attempt was submitted as mode=queue
+ *   while a turn was running. After a strict accepted receipt for such an
+ *   attempt the page calls `releaseQueuedSend` (queue-accepted, not a
+ *   persisted user/message) so several prompts can still be queued. Normal
+ *   (non-queue) accepted sends must never use that escape hatch.
  * - Stop state: `idle` -> `requesting` (cancel RPC in flight) -> `wait-end`
  *   (cancel RPC accepted:true, waiting for a real turn/end). `cancelAccepted`
  *   is true exactly in `wait-end`. A cancel failure or unsure receipt is kept
@@ -79,6 +88,11 @@ export interface ComposerSessionPending {
   readonly sentText: string;
   /** Per-session monotonic send sequence; guards against late receipts of older attempts. */
   readonly attempt: number;
+  /**
+   * True when this attempt was submitted as mode=queue while a turn was
+   * running. Meaningful for posting/accepted/failed/uncertain; false in idle.
+   */
+  readonly queued: boolean;
   readonly error: string;
 
   // --- stop pending (mirrors composerStopping/composerCancelAccepted/composerStopNote/composerStopError) ---
@@ -107,6 +121,7 @@ function idleState(sessionId: string): ComposerSessionPending {
     requestId: '',
     sentText: '',
     attempt: 0,
+    queued: false,
     error: '',
     stopState: 'idle',
     stopAttempt: 0,
@@ -188,13 +203,15 @@ export function canSendForSession(state: ComposerSessionPending, text: string): 
  * Blocked (returns the same map) for blank text, empty sessionId/requestId, or
  * whenever `canSendForSession` is false. A successful call sets `posting`,
  * stores the exact sent text, bumps `attempt`, clears the previous send
- * `error`, and leaves the stop fields untouched.
+ * `error`, records `queued` (true only for a mode=queue prompt sent while a
+ * turn was running), and leaves the stop fields untouched.
  */
 export function beginSend(
   map: ComposerPendingMap,
   sessionId: string,
   requestId: string,
   text: string,
+  queued: boolean = false,
 ): ComposerPendingMap {
   if (sessionId.length === 0 || requestId.length === 0) {
     return map;
@@ -209,6 +226,7 @@ export function beginSend(
     requestId: requestId,
     sentText: text,
     attempt: current.attempt + 1,
+    queued: queued,
     error: '',
     stopState: current.stopState,
     stopAttempt: current.stopAttempt,
@@ -229,7 +247,8 @@ export function beginSend(
  * phase alone decides it (`accepted` -> page clears the matching draft after
  * rpcId reconciliation confirms persistence; failed/uncertain keep the text).
  * An `accepted` send is terminal until `reconcileSentRpcId` (an edit does NOT
- * unlock it; failed/uncertain are the only edit-unlockable phases).
+ * unlock it; failed/uncertain are the only edit-unlockable phases). A queued
+ * accepted send may additionally be released via `releaseQueuedSend`.
  */
 export function markSendOutcome(
   map: ComposerPendingMap,
@@ -253,6 +272,7 @@ export function markSendOutcome(
     requestId: current.requestId,
     sentText: current.sentText,
     attempt: current.attempt,
+    queued: current.queued,
     error: outcome === 'accepted' ? '' : error,
     stopState: current.stopState,
     stopAttempt: current.stopAttempt,
@@ -292,6 +312,7 @@ export function reconcileSentRpcId(
     requestId: '',
     sentText: '',
     attempt: current.attempt,
+    queued: false,
     error: '',
     stopState: current.stopState,
     stopAttempt: current.stopAttempt,
@@ -332,6 +353,7 @@ export function markDraftEdited(
     requestId: '',
     sentText: '',
     attempt: current.attempt,
+    queued: false,
     error: '',
     stopState: current.stopState,
     stopAttempt: current.stopAttempt,
@@ -380,6 +402,7 @@ export function beginStop(
     requestId: current.requestId,
     sentText: current.sentText,
     attempt: current.attempt,
+    queued: current.queued,
     error: current.error,
     stopState: 'requesting',
     stopAttempt: current.stopAttempt + 1,
@@ -414,6 +437,7 @@ export function markCancelAccepted(
     requestId: current.requestId,
     sentText: current.sentText,
     attempt: current.attempt,
+    queued: current.queued,
     error: current.error,
     stopState: 'wait-end',
     stopAttempt: current.stopAttempt,
@@ -465,6 +489,7 @@ export function markCancelFailure(
     requestId: current.requestId,
     sentText: current.sentText,
     attempt: current.attempt,
+    queued: current.queued,
     error: current.error,
     stopState: outcome,
     stopAttempt: current.stopAttempt,
@@ -512,6 +537,7 @@ export function onTurnEnded(
     requestId: current.requestId,
     sentText: current.sentText,
     attempt: current.attempt,
+    queued: current.queued,
     error: current.error,
     stopState: 'idle',
     stopAttempt: current.stopAttempt,
@@ -541,12 +567,53 @@ export function clearStopFeedback(map: ComposerPendingMap, sessionId: string): C
     requestId: current.requestId,
     sentText: current.sentText,
     attempt: current.attempt,
+    queued: current.queued,
     error: current.error,
     stopState: current.stopState,
     stopAttempt: current.stopAttempt,
     cancelAccepted: current.cancelAccepted,
     stopNote: '',
     stopError: '',
+    stopBaselineSeq: current.stopBaselineSeq,
+  };
+  return replaceState(map, sessionId, next);
+}
+
+/**
+ * Release a queue-mode attempt after the Host strictly accepted it into the
+ * runtime queue (`mode=queue` prompt sent while a turn was running). This is
+ * NOT sent-message rpcId reconciliation: a queued prompt has not produced a
+ * user/message yet, and the page must not claim that it did. Only an
+ * `accepted` attempt that was started with `queued=true` and still carries
+ * this exact requestId + attempt is released (to idle, with queued=false and
+ * the send fields cleared, attempt kept monotonic); anything else is a no-op.
+ * Normal accepted sends stay blocked until `reconcileSentRpcId`. Stop fields
+ * are untouched.
+ */
+export function releaseQueuedSend(
+  map: ComposerPendingMap,
+  sessionId: string,
+  requestId: string,
+  attempt: number,
+): ComposerPendingMap {
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  if (current.phase !== 'accepted' || !current.queued || current.requestId.length === 0
+    || current.requestId !== requestId || current.attempt !== attempt) {
+    return map;
+  }
+  const next: ComposerSessionPending = {
+    sessionId: current.sessionId,
+    phase: 'idle',
+    requestId: '',
+    sentText: '',
+    attempt: current.attempt,
+    queued: false,
+    error: '',
+    stopState: current.stopState,
+    stopAttempt: current.stopAttempt,
+    cancelAccepted: current.cancelAccepted,
+    stopNote: current.stopNote,
+    stopError: current.stopError,
     stopBaselineSeq: current.stopBaselineSeq,
   };
   return replaceState(map, sessionId, next);

@@ -282,6 +282,16 @@ export function latestTurnEndKind(records: SessionEventRecord[]): string {
   return '';
 }
 
+/** Seq of the newest `turn/end` record, or -1 when the window has no turn/end. */
+export function latestTurnEndSeq(records: SessionEventRecord[]): number {
+  for (let index = records.length - 1; index >= 0; index--) {
+    if (records[index].type === 'turn/end') {
+      return records[index].seq;
+    }
+  }
+  return -1;
+}
+
 /** Did the Host persist a human user/message carrying this prompt rpcId? */
 export function userMessageHasRpcId(records: SessionEventRecord[], rpcId: string): boolean {
   if (rpcId.length === 0) {

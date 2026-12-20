@@ -103,20 +103,37 @@ import {
 import {
   ComposerCancelArgs,
   ComposerPromptArgs,
-  ComposerSendPhase,
   SessionDraft,
   buildCancelArgs,
   buildPromptArgs,
-  canSendDraft,
   classifyPromptOutcome,
   composerHeightVp,
   getSessionDraft,
   isAcceptedValue,
   isTurnRunningFromRecords,
   latestTurnEndKind,
+  latestTurnEndSeq,
   setSessionDraft,
   userMessageHasRpcId,
 } from '../core/composer/composer';
+import {
+  ComposerPendingMap,
+  ComposerSessionPending,
+  beginSend,
+  beginStop,
+  canBeginStop,
+  canSendForSession,
+  clearStopFeedback,
+  composerStateFor,
+  emptyComposerPendingMap,
+  markCancelAccepted,
+  markCancelFailure,
+  markDraftEdited,
+  markSendOutcome,
+  onTurnEnded,
+  reconcileSentRpcId,
+  releaseQueuedSend,
+} from '../core/composer/composer-pending';
 import { ComposerDraftStore } from '../services/ComposerDraftStore';
 import {
   ModelCatalog,
@@ -483,16 +500,15 @@ export struct NativeWorkspacePage {
   @State convStreamingReasoning: string = '';
   @State convTick: number = 0;
   // P2-04a: native text composer (send / stop / per-session drafts).
+  // P2-04 pending fix: send/stop pending state is per session and lives in
+  // composerPending (pure reducers in core/composer/composer-pending). Never
+  // reset it on openHistory/backToList/loadHistory/follow reconnect/resync;
+  // derive the visible session's phase/error/stop via composerStateFor().
   @State composerDraft: string = '';
-  @State composerPhase: string = 'idle';
-  @State composerError: string = '';
-  @State composerSentText: string = '';
-  @State composerRequestId: string = '';
+  @State composerPending: ComposerPendingMap = emptyComposerPendingMap();
   @State composerTurnRunning: boolean = false;
-  @State composerStopping: boolean = false;
-  @State composerCancelAccepted: boolean = false;
-  @State composerStopNote: string = '';
-  @State composerStopError: string = '';
+  // Page-local transient confirmation banner (e.g. rpcId reconcile note).
+  @State composerNotice: string = '';
   @State draftSaveEnabled: boolean = false;
   @State draftSaveNote: string = '';
   // P2-04c: Host-capability model + reasoning picker (models/catalog / selectModel).
@@ -536,7 +552,6 @@ export struct NativeWorkspacePage {
   @State composerQueueNote: string = '';
   @State composerQueueRemovingId: string = '';
   @State composerQueueSteeringId: string = '';
-  @State composerQueuePosting: boolean = false;
   private composerQueueToken: number = 0;
   private composerQueueSteerToken: number = 0;
   private composerQueueRefreshTimer: number = -1;
@@ -685,10 +700,12 @@ export struct NativeWorkspacePage {
     this.draftLoadToken += 1;
     this.composerDrafts = [];
     this.composerDraft = '';
-    if (this.composerPhase === 'failed' || this.composerPhase === 'uncertain') {
-      this.composerPhase = 'idle';
-      this.composerError = '';
+    if (this.historySessionId.length > 0) {
+      // Explicit user action: only failed/uncertain become an idle draft again;
+      // posting/accepted (and stop truth) are not unlocked by clearing drafts.
+      this.composerPending = markDraftEdited(this.composerPending, this.historySessionId, '');
     }
+    this.composerNotice = '';
     this.draftSaveNote = '已清除本机保存的草稿';
     this.draftStore.clear(this.loginTag).catch((error: Object) => {
       hilog.warn(DOMAIN, TAG, 'clear composer drafts failed: %{public}s', JSON.stringify(error));
@@ -3491,8 +3508,6 @@ export struct NativeWorkspacePage {
     this.convStreamingText = '';
     this.convStreamingReasoning = '';
     this.composerTurnRunning = false;
-    this.composerStopping = false;
-    this.composerCancelAccepted = false;
     this.convMergedFirstSeq = -1;
     this.convMergedLastSeq = -1;
     this.convMergedCount = -1;
@@ -4189,15 +4204,8 @@ export struct NativeWorkspacePage {
     // session never clears or crosses drafts within or across app restarts.
     this.composerDraft = getSessionDraft(this.composerDrafts, item.sessionId);
     this.draftSaveNote = '';
-    this.composerPhase = 'idle';
-    this.composerError = '';
-    this.composerSentText = '';
-    this.composerRequestId = '';
     this.composerTurnRunning = false;
-    this.composerStopping = false;
-    this.composerCancelAccepted = false;
-    this.composerStopNote = '';
-    this.composerStopError = '';
+    this.composerNotice = '';
     this.modelPickerOpen = false;
     this.modelSelectError = '';
     this.modelSelectingKey = '';
@@ -4313,6 +4321,44 @@ export struct NativeWorkspacePage {
   // P2-04a: native text composer — send / stop / drafts / reconciliation
   // ---------------------------------------------------------------------------
 
+  /**
+   * P2-04 pending fix: state for the visible session derived from the
+   * per-session map. Switching sessions only changes which entry is read; the
+   * map itself is never reset by navigation or a read-only refresh.
+   */
+  private composerPendingForCurrent(): ComposerSessionPending {
+    return composerStateFor(this.composerPending, this.historySessionId);
+  }
+
+  private composerPhaseNow(): string {
+    return this.composerPendingForCurrent().phase;
+  }
+
+  private composerStoppingNow(): boolean {
+    const stopState: string = this.composerPendingForCurrent().stopState;
+    return stopState === 'requesting' || stopState === 'wait-end';
+  }
+
+  private composerQueuePostingNow(): boolean {
+    const pending: ComposerSessionPending = this.composerPendingForCurrent();
+    return pending.phase === 'posting' && pending.queued;
+  }
+
+  private composerCanStopNow(): boolean {
+    return canBeginStop(this.composerPendingForCurrent(), this.composerTurnRunning);
+  }
+
+  /** Highest event seq already observed for the visible session (or -1). */
+  private composerLatestObservedSeq(): number {
+    let latest: number = -1;
+    for (let index: number = 0; index < this.historyRecords.length; index++) {
+      if (this.historyRecords[index].seq > latest) {
+        latest = this.historyRecords[index].seq;
+      }
+    }
+    return latest;
+  }
+
   private refreshComposerAfterRecords(): void {
     const running: boolean = this.convStreamingPlain || isTurnRunningFromRecords(this.historyRecords);
     this.composerTurnRunning = running;
@@ -4322,63 +4368,50 @@ export struct NativeWorkspacePage {
         this.refreshComposerQueue(this.historySessionId);
       }
     }
-    this.settleComposerStopIfTurnEnded();
-    this.reconcileComposerFromRecords();
-  }
-
-  /**
-   * Stop is confirmed only by a Host turn/end. A cancel RPC accepted:true is
-   * just a receipt; while waiting the button stays disabled, and on turn/end
-   * we report whether the newest turn ended aborted or otherwise.
-   */
-  private settleComposerStopIfTurnEnded(): void {
-    if (!this.composerCancelAccepted || this.composerTurnRunning) {
+    const sessionId: string = this.historySessionId;
+    if (sessionId.length === 0) {
       return;
     }
-    this.composerCancelAccepted = false;
-    this.composerStopping = false;
-    const kind: string = latestTurnEndKind(this.historyRecords);
-    this.composerStopNote = kind === 'aborted'
-      ? '本轮已停止（Host turn/end: aborted）。'
-      : '本轮已结束（Host turn/end: ' + (kind.length > 0 ? kind : '未知原因') + '）。';
-  }
-
-  /**
-   * A prompt RPC whose outcome was uncertain (timeout / transport / malformed
-   * receipt) is never retried automatically. The live follow window is the
-   * source of truth: if a human user/message carrying our requestId appears,
-   * the Host did persist it, so we confirm and clear the preserved draft.
-   */
-  private reconcileComposerFromRecords(): void {
-    if (this.composerRequestId.length === 0) {
-      return;
-    }
-    if (this.composerPhase === 'accepted') {
-      // The prompt RPC said accepted:true. Keep further sends blocked until
-      // the Host user/message carrying this rpcId is in the live/history
-      // window, so the user cannot start a second prompt in the gap before
-      // composerTurnRunning flips on.
-      if (userMessageHasRpcId(this.historyRecords, this.composerRequestId)) {
-        this.composerPhase = 'idle';
-        this.composerRequestId = '';
+    // P2-04 pending fix: reconcile pending sends from positive persisted
+    // evidence in this session's history window. Scan every pending entry;
+    // entries of other sessions are untouched because these records belong to
+    // historySessionId only. A read-only refresh never resets a pending entry.
+    const entries: ComposerSessionPending[] = this.composerPending;
+    for (let index: number = 0; index < entries.length; index++) {
+      const entry: ComposerSessionPending = entries[index];
+      if (entry.sessionId !== sessionId || entry.requestId.length === 0 || entry.phase === 'idle') {
+        continue;
       }
-      return;
+      if (!userMessageHasRpcId(this.historyRecords, entry.requestId)) {
+        continue;
+      }
+      const phaseBefore: string = entry.phase;
+      const sentBefore: string = entry.sentText;
+      this.composerPending = reconcileSentRpcId(this.composerPending, sessionId, entry.requestId);
+      if (phaseBefore === 'failed' || phaseBefore === 'uncertain') {
+        // The Host actually persisted a prompt whose rpc outcome was failed /
+        // uncertain: keep the old confirmation note and clear the preserved
+        // draft only when it still is exactly the text that was sent.
+        this.composerNotice = '已回读确认：消息已受理（未重复发送）。';
+        if (this.composerDraft === sentBefore) {
+          this.composerDraft = '';
+          this.composerDrafts = setSessionDraft(this.composerDrafts, sessionId, '');
+          this.flushPersistedDrafts();
+        }
+      }
     }
-    if (this.composerPhase !== 'failed' && this.composerPhase !== 'uncertain') {
-      return;
-    }
-    if (!userMessageHasRpcId(this.historyRecords, this.composerRequestId)) {
-      return;
-    }
-    this.composerPhase = 'idle';
-    this.composerRequestId = '';
-    this.composerError = '';
-    this.composerStopError = '';
-    this.composerStopNote = '已回读确认：消息已受理（未重复发送）。';
-    if (this.composerDraft === this.composerSentText && this.historySessionId.length > 0) {
-      this.composerDraft = '';
-      this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, '');
-      this.flushPersistedDrafts();
+    // Stop is confirmed only by a real Host turn/end whose seq is newer than
+    // the baseline captured by beginStop. onTurnEnded rejects a stale turn/end
+    // (seq <= baseline), so reloading/reconnecting an old snapshot never
+    // clears a waiting stop. Accepted send state is deliberately left alone:
+    // it waits for the persisted user/message rpcId reconciliation above.
+    const pending: ComposerSessionPending = composerStateFor(this.composerPending, sessionId);
+    if (pending.stopState !== 'idle') {
+      const turnEndSeq: number = latestTurnEndSeq(this.historyRecords);
+      if (turnEndSeq >= 0) {
+        this.composerPending = onTurnEnded(
+          this.composerPending, sessionId, turnEndSeq, latestTurnEndKind(this.historyRecords));
+      }
     }
   }
 
@@ -4416,25 +4449,18 @@ export struct NativeWorkspacePage {
     if (this.historySessionId.length > 0) {
       this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, value);
       this.schedulePersistedDrafts();
+      // Real user edit only (never a programmatic draft restore): a failed /
+      // uncertain send with changed text becomes a new idle draft; posting /
+      // accepted are never unlocked here. Stop truth is untouched; only the
+      // stop banner (note/error) is cleared, as before.
+      this.composerPending = markDraftEdited(this.composerPending, this.historySessionId, value);
+      this.composerPending = clearStopFeedback(this.composerPending, this.historySessionId);
     }
-    if (this.composerPhase === 'failed' || this.composerPhase === 'uncertain') {
-      if (value !== this.composerSentText) {
-        // The user deliberately changed the preserved text; it is now a new
-        // draft and may be sent again manually.
-        this.composerPhase = 'idle';
-        this.composerError = '';
-      }
-    }
-    if (this.composerStopError.length > 0) {
-      this.composerStopError = '';
-    }
-    if (this.composerStopNote.length > 0) {
-      this.composerStopNote = '';
-    }
+    this.composerNotice = '';
   }
 
   private canSendComposer(): boolean {
-    return canSendDraft(this.composerDraft, this.composerPhase as ComposerSendPhase, this.composerSentText);
+    return canSendForSession(this.composerPendingForCurrent(), this.composerDraft);
   }
 
   private sendComposer(): void {
@@ -4447,27 +4473,32 @@ export struct NativeWorkspacePage {
       return;
     }
     const queueMode: boolean = this.composerTurnRunning;
-    if (!this.canSendComposer() || this.composerQueuePosting) {
+    if (!this.canSendComposer()) {
       return;
     }
     const text: string = this.composerDraft;
     const requestId: string = util.generateRandomUUID(false);
     const args: ComposerPromptArgs = buildPromptArgs(requestId, sessionId, text);
-    this.composerPhase = 'posting';
-    this.composerQueuePosting = queueMode;
+    const beforeSend: ComposerPendingMap = this.composerPending;
+    this.composerPending = beginSend(this.composerPending, sessionId, requestId, text, queueMode);
+    if (this.composerPending === beforeSend) {
+      // The pure guard refused (posting/accepted/uncertain same text): never
+      // issue a second POST for a state the map did not move to posting.
+      return;
+    }
+    const attempt: number = composerStateFor(this.composerPending, sessionId).attempt;
     this.composerQueueError = '';
     if (queueMode) {
       this.composerQueueNote = '';
     }
-    this.composerError = '';
-    this.composerStopError = '';
-    this.composerStopNote = '';
-    this.composerRequestId = requestId;
-    this.composerSentText = text;
+    this.composerNotice = '';
+    this.composerPending = clearStopFeedback(this.composerPending, sessionId);
     hilog.info(DOMAIN, TAG, 'native composer prompt: session=%{public}s chars=%{public}d requestId=%{public}s',
       sessionId, text.length, requestId);
     // One POST, never retried automatically. The draft is cleared only on a
-    // strict accepted:true (or after rpcId reconciliation below).
+    // strict accepted:true (or after rpcId reconciliation below). The pending
+    // state is written back to the ORIGIN session by its captured
+    // sessionId/requestId/attempt; the reducer ignores stale receipts.
     sdk.call('session/prompt', args, 20000).then((outcome: RpcCallOutcome) => {
       if (this.disposed) {
         return;
@@ -4475,7 +4506,25 @@ export struct NativeWorkspacePage {
       const accepted: boolean = isAcceptedValue(outcome.value);
       const decision = classifyPromptOutcome(
         outcome.ok, outcome.businessError !== null, outcome.phase, accepted);
-      const sameSession: boolean = this.historySessionId === sessionId;
+      const detail: string = this.composerFailureDetail(outcome);
+      const actionLabel: string = queueMode ? '排队' : '发送';
+      let errorText: string = '';
+      if (decision.phase === 'failed') {
+        errorText = actionLabel + '失败：' + detail + '。原文已保留，可修改后重试。';
+      } else if (decision.phase === 'uncertain') {
+        errorText = actionLabel + '结果未知：' + detail
+          + '。原文已保留，不会自动重发；可查看实时流确认，确认前请勿重复发送同一内容。';
+      }
+      // No visible-session early return: a late A receipt must still land in
+      // A's pending entry while the user looks at B.
+      const beforeOutcome: ComposerPendingMap = this.composerPending;
+      this.composerPending = markSendOutcome(
+        this.composerPending, sessionId, requestId, attempt, decision.phase, errorText);
+      if (this.composerPending === beforeOutcome) {
+        // Stale requestId/attempt (or an already resolved attempt): ignore the
+        // receipt completely, including any draft/queue UI side effects.
+        return;
+      }
       if (decision.phase === 'accepted') {
         // Clear the originating session's stored draft even if the user has
         // already navigated elsewhere; never touch another session's draft.
@@ -4483,67 +4532,45 @@ export struct NativeWorkspacePage {
           this.composerDrafts = setSessionDraft(this.composerDrafts, sessionId, '');
           this.flushPersistedDrafts();
         }
-        if (sameSession) {
-          if (queueMode) {
-            this.composerQueuePosting = false;
-            this.composerPhase = 'idle';
-            this.composerRequestId = '';
-            this.composerSentText = '';
-            this.composerError = '';
+        if (this.historySessionId === sessionId && this.composerDraft === text) {
+          this.composerDraft = '';
+        }
+        if (queueMode) {
+          // mode=queue accepted means the Host enqueued this prompt (not a
+          // persisted user/message yet). This explicit reducer releases ONLY
+          // this queue-mode attempt so more prompts can be queued; a normal
+          // accepted prompt stays blocked until its rpcId is reconciled.
+          this.composerPending = releaseQueuedSend(
+            this.composerPending, sessionId, requestId, attempt);
+          if (this.historySessionId === sessionId) {
             this.composerQueueNote = '已加入排队（Host 已受理；待当前轮结束后按序发送）。';
-            if (this.composerDraft === text) {
-              this.composerDraft = '';
-            }
             this.refreshComposerQueue(sessionId);
             this.scheduleComposerQueueRefresh(sessionId, 700);
-            return;
           }
-          this.composerQueuePosting = false;
-          this.composerPhase = 'accepted';
-          this.composerRequestId = requestId;
-          this.composerSentText = text;
-          this.composerError = '';
-          if (this.composerDraft === text) {
-            this.composerDraft = '';
-          }
-          this.refreshComposerAfterRecords();
+          return;
         }
+        this.refreshComposerAfterRecords();
         return;
-      }
-      // A late failure from session A must never paint session B's composer.
-      // The originating draft stays in composerDrafts and is restored when A
-      // is reopened; this edge (switching sessions while the send is in
-      // flight) does not replay the error banner into the new session.
-      if (!sameSession) {
-        return;
-      }
-      this.composerQueuePosting = false;
-      this.composerPhase = decision.phase;
-      const detail: string = this.composerFailureDetail(outcome);
-      const actionLabel: string = queueMode ? '排队' : '发送';
-      if (decision.phase === 'failed') {
-        this.composerError = actionLabel + '失败：' + detail + '。原文已保留，可修改后重试。';
-      } else {
-        this.composerError = actionLabel + '结果未知：' + detail
-          + '。原文已保留，不会自动重发；可查看实时流确认，确认前请勿重复发送同一内容。';
       }
       if (decision.phase === 'failed' && (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden')) {
         this.handleAuthOutcome(outcome);
         return;
       }
-      this.reconcileComposerFromRecords();
+      this.refreshComposerAfterRecords();
     }).catch(() => {
       if (this.disposed) {
         return;
       }
-      if (this.historySessionId !== sessionId) {
+      const errorText: string = (queueMode ? '排队结果未知：' : '发送结果未知：')
+        + 'RPC 异常（回执不确定）。原文已保留，不会自动重发；'
+        + '可查看实时流确认，确认前请勿重复发送同一内容。';
+      const beforeOutcome: ComposerPendingMap = this.composerPending;
+      this.composerPending = markSendOutcome(
+        this.composerPending, sessionId, requestId, attempt, 'uncertain', errorText);
+      if (this.composerPending === beforeOutcome) {
         return;
       }
-      this.composerQueuePosting = false;
-      this.composerPhase = 'uncertain';
-      this.composerError = (queueMode ? '排队结果未知：' : '发送结果未知：') + 'RPC 异常（回执不确定）。原文已保留，不会自动重发；'
-        + '可查看实时流确认，确认前请勿重复发送同一内容。';
-      this.reconcileComposerFromRecords();
+      this.refreshComposerAfterRecords();
     });
   }
 
@@ -4552,47 +4579,51 @@ export struct NativeWorkspacePage {
     if (sdk === null || this.disposed || this.historySessionId.length === 0) {
       return;
     }
-    if (!this.composerTurnRunning || this.composerStopping || this.composerCancelAccepted) {
+    const sessionId: string = this.historySessionId;
+    if (!canBeginStop(composerStateFor(this.composerPending, sessionId), this.composerTurnRunning)) {
       return;
     }
-    const sessionId: string = this.historySessionId;
     const args: ComposerCancelArgs = buildCancelArgs(sessionId);
-    this.composerStopping = true;
-    this.composerStopError = '';
-    this.composerStopNote = '正在请求停止本轮…';
+    const observedSeq: number = this.composerLatestObservedSeq();
+    const beforeStop: ComposerPendingMap = this.composerPending;
+    this.composerPending = beginStop(this.composerPending, sessionId, observedSeq, this.composerTurnRunning);
+    if (this.composerPending === beforeStop) {
+      return;
+    }
+    const stopAttempt: number = composerStateFor(this.composerPending, sessionId).stopAttempt;
+    this.composerNotice = '';
     hilog.info(DOMAIN, TAG, 'native composer cancel: session=%{public}s', sessionId);
     // session/cancel accepted:true only means the Host accepted the request;
-    // stop is confirmed by the next turn/end event in the follow window.
+    // stop is confirmed only by a real turn/end seq newer than the baseline
+    // captured by beginStop (checked in refreshComposerAfterRecords).
     sdk.call('session/cancel', args, 10000).then((outcome: RpcCallOutcome) => {
-      if (this.disposed || this.historySessionId !== sessionId) {
+      if (this.disposed) {
         return;
       }
-      this.composerStopping = false;
       if (!outcome.ok) {
+        this.composerPending = markCancelFailure(
+          this.composerPending, sessionId, stopAttempt, 'failed', this.composerFailureDetail(outcome));
         if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
           this.handleAuthOutcome(outcome);
-          return;
         }
-        this.composerStopNote = '';
-        this.composerStopError = '停止失败：' + this.composerFailureDetail(outcome)
-          + '。本轮可能仍在运行，可稍后重试。';
         return;
       }
       if (!isAcceptedValue(outcome.value)) {
-        this.composerStopNote = '';
-        this.composerStopError = '停止回执异常（缺少 accepted:true）。停止未确认，本轮可能仍在运行。';
+        this.composerPending = markCancelFailure(
+          this.composerPending, sessionId, stopAttempt, 'uncertain',
+          '停止回执异常（缺少 accepted:true）');
         return;
       }
-      this.composerCancelAccepted = true;
-      this.composerStopNote = '停止已受理，等待本轮结束…';
-      this.settleComposerStopIfTurnEnded();
+      this.composerPending = markCancelAccepted(this.composerPending, sessionId, stopAttempt);
+      this.refreshComposerAfterRecords();
     }).catch(() => {
-      if (this.disposed || this.historySessionId !== sessionId) {
+      if (this.disposed) {
         return;
       }
-      this.composerStopping = false;
-      this.composerStopNote = '';
-      this.composerStopError = '停止结果未知：RPC 异常（回执不确定）。本轮可能仍在运行，可查看实时流或稍后重试。';
+      // Unsure receipt: keep the conservative uncertain state (not idle, not
+      // accepted). canBeginStop allows an explicit retry with a new attempt.
+      this.composerPending = markCancelFailure(
+        this.composerPending, sessionId, stopAttempt, 'uncertain', 'RPC 异常（回执不确定）');
     });
   }
 
@@ -4613,7 +4644,6 @@ export struct NativeWorkspacePage {
     this.composerQueueRemovingId = '';
     this.composerQueueSteeringId = '';
     this.composerQueueSteerToken += 1;
-    this.composerQueuePosting = false;
     this.composerLastRunningForQueue = false;
   }
 
@@ -4825,28 +4855,32 @@ export struct NativeWorkspacePage {
   }
 
   private composerStatusText(): string {
-    if (this.composerError.length > 0) {
-      return this.composerError;
+    const pending: ComposerSessionPending = this.composerPendingForCurrent();
+    if (pending.error.length > 0) {
+      return pending.error;
     }
-    if (this.composerStopError.length > 0) {
-      return this.composerStopError;
+    if (pending.stopError.length > 0) {
+      return pending.stopError;
     }
-    if (this.composerStopNote.length > 0) {
-      return this.composerStopNote;
+    if (pending.stopNote.length > 0) {
+      return pending.stopNote;
+    }
+    if (this.composerNotice.length > 0) {
+      return this.composerNotice;
     }
     if (this.composerQueueSteeringId.length > 0) {
       return '正在提前注入当前轮…（只提交一次，不会自动重发）';
     }
-    if (this.composerQueuePosting) {
+    if (this.composerQueuePostingNow()) {
       return '正在加入排队…（只提交一次，不会自动重发）';
     }
     if (this.composerQueueNote.length > 0) {
       return this.composerQueueNote;
     }
-    if (this.composerPhase === 'posting') {
+    if (pending.phase === 'posting') {
       return '正在发送…（只提交一次，不会自动重发）';
     }
-    if (this.composerPhase === 'accepted') {
+    if (pending.phase === 'accepted') {
       return '已受理，等待 Host 开始本轮…';
     }
     if (this.composerTurnRunning) {
@@ -4857,7 +4891,8 @@ export struct NativeWorkspacePage {
   }
 
   private composerStatusIsError(): boolean {
-    return this.composerError.length > 0 || this.composerStopError.length > 0;
+    const pending: ComposerSessionPending = this.composerPendingForCurrent();
+    return pending.error.length > 0 || pending.stopError.length > 0;
   }
 
   /** First history page: no throughSeq/beforeSeq; cursor becomes the fixed cut. */
@@ -6762,7 +6797,7 @@ export struct NativeWorkspacePage {
             minHeight: Math.ceil(TOUCH.primary * this.layoutFontScale()),
             maxHeight: this.composerInputMaxHeight(),
           })
-          .enabled(this.composerPhase !== 'posting')
+          .enabled(this.composerPhaseNow() !== 'posting')
           .borderRadius(SHELL.composerRadius)
           .border({ width: 1, color: $r('app.color.border') })
           .onChange((value: string) => {
@@ -6770,7 +6805,7 @@ export struct NativeWorkspacePage {
           })
         if (this.composerTurnRunning) {
           Button({ type: ButtonType.Capsule, stateEffect: true }) {
-            Text(this.composerStopping || this.composerCancelAccepted ? '停止中…' : '停止')
+            Text(this.composerStoppingNow() ? '停止中…' : '停止')
               .fontSize(15)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.error'))
@@ -6780,39 +6815,39 @@ export struct NativeWorkspacePage {
           .padding({ left: 14, right: 14, top: 8, bottom: 8 })
           .backgroundColor($r('app.color.error_bg'))
           .border({ width: 1, color: $r('app.color.error_border') })
-          .enabled(!this.composerStopping && !this.composerCancelAccepted)
-          .accessibilityText(this.composerStopping || this.composerCancelAccepted ? '正在停止本轮' : '停止本轮')
+          .enabled(this.composerCanStopNow())
+          .accessibilityText(this.composerStoppingNow() ? '正在停止本轮' : '停止本轮')
           .onClick(() => {
             this.stopComposerTurn();
           })
-          if (this.composerDraft.length > 0 || this.composerQueuePosting || this.composerPhase === 'posting') {
+          if (this.composerDraft.length > 0 || this.composerQueuePostingNow() || this.composerPhaseNow() === 'posting') {
             Button({ type: ButtonType.Capsule, stateEffect: true }) {
-              Text(this.composerQueuePosting ? '排队中' : '排队')
+              Text(this.composerQueuePostingNow() ? '排队中' : '排队')
                 .fontSize(15)
                 .fontWeight(FontWeight.Medium)
-                .fontColor(this.canSendComposer() && !this.composerQueuePosting
+                .fontColor(this.canSendComposer() && !this.composerQueuePostingNow()
                   ? $r('app.color.on_brand') : $r('app.color.text_tertiary'))
                 .maxLines(1)
             }
             .id('composer-queue-send')
             .constraintSize({ minHeight: TOUCH.primary })
             .padding({ left: 12, right: 12, top: 8, bottom: 8 })
-            .backgroundColor(this.canSendComposer() && !this.composerQueuePosting
+            .backgroundColor(this.canSendComposer() && !this.composerQueuePostingNow()
               ? $r('app.color.brand') : $r('app.color.input_bg'))
             .border({
               width: 1,
-              color: this.canSendComposer() && !this.composerQueuePosting
+              color: this.canSendComposer() && !this.composerQueuePostingNow()
                 ? $r('app.color.brand') : $r('app.color.border'),
             })
-            .enabled(this.canSendComposer() && !this.composerQueuePosting)
-            .accessibilityText(this.composerQueuePosting ? '正在加入排队' : '排队发送（当前轮结束后发送）')
+            .enabled(this.canSendComposer() && !this.composerQueuePostingNow())
+            .accessibilityText(this.composerQueuePostingNow() ? '正在加入排队' : '排队发送（当前轮结束后发送）')
             .onClick(() => {
               this.sendComposer();
             })
           }
         } else {
           Button({ type: ButtonType.Capsule, stateEffect: true }) {
-            Text(this.composerPhase === 'posting' ? '发送中' : '发送')
+            Text(this.composerPhaseNow() === 'posting' ? '发送中' : '发送')
               .fontSize(15)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.canSendComposer() ? $r('app.color.on_brand') : $r('app.color.text_tertiary'))
@@ -6826,7 +6861,7 @@ export struct NativeWorkspacePage {
             color: this.canSendComposer() ? $r('app.color.brand') : $r('app.color.border'),
           })
           .enabled(this.canSendComposer())
-          .accessibilityText(this.composerPhase === 'posting' ? '正在发送消息' : '发送消息')
+          .accessibilityText(this.composerPhaseNow() === 'posting' ? '正在发送消息' : '发送消息')
           .onClick(() => {
             this.sendComposer();
           })

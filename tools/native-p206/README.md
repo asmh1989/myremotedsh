@@ -1,6 +1,6 @@
 # P2-06 T5 synthetic long-history fixture
 
-`make-t5-session.mjs <isolated-runtime-dir>` adds one `session-<uuid>` folder to
+`make-t5-session.cjs <isolated-runtime-dir>` adds one `session-<uuid>` folder to
 that runtime's `home/sessions` directory. It is a **test-only** fixture: use an
 isolated runtime such as `%TEMP%\dsh-native-p205`, never a real user runtime.
 The generated session has 500 rounds (3005 stored records): 500 user and 500
@@ -13,6 +13,14 @@ open the row. Records need `step/start` before `assistant/message`, a model
 `message.source`, and `data.turn`/`data.step`/`data.stream: []`, because the
 Host validates restored session logs. A `session/title` `messageSeqs` entry
 must cite a real earlier human `user/message`.
+
+Add `--unknown` to append a `{type:'p206-unknown-block',payload:{...}}` block
+to every assistant message. On the 2026-12-20 HAP `fa3159a7…` session
+`session-812a41f1-cf24-41b8-b68c-4630f6939c3d`, its first page loaded 360
+events / 60 user / 60 assistant in 40 ms and rendered the placeholder
+`[暂不支持的内容块：p206-unknown-block]` at the expected row; the payload
+text did not appear in the UI dump. That variant was only checked on page 1
+(not re-paginated through all 9 pages).
 
 Observed on the 2026-12-20 isolated 3093 Host / HAP `cef75fdf…` after raising
 `HISTORY_PAGE_SIZE` from 6 to 120: the first page was 360 events / 60 user /

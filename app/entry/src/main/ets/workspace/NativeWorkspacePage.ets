@@ -169,7 +169,6 @@ import {
   onTurnEnded,
   reconcileSentRpcId,
   rehydrateComposerPendingForMount,
-  releaseQueuedSend,
   restoreUnconfirmedSend,
 } from '../core/composer/composer-pending';
 import {
@@ -186,8 +185,15 @@ import {
   setComposerJournalDraft,
 } from '../core/composer/composer-journal';
 import {
+  ComposerQueueRemoval,
+  ComposerQueueRemovalApplication,
+  applyComposerQueueRemovals,
+  drainComposerQueueRemovals,
   recallComposerMemory,
+  registerComposerQueueRemovalListener,
   rememberComposerMemory,
+  reportComposerQueueRemoval,
+  unregisterComposerQueueRemovalListener,
 } from '../core/composer/composer-memory';
 import {
   ComposerDraftFlushBarrier,
@@ -775,6 +781,10 @@ export struct NativeWorkspacePage {
   private composerQueueRemoveToken: number = 0;
   private composerQueueRefreshTimer: number = -1;
   private composerLastRunningForQueue: boolean = false;
+  // MF-2 D2 bridge: this page listening registration (0 = none) and the
+  // loginTag captured at registration so dispose unregisters the exact entry.
+  private queueRemovalListenerId: number = 0;
+  private queueRemovalListenerLoginTag: string = '';
   private composerDrafts: ComposerJournalDraft[] = [];
   private draftStore: ComposerDraftStore = new ComposerDraftStore();
   private draftSaveTimer: number = -1;
@@ -883,6 +893,10 @@ export struct NativeWorkspacePage {
     // Every in-flight/accepted/uncertain send becomes unconfirmed; it is never
     // restored as a directly sendable ordinary draft.
     this.restoreRememberedComposerState();
+    this.attachComposerQueueRemovalListener();
+    // A Host-confirmed removal recorded while no page was listening (or by a
+    // disposed page) is applied to the recalled guard before the opt-in load.
+    drainComposerQueueRemovals(this.loginTag);
     if (this.draftsSaveLocal) {
       // A stored opt-in starts in pending+loading: nothing was acknowledged
       // for this page instance yet, so the footer must not claim "saved".
@@ -921,6 +935,36 @@ export struct NativeWorkspacePage {
     // Carry the edit-to-empty tombstones across the remount so the new page
     // load still suppresses the old vault record for those sessions.
     this.draftLoadClearedSessions = snapshot.clearedSessions;
+  }
+
+  /**
+   * MF-2 D2: listen for Host-confirmed queue removals recorded in process
+   * memory by a disposed page or a page that is no longer here. The closure
+   * re-checks this live page identity before releasing; a disposed page returns
+   * false without touching its dead map or flushing stale state.
+   */
+  private attachComposerQueueRemovalListener(): void {
+    this.detachComposerQueueRemovalListener();
+    const listenerLoginTag: string = this.loginTag;
+    const listenerId: number = registerComposerQueueRemovalListener(
+      listenerLoginTag,
+      (sessionId: string, rpcId: string): boolean => {
+        if (this.disposed || this.loginTag !== listenerLoginTag) {
+          return false;
+        }
+        return this.releaseQueueGuardAfterConfirmedRemoval(sessionId, rpcId);
+      });
+    this.queueRemovalListenerId = listenerId;
+    this.queueRemovalListenerLoginTag = listenerId > 0 ? listenerLoginTag : '';
+  }
+
+  private detachComposerQueueRemovalListener(): void {
+    if (this.queueRemovalListenerId > 0) {
+      unregisterComposerQueueRemovalListener(
+        this.queueRemovalListenerLoginTag, this.queueRemovalListenerId);
+      this.queueRemovalListenerId = 0;
+      this.queueRemovalListenerLoginTag = '';
+    }
   }
 
   /** Build the disk-only journal: failed/idle sends are definitely not pending. */
@@ -1033,6 +1077,10 @@ export struct NativeWorkspacePage {
       // Restore the send guard BEFORE the page lets any new submission in.
       // canSendComposer stays false while loadPhase is loading.
       this.restorePersistedSendGuards(result.state.sends);
+      // A confirmed removal can target a durable guard restored only from
+      // this vault while no page was listening. Deliver again now that the
+      // guards exist; the active listener releases it through the same helper.
+      drainComposerQueueRemovals(this.loginTag);
       if (this.screen === 'history' && this.historySessionId.length > 0 && this.composerDraft.length === 0) {
         const restored: string = composerJournalDraftText(this.composerDrafts, this.historySessionId);
         if (restored.length > 0) {
@@ -1281,6 +1329,7 @@ export struct NativeWorkspacePage {
   }
 
   aboutToDisappear(): void {
+    this.detachComposerQueueRemovalListener();
     this.rememberComposerState();
     this.flushPersistedDrafts();
     this.clearDraftSaveTimer();
@@ -6871,12 +6920,24 @@ export struct NativeWorkspacePage {
         // view fields must stay untouched when the view has moved on.
         // A disposed page must not run that release or write its dead map into
         // the shared memory handoff/vault: a replacement page can already own
-        // a newer snapshot for the same login. This late path yields before
-        // any mutation; cross-page release remains unresolved for now.
+        // a newer snapshot for the same login. Record only the verified
+        // confirmation in the login-scoped process bridge; it reaches the live
+        // page listener or is applied on the next page restore/load. The dead
+        // page never remembers or flushes its old map.
         if (this.disposed) {
+          reportComposerQueueRemoval(this.loginTag, sessionId, item.rpcId);
           return;
         }
-        this.releaseQueueGuardAfterConfirmedRemoval(sessionId, item.rpcId);
+        const released: boolean =
+          this.releaseQueueGuardAfterConfirmedRemoval(sessionId, item.rpcId);
+        if (!released) {
+          // A live page can still be before the opt-in vault load (guard not
+          // restored yet) or blocked by an unsafe load. Record the verified
+          // receipt in the process bridge; its listener or a later load drain
+          // applies it once the durable guard exists. The view update below
+          // still runs for this current page.
+          reportComposerQueueRemoval(this.loginTag, sessionId, item.rpcId);
+        }
         if (this.historySessionId !== sessionId || this.screen !== 'history'
           || removeToken !== this.composerQueueRemoveToken) {
           return;
@@ -6931,20 +6992,22 @@ export struct NativeWorkspacePage {
    * and no text/position guess is made, so that guard stays in place.
    * Acceptance into the queue alone is NOT enough (see dispatchComposerPrompt).
    * Unknown/other rpcIds are a no-op; the ordinary reconciliation path stays
-   * authoritative.
+   * authoritative. Returns true only when this page actually released its
+   * guard, so a bridge listener/ledger can consume the exact confirmation once.
    */
-  private releaseQueueGuardAfterConfirmedRemoval(sessionId: string, rpcId: string): void {
+  private releaseQueueGuardAfterConfirmedRemoval(sessionId: string, rpcId: string): boolean {
     const pending: ComposerSessionPending = composerStateFor(this.composerPending, sessionId);
-    if (!isDurableSendPhase(pending.phase) || pending.requestId.length === 0
+    if (rpcId.length === 0 || !isDurableSendPhase(pending.phase) || pending.requestId.length === 0
       || pending.requestId !== rpcId) {
-      return;
+      return false;
     }
-    const before: ComposerPendingMap = this.composerPending;
-    this.composerPending = releaseQueuedSend(
-      this.composerPending, sessionId, pending.requestId, pending.attempt);
-    if (this.composerPending === before) {
-      return;
+    const removal: ComposerQueueRemoval = { sessionId: sessionId, rpcId: rpcId };
+    const application: ComposerQueueRemovalApplication =
+      applyComposerQueueRemovals(this.composerPending, [removal]);
+    if (application.applied.length === 0) {
+      return false;
     }
+    this.composerPending = application.pending;
     // A confirmed removal can arrive while the original HTTP receipt is still
     // unknown. The late accepted/failed callback will be a no-op after the
     // pending entry becomes idle, so settle the attachments for this exact attempt
@@ -6953,6 +7016,7 @@ export struct NativeWorkspacePage {
     this.attachmentDrafts = settleDraftsAccepted(this.attachmentDrafts, ids);
     this.rememberComposerState();
     this.flushPersistedDrafts();
+    return true;
   }
 
   private composerQueueBusy(): boolean {

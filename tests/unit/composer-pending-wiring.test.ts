@@ -176,7 +176,8 @@ test('P2-04 pending wiring: UI derives send/stop/queue labels from the per-sessi
   assert.equal(helper.includes('!pending.queued'), false,
     'the local queued guess is not the identity; a Host-confirmed removal uses the exact rpcId');
   assert.ok(helper.includes('pending.requestId !== rpcId'));
-  assert.ok(helper.includes('releaseQueuedSend('));
+  assert.ok(helper.includes('applyComposerQueueRemovals('));
+  assert.ok(helper.includes('application.applied.length === 0'));
   assert.ok(helper.includes('this.flushPersistedDrafts()'));
   assert.ok(helper.includes('const ids: string[] = this.takeAttachmentAttempt(sessionId, pending.requestId);'));
   assert.ok(helper.includes('this.attachmentDrafts = settleDraftsAccepted(this.attachmentDrafts, ids);'));

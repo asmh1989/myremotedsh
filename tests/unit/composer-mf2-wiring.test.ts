@@ -353,11 +353,29 @@ test('MF-2 D2 page: Host-confirmed accepted removal releases the exact queued gu
     'a disposed page must yield before release/remember/flush (shared memory/vault may belong to a replacement page)');
   const disposedBlock: string = remove.slice(disposedGuardAt, remove.indexOf('}', disposedGuardAt));
   assert.ok(disposedBlock.includes('return;'));
+  assert.ok(disposedBlock.includes('reportComposerQueueRemoval(this.loginTag, sessionId, item.rpcId);'),
+    'the disposed page records the verified receipt in the login-scoped process bridge');
   assert.equal(disposedBlock.includes('releaseQueueGuardAfterConfirmedRemoval'), false,
     'the disposed branch must not release');
   assert.equal(disposedBlock.includes('rememberComposerState'), false);
   assert.equal(disposedBlock.includes('flushPersistedDrafts'), false);
+  assert.equal((remove.match(/reportComposerQueueRemoval\(/g) || []).length, 2,
+    'only the accepted disposed branch and the false live-release branch record');
   assert.ok(releaseAt > acceptedAt, 'the accepted branch must release the queued guard');
+  const releasedAt: number = remove.indexOf('const released: boolean =', acceptedAt);
+  assert.ok(releasedAt > acceptedAt && releasedAt < releaseAt,
+    'the live accepted path captures the helper result instead of ignoring it');
+  const falseGuardAt: number = remove.indexOf('if (!released) {', releaseAt);
+  assert.ok(falseGuardAt > releaseAt);
+  const falseBlock: string = remove.slice(falseGuardAt, remove.indexOf('}', falseGuardAt));
+  assert.ok(falseBlock.includes('reportComposerQueueRemoval(this.loginTag, sessionId, item.rpcId);'),
+    'a false live release records the verified receipt in the process bridge');
+  assert.equal(falseBlock.includes('return;'), false,
+    'the current view-update flow still runs after the fallback report');
+  assert.equal(remove.slice(releaseAt, falseGuardAt).includes('reportComposerQueueRemoval('), false,
+    'a true live release does not record an extra ledger entry');
+  assert.ok(firstViewGuard > remove.indexOf('}', falseGuardAt),
+    'the fallback report happens before the view-token checks and does not bypass them');
   assert.ok(firstViewGuard > releaseAt,
     'a live same-page navigation still releases before the view token/screen check');
   const acceptedBlock: string = remove.slice(releaseAt, remove.indexOf('return;', releaseAt));
@@ -376,6 +394,7 @@ test('MF-2 D2 page: Host-confirmed accepted removal releases the exact queued gu
   const catchAt: number = remove.indexOf('}).catch(() => {');
   assert.ok(catchAt > firstViewGuard);
   assert.equal(remove.slice(catchAt).includes('releaseQueueGuardAfterConfirmedRemoval('), false);
+  assert.equal(remove.slice(catchAt).includes('reportComposerQueueRemoval('), false);
   assert.equal(remove.includes('parseQueueRemoveAccepted'), false,
     'the page must not use the raw parser without the outcome.ok conjunction');
 
@@ -384,10 +403,62 @@ test('MF-2 D2 page: Host-confirmed accepted removal releases the exact queued gu
   assert.equal(helper.includes('!pending.queued'), false,
     'a stale local queued guess must not prevent release on the exact confirmed rpcId');
   assert.ok(helper.includes('pending.requestId !== rpcId'));
-  assert.ok(helper.includes('releaseQueuedSend('));
-  assert.ok(helper.includes('pending.requestId, pending.attempt'));
-  assert.ok(helper.indexOf('releaseQueuedSend(') < helper.indexOf('this.takeAttachmentAttempt('),
+  assert.ok(helper.includes('applyComposerQueueRemovals('));
+  assert.ok(helper.includes('application.applied.length === 0'));
+  assert.ok(helper.indexOf('applyComposerQueueRemovals(') < helper.indexOf('this.takeAttachmentAttempt('),
     'only a reducer-confirmed release settles the attachment attempt');
+  assert.ok(helper.includes('this.composerPending = application.pending;'));
   assert.ok(helper.includes('this.rememberComposerState();'));
   assert.ok(helper.includes('this.flushPersistedDrafts();'));
+  assert.ok(helper.includes('return true;'));
+  assert.ok(helper.includes('return false;'));
+});
+
+test('MF-2 D2 bridge wiring: listener registers before the first drain, unregisters on dispose and re-drains after vault guards restore', () => {
+  const page: string = read(PAGE);
+  const appear: string = methodBody(page, 'aboutToAppear(): void {');
+  const restoreAt: number = appear.indexOf('this.restoreRememberedComposerState();');
+  const attachAt: number = appear.indexOf('this.attachComposerQueueRemovalListener();');
+  const drainAt: number = appear.indexOf('drainComposerQueueRemovals(this.loginTag);');
+  const enableAt: number = appear.indexOf('this.draftSaveState = enableDraftSave(this.draftSaveState);');
+  assert.ok(restoreAt >= 0 && attachAt > restoreAt && drainAt > attachAt && enableAt > drainAt,
+    'the listener is registered and remembered removals are applied before the opt-in load starts');
+
+  const disappear: string = methodBody(page, 'aboutToDisappear(): void {');
+  const detachAt: number = disappear.indexOf('this.detachComposerQueueRemovalListener();');
+  assert.ok(detachAt >= 0 && detachAt < disappear.indexOf('this.rememberComposerState();'),
+    'the page stops listening before remembering its state for disappearance');
+
+  const attach: string = methodBody(page, 'private attachComposerQueueRemovalListener(): void {');
+  assert.ok(attach.includes('registerComposerQueueRemovalListener('));
+  assert.ok(attach.includes('this.disposed || this.loginTag !== listenerLoginTag'),
+    'a stale or disposed callback must not release or flush its old state');
+  assert.ok(attach.includes('return this.releaseQueueGuardAfterConfirmedRemoval(sessionId, rpcId);'));
+  assert.ok(attach.includes("this.queueRemovalListenerLoginTag = listenerId > 0 ? listenerLoginTag : '';"));
+
+  const detach: string = methodBody(page, 'private detachComposerQueueRemovalListener(): void {');
+  assert.ok(detach.includes('unregisterComposerQueueRemovalListener('));
+  assert.ok(detach.includes('this.queueRemovalListenerLoginTag, this.queueRemovalListenerId'));
+  assert.ok(detach.includes('this.queueRemovalListenerId = 0;'));
+  assert.ok(detach.includes("this.queueRemovalListenerLoginTag = '';"));
+
+  const load: string = methodBody(page, 'private loadPersistedComposerDrafts(): void {');
+  const guardsAt: number = load.indexOf('this.restorePersistedSendGuards(result.state.sends);');
+  const loadDrainAt: number = load.indexOf('drainComposerQueueRemovals(this.loginTag);', guardsAt);
+  assert.ok(guardsAt >= 0 && loadDrainAt > guardsAt,
+    'a guard restored only from the vault is offered to the bridge after restore');
+  assert.ok(loadDrainAt < load.indexOf('this.draftSaveState = markDraftLoadSucceeded(this.draftSaveState);'));
+  assert.equal(load.indexOf('drainComposerQueueRemovals(this.loginTag);'), loadDrainAt,
+    'the load method drains once, after restoring the persisted guards');
+
+  const helper: string = methodBody(page, 'private releaseQueueGuardAfterConfirmedRemoval(');
+  assert.ok(helper.includes('applyComposerQueueRemovals(this.composerPending, [removal]);'));
+  assert.ok(helper.includes('application.applied.length === 0'));
+  assert.ok(helper.includes('this.composerPending = application.pending;'));
+  assert.ok(helper.includes('this.takeAttachmentAttempt(sessionId, pending.requestId)'));
+  assert.ok(helper.includes('this.attachmentDrafts = settleDraftsAccepted(this.attachmentDrafts, ids);'));
+  assert.ok(helper.includes('this.rememberComposerState();'));
+  assert.ok(helper.includes('this.flushPersistedDrafts();'));
+  assert.ok(helper.includes('return true;'));
+  assert.ok(helper.includes('return false;'));
 });

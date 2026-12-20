@@ -1,0 +1,553 @@
+/**
+ * P2-04: pure per-session send/stop pending state for the native composer.
+ *
+ * The page used to keep one set of `composerPhase` / `composerRequestId` /
+ * `composerSentText` / `composerStopping` / `composerCancelAccepted` fields and
+ * reset them in `openHistory`, `stopConversationFollow` and `loadHistory`.
+ * Switching away from a session, or any read-only refresh, therefore erased
+ * the duplicate-send guard and the accepted-stop wait. This module keeps that
+ * state per session instead, independent of the currently visible screen.
+ *
+ * Nothing here touches transport, timers, storage, UI, drafts or credentials.
+ * Every function returns a new map (or the same map when the call is a no-op)
+ * and never mutates its input. `ComposerPendingMap` is an array of unique
+ * per-session entries, matching the page's existing SessionDraft[] convention
+ * so it can live in @State and be replaced wholesale on every transition.
+ *
+ * Invariants the page can rely on:
+ * - Switching sessions, loading history, reconnecting a follow or refreshing a
+ *   session/list NEVER mutates this map: only the RPC outcome, an explicit
+ *   user edit/retry, a reconciled user/message rpcId, or a real Host turn/end
+ *   may move a state. `composerStateFor` never adds entries.
+ * - Sends are single-flight per session: while `phase` is `posting` or
+ *   `accepted`, and while an `uncertain` send still carries exactly the same
+ *   text, `canSendForSession` is false and `beginSend` is a no-op. `accepted`
+ *   stays locked until `reconcileSentRpcId` observes the Host-persisted
+ *   user/message for that rpcId; editing a draft does NOT unlock it.
+ * - `markSendOutcome` applies only to the current `requestId` + `attempt` of a
+ *   still-`posting` send. A late receipt from an older attempt (or another
+ *   session) is ignored, and once `accepted` a send can never be downgraded to
+ *   `failed` / `uncertain`.
+ * - `failed` and `uncertain` keep `requestId` / `sentText` / `error` for the
+ *   page's draft handling. `failed` is explicitly retryable with the same or
+ *   edited text; `uncertain` blocks only the exact sent text until the user
+ *   edits it (`markDraftEdited`) or a matching rpcId is reconciled.
+ * - Stop state: `idle` -> `requesting` (cancel RPC in flight) -> `wait-end`
+ *   (cancel RPC accepted:true, waiting for a real turn/end). `cancelAccepted`
+ *   is true exactly in `wait-end`. A cancel failure or unsure receipt is kept
+ *   as `failed` / `uncertain` with a stopError; it is never optimistically
+ *   cleared and the accepted receipt is never downgraded. `failed` /
+ *   `uncertain` may be retried by an explicit user tap (`canBeginStop` is true
+ *   while the turn is known running); a retry gets a new `stopAttempt`, so an
+ *   older cancel callback can never touch the new attempt.
+ * - Only `onTurnEnded` clears stop state. It requires a turn/end seq greater
+ *   than the `stopBaselineSeq` captured by `beginStop`, so re-reading an old
+ *   history snapshot (with an older turn/end) can never confirm the stop. It
+ *   records `stopNote` from the real turn/end reason and leaves the send state
+ *   untouched (`accepted` still waits for rpcId reconciliation). A turn/end for
+ *   session B only ever touches B's entry.
+ *
+ * Page integration checklist:
+ * - Never drop a send/cancel callback just because the user switched sessions:
+ *   apply it to the originating sessionId/requestId/attempt/stopAttempt.
+ * - Do not reset `composerPending` in openHistory / backToList /
+ *   stopConversationFollow / loadHistory / reconnect. Only `emptyComposerPendingMap`
+ *   on logout or session deletion may drop entries.
+ * - `markDraftEdited` is for real TextArea onChange input only, never for a
+ *   programmatic draft restore while opening a session.
+ * - Pass the highest already-observed event seq to `beginStop`, and the seq of
+ *   the latest turn/end record to `onTurnEnded`; the helper rejects stale ones.
+ */
+import type { ComposerSendPhase } from './composer';
+
+/** `requesting`: cancel RPC in flight. `wait-end`: accepted, waiting a real turn/end. */
+export type ComposerStopState = 'idle' | 'requesting' | 'wait-end' | 'failed' | 'uncertain';
+
+/** Terminal prompt-RPC outcomes accepted by `markSendOutcome`. */
+export type ComposerSendOutcome = 'accepted' | 'failed' | 'uncertain';
+
+/** Non-accepted session/cancel outcomes accepted by `markCancelFailure`. */
+export type ComposerCancelOutcome = 'failed' | 'uncertain';
+
+/** Pending state of one session; entries are immutable and never shared across sessions. */
+export interface ComposerSessionPending {
+  readonly sessionId: string;
+
+  // --- send pending (mirrors composerPhase/composerRequestId/composerSentText/composerError) ---
+  readonly phase: ComposerSendPhase;
+  readonly requestId: string;
+  readonly sentText: string;
+  /** Per-session monotonic send sequence; guards against late receipts of older attempts. */
+  readonly attempt: number;
+  readonly error: string;
+
+  // --- stop pending (mirrors composerStopping/composerCancelAccepted/composerStopNote/composerStopError) ---
+  readonly stopState: ComposerStopState;
+  /** Per-session monotonic cancel sequence; guards against late receipts of older stop taps. */
+  readonly stopAttempt: number;
+  /** True exactly while stopState === 'wait-end' (cancel RPC accepted; turn/end pending). */
+  readonly cancelAccepted: boolean;
+  readonly stopNote: string;
+  readonly stopError: string;
+  /**
+   * Highest session event seq already observed when the active stop attempt
+   * was requested (or -1 when none). A turn/end at seq <= this is a stale
+   * snapshot/target of an earlier turn and cannot confirm/clear the stop.
+   */
+  readonly stopBaselineSeq: number;
+}
+
+/** Immutable lookup table: at most one entry per sessionId (oldest kept first). */
+export type ComposerPendingMap = ComposerSessionPending[];
+
+function idleState(sessionId: string): ComposerSessionPending {
+  return {
+    sessionId: sessionId,
+    phase: 'idle',
+    requestId: '',
+    sentText: '',
+    attempt: 0,
+    error: '',
+    stopState: 'idle',
+    stopAttempt: 0,
+    cancelAccepted: false,
+    stopNote: '',
+    stopError: '',
+    stopBaselineSeq: -1,
+  };
+}
+
+/** Empty immutable pending map (safe to use as an @State initial value). */
+export function emptyComposerPendingMap(): ComposerPendingMap {
+  return [];
+}
+
+/**
+ * Pending state for one session. Unknown sessions read as a fresh idle state
+ * with zero attempt counters; this lookup never inserts into the map.
+ */
+export function composerStateFor(map: ComposerPendingMap, sessionId: string): ComposerSessionPending {
+  for (let index: number = 0; index < map.length; index++) {
+    if (map[index].sessionId === sessionId) {
+      return map[index];
+    }
+  }
+  return idleState(sessionId);
+}
+
+/** Return a new map with this session's entry replaced (or appended). Input is untouched. */
+function replaceState(
+  map: ComposerPendingMap,
+  sessionId: string,
+  next: ComposerSessionPending,
+): ComposerPendingMap {
+  const copy: ComposerPendingMap = [];
+  let replaced: boolean = false;
+  for (let index: number = 0; index < map.length; index++) {
+    if (map[index].sessionId === sessionId) {
+      copy.push(next);
+      replaced = true;
+    } else {
+      copy.push(map[index]);
+    }
+  }
+  if (!replaced) {
+    copy.push(next);
+  }
+  return copy;
+}
+
+/**
+ * Send guard for one session's state. Mirrors `canSendDraft` in composer.ts
+ * (duplicated here as a few lines so this module has no runtime import and the
+ * Node unit tests can load it directly):
+ * - non-blank text only;
+ * - `posting` / `accepted` block every text (`accepted` waits for rpcId reconcile);
+ * - `uncertain` blocks only the exact text that was sent; an edit unlocks it;
+ * - `failed` keeps the draft but allows an explicit retry (same or edited text);
+ * - `idle` allows any non-blank draft.
+ * Stop state is orthogonal: queueing a prompt while a stop is pending is still
+ * governed by the page's own turn/queue rules.
+ */
+export function canSendForSession(state: ComposerSessionPending, text: string): boolean {
+  if (text.trim().length === 0) {
+    return false;
+  }
+  if (state.phase === 'posting' || state.phase === 'accepted') {
+    return false;
+  }
+  if (state.phase === 'uncertain' && text === state.sentText) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Start one prompt RPC attempt for `sessionId`. The caller generates a fresh
+ * requestId (as today via util.generateRandomUUID) and owns the one POST.
+ * Blocked (returns the same map) for blank text, empty sessionId/requestId, or
+ * whenever `canSendForSession` is false. A successful call sets `posting`,
+ * stores the exact sent text, bumps `attempt`, clears the previous send
+ * `error`, and leaves the stop fields untouched.
+ */
+export function beginSend(
+  map: ComposerPendingMap,
+  sessionId: string,
+  requestId: string,
+  text: string,
+): ComposerPendingMap {
+  if (sessionId.length === 0 || requestId.length === 0) {
+    return map;
+  }
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  if (!canSendForSession(current, text)) {
+    return map;
+  }
+  const next: ComposerSessionPending = {
+    sessionId: sessionId,
+    phase: 'posting',
+    requestId: requestId,
+    sentText: text,
+    attempt: current.attempt + 1,
+    error: '',
+    stopState: current.stopState,
+    stopAttempt: current.stopAttempt,
+    cancelAccepted: current.cancelAccepted,
+    stopNote: current.stopNote,
+    stopError: current.stopError,
+    stopBaselineSeq: current.stopBaselineSeq,
+  };
+  return replaceState(map, sessionId, next);
+}
+
+/**
+ * Apply a classified prompt-RPC outcome to the current send attempt.
+ * Only a `posting` send with exactly this requestId + attempt changes; a late
+ * receipt for an old attempt, another session, or an already-resolved send is
+ * ignored and returns the same map. `accepted` clears `error`; `failed` /
+ * `uncertain` store the caller's message. Draft clearing is NOT done here: the
+ * phase alone decides it (`accepted` -> page clears the matching draft after
+ * rpcId reconciliation confirms persistence; failed/uncertain keep the text).
+ * An `accepted` send is terminal until `reconcileSentRpcId` (an edit does NOT
+ * unlock it; failed/uncertain are the only edit-unlockable phases).
+ */
+export function markSendOutcome(
+  map: ComposerPendingMap,
+  sessionId: string,
+  requestId: string,
+  attempt: number,
+  outcome: ComposerSendOutcome,
+  error: string = '',
+): ComposerPendingMap {
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  if (current.phase !== 'posting' || current.requestId.length === 0
+    || current.requestId !== requestId || current.attempt !== attempt) {
+    return map;
+  }
+  if (outcome !== 'accepted' && outcome !== 'failed' && outcome !== 'uncertain') {
+    return map;
+  }
+  const next: ComposerSessionPending = {
+    sessionId: current.sessionId,
+    phase: outcome,
+    requestId: current.requestId,
+    sentText: current.sentText,
+    attempt: current.attempt,
+    error: outcome === 'accepted' ? '' : error,
+    stopState: current.stopState,
+    stopAttempt: current.stopAttempt,
+    cancelAccepted: current.cancelAccepted,
+    stopNote: current.stopNote,
+    stopError: current.stopError,
+    stopBaselineSeq: current.stopBaselineSeq,
+  };
+  return replaceState(map, sessionId, next);
+}
+
+/**
+ * The live/history window now contains the human `user/message` carrying this
+ * prompt rpcId, so the Host demonstrably persisted the prompt. This is the only
+ * way an `accepted` send is released (and it also resolves an in-flight or
+ * failed/uncertain send with that same rpcId): the send fields become idle and
+ * the requestId/sentText/error are cleared. `attempt` is kept monotonic, so a
+ * still-late receipt for that attempt can never match a later send. Stop state
+ * and its notes are left completely untouched. `rpcId` must be non-empty; a
+ * mismatch returns the same map.
+ */
+export function reconcileSentRpcId(
+  map: ComposerPendingMap,
+  sessionId: string,
+  rpcId: string,
+): ComposerPendingMap {
+  if (rpcId.length === 0) {
+    return map;
+  }
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  if (current.phase === 'idle' || current.requestId.length === 0 || current.requestId !== rpcId) {
+    return map;
+  }
+  const next: ComposerSessionPending = {
+    sessionId: current.sessionId,
+    phase: 'idle',
+    requestId: '',
+    sentText: '',
+    attempt: current.attempt,
+    error: '',
+    stopState: current.stopState,
+    stopAttempt: current.stopAttempt,
+    cancelAccepted: current.cancelAccepted,
+    stopNote: current.stopNote,
+    stopError: current.stopError,
+    stopBaselineSeq: current.stopBaselineSeq,
+  };
+  return replaceState(map, sessionId, next);
+}
+
+/**
+ * The user explicitly edited the draft (TextArea onChange only!). For a
+ * `failed` or `uncertain` send whose preserved text differs from `text`, this
+ * turns the draft into a new idle draft and clears the previous error, so the
+ * edited text may be sent as a new attempt. The same text is a no-op (an
+ * uncertain send must never be unlocked by echoing its old text), and
+ * `posting` / `accepted` are never unlocked by an edit. `requestId` and
+ * `sentText` are cleared; `attempt` is kept monotonic. Never call this for a
+ * programmatic draft restore (e.g. reopening a session): that would wrongly
+ * release an uncertain send.
+ */
+export function markDraftEdited(
+  map: ComposerPendingMap,
+  sessionId: string,
+  text: string,
+): ComposerPendingMap {
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  if (current.phase !== 'failed' && current.phase !== 'uncertain') {
+    return map;
+  }
+  if (text === current.sentText) {
+    return map;
+  }
+  const next: ComposerSessionPending = {
+    sessionId: current.sessionId,
+    phase: 'idle',
+    requestId: '',
+    sentText: '',
+    attempt: current.attempt,
+    error: '',
+    stopState: current.stopState,
+    stopAttempt: current.stopAttempt,
+    cancelAccepted: current.cancelAccepted,
+    stopNote: current.stopNote,
+    stopError: current.stopError,
+    stopBaselineSeq: current.stopBaselineSeq,
+  };
+  return replaceState(map, sessionId, next);
+}
+
+/** True when the stop button for this session may start a new cancel RPC. */
+export function canBeginStop(state: ComposerSessionPending, turnRunning: boolean): boolean {
+  if (!turnRunning) {
+    return false;
+  }
+  return state.stopState === 'idle' || state.stopState === 'failed' || state.stopState === 'uncertain';
+}
+
+/**
+ * Start one `session/cancel` attempt. Only allowed while the turn is running
+ * and no cancel is in flight / waiting for turn/end (`canBeginStop`); a
+ * definite cancel failure or an unsure cancel receipt may be retried by a new
+ * explicit user tap. `observedSeq` is the highest session event seq already
+ * observed (or -1) and becomes the stop baseline. Bumps `stopAttempt`, sets
+ * `requesting`, clears `cancelAccepted` / `stopError` and sets the waiting
+ * note. No send fields are touched. Repeated calls while `requesting` or
+ * `wait-end` are no-ops, so a double tap cannot issue a second cancel.
+ */
+export function beginStop(
+  map: ComposerPendingMap,
+  sessionId: string,
+  observedSeq: number,
+  turnRunning: boolean,
+): ComposerPendingMap {
+  if (sessionId.length === 0) {
+    return map;
+  }
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  if (!canBeginStop(current, turnRunning)) {
+    return map;
+  }
+  const next: ComposerSessionPending = {
+    sessionId: sessionId,
+    phase: current.phase,
+    requestId: current.requestId,
+    sentText: current.sentText,
+    attempt: current.attempt,
+    error: current.error,
+    stopState: 'requesting',
+    stopAttempt: current.stopAttempt + 1,
+    cancelAccepted: false,
+    stopNote: '正在请求停止本轮…',
+    stopError: '',
+    stopBaselineSeq: observedSeq,
+  };
+  return replaceState(map, sessionId, next);
+}
+
+/**
+ * The cancel RPC returned accepted:true for the current `stopAttempt`. This is
+ * only a receipt: move `requesting` -> `wait-end`, keep `cancelAccepted` true
+ * and the wait note, until a real Host turn/end arrives (`onTurnEnded`). A
+ * duplicate acceptance, an older stopAttempt, a different session or a state
+ * that already ended is ignored and returns the same map. Accepted is never
+ * downgraded by a later failure callback.
+ */
+export function markCancelAccepted(
+  map: ComposerPendingMap,
+  sessionId: string,
+  stopAttempt: number,
+): ComposerPendingMap {
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  if (current.stopState !== 'requesting' || current.stopAttempt !== stopAttempt) {
+    return map;
+  }
+  const next: ComposerSessionPending = {
+    sessionId: current.sessionId,
+    phase: current.phase,
+    requestId: current.requestId,
+    sentText: current.sentText,
+    attempt: current.attempt,
+    error: current.error,
+    stopState: 'wait-end',
+    stopAttempt: current.stopAttempt,
+    cancelAccepted: true,
+    stopNote: '停止已受理，等待本轮结束…',
+    stopError: '',
+    stopBaselineSeq: current.stopBaselineSeq,
+  };
+  return replaceState(map, sessionId, next);
+}
+
+function cancelFailureMessage(outcome: ComposerCancelOutcome, detail: string): string {
+  const clean: string = detail.trim();
+  if (outcome === 'failed') {
+    return '停止失败：' + (clean.length > 0 ? clean : '未知错误')
+      + '。本轮可能仍在运行，可稍后重试。';
+  }
+  return '停止结果未知：' + (clean.length > 0 ? clean : 'RPC 异常（回执不确定）')
+    + '。停止未确认，本轮可能仍在运行，可查看实时流确认或稍后重试。';
+}
+
+/**
+ * The current cancel RPC definitively failed (`failed`) or its receipt is
+ * missing/uncertain (`uncertain`). Only a `requesting` attempt with this exact
+ * stopAttempt changes; accepted wait-end is never downgraded and a late
+ * callback for an older attempt/session is ignored. The state is NOT cleared
+ * to idle: a failed/uncertain stop keeps its conservative status and generated
+ * stopError, and the page may re-enable the stop button via `canBeginStop`
+ * for an explicit retry (which bumps stopAttempt and supersedes this one).
+ * `detail` is the caller's short failure detail (e.g. composerFailureDetail).
+ */
+export function markCancelFailure(
+  map: ComposerPendingMap,
+  sessionId: string,
+  stopAttempt: number,
+  outcome: ComposerCancelOutcome,
+  detail: string = '',
+): ComposerPendingMap {
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  if (current.stopState !== 'requesting' || current.stopAttempt !== stopAttempt) {
+    return map;
+  }
+  if (outcome !== 'failed' && outcome !== 'uncertain') {
+    return map;
+  }
+  const next: ComposerSessionPending = {
+    sessionId: current.sessionId,
+    phase: current.phase,
+    requestId: current.requestId,
+    sentText: current.sentText,
+    attempt: current.attempt,
+    error: current.error,
+    stopState: outcome,
+    stopAttempt: current.stopAttempt,
+    cancelAccepted: false,
+    stopNote: '',
+    stopError: cancelFailureMessage(outcome, detail),
+    stopBaselineSeq: current.stopBaselineSeq,
+  };
+  return replaceState(map, sessionId, next);
+}
+
+/**
+ * A real Host turn/end for `sessionId` arrived at `turnEndSeq` with `kind`
+ * (`latestTurnEndKind(records)`, e.g. `aborted`, `completed`, `error` or '').
+ * This is the ONLY confirmation that clears a stop: when the session has any
+ * non-idle stop state and `turnEndSeq > stopBaselineSeq`, stopState becomes
+ * idle, cancelAccepted false, stopError '', and stopNote is regenerated from
+ * the real reason ("本轮已停止（Host turn/end: aborted）。" or
+ * "本轮已结束（Host turn/end: <kind|未知原因>）。"). A stale turn/end from an old
+ * history snapshot (seq <= baseline) is a no-op, so reloading/reconnecting
+ * cannot confirm a stop. A session with no stop pending (idle) is untouched,
+ * which makes this idempotent for duplicate events. Send pending state
+ * (including `accepted`, which waits for sent-message rpcId reconciliation) is
+ * never changed here. Turn/end for session B only touches B's entry.
+ */
+export function onTurnEnded(
+  map: ComposerPendingMap,
+  sessionId: string,
+  turnEndSeq: number,
+  kind: string = '',
+): ComposerPendingMap {
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  if (current.stopState === 'idle') {
+    return map;
+  }
+  if (!(turnEndSeq > current.stopBaselineSeq)) {
+    return map;
+  }
+  const note: string = kind === 'aborted'
+    ? '本轮已停止（Host turn/end: aborted）。'
+    : '本轮已结束（Host turn/end: ' + (kind.length > 0 ? kind : '未知原因') + '）。';
+  const next: ComposerSessionPending = {
+    sessionId: current.sessionId,
+    phase: current.phase,
+    requestId: current.requestId,
+    sentText: current.sentText,
+    attempt: current.attempt,
+    error: current.error,
+    stopState: 'idle',
+    stopAttempt: current.stopAttempt,
+    cancelAccepted: false,
+    stopNote: note,
+    stopError: '',
+    stopBaselineSeq: current.stopBaselineSeq,
+  };
+  return replaceState(map, sessionId, next);
+}
+
+/**
+ * Clear only the stop banner (stopNote / stopError) for this session, keeping
+ * the stop truth (stopState / cancelAccepted / stopAttempt / baseline) and all
+ * send fields. Useful for onComposerChange or starting a new send, where the
+ * old page cleared composerStopNote/composerStopError but must not clear an
+ * accepted/waiting stop. Returns the same map when there is nothing to clear.
+ */
+export function clearStopFeedback(map: ComposerPendingMap, sessionId: string): ComposerPendingMap {
+  const current: ComposerSessionPending = composerStateFor(map, sessionId);
+  if (current.stopNote.length === 0 && current.stopError.length === 0) {
+    return map;
+  }
+  const next: ComposerSessionPending = {
+    sessionId: current.sessionId,
+    phase: current.phase,
+    requestId: current.requestId,
+    sentText: current.sentText,
+    attempt: current.attempt,
+    error: current.error,
+    stopState: current.stopState,
+    stopAttempt: current.stopAttempt,
+    cancelAccepted: current.cancelAccepted,
+    stopNote: '',
+    stopError: '',
+    stopBaselineSeq: current.stopBaselineSeq,
+  };
+  return replaceState(map, sessionId, next);
+}

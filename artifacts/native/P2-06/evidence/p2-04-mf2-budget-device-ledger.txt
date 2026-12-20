@@ -1,0 +1,103 @@
+MF-2 over-budget protected-journal save refusal — A5 capacity-boundary instance
+Author self-test, NOT independent acceptance. MF-2 remains OPEN.
+============================================================================
+When: 2026-12-20 17:11:34–17:12:30 +08 (Asia/Shanghai)
+Candidate: production source ba2990d; docs HEAD was 232825f before this addendum.
+HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+     sha256 9731dd8aef5edbc0be58db14c6c5ae5a74237f7bc994576420342d862bd0f455
+     5,160,631 B. No source, build or install change was made for this run.
+Device: emulator hdc target 127.0.0.1:5555, package com.asmh1989.dshremote,
+        app PID 4202 throughout, no force-stop in this run.
+Host: isolated http://2.0.1.2:3093, PID 6344, runtime %TEMP%\dsh-native-p205.
+Session: session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 (MF2-SAFE-20261220-1606).
+Baseline after the 17:07 save-OFF run: cursor141 / records142 / human14,
+all 14 rpcIds, all 1. This run sent no prompt and changed no Host count.
+Count-only Host snapshots use tools/native-p206/mf2-truth.mjs; no login
+credential is printed or written into evidence.
+
+What was tested
+---------------
+This is an A5 capacity-boundary instance (not an A1 write-failure injection):
+a saved draft larger than the protected composer-journal budget. The source
+constant is COMPOSER_JOURNAL_BUDGET_BYTES = 800 for the UTF-8 JSON v2 payload.
+The page's footer already treats this draft as not saved; the send preflight
+must refuse before issuing a prompt rather than persist an unsafe marker.
+
+Sequence
+--------
+A) The 17:07 save-OFF test ended on the reconciled session (event142 /
+   user14, empty TextArea, Toggle OFF). We typed one temporary `x` to make
+   the footer visible, tapped the Toggle to turn 本机保存 back ON, and waited:
+   17:11:47.332 saveon-ui.json shows Toggle checked=true; footer
+   "1 字 · 已加密保存本机（超长/超量仅本次运行）".
+   host-00-baseline at 17:11:55.051: cursor141/records142/human14/
+   markerHumanCount1 (the old MF2-MEMRY marker), 14 rpcIds all 1.
+
+B) At 17:12:00.944, after typing 1000 `A` characters into the same TextArea,
+   the UI dump shows the exact 1001-char text `x` + 1000 `A`, Toggle
+   checked=true, and the honest footer:
+     "未保存：超过本机保存上限；当前文字仅本次运行保留（可减少文字或清除）"
+   The Send Button was still enabled=true in the tree
+   (bounds [1091,1862][1272,2006], child Text "发送"), so tapping it hits the
+   synchronous sendComposer preflight. Files:
+   p2-04-mf2-budget-01-long-ui.json and -01-long.png.
+
+C) At 17:12:05.254 we tapped the Send Button (uinput -T -c 1181 1934 1).
+   The 17:12:07.572 dump and 17:12:07.950 screenshot show the blocking notice:
+     "发送已阻止：未决发送标记或草稿版本无法安全保存（容量/格式），没有发出
+      请求。请缩短草稿或清理草稿后重试。"
+   The TextArea still contains all 1001 chars, Toggle remains ON, and the
+   footer remains the over-limit message. UI events/header remain 事件142 /
+   用户14. Files p2-04-mf2-budget-02-blocked-ui.json / -02-blocked.png.
+   The DshRemoteNative hilog was cleared just before this test; the capture
+   at 17:12:08.815 is 0 bytes and contains zero `native composer prompt`
+   lines (p2-04-mf2-budget-hilog-after-blocked.txt).
+   host-01-after-blocked at 17:12:09.018: cursor141 records142 human14,
+   markerHumanCount1, all 14 rpcIds=1 - unchanged from the baseline.
+   There was no new human message and no new request recorded.
+
+D) Cleanup: at 17:12:15.231 we tapped the `清除` node (the only node with
+   accessibilityText 清除本机保存的草稿). The UI now shows an empty TextArea,
+   "已清除本机保存的草稿", Toggle still checked=true
+   (p2-04-mf2-budget-03-cleared-ui.json). host-02-after-clear at 17:12:30.286
+   is still cursor141 / records142 / human14, all 14 rpcIds=1.
+
+What this establishes (and what it does not)
+---------------------------------------------
+On the final HAP, when the protected journal cannot represent the draft
+because the text exceeds the bounded journal budget, the UI tells the user
+that the draft is not saved, and a Send tap is stopped with a clear reason
+BEFORE a prompt log or request: UI text stays intact, no marker transition
+to posting was shown, Host stayed at human14 and all rpcId counts stayed 1.
+This is one device-level A5 capacity-boundary observation for the "cannot
+save safely -> block the submit" requirement.
+
+Not established:
+- This is NOT an A1 write-failure test: asset.add did not return false; the
+  rejection happened in the preflight because serializeComposerJournal could
+  not fit the payload. The A1 no-request-on-write-failure branch is still
+  unverified on device.
+- It does not exercise the 20-draft maximum, competition between ordinary
+  drafts and pending markers, repeated eviction order, or the Asset Store
+  quota. The limit hit here is the single-draft payload budget (1001-char
+  text plus JSON envelope > 800 UTF-8 bytes), not "20 drafts full".
+- The Send Button looked enabled even with the over-budget draft; the block
+  is in the sendComposer entry point, not the visual enable state. This run
+  only proves the guarded click, not a disabled-button UI.
+- No source/HAP/unit tests/acceptance boxes changed. This is author self-test,
+  not independent acceptance. MF-2 remains OPEN; P2-04/P1-05/P2-06 remain NOT
+  ACCEPTED; Native stays an experimental preview and Web remains default.
+  A1, A3, A4 and the remaining A5 paths (old snapshot, more capacity cases,
+  logout/re-pair, A/B) still need device evidence.
+
+Files
+-----
+p2-04-mf2-budget-timings.txt
+p2-04-mf2-budget-00-saveon-ui.json
+p2-04-mf2-budget-01-long-ui.json / -01-long.png
+p2-04-mf2-budget-02-blocked-ui.json / -02-blocked.png
+p2-04-mf2-budget-03-cleared-ui.json
+p2-04-mf2-budget-host-00-baseline.json
+p2-04-mf2-budget-host-01-after-blocked.json
+p2-04-mf2-budget-host-02-after-clear.json
+p2-04-mf2-budget-hilog-after-blocked.txt (0 bytes)

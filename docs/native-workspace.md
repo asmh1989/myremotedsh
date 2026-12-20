@@ -16,6 +16,8 @@
 
 > **2026-12-20 17:07 关闭本机保存的纯内存页面重挂补证（同一 `ba2990d` HAP；作者自测，非独立验收；MF-2 仍开放）：** 在已对账状态把“本机保存”切 OFF（UI：“已关闭并清除本机保存的草稿”，Toggle OFF），输入 26 字 `MF2-MEMRY-A2-20261220T1706`（footer“草稿仅本次运行（未开启本机保存）”，基线 human13）。同样暂挂隔离 Host：17:06:21.723 prompt `d88ec7fb…` → “正在发送…” → Back→“离开 DSH？”→ Connect 页（Native 页卸载）→ Host 恢复后旧在途请求恰记 1 次（host-01 cursor141/records142/human14，14 个 rpcId 全 1）→ “继续上次会话”同 PID 重挂 → 再暂挂 Host 打开同会话：17:07:08.669 的 dump（history 17:07:16.268 才返回）显示 `unconfirmed`、原26字未改、Button `enabled=false`（待确认），Toggle 仍 OFF、footer 仍“草稿仅本次运行”。Host 恢复后 read recovery readback 加载 events142；最终“已回读确认…”且输入为空，host-02 仍 human14、14 个 rpcId 各1、无第二次 prompt。**限制**：暂挂 Host 是测试装置；“无新增落盘”由 Toggle OFF/清除提示与代码路径支持，未做文件层 instrument；未测保存 OFF 冷启动（设计不恢复旧正文）、旧快照、容量、退出再配对、A/B；重挂窗口未重试按钮/Ctrl+Enter。这只补 A2 关闭保存的纯内存重挂路径；A1、A3、A4 等仍未设备覆盖。证据 `artifacts/native/P2-06/evidence/p2-04-mf2-memonly-*` 与 §4AE；**仍不关闭 MF-2，不勾 P2-04/P2-06，默认仍 Web。** 最新简洁状态见 [native-status.md](native-status.md)。
 
+> **2026-12-20 17:12 超预算草稿被发送预检拒绝（同一 `ba2990d` HAP；作者自测，非独立验收；MF-2 仍开放）：** 保存 ON、同 PID 4202。先保存 1 字 `x`，再追加 1000 个 `A`：17:12:00.944 的 UI dump 为 1001 字，footer“未保存：超过本机保存上限；当前文字仅本次运行保留（可减少文字或清除）”（超过 800 B journal 预算）。Send Button 仍显示 enabled；点按后 17:12:07.572 显示“发送已阻止：未决发送标记或草稿版本无法安全保存（容量/格式），没有发出请求。请缩短草稿或清理草稿后重试。”，1001 字原样保留、Toggle 仍 ON。清空日志 buffer 后的 DshRemoteNative hilog 为 0 字节（无 prompt）；host-00/01/02 均 cursor141/records142/human14、14 个 rpcId 各1、发送前后不变。点“清除”后输入为空、显示“已清除本机保存的草稿”、Toggle ON，Host 仍 human14。**限制**：这是 A5 容量边界实例，不是 A1 写入失败注入；未覆盖 20 条草稿上限、pending/普通草稿淘汰顺序、Asset 配额；阻止在 sendComposer 入口，不是按钮禁用态。A1、A3、A4 等仍缺；仍不关闭 MF-2，不勾 P2-04/P2-06，默认仍 Web。证据 `artifacts/native/P2-06/evidence/p2-04-mf2-budget-*` 与 §4AE。最新简洁状态见 [native-status.md](native-status.md)。
+
 ## 1. 二次复核结论与范围
 
 | 依据 | 可以依赖 | 不可推断 |

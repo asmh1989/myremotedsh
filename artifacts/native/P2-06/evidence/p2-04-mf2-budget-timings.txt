@@ -1,0 +1,25 @@
+MF-2 over-budget draft save-refusal timing (2026-12-20, +08)
+========================================================================
+Device/test file times and console click time; host/device subsecond skew is possible.
+
+Context / test:
+  17:11:41.772  typedx-ui.json: save OFF, TextArea x, footer 草稿仅本次运行
+  17:11:47.332  saveon-ui.json: Toggle ON; TextArea x; footer 已加密保存本机
+  17:11:55.051  host-00-baseline.json: cursor141 records142 human14 marker1
+
+Over-budget draft:
+  17:12:00.944  long-ui.json: appended 1000 A; TextArea len 1001
+  17:12:01.258  long.png
+                footer 未保存：超过本机保存上限；当前文字仅本次运行保留（可减少文字或清除）
+                Toggle ON; Send Button enabled=true (pre-submit guard is in sendComposer)
+  17:12:05.254  local click time (uinput -T -c 1181 1934 1 on Send)
+  17:12:07.572  blocked-ui.json
+  17:12:07.950  blocked.png
+                notice: 发送已阻止：未决发送标记或草稿版本无法安全保存（容量/格式），没有发出请求。
+                TextArea still 1001 chars; Toggle ON; footer still unsaved-over-budget
+  17:12:08.815  hilog-after-blocked.txt is 0 bytes (DshRemoteNative buffer cleared before long-draft entry)
+  17:12:09.018  host-01-after-blocked.json: cursor141 records142 human14 (unchanged; all14 rpcIds=1)
+
+Cleanup:
+  17:12:15.231  cleared-ui.json: after tapping 清除; TextArea empty; 已清除本机保存的草稿; Toggle ON
+  17:12:30.286  host-02-after-clear.json: cursor141 records142 human14 (unchanged)

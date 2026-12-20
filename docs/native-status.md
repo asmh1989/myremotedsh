@@ -1,6 +1,6 @@
 # Native workspace — current status
 
-更新：2026-12-20 17:08 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
+更新：2026-12-20 17:13 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
 [原生工作台开发手册](native-workspace.md)为准，逐项证据以
 [原生验收台账](native-acceptance.md)和 `artifacts/native/P2-06/` 为准。
 
@@ -16,6 +16,7 @@
 | 16:51 补证 | 最终 HAP 上已设备捕捉 `unconfirmed` 窗口、`待确认` 按钮 `enabled=false`、聚焦后 Ctrl+Enter 与 Host 计数；仍是作者自测，不是独立验收 |
 | 17:02 补证 | 同一 HAP 上经“离开→继续上次会话”完成同进程页面重挂；history 前恢复 `unconfirmed`、Button `enabled=false`，Host 13 个 rpcId 各 1；作者自测 |
 | 17:07 补证 | 关闭“本机保存”并清旧库后，同进程页面重挂仍靠内存恢复 `unconfirmed`（Button `enabled=false`）；Host 14 个 rpcId 各 1；作者自测 |
+| 17:12 补证 | 保存 ON 时 1001 字草稿超过 journal 预算，footer 明示“未保存”；点 Send 被预检拒绝、无新 prompt，Host human14 不变；清除后文本为空；作者自测 |
 | 整体发布验收 | **NOT ACCEPTED**；原生实验预览，不能切换默认 |
 
 ## Accepted / still open
@@ -109,6 +110,21 @@
    语义（设计为不恢复旧正文）、旧快照、容量、退出再配对、A/B；重挂窗口未再次点按钮/
    Ctrl+Enter。A1、A3、A4 等仍缺；MF-2 仍开放，P2-04/P2-06 仍未接受，默认仍 Web。
    证据见 [`p2-04-mf2-memonly-device-ledger.txt`](../artifacts/native/P2-06/evidence/p2-04-mf2-memonly-device-ledger.txt)。
+8. **17:12 超预算草稿的发送预检拒绝（作者自测，仍非独立验收）**：同 `ba2990d` HAP /
+   PID 4202，本机保存 ON。先把临时 `x` 保存（footer“1 字 · 已加密保存本机”），再追加
+   1000 个 `A`：17:12:00.944 的 UI dump 为 1001 字，footer
+   “未保存：超过本机保存上限；当前文字仅本次运行保留（可减少文字或清除）”
+   （超过 `COMPOSER_JOURNAL_BUDGET_BYTES=800` 的 UTF-8 JSON 预算）。点 Send 后
+   17:12:07.572 显示“发送已阻止：未决发送标记或草稿版本无法安全保存（容量/格式），
+   没有发出请求。请缩短草稿或清理草稿后重试。”，1001 字仍原样、Toggle 仍 ON。
+   清空前的 DshRemoteNative hilog 为 0 字节（无 prompt）；host-00/01/02 均为
+   cursor141 / records142 / human14，14 个 rpcId 各 1，发送前后无变化。随后点“清除”：
+   输入为空、显示“已清除本机保存的草稿”、Toggle 仍 ON；Host 仍 human14。
+   **限制**：这是 A5 的容量边界实例，**不是 A1 的写入失败注入**（没有让 asset.add
+   返回 false）；未覆盖 20 条草稿上限、pending 与普通草稿的淘汰顺序、Asset 配额。
+   Send Button 在超预算时仍显示 enabled，阻止发生在 sendComposer 入口而非按钮
+   禁用态。A1、A3、A4 等仍缺；MF-2 仍开放，P2-04/P2-06 仍未接受，默认仍 Web。
+   证据见 [`p2-04-mf2-budget-device-ledger.txt`](../artifacts/native/P2-06/evidence/p2-04-mf2-budget-device-ledger.txt)。
 
 ## 此前 r23 做了什么（历史）
 
@@ -141,7 +157,8 @@
 1. **MF-2 仍是开放阻断项**：对 `ba2990d` 做独立复核；A2 冷启动、同进程页面重挂与
     关闭保存的纯内存路径已有 16:51 / 17:02 / 17:07 作者补证，但仍需补 A1
     写入失败/标记落盘后未发请求退出、A3 乱序/晚到/编辑改回、
-    A4 附件与 A5 保存开/关、旧快照、容量、重配对的矩阵；再用主机人类消息计数而非
+    A4 附件与 A5 其余（旧快照、20 条/配额边界、退出再配对、A/B）的矩阵；17:12
+    只覆盖超 journal 预算的单草稿提交拒绝。再用主机人类消息计数而非
     单测总数结案。不得把部分 A2 自测写成 MF-2 通过。
 2. **补 P2-04 仍缺的真实时序验证**：带附件明确拒绝 vs 丢回执、已上传附件 + 明确发送
     失败、多附件/切会话/退出时的迟到回调隔离。403 多上传与 rpcId 抢先对账目前只有

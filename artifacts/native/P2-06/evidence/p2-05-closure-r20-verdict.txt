@@ -1,0 +1,25 @@
+P2-05 full acceptance closure — independent read-only audit verdict (2026-12-20 14:34 +08)
+Audit: subagent p205-closure-audit-r20, read-only, on HEAD 8f1c35f / r20 HAP SHA-256 73668a94f858e9b6da615ae841a86a3a4e723b41fc29e971cc3436bcd1da58e3 (5,012,250 B), source 4264239. It independently checked unit suite 488/488 pass and focused conversation/history/interactions 89/89, and read the R46-R48 evidence sets/ledgers and relevant code/Host wire claims.
+
+VERDICT: PASS (有保留) — P2-05 can be marked complete now; must-fix: none.
+Scope: native tool/interaction acceptance only. P2-06 remains NOT ACCEPTED overall and default entrance stays Web.
+
+Clause map to docs/native-workspace.md:116
+| Clause | Verdict | Evidence / limitation |
+|---|---|---|
+| Pair by call ID | PASS | history.ts maps callId and message.toolCallId; conversation.ts exact-matches and keeps explicit unknown-id orphan results; unit out-of-order + orphan tests. Device R45 has two sequential same-name pwsh calls with distinct callIds; R48 card id == seq119 == seq122. Out-of-order/orphan is unit-only (disclosed). |
+| running / success / failure / canceled / unknown | PASS | R45 running→success and read FS_NOT_FOUND failure; R46 real Stop ABORTED→已取消; R47b Host-repaired TOOL_OUTCOME_UNKNOWN→未知; R48 SANDBOX_ESCALATION_REJECTED→失败. 12-code record→history→conversation test. Wider cancellation/unknown codes and unknown-state path are unit/Host-synthetic-fixture coverage, not a real crash (disclosed). |
+| group same-name summary, expandable | PASS | R45 real two-pwsh group completed2; expand shows both children/callIds/params/results. Mixed-state summary is unit-only (disclosed). |
+| question single/multi/text/skip | PASS | R44 mixed single A + multi A,C exact Host outcome. Earlier freeform custom text + per-question skip exact outcome. Uses Host-provided ids/options only. |
+| approval actual target | PASS | R43 and R48 show actual command loaded from matched tool/call; allow only when target exists and tool name matches; missing target shows warning. |
+| approval scope/risk | PASS with accepted limitation | Host reason/displayReason gives danger-full-access/outside-workspace wording and actual command; app explicitly states Host did not provide structured scope/risk fields. Installed Host rc.3 ApprovalRequestEvent truly has only toolName/callId/reason/displayReason. Record as truthful Host-side limitation, not a blocker. |
+| no default consent / not pairing | PASS | R48 pending snapshot records121 ends at seq120 approval/asked with no decided/result for 41,638 ms; explicit single click produced same-id seq121 rejected and seq122 same-callId result; one call/one result/no retry; marker absent. App only sends allowed-once/rejected and says 仅本次工具调用. UI card eventId is the $events waterfall id, not the Host approval id. |
+| unsupported → go to computer, no pretend success | PASS (unit/code; device affordance) | interactions.ts marks malformed/unknown waterfall unsupported; InteractionPromptView shows cannot-recognize + 去电脑端处理 and never submits; unit asserts never submittable/no result. R43/R48 device show the go-to-computer affordance enabled; clicking an actual unsupported waterfall is not separately device-captured (low, disclosed). |
+
+Lows recorded by audit (do not block closure)
+- Earlier P2-05c slice docs and old ledgers predate R18-R48; when recording closure mark them historical/superseded. The R47b semantic ledger's final limits sentence is superseded by R48 real reject PASS.
+- R43/R44/R45 were r18; R46/R47b/R48 r19/r20. r20 delta is only conversation.ts/history.ts; targeted retests are acceptable but not a blanket rerun.
+- Unknown-state preview still says 错误： because resultIsError=true while the badge is 未知; truthful Host-error preservation, disclosed.
+- Out-of-order/orphan pairing, mixed-state group summary, actual unsupported-waterfall click and wider cancellation codes beyond canonical pwsh ABORTED are unit-only or not individually device-tested; accepted as disclosed coverage limits.
+
+Closure: docs/native-workspace.md P2-05 is ticked on this verdict; dated closure notes are appended to docs/native-acceptance.md, docs/native-capabilities.md, artifacts/native/P2-05c/README.md and P2-06 README. Only P2-05 is accepted; P2-04/P1-05/P2-06 remain open. No new build/device/Host action was needed for closure.

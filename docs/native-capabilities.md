@@ -6,6 +6,7 @@
 > 编写：lead（整合 web-inventory / contract-scout / wire-prober / platform-spike / red-verifier 的证据）；日期：2026-12-17（UTC+8）。
 > **状态只按证据写**：`已实测`（落盘于 `artifacts/` 的真实请求/响应/设备日志）、`已核源码`、`未查`、`未实测`、`不支持`、`受限`。
 > **能力状态**（手册 §3 词表）：`supported` / `denied` / `unsupported` / `temporarilyUnavailable` / `unknown`。没有实测依据的一律 `unknown` 或标 `已核源码`，不写成 supported。
+> **2026-12-20 14:34 +08 最新：P2-05 已完整收口 → 通过（有保留），见 §29；本表前面旧“待 red/切片不计完成/未做”状态是历史。整体 P2-06 仍 NOT ACCEPTED，默认入口仍 Web；P2-04、P1-05 尚未完成。**
 
 证据来源（全部在仓库内，脱敏）：
 
@@ -659,3 +660,10 @@
 - **lead closure `7944f6ebf7ccf0cbe5298024e97792f01474f7cd`（2026-12-20 08:48:12 +08；18 files +1597/−50；历史）**：仅 docs/evidence/manifest 收口；纳入 `red-audit/` 9 文件原样；D-1 修 leak-scan 旧 build2/零 home 文案并重跑（6 张 build1、相对 P2-05b 52 同/5 变）；D-2 状态时间改 author v1 08:21:34 并移除 `leak 待跑`；D-3 scanner 纳入 `docs/native-acceptance.md`（20 文本、0 新高危、既有基线 13 行：acceptance 12 + caps 1；秘密检测规则不变、不加载秘密）；D-4 区分 XML 辅助全文与 JPEG 可见前缀；**manifest 36 rows / 37 files = 27 author + 9 red + manifest**；未改源码/tests/HAP/6 捕获 raw 日志/既有 red-audit 内容；无未决 must-fix。
 - **red closure-check（generatedAt 2026-12-20T00:53:07.913Z = 08:53:07 +08；对象 closure `7944f6e`）**：**`closure checked, PASS`，checks 9/9 pass，0 fail，must-fix 0**；新增 `red-audit/closure-check.mjs`/`closure-check.txt` 原样（red-audit 11）；closure manifest 36/37、D-1–D-4 closed、R-L1–R-L3 接受、HAP/6 捕获/source/tests 未变、P2/P1-05 框 `[ ]`；唯一 doc-only low C-1：closure 摘要的 red 时间标签与 `review.md` 08:27–08:38 / `checks.txt` generatedAt 00:37:57.763Z 不符，本 final 修，无 must-fix。
 - **final record（本提交）**：C-1 已修（P2-05c active 摘要/ledger 统一为 red 复核窗口 08:27–08:38 与 `checks.txt` generatedAt `2026-12-20T00:37:57.763Z`；red 原文未改）；red-audit **11 文件** = 9 + closure-check 2（原样）；**FINAL manifest 38 rows / 39 files = 27 author + 11 red + manifest**；leak-scan final 重跑 20 文本 / 0 新高危 / 既有基线 13 行（acceptance 12 + caps 1；P0 docs 改动后无新命中）；HAP `af70419d…`/4,075,363 B/08:19:08.518、6 捕获、source/tests、既有 red 9 未变；无未决 must-fix；**仅 P2-05c 切片；P2-05/P2-04 完整、P1-05、P2-06 未完成；P2/P1-05 框 `[ ]`；不默认 native；不计完成**；并行 P0 §4AB 重评收口（`0db6071`）不等于默认 native，本 final 未改 P0 内容。
+
+## 29. P2-05 工具和交互 — 完整收口（通过（有保留）；2026-12-20 14:34 +08）
+
+- **最终状态**：HEAD `8f1c35f`，r20 HAP `73668a94f858e9b6da615ae841a86a3a4e723b41fc29e971cc3436bcd1da58e3`（5,012,250 B，source `4264239`）。独立只读收口审计逐条核 `docs/native-workspace.md:116`，独立单测 488/488、focused 89/89，must-fix 0；**P2-05 由“仅切片”升为完整收口 通过（有保留）**，`docs/native-workspace.md` P2-05 框已勾。证据：`artifacts/native/P2-06/evidence/p2-05-closure-r20-verdict.txt`、`artifacts/native/P2-06/README.md` R43–R48 行；验收台账 `docs/native-acceptance.md` §4AC。
+- **能力覆盖**：callId 精确配对（同名真实两调用不同 id、乱序/孤儿单测）；运行中/完成/失败/已取消/未知五态（R45 真机 running→success、real read FS_NOT_FOUND 失败；R46 真机 Stop ABORTED 取消；R47b Host-repaired TOOL_OUTCOME_UNKNOWN 未知；R48 SANDBOX_ESCALATION_REJECTED 失败）；同类摘要合并可展开（R45 真机）；问题单选/多选/文字/跳过（R44 mixed 及 freeform 精确 outcome）；Agent 审批实际目标、Host reason、拒绝/允许一次/去电脑端、不默认同意、不等同配对（R43 real allow-once、R48 real reject、41,638 ms 显式决定、无重试）。
+- **接受限制（保留）**：Host rc.3 审批 wire 无结构化 scope/risk 字段，UI 展示 Host 原文并明确声明；乱序/孤儿、混合态摘要、更广取消码、实际 unsupported-waterfall 点击是单测或未逐一真机；未知态是 Host 合法修复路径的合成 open-tail fixture（非真实 crash）；未知预览仍用 错误： because resultIsError=true while badge 未知；r18 切片未全量重跑 r20（r20 delta 仅 conversation.ts/history.ts）。
+- **不越界**：仅 P2-05 完成。**P2-04、P1-05、P2-06 仍 `[ ]`/NOT ACCEPTED，默认入口仍 Web，手动回退保留；P0 既有重评结论和 P2-01..04 历史状态未改。** 收口仅文档/验收记录，无新构建/安装/设备/Host 操作。

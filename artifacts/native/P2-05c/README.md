@@ -59,3 +59,9 @@
 - **red-audit 11（原样纳入，未改）**：首轮 9 = `red-audit/review.md`、`checks.mjs`、`checks.txt`、`unit-tests.txt`、`tool-result-focused.txt`、`home-stat-recheck.json`、`leak-audit.cjs`、`leak-audit.json`、`leak-audit.txt`；closure-check 2 = `red-audit/closure-check.mjs`、`closure-check.txt`。
 - **manifest**：`manifest.txt`（FINAL RECORD header/status/chain；38 rows 的 sha256+size 覆盖 38 个非 manifest 文件；含 red-audit 11、排除自身；无 `_` 临时文件）。
 - **行尾/原样**：final 编辑/新增文本 LF；red-audit 11 文件原样（`tool-result-focused.txt`、`unit-tests.txt` 为原 CRLF 32/269 CR，未改，manifest 用其工作树原字节 sha256+size；新增 `closure-check.mjs`/`closure-check.txt` 为原 LF；本地 `.git/info/attributes` 仅对两份 CRLF 路径 `-text`+`whitespace=cr-at-eol` 保留原字节并令 diff-check 干净）；两 `home-stat*.json` 原无尾 LF 保持。
+
+---
+
+## 9. 后续状态（2026-12-20 14:34 +08，覆盖本文早期“未完成/仅切片”状态）
+
+**P2-05 已完整收口 → 通过（有保留），0 must-fix。** 本条是 P2-05c 历史切片之后的最终验收状态：独立只读收口审计基于 HEAD `8f1c35f` / r20 HAP `73668a94…58e3`（source `4264239`），逐条核 `docs/native-workspace.md:116` 并独立跑 488/488：R45–R48 补齐真实工具五态（含 Host-repaired 未知）、真实 loaded-tool allow-once 与 reject 等证据。验收记录见 `docs/native-acceptance.md` §4AC、`docs/native-capabilities.md` §29、`artifacts/native/P2-06/evidence/p2-05-closure-r20-verdict.txt`。**P2-05c 仅是当时的工具卡预览/复制切片，本文旧“P2-05 未完成/不计完成”表述保留为历史，不再代表当前状态。** 接受限制：Host rc.3 无结构化审批 scope/risk 字段（原文+明确声明）；乱序/孤儿、混合态摘要、更广取消码、实际 unsupported waterfall 点击等为单测或未逐一真机；未知态用 Host 合法 open-tail repair fixture，非真实 crash。**仅 P2-05 完成；P2-04、P1-05、P2-06 仍 NOT ACCEPTED，整体 README 状态仍 NOT ACCEPTED，默认 Web，手动回退保留。**

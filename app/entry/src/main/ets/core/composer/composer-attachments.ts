@@ -307,6 +307,80 @@ export function imageMediaTypeForName(name: string): ImageMediaType | null {
   return null;
 }
 
+function asciiAt(bytes: Uint8Array, at: number, text: string): boolean {
+  if (at < 0 || at + text.length > bytes.length) {
+    return false;
+  }
+  for (let index: number = 0; index < text.length; index++) {
+    if (bytes[at + index] !== text.charCodeAt(index)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Detect the four allowed image containers by their magic bytes. This is
+ * only a local hint for choosing the upload's mediaType; the Host still
+ * sniffs and validates the bytes (IMAGE_TYPE_MISMATCH is authoritative).
+ */
+export function sniffImageMediaType(bytes: Uint8Array): ImageMediaType | null {
+  if (bytes === null || bytes === undefined || bytes.length < 3) {
+    return null;
+  }
+  if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50
+    && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d
+    && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) {
+    return 'image/png';
+  }
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  if (bytes.length >= 6 && (asciiAt(bytes, 0, 'GIF87a') || asciiAt(bytes, 0, 'GIF89a'))) {
+    return 'image/gif';
+  }
+  if (bytes.length >= 12 && asciiAt(bytes, 0, 'RIFF') && asciiAt(bytes, 8, 'WEBP')) {
+    return 'image/webp';
+  }
+  return null;
+}
+
+/**
+ * Extract a safe display leaf from a picker URI: drop everything before the
+ * last path separator, a query/fragment suffix, percent-decode when possible
+ * and sanitize through attachmentDisplayName. Never returns the whole URI
+ * and never logs it.
+ */
+export function attachmentNameFromUri(uri: string, fallback: string = ''): string {
+  if (typeof uri !== 'string' || uri.length === 0) {
+    return attachmentDisplayName(fallback) || '';
+  }
+  let leaf: string = uri;
+  const query: number = leaf.indexOf('?');
+  if (query >= 0) {
+    leaf = leaf.substring(0, query);
+  }
+  const hash: number = leaf.indexOf('#');
+  if (hash >= 0) {
+    leaf = leaf.substring(0, hash);
+  }
+  const slash: number = Math.max(leaf.lastIndexOf('/'), leaf.lastIndexOf('\\'));
+  if (slash >= 0) {
+    leaf = leaf.substring(slash + 1);
+  }
+  try {
+    leaf = decodeURIComponent(leaf);
+  } catch (error) {
+    // Malformed percent escapes: keep the raw leaf, still only a leaf.
+  }
+  const clean: string | undefined = attachmentDisplayName(leaf);
+  if (clean !== undefined) {
+    return clean;
+  }
+  const fallbackClean: string | undefined = attachmentDisplayName(fallback);
+  return fallbackClean === undefined ? '' : fallbackClean;
+}
+
 /**
  * Conservative client-side display-name cleanup: drop a local path prefix and
  * control characters, trim, cap at 255 UTF-16 code units. The Host sanitizes
@@ -1727,9 +1801,12 @@ export function buildReceiptContentParts(
 /**
  * A prompt was accepted (Host returned accepted:true, or its user/message
  * echo with the same rpcId was observed): remove the drafts currently
- * 'sending' or 'uncertain' among ids and retire their receipts. Ready or
- * failed drafts are untouched. Callers clear the text draft only with the
- * same acceptance signal; this is also the reconciliation step after an
+ * 'sending', 'uncertain' or 'send-failed' among ids and retire their
+ * receipts. Ready or upload-failed drafts are untouched. `send-failed` is
+ * included because a definite business failure can (rarely) still be
+ * followed by the persisted echo; only the caller's rpcId+attempt match may
+ * promote that state. Callers clear the text draft only with the same
+ * acceptance signal; this is also the reconciliation step after an
  * uncertain outcome once the echo proves acceptance.
  */
 export function settleDraftsAccepted(
@@ -1741,7 +1818,8 @@ export function settleDraftsAccepted(
   let changed: boolean = false;
   for (let index: number = 0; index < state.drafts.length; index++) {
     const draft: AttachmentDraft = state.drafts[index];
-    if (ids.indexOf(draft.id) >= 0 && (draft.status === 'sending' || draft.status === 'uncertain')) {
+    if (ids.indexOf(draft.id) >= 0 && (draft.status === 'sending' || draft.status === 'uncertain'
+      || draft.status === 'send-failed')) {
       changed = true;
       retired = withRetiredReceipt(
         { drafts: state.drafts, retiredReceipts: retired }, draft.receiptId,

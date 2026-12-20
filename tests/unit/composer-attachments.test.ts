@@ -10,6 +10,7 @@ import {
   IMAGE_MEDIA_TYPES,
   addUploadingDraft,
   attachmentDisplayName,
+  attachmentNameFromUri,
   attachmentInvalidReasonFromDetails,
   attachmentInvalidReasonText,
   attachmentInvalidReasonView,
@@ -45,6 +46,7 @@ import {
   removeAttachmentDraft,
   resetRejectedDrafts,
   resetUploadFailedDraft,
+  sniffImageMediaType,
   settleDraftsAccepted,
   settleDraftsRejected,
   settleDraftsUncertain,
@@ -1128,4 +1130,45 @@ test('reducer helpers never mutate the input state arrays or objects', () => {
   assert.equal(one.drafts.length, 1);
   assert.equal(one.drafts[0].status, 'ready');
   assert.deepEqual(one.retiredReceipts, []);
+});
+
+test('local image sniffing recognizes only the four whitelist containers', () => {
+  assert.equal(sniffImageMediaType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0])), 'image/png');
+  assert.equal(sniffImageMediaType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0])), 'image/jpeg');
+  assert.equal(sniffImageMediaType(new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61])), 'image/gif');
+  assert.equal(sniffImageMediaType(new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x37, 0x61])), 'image/gif');
+  const webp = new Uint8Array(16);
+  webp.set([0x52, 0x49, 0x46, 0x46], 0);
+  webp.set([0x57, 0x45, 0x42, 0x50], 8);
+  assert.equal(sniffImageMediaType(webp), 'image/webp');
+  assert.equal(sniffImageMediaType(new Uint8Array([0x89, 0x50, 0x4e])), null);
+  assert.equal(sniffImageMediaType(new Uint8Array([0x25, 0x50, 0x44, 0x46])), null);
+  assert.equal(sniffImageMediaType(new Uint8Array()), null);
+});
+
+test('picker URI display leaf never exposes the full URI and decodes safely', () => {
+  assert.equal(attachmentNameFromUri('file://media/Photo/12/IMG_1/%E7%8C%AB%E5%92%AA.png'), '猫咪.png');
+  assert.equal(attachmentNameFromUri('file://media/Photo/12/a.jpg?token=secret#frag'), 'a.jpg');
+  assert.equal(attachmentNameFromUri('file://media/Photo/%E0%A4%A.png', '图片'), '%E0%A4%A.png');
+  assert.equal(attachmentNameFromUri('file://media/Photo/', '图片'), '图片');
+  const name: string = attachmentNameFromUri('file://media/Photo/12/IMG_1/a%2Fb.png', '图片');
+  assert.ok(!name.includes('/'), 'separator is stripped or fallback used');
+  assert.ok(!name.includes('token='));
+});
+
+test('accepted reconciliation also retires a send-failed draft after a persisted echo', () => {
+  const uploading = addUploadingDraft(emptyAttachmentDraftState(), draftInput('draft-1'));
+  const ready = markDraftUploadReady(uploading, 'draft-1', { receiptId: 'receipt-1', storedBytes: 10 });
+  const sending = beginSendingDrafts(ready, 'session-1', ['draft-1']);
+  const failed = settleDraftsRejected(sending, ['draft-1'], 'MODEL_DOES_NOT_SUPPORT_IMAGES', 'model');
+  assert.equal(findAttachmentDraft(failed, 'draft-1')?.status, 'send-failed');
+  const reconciled = settleDraftsAccepted(failed, ['draft-1']);
+  assert.equal(reconciled.drafts.length, 0);
+  assert.deepEqual(reconciled.retiredReceipts, ['receipt-1']);
+  // other failed drafts stay too; only the listed id is reconciled
+  const two = addUploadingDraft(emptyAttachmentDraftState(), draftInput('draft-2'));
+  const twoReady = markDraftUploadReady(two, 'draft-2', { receiptId: 'receipt-2', storedBytes: 2 });
+  const twoSending = beginSendingDrafts(twoReady, 'session-1', ['draft-2']);
+  const twoFailed = settleDraftsRejected(twoSending, ['draft-2'], 'X', 'y');
+  assert.equal(settleDraftsAccepted(twoFailed, ['draft-1']), twoFailed);
 });

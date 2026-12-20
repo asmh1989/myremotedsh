@@ -1,0 +1,13 @@
+P2-06 T5 full 9-page original 1000-message fixture on current r18 HAP 65fdfd7 — current-HAP PASS (counts and UI times)
+Date 2026-12-20 13:25–13:31 +08 on phone dsh_remote_api26 after R34, Host3093. List was unfiltered20; filtered 812a41f1 and opened the original T5 session812 (now with the unknown content block at tail). Page1 initial dump/screenshot p2-06-t5-full-r18-page1-initial.xml/.png: 事件360·用户60·助手60·工具0·隐藏240, 第1页37ms, bottom shows a28/a29 ending and footer 还有更早的消息未加载（已加载360条事件；第1页）.
+Swiped/flung inside list to top: p2-06-t5-full-r18-loadolder-button.xml/.png shows 加载更早消息 @661,711 with 事件360/page1 and 合成问题441 at y924 below it. Reused the prior successful autopage strategy (r35-autopage.ps1, uiInput fling 660 700→660 1500 velocity5000 step10000 until button appears, click at661,711, 179 flings total) and captured each page after it loaded:
+page2 720 events/120 user/120 assistant/0 tool/480 hidden, 第2页53ms, top Q441 y924
+page3 1080/180/180/0/720, 73ms, top Q381 y924
+page4 1440/240/240/0/960, 97ms, top Q321 y924
+page5 1800/300/300/0/1200, 124ms, top Q261 y924
+page6 2160/360/360/0/1440, 160ms, top Q201 y924
+page7 2520/420/420/0/1680, 199ms, top Q141 y924
+page8 2880/480/480/0/1920, 243ms, top Q81 y924
+page9 3005/500/500/0/2005, 265ms, top Q21 y924. Each page dump is p2-06-t5-full-r18-pageN-...xml; full progress lines and timings are in p2-06-t5-full-r18-autopage.log. The boundary first visible message y924 follows the page, as in old evidence; anchor was not reset to bottom.
+After page9 we continued7 flings to the very top: p2-06-t5-full-r18-page9-top.xml/.png shows event3005/page9, 合成问题1 y699 at top, and NO 加载更早消息 button (hasLoadOlder=false, button only rendered when historyHasMore). 3005 exactly equals the generator total, so all available pages are loaded. We did not reverse-fling to capture the bottom 已到最早 footer after page9; no button + exact total is the end-state evidence. No crash/olderError at any page.
+Limits: single812 full 3005-event page path only (one phone, portrait standard/dark, current HAP); page load UI times are from header field, not a p50/p95 or frame/memory metric. Anchor before/after each click was not separately re-dumped, and this run does not revisit long-code/table/image rendering beyond page1. Duplicate/reconciled revision injection remains open.

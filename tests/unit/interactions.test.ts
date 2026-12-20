@@ -16,6 +16,9 @@ import {
   REMOTE_EVENTS_ENDPOINT,
   REMOTE_EVENT_RESULT_ENDPOINT,
   USER_QUESTIONS_REQUEST_EVENT,
+  USER_QUESTIONS_TIMED_OUT_CODE,
+  USER_QUESTIONS_TIMED_OUT_ERROR_NAME,
+  USER_QUESTIONS_TIMED_OUT_MESSAGE,
   applyInteractionCancel,
   approvalCommandOf,
   approvalDisplayText,
@@ -25,18 +28,28 @@ import {
   buildApprovalOutcome,
   buildApprovalResultArgs,
   buildQuestionResultArgs,
+  buildQuestionTimeoutOutcome,
   buildRemoteEventResult,
   buildRemoteEventResultArgs,
   canSubmitInteraction,
   classifyRemoteEventResult,
+  clearAllInteractionTimers,
+  continuedQuestionToInteractionEntry,
   countOpenInteractions,
   countOtherOpenInteractions,
   describeRemoteEventsStreamError,
+  dropClosedWaitInteractions,
   emptyQuestionDraft,
   encodeQuestionAnswer,
+  formatInteractionRemaining,
   findInteraction,
+  findContinuedQuestion,
+  interactionDeadlineFrom,
   interactionCardRenderKey,
   interactionCardTargetRenderKey,
+  interactionRemainingMs,
+  interactionTimeoutId,
+  interactionWaitCallId,
   interactionsForSession,
   isApprovalIntentLabel,
   isApprovalIntentQuestion,
@@ -52,15 +65,24 @@ import {
   parseApprovalRequest,
   parseQuestionRequest,
   parseRemoteEventValue,
+  parseRemainingMs,
+  parseTimeoutFrame,
+  parseUserQuestionsProjection,
   pickLocalizedText,
+  readUserQuestionsProjectionValue,
+  reconcileContinuedQuestions,
+  setInteractionTimer,
+  updateContinuedQuestion,
   upsertInteraction,
 } from '../../app/entry/src/main/ets/core/protocol/interactions.ts';
 import type {
+  ContinuedQuestionEntry,
   RemoteEventWaterfall,
   RemoteInteractionEntry,
   RemoteQuestionItem,
   RemoteQuestionOption,
   RemoteQuestionRequest,
+  UserQuestionsProjectionView,
 } from '../../app/entry/src/main/ets/core/protocol/interactions.ts';
 import type { SessionEventRecord } from '../../app/entry/src/main/ets/core/protocol/history.ts';
 import { buildMuxOpen, parseMuxServerFrame } from '../../app/entry/src/main/ets/core/protocol/mux.ts';
@@ -1055,6 +1077,299 @@ test('interactionCardTargetRenderKey refreshes approval cards when the correlate
   );
 });
 
+test('timed wire helpers: remainingMs/timeout frames, Date.now deadline and countdown text', () => {
+  assert.equal(parseRemainingMs({ remainingMs: 8000 }), 8000);
+  assert.equal(parseRemainingMs({ remainingMs: 0 }), 0);
+  assert.equal(parseRemainingMs({ held: true }), null);
+  assert.equal(parseRemainingMs({ remainingMs: -1 }), null);
+  assert.equal(parseRemainingMs({ remainingMs: '8000' }), null);
+  assert.equal(parseRemainingMs({ remainingMs: 8000, extra: true }), null);
+  assert.equal(parseRemainingMs(null), null);
+  assert.deepEqual(parseTimeoutFrame({ remainingMs: 8000 }), { kind: 'remaining', remainingMs: 8000 });
+  assert.deepEqual(parseTimeoutFrame({ held: true }), { kind: 'held', remainingMs: 0 });
+  assert.equal(parseTimeoutFrame({ held: false }), null);
+  assert.equal(parseTimeoutFrame({ held: true, extra: 1 }), null);
+
+  assert.equal(interactionDeadlineFrom(8000, 1000), 9000);
+  assert.equal(interactionDeadlineFrom(0, 1000), 1000);
+  assert.equal(interactionRemainingMs(9000, 999), 8001);
+  assert.equal(interactionRemainingMs(9000, 9000), 0);
+  assert.equal(interactionRemainingMs(9000, 9999), 0);
+  assert.equal(interactionRemainingMs(0, 9999), 0);
+
+  assert.equal(formatInteractionRemaining(0), '0 秒');
+  assert.equal(formatInteractionRemaining(1), '1 秒');
+  assert.equal(formatInteractionRemaining(8000), '8 秒');
+  assert.equal(formatInteractionRemaining(61000), '1 分 01 秒');
+  assert.equal(formatInteractionRemaining(3600000), '1 小时 0 分 0 秒');
+});
+
+test('timed-out outcome exactly matches the rejected UserQuestionError ASK_TIMED_OUT wire', () => {
+  assert.equal(USER_QUESTIONS_TIMED_OUT_ERROR_NAME, 'UserQuestionError');
+  assert.equal(USER_QUESTIONS_TIMED_OUT_MESSAGE,
+    'ask_user_question timed out before the user answered');
+  assert.equal(USER_QUESTIONS_TIMED_OUT_CODE, 'ASK_TIMED_OUT');
+  const outcome = buildQuestionTimeoutOutcome();
+  assert.deepEqual(outcome, {
+    kind: 'rejected',
+    error: {
+      name: 'UserQuestionError',
+      message: 'ask_user_question timed out before the user answered',
+      code: 'ASK_TIMED_OUT',
+    },
+  });
+  assert.deepEqual(Object.keys(outcome).sort(), ['error', 'kind']);
+  assert.deepEqual(Object.keys(outcome.error!).sort(), ['code', 'message', 'name']);
+  assert.equal(outcome.value, undefined);
+});
+
+test('parseUserQuestionsProjection: strict continued view, no detail, options/custom answers preserved', () => {
+  const raw = {
+    active: [
+      {
+        callId: 'call_1',
+        state: 'continued',
+        questions: [
+          {
+            id: 'q1', question: '继续吗？', header: '确认',
+            options: [{ label: '继续', description: '继续执行' }, { label: '停止' }],
+            multiSelect: true,
+          },
+        ],
+      },
+      { callId: 'call_2', state: 'open', questions: [{ id: 'q2', question: '普通开放题' }] },
+    ],
+    settled: [
+      { callId: 'call_3', answers: [{ id: 'q3', selected: ['继续'], custom: '补充' }] },
+    ],
+  };
+  const view = parseUserQuestionsProjection(raw);
+  assert.ok(view);
+  assert.equal(view!.active.length, 2);
+  assert.equal(view!.active[0].callId, 'call_1');
+  assert.equal(view!.active[0].state, 'continued');
+  assert.equal(view!.active[1].state, 'open');
+  const q = view!.active[0].questions[0];
+  assert.equal(q.question, '继续吗？');
+  assert.equal(q.header, '确认');
+  assert.equal(q.hasDetail, false, 'projection questions carry no detail');
+  assert.equal(q.detail, '');
+  assert.equal(q.hasOptions, true);
+  assert.equal(q.options[0].description, '继续执行');
+  assert.equal(q.options[1].description, '');
+  assert.equal(q.multiSelect, true);
+  assert.equal(q.intent, null);
+  assert.equal(view!.settled.length, 1);
+  assert.equal(view!.settled[0].callId, 'call_3');
+  assert.equal(view!.settled[0].answers[0].id, 'q3');
+  assert.deepEqual(view!.settled[0].answers[0].selected, ['继续']);
+  assert.equal(view!.settled[0].answers[0].custom, '补充');
+
+  assert.deepEqual(parseUserQuestionsProjection({ active: [], settled: [] }),
+    { active: [], settled: [] });
+  assert.equal(parseUserQuestionsProjection({ active: [] }), null);
+  assert.equal(parseUserQuestionsProjection({ active: [], settled: [], extra: 1 }), null);
+  assert.equal(parseUserQuestionsProjection({ active: [{ callId: 'c', state: 'bogus', questions: [questionItem()] }], settled: [] }), null);
+  assert.equal(parseUserQuestionsProjection({ active: [{ callId: '', state: 'continued', questions: [questionItem()] }], settled: [] }), null);
+  assert.equal(parseUserQuestionsProjection({ active: [{ callId: 'c', state: 'continued', questions: [] }], settled: [] }), null);
+  assert.equal(parseUserQuestionsProjection({
+    active: [
+      { callId: 'dup', state: 'continued', questions: [questionItem()] },
+      { callId: 'dup', state: 'open', questions: [questionItem()] },
+    ],
+    settled: [],
+  }), null);
+  assert.equal(parseUserQuestionsProjection({
+    active: [{ callId: 'c', state: 'continued', questions: [{ id: 'q', question: 'x', extra: true }] }],
+    settled: [],
+  }), null);
+  assert.equal(parseUserQuestionsProjection({
+    active: [], settled: [{ callId: 'c', answers: [{ id: 'q', selected: 'not-array' }] }],
+  }), null);
+  assert.equal(parseUserQuestionsProjection({
+    active: [], settled: [{ callId: 'c', answers: [{ id: 'q', selected: ['a'], custom: 1 }] }],
+  }), null);
+  assert.equal(parseUserQuestionsProjection({ active: [], settled: [{ callId: 'c', answers: [{ id: 'q', selected: [] }] }] }) !== null, true);
+});
+
+test('readUserQuestionsProjectionValue: only sequenced is authoritative; migration/null/invalid never clear', () => {
+  const viewRaw = {
+    active: [{ callId: 'call_1', state: 'continued', questions: [{ id: 'q1', question: '继续吗？' }] }],
+    settled: [],
+  };
+  const sequenced = readUserQuestionsProjectionValue({
+    kind: 'sequenced', asOfSeq: 12, values: { userQuestions: viewRaw },
+  });
+  assert.equal(sequenced.kind, 'sequenced');
+  assert.equal(sequenced.asOfSeq, 12);
+  assert.equal(sequenced.view!.active.length, 1);
+  assert.equal(sequenced.view!.active[0].state, 'continued');
+
+  const noKey = readUserQuestionsProjectionValue({ kind: 'sequenced', asOfSeq: 5, values: {} });
+  assert.equal(noKey.kind, 'sequenced');
+  assert.equal(noKey.view!.active.length, 0);
+  assert.equal(noKey.view!.settled.length, 0);
+
+  const migration = readUserQuestionsProjectionValue({
+    kind: 'migration-required', values: { userQuestions: viewRaw },
+  });
+  assert.equal(migration.kind, 'migration-required');
+  assert.equal(migration.view, null, 'migration hints are not authoritative');
+  assert.equal(readUserQuestionsProjectionValue(null).kind, 'absent');
+  assert.equal(readUserQuestionsProjectionValue(undefined).kind, 'absent');
+  assert.equal(readUserQuestionsProjectionValue('nope' as unknown as Object).kind, 'invalid');
+  assert.equal(readUserQuestionsProjectionValue({ kind: 'sequenced', values: {} }).kind, 'invalid');
+  assert.equal(readUserQuestionsProjectionValue({ kind: 'sequenced', asOfSeq: '12', values: {} }).kind, 'invalid');
+  assert.equal(readUserQuestionsProjectionValue({ kind: 'sequenced', asOfSeq: 12, values: [] }).kind, 'invalid');
+  assert.equal(readUserQuestionsProjectionValue({
+    kind: 'sequenced', asOfSeq: 12, values: { userQuestions: { active: [] } },
+  }).kind, 'invalid');
+  assert.equal(readUserQuestionsProjectionValue({ kind: 'migration-required' }).kind, 'invalid');
+});
+
+test('reconcileContinuedQuestions: only continued cards; sending/queued survive; settled/removed drop', () => {
+  const view = parseUserQuestionsProjection({
+    active: [
+      { callId: 'call_1', state: 'continued', questions: [questionItem({ id: 'q1' })] },
+      { callId: 'call_2', state: 'open', questions: [questionItem({ id: 'q2' })] },
+    ],
+    settled: [],
+  })!;
+  let list: ContinuedQuestionEntry[] = reconcileContinuedQuestions([], view, 'session-1');
+  assert.deepEqual(list.map((e) => e.callId), ['call_1'], 'open stays on the live waterfall, not a continued card');
+  assert.equal(list[0].agentId, 'session-1');
+  assert.equal(list[0].phase, 'ready');
+  assert.equal(list[0].questions[0].id, 'q1');
+
+  let sending = updateContinuedQuestion(list, 'call_1', 'sending', '', false);
+  assert.equal(findContinuedQuestion(sending, 'call_1')!.phase, 'sending');
+  list = reconcileContinuedQuestions(sending, view, 'session-1');
+  assert.equal(list[0].phase, 'sending', 'in-flight state must survive a projection refresh');
+
+  list = updateContinuedQuestion(list, 'call_1', 'queued', '已交给 Agent，等待确认/生效。', false);
+  list = reconcileContinuedQuestions(list, view, 'session-1');
+  assert.equal(list[0].phase, 'queued', 'accepted reply stays queued until the projection settles/removes it');
+  assert.equal(list[0].note, '已交给 Agent，等待确认/生效。');
+
+  const failed = updateContinuedQuestion(list, 'call_1', 'error', '提交失败：可手动重试', true);
+  const refreshed = reconcileContinuedQuestions(failed, view, 'session-1');
+  assert.equal(refreshed[0].phase, 'ready', 'a fresh authoritative continued row is answerable again');
+  assert.equal(refreshed[0].note, '提交失败：可手动重试');
+  assert.equal(refreshed[0].retryable, false);
+
+  const unavailable = updateContinuedQuestion(list, 'call_1', 'unavailable', '当前不能回答', false);
+  assert.equal(reconcileContinuedQuestions(unavailable, view, 'session-1')[0].phase, 'ready');
+  assert.equal(updateContinuedQuestion(list, 'missing', 'error', 'x', true), list);
+
+  assert.deepEqual(reconcileContinuedQuestions(list, { active: [], settled: [{ callId: 'call_1', answers: [] }] }, 'session-1'), []);
+  assert.deepEqual(reconcileContinuedQuestions(list, { active: [], settled: [] }, 'session-1'), []);
+  assert.equal(reconcileContinuedQuestions(list, null, 'session-1').length, 1, 'null/unknown keeps cards');
+  const otherAgent = reconcileContinuedQuestions(list, view, 'session-2');
+  assert.equal(otherAgent[0].agentId, 'session-2');
+  assert.equal(otherAgent[0].phase, 'ready');
+  assert.equal(reconcileContinuedQuestions([], view, 'session-1').length, 1);
+});
+
+test('timed/continued entry fields: render key covers timer state; reducers preserve or clear without touching submit guard', () => {
+  const timed = entryFor(questionsWaterfall([questionItem()], { wait: { callId: 'call_1', timed: true } }));
+  assert.equal(interactionWaitCallId(timed), 'call_1');
+  assert.equal(interactionTimeoutId(timed), '');
+  assert.equal(timed.timerKind, 'none');
+  assert.equal(timed.timerState, 'none');
+  assert.equal(timed.deadlineAt, 0);
+  assert.equal(timed.continuedCallId, '');
+  assert.equal(canSubmitInteraction(timed), true);
+
+  const active = setInteractionTimer([timed], timed.eventId, 'wait', 'active', 12345)[0];
+  assert.equal(active.timerKind, 'wait');
+  assert.equal(active.timerState, 'active');
+  assert.equal(active.deadlineAt, 12345);
+  assert.equal(active.phase, 'pending');
+  assert.equal(canSubmitInteraction(active), true, 'a held wait is still answerable');
+  assert.notEqual(interactionCardRenderKey(active), interactionCardRenderKey(timed));
+  assert.equal(setInteractionTimer([active], timed.eventId, 'wait', 'active', 12345)[0], active);
+
+  const expired = setInteractionTimer([active], timed.eventId, 'wait', 'expired', 0)[0];
+  assert.notEqual(interactionCardRenderKey(expired), interactionCardRenderKey(active));
+  assert.equal(canSubmitInteraction(expired), true,
+    'must not change canSubmitInteraction: the component/page block expired timers separately');
+
+  const sending = markInteractionSending([active], timed.eventId, 'client-1')[0];
+  assert.equal(sending.timerKind, 'wait');
+  assert.equal(sending.timerState, 'active');
+  assert.equal(sending.deadlineAt, 12345);
+  const submitted = markInteractionSubmitted([sending], timed.eventId, 'client-1')[0];
+  assert.equal(submitted.timerState, 'active');
+  const failed = markInteractionError([sending], timed.eventId, 'client-1', 'x', 'c', true)[0];
+  assert.equal(failed.deadlineAt, 12345);
+
+  const cleared = clearAllInteractionTimers([active])[0];
+  assert.equal(cleared.timerKind, 'none');
+  assert.equal(cleared.timerState, 'none');
+  assert.equal(cleared.deadlineAt, 0);
+  assert.equal(cleared.phase, 'pending');
+  assert.equal(clearAllInteractionTimers([cleared])[0], cleared);
+  assert.equal(applyInteractionCancel([active], timed.eventId)[0].timerState, 'none');
+  assert.equal(markInteractionsDisconnected([active])[0].timerState, 'none');
+
+  const blocking = entryFor(questionsWaterfall([questionItem()], { timeout: { id: 'timeout_1' } }));
+  assert.equal(interactionTimeoutId(blocking), 'timeout_1');
+  assert.equal(interactionWaitCallId(blocking), '');
+  const observed = setInteractionTimer([blocking], blocking.eventId, 'timeout', 'active', 777)[0];
+  assert.notEqual(interactionCardRenderKey(observed), interactionCardRenderKey(blocking));
+  assert.equal(setInteractionTimer([observed], blocking.eventId, 'timeout', 'held', 0)[0].timerState, 'held');
+  assert.equal(EMPTY_INTERACTION.deadlineAt, 0);
+  assert.equal(EMPTY_INTERACTION.timerKind, 'none');
+  assert.equal(EMPTY_INTERACTION.timerState, 'none');
+  assert.equal(EMPTY_INTERACTION.continuedCallId, '');
+
+  // When a continued card is removed/settled, retire only the closed live ack
+  // for the same wait.callId; pending/sending live cards stay intact.
+  const afterDrop = dropClosedWaitInteractions([submitted, active], ['call_1']);
+  assert.equal(afterDrop.length, 1);
+  assert.equal(afterDrop[0].eventId, active.eventId);
+  assert.equal(afterDrop[0].phase, 'pending');
+  assert.equal(dropClosedWaitInteractions([submitted, active], [])[0], submitted);
+});
+
+test('continued card adapter never looks like an $events delivery and maps phases to non-submittable states', () => {
+  const view = parseUserQuestionsProjection({
+    active: [{ callId: 'call_1', state: 'continued', questions: [questionItem()] }],
+    settled: [],
+  })!;
+  const ready = reconcileContinuedQuestions([], view, 'session-1')[0];
+  const adapter = continuedQuestionToInteractionEntry(ready);
+  assert.equal(adapter.eventId, 'continued:call_1');
+  assert.equal(adapter.event, 'userQuestions/continued');
+  assert.equal(adapter.kind, 'questions');
+  assert.equal(adapter.clientId, 'continued');
+  assert.equal(adapter.continuedCallId, 'call_1');
+  assert.equal(adapter.agentId, 'session-1');
+  assert.equal(adapter.phase, 'pending');
+  assert.equal(adapter.questions!.wait, null);
+  assert.equal(adapter.questions!.timeout, null);
+  assert.equal(interactionWaitCallId(adapter), '', 'no live wait identity: it can never go through $events/result');
+  assert.equal(canSubmitInteraction(adapter), true);
+  assert.equal(adapter.timerKind, 'none');
+
+  const queued = continuedQuestionToInteractionEntry(
+    updateContinuedQuestion([ready], 'call_1', 'queued', '已交给 Agent，等待确认/生效。', false)[0]);
+  assert.equal(queued.phase, 'queued');
+  assert.equal(queued.errorText, '已交给 Agent，等待确认/生效。');
+  assert.equal(canSubmitInteraction(queued), false);
+  const unavailable = continuedQuestionToInteractionEntry(
+    updateContinuedQuestion([ready], 'call_1', 'unavailable', '当前不能回答', false)[0]);
+  assert.equal(unavailable.phase, 'unavailable');
+  assert.equal(canSubmitInteraction(unavailable), false);
+  const errored = continuedQuestionToInteractionEntry(
+    updateContinuedQuestion([ready], 'call_1', 'error', '失败了', false)[0]);
+  assert.equal(errored.phase, 'error');
+  assert.equal(canSubmitInteraction(errored), false);
+  assert.equal(errored.retryable, false);
+  assert.notEqual(interactionCardRenderKey(adapter),
+    interactionCardRenderKey(entryFor(questionsWaterfall([questionItem()], { wait: { callId: 'call_1', timed: true } }))));
+});
+
 test('multi-session bookkeeping: current-session filter and other-session count only', () => {
   const a = parsedWaterfall(approvalWaterfall({ eventId: 'evt-a', agentId: 'session-a' }));
   const b1 = parsedWaterfall(approvalWaterfall({ eventId: 'evt-b1', agentId: 'session-b' }));
@@ -1357,6 +1672,126 @@ test('render-key wiring: ForEach key includes phase/ack/error + target; disabled
   assert.ok(VIEW.includes('onDraftChanged: (draft: QuestionDraftState) => {'));
   assert.ok(VIEW.includes('private rememberDraft(eventId: string, draft: QuestionDraftState): void'));
   assert.ok(VIEW.includes('aboutToAppear(): void {'));
+});
+
+test('timed/continued wiring: wait-claim lifecycle, one-shot timeout result, projection-only continued answers', () => {
+  // exact wire endpoints (rc.4 Host, identical shape in rc.3)
+  assert.ok(MODULE_TEXT.includes("USER_QUESTIONS_ATTACH_WAIT_ENDPOINT: string = 'userQuestions/attachWait'"));
+  assert.ok(MODULE_TEXT.includes("USER_QUESTIONS_WATCH_TIMEOUT_ENDPOINT: string = 'userQuestions/watchTimeout'"));
+  assert.ok(MODULE_TEXT.includes("USER_QUESTIONS_HOLD_TIMEOUT_ENDPOINT: string = 'userQuestions/holdTimeout'"));
+  assert.ok(MODULE_TEXT.includes("USER_QUESTIONS_ANSWER_ENDPOINT: string = 'userQuestions/answer'"));
+  assert.ok(MODULE_TEXT.includes("SESSION_PROJECTIONS_ENDPOINT: string = 'session/projections'"));
+  assert.ok(PAGE.includes('USER_QUESTIONS_ATTACH_WAIT_ENDPOINT'));
+  assert.ok(PAGE.includes('USER_QUESTIONS_WATCH_TIMEOUT_ENDPOINT'));
+  assert.ok(PAGE.includes('USER_QUESTIONS_HOLD_TIMEOUT_ENDPOINT'));
+
+  // Auxiliary mux streams on the SAME events socket are routed by streamId.
+  assert.ok(PAGE.includes('const streamId: string = \'p205-\' + kind'));
+  assert.ok(PAGE.includes('buildMuxOpen(streamId, endpoint, args)'));
+  assert.ok(PAGE.includes('buildMuxCancel'));
+  assert.ok(PAGE.includes('this.handleInteractionAuxFrame(frame, token);'));
+
+  // Only wait.timed claims attachWait; only timeout:{} watches watchTimeout.
+  const maybeOpen = PAGE.slice(
+    PAGE.indexOf('private maybeOpenInteractionTimerForEntry('),
+    PAGE.indexOf('private resumeInteractionTimersForHistory('));
+  assert.ok(maybeOpen.includes('if (request.wait.timed) {'));
+  assert.ok(maybeOpen.includes("this.openInteractionAux('wait', entry, request.wait.callId);"));
+  assert.ok(maybeOpen.includes("this.openInteractionAux('timeout', entry, request.timeout.id);"));
+  assert.ok(maybeOpen.includes("entry.phase !== 'pending'"));
+  assert.ok(maybeOpen.includes("entry.timerKind !== 'none'"));
+  const openAux = PAGE.slice(
+    PAGE.indexOf('private openInteractionAux('),
+    PAGE.indexOf('private maybeOpenInteractionTimerForEntry('));
+  assert.ok(openAux.includes("this.screen !== 'history'"));
+  assert.ok(openAux.includes("this.remoteEventState !== 'ready'"));
+  assert.ok(openAux.includes('entry.agentId !== this.historySessionId'));
+  assert.ok(openAux.includes('entry.clientId !== this.eventsClientId'));
+  // Claim must be released on every scope exit: stop/fail/leave/session switch.
+  const stopBlock = PAGE.slice(
+    PAGE.indexOf('private stopRemoteEvents(): void {'),
+    PAGE.indexOf('private handleRemoteEventsFrame('));
+  assert.ok(stopBlock.includes('this.releaseAllInteractionAuxAndTimers(true);'));
+  assert.ok(stopBlock.includes('this.releaseAllInteractionAuxAndTimers(false);'));
+  const releaseBlock = PAGE.slice(
+    PAGE.indexOf('private releaseAllInteractionAuxAndTimers('),
+    PAGE.indexOf('private abandonInteractionAux('));
+  assert.ok(releaseBlock.includes('this.stopInteractionTick();'));
+  assert.ok(releaseBlock.includes('this.remoteInteractions = clearAllInteractionTimers(this.remoteInteractions);'));
+  assert.ok(PAGE.includes('this.releaseAllInteractionAuxAndTimers(true);\n    this.clearContinuedQuestionsState();\n    this.historyToken += 1;'));
+  assert.ok(PAGE.includes('this.releaseAllInteractionAuxAndTimers(true);\n    this.clearContinuedQuestionsState();\n    this.modelPickerOpen = false;'));
+  assert.ok(PAGE.includes('this.releaseAllInteractionAuxAndTimers(true);\n      this.clearContinuedQuestionsState();\n    }\n    this.screen = next;'));
+
+  // 1s page tick reads Date.now; every exit clears the interval (no leak).
+  assert.ok(PAGE.includes('this.interactionTickTimer = setInterval(() => {\n        this.onInteractionTick();\n      }, 1000);'));
+  assert.ok(PAGE.includes('clearInterval(this.interactionTickTimer);'));
+  assert.ok(PAGE.includes('this.ensureInteractionTick();'));
+  assert.ok(PAGE.includes('const now: number = Date.now();'));
+  assert.ok(PAGE.includes('this.fireInteractionTimeout(dueWait[index]);'));
+  // Wait deadline sends exactly one rejected ASK_TIMED_OUT via the existing
+  // $events/result path; a blocking timeout deadline only marks expired.
+  assert.equal(PAGE.split('buildQuestionTimeoutOutcome()').length - 1, 1);
+  assert.ok(PAGE.includes('this.submitInteractionOutcome(eventId, buildQuestionTimeoutOutcome(), true);'));
+  assert.ok(PAGE.includes("entry.timerState === 'expired' && !allowExpired"));
+  assert.ok(PAGE.includes('entry.deadlineAt <= Date.now()'));
+  assert.ok(PAGE.includes('this.onInteractionTick();\n      return;'));
+  assert.ok(PAGE.includes('this.finishInteractionSend(eventId, timeoutExpired);'));
+  const tick = PAGE.slice(
+    PAGE.indexOf('private onInteractionTick(): void {'),
+    PAGE.indexOf('private fireInteractionTimeout('));
+  const timeoutStart = tick.indexOf("if (entry.timerKind === 'timeout') {");
+  const waitStart = tick.indexOf("} else if (entry.timerKind === 'wait') {");
+  assert.ok(timeoutStart >= 0 && waitStart > timeoutStart);
+  const timeoutBranch = tick.slice(timeoutStart, waitStart);
+  assert.ok(timeoutBranch.includes("'timeout', 'expired', 0"));
+  assert.equal(timeoutBranch.includes('fireInteractionTimeout'), false);
+  assert.equal(timeoutBranch.includes('submitInteractionOutcome'), false);
+
+  // Continued projection is read fresh; migration/null/invalid keep cards.
+  assert.ok(PAGE.includes('sdk.call(SESSION_PROJECTIONS_ENDPOINT, args, 15000)'));
+  assert.ok(PAGE.includes('readUserQuestionsProjectionValue(outcome.value)'));
+  assert.ok(PAGE.includes('reconcileContinuedQuestions(previousContinued, read.view, sessionId)'));
+  assert.ok(PAGE.includes('dropClosedWaitInteractions(this.remoteInteractions, vanished)'));
+  assert.ok(PAGE.includes('this.remoteInteractions = dropClosedWaitInteractions(this.remoteInteractions, callIds);'));
+  assert.ok(PAGE.includes("if (read.kind === 'migration-required') {"));
+  assert.ok(PAGE.includes('this.scheduleUserQuestionsProjectionRefresh();'));
+
+  // userQuestions/answer path is isolated from $events/result.
+  const continuedAnswer = PAGE.slice(
+    PAGE.indexOf('private onContinuedAnswer('),
+    PAGE.indexOf('private submitInteractionOutcome('));
+  assert.ok(continuedAnswer.includes('sdk.call(USER_QUESTIONS_ANSWER_ENDPOINT, args, 15000)'));
+  assert.equal(continuedAnswer.includes('REMOTE_EVENT_RESULT_ENDPOINT'), false);
+  assert.equal(continuedAnswer.includes('submitInteractionOutcome('), false);
+  assert.equal(continuedAnswer.includes('buildQuestionResultArgs'), false);
+  assert.ok(continuedAnswer.includes("callId, 'queued'"));
+  assert.ok(continuedAnswer.includes("callId, 'unavailable'"));
+  assert.ok(continuedAnswer.includes('已交给 Agent，等待确认/生效'));
+  assert.ok(continuedAnswer.includes('当前不能回答'));
+  assert.ok(continuedAnswer.includes('不会自动重试'));
+  assert.ok(continuedAnswer.includes('this.scheduleUserQuestionsProjectionRefresh();'));
+  assert.ok(PAGE.includes('this.onContinuedAnswer(callId, answer);'));
+  assert.ok(PAGE.includes('this.onInteractionHoldTimeout(eventId);'));
+
+  // View: timer countdown is local @State (not part of the ForEach key), has
+  // cleanup, expires block actions, and continued submit only calls its own path.
+  assert.ok(VIEW.includes('@State nowMs: number = 0;'));
+  assert.ok(VIEW.includes('this.countdownTimer = setInterval(() => {'));
+  assert.ok(VIEW.includes('clearInterval(this.countdownTimer);'));
+  assert.ok(VIEW.includes('aboutToDisappear(): void {'));
+  assert.ok(VIEW.includes('this.nowMs = Date.now();'));
+  assert.ok(VIEW.includes("private canAct(): boolean {\n    if (this.entry.timerState === 'expired') {"));
+  assert.ok(VIEW.includes("if (this.entry.continuedCallId.length > 0) {"));
+  assert.ok(VIEW.includes('this.onContinuedAnswer(this.entry.continuedCallId, answer);'));
+  assert.ok(VIEW.includes('this.onHoldTimeout(this.entry.eventId);'));
+  assert.ok(VIEW.includes('interaction-hold-'));
+  assert.ok(VIEW.includes('interaction-continued-notice'));
+  assert.ok(VIEW.includes('已交给 Agent，等待确认/生效'));
+  assert.ok(VIEW.includes('当前不能回答'));
+  assert.ok(VIEW.includes("this.entry.timerKind === 'wait' && this.entry.timerState === 'expired'"));
+  assert.ok(VIEW.includes('attachWait'));
+  assert.ok(VIEW.includes('watchTimeout'));
+  assert.ok(VIEW.includes('session/projections'));
 });
 
 test('layout smoke: component uses only theme color tokens and keeps explicit 44/48vp controls', () => {

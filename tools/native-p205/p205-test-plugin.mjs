@@ -27,6 +27,13 @@
  *    client's answer encoding. It is not tied to a tool call, so no tool result
  *    or userQuestions projection is created.
  *
+ *    variant "timed" uses the real ctx.userQuestions.askTimed({agent,questions},
+ *    "p205-timed-<uuid>", 8000): wait.timed + attachWait claim wire. variant
+ *    "deadline" uses ask({agent,questions,timeoutMs:8000}): timeout:{id} +
+ *    watchTimeout/holdTimeout wire. Neither is a tool call, so neither creates a
+ *    userQuestions projection/continued card (continued cards need synthetic or
+ *    real tool-call coverage).
+ *
  * Safety: the control server binds 127.0.0.1 only. Trigger bodies cannot choose
  * arbitrary tool names, prompts, commands, or outcomes. The only outcomes this
  * plugin sees are those sent by an owner client over `$events/result`. Nothing
@@ -88,6 +95,34 @@ const FREEFORM_QUESTIONS = [
     options: [
       { label: 'P2-05 Skip A', description: 'First option' },
       { label: 'P2-05 Skip B', description: 'Second option' },
+    ],
+  },
+]
+
+/** One quick question for the timed wait (`askTimed`, Host deadline 8s). */
+const TIMED_QUESTIONS = [
+  {
+    id: 'p205-timed',
+    question: 'P2-05 timed probe: answer before the 8 second Host deadline, or leave it to time out.',
+    detail: 'Isolated timed user-questions probe. No tool call, file, or command is involved.',
+    header: 'P2-05 timed',
+    options: [
+      { label: 'P2-05 Timed A', description: 'First timed option' },
+      { label: 'P2-05 Timed B', description: 'Second timed option' },
+    ],
+  },
+]
+
+/** One blocking question with a Host timeout (`ask(...timeoutMs)`, 8s). */
+const DEADLINE_QUESTIONS = [
+  {
+    id: 'p205-deadline',
+    question: 'P2-05 deadline probe: answer within 8 seconds, or tap "keep waiting" to hold the deadline.',
+    detail: 'Isolated blocking user-questions probe with watchTimeout/holdTimeout. No tool call is involved.',
+    header: 'P2-05 deadline',
+    options: [
+      { label: 'P2-05 Deadline A', description: 'First deadline option' },
+      { label: 'P2-05 Deadline B', description: 'Second deadline option' },
     ],
   },
 ]
@@ -201,6 +236,13 @@ export function apply(ctx) {
   }
 
   async function runQuestion(agent, variant) {
+    if (variant === 'timed') {
+      const callId = 'p205-timed-' + randomUUID()
+      return await ctx.userQuestions.askTimed({ agent, questions: TIMED_QUESTIONS }, callId, 8000)
+    }
+    if (variant === 'deadline') {
+      return await ctx.userQuestions.ask({ agent, questions: DEADLINE_QUESTIONS, timeoutMs: 8000 })
+    }
     const questions = variant === 'freeform' ? FREEFORM_QUESTIONS : MIXED_QUESTIONS
     return await ctx.userQuestions.ask({ agent, questions })
   }
@@ -220,7 +262,7 @@ export function apply(ctx) {
     if (typeof agentId !== 'string' || agentId.length === 0) {
       return { status: 400, body: { ok: false, error: { code: 'BAD_TRIGGER', message: 'agentId must be a non-empty string' } } }
     }
-    const allowedVariants = kind === 'approval' ? ['full', 'minimal'] : ['mixed', 'freeform']
+    const allowedVariants = kind === 'approval' ? ['full', 'minimal'] : ['mixed', 'freeform', 'timed', 'deadline']
     const chosen = variant === undefined ? allowedVariants[0] : variant
     if (!allowedVariants.includes(chosen)) {
       return { status: 400, body: { ok: false, error: { code: 'BAD_TRIGGER', message: `variant must be one of ${allowedVariants.join(', ')}` } } }

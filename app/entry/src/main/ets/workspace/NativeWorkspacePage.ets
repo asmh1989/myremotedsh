@@ -47,12 +47,18 @@ import {
   MuxConnectOptions,
   NativeMuxClient,
 } from '../services/NativeMuxClient';
-import { MuxServerFrame, buildMuxOpen, parseMuxServerFrame } from '../core/protocol/mux';
+import { MuxServerFrame, buildMuxCancel, buildMuxOpen, parseMuxServerFrame } from '../core/protocol/mux';
 import {
   APPROVAL_ALLOWED_ONCE,
   APPROVAL_REJECTED,
   REMOTE_EVENTS_ENDPOINT,
   REMOTE_EVENT_RESULT_ENDPOINT,
+  SESSION_PROJECTIONS_ENDPOINT,
+  USER_QUESTIONS_ANSWER_ENDPOINT,
+  USER_QUESTIONS_ATTACH_WAIT_ENDPOINT,
+  USER_QUESTIONS_HOLD_TIMEOUT_ENDPOINT,
+  USER_QUESTIONS_WATCH_TIMEOUT_ENDPOINT,
+  ContinuedQuestionEntry,
   RemoteEventOutcome,
   RemoteEventParse,
   RemoteEventResultFacts,
@@ -61,12 +67,17 @@ import {
   applyInteractionCancel,
   approvalTargetFromRecords,
   buildApprovalOutcome,
+  buildQuestionTimeoutOutcome,
   buildRemoteEventResultArgs,
   canSubmitInteraction,
   classifyRemoteEventResult,
+  clearAllInteractionTimers,
   countOtherOpenInteractions,
   describeRemoteEventsStreamError,
+  dropClosedWaitInteractions,
   findInteraction,
+  findContinuedQuestion,
+  interactionDeadlineFrom,
   isApprovalTargetConfirmed,
   isQuestionAnswerValid,
   markInteractionError,
@@ -74,6 +85,12 @@ import {
   markInteractionSubmitted,
   markInteractionsDisconnected,
   parseRemoteEventValue,
+  parseRemainingMs,
+  parseTimeoutFrame,
+  readUserQuestionsProjectionValue,
+  reconcileContinuedQuestions,
+  setInteractionTimer,
+  updateContinuedQuestion,
   upsertInteraction,
 } from '../core/protocol/interactions';
 import {
@@ -376,7 +393,34 @@ interface AttachmentSendAttempt {
   readonly requestId: string;
   readonly ids: string[];
 }
+/** One auxiliary logical mux stream that observes a timed user question. */
+interface InteractionAuxStream {
+  readonly streamId: string;
+  readonly eventId: string;
+  readonly agentId: string;
+  /** wait (attachWait claim) | timeout (watchTimeout observer) */
+  readonly kind: string;
+  /** wait.callId for `wait`, timeout.id for `timeout`. */
+  readonly targetId: string;
+}
 
+interface UserQuestionsWaitArgs {
+  readonly agentId: string;
+  readonly callId: string;
+}
+
+interface UserQuestionsTimeoutArgs {
+  readonly agentId: string;
+  readonly id: string;
+}
+
+interface UserQuestionsAnswerArgs {
+  readonly agentId: string;
+  readonly callId: string;
+  readonly answer: RemoteQuestionAnswerValue;
+}
+
+const USER_QUESTIONS_PROJECTION_DELAY_MS: number = 300;
 /**
  * P0-03/P0-04 native workspace: proves the native data path end to end
  * (protected credential → HEAD / → read-only session/list) and renders the
@@ -675,6 +719,16 @@ export struct NativeWorkspacePage {
   private eventsToken: number = 0;
   private eventsClientId: string = '';
   private eventsOrder: number = 0;
+  // P2-05 timed / continued user questions: local timer/claim bookkeeping and
+  // the authoritative `session/projections` continued-question view.
+  @State continuedQuestions: ContinuedQuestionEntry[] = [];
+  @State continuedNotice: string = '';
+  private interactionAuxStreams: InteractionAuxStream[] = [];
+  private interactionAuxSeq: number = 0;
+  private interactionTickTimer: number = -1;
+  private interactionHoldPending: string[] = [];
+  private userQuestionsProjectionToken: number = 0;
+  private userQuestionsProjectionTimer: number = -1;
 
   private sdk: NativeSessionSdk | null = null;
   private attempt: number = 0;
@@ -846,6 +900,7 @@ export struct NativeWorkspacePage {
     this.backController.setHandler(null);
     this.stopConversationFollow();
     this.stopWorkspaceFollow();
+    this.clearContinuedQuestionsState();
     this.stopRemoteEvents();
     this.disposed = true;
     this.attempt += 1;
@@ -948,12 +1003,15 @@ export struct NativeWorkspacePage {
       this.scheduleAutoPair();
     }
     if (report.phase === 'ready' && report.faultMode === 'none') {
+      this.releaseAllInteractionAuxAndTimers(true);
+      this.clearContinuedQuestionsState();
       this.screen = 'list';
       this.loadSessions();
       this.startWorkspaceFollow();
       this.startRemoteEvents();
     } else if (report.phase !== 'ready') {
       this.stopRemoteEvents();
+      this.clearContinuedQuestionsState();
       this.screen = 'check';
       this.listToken += 1;
       this.listLoading = false;
@@ -1166,6 +1224,10 @@ export struct NativeWorkspacePage {
     if (next !== 'history') {
       this.stopConversationFollow();
     }
+    if (this.screen === 'history' && next !== 'history') {
+      this.releaseAllInteractionAuxAndTimers(true);
+      this.clearContinuedQuestionsState();
+    }
     this.screen = next;
     if (next === 'list' && !this.listLoaded && !this.listLoading) {
       this.loadSessions();
@@ -1281,6 +1343,7 @@ export struct NativeWorkspacePage {
       this.stopRemoteEvents();
       this.phase = outcome.phase;
       this.message = outcome.message;
+      this.clearContinuedQuestionsState();
       this.screen = 'check';
       this.rpcOk = false;
       this.listLoading = false;
@@ -3340,7 +3403,9 @@ export struct NativeWorkspacePage {
         const frame: MuxServerFrame = frameOutcome.frame;
         if (this.eventsStreamId.length > 0 && frame.streamId === this.eventsStreamId) {
           this.handleRemoteEventsFrame(frame, token);
+          return;
         }
+        this.handleInteractionAuxFrame(frame, token);
       },
       onBinary: () => {
         // $events frames are text only.
@@ -3382,6 +3447,7 @@ export struct NativeWorkspacePage {
 
   private stopRemoteEvents(): void {
     this.eventsToken += 1;
+    this.releaseAllInteractionAuxAndTimers(true);
     const mux: NativeMuxClient | null = this.eventsMux;
     this.eventsMux = null;
     this.eventsStreamId = '';
@@ -3405,6 +3471,7 @@ export struct NativeWorkspacePage {
       return;
     }
     this.eventsToken += 1;
+    this.releaseAllInteractionAuxAndTimers(false);
     this.eventsClientId = '';
     this.eventsStreamId = '';
     const mux: NativeMuxClient | null = this.eventsMux;
@@ -3448,7 +3515,11 @@ export struct NativeWorkspacePage {
       this.remoteEventMessage = '';
       // New generation: the old clientId is dead. Host re-delivers every
       // still-pending waterfall right after ready, with this new clientId.
+      // Any local wait claim / timeout observer from the old generation is
+      // dead too: release before taking the new deliveries.
+      this.releaseAllInteractionAuxAndTimers(true);
       this.remoteInteractions = [];
+      this.scheduleUserQuestionsProjectionRefresh();
       return;
     }
     if (this.eventsClientId.length === 0) {
@@ -3460,13 +3531,623 @@ export struct NativeWorkspacePage {
     }
     if (parsed.kind === 'cancel' && parsed.cancel !== null) {
       this.remoteInteractions = applyInteractionCancel(this.remoteInteractions, parsed.cancel.eventId);
+      this.releaseInteractionAuxForEvent(parsed.cancel.eventId);
+      this.ensureInteractionTick();
+      this.scheduleUserQuestionsProjectionRefresh();
       return;
     }
     if (parsed.kind === 'waterfall' && parsed.waterfall !== null) {
       this.eventsOrder += 1;
       this.remoteInteractions = upsertInteraction(
         this.remoteInteractions, parsed.waterfall, this.eventsClientId, Date.now(), this.eventsOrder);
+      const delivered: RemoteInteractionEntry | null =
+        findInteraction(this.remoteInteractions, parsed.waterfall.eventId);
+      if (delivered !== null) {
+        this.maybeOpenInteractionTimerForEntry(delivered);
+      }
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // P2-05 timed waits / blocking timeouts / continued question projection
+  // ---------------------------------------------------------------------------
+
+  private findInteractionAux(streamId: string): InteractionAuxStream | null {
+    for (let index = 0; index < this.interactionAuxStreams.length; index++) {
+      if (this.interactionAuxStreams[index].streamId === streamId) {
+        return this.interactionAuxStreams[index];
+      }
+    }
+    return null;
+  }
+
+  private removeInteractionAux(streamId: string, sendCancel: boolean): InteractionAuxStream | null {
+    let removed: InteractionAuxStream | null = null;
+    const kept: InteractionAuxStream[] = [];
+    for (let index = 0; index < this.interactionAuxStreams.length; index++) {
+      const aux: InteractionAuxStream = this.interactionAuxStreams[index];
+      if (aux.streamId === streamId) {
+        removed = aux;
+      } else {
+        kept.push(aux);
+      }
+    }
+    if (removed === null) {
+      return null;
+    }
+    this.interactionAuxStreams = kept;
+    const mux: NativeMuxClient | null = this.eventsMux;
+    if (sendCancel && mux !== null) {
+      mux.send(buildMuxCancel(streamId)).catch(() => {});
+    }
+    return removed;
+  }
+
+  private releaseInteractionAuxForEvent(eventId: string): void {
+    const streamIds: string[] = [];
+    for (let index = 0; index < this.interactionAuxStreams.length; index++) {
+      if (this.interactionAuxStreams[index].eventId === eventId) {
+        streamIds.push(this.interactionAuxStreams[index].streamId);
+      }
+    }
+    for (let index = 0; index < streamIds.length; index++) {
+      this.removeInteractionAux(streamIds[index], true);
+    }
+  }
+
+  /**
+   * Drop every wait claim / timeout observer and all local deadlines. A wait
+   * claim is the only thing keeping the Host's timed wait from expiring, so a
+   * failed/superseded scope must always release it (sendCancel=false is only
+   * for an already-dead mux).
+   */
+  private releaseAllInteractionAuxAndTimers(sendCancel: boolean): void {
+    const mux: NativeMuxClient | null = this.eventsMux;
+    if (sendCancel && mux !== null) {
+      for (let index = 0; index < this.interactionAuxStreams.length; index++) {
+        mux.send(buildMuxCancel(this.interactionAuxStreams[index].streamId)).catch(() => {});
+      }
+    }
+    this.interactionAuxStreams = [];
+    this.interactionHoldPending = [];
+    this.stopInteractionTick();
+    this.remoteInteractions = clearAllInteractionTimers(this.remoteInteractions);
+  }
+
+  private abandonInteractionAux(aux: InteractionAuxStream): void {
+    this.removeInteractionAux(aux.streamId, true);
+    const entry: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, aux.eventId);
+    if (entry === null || entry.timerKind !== aux.kind) {
+      return;
+    }
+    if (entry.timerState === 'opening' || entry.timerState === 'active') {
+      this.remoteInteractions = setInteractionTimer(this.remoteInteractions, entry.eventId, 'none', 'none', 0);
+      this.ensureInteractionTick();
+    }
+  }
+
+  private markInteractionAuxLost(streamId: string, sendCancel: boolean): void {
+    const aux: InteractionAuxStream | null = this.removeInteractionAux(streamId, sendCancel);
+    if (aux === null) {
+      return;
+    }
+    const entry: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, aux.eventId);
+    if (entry === null || entry.clientId !== this.eventsClientId || entry.agentId !== this.historySessionId) {
+      return;
+    }
+    if (entry.timerKind !== aux.kind) {
+      return;
+    }
+    if (entry.phase === 'sending') {
+      // A stream can end because the Host accepted our in-flight result; let
+      // the result callback clear the timer instead of flashing "lost".
+      return;
+    }
+    if (entry.timerState !== 'opening' && entry.timerState !== 'active') {
+      return;
+    }
+    this.remoteInteractions = setInteractionTimer(this.remoteInteractions, entry.eventId, aux.kind, 'lost', 0);
+    this.ensureInteractionTick();
+  }
+
+  private openInteractionAux(kind: string, entry: RemoteInteractionEntry, targetId: string): void {
+    const mux: NativeMuxClient | null = this.eventsMux;
+    if (mux === null || this.disposed || this.screen !== 'history' || this.remoteEventState !== 'ready') {
+      return;
+    }
+    if (kind !== 'wait' && kind !== 'timeout') {
+      return;
+    }
+    if (entry.agentId !== this.historySessionId || entry.clientId !== this.eventsClientId) {
+      return;
+    }
+    if (entry.kind !== 'questions' || entry.questions === null || entry.phase !== 'pending') {
+      return;
+    }
+    if (entry.timerKind !== 'none') {
+      return;
+    }
+    const token: number = this.eventsToken;
+    this.interactionAuxSeq += 1;
+    const streamId: string = 'p205-' + kind + '-' + token.toString(36) + '-'
+      + Date.now().toString(36) + '-' + this.interactionAuxSeq.toString(36);
+    this.interactionAuxStreams = this.interactionAuxStreams.concat([{
+      streamId: streamId,
+      eventId: entry.eventId,
+      agentId: entry.agentId,
+      kind: kind,
+      targetId: targetId,
+    }]);
+    this.remoteInteractions = setInteractionTimer(this.remoteInteractions, entry.eventId, kind, 'opening', 0);
+    let endpoint: string = '';
+    let args: Object;
+    if (kind === 'wait') {
+      endpoint = USER_QUESTIONS_ATTACH_WAIT_ENDPOINT;
+      const waitArgs: UserQuestionsWaitArgs = { agentId: entry.agentId, callId: targetId };
+      args = waitArgs;
+    } else {
+      endpoint = USER_QUESTIONS_WATCH_TIMEOUT_ENDPOINT;
+      const timeoutArgs: UserQuestionsTimeoutArgs = { agentId: entry.agentId, id: targetId };
+      args = timeoutArgs;
+    }
+    mux.send(buildMuxOpen(streamId, endpoint, args)).then((ok: boolean) => {
+      if (this.disposed || token !== this.eventsToken) {
+        return;
+      }
+      if (!ok) {
+        this.markInteractionAuxLost(streamId, false);
+      }
+    }).catch(() => {
+      if (this.disposed || token !== this.eventsToken) {
+        return;
+      }
+      this.markInteractionAuxLost(streamId, false);
+    });
+  }
+
+  private maybeOpenInteractionTimerForEntry(entry: RemoteInteractionEntry): void {
+    if (this.disposed || this.screen !== 'history' || this.remoteEventState !== 'ready') {
+      return;
+    }
+    if (entry.agentId !== this.historySessionId || entry.clientId !== this.eventsClientId) {
+      return;
+    }
+    if (entry.kind !== 'questions' || entry.questions === null || entry.phase !== 'pending') {
+      return;
+    }
+    if (entry.timerKind !== 'none') {
+      return;
+    }
+    const request = entry.questions;
+    if (request.wait !== null) {
+      if (request.wait.timed) {
+        this.openInteractionAux('wait', entry, request.wait.callId);
+      }
+      return;
+    }
+    if (request.timeout !== null) {
+      this.openInteractionAux('timeout', entry, request.timeout.id);
+    }
+  }
+
+  /** Re-open claims for still-pending timed cards after entering a session. */
+  private resumeInteractionTimersForHistory(): void {
+    if (this.disposed || this.screen !== 'history' || this.remoteEventState !== 'ready') {
+      return;
+    }
+    for (let index = 0; index < this.remoteInteractions.length; index++) {
+      const entry: RemoteInteractionEntry = this.remoteInteractions[index];
+      if (entry.agentId === this.historySessionId && entry.clientId === this.eventsClientId) {
+        this.maybeOpenInteractionTimerForEntry(entry);
+      }
+    }
+  }
+
+  private handleInteractionAuxFrame(frame: MuxServerFrame, token: number): void {
+    if (this.disposed || token !== this.eventsToken) {
+      return;
+    }
+    const aux: InteractionAuxStream | null = this.findInteractionAux(frame.streamId);
+    if (aux === null) {
+      return;
+    }
+    if (frame.type === 'error' || frame.type === 'end') {
+      this.markInteractionAuxLost(frame.streamId, false);
+      return;
+    }
+    if (frame.type !== 'item') {
+      return;
+    }
+    const entry: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, aux.eventId);
+    if (entry === null || entry.clientId !== this.eventsClientId || entry.agentId !== this.historySessionId) {
+      this.removeInteractionAux(frame.streamId, true);
+      return;
+    }
+    if (entry.timerKind !== aux.kind) {
+      this.removeInteractionAux(frame.streamId, true);
+      return;
+    }
+    if (aux.kind === 'wait') {
+      const remaining: number | null = parseRemainingMs(frame.value);
+      if (remaining === null) {
+        this.markInteractionAuxLost(frame.streamId, true);
+        return;
+      }
+      if (entry.phase !== 'pending') {
+        if (entry.phase !== 'sending') {
+          this.abandonInteractionAux(aux);
+        }
+        return;
+      }
+      if (entry.timerState !== 'opening') {
+        return;
+      }
+      const deadline: number = interactionDeadlineFrom(remaining, Date.now());
+      this.remoteInteractions = setInteractionTimer(this.remoteInteractions, entry.eventId, 'wait', 'active', deadline);
+      this.ensureInteractionTick();
+      this.onInteractionTick();
+      return;
+    }
+    const timeoutFrame = parseTimeoutFrame(frame.value);
+    if (timeoutFrame === null) {
+      this.markInteractionAuxLost(frame.streamId, true);
+      return;
+    }
+    if (entry.phase !== 'pending') {
+      if (entry.phase !== 'sending') {
+        this.abandonInteractionAux(aux);
+      }
+      return;
+    }
+    if (timeoutFrame.kind === 'held') {
+      this.remoteInteractions = setInteractionTimer(this.remoteInteractions, entry.eventId, 'timeout', 'held', 0);
+      this.removeInteractionAux(frame.streamId, false);
+      this.ensureInteractionTick();
+      return;
+    }
+    if (entry.timerState !== 'opening') {
+      return;
+    }
+    const deadline: number = interactionDeadlineFrom(timeoutFrame.remainingMs, Date.now());
+    this.remoteInteractions = setInteractionTimer(this.remoteInteractions, entry.eventId, 'timeout', 'active', deadline);
+    this.ensureInteractionTick();
+    this.onInteractionTick();
+  }
+
+  private stopInteractionTick(): void {
+    if (this.interactionTickTimer !== -1) {
+      clearInterval(this.interactionTickTimer);
+      this.interactionTickTimer = -1;
+    }
+  }
+
+  private hasActiveInteractionDeadline(): boolean {
+    for (let index = 0; index < this.remoteInteractions.length; index++) {
+      const entry: RemoteInteractionEntry = this.remoteInteractions[index];
+      if (entry.phase === 'pending' && entry.timerState === 'active' && entry.deadlineAt > 0
+        && entry.agentId === this.historySessionId && entry.clientId === this.eventsClientId) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private ensureInteractionTick(): void {
+    if (this.disposed || this.screen !== 'history' || this.remoteEventState !== 'ready') {
+      this.stopInteractionTick();
+      return;
+    }
+    if (!this.hasActiveInteractionDeadline()) {
+      this.stopInteractionTick();
+      return;
+    }
+    if (this.interactionTickTimer === -1) {
+      this.interactionTickTimer = setInterval(() => {
+        this.onInteractionTick();
+      }, 1000);
+    }
+  }
+
+  private onInteractionTick(): void {
+    if (this.disposed || this.screen !== 'history' || this.remoteEventState !== 'ready') {
+      this.stopInteractionTick();
+      return;
+    }
+    const now: number = Date.now();
+    const dueWait: string[] = [];
+    for (let index = 0; index < this.remoteInteractions.length; index++) {
+      const entry: RemoteInteractionEntry = this.remoteInteractions[index];
+      if (entry.phase !== 'pending' || entry.timerState !== 'active' || entry.deadlineAt <= 0) {
+        continue;
+      }
+      if (entry.agentId !== this.historySessionId || entry.clientId !== this.eventsClientId) {
+        continue;
+      }
+      if (now < entry.deadlineAt) {
+        continue;
+      }
+      if (entry.timerKind === 'timeout') {
+        // Host-only blocking deadline: never send `$events/result` for this.
+        this.remoteInteractions = setInteractionTimer(this.remoteInteractions, entry.eventId, 'timeout', 'expired', 0);
+      } else if (entry.timerKind === 'wait') {
+        this.remoteInteractions = setInteractionTimer(this.remoteInteractions, entry.eventId, 'wait', 'expired', 0);
+        dueWait.push(entry.eventId);
+      }
+    }
+    for (let index = 0; index < dueWait.length; index++) {
+      this.fireInteractionTimeout(dueWait[index]);
+    }
+    this.ensureInteractionTick();
+  }
+
+  /**
+   * Deadline for an `attachWait` claim: send the ONE rejected ASK_TIMED_OUT
+   * outcome through the existing `$events/result` path. The phase moves to
+   * sending synchronously (duplicate ticks/guards see phase != pending), and
+   * the wait claim is only released once that result settles.
+   */
+  private fireInteractionTimeout(eventId: string): void {
+    const entry: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, eventId);
+    if (entry === null || entry.kind !== 'questions' || entry.questions === null) {
+      return;
+    }
+    if (entry.phase !== 'pending' || entry.timerKind !== 'wait' || entry.timerState !== 'expired') {
+      return;
+    }
+    if (entry.clientId !== this.eventsClientId || entry.agentId !== this.historySessionId) {
+      return;
+    }
+    this.submitInteractionOutcome(eventId, buildQuestionTimeoutOutcome(), true);
+  }
+
+  /**
+   * After a result attempt settles, release the wait claim / timeout observer
+   * and clear its deadline. A locally expired wait keeps its `expired` marker
+   * for display/disable; normal submits clear the timer to `none`.
+   */
+  private finishInteractionSend(eventId: string, keepExpired: boolean): void {
+    this.releaseInteractionAuxForEvent(eventId);
+    const current: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, eventId);
+    if (current !== null) {
+      let kind: string = 'none';
+      let state: string = 'none';
+      if (keepExpired && current.timerKind === 'wait' && current.timerState === 'expired') {
+        kind = 'wait';
+        state = 'expired';
+      }
+      this.remoteInteractions = setInteractionTimer(this.remoteInteractions, eventId, kind, state, 0);
+    }
+    this.ensureInteractionTick();
+    this.scheduleUserQuestionsProjectionRefresh();
+  }
+
+  private onInteractionHoldTimeout(eventId: string): void {
+    const entry: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, eventId);
+    if (entry === null || entry.kind !== 'questions' || entry.questions === null
+      || entry.questions.timeout === null) {
+      return;
+    }
+    if (entry.phase !== 'pending' || entry.timerKind !== 'timeout' || entry.timerState !== 'active') {
+      return;
+    }
+    if (entry.clientId !== this.eventsClientId || entry.agentId !== this.historySessionId) {
+      return;
+    }
+    if (this.interactionHoldPending.indexOf(eventId) >= 0) {
+      return;
+    }
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null) {
+      return;
+    }
+    const sessionId: string = this.historySessionId;
+    const agentId: string = entry.agentId;
+    this.interactionHoldPending.push(eventId);
+    const args: UserQuestionsTimeoutArgs = { agentId: agentId, id: entry.questions.timeout.id };
+    sdk.call(USER_QUESTIONS_HOLD_TIMEOUT_ENDPOINT, args, 15000).then((outcome: RpcCallOutcome) => {
+      this.removeHoldPending(eventId);
+      if (this.disposed || this.screen !== 'history' || this.historySessionId !== sessionId) {
+        return;
+      }
+      if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+        this.handleAuthOutcome(outcome);
+        return;
+      }
+      const current: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, eventId);
+      if (current === null || current.clientId !== this.eventsClientId || current.agentId !== agentId) {
+        return;
+      }
+      if (outcome.ok && outcome.value === true) {
+        this.remoteInteractions = setInteractionTimer(this.remoteInteractions, eventId, 'timeout', 'held', 0);
+        this.releaseInteractionAuxForEvent(eventId);
+        this.ensureInteractionTick();
+      }
+    }).catch(() => {
+      this.removeHoldPending(eventId);
+    });
+  }
+
+  private removeHoldPending(eventId: string): void {
+    const kept: string[] = [];
+    for (let index = 0; index < this.interactionHoldPending.length; index++) {
+      if (this.interactionHoldPending[index] !== eventId) {
+        kept.push(this.interactionHoldPending[index]);
+      }
+    }
+    this.interactionHoldPending = kept;
+  }
+
+  private clearUserQuestionsProjectionTimer(): void {
+    if (this.userQuestionsProjectionTimer !== -1) {
+      clearTimeout(this.userQuestionsProjectionTimer);
+      this.userQuestionsProjectionTimer = -1;
+    }
+  }
+
+  private clearContinuedQuestionsState(): void {
+    this.userQuestionsProjectionToken += 1;
+    this.clearUserQuestionsProjectionTimer();
+    if (this.continuedQuestions.length > 0) {
+      const callIds: string[] = [];
+      for (let index = 0; index < this.continuedQuestions.length; index++) {
+        callIds.push(this.continuedQuestions[index].callId);
+      }
+      this.remoteInteractions = dropClosedWaitInteractions(this.remoteInteractions, callIds);
+    }
+    this.continuedQuestions = [];
+    this.continuedNotice = '';
+  }
+
+  private scheduleUserQuestionsProjectionRefresh(): void {
+    if (this.disposed || this.screen !== 'history' || this.historySessionId.length === 0) {
+      return;
+    }
+    if (this.userQuestionsProjectionTimer !== -1) {
+      return;
+    }
+    this.userQuestionsProjectionTimer = setTimeout(() => {
+      this.userQuestionsProjectionTimer = -1;
+      this.refreshUserQuestionsProjection();
+    }, USER_QUESTIONS_PROJECTION_DELAY_MS);
+  }
+
+  /**
+   * Re-read the authoritative projection. `migration-required`, error/null and
+   * malformed responses keep the existing continued cards; only a valid
+   * `sequenced` baseline (including a valid empty view) reconciles them.
+   */
+  private refreshUserQuestionsProjection(): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed || this.screen !== 'history' || this.historySessionId.length === 0) {
+      return;
+    }
+    const sessionId: string = this.historySessionId;
+    this.userQuestionsProjectionToken += 1;
+    const token: number = this.userQuestionsProjectionToken;
+    const args: SessionProjectionsArgs = { request: { sessionId: sessionId } };
+    sdk.call(SESSION_PROJECTIONS_ENDPOINT, args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.userQuestionsProjectionToken
+        || this.screen !== 'history' || this.historySessionId !== sessionId) {
+        return;
+      }
+      if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+        this.handleAuthOutcome(outcome);
+        return;
+      }
+      if (!outcome.ok) {
+        return;
+      }
+      const read = readUserQuestionsProjectionValue(outcome.value);
+      if (read.kind === 'sequenced' && read.view !== null) {
+        const previousContinued: ContinuedQuestionEntry[] = this.continuedQuestions;
+        const nextContinued: ContinuedQuestionEntry[] =
+          reconcileContinuedQuestions(previousContinued, read.view, sessionId);
+        const vanished: string[] = [];
+        for (let index = 0; index < previousContinued.length; index++) {
+          if (findContinuedQuestion(nextContinued, previousContinued[index].callId) === null) {
+            vanished.push(previousContinued[index].callId);
+          }
+        }
+        this.continuedQuestions = nextContinued;
+        if (vanished.length > 0) {
+          // A settled/removed continued row also retires its old closed live
+          // card; otherwise that ack would reappear behind the removed card.
+          this.remoteInteractions = dropClosedWaitInteractions(this.remoteInteractions, vanished);
+        }
+        this.continuedNotice = '';
+        return;
+      }
+      if (read.kind === 'migration-required') {
+        this.continuedNotice = 'Host 处于 migration-required：continued 投影仅供参考，不会据此清除已有卡片。';
+      }
+    }).catch(() => {
+      // Keep existing continued cards; the next authoritative read reconciles.
+    });
+  }
+
+  /**
+   * Continued questions are answerable ONLY through userQuestions/answer;
+   * this path never calls `$events/result`. true queues a late reply (keep the
+   * card disabled until the projection settles/removes it), false marks the
+   * question unavailable and re-reads the projection. Errors never auto-retry.
+   */
+  private onContinuedAnswer(callId: string, answer: RemoteQuestionAnswerValue): void {
+    const entry: ContinuedQuestionEntry | null = findContinuedQuestion(this.continuedQuestions, callId);
+    if (entry === null || entry.phase !== 'ready' || entry.agentId !== this.historySessionId) {
+      return;
+    }
+    if (!isQuestionAnswerValid(entry.questions, answer)) {
+      return;
+    }
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null) {
+      return;
+    }
+    const sessionId: string = this.historySessionId;
+    this.continuedQuestions = updateContinuedQuestion(this.continuedQuestions, callId, 'sending', '', false);
+    const args: UserQuestionsAnswerArgs = {
+      agentId: entry.agentId,
+      callId: callId,
+      answer: answer,
+    };
+    sdk.call(USER_QUESTIONS_ANSWER_ENDPOINT, args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || this.screen !== 'history' || this.historySessionId !== sessionId) {
+        return;
+      }
+      const current: ContinuedQuestionEntry | null = findContinuedQuestion(this.continuedQuestions, callId);
+      if (current === null) {
+        return;
+      }
+      if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
+        this.handleAuthOutcome(outcome);
+        return;
+      }
+      if (outcome.ok && outcome.value === true) {
+        this.continuedQuestions = updateContinuedQuestion(
+          this.continuedQuestions, callId, 'queued', '已交给 Agent，等待确认/生效；不会重复提交。', false);
+        this.continuedNotice = '';
+        this.scheduleUserQuestionsProjectionRefresh();
+        return;
+      }
+      if (outcome.ok && outcome.value === false) {
+        this.continuedNotice = '当前不能回答（Host 返回 false）；正在重新读取投影…';
+        this.continuedQuestions = updateContinuedQuestion(
+          this.continuedQuestions, callId, 'unavailable', '当前不能回答：Host 返回 false。', false);
+        this.scheduleUserQuestionsProjectionRefresh();
+        return;
+      }
+      if (outcome.ok) {
+        this.continuedNotice = 'Host 的 answer 响应不符合协议（应为 boolean）；不会自动重试。';
+        this.continuedQuestions = updateContinuedQuestion(
+          this.continuedQuestions, callId, 'error', 'Host 的 answer 响应不符合协议；不会自动重试。', false);
+        this.scheduleUserQuestionsProjectionRefresh();
+        return;
+      }
+      if (outcome.businessError !== null) {
+        const message: string = outcome.businessError.message.length > 0
+          ? outcome.businessError.message : outcome.businessError.code;
+        this.continuedNotice = '回答未提交：' + message + '（不会自动重试）';
+        this.continuedQuestions = updateContinuedQuestion(
+          this.continuedQuestions, callId, 'error', '回答未提交：' + message + '。不会自动重试。', true);
+      } else {
+        this.continuedNotice = '回答结果未知（' + outcome.phase + '）；不会自动重试，正在重读投影…';
+        this.continuedQuestions = updateContinuedQuestion(
+          this.continuedQuestions, callId, 'error', '回答结果未知；不会自动重试。', false);
+      }
+      this.scheduleUserQuestionsProjectionRefresh();
+    }).catch(() => {
+      if (this.disposed || this.screen !== 'history' || this.historySessionId !== sessionId) {
+        return;
+      }
+      const current: ContinuedQuestionEntry | null = findContinuedQuestion(this.continuedQuestions, callId);
+      if (current === null) {
+        return;
+      }
+      this.continuedNotice = '回答调用异常；不会自动重试，正在重读投影…';
+      this.continuedQuestions = updateContinuedQuestion(
+        this.continuedQuestions, callId, 'error', '回答调用异常；不会自动重试。', false);
+      this.scheduleUserQuestionsProjectionRefresh();
+    });
   }
 
   /**
@@ -3475,7 +4156,11 @@ export struct NativeWorkspacePage {
    * tap, stale clientId or a cancelled/submitted card, so nothing is sent.
    * `ok:true` becomes "submitted (waiting Host confirmation)", never "done".
    */
-  private submitInteractionOutcome(eventId: string, outcome: RemoteEventOutcome): void {
+  private submitInteractionOutcome(
+    eventId: string,
+    outcome: RemoteEventOutcome,
+    allowExpired: boolean = false,
+  ): void {
     if (this.disposed) {
       return;
     }
@@ -3487,12 +4172,27 @@ export struct NativeWorkspacePage {
     if (entry === null) {
       return;
     }
+    if (entry.timerState === 'expired' && !allowExpired) {
+      // A wait whose local claim deadline passed must never be answered late
+      // through the ordinary answer path; only the timer itself may send the
+      // one ASK_TIMED_OUT rejection (`allowExpired=true`).
+      return;
+    }
     const clientId: string = this.eventsClientId;
     if (clientId.length === 0 || entry.clientId !== clientId || !canSubmitInteraction(entry)) {
       return;
     }
+    if (!allowExpired && entry.timerState === 'active' && entry.deadlineAt > 0
+      && entry.deadlineAt <= Date.now()) {
+      // A tap that races the 1s tick after the absolute deadline must not turn
+      // into a late answer. Run the deadline logic now: wait sends its one
+      // ASK_TIMED_OUT, timeout only marks local expiry and waits for Host cancel.
+      this.onInteractionTick();
+      return;
+    }
     const token: number = this.eventsToken;
     const agentId: string = entry.agentId;
+    const timeoutExpired: boolean = entry.timerKind === 'wait' && entry.timerState === 'expired';
     const sending: RemoteInteractionEntry[] =
       markInteractionSending(this.remoteInteractions, eventId, clientId);
     if (sending === this.remoteInteractions) {
@@ -3526,11 +4226,13 @@ export struct NativeWorkspacePage {
       if (disposition.state === 'submitted') {
         this.remoteInteractions =
           markInteractionSubmitted(this.remoteInteractions, eventId, clientId);
+        this.finishInteractionSend(eventId, timeoutExpired);
         return;
       }
       this.remoteInteractions = markInteractionError(
         this.remoteInteractions, eventId, clientId,
         disposition.text, disposition.code, disposition.retryable);
+      this.finishInteractionSend(eventId, timeoutExpired);
       if (!disposition.retryable
         && (disposition.code === 'gateway/peer-disposed' || disposition.code === 'gateway/internal')) {
         // The Host says this event-stream identity is gone; stop relying on
@@ -3548,6 +4250,7 @@ export struct NativeWorkspacePage {
       this.remoteInteractions = markInteractionError(
         this.remoteInteractions, eventId, clientId,
         '结果未知：请等待 Host 取消帧或重连交互通道；不会自动重发。', '', false);
+      this.finishInteractionSend(eventId, timeoutExpired);
     });
   }
 
@@ -3760,6 +4463,10 @@ export struct NativeWorkspacePage {
         const merged: SessionEventRecord[] = mergeConversationRecords(this.historyRecords, records);
         this.historyRecords = merged;
         this.applyHistoryView(extractHistoryView(merged));
+        // A follow snapshot / new durable event may settle a continued question
+        // or move a timed call from open to continued. Re-read the projection
+        // (debounced) instead of trusting any older snapshot.
+        this.scheduleUserQuestionsProjectionRefresh();
         // A follow snapshot carries the full event window (not just the first
         // HTTP page). After merging, the old-page control must reflect what is
         // actually loaded: seq 0..N means there is nothing older to fetch, so
@@ -4365,6 +5072,11 @@ export struct NativeWorkspacePage {
     // preset), and the deployment roster can change between opens.
     this.ensurePresetRoster(true);
     this.refreshPresetState(item.sessionId);
+    // Release wait claims / timeout observers before scoping timed questions to
+    // another history session (this includes claims made for the old session
+    // while it was visible). Only the current history session may hold claims.
+    this.releaseAllInteractionAuxAndTimers(true);
+    this.clearContinuedQuestionsState();
     this.historyToken += 1;
     this.historySessionId = item.sessionId;
     this.historyTitle = this.displayTitle(item);
@@ -4372,6 +5084,8 @@ export struct NativeWorkspacePage {
     this.screen = 'history';
     this.loadHistory();
     this.refreshComposerQueue(item.sessionId);
+    this.resumeInteractionTimersForHistory();
+    this.scheduleUserQuestionsProjectionRefresh();
   }
 
   private backToList(): void {
@@ -4379,6 +5093,8 @@ export struct NativeWorkspacePage {
       this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, this.composerDraft);
       this.flushPersistedDrafts();
     }
+    this.releaseAllInteractionAuxAndTimers(true);
+    this.clearContinuedQuestionsState();
     this.modelPickerOpen = false;
     this.modelSelectError = '';
     this.modelNote = '';
@@ -5669,6 +6385,7 @@ export struct NativeWorkspacePage {
         page.records.length, String(page.hasMore), this.historyElapsedMs);
       // P2: start the read-only live follow only after the first page loaded.
       this.startConversationFollow(sessionId);
+      this.scheduleUserQuestionsProjectionRefresh();
     }).catch(() => {
       if (this.disposed || token !== this.historyToken) {
         return;
@@ -8833,6 +9550,8 @@ export struct NativeWorkspacePage {
       channelState: this.remoteEventState,
       channelMessage: this.remoteEventMessage,
       otherCount: countOtherOpenInteractions(this.remoteInteractions, this.historySessionId),
+      continued: this.continuedQuestions,
+      continuedNotice: this.continuedNotice,
       onApprove: (eventId: string) => {
         this.onInteractionApprove(eventId);
       },
@@ -8841,6 +9560,12 @@ export struct NativeWorkspacePage {
       },
       onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => {
         this.onInteractionAnswer(eventId, answer);
+      },
+      onContinuedAnswer: (callId: string, answer: RemoteQuestionAnswerValue) => {
+        this.onContinuedAnswer(callId, answer);
+      },
+      onHoldTimeout: (eventId: string) => {
+        this.onInteractionHoldTimeout(eventId);
       },
       onSwitchToWeb: () => {
         this.onSwitchToWeb();
@@ -8886,6 +9611,11 @@ export struct NativeWorkspacePage {
     const sessionId: string = this.historySessionId;
     for (let index = 0; index < this.remoteInteractions.length; index++) {
       if (this.remoteInteractions[index].agentId === sessionId) {
+        return true;
+      }
+    }
+    for (let index = 0; index < this.continuedQuestions.length; index++) {
+      if (this.continuedQuestions[index].agentId === sessionId) {
         return true;
       }
     }

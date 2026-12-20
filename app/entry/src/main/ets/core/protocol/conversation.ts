@@ -366,6 +366,29 @@ export function toolStateLabel(state: string): string {
   return '未知';
 }
 
+/**
+ * P2-05c: one-line, text-only preview of a finished tool result for the
+ * collapsed tool card. Whitespace is flattened and the body is capped; an
+ * error keeps its explicit `错误：` label. No result (or a pending tool) returns
+ * '' so callers render nothing rather than inventing an outcome. An empty but
+ * finished result is shown explicitly as （空结果）.
+ */
+export function toolResultPreview(tool: ConversationTool | null, maxChars: number = 96): string {
+  if (tool === null || !tool.hasResult) {
+    return '';
+  }
+  const limit: number = maxChars > 0 ? maxChars : 96;
+  const flat: string = tool.result.replace(/\s+/g, ' ').trim();
+  const label: string = tool.resultIsError ? '错误：' : '结果：';
+  if (flat.length === 0) {
+    return label + '（空结果）';
+  }
+  if (flat.length > limit) {
+    return label + flat.substring(0, limit).trim() + '…';
+  }
+  return label + flat;
+}
+
 /** P2-05b: a run of consecutive same-name tool cards (or one non-grouped row). */
 export interface ConversationToolGroup {
   readonly key: string;

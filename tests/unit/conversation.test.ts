@@ -6,6 +6,7 @@ import {
   conversationPlainText,
   groupConversationItems,
   mergeConversationRecords,
+  toolResultPreview,
   toolStateLabel,
 } from '../../app/entry/src/main/ets/core/protocol/conversation.ts';
 import { isTurnRunningFromRecords } from '../../app/entry/src/main/ets/core/composer/composer.ts';
@@ -429,4 +430,43 @@ test('P2-05b: consecutive same-name tool cards group into an expandable summary 
   assert.equal(trailingGroups[1].key, trailingReasoning.items[2].key);
   const empty = groupConversationItems([]);
   assert.equal(empty.length, 0);
+});
+
+test('P2-05c: toolResultPreview flattens/caps completed results, labels errors, and invents nothing for pending or missing results', () => {
+  const model = buildConversation([
+    e({ seq: 100, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'a', detail: 'p1', tone: 'tool' }),
+    e({ seq: 101, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'b', detail: 'p2', tone: 'tool' }),
+    e({ seq: 102, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'c', detail: 'p3', tone: 'tool' }),
+    e({ seq: 103, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'first line\n  second\tline  ', detail: '', toolCallId: 'p1', tone: 'tool' }),
+    e({ seq: 104, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'boom', detail: 'isError · E1', toolCallId: 'p2', tone: 'error' }),
+    e({ seq: 105, kind: 'tool-result', speaker: '工具结果 · pwsh', text: '   ', detail: '', toolCallId: 'p3', tone: 'tool' }),
+  ]);
+  assert.equal(model.items.length, 3);
+  const ok = model.items[0].tool!;
+  const err = model.items[1].tool!;
+  const empty = model.items[2].tool!;
+  assert.equal(toolResultPreview(ok), '结果：first line second line');
+  assert.equal(toolResultPreview(err), '错误：boom');
+  assert.equal(toolResultPreview(empty), '结果：（空结果）');
+  assert.equal(toolResultPreview(null), '');
+  // Long one-line results are capped with an ellipsis; the label is not counted.
+  const longTool = buildConversation([
+    e({ seq: 110, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'a', detail: 'q1', tone: 'tool' }),
+    e({ seq: 111, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'A'.repeat(60) + '\n' + 'B'.repeat(60), detail: '', toolCallId: 'q1', tone: 'tool' }),
+  ]).items[0].tool!;
+  const longPreview = toolResultPreview(longTool, 20);
+  assert.equal(longPreview, '结果：' + 'A'.repeat(20) + '…');
+  assert.ok(toolResultPreview(longTool).length <= '结果：'.length + 96 + 1);
+  // Pending tools with no result show no preview (no invented completion).
+  const pendingTool = buildConversation([
+    e({ seq: 120, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'a', detail: 'r1', tone: 'tool' }),
+  ]).items[0].tool!;
+  assert.equal(toolResultPreview(pendingTool), '');
+  // Static wiring: collapsed preview row and expanded copy actions are in the view.
+  const view = readFileSync(new URL('../../app/entry/src/main/ets/components/ConversationView.ets', import.meta.url), 'utf8');
+  assert.match(view, /toolResultPreview\(this\.item\.tool\)\.length > 0/);
+  assert.match(view, /Text\('复制结果'\)/);
+  assert.match(view, /this\.CopyAction\('复制参数', this\.item\.tool\.args\)/);
+  assert.match(view, /this\.CopyAction\('复制结果', this\.item\.tool\.result\)/);
+  assert.match(view, /this\.copyText\(this\.item\.tool\.result, '已复制结果'\)/);
 });

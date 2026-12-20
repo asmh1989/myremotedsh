@@ -7,6 +7,7 @@ import {
   buildConversation,
   groupConversationItems,
   toolStateLabel,
+  toolResultPreview,
 } from '../core/protocol/conversation';
 import { MdBlock, parseMarkdown } from '../core/markdown/markdown';
 import { MarkdownView } from './MarkdownView';
@@ -479,6 +480,29 @@ struct ConversationRow {
         .onClick(() => {
           this.expanded = !this.expanded;
         })
+        if (!this.expanded && this.item.tool !== null && toolResultPreview(this.item.tool).length > 0) {
+          Row({ space: 6 }) {
+            Text(toolResultPreview(this.item.tool))
+              .fontSize(11)
+              .lineHeight(17)
+              .fontColor(this.item.tool.resultIsError ? $r('app.color.error') : $r('app.color.text_tertiary'))
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .layoutWeight(1)
+            Text('复制结果')
+              .fontSize(11)
+              .fontColor($r('app.color.brand_text'))
+              .padding({ left: 4, right: 4, top: 4, bottom: 4 })
+              .onClick(() => {
+                if (this.item.tool !== null) {
+                  this.copyText(this.item.tool.result, '已复制结果');
+                }
+              })
+          }
+          .width('100%')
+          .padding({ left: 22, right: 8, bottom: 8 })
+          .alignItems(VerticalAlign.Center)
+        }
         if (this.expanded) {
           Column({ space: 6 }) {
             if (this.item.tool !== null && this.item.tool.callId.length > 0) {
@@ -492,9 +516,15 @@ struct ConversationRow {
                 .width('100%')
             }
             if (this.item.tool !== null && this.item.tool.args.length > 0) {
-              Text('参数')
-                .fontSize(10)
-                .fontColor($r('app.color.text_tertiary'))
+              Row() {
+                Text('参数')
+                  .fontSize(10)
+                  .fontColor($r('app.color.text_tertiary'))
+                Blank()
+                this.CopyAction('复制参数', this.item.tool.args)
+              }
+              .width('100%')
+              .alignItems(VerticalAlign.Center)
               Text(clipForDisplay(this.item.tool.args, 8000))
                 .fontSize(12)
                 .lineHeight(19)
@@ -503,9 +533,15 @@ struct ConversationRow {
                 .width('100%')
             }
             if (this.item.tool !== null && this.item.tool.hasResult) {
-              Text(this.item.tool.resultIsError ? '错误结果' : '结果')
-                .fontSize(10)
-                .fontColor(this.item.tool.resultIsError ? $r('app.color.error') : $r('app.color.text_tertiary'))
+              Row() {
+                Text(this.item.tool.resultIsError ? '错误结果' : '结果')
+                  .fontSize(10)
+                  .fontColor(this.item.tool.resultIsError ? $r('app.color.error') : $r('app.color.text_tertiary'))
+                Blank()
+                this.CopyAction('复制结果', this.item.tool.result)
+              }
+              .width('100%')
+              .alignItems(VerticalAlign.Center)
               Text(clipForDisplay(this.item.tool.result, 12000))
                 .fontSize(12)
                 .lineHeight(19)

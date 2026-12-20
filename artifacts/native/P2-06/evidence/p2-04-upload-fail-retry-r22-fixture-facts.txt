@@ -1,0 +1,11 @@
+P2-04 r22 upload-failed/retry — fixture and Host evidence facts (Round55)
+
+Fixture r55-fail-8m.txt generated deterministically on Windows with Node:8,388,608 bytes =8*1024*1024, Buffer.alloc(0x41) plus exact tail `R55 ORDINARY FILE UPLOAD FAILURE RETRY FIXTURE\nR55-FAIL-RETRY-8M-END\n` at end, UTF-8/ASCII plain file. SHA-256 0a9c87011a829c54401256030c999fb78e20e17cba1139e5699b165b685c7ea0. Pushed with hdc file send to `/storage/cloud/100/files/Docs/r55-fail-8m.txt` (ls8,388,608B mtime15:18), which DocumentViewPicker My Phone root presents as `file://docs/storage/Users/currentUser/r55-fail-8m.txt`, displayed8.39MB. Removed device-side after test; binary not committed to repo (hash/size facts only).
+
+Host state:
+- before-fail: records183 cursor182 lastSeq182 hasMorefalse; attachments/v1 regular file inventory7 (p2-04-upload-fail-retry-r22-host-attachments-before.txt).
+- after offline failure: records183 and records array JSON byte-equal to before; attachment inventory7 byte-equal to before; no upload object/event for r55-fail-8m. (host-after-fail.json)
+- after manual retry ready: records183 again byte-equal; attachment inventory9: adds exactly files/0a/0a9c8701…/r55-fail-8m.txt and file-objects/0a/0a9c8701… each8388608B mtime2026-12-20 15:20:52.617, SHA2560a9c8701… equal local fixture. All other7 preexisting attachment files unchanged. No duplicate from failed attempt; no user/message/rpcId/turn added. (host-after-retry.json, host-attachments-after-retry.txt)
+- after local draft removal/device fixture deletion/final list: records183 cursor182 lastSeq182; inventory still9 (local remove does not delete Host object); original3093 PID6344 alive pending0, eth0 inet10.0.2.15. (host-after-cleanup.json)
+UI: same draft id file-32870e49-cb4c-47dd-80c1-8e3204de9be9 throughout failed→restore→retry ready;8.0MB label; failed state button重新上传→ready; after ready Send parent Button enabledtrue/clickabletrue but no auto-send (Host records unchanged after wait and final).
+No real uploading-in-progress frame. Only transport offline failure branch tested; no server error/send-failed/uncertain in-flight cancel.

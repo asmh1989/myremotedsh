@@ -1,0 +1,13 @@
+R55 independent read-only audit + response — upload-failed/same-draft retry evidence
+
+Agent p204-upload-fail-retry-audit reviewed the uncommitted Round55 evidence read-only (no file/device/Host actions). Verdict: focused PASS can stand only with qualifications; original draft was overstated and was corrected.
+
+Auditor confirmed: four saved Host session snapshots same SHA/records183/cursor182/lastSeq182/hasMorefalse/no R55 events; XML uses same draft id file-32870e49-cb4c-47dd-80c1-8e3204de9be9 across failure/restored/ready; Send parent Button enabled=false in failed states and true only ready; Host inventory7→9 with one new pair8,388,608B; overall NOT ACCEPTED remains correct.
+
+Auditor found missing/wording issues and corrective actions taken in this evidence set:
+- r55-06 XML still says 实时连接 (stale label) while PNG visibly shows 实时连接异常 (top 实时流·可发送 label also remains). Ledger now explicitly records this discrepancy; offline truth is read/interaction-disconnect banner + eth0 no inet + screenshot + actual upload failure, not the XML realtime label.
+- r55-13 XML contains transient #read-reconnect-banner 已恢复; PNG exists (13-manual-reconnect-same-failed-draft.png) but was taken after the transient banner disappeared, showing connected realtime dot and the same failed draft. Ledger now states this precisely.
+- After-failure and after-cleanup inventory lists were not yet separate files: added host-attachments-after-fail.txt (materialized from live equality check: printed hostAttachmentsAfterFail=7 inventoryUnchanged=True) and host-attachments-after-cleanup.txt (live current listing9 same as after-retry). Inventory lists contain path|size only; they are not content-hash proofs for the old objects.
+- Added host-new-object-proof.txt with actual computed persisted-file facts: local fixture and Host files/file-objects all8,388,608B SHA2560a9c8701…; snapshot files all SHA256e417ab38…; mtime recorded. Still no HTTP request log, so ledger no longer claims exactly one POST; it says one manual retry click and one new Host pair, request count not logged.
+- No uploading 上传中 frame; cannot claim in-flight cancel/remove cancellation; no 5xx/401/malformed response, send-failed/uncertain/FILE_NOT_STAGED evidence. Original wording “realtime not connected”/“one new upload POST” was corrected.
+Final scope: focused PASS for real transport (airplane-induced offline) upload failure, same draft ID retained through restore/manual reconnect, manual retry button success with exact Host bytes, no new session events/auto-send. Not whole P2-04, not in-flight cancellation. P2-04 still NOT ACCEPTED.

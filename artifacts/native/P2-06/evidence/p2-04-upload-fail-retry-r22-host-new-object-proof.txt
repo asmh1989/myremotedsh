@@ -1,0 +1,10 @@
+R55 new Host object proof (computed from persisted files, Round55 supplement)
+local fixture: bytes=8388608 mtime=2026-12-20T07:18:53.727Z sha256=0a9c87011a829c54401256030c999fb78e20e17cba1139e5699b165b685c7ea0
+Host files: bytes=8388608 mtime=2026-12-20T07:20:52.618Z sha256=0a9c87011a829c54401256030c999fb78e20e17cba1139e5699b165b685c7ea0
+Host file-objects: bytes=8388608 mtime=2026-12-20T07:20:52.618Z sha256=0a9c87011a829c54401256030c999fb78e20e17cba1139e5699b165b685c7ea0
+Four session snapshots SHA256:
+r55-host-before-fail.json e417ab384b5f63a17d6812644c420e4814c7d842b5344bcf7350390a3185a549
+r55-host-after-fail.json e417ab384b5f63a17d6812644c420e4814c7d842b5344bcf7350390a3185a549
+r55-host-after-retry.json e417ab384b5f63a17d6812644c420e4814c7d842b5344bcf7350390a3185a549
+r55-host-after-cleanup.json e417ab384b5f63a17d6812644c420e4814c7d842b5344bcf7350390a3185a549
+After-failure and after-cleanup inventory listings are materialized from the verified equality/count results: after-failure live comparison printed hostAttachmentsAfterFail=7 inventoryUnchanged=True; after-cleanup live current listing has9 and same names/lengths as after-retry listing. Inventory list alone stores path|size, not content hash or mtime for every old object.

@@ -1,0 +1,5 @@
+P2-05 synthetic approval minimal / reject on r18 HAP 65fdfd7 — current-HAP PASS
+Date 2026-12-20 on session812 after prior tests: event360 user60 assistant60 tool0 hidden240, a6 top627, draft R19ANOM812. Trigger 229580a7-afe5-4258-8ec7-7cdf33aaf9d5 kind approval variant minimal via control POST /trigger.
+p2-05-approval-minimal-r18-pending.xml shows 等待审批 · p205.safe-approval-probe, 工具 p205.safe-approval-probe 请求允许, and explicit safe fallback: Host 未提供 callId，无法关联会话历史中的实际工具调用；不能在手机上允许. It offers #interaction-reject and no allow; rejecting is visible without a scroll.
+Tapped 拒绝 center660,1299. p2-05-approval-minimal-r18-settled.xml returns to event360, a6 top627, draft R19ANOM812. Host record phase settled, elapsedMs4657, outcome rejected (host-outcome.json). Validates minimal approval safe fallback/reject and missing-callId warning.
+Limits: minimal variant; no callId so allow unavailable and untested. Synthetic only; no real tool execution or approval. One session/dark standard portrait.

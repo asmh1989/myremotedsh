@@ -1,0 +1,25 @@
+{
+    "id":  "fe2794a9-e52b-42ac-ab94-e7c6cb4378a7",
+    "kind":  "question",
+    "variant":  "freeform",
+    "phase":  "settled",
+    "startedAt":  1797743542666,
+    "elapsedMs":  70309,
+    "outcome":  {
+                    "answers":  [
+                                    {
+                                        "id":  "p205-text",
+                                        "selected":  [
+
+                                                     ],
+                                        "custom":  "P2-05FreeformUI"
+                                    },
+                                    {
+                                        "id":  "p205-skip",
+                                        "selected":  [
+
+                                                     ]
+                                    }
+                                ]
+                }
+}

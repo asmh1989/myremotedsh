@@ -1,0 +1,9 @@
+{
+    "id":  "229580a7-afe5-4258-8ec7-7cdf33aaf9d5",
+    "kind":  "approval",
+    "variant":  "minimal",
+    "phase":  "settled",
+    "startedAt":  1797743532553,
+    "elapsedMs":  4657,
+    "outcome":  "rejected"
+}

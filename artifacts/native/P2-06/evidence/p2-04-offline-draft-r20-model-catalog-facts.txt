@@ -1,0 +1,11 @@
+P2-04 r20 HAP — read-only Host models/catalog capability observation (Round50)
+
+Method: owner-authenticated read-only RPC models/catalog with args {}. No secrets/URLs recorded.
+HTTP 200, result.ok true.
+Top-level keys: default, routableProviders, groups, failures.
+default: {"provider":"np","model":"vigo-dsv41-flash"}.
+Groups: only np (name np); only one model: id vigo-dsv41-flash, name vigo-dsv41-flash.
+Per-model keys observed: id,name,reasoning. No image/input/modalities capability metadata exposed.
+failures: [].
+Installed app code only has post-result token classification MODEL_DOES_NOT_SUPPORT_IMAGES; no proactive image-capability check found.
+Consequence: cannot device-test a text-only-model image rejection on this Host/session; no model/session control changed by this observation. Raw catalog response not committed (may contain provider route details); this is the sanitized fact record.

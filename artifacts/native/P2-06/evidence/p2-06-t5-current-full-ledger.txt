@@ -1,0 +1,18 @@
+T5 1000-message full pagination on current candidate (session-810cdb5b-3131-4147-8271-dae3231a6143)
+Date: 2026-12-20 11:06-11:18 +08. Candidate main 566ec3e, HAP c08281240343891ca323b4a82586fc8716061bf3476b3123cf6c46348fddfa63, 480 tests. Device 440vp portrait, standard font, 3093 runtime.
+Read-only UI flow, no prompt sent. Opened the no-unknown T5 fixture from list. Page 1: 360 events / 60 user / 60 assistant / 240 hidden; 第1页 113 ms. To load older: fling toward top from inside the List until 加载更早消息 appears, click its center, wait 1.2 s, capture header + visible content. For pages 4-9 the pre-click top snapshot was transient; rc24-pageN captures after each load. (Page1->2 and page8->9 anchor evidence is preserved separately below.)
+
+page | events | user | assistant | hidden | UI elapsed ms
+1 | 360 | 60 | 60 | 240 | 113
+2 | 720 | 120 | 120 | 480 | 143
+3 | 1080 | 180 | 180 | 720 | 193
+4 | 1440 | 240 | 240 | 960 | 233
+5 | 1800 | 300 | 300 | 1200 | 293
+6 | 2160 | 360 | 360 | 1440 | 343
+7 | 2520 | 420 | 420 | 1680 | 394
+8 | 2880 | 480 | 480 | 1920 | 447
+9 | 3005 | 500 | 500 | 2005 | 478
+
+After page 9 and scrolling to the very top (p2-06-t5-current-top.xml): no 加载更早消息 button; first visible 合成问题 1 at y750; header 事件3005 / 用户500 / 助手500 / 隐藏2005 / 第9页 478 ms. Scrolling to the bottom (p2-06-t5-current-bottom.xml) shows footer 已到最早：共 9 页、3005 条事件（隐藏 2005 条控制/上下文事件）。
+Anchor check page1→2: before loading page2, rc24-03-top (p2-06-t5-current-page1-top.xml) showed 合成问题 441 at y924; after loading page2, rc24-05 (p2-06-t5-current-page2.xml) showed the same 合成问题 441 at y924. Page3→4? (not stored before). Page8→9: p2-06-t5-current-page8-top.xml showed 合成问题 21 at y924 with 加载更早消息 visible; after page9, p2-06-t5-current-page9.xml showed same 合成问题 21 at y924 while 合成回答 20 appeared above. Observed page2→3 also kept 合成问题 381 at y924 in the live session but the pre-click dump was overwritten.
+Limits: these are per-load UI elapsedMs readings, not a formal p50/p95 benchmark; no frame/memory metrics. Scroll gestures were automated uitest flings and indicate anchor preservation at sampled boundaries only. This run covers the no-unknown variant 810cdb5b; the unknown-block 812a41f1 variant was not re-opened on this HAP in this run. It does not count as final acceptance.

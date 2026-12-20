@@ -1,0 +1,17 @@
+P2-04 r20 HAP — multi-line send and double-tap guard focused probe — Host summary (original3093)
+Session session-c6a99749-de0f-4e58-95c6-dba6e19ea108; HAP73668a94; source4264239; real vigo-dsv41-flash; original3093 PID6344 never restarted; pending0 before/after.
+Baseline before both sends: records 128 cursor 127, last seq127.
+
+Turn9 — two-line composition with plain Enter then two successive hdc click invocations on 发送:
+User message seq132 (rpcId 77f93538-adf2-4835-9d5f-48d6d22722f8) text = "R48-MULTILINE-L1\n R48-MULTILINE-L2 Reply exactly R48-MULTILINE-OK and do not call tools."
+It contains one LF between L1 and the next line exactly as typed in the TextArea (note: Android inserted a leading space after LF; Host preserved both). turn/start seq129 time 2026-12-20T06:33:13.358Z, user/message 2026-12-20T06:33:13.383Z, assistant/message seq133 2026-12-20T06:33:13.720Z, turn/end seq135 2026-12-20T06:33:13.720Z
+Assistant reply text = "R48-MULTILINE-OK".
+Host before128 → after136: one new turn (turn9), one new user/message, one assistant/message, one rpcId 77f93538-adf2-4835-9d5f-48d6d22722f8. No duplicate prompt, no cancel/abort, no retry. The two hdc click invocations were issued sequentially in one shell; local dispatch window14:33:12.815–13.607 (792ms). Host turn9 began at14:33:13.358 and completed14:33:13.720, so the second hdc invocation finished while the first turn was still active; no stop occurred. This is a real repeated-tap probe but not a same-frame double-click (hdc startup latency).
+
+Turn10 — true uitest uiInput doubleClick on the enabled 发送 button:
+user/message seq140 rpcId 7830f9d5-55cf-4615-84c8-a3cf8e5d7d18 text = "Reply exactly R48-DOUBLECLICK-OK. Do not call tools."
+Device time before doubleClick=1797748527926 (06:35:27.926Z), after=1797748528436 (06:35:28.436Z); one uitest doubleClick process returned No Error. Host turn10 began seq137 at 2026-12-20T06:35:28.530Z, user/message seq140 2026-12-20T06:35:28.554Z, assistant/message seq141 2026-12-20T06:35:28.845Z, turn/end seq143 2026-12-20T06:35:28.846Z.
+Assistant reply seq141 text = "R48-DOUBLECLICK-OK".
+Host immediately before this doubleClick (after turn9 records136) → after144: one new turn (turn10), one new user/message, one assistant/message, one rpcId 7830f9d5-55cf-4615-84c8-a3cf8e5d7d18. Both taps of the doubleClick occurred before Host received/turn started (device end 28.436, Host turn start28.529) yet only one message was created; no second prompt, no cancel, no retry. The snapshot UI at r48b-06/.07 still displayed the previous viewport + 有新内容·回到底部; tapping that control (r48b-08) showed the single prompt and answer R48-DOUBLECLICK-OK. We did not capture a posting/disabled-label screenshot inside the short in-flight window; the single Host turn is the guard evidence.
+
+Final r48b-09 original3093 native list20 unfiltered; original PID6344 alive pending0. No app code/HAP change in this probe.

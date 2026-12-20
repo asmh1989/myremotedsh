@@ -1319,6 +1319,17 @@ export struct NativeWorkspacePage {
     return resolveShellLayout(this.shellWidth);
   }
 
+  /**
+   * P1-05: at font scale 1.45 the 744x440vp landscape viewport cannot fit both
+   * the history strip and the full inline composer chrome. Keep the primary
+   * composer (TextArea/send) and conversation usable; the attachment tray is
+   * the lowest-priority repeated helper text. Portrait and normal-width
+   * landscape keep it inline.
+   */
+  private compactLargeFontLandscape(): boolean {
+    return this.shellWidth > 600 && this.layoutFontScale() >= 1.25;
+  }
+
   private shellFixed(): boolean {
     return hasFixedSidebar(this.shellLayout());
   }
@@ -8682,6 +8693,7 @@ export struct NativeWorkspacePage {
           .maxLines(2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .layoutWeight(1)
+          .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
       }
       .width('100%')
       .alignItems(VerticalAlign.Center)
@@ -8693,6 +8705,7 @@ export struct NativeWorkspacePage {
         .width('100%')
         .maxLines(3)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
       if (this.attachmentLimitsNow().limits === null) {
         Text('重试读取图片限额')
           .id('composer-attachment-limits-retry')
@@ -8754,7 +8767,8 @@ export struct NativeWorkspacePage {
         .padding({ left: 8, right: 8 })
         .alignItems(VerticalAlign.Top)
       }
-      if (this.screen === 'history' && this.historySessionId.length > 0) {
+      if (this.screen === 'history' && this.historySessionId.length > 0
+        && !this.compactLargeFontLandscape()) {
         Row({ space: 6 }) {
           Text('Preset')
             .fontSize(TYPE_MICRO.size)
@@ -8824,6 +8838,35 @@ export struct NativeWorkspacePage {
             .width('100%')
             .padding({ left: 8, right: 8 })
         }
+      }
+      if (this.screen === 'history' && this.historySessionId.length > 0
+        && this.compactLargeFontLandscape()) {
+        Row({ space: 14 }) {
+          Text('Preset ' + this.presetChipText())
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.brand_text'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+            .accessibilityText('选择 Agent Preset：' + this.presetChipText())
+            .onClick(() => {
+              this.openPresetPicker();
+            })
+          Text('模型 ' + this.modelChipText())
+            .fontSize(TYPE_MICRO.size)
+            .fontColor($r('app.color.brand_text'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+            .accessibilityText('选择模型与推理等级：' + this.modelChipText())
+            .onClick(() => {
+              this.openModelPicker();
+            })
+        }
+        .id('composer-compact-options')
+        .width('100%')
+        .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+        .alignItems(VerticalAlign.Center)
       }
       if (this.composerQueueItems.length > 0 || this.composerQueueError.length > 0) {
         Column({ space: 4 }) {

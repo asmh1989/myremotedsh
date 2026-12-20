@@ -1,0 +1,24 @@
+﻿12-20 13:32:46.339  2803  2803 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=20
+12-20 13:32:46.349  2803  2803 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-20 13:32:46.350  2803  2803 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-20 13:32:46.350  2803  2803 I A0d5a0/DshRemoteNative: native list loaded: count=20 elapsedMs=11
+12-20 13:32:46.351  2803  2803 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-20 13:32:46.351  2803  2803 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-20 13:32:46.352  2803  2803 I A0d5a0/DshRemoteNative: native workspace follow ready: items=0 archived=0
+12-20 13:33:41.936  2803  2803 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=20
+12-20 13:33:41.972  2803  2803 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-20 13:33:41.973  2803  2803 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-20 13:33:41.973  2803  2803 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-20 13:33:41.973  2803  2803 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-20 13:33:41.974  2803  2803 I A0d5a0/DshRemoteNative: native list loaded: count=20 elapsedMs=38
+12-20 13:33:41.975  2803  2803 I A0d5a0/DshRemoteNative: native workspace follow ready: items=0 archived=0
+12-20 13:34:39.516  2803  2803 I A0d5a0/DshRemoteCred: credential cleared: origin=http://2.0.1.2:3093
+12-20 13:34:59.093  2803  2803 I A0d5a0/DshRemoteCred: credential saved: origin=http://2.0.1.2:3093 persisted=true
+12-20 13:34:59.093  2803  2803 I A0d5a0/DshRemote: pairing credential saved: persisted=true
+12-20 13:35:00.016  2803  2803 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=20
+12-20 13:35:00.021  2803  2803 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-20 13:35:00.022  2803  2803 I A0d5a0/DshRemoteMux: mux headers: count=3 accept=true extensions=false protocol=false
+12-20 13:35:00.022  2803  2803 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-20 13:35:00.022  2803  2803 I A0d5a0/DshRemoteMux: mux ws open: http=101
+12-20 13:35:00.029  2803  2803 I A0d5a0/DshRemoteNative: native workspace follow ready: items=0 archived=0
+12-20 13:35:00.030  2803  2803 I A0d5a0/DshRemoteNative: native list loaded: count=20 elapsedMs=12

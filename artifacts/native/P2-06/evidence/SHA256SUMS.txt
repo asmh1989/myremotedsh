@@ -286,6 +286,8 @@ b18a1e37985f787201e36513b8d56a7ab1889ea000452b5b15fc8c89d1d5172f  p2-06-build-fc
 3de6f7aba264cfb968d12da48b168a174754e118ed2d7f9dc79cd6419753d107  p2-06-defaultweb-after-pair-triplefold.xml
 03f1205f6eaf5421fd0e3b005cb870184cec7b33517fcbddb9b87333d1192d3f  p2-06-defaultweb-menu-triplefold.xml
 afa9820e9971174d7ea686bb753c56489509b0fcee3661f33cb04cbb19a28fac  p2-06-manual-switch-confirm-triplefold.xml
+551091e474fb7e495439f7b616d7b7abbd5781f4580b34e16029a81f232d02f4  p2-06-t10-r18-hilog-applines.txt
+3b0a865a8a0af2e2553c3e079184a055ac06e2d80db71043e212c1fe9a10e4a6  p2-06-t10-r18-storage-log-scan.txt
 a8f0180dec2ee99bea0ddb89cc0e0842781a364f8e4f5e3bb1bd172514932b65  p2-06-t3-anomaly-repeat-812-after-settle.xml
 89e51860583b4bc3416da24aba730a3b50dba0fb0178d2951fcde747344c39cc  p2-06-t3-anomaly-repeat-812-ledger.txt
 149582afa7ab5ba46d59be3e65272a9d9f368455b25c10d493e2f4c7164f052d  p2-06-t3-anomaly-repeat-812-pending.xml

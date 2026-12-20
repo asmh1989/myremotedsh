@@ -80,6 +80,9 @@ test('MF-2 page: opt-in load restores guards before enabling sends and merges dr
   assert.ok(load.includes('this.refreshComposerAfterRecords();'));
   assert.ok(load.includes('this.draftLoadUnsafe = true;'));
   assert.ok(load.includes('this.draftLoadUnsafe = false;'));
+  assert.ok(load.includes("if (this.composerNotice === '本机草稿仍在读取，请等待读取完成后再清除。')"));
+  assert.ok(load.includes('this.composerNotice = \'\';'),
+    'the loading-time clear refusal banner is removed when the load succeeds');
   assert.ok(load.includes('if (this.historyLoaded) {'), 'restored guard is reconciled against loaded history');
   // Both failure paths keep the unsafe block and show its reason.
   assert.ok((load.match(/this\.composerNotice = this\.draftJournalSendBlockText\(\);/g) || []).length >= 2);

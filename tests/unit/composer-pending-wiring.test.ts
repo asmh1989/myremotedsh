@@ -176,6 +176,8 @@ test('P2-04 pending wiring: UI derives send/stop/queue labels from the per-sessi
   assert.ok(helper.includes('pending.requestId !== rpcId'));
   assert.ok(helper.includes('releaseQueuedSend('));
   assert.ok(helper.includes('this.flushPersistedDrafts()'));
+  assert.ok(helper.includes('const ids: string[] = this.takeAttachmentAttempt(sessionId, pending.requestId);'));
+  assert.ok(helper.includes('this.attachmentDrafts = settleDraftsAccepted(this.attachmentDrafts, ids);'));
 });
 
 test('P2-04 pending wiring: only real TextArea changes call markDraftEdited (never session open/restore)', () => {

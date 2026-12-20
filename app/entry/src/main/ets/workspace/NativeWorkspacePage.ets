@@ -1014,6 +1014,11 @@ export struct NativeWorkspacePage {
           this.composerImePreviewActive = false;
         }
       }
+      if (this.composerNotice === '本机草稿仍在读取，请等待读取完成后再清除。') {
+        // That honest loading-time refusal is no longer true once the read
+        // completed; do not leave it as a stale banner above the composer.
+        this.composerNotice = '';
+      }
       if (result.migratedLegacy) {
         this.composerNotice = '已迁移旧版本机草稿：旧版没有发送标记，无法证明这些草稿尚未发送；'
           + '请先在 Host 会话内核对，再决定是否发送。';
@@ -6823,6 +6828,12 @@ export struct NativeWorkspacePage {
     if (this.composerPending === before) {
       return;
     }
+    // A confirmed removal can arrive while the original HTTP receipt is still
+    // unknown. The late accepted/failed callback will be a no-op after the
+    // pending entry becomes idle, so settle the attachments for this exact attempt
+    // here; otherwise uploading/uncertain receipts would stay locked forever.
+    const ids: string[] = this.takeAttachmentAttempt(sessionId, pending.requestId);
+    this.attachmentDrafts = settleDraftsAccepted(this.attachmentDrafts, ids);
     this.rememberComposerState();
     this.flushPersistedDrafts();
   }

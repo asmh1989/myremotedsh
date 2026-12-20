@@ -50,6 +50,7 @@ of the P2-04 / P2-05 / P1-05 / P2-06 acceptance boxes may be ticked from it.
 | T4 401 / re-pair on f237 | `p2-06-t4-401-connect-page.xml`, `p2-06-t4-401-re-paired.xml`, `p2-06-t4-401-hilog.txt` | After stop/start of the same isolated 3093 runtime, the next auth check logged `phase=unauthorized status=401`; no further read reconnect attempts followed. The app cleared its stale credential, showed `登录状态已失效，请重新申请配对以继续。`, issued a one-time pairing request approved via owner-rpc, and returned to session 55f connected after re-pair. Draft `FreezeRO17` was not present after the re-pair flow. This is one 401 path only; 403 was not exercised. |
 | T4 403 keep-credentials on 566ec3e | `p2-06-t4-403-ledger.txt`, `p2-06-t4-403-before.xml`, `p2-06-t4-403-forbidden.xml`, `p2-06-t4-403-forbidden-top.xml`, `p2-06-t4-403-forbidden.png`, `p2-06-t4-403-recovered.xml`, `p2-06-t4-403-recovered.png` | Current-HAP 链路自检→开发者自检→注入错误来源（预期403） ran once: HTTP 403, phase forbidden, 访问被拒绝, session/list 未完成, 已停止自动重试. After the failed probe the top still showed 受保护凭据 已从受保护存储读取 and the login isolation · 代次 1 was unchanged; no auto re-pair/recheck observed. Clicking 恢复正常校验 returned to the 3093 list (11 sessions, 38 ms). Built-in cross-site HEAD fault injection only: no raw HTTP capture, no write entry 403, no write-freeze check. |
 | T5 unknown-block page1 on 566ec3e | `p2-06-t5-current-unknown-ledger.txt`, `p2-06-t5-current-unknown-page1.xml`, `p2-06-t5-current-unknown-page1.png` | Opened the --unknown fixture 812a41f1 from the list. Header 事件360·用户60·助手60·隐藏240, 第1页 53 ms. Visible `未知内容` and `[暂不支持的内容块：p206-unknown-block]` fallback; other rows and image placeholder still show, no crash. Only page 1; not full pagination or raw-payload proof. |
+| P2-06 T9/T10 switch/leave/logout on 566ec3e | `p2-06-t9-current-switch-leave-logout-ledger.txt`, `p2-06-t9-{check-before-web,web-confirm,web-loading,web-loaded,web-mode-menu,native-confirm,native-return}.xml`, `p2-06-t9-{leave-confirm,after-leave,after-continue,logout-action,logout-confirm,after-logout,after-logout-pair-wait,after-repair}.xml`, matching `.png` where present | Current-HAP UI round trip: native 3093 list → 链路自检 切回官方 Web → 确认 + 加载 “使用已批准的官方配对会话” → official Web hero loaded with no re-pair → Web menu 工作台模式/默认 + Toggle → 确认切到原生 → native list11. Then 离开工作台 confirmed → connect → 继续上次会话 → native list11 without pairing. Then 设置与关于 → 退出此设备的登录 confirmed → connect with no 继续上次会话 but recent addresses kept → fresh pairing code approved → persisted native list11. T10 caveat: no raw cookie/log/storage/socket check, no in-flight operation, no full security sign-off. |
 
 ## Still required before release acceptance
 
@@ -62,8 +63,10 @@ of the P2-04 / P2-05 / P1-05 / P2-06 acceptance boxes may be ticked from it.
   raw HTTP capture), write freeze for the other write entry points (only
   prompt send was device-checked on f237), workspace/follow-only loss,
   stale-frame races and before-receipt disconnect.
-- Current-HAP T9/T10 end-to-end regression; final capability table, acceptance
-  records and release notes; independent red-team review.
+- T9/T10 security depth beyond the current UI switch/leave/logout run (raw
+  cookie jar/log/cache/socket checks, an in-flight operation through logout);
+  final capability table, acceptance records, release notes and independent
+  red-team review.
 - Only after those gates pass may the default entry switch to native with a
   manual fallback to Web. Do not change the default from this evidence.
 

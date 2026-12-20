@@ -1,6 +1,6 @@
 # Native workspace — current status
 
-更新：2026-12-20 17:13 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
+更新：2026-12-20 17:17 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
 [原生工作台开发手册](native-workspace.md)为准，逐项证据以
 [原生验收台账](native-acceptance.md)和 `artifacts/native/P2-06/` 为准。
 
@@ -17,6 +17,7 @@
 | 17:02 补证 | 同一 HAP 上经“离开→继续上次会话”完成同进程页面重挂；history 前恢复 `unconfirmed`、Button `enabled=false`，Host 13 个 rpcId 各 1；作者自测 |
 | 17:07 补证 | 关闭“本机保存”并清旧库后，同进程页面重挂仍靠内存恢复 `unconfirmed`（Button `enabled=false`）；Host 14 个 rpcId 各 1；作者自测 |
 | 17:12 补证 | 保存 ON 时 1001 字草稿超过 journal 预算，footer 明示“未保存”；点 Send 被预检拒绝、无新 prompt，Host human14 不变；清除后文本为空；作者自测 |
+| 17:15 补证 | A3 改字再改回：unconfirmed 期间实际改字/删回原 26 字，Send 仍禁用；history 对账后提示“已回读确认”，但新版本正文未被清空；Host human15、15 个 rpcId 各 1；作者自测 |
 | 整体发布验收 | **NOT ACCEPTED**；原生实验预览，不能切换默认 |
 
 ## Accepted / still open
@@ -125,6 +126,26 @@
    Send Button 在超预算时仍显示 enabled，阻止发生在 sendComposer 入口而非按钮
    禁用态。A1、A3、A4 等仍缺；MF-2 仍开放，P2-04/P2-06 仍未接受，默认仍 Web。
    证据见 [`p2-04-mf2-budget-device-ledger.txt`](../artifacts/native/P2-06/evidence/p2-04-mf2-budget-device-ledger.txt)。
+9. **17:15 A3 改字再改回：旧对账不清新版本草稿（作者自测，仍非独立验收）**：同一
+   `ba2990d` HAP / PID 4202，保存 ON；基线 human14。输入 26 字
+   `MF2-EDITR-A3-20261220T1715` 并已加密保存。用临时 helper 暂挂 Host 控时序：17:15:09.612
+   prompt `6b325705-6df3-4fa1-bb8c-5b9b8a6268b4` 后“正在发送…”，Back → “离开 DSH？” →
+   Connect 页（Native 页卸载）；恢复 Host 后 host-01 为 cursor150 / records151 / human15，
+   新 rpc 1、15 个 rpcId 全 1。点“继续上次会话”同 PID 重挂，再暂挂 Host 并打开同会话：
+   17:15:43.698 的 UI dump（history 17:16:01.162 才到）显示 `unconfirmed`、原 26 字、
+   Send `enabled=false`/待确认。**Host 仍暂挂时**真实输入 `X`：17:15:53.791 变为
+   `MF2-EDITXR-A3-20261220T1715`，red 提示未变、Send 仍 disabled；再用
+   KEYCODE_DEL(2055) 删掉 X，17:15:56.815 恢复为**恰好原 26 字**，仍为 `unconfirmed`、
+   Send disabled。恢复 Host 后 17:16:01.162 `history loaded events=151 … elapsedMs=23`；
+   17:16:05.054 final UI 显示“已回读确认：消息已受理（未重复发送）。”
+   **但 TextArea 仍是那 26 字原样**、Send `enabled=true`、footer“26 字 · 已加密保存本机”、
+   Toggle ON；host-02/03 仍 cursor150/records151/human15、15 个 rpcId 各 1，清空后 hilog
+   无 prompt。点“清除”后输入为空/“已清除本机保存的草稿”，host-04 仍 human15。
+   **限制**：只覆盖 A3 的“改字再改回→旧 rpcId 对账不删新版本草稿”子例，**不覆盖**
+   history-first/HTTP-first 竞态、晚到 HTTP 回执、带附件改字等 A3 其余矩阵；Host 暂挂是
+   测试装置，版本号本身未从内部 dump；仍非独立验收。A1、A3 其余、A4 与 A5 其余仍缺；
+   MF-2 仍开放，P2-04/P2-06 仍未接受，默认仍 Web。证据见
+   [`p2-04-mf2-editrev-device-ledger.txt`](../artifacts/native/P2-06/evidence/p2-04-mf2-editrev-device-ledger.txt)。
 
 ## 此前 r23 做了什么（历史）
 
@@ -156,7 +177,7 @@
 
 1. **MF-2 仍是开放阻断项**：对 `ba2990d` 做独立复核；A2 冷启动、同进程页面重挂与
     关闭保存的纯内存路径已有 16:51 / 17:02 / 17:07 作者补证，但仍需补 A1
-    写入失败/标记落盘后未发请求退出、A3 乱序/晚到/编辑改回、
+    写入失败/标记落盘后未发请求退出、A3 乱序/晚到（17:15 只覆盖编辑改回子例）、
     A4 附件与 A5 其余（旧快照、20 条/配额边界、退出再配对、A/B）的矩阵；17:12
     只覆盖超 journal 预算的单草稿提交拒绝。再用主机人类消息计数而非
     单测总数结案。不得把部分 A2 自测写成 MF-2 通过。

@@ -1,0 +1,165 @@
+MF-2 A3 edit-then-revert during an unconfirmed send — device subcase
+Author self-test, NOT independent acceptance. MF-2 remains OPEN.
+============================================================================
+When: 2026-12-20 17:15:04–17:16:18 +08 (Asia/Shanghai)
+Candidate: production source ba2990d; docs HEAD was 7a64137 before this addendum.
+HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+     sha256 9731dd8aef5edbc0be58db14c6c5ae5a74237f7bc994576420342d862bd0f455
+     5,160,631 B. No source, build or install change was made for this run.
+Device: emulator hdc target 127.0.0.1:5555, package com.asmh1989.dshremote,
+        app PID 4202 throughout.
+Host: isolated http://2.0.1.2:3093, PID 6344, runtime %TEMP%\dsh-native-p205.
+Session: session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 (MF2-SAFE-20261220-1606).
+Baseline after the 17:12 capacity test: cursor141 / records142 / human14,
+all 14 rpcIds=1, TextArea empty, 本机保存 ON, event142 loaded.
+After this run: cursor150 / records151 / human15, all15 rpcIds=1.
+Count-only snapshots use tools/native-p206/mf2-truth.mjs; no credentials are
+printed or written into evidence.
+
+Why this run exists
+-------------------
+A3 includes "during this period edit the text and then revert" and "a new
+version's text must not be cleared by an old result". This run creates the
+unconfirmed window with the same controlled Host pause as the 16:51/17:02/
+17:07 runs, then while history is still held it really edits the TextArea
+and reverts to exactly the original characters. The draft version changes
+even though the visible text is identical after revert. History then arrives
+for the original request; the old reconciliation must not clear that newer
+draft version. Host human count must still be exactly one for this request.
+
+Method
+------
+A temporary helper suspended only the isolated Host with NtSuspendProcess
+(returned 0) and resumed with NtResumeProcess (returned 0); it did not restart
+the Host. This is a timing injection, not a real network fault. No source or
+test hook was added to the app.
+
+Sequence
+--------
+A) 17:15:04.425: after typing 26-char marker MF2-EDITR-A3-20261220T1715 the
+   draft-saved UI shows the exact text, footer "26 字 · 已加密保存本机（超长/
+   超量仅本次运行）", Toggle checked=true
+   (p2-04-mf2-editrev-00-draft-ui.json / -00-draft.png).
+   host-00-baseline at 17:15:04.954: cursor141 records142 human14 marker0,
+   14 rpcIds all 1.
+
+B) 17:15:09.309 Host #1 suspended. Device send_s=1797758109423 = 17:15:09.423;
+   send_e=1797758109600 = 17:15:09.600 (uitest uiInput click 1182 1935).
+   One prompt logged at 17:15:09.612, PID 4202, chars=26,
+   requestId=6b325705-6df3-4fa1-bb8c-5b9b8a6268b4
+   (p2-04-mf2-editrev-hilog-after-send.txt).
+   The 17:15:12.456 posting UI / 12.848 screenshot show "正在发送…（只提交
+   一次，不会自动重发）", original 26 chars and Send Button disabled
+   (p2-04-mf2-editrev-01-posting-ui.json / -01-posting.png).
+   Still with Host paused: Back -> list (15.279), Back -> "离开 DSH？ 将返回
+   连接页..." dialog (17.821 / 18.199), tap 离开 -> ConnectView (20.974 /
+   21.355; files 03-* and 04-*). The Native page was really unmounted while
+   app PID 4202 remained.
+
+C) Host #1 resumed: sentinel 17:15:28.931, host-resumed 17:15:28.961.
+   Host recorded the old in-flight request. host-01 after-first-resume at
+   17:15:30.311: cursor150 / records151 / human15 / marker1; new rpc
+   6b325705-6df3-4fa1-bb8c-5b9b8a6268b4=1; all 15 rpcIds=1.
+   Then tap 继续上次会话; at 17:15:36.833 the remounted page shows the list
+   (screenshot 17:15:37.243; files 05-remounted-list-*).
+
+D) Host #2 suspended at 17:15:40.880. At local click time 17:15:41.568 we
+   tapped the test-session row. The pre-history UI at 17:15:43.698 (screenshot
+   17:15:44.043) shows:
+     * 正在读取会话历史…
+     * 发送结果待确认：本机保存的原请求尚未在当前历史窗口看到对应人类消息
+       （未看到不等于未发送）。未确认前不会重发；改字、切页或超时也不会
+       解锁。 尚未完成历史核对。 请刷新或查看该会话，也可到电脑端核对。
+     * TextArea enabled=true, focused=false, exactly
+       MF2-EDITR-A3-20261220T1715 (26 chars)
+     * Send Button enabled=false; child text 待确认; Toggle checked=true.
+   Files p2-04-mf2-editrev-06-prehistory-ui.json / -06-prehistory.png.
+   This is the observable start of the edit window, before history.
+
+E) Still with Host #2 paused, we typed one `X` into the focused TextArea via
+   the real UI input path:
+     17:15:53.791 edited-ui.json -> TextArea "MF2-EDITXR-A3-20261220T1715"
+   (X inserted inside the original marker); the same red unconfirmed notice
+   is still shown, TextArea enabled=true, and the Send/待确认 Button remains
+   enabled=false. So an edit does not unlock the guard.
+   Next, one KEYCODE_DEL (2055, confirmed as KEYCODE_DEL in the installed SDK)
+   was injected, removing the X; Back hid the keyboard. The reverted UI at
+   17:15:56.815 (screenshot 17:15:57.211) shows the EXACT original 26 chars
+   MF2-EDITR-A3-20261220T1715 again, the same unconfirmed warning, and Send
+   disabled. Files 07-edited-ui.json, 08-reverted-ui.json / -08-reverted.png.
+   The visible text is back to its original characters; the app has assigned
+   a new draft version for the edit+revert (the code/tests define this; the
+   device observation is the post-reconciliation behavior below).
+
+F) Host #2 resumed (sentinel 17:16:01.559, host-resumed 17:16:01.616).
+   Device hilog at 17:16:01.162: `native history loaded: events=151 pages=1
+   hasMore=false elapsedMs=23` (PID 4202). The final UI at 17:16:05.054
+   (screenshot 17:16:05.445) shows:
+     * 事件 151 · 用户 15 · 助手 15 · 工具 6 · 隐藏 113
+     * 已回读确认：消息已受理（未重复发送）。
+     * TextArea still contains exactly MF2-EDITR-A3-20261220T1715
+     * Send Button enabled=true (the guard is resolved)
+     * footer "26 字 · 已加密保存本机（超长/超量仅本次运行）", Toggle ON.
+   Files p2-04-mf2-editrev-09-final-ui.json / -09-final.png.
+   The DshRemoteNative buffer was cleared at the start of this window; the
+   final log has zero prompt lines. host-02-final at 17:16:06.496 and
+   host-03-still at 17:16:12.766 both show cursor150 / records151 / human15
+   / marker1, all 15 rpcIds=1. The first human message for the new rpcId was
+   recorded exactly once (human 14→15).
+
+G) Cleanup: at 17:16:18.486 we tapped 清除; UI is empty, shows 已清除本机保存
+   的草稿, Toggle ON (p2-04-mf2-editrev-10-cleared-ui.json). host-04-after-clear
+   at 17:16:18.694 still cursor150/records151/human15, all15 rpcIds=1.
+
+What this establishes
+---------------------
+While the reconstructed guard was unconfirmed and Host was paused, a real
+edit (append X) did not unlock Send; a real delete restored exactly the
+original characters. When history then reconciled the original rpcId, the
+pending guard cleared and the notice showed 已回读确认…, but the current
+draft with the new version was NOT cleared (the TextArea still holds the
+original characters and the footer says it is saved locally). Host had
+exactly one human message for the request: human 14→15, all 15 rpcIds exactly
+1, and the final buffer has no second prompt. This is device evidence for the
+A3 "edit-then-revert / old reconciliation must not clear new version" subcase.
+
+Limits
+------
+- Only this A3 subcase is covered. The full A3 matrix (history-first vs
+  HTTP-first, explicit late/out-of-order HTTP receipts after reconcile,
+  attachments during edit, etc.) is NOT covered; the page was unmounted
+  during the wait, so this run did not reintroduce a directly late HTTP
+  callback. Device-evidence claims stop at the sequence above.
+- Host suspension is a test apparatus, not a real network fault; Host was
+  resumed and was never restarted. Baseline specific to this run was
+  human14; no other session was written.
+- After reconciliation the Send Button was enabled, but we did not tap it
+  again: that would be an explicit new request and is outside this run.
+  We then used 清除 to return the visible draft to empty.
+- This is author self-test, not independent acceptance. No source/HAP/unit
+  tests/acceptance boxes changed. MF-2 remains OPEN; A1 (write failure /
+  marker-saved-exit-before-request), the rest of A3, A4 and remaining A5
+  cases still lack device evidence; P2-04/P1-05/P2-06 remain NOT ACCEPTED;
+  Native stays experimental preview and Web remains default.
+
+Files
+-----
+p2-04-mf2-editrev-timings.txt
+p2-04-mf2-editrev-00-draft-ui.json / -00-draft.png
+p2-04-mf2-editrev-01-posting-ui.json / -01-posting.png
+p2-04-mf2-editrev-02-list-ui.json
+p2-04-mf2-editrev-03-dialog-ui.json / -03-dialog.png
+p2-04-mf2-editrev-04-connect-ui.json / -04-connect.png
+p2-04-mf2-editrev-05-remounted-list-ui.json / -05-remounted-list.png
+p2-04-mf2-editrev-06-prehistory-ui.json / -06-prehistory.png
+p2-04-mf2-editrev-07-edited-ui.json
+p2-04-mf2-editrev-08-reverted-ui.json / -08-reverted.png
+p2-04-mf2-editrev-09-final-ui.json / -09-final.png
+p2-04-mf2-editrev-10-cleared-ui.json
+p2-04-mf2-editrev-host-00-baseline.json
+p2-04-mf2-editrev-host-01-after-first-resume.json
+p2-04-mf2-editrev-host-02-final.json
+p2-04-mf2-editrev-host-03-still.json
+p2-04-mf2-editrev-host-04-after-clear.json
+p2-04-mf2-editrev-hilog-after-send.txt
+p2-04-mf2-editrev-hilog-after-final.txt

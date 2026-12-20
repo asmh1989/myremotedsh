@@ -1,0 +1,4 @@
+12-20 17:15:09.612  4202  4202 I A0d5a0/DshRemoteNative: native composer prompt: session=session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 chars=26 images=0 requestId=6b325705-6df3-4fa1-bb8c-5b9b8a6268b4
+12-20 17:15:15.198  4202  4202 W A0d5a0/DshRemoteNative: native remote events lost: 交互通道连接已关闭（0）
+12-20 17:15:15.199  4202  4202 I A0d5a0/DshRemoteNative: read reconnect scheduled: attempt=1 delayMs=971
+12-20 17:15:16.180  4202  4202 I A0d5a0/DshRemoteNative: read reconnect attempt: attempt=1

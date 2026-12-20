@@ -1,0 +1,44 @@
+MF-2 A3 edit-then-revert during unconfirmed timing (2026-12-20, +08)
+========================================================================
+Windows file mtimes, console click time and device hilog times; cross-clock subsecond skew possible.
+
+Before send (saving ON):
+  17:15:04.425  draft UI; 17:15:04.740 draft.png
+                TextArea MF2-EDITR-A3-20261220T1715; footer 26 字 · 已加密保存本机; Toggle ON
+  17:15:04.954  host-00-baseline: cursor141 records142 human14 marker0
+
+Host #1 paused; send in flight:
+  17:15:09.309  host-suspended.txt
+  17:15:09.423  device send_s=1797758109423
+  17:15:09.600  device send_e=1797758109600
+  17:15:09.612  hilog prompt PID4202 chars=26 requestId=6b325705-6df3-4fa1-bb8c-5b9b8a6268b4
+  17:15:12.456  posting UI; 17:15:12.848 posting.png
+  17:15:15.279  list UI after Back
+  17:15:17.821  leave dialog UI; 17:15:18.199 dialog.png
+  17:15:20.974  ConnectView UI; 17:15:21.355 ConnectView.png (native page unmounted)
+
+Host #1 resumed:
+  17:15:28.931  resume sentinel; 17:15:28.961 host-resumed
+  17:15:30.311  host-01: cursor150 records151 human15 marker1 (new rpc=1; all15 rpcIds=1)
+  17:15:36.833  remounted list UI; 17:15:37.243 screenshot (继续上次会话)
+
+Host #2 paused; unconfirmed window and edit/revert:
+  17:15:40.880  host-suspended2.txt
+  17:15:41.568  row click local time
+  17:15:43.698  prehistory UI; 17:15:44.043 prehistory.png
+                warning unconfirmed; TextArea MF2-EDITR-A3-20261220T1715; Send enabled=false/待确认
+  17:15:53.791  edited-ui: X really inserted -> MF2-EDITXR-A3-20261220T1715; warning still unconfirmed
+  17:15:56.815  reverted-ui: DEL removed X -> exact original 26 chars restored; 17:15:57.211 reverted.png
+
+Host #2 resumed; history reconciliation:
+  17:16:01.162  hilog history loaded events=151 pages=1 hasMore=false elapsedMs=23
+  17:16:05.054  final UI; 17:16:05.445 final.png
+                notice 已回读确认：消息已受理（未重复发送）。; TextArea STILL the exact original/current text
+                Send Button enabled=true; footer 26 字 · 已加密保存本机; Toggle ON
+  17:16:06.325  hilog-after-final (cleared buffer) has zero prompt lines
+  17:16:06.496  host-02-final: cursor150 records151 human15 marker1; all15 rpcIds=1
+  17:16:12.766  host-03-still: same counts
+
+Cleanup:
+  17:16:18.486  after tapping 清除: TextArea empty; 已清除本机保存的草稿; Toggle ON
+  17:16:18.694  host-04-after-clear: cursor150 records151 human15 (unchanged)

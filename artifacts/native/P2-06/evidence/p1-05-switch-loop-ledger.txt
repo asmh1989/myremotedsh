@@ -1,0 +1,36 @@
+P1-05 rapid draft/anchor switch ledger (current candidate)
+Date: 2026-12-20 +08, after the 10:42 f237 install and the 401 re-pair.
+Candidate: main 2816279 (app code); HAP f2377c6f3158aebdb20e0f1504e96f5c9e2c37b478cbe93ced62b479d17e7dae; unit 477/477.
+Device: 127.0.0.1:5555, 1320x2232 px, 440vp portrait, default system font, same isolated 3093 runtime.
+
+Two light sessions, A = session-0398a5aa-39f8-40f0-8b2f-4e6c294d7755 ("P204pendingcheck", 20 events / 1 user / 0 assistant / 18 hidden); B = session-55f69cd0-538d-440a-934e-8fcaffaec678 ("CtrlEnterSmoke", 22 events / 1 user / 0 assistant / 20 hidden).
+Starting from list: open the target via its visible session-id row; read a UI dump; assert TextArea text equals the previous exact value; assert the top visible message anchor (A: P204pendingcheck; B: CtrlEnterSmoke) is present; tap the TextArea; append exactly one ASCII character; hide the keyboard; read a second dump; assert the exact new TextArea text; return to the list.
+21 visits (A at odd visits 1..21, B at even visits 2..20) = 20 transitions = 10 A->B->A round trips.
+
+visit | session | before | after | anchor
+------|---------|--------|-------|-------
+1 | A |  | a | P204pendingcheck
+2 | B |  | b | CtrlEnterSmoke
+3 | A | a | aa | P204pendingcheck
+4 | B | b | bb | CtrlEnterSmoke
+5 | A | aa | aaa | P204pendingcheck
+6 | B | bb | bbb | CtrlEnterSmoke
+7 | A | aaa | aaaa | P204pendingcheck
+8 | B | bbb | bbbb | CtrlEnterSmoke
+9 | A | aaaa | aaaaa | P204pendingcheck
+10 | B | bbbb | bbbbb | CtrlEnterSmoke
+11 | A | aaaaa | aaaaaa | P204pendingcheck
+12 | B | bbbbb | bbbbbb | CtrlEnterSmoke
+13 | A | aaaaaa | aaaaaaa | P204pendingcheck
+14 | B | bbbbbb | bbbbbbb | CtrlEnterSmoke
+15 | A | aaaaaaa | aaaaaaaa | P204pendingcheck
+16 | B | bbbbbbb | bbbbbbbb | CtrlEnterSmoke
+17 | A | aaaaaaaa | aaaaaaaaa | P204pendingcheck
+18 | B | bbbbbbbb | bbbbbbbbb | CtrlEnterSmoke
+19 | A | aaaaaaaaa | aaaaaaaaaa | P204pendingcheck
+20 | B | bbbbbbbbb | bbbbbbbbbb | CtrlEnterSmoke
+21 | A | aaaaaaaaaa | aaaaaaaaaaa | P204pendingcheck
+
+Result: all 21 visits matched before/after TextArea text; all anchor checks matched (3 UI-reader lines: title + message + nodes count). Final after visit 21: A = aaaaaaaaaaa (11 chars), B = bbbbbbbbbb (10 chars, re-opened after the final A visit to verify).
+Counts stayed constant through the loop: A 20 events before and after; B 22 events before and after. No message was sent by the loop; only in-memory per-session drafts changed. No separate Host API truth snapshot was captured around the loop.
+Limits: light sessions (both fit without scrolling), portrait 440vp default font only; this does not prove T5 scrolled-anchor isolation or other widths/fonts/TalkBack.

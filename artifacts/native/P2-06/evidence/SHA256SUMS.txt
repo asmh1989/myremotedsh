@@ -1,6 +1,9 @@
 295b660a6b780fe06f71dad56b04a1cb7efc41b8242008a2109c81468af8131a  p1-05-font145-keyboard-draft.xml
 5ef5535ea1293594fb91b3dac651ddf7a05bf5947de59173f81d5bc8808b448c  p1-05-font145-shell.xml
 6cd65613b127ac81001a4119fc8b4116d0904dcb3aa513ac603e475ba4efaae2  p1-05-font-restored-draft.xml
+f1c5969a07580d5bd6b47442c92abf3cbd22bb39abe5dff04f44d8ae907401f9  p1-05-switch-loop-A11.xml
+215940699e8c0379e5659fbb9864292e2d3fdcd5070e722d54e5b0e7c352ef10  p1-05-switch-loop-B10.xml
+2ea8d4139bb8a700bf0c8d0bb87abee9e9f2291ef0978b5347c6781ea00686f1  p1-05-switch-loop-ledger.txt
 4bb1921e3e64495e0ae121faf972890dec7bd51afc6a3e6fefcea4bdeebc606c  p2-04-ctrl-enter-sent.xml
 ddce40853d4ecc96bea987bd00481031f1c74fc2a3bdcd175d190eda51f14b7e  p2-04-draft-truth-cleared.xml
 62544da243867c1b6eae2c0d67bec6466d6240cc837f43e701a45b141fa250b6  p2-04-draft-truth-memory-only.xml

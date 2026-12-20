@@ -40,6 +40,19 @@ export const INTERACTION_MISSING_TARGET_REASON: string =
   '只有当前已加载历史中的 tool/call 参数能证明实际命令/目标；未找到时不会提供允许按钮。';
 export const INTERACTION_CHANNEL_OFF_TEXT: string = '交互通道未连接';
 
+// P2-05 timed / continued user-questions wire (rc.4 Host; identical shape rc.3).
+export const USER_QUESTIONS_ATTACH_WAIT_ENDPOINT: string = 'userQuestions/attachWait';
+export const USER_QUESTIONS_WATCH_TIMEOUT_ENDPOINT: string = 'userQuestions/watchTimeout';
+export const USER_QUESTIONS_HOLD_TIMEOUT_ENDPOINT: string = 'userQuestions/holdTimeout';
+export const USER_QUESTIONS_ANSWER_ENDPOINT: string = 'userQuestions/answer';
+export const SESSION_PROJECTIONS_ENDPOINT: string = 'session/projections';
+export const USER_QUESTIONS_TIMED_OUT_ERROR_NAME: string = 'UserQuestionError';
+export const USER_QUESTIONS_TIMED_OUT_CODE: string = 'ASK_TIMED_OUT';
+export const USER_QUESTIONS_TIMED_OUT_MESSAGE: string =
+  'ask_user_question timed out before the user answered';
+export const CONTINUED_QUESTIONS_TEXT: string =
+  '这些问题已转为 continued：回答只会交给 Agent，不会再走 $events/result。';
+
 // ---------------------------------------------------------------------------
 // Strict key / JSON helpers
 // ---------------------------------------------------------------------------
@@ -1299,6 +1312,24 @@ export function buildQuestionResultArgs(
   return buildRemoteEventResult(clientId, eventId, answer as Object);
 }
 
+/**
+ * The exact rejected outcome the Host's timed wait expects at its deadline:
+ * `{kind:'rejected', error:{name:'UserQuestionError', message, code}}`.
+ * `askTimed` catches this `ASK_TIMED_OUT` and returns `{pending:true,callId}`.
+ * Only a failed `attachWait` deadline may send this; ordinary question
+ * answers keep using the `result` outcome above.
+ */
+export function buildQuestionTimeoutOutcome(): RemoteEventOutcome {
+  return {
+    kind: 'rejected',
+    error: {
+      name: USER_QUESTIONS_TIMED_OUT_ERROR_NAME,
+      message: USER_QUESTIONS_TIMED_OUT_MESSAGE,
+      code: USER_QUESTIONS_TIMED_OUT_CODE,
+    },
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Result / stream error text (no blind retry)
 // ---------------------------------------------------------------------------
@@ -1423,6 +1454,17 @@ export interface RemoteInteractionEntry {
   readonly receivedAt: number;
   /** Arrival order for stable card ordering. */
   readonly order: number;
+  /**
+   * Local absolute epoch ms deadline for a Host wait claim (`attachWait`) or
+   * a blocking timeout observer (`watchTimeout`); 0 when no timer is held.
+   */
+  readonly deadlineAt: number;
+  /** none | wait (attachWait claim) | timeout (watchTimeout observer) */
+  readonly timerKind: string;
+  /** none | opening | active | held | expired | lost */
+  readonly timerState: string;
+  /** Non-empty only for projection-derived `continued` question cards. */
+  readonly continuedCallId: string;
 }
 
 function entryFromWaterfall(
@@ -1448,6 +1490,10 @@ function entryFromWaterfall(
     acknowledged: false,
     receivedAt: now,
     order: order,
+    deadlineAt: 0,
+    timerKind: 'none',
+    timerState: 'none',
+    continuedCallId: '',
   };
 }
 
@@ -1516,6 +1562,10 @@ export function applyInteractionCancel(list: RemoteInteractionEntry[], eventId: 
       acknowledged: entry.acknowledged,
       receivedAt: entry.receivedAt,
       order: entry.order,
+      deadlineAt: 0,
+      timerKind: 'none',
+      timerState: 'none',
+      continuedCallId: entry.continuedCallId,
     };
     return copy;
   }
@@ -1569,6 +1619,10 @@ export function markInteractionSending(
       acknowledged: false,
       receivedAt: entry.receivedAt,
       order: entry.order,
+      deadlineAt: entry.deadlineAt,
+      timerKind: entry.timerKind,
+      timerState: entry.timerState,
+      continuedCallId: entry.continuedCallId,
     };
     return copy;
   }
@@ -1606,6 +1660,10 @@ export function markInteractionSubmitted(
       acknowledged: true,
       receivedAt: entry.receivedAt,
       order: entry.order,
+      deadlineAt: entry.deadlineAt,
+      timerKind: entry.timerKind,
+      timerState: entry.timerState,
+      continuedCallId: entry.continuedCallId,
     };
     return copy;
   }
@@ -1646,6 +1704,10 @@ export function markInteractionError(
       acknowledged: false,
       receivedAt: entry.receivedAt,
       order: entry.order,
+      deadlineAt: entry.deadlineAt,
+      timerKind: entry.timerKind,
+      timerState: entry.timerState,
+      continuedCallId: entry.continuedCallId,
     };
     return copy;
   }
@@ -1682,6 +1744,10 @@ export function markInteractionsDisconnected(list: RemoteInteractionEntry[]): Re
       acknowledged: entry.acknowledged,
       receivedAt: entry.receivedAt,
       order: entry.order,
+      deadlineAt: 0,
+      timerKind: 'none',
+      timerState: 'none',
+      continuedCallId: entry.continuedCallId,
     };
     changed = true;
   }
@@ -1763,6 +1829,10 @@ export function interactionCardRenderKey(entry: RemoteInteractionEntry): string 
     entry.retryable,
     entry.errorCode,
     entry.errorText,
+    entry.deadlineAt,
+    entry.timerKind,
+    entry.timerState,
+    entry.continuedCallId,
   ]);
 }
 
@@ -1793,6 +1863,576 @@ export function interactionCardTargetRenderKey(
   return 'target:' + target.toolName + ':' + target.command;
 }
 
+// ---------------------------------------------------------------------------
+// P2-05 timed waits, blocking timeouts, and continued user questions
+// ---------------------------------------------------------------------------
+
+export interface InteractionTimerFrame {
+  /** remaining | held */
+  readonly kind: string;
+  readonly remainingMs: number;
+}
+
+interface RemainingMsDto {
+  remainingMs?: number;
+}
+
+interface HeldDto {
+  held?: boolean;
+}
+
+/**
+ * Parse one `userQuestions/attachWait` or `watchTimeout` item. `attachWait`
+ * only yields `{remainingMs}`; `watchTimeout` also yields `{held:true}` after
+ * someone permanently held the blocking deadline. Anything else is malformed.
+ */
+export function parseTimeoutFrame(raw: Object | null | undefined): InteractionTimerFrame | null {
+  if (!isPlainRecord(raw)) {
+    return null;
+  }
+  const value: Object = raw as Object;
+  if (exactKeys(value, ['remainingMs'])) {
+    const dto: RemainingMsDto = raw as RemainingMsDto;
+    if (typeof dto.remainingMs !== 'number' || !Number.isFinite(dto.remainingMs)
+      || dto.remainingMs < 0) {
+      return null;
+    }
+    return { kind: 'remaining', remainingMs: dto.remainingMs as number };
+  }
+  if (exactKeys(value, ['held'])) {
+    const dto: HeldDto = raw as HeldDto;
+    if (dto.held === true) {
+      return { kind: 'held', remainingMs: 0 };
+    }
+  }
+  return null;
+}
+
+export function parseRemainingMs(raw: Object | null | undefined): number | null {
+  const frame: InteractionTimerFrame | null = parseTimeoutFrame(raw);
+  if (frame === null || frame.kind !== 'remaining') {
+    return null;
+  }
+  return frame.remainingMs;
+}
+
+/** Convert the first Host `remainingMs` frame to a local Date.now() deadline. */
+export function interactionDeadlineFrom(remainingMs: number, now: number): number {
+  if (!Number.isFinite(remainingMs) || remainingMs < 0 || !Number.isFinite(now)) {
+    return now;
+  }
+  return now + remainingMs;
+}
+
+export function interactionRemainingMs(deadlineAt: number, now: number): number {
+  if (deadlineAt <= 0 || now >= deadlineAt) {
+    return 0;
+  }
+  return deadlineAt - now;
+}
+
+export function formatInteractionRemaining(remainingMs: number): string {
+  const totalSeconds: number = Math.max(0, Math.ceil(remainingMs / 1000));
+  const hours: number = Math.floor(totalSeconds / 3600);
+  const minutes: number = Math.floor((totalSeconds % 3600) / 60);
+  const seconds: number = totalSeconds % 60;
+  if (hours > 0) {
+    return hours.toString() + ' 小时 ' + minutes.toString() + ' 分 ' + seconds.toString() + ' 秒';
+  }
+  if (minutes > 0) {
+    const padded: string = seconds < 10 ? '0' + seconds.toString() : seconds.toString();
+    return minutes.toString() + ' 分 ' + padded + ' 秒';
+  }
+  return totalSeconds.toString() + ' 秒';
+}
+
+export interface UserQuestionsProjectionActiveRow {
+  readonly callId: string;
+  /** open | continued */
+  readonly state: string;
+  readonly questions: RemoteQuestionItem[];
+}
+
+export interface UserQuestionsProjectionSettledRow {
+  readonly callId: string;
+  readonly answers: RemoteQuestionAnswerItem[];
+}
+
+export interface UserQuestionsProjectionView {
+  readonly active: UserQuestionsProjectionActiveRow[];
+  readonly settled: UserQuestionsProjectionSettledRow[];
+}
+
+interface UserQuestionsProjectionActiveDto {
+  callId?: string;
+  state?: string;
+  questions?: Object[];
+}
+
+interface UserQuestionsProjectionSettledDto {
+  callId?: string;
+  answers?: Object[];
+}
+
+interface UserQuestionsProjectionDto {
+  active?: Object[];
+  settled?: Object[];
+}
+
+interface ProjectionAnswerDto {
+  id?: string;
+  selected?: Object[];
+  custom?: string;
+}
+
+interface UserQuestionsProjectionValueDto {
+  kind?: string;
+  asOfSeq?: number;
+  values?: Object;
+}
+
+interface ProjectionValuesDto {
+  userQuestions?: Object;
+}
+
+function parseProjectionAnswerItem(raw: Object | null | undefined): RemoteQuestionAnswerItem | null {
+  if (!isPlainRecord(raw)) {
+    return null;
+  }
+  const value: Object = raw as Object;
+  if (!onlyKeys(value, ['id', 'selected', 'custom'])) {
+    return null;
+  }
+  const dto: ProjectionAnswerDto = raw as ProjectionAnswerDto;
+  if (!isNonEmptyString(dto.id) || !Array.isArray(dto.selected)) {
+    return null;
+  }
+  const selectedRows: Object[] = dto.selected as Object[];
+  const selected: string[] = [];
+  for (let index = 0; index < selectedRows.length; index++) {
+    if (typeof selectedRows[index] !== 'string') {
+      return null;
+    }
+    selected.push(selectedRows[index] as string);
+  }
+  if (hasOwn(value, 'custom')) {
+    if (typeof dto.custom !== 'string') {
+      return null;
+    }
+    return { id: dto.id as string, selected: selected, custom: dto.custom as string };
+  }
+  return { id: dto.id as string, selected: selected };
+}
+
+/**
+ * Strictly parse the `values.userQuestions` projection view:
+ * `{active:[{callId,questions,state}], settled:[{callId,answers}]}`.
+ * Projection questions carry NO `detail` (and no intent): absent stays absent
+ * (hasDetail=false, detail=''), options/header/multiSelect are preserved.
+ */
+export function parseUserQuestionsProjection(raw: Object | null | undefined): UserQuestionsProjectionView | null {
+  if (!isPlainRecord(raw)) {
+    return null;
+  }
+  const value: Object = raw as Object;
+  if (!onlyKeys(value, ['active', 'settled'])) {
+    return null;
+  }
+  const dto: UserQuestionsProjectionDto = raw as UserQuestionsProjectionDto;
+  if (!Array.isArray(dto.active) || !Array.isArray(dto.settled)) {
+    return null;
+  }
+  const activeRows: Object[] = dto.active as Object[];
+  const active: UserQuestionsProjectionActiveRow[] = [];
+  const activeCallIds: string[] = [];
+  for (let index = 0; index < activeRows.length; index++) {
+    const row: Object | null = activeRows[index] as Object | null;
+    if (!isPlainRecord(row)) {
+      return null;
+    }
+    if (!onlyKeys(row as Object, ['callId', 'questions', 'state'])) {
+      return null;
+    }
+    const rowDto: UserQuestionsProjectionActiveDto = row as UserQuestionsProjectionActiveDto;
+    if (!isNonEmptyString(rowDto.callId)
+      || (rowDto.state !== 'open' && rowDto.state !== 'continued')
+      || !Array.isArray(rowDto.questions) || rowDto.questions.length === 0) {
+      return null;
+    }
+    for (let other = 0; other < activeCallIds.length; other++) {
+      if (activeCallIds[other] === rowDto.callId) {
+        return null;
+      }
+    }
+    activeCallIds.push(rowDto.callId as string);
+    const questionRows: Object[] = rowDto.questions as Object[];
+    const questions: RemoteQuestionItem[] = [];
+    const questionIds: string[] = [];
+    for (let q = 0; q < questionRows.length; q++) {
+      const question: RemoteQuestionItem | null = parseQuestionItem(questionRows[q]);
+      if (question === null) {
+        return null;
+      }
+      for (let other = 0; other < questionIds.length; other++) {
+        if (questionIds[other] === question.id) {
+          return null;
+        }
+      }
+      questionIds.push(question.id);
+      questions.push(question);
+    }
+    active.push({
+      callId: rowDto.callId as string,
+      state: rowDto.state as string,
+      questions: questions,
+    });
+  }
+  const settledRows: Object[] = dto.settled as Object[];
+  const settled: UserQuestionsProjectionSettledRow[] = [];
+  for (let index = 0; index < settledRows.length; index++) {
+    const row: Object | null = settledRows[index] as Object | null;
+    if (!isPlainRecord(row) || !onlyKeys(row as Object, ['callId', 'answers'])) {
+      return null;
+    }
+    const rowDto: UserQuestionsProjectionSettledDto = row as UserQuestionsProjectionSettledDto;
+    if (!isNonEmptyString(rowDto.callId) || !Array.isArray(rowDto.answers)) {
+      return null;
+    }
+    const answerRows: Object[] = rowDto.answers as Object[];
+    const answers: RemoteQuestionAnswerItem[] = [];
+    for (let a = 0; a < answerRows.length; a++) {
+      const answer: RemoteQuestionAnswerItem | null = parseProjectionAnswerItem(answerRows[a]);
+      if (answer === null) {
+        return null;
+      }
+      answers.push(answer);
+    }
+    settled.push({ callId: rowDto.callId as string, answers: answers });
+  }
+  return { active: active, settled: settled };
+}
+
+export interface UserQuestionsProjectionRead {
+  /** sequenced | migration-required | absent | invalid */
+  readonly kind: string;
+  readonly view: UserQuestionsProjectionView | null;
+  readonly asOfSeq: number;
+}
+
+/**
+ * Parse one `session/projections` unary value. `sequenced` is the only
+ * authoritative baseline: a missing `userQuestions` key means the capability
+ * is absent at this cut (empty view). `migration-required`, null and malformed
+ * values are NOT authoritative and must never clear existing continued cards.
+ */
+export function readUserQuestionsProjectionValue(raw: Object | null | undefined): UserQuestionsProjectionRead {
+  if (raw === null || raw === undefined) {
+    return { kind: 'absent', view: null, asOfSeq: -1 };
+  }
+  if (!isPlainRecord(raw)) {
+    return { kind: 'invalid', view: null, asOfSeq: -1 };
+  }
+  const value: Object = raw as Object;
+  const dto: UserQuestionsProjectionValueDto = raw as UserQuestionsProjectionValueDto;
+  if (!isNonEmptyString(dto.kind)) {
+    return { kind: 'invalid', view: null, asOfSeq: -1 };
+  }
+  if (dto.kind === 'migration-required') {
+    if (!onlyKeys(value, ['kind', 'values']) || !isPlainRecord(dto.values)) {
+      return { kind: 'invalid', view: null, asOfSeq: -1 };
+    }
+    return { kind: 'migration-required', view: null, asOfSeq: -1 };
+  }
+  if (dto.kind !== 'sequenced') {
+    return { kind: 'absent', view: null, asOfSeq: -1 };
+  }
+  if (!onlyKeys(value, ['kind', 'asOfSeq', 'values'])
+    || typeof dto.asOfSeq !== 'number' || !Number.isFinite(dto.asOfSeq)
+    || !isPlainRecord(dto.values)) {
+    return { kind: 'invalid', view: null, asOfSeq: -1 };
+  }
+  const values: Object = dto.values as Object;
+  if (!hasOwn(values, 'userQuestions')) {
+    return { kind: 'sequenced', view: { active: [], settled: [] }, asOfSeq: dto.asOfSeq as number };
+  }
+  const valuesDto: ProjectionValuesDto = dto.values as ProjectionValuesDto;
+  const view: UserQuestionsProjectionView | null = parseUserQuestionsProjection(valuesDto.userQuestions);
+  if (view === null) {
+    return { kind: 'invalid', view: null, asOfSeq: -1 };
+  }
+  return { kind: 'sequenced', view: view, asOfSeq: dto.asOfSeq as number };
+}
+
+export interface ContinuedQuestionEntry {
+  readonly callId: string;
+  readonly agentId: string;
+  readonly questions: RemoteQuestionItem[];
+  /** ready | sending | queued | unavailable | error */
+  readonly phase: string;
+  readonly note: string;
+  readonly retryable: boolean;
+  readonly order: number;
+}
+
+export const EMPTY_CONTINUED_QUESTION: ContinuedQuestionEntry = {
+  callId: '',
+  agentId: '',
+  questions: [],
+  phase: 'ready',
+  note: '',
+  retryable: false,
+  order: 0,
+};
+
+export function findContinuedQuestion(
+  list: ContinuedQuestionEntry[],
+  callId: string,
+): ContinuedQuestionEntry | null {
+  for (let index = 0; index < list.length; index++) {
+    if (list[index].callId === callId) {
+      return list[index];
+    }
+  }
+  return null;
+}
+
+/**
+ * Rebuild continued question cards from an authoritative projection view.
+ * Only `active[].state === 'continued'` becomes a card (`open` is handled by
+ * the live `$events` card). Cards whose callId disappears (settled or removed)
+ * are dropped. `sending`/`queued` UI state survives while the projection still
+ * lists the callId; after an error/unavailable state a fresh read makes the
+ * card answerable again (with the prior note kept for context). A null view
+ * means "unknown" and keeps the previous list unchanged.
+ */
+export function reconcileContinuedQuestions(
+  prev: ContinuedQuestionEntry[],
+  view: UserQuestionsProjectionView | null,
+  agentId: string,
+): ContinuedQuestionEntry[] {
+  if (view === null) {
+    return prev.slice();
+  }
+  const next: ContinuedQuestionEntry[] = [];
+  let nextOrder: number = prev.length;
+  for (let index = 0; index < view.active.length; index++) {
+    const row: UserQuestionsProjectionActiveRow = view.active[index];
+    if (row.state !== 'continued') {
+      continue;
+    }
+    let kept: ContinuedQuestionEntry | null = null;
+    for (let other = 0; other < prev.length; other++) {
+      if (prev[other].agentId === agentId && prev[other].callId === row.callId) {
+        kept = prev[other];
+        break;
+      }
+    }
+    if (kept === null) {
+      next.push({
+        callId: row.callId,
+        agentId: agentId,
+        questions: row.questions.slice(),
+        phase: 'ready',
+        note: '',
+        retryable: false,
+        order: nextOrder,
+      });
+      nextOrder += 1;
+      continue;
+    }
+    let phase: string = 'ready';
+    let note: string = '';
+    let retryable: boolean = false;
+    if (kept.phase === 'sending' || kept.phase === 'queued') {
+      phase = kept.phase;
+      note = kept.note;
+      retryable = kept.retryable;
+    } else if (kept.note.length > 0) {
+      note = kept.note;
+    }
+    next.push({
+      callId: row.callId,
+      agentId: agentId,
+      questions: row.questions.slice(),
+      phase: phase,
+      note: note,
+      retryable: retryable,
+      order: kept.order,
+    });
+  }
+  return next;
+}
+
+/** Update one projected continued card's local UI state (manual actions only). */
+export function updateContinuedQuestion(
+  list: ContinuedQuestionEntry[],
+  callId: string,
+  phase: string,
+  note: string,
+  retryable: boolean,
+): ContinuedQuestionEntry[] {
+  for (let index = 0; index < list.length; index++) {
+    const entry: ContinuedQuestionEntry = list[index];
+    if (entry.callId !== callId) {
+      continue;
+    }
+    if (entry.phase === phase && entry.note === note && entry.retryable === retryable) {
+      return list;
+    }
+    const copy: ContinuedQuestionEntry[] = list.slice();
+    copy[index] = {
+      callId: entry.callId,
+      agentId: entry.agentId,
+      questions: entry.questions,
+      phase: phase,
+      note: note,
+      retryable: retryable,
+      order: entry.order,
+    };
+    return copy;
+  }
+  return list;
+}
+
+/**
+ * View model adapter: render one projection-derived continued question through
+ * the same QuestionPromptCard as live questions without ever pretending it is
+ * an `$events` delivery (`continuedCallId` routes submit to
+ * `userQuestions/answer`; `clientId` is the synthetic marker `continued`).
+ */
+export function continuedQuestionToInteractionEntry(entry: ContinuedQuestionEntry): RemoteInteractionEntry {
+  let phase: string = 'pending';
+  if (entry.phase === 'sending') {
+    phase = 'sending';
+  } else if (entry.phase === 'queued') {
+    phase = 'queued';
+  } else if (entry.phase === 'unavailable') {
+    phase = 'unavailable';
+  } else if (entry.phase === 'error') {
+    phase = 'error';
+  }
+  return {
+    eventId: 'continued:' + entry.callId,
+    event: 'userQuestions/continued',
+    kind: 'questions',
+    agentId: entry.agentId,
+    clientId: 'continued',
+    approval: null,
+    questions: { questions: entry.questions, wait: null, timeout: null },
+    unsupportedReason: '',
+    phase: phase,
+    errorText: entry.note,
+    errorCode: '',
+    retryable: entry.retryable,
+    acknowledged: false,
+    receivedAt: 0,
+    order: entry.order,
+    deadlineAt: 0,
+    timerKind: 'none',
+    timerState: 'none',
+    continuedCallId: entry.callId,
+  };
+}
+
+/** The wait.callId of a live question entry ('' when it has no `wait`). */
+export function interactionWaitCallId(entry: RemoteInteractionEntry): string {
+  if (entry.kind !== 'questions' || entry.questions === null || entry.questions.wait === null) {
+    return '';
+  }
+  return entry.questions.wait.callId;
+}
+
+export function interactionTimeoutId(entry: RemoteInteractionEntry): string {
+  if (entry.kind !== 'questions' || entry.questions === null || entry.questions.timeout === null) {
+    return '';
+  }
+  return entry.questions.timeout.id;
+}
+
+/** Write the local timer fields of one entry without touching its phase. */
+export function setInteractionTimer(
+  list: RemoteInteractionEntry[],
+  eventId: string,
+  timerKind: string,
+  timerState: string,
+  deadlineAt: number,
+): RemoteInteractionEntry[] {
+  for (let index = 0; index < list.length; index++) {
+    const entry: RemoteInteractionEntry = list[index];
+    if (entry.eventId !== eventId) {
+      continue;
+    }
+    if (entry.timerKind === timerKind && entry.timerState === timerState
+      && entry.deadlineAt === deadlineAt) {
+      return list;
+    }
+    const copy: RemoteInteractionEntry[] = list.slice();
+    copy[index] = {
+      eventId: entry.eventId,
+      event: entry.event,
+      kind: entry.kind,
+      agentId: entry.agentId,
+      clientId: entry.clientId,
+      approval: entry.approval,
+      questions: entry.questions,
+      unsupportedReason: entry.unsupportedReason,
+      phase: entry.phase,
+      errorText: entry.errorText,
+      errorCode: entry.errorCode,
+      retryable: entry.retryable,
+      acknowledged: entry.acknowledged,
+      receivedAt: entry.receivedAt,
+      order: entry.order,
+      deadlineAt: deadlineAt,
+      timerKind: timerKind,
+      timerState: timerState,
+      continuedCallId: entry.continuedCallId,
+    };
+    return copy;
+  }
+  return list;
+}
+
+/** Clear every local timer (used when a channel/session scope ends). */
+export function clearAllInteractionTimers(list: RemoteInteractionEntry[]): RemoteInteractionEntry[] {
+  let next: RemoteInteractionEntry[] = list;
+  for (let index = 0; index < list.length; index++) {
+    const entry: RemoteInteractionEntry = list[index];
+    if (entry.timerKind !== 'none' || entry.timerState !== 'none' || entry.deadlineAt !== 0) {
+      next = setInteractionTimer(next, entry.eventId, 'none', 'none', 0);
+    }
+  }
+  return next;
+}
+
+/**
+ * A continued projection was settled/removed (or its history scope ended).
+ * Drop the closed live card that represented the same wait callId so it
+ * cannot reappear after the continued card is gone. Pending/sending live
+ * cards stay answerable through the ordinary `$events/result` path.
+ */
+export function dropClosedWaitInteractions(
+  list: RemoteInteractionEntry[],
+  callIds: string[],
+): RemoteInteractionEntry[] {
+  if (callIds.length === 0) {
+    return list;
+  }
+  let changed: boolean = false;
+  const out: RemoteInteractionEntry[] = [];
+  for (let index = 0; index < list.length; index++) {
+    const entry: RemoteInteractionEntry = list[index];
+    const callId: string = interactionWaitCallId(entry);
+    if (callId.length > 0 && callIds.indexOf(callId) >= 0
+      && entry.kind === 'questions' && entry.phase !== 'pending' && entry.phase !== 'sending') {
+      changed = true;
+      continue;
+    }
+    out.push(entry);
+  }
+  return changed ? out : list;
+}
+
 /** Empty placeholder entry for ArkUI @Prop initializers (never rendered). */
 export const EMPTY_INTERACTION: RemoteInteractionEntry = {
   eventId: '',
@@ -1810,4 +2450,8 @@ export const EMPTY_INTERACTION: RemoteInteractionEntry = {
   acknowledged: false,
   receivedAt: 0,
   order: 0,
+  deadlineAt: 0,
+  timerKind: 'none',
+  timerState: 'none',
+  continuedCallId: '',
 };

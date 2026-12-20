@@ -199,7 +199,7 @@ b18a1e37985f787201e36513b8d56a7ab1889ea000452b5b15fc8c89d1d5172f  p2-06-build-fc
 03f1205f6eaf5421fd0e3b005cb870184cec7b33517fcbddb9b87333d1192d3f  p2-06-defaultweb-menu-triplefold.xml
 afa9820e9971174d7ea686bb753c56489509b0fcee3661f33cb04cbb19a28fac  p2-06-manual-switch-confirm-triplefold.xml
 a8f0180dec2ee99bea0ddb89cc0e0842781a364f8e4f5e3bb1bd172514932b65  p2-06-t3-anomaly-repeat-812-after-settle.xml
-33be7d607842bcab363aa46b4736062bd4be861589c653e22ce20977ea7f82c9  p2-06-t3-anomaly-repeat-812-ledger.txt
+89e51860583b4bc3416da24aba730a3b50dba0fb0178d2951fcde747344c39cc  p2-06-t3-anomaly-repeat-812-ledger.txt
 149582afa7ab5ba46d59be3e65272a9d9f368455b25c10d493e2f4c7164f052d  p2-06-t3-anomaly-repeat-812-pending.xml
 256aa42b1b9c55afb64580c8a32779d63d9f9f07759b9fdcf6022cc0c2d95210  p2-06-t3-cancelled-card-after-fling.png
 6b99fa0813f20c1321e2432f4526deba11493ece43ee5662d4a3d731ff34998d  p2-06-t3-cancelled-card-after-fling.xml

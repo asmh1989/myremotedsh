@@ -1,0 +1,8 @@
+# P2-05 test-only overlay. Loaded by tools/native-p205/start-host.mjs with
+# `dsh web --profile web --patch <this file>` against a dedicated DSH_HOME.
+# The relative plugin path is converted to a file URL beside this patch by the
+# DSH overlay loader. This overlay is never written into any profile and is not
+# read by the desktop profile or the existing 3092 Host.
+- insert:
+    - id: p205-test-trigger
+      name: ./p205-test-plugin.mjs

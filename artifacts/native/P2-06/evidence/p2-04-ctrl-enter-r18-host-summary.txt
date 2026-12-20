@@ -1,0 +1,7 @@
+Round44 P2-04 current r18 HAP — Ctrl+Enter send shortcut / plain-Enter newline Host readback
+session-c6a99749-de0f-4e58-95c6-dba6e19ea108; owner session/events records 37, hasMore false, cursor 36. Turn1 records seq0..28 are unchanged from Round43.
+seq30 turn/start 2026-12-20T05:59:51.774Z {"turn":2}
+seq33 user/message 2026-12-20T05:59:51.799Z text="Reply exactly R44-CTRL-ENTER-OK. Do not call any tool.\n" rpcId=067d0a5f-7e0a-4021-95db-8da65e60f1a2 id=fef55788-9b87-4935-b5ee-d38c50538206
+seq34 assistant/message 2026-12-20T05:59:52.066Z text="R44-CTRL-ENTER-OK" provider=np model=vigo-dsv41-flash
+seq36 turn/end 2026-12-20T05:59:52.068Z {"turn":2,"reason":{"kind":"completed"}}
+The stored user text ends with exactly one \n, proving plain Enter inserted a newline and did not send; after that the Ctrl+Enter key sequence sent and a new turn2 began. The 54→55 字 draft count before Ctrl+Enter matches the newline; after Ctrl+Enter UI events37, user2, assistant2, tools2, hidden30, page1 49ms, idle 实时流·可发送.

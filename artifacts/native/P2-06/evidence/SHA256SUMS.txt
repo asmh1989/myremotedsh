@@ -250,6 +250,17 @@ d667f441d5943cea2cdc4e93747bba54134d2bef13e9bb365f185f50b3f905d6  p1-05-widefold
 0f57f50893b91a036cfcf45bf10ac7d97c33903cf82e85d8e51dc7c42699be13  p1-05-widefold-open-draft.xml
 78337eb6054df99221c2bb015cbcf3766a90fd22df85fb6b4b2935cfa032a6ab  p1-05-widefold-open-list.png
 1a7855c369aff15ca45eda3ccd0ab4cb6fa4a5a5bc366dab741104f132b3e1bb  p1-05-widefold-open-list.xml
+22712775fc3a2bf2e548a21cf38f62b0f286aa394169f3adfad9e5c7af1ce71d  p2-04-ctrl-enter-r18-00-session-opened.xml
+bd55da0348ba8a2068952fd8f16b71a1c570d822d85fd196b48217fa8ab5dc89  p2-04-ctrl-enter-r18-01-typed-draft.xml
+42036db1071dbbadc33acda1690d4ed4e9491326dfe844127fc57acbd934f822  p2-04-ctrl-enter-r18-02-after-plain-enter.xml
+d6221e82806ce214e4d674cb9f8b5df15f1416e4e09b08b85b107df9a6beefb4  p2-04-ctrl-enter-r18-03-after-ctrl-enter-1.2s.png
+dee2ab56e3152c01b77229f62c955468a3ff6310bfb002dc71157f756d9e3249  p2-04-ctrl-enter-r18-03-after-ctrl-enter-1.2s.xml
+0ff21042d24f33be0dcb5aaf96e9bda63634e465b2a37ac4e99042611320b445  p2-04-ctrl-enter-r18-04-settled.png
+dee2ab56e3152c01b77229f62c955468a3ff6310bfb002dc71157f756d9e3249  p2-04-ctrl-enter-r18-04-settled.xml
+a1628ef4407ba7e118b8f7ba1975e465904a8edb22e876f3ffba5b7f7f7d98c2  p2-04-ctrl-enter-r18-05-original-list20-after.xml
+76b91f3109941e12747bd768dce7c27d4824f3d19a0972924cbc6f55e7c0ba06  p2-04-ctrl-enter-r18-host-events.json
+406d7d52132d6f8b7917242c3f7bba6dde93993c015b305465ba6e87bed1dc01  p2-04-ctrl-enter-r18-host-summary.txt
+fda7af4d5e3de5eaf1ebd9e32e08791b48998712cf9cc796ea715a8aacad26ef  p2-04-ctrl-enter-r18-ledger.txt
 4bb1921e3e64495e0ae121faf972890dec7bd51afc6a3e6fefcea4bdeebc606c  p2-04-ctrl-enter-sent.xml
 ddce40853d4ecc96bea987bd00481031f1c74fc2a3bdcd175d190eda51f14b7e  p2-04-draft-truth-cleared.xml
 62544da243867c1b6eae2c0d67bec6466d6240cc837f43e701a45b141fa250b6  p2-04-draft-truth-memory-only.xml

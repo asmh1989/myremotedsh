@@ -1,0 +1,16 @@
+P2-04 current r18 HAP — Ctrl+Enter send shortcut and plain-Enter newline — current-HAP PASS (simulated key events, not external hardware keyboard)
+
+Date 2026-12-20 13:59–14:00 +08. Original3093 Host, real vigo-dsv41-flash session session-c6a99749-de0f-4e58-95c6-dba6e19ea108; phone standard font/light/portrait, current r18 HAP (source 65fdfd7, installed SHA f86db89f…17). This reruns the old 566ec3e Ctrl+Enter row against the current candidate and does not close the real-hardware-keyboard or IME gaps.
+
+Procedure / observations
+- Native list (after R43 Back) had session c6a99749 titled "Approval-gated pwsh temp file write"; tapped its row center645,1711 and opened r44-00: event29 · user1 · assistant1 · tool2 · hidden24, page1 49ms. Composer Preset standard · 已锁定, model vigo-dsv41-flash · 默认; empty composer.
+- Tapped composer TextArea (with keyboard open it was at y~948–1152), typed via uitest a short ASCII prompt: "Reply exactly R44-CTRL-ENTER-OK. Do not call any tool." r44-01: draft 54 字 · 草稿仅本次运行（未开启本机保存）; 发送 at center1182,1081; text visible and focused.
+- Sent one plain Enter through `hdc shell "uitest uiInput keyEvent 2054"`. r44-02: the same text remains focused and the draft counter grows 54 → 55 字; no send/turn occurred (Host turn1 records were still the last; only after Ctrl+Enter did turn2 begin). The stored Host user message later ends with exactly one "\n", proving plain Enter inserted a newline rather than sending.
+- Then sent Ctrl down then Enter through `hdc shell "uitest uiInput keyEvent 2072 2054"`. At +1.2s r44-03: event37 · user2 · assistant2 · tool2 · hidden30, page1 49ms; user bubble "Reply exactly R44-CTRL-ENTER-OK. Do not call any tool." and real assistant reply R44-CTRL-ENTER-OK visible. After another1.5s r44-04: 实时流 · 可发送; same counts/page49ms; footer 已到最早：共1页、37条事件（隐藏30条）; screenshot.
+- Owner session/events readback r44-host-events.json (37 records, hasMore=false, cursor36; turn1 seq0..28 unchanged from R43): seq30 turn/start {turn:2}; seq33 user/message text exactly "Reply exactly R44-CTRL-ENTER-OK. Do not call any tool.\n", source.kind user, rpcId 067d0a5f-7e0a-4021-95db-8da65e60f1a2; seq34 assistant/message provider np model vigo-dsv41-flash text R44-CTRL-ENTER-OK; seq36 turn/end {turn:2,reason:{kind:completed}}. No tool/call in turn2.
+
+Evidence
+- r18 prefix p2-04-ctrl-enter-r18-: 00-session-opened,01-typed-draft,02-after-plain-enter,03-after-ctrl-enter-1.2s,04-settled; matching screenshots for03/04; host-events.json; host-summary.txt; 05-original-list20-after.xml; this ledger. After settled, Android Back returned to original3093 native list20 unfiltered (r44-05); the session's turn2 is complete and no draft footer remains.
+
+Limits
+- hdc uitest keyEvent is simulated key input, not a physical/external keyboard; only one short ASCII prompt in one existing real-vigo session; one plain Enter and one Ctrl+Enter; no IME composition, no multi-line editing beyond a trailing newline, no repeated/held modifiers. This is a focused current-HAP rerun for the shortcut only; it does not close P2-04 complete or P1-05.

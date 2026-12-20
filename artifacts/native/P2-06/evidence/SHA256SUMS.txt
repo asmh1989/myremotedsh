@@ -451,6 +451,17 @@ ac936eccced2e615fcacb5900ccc755e7c378b9cea99987a9ec65aaa341c52af  p2-06-t9-leave
 7c251ea70da53ddb5748c7be6094692afe6a6a3aa6304587f5aa490a64bc2f63  p2-06-t9-native-confirm.xml
 b2f5c5301f7aac5c5076761bf1517ea66f77262f31ded6f512f529a80f20b1c3  p2-06-t9-native-return.png
 8e65d49150d754933ac50d07a46585eae8b2eceed687ccd45bdac471282f96c3  p2-06-t9-native-return.xml
+f090093d030358c1fbae17d5376ca35f9bf71feea6afbda52c1de8e1688db7bd  p2-06-t9-r18-switch-roundtrip-01-drawer.xml
+06b8a8599e062285420548768f801ba32ea54c1f5c734daf0e20a9a9f2ff02d1  p2-06-t9-r18-switch-roundtrip-02-chain-check.xml
+c7765f8addc2018863323025a108ea6cf6a5c7b6afa188808c594af9fb1163c5  p2-06-t9-r18-switch-roundtrip-03-web-confirm.xml
+1a18f092ca2a183f8cde278eaa034827562a7d069ccd2cb985fbe91186f0a93f  p2-06-t9-r18-switch-roundtrip-04-web-loaded.png
+54c001a8644323560b22e378956922467d726204bda9ce537cc6a6313ff0a3a2  p2-06-t9-r18-switch-roundtrip-04-web-loaded.xml
+50fdc05697abc5435b7afcf9fe703c7e3b26fe7e46053b95c2e9dd9f10c80ac4  p2-06-t9-r18-switch-roundtrip-05-web-settings.png
+4e8a58bb1954f59d51e89dcfe3ff98f7aaf0cb915d67a6455bb9df06ddf53890  p2-06-t9-r18-switch-roundtrip-05-web-settings.xml
+4cbb3807ed2769ba8f01c40b2ab4fc3c87f0358395c52c3db919b0c66468a472  p2-06-t9-r18-switch-roundtrip-06-native-confirm.xml
+9ce15af60b44da3a4fe27c69a2184bebdba26d958fbf19b3c2191d1b37aa9fcc  p2-06-t9-r18-switch-roundtrip-07-native-return.png
+0bb6b532604b056634d66095f2cb5ac87d7d40b70eb73174b918f996db069ce7  p2-06-t9-r18-switch-roundtrip-07-native-return.xml
+795ff256b448d5eedffdc68c98728aa7941051681f5b02e5dfc9aafbfb00bc91  p2-06-t9-r18-switch-roundtrip-ledger.txt
 613a6a6228c8e87a6bfba0a7be8812fa8fa53ee87077227197f86c0312d2c3fe  p2-06-t9-web-confirm.xml
 5136c3fefe82b2f3141f0d03a7479ecc0567efedf370c22007c5d55e28b44d63  p2-06-t9-web-loaded.png
 68cf0c6f9185e8ac2cd403343399ccbcb70dff59310b11096ef5c700a714630c  p2-06-t9-web-loaded.xml

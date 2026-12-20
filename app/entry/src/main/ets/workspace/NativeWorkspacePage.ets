@@ -376,8 +376,13 @@ import {
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteNative';
 const AUTO_REPAIR_DELAY_MS: number = 1400;
-/** Native history page size in appended user/assistant messages (contract maxMessages). */
-const HISTORY_PAGE_SIZE: number = 6;
+/**
+ * Native history page size in appended user/assistant messages (contract
+ * maxMessages). The old 6-message page made a 1000-message conversation need
+ * about 157 explicit "load older" taps; 120 keeps a bounded page while making
+ * long histories practical on device.
+ */
+const HISTORY_PAGE_SIZE: number = 120;
 /** P2-03 starting point: coalesce assistant-stream UI commits (30-60ms window). */
 const LIVE_FLUSH_MS: number = 45;
 
@@ -718,6 +723,7 @@ export struct NativeWorkspacePage {
   @State composerQueueSteeringId: string = '';
   private composerQueueToken: number = 0;
   private composerQueueSteerToken: number = 0;
+  private composerQueueRemoveToken: number = 0;
   private composerQueueRefreshTimer: number = -1;
   private composerLastRunningForQueue: boolean = false;
   private composerDrafts: SessionDraft[] = [];
@@ -6040,6 +6046,7 @@ export struct NativeWorkspacePage {
     this.composerQueueRemovingId = '';
     this.composerQueueSteeringId = '';
     this.composerQueueSteerToken += 1;
+    this.composerQueueRemoveToken += 1;
     this.composerLastRunningForQueue = false;
   }
 
@@ -6128,10 +6135,13 @@ export struct NativeWorkspacePage {
       this.composerQueueError = '排队项无效，无法移除。';
       return;
     }
+    this.composerQueueRemoveToken += 1;
+    const removeToken: number = this.composerQueueRemoveToken;
     this.composerQueueRemovingId = item.id;
     this.composerQueueError = '';
     sdk.call('session/updateQueue', args, 15000).then((outcome: RpcCallOutcome) => {
-      if (this.disposed || this.historySessionId !== sessionId) {
+      if (this.disposed || this.historySessionId !== sessionId || this.screen !== 'history'
+        || removeToken !== this.composerQueueRemoveToken) {
         return;
       }
       if (!outcome.ok) {
@@ -6157,7 +6167,8 @@ export struct NativeWorkspacePage {
       this.refreshComposerQueue(sessionId);
       this.scheduleComposerQueueRefresh(sessionId, 600);
     }).catch(() => {
-      if (this.disposed || this.historySessionId !== sessionId) {
+      if (this.disposed || this.historySessionId !== sessionId || this.screen !== 'history'
+        || removeToken !== this.composerQueueRemoveToken) {
         return;
       }
       this.composerQueueRemovingId = '';

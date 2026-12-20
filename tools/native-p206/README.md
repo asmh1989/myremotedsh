@@ -14,18 +14,26 @@ open the row. Records need `step/start` before `assistant/message`, a model
 Host validates restored session logs. A `session/title` `messageSeqs` entry
 must cite a real earlier human `user/message`.
 
-Observed on the 2026-12-20 isolated 3093 Host / HAP `5319af62…` (before the
-draft-save truth reinstall; the history code was unchanged): the first
-page was 150 events / 25 user / 25 assistant; one load-older click gave page 2
-at 168 events / 28 user / 28 assistant. The first visible question/answer
-anchors stayed at the same rows after prepend (new answer 475 appeared above).
-The list has to be scrolled back to its top and `加载更早消息` tapped; with
-`HISTORY_PAGE_SIZE = 6` each older click adds only about 3 rounds (18 events).
-An automated run reached page 10 (312 events, 52 user/assistant) but was
-stopped: the heavy code/table page was slow (a single 250–300 ms swipe command
-took about 4.5 s wall time), so the full 3005-record / ~157-page walk was not
-completed and no p50/p95 claim is made. No unknown-content-block fixture was
-generated yet.
+Observed on the 2026-12-20 isolated 3093 Host / HAP `cef75fdf…` after raising
+`HISTORY_PAGE_SIZE` from 6 to 120: the first page was 360 events / 60 user /
+60 assistant, and one `加载更早消息` click gave page 2 at 720 events / 120
+user / 120 assistant (62 ms). The first visible question/answer anchors stayed
+at the same rows after that 120-message prepend (new answer 440 appeared above;
+question 441 remained at y924). Continuing older loads gave pages 3..9 at
+1080, 1440, 1800, 2160, 2520, 2880, **3005 events** respectively; page 9 had
+`用户 500 · 助手 500 · 隐藏 2005`, no load-older control, and the earliest
+round 1 was reachable. Each older click added 240 visible messages (60 rounds)
+except the last partial page.
+
+The list must be scrolled back to its top before each `加载更早消息` click. A
+`uitest uiInput swipe` on the heavy 420-line code / 12-column table view took
+22.65 s and moved only two rounds; `uitest uiInput fling 660 700 660 1500 5000
+10000` took about 0.8 s and moved 2-3 rounds, so the full pass used fling. This
+is an HDC/uitest driver observation, not an app frame-rate measurement.
+
+Still not covered: unknown content-block fixtures, duplicate/reconciled
+revision injection, memory/frame metrics, and a formal p50/p95 run. Do not
+mark T5 fully accepted from this fixture alone.
 
 No runtime secrets, cookies, owner URLs or session content from real users
 belong in this directory.

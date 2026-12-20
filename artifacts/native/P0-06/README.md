@@ -211,3 +211,11 @@ node artifacts/native/P0-06/leak-scan.cjs
   2. **RUN-02 generation 与 RUN-06 重开旧页**：按 §4 并入 **P0-07**（P0-07 将显式记录 epoch/generation gate、旧帧拒收与重开/恢复对账；P0-06 不补跑）。
   3. **workspace P0-06 勾选**：按 §0.3，前置 P0-03/P0-04 仍未收口，**保持 `[ ]` 不勾选**（即使结论为通过（有保留））；不因此升级任何前置。
 - **收口提交**：本轮 docs 修正与 red-audit 入库见 `docs(native): close P0-06 ...`（SHA 由红队回填 acceptance §4D/§8；以 `git log` 为准）。
+
+---
+
+## 2026-12-20 P0 前置重评 addendum（只追加；不改原文/raw）
+
+- **重评结论：P0-06 → 通过（有保留）**（原结论不变；2026-12-20 前置 P0-03/P0-04 重评收口后按原结论勾选 `[x]`；依据 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4AB / §4D）。
+- **RUN-06 旧页例外保留**：原首屏 25/41、`hasMore=true`、未点“加载更早”；lead 2026-12-18 00:31 已接受为例外、永久披露、不补测。**当前 P2 仍无真实多页设备证据**（P2-01 README 明示缺真多页前插/旧页锚点；当前 follow 快照通常单页）——**不写“旧页已被后来实测关闭/推翻”**；可留待 P1-05 补。
+- **其他保留照旧**：RUN-03 pending 瞬态例外、RUN-02 按 P0-07 epoch/gate 覆盖但 `NativeMuxClient.generation` 原字段未单独取证、模拟器/单模型等原披露不变。本次只追加文档，无新测试/构建，不改 raw/HAP/时间。

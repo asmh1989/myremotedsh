@@ -186,3 +186,12 @@ node tools/e2e/stop-dsh-web.mjs --runtime "$env:TEMP\dsh-native-p03b"
 - [docs/native-capabilities.md](../../../docs/native-capabilities.md) §6
 - [docs/native-platform-spike.md](../../../docs/native-platform-spike.md) §7.3
 - [docs/native-contracts.md](../../../docs/native-contracts.md) §2、§4
+
+---
+
+## 2026-12-20 P0 前置重评 addendum（只追加；不改原文/raw）
+
+- **重评结论：P0-03 → 通过（有保留）**（原 §7 的“部分通过（有保留）/不能标全通过”与未勾选为 2026-12-17 历史，保留不改）。依据 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4AB（2026-12-20）。
+- **吸收的后证**（均既有证据，非本次新测）：Host 撤销 → WS 401 → `auth-expired` 见 [P0-07 README §4.6](../P0-07/README.md)（REC-06，`RecoveryProbeView` 探针路径，不声称默认阅读器已集成）；设备 timeout `kind=timeout code=2300028` 见 [P0-04 device/hilog-excerpt.txt](../P0-04/device/hilog-excerpt.txt)；`AppPreferences` 无 Cookie 字段（源码已核）；AUTH-08 按原规则（源码+旧日志扫描）满足。
+- **保留（不写全项实测）**：同主机不同端口**无设备直测**（源码精确 origin alias + 单测 + wire `05-isolation`）；跨源 3xx **未设备实测**（仅 `maxRedirects:0` + 分类单测；302 设备行为未知）；Asset 边界（24000002/OVERWRITE/卸载/锁屏）、`persisted=false` 内存降级未触发；具体 network 错误码未逐码（仅 timeout 2300028 有设备实证）。原 §7 其余限制不变。
+- **范围**：本 addendum 仅文档追加；未改 app/tests/HAP/raw 证据与时间戳，未新建设备测试/构建。

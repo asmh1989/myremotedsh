@@ -266,3 +266,12 @@ node artifacts\native\P0-07\leak-scan.cjs
 - **P0-07 回填/收口链**：`2847210`（feat）→ `d99af62`（README 回填 feat SHA）→ `6944970`（P0-06 回填 + P0-07 交付/pending 记录）→ `657aaff`（MUST fix + lead 决定 + red 首轮回填）→ **`851cd42`**（`docs(native): finalize P0-07 acceptance and close review`；终审回填 + OPEN-39 修订；14 files +177/−78，父 `657aaff`，00:38:36）→ `docs(native): record P0-07 final commit references`（red 00:39 一行回填 OPEN-37/39 关闭与 `851cd42` 引用；本 README 所属 commit，SHA 见 git log）。
 - 本 feat 含：`app/…/core/protocol/recovery.ts`、`app/…/views/RecoveryProbeView.ets`、`EntryAbility.ets`、`NativeWorkspacePage.ets`、`tests/unit/recovery.test.ts`、`tools/native-p07/*`、`artifacts/native/P0-07/*`（含本 README）。
 - 终审后 `docs/native-acceptance.md` §4E、`docs/native-capabilities.md` §6.4/§7、`docs/native-workspace.md` P0-07 注记已同步为终审口径；**仅注记、不勾选**。
+
+---
+
+## 2026-12-20 P0 前置重评 addendum（只追加；不改原文/raw）
+
+- **重评结论：P0-07 → 通过（有保留）**（原结论不变；2026-12-20 前置 P0-03/P0-04 重评收口后按原结论勾选 `[x]`；依据 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4AB / §4E）。
+- **4 项已接受例外全保留（不写例外全关/T3 完整）**：① REC-01 物理“回执前断网”未覆盖（仅 20 ms 回执窗口注入 + 本轮完成后真实 55.005 s 断网）；② 草稿/T3 部分；③ REC-07 合成再投递；④ P0-06 RUN-06 旧页。
+- **草稿后证不追认原 T3**：P2-04a 真实 TextArea 输入 A 草稿→B→回 A 保留；P2-04b opt-in Asset 跨进程恢复/清除；这些是后续能力证据，**不追认 P0-07 原 T3 已实测**；滚动/阅读锚点、A/B 20 次快切、旋转、大字体/浅色/TalkBack 仍无 P1-05 实测（P1-05 仍 `[ ]`，`P1-05e` 只是 Composer 切片）。
+- **REC-06 路径边界**：Host 撤销→设备 4→3→WS 401→`auth-expired` 停止重连仅 **RecoveryProbeView 探针**已证；当前 `NativeWorkspacePage` 对话/workspace follow 的 `onError` 未接成探针状态机，**不声称默认阅读器已集成撤销**（P2-06 仍需集成验证）；T3 仅 A/B、T4 部分。本次只追加文档，无新测试/构建，不改 raw/HAP/时间。

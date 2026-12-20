@@ -287,3 +287,11 @@ node tools/native-p05/mock-selftest.mjs      # 27/27（用临时端口，不碰 
 ---
 
 *来源：lead 整合（P0-05）；mock：p05-mock（task-9，27/27 自测）；真实 Host 参考/prompt 助手：p05-wire（task-10，S_REF 76/76）；纯 reducer/设备测试/本 README：lead。红队复核与本验收记录见 `docs/native-acceptance.md`（red-verifier 写入）。*
+
+---
+
+## 2026-12-20 P0 前置重评 addendum（只追加；不改原文/raw）
+
+- **重评结论：P0-05 → 通过（有保留）**（原结论不变；2026-12-20 前置 P0-03/P0-04 重评收口后按原结论勾选 `[x]`；依据 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4AB / §4C）。
+- **保留项照旧**：MUX-06 `受限`（设备不 offer deflate；压缩成功/失败未设备触发，仅无压缩工作）、仅验证接收 1 MiB 文本帧（>1 MiB 未压测）、畸形帧仅单测、真实 Host `end` 未观察、control 投影值未逐项对账、模拟器/单实例/单模型；原 §7/§9 的限制全部保留。
+- **边界**：101/WS/快照等证据来自 P0-05 的 StreamProbeView（及 mock），**不等于当前 P2 对话 follow 已验收**；P2-06 发布/集成验证仍未完成。本次只追加文档，无新测试/构建，不改 raw/HAP/时间。

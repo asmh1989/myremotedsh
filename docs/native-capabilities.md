@@ -144,7 +144,7 @@
 
 ## 6. P0-03 设备实测回填（认证与 HTTP）
 
-> 完整记录、时间线与命令见 [docs/native-acceptance.md](native-acceptance.md) P0-03 与 [artifacts/native/P0-03/README.md](../artifacts/native/P0-03/README.md)。设备：模拟器 API 26；DSH 0.3.0-rc.3 隔离实例 `http://2.0.1.3:3090`。
+> 完整记录、时间线与命令见 [docs/native-acceptance.md](native-acceptance.md) P0-03 与 [artifacts/native/P0-03/README.md](../artifacts/native/P0-03/README.md)。设备：模拟器 API 26；DSH 0.3.0-rc.3 隔离实例 `http://2.0.1.3:3090`。**2026-12-20 重评 → 通过（有保留）**（§7.1/§4AB）；原表保留，残余见 §7.1。
 
 | 项 | 结果 | 证据 |
 |---|---|---|
@@ -167,7 +167,7 @@
 > 完整记录、时间线、命令见 [artifacts/native/P0-04/README.md](../artifacts/native/P0-04/README.md)；
 > 夹具/Host 真相 [fixtures/findings.md](../artifacts/native/P0-04/fixtures/findings.md)；Web 对照 [web/web-compare.md](../artifacts/native/P0-04/web/web-compare.md)（73/73）。
 > 隔离实例 `http://2.0.1.3:3092`（真实模型夹具）；最终 HAP `7C96BDB8…`（1,841,052 B，22:27:37）；模拟器 API 26。验收结论以 [native-acceptance.md](native-acceptance.md) P0-04 为准。
-> 交付提交 `f153d1c`（`feat(native): P0-04 read-only session list and history`，22:50）；**红队复核：部分通过（有保留）**（§4B；DATA-05/06 为替代口径，未勾选）。
+> 交付提交 `f153d1c`（`feat(native): P0-04 read-only session list and history`，22:50）；**红队复核：部分通过（有保留）**（§4B；DATA-05/06 为替代口径，未勾选）。**2026-12-20 §7.1/§4AB 重评 → 通过（有保留）并已勾选 `[x]`**：DATA-05/06 接受为永久契约例外；只读口径更新为“无 prompt/无业务消息写；Host 可追加恢复/投影元数据”，不再写“打开会话零 Host 写”。
 
 | 项 | 结果 | 证据 |
 |---|---|---|
@@ -189,7 +189,7 @@
 
 > 完整记录、时间线、命令见 [artifacts/native/P0-05/README.md](../artifacts/native/P0-05/README.md)；真实 Host 参考/prompt 助手 [REFERENCE.md](../tools/native-p05/REFERENCE.md)；同源 mock [MOCK.md](../tools/native-p05/MOCK.md)；纯 reducer 回放 `reference/reducer-replay.json`（38/38）。
 > 隔离实例 `http://2.0.1.3:3092`（真实模型，`%TEMP%\dsh-native-p04`）；**最终 HAP `F73017A2E1E4D6A9E0E13C80C2231AD8C7DAA9EAE3F6DA5EAD2FA1975C5140EE`**（2,126,368 B，23:12:25；设备 `updateTime 1797520345539` = 23:12:25.539 +08）；模拟器 API 26。最终 HAP 的 MUX-01..07 证据在 `artifacts/native/P0-05/device/final/`；早期 3 次构建为长对话/迭代补充（README §2）。
-> 交付提交 `e5e2629`（`feat(native): P0-05 native mux websocket stream probe`，23:20）。**红队复核：通过（有保留）**（23:27，§4C；`artifacts/native/P0-05/red-audit/review.md`；**MUX-06 记 `受限`**；无 must-fix；按 §0.3 前置 P0-03/P0-04 仍部分通过、**不升级前置**，故 workspace 暂不勾选；验收记录以 [native-acceptance.md](native-acceptance.md) 为准）。
+> 交付提交 `e5e2629`（`feat(native): P0-05 native mux websocket stream probe`，23:20）。**红队复核：通过（有保留）**（23:27，§4C；`artifacts/native/P0-05/red-audit/review.md`；**MUX-06 记 `受限`**；无 must-fix；按 §0.3 前置 P0-03/P0-04 仍部分通过、**不升级前置**，故 workspace 暂不勾选；验收记录以 [native-acceptance.md](native-acceptance.md) 为准）。**2026-12-20 §7.1/§4AB：前置解除后已勾选 `[x]`，结论仍通过（有保留）；上述“前置未收口/暂不勾选”为 12-17 历史口径。**
 
 | 项 | 结果 | 证据 |
 |---|---|---|
@@ -212,7 +212,7 @@
 
 > 完整记录、时间线、命令见 [artifacts/native/P0-06/README.md](../artifacts/native/P0-06/README.md)；Host 对账 `tools/native-p06/readback.mjs`、Web 对照 `tools/native-p06/web-compare.mjs`、workspace 守卫 `tools/native-p06/workspace-guard.mjs`。
 > 隔离实例 `http://2.0.1.3:3092`（真实模型 `vigo-dsv41-flash` Low，`%TEMP%\dsh-native-p04`）；**最终 HAP `1D1B121689055E52833AE665E8518C6D234131FCA6174F7C3EDD57CC7FD2F6C8`**（2,356,058 B，23:29:21.691；设备 `updateTime 1797521364861` = 23:29:24.861 +08）；模拟器 API 26。
-> 交付提交 `4208d6f`（`feat(native): P0-06 native minimal session run`，23:37:03 +08）。**最终状态：红队复核：通过（有保留）**（[native-acceptance.md](native-acceptance.md) §4D、[red-audit/review.md](../artifacts/native/P0-06/red-audit/review.md)；lead 23:49 接受 RUN-03 pending 瞬态例外并永久披露；并入项：RUN-02 generation 已由 P0-07 epoch/gate 覆盖；**RUN-06 旧页未在 P0-07 覆盖 → 重开（OPEN-38；lead 2026-12-18 00:31 接受例外、永久披露，不补测）**）；收口链 `4208d6f → 1ca94f9 → 33f2079 → ecf2fa0 → 0f8215f`；docs must-fix 3 项（LOW，隔离路径披露/leak 规则/README 口径）已在 `33f2079` 修正并关闭。提交后从干净树重构建 HAP sha/size/mtime 不变（`artifacts/native/P0-06/build-check.txt`）；单测 **60 pass / 0 fail**（新增 5）。
+> 交付提交 `4208d6f`（`feat(native): P0-06 native minimal session run`，23:37:03 +08）。**最终状态：红队复核：通过（有保留）**（[native-acceptance.md](native-acceptance.md) §4D、[red-audit/review.md](../artifacts/native/P0-06/red-audit/review.md)；lead 23:49 接受 RUN-03 pending 瞬态例外并永久披露；并入项：RUN-02 generation 已由 P0-07 epoch/gate 覆盖；**RUN-06 旧页未在 P0-07 覆盖 → 重开（OPEN-38；lead 2026-12-18 00:31 接受例外、永久披露，不补测）**）；收口链 `4208d6f → 1ca94f9 → 33f2079 → ecf2fa0 → 0f8215f`；docs must-fix 3 项（LOW，隔离路径披露/leak 规则/README 口径）已在 `33f2079` 修正并关闭。提交后从干净树重构建 HAP sha/size/mtime 不变（`artifacts/native/P0-06/build-check.txt`）；单测 **60 pass / 0 fail**（新增 5）。**2026-12-20 §7.1/§4AB：前置解除后已勾选 `[x]`，结论仍通过（有保留）；RUN-06 旧页例外保留，当前 P2 无真实多页设备证据，不写后来已实测。**
 > 主会话 `session-9d7826bc-1d21-4ae6-81bf-b7bc9c2ce625`（cwd `<TEST_ROOT>\a\same-name`）；3 条 user 发起消息 seq 8/24/32；`turn/end` seq 18 completed / 27 aborted(user) / 40 completed；cursor 40 / records 41；JSONL sha `7bfca49e9e614f3afb50257fade64b4b2c9f209df435e148a9d902ceed97c736`（42 行 / 16 帧 / 33,198 B）。另有 build1 dry-run 会话 `3e1967b5…`（已披露，非主证据）。
 
 | 项 | 结果 | 证据 |
@@ -232,7 +232,7 @@
 ## 6.4 P0-07 设备实测回填（恢复与故障注入）
 
 > 完整记录、时间线、保留项与命令见 [artifacts/native/P0-07/README.md](../artifacts/native/P0-07/README.md)；`tools/native-p07/truth.mjs`（只读 RPC+JSONL 多帧解码）、`compare-truth.mjs`、`revoke-device.mjs`。隔离 Host `http://2.0.1.3:3092`（`%TEMP%\dsh-native-p04`）；**最终 HAP `85304A11CD0CF683E42491DF61C1B1A4D5330917D512BEA35792825735734B46`**（2,603,472 B，00:04:04.947）；模拟器 API 26；单测 **66 pass / 0 fail**（含 `recovery.test.ts` 6 项）。
-> 交付提交 `2847210`（`feat(native): P0-07 recovery and fault injection probe`，00:16:26 +08；63 files +9669/−3）；README 回填 `d99af62`；MUST 修复/lead 决定/首轮回填 `657aaff`（16 files +1943/−61，父 `6944970`）；**终审回填 `851cd42`**（`docs(native): finalize P0-07 acceptance and close review`，14 files +177/−78，父 `657aaff`，00:38:36；OPEN-39 修订并关闭 OPEN-37/39）。**红队终审：通过（有保留）**（00:37，[native-acceptance.md](native-acceptance.md) §4E、[red-audit/review.md](../artifacts/native/P0-07/red-audit/review.md)；首轮严格按 §5 字面为部分通过（有保留），保留审计轨迹）；lead 00:31 已接受 4 项例外并永久披露、不补测（REC-01 非物理回执前断网、草稿未实测、REC-07 合成、P0-06 RUN-06 旧页未覆盖→重开；不标已实测/已通过）；MUST-1/MUST-2 已修并关闭（`657aaff`）；T3 仅 A/B、T4 部分；按 §0.3 前置未收口、workspace 仍 `[ ]`。
+> 交付提交 `2847210`（`feat(native): P0-07 recovery and fault injection probe`，00:16:26 +08；63 files +9669/−3）；README 回填 `d99af62`；MUST 修复/lead 决定/首轮回填 `657aaff`（16 files +1943/−61，父 `6944970`）；**终审回填 `851cd42`**（`docs(native): finalize P0-07 acceptance and close review`，14 files +177/−78，父 `657aaff`，00:38:36；OPEN-39 修订并关闭 OPEN-37/39）。**红队终审：通过（有保留）**（00:37，[native-acceptance.md](native-acceptance.md) §4E、[red-audit/review.md](../artifacts/native/P0-07/red-audit/review.md)；首轮严格按 §5 字面为部分通过（有保留），保留审计轨迹）；lead 00:31 已接受 4 项例外并永久披露、不补测（REC-01 非物理回执前断网、草稿未实测、REC-07 合成、P0-06 RUN-06 旧页未覆盖→重开；不标已实测/已通过）；MUST-1/MUST-2 已修并关闭（`657aaff`）；T3 仅 A/B、T4 部分；按 §0.3 前置未收口、workspace 仍 `[ ]`。**2026-12-20 §7.1/§4AB：前置解除后已勾选 `[x]`，结论仍通过（有保留）；4 项例外全保留，草稿后证不追认原 T3，P1-05 仍 `[ ]`；REC-06 仅探针路径。**
 > 最终会话 A `session-3357c086-fe03-492c-8405-0a4e006a4ee4`、B `session-bd3e1665-a45f-4645-b8da-e58b54a688d3`；list 22 条（P0-06 结束时 10 + P0-07 调试遗留 10 + 最终 A/B 2，未删；已披露）。最终设备状态：auth-expired（REC-06 撤销后）。
 
 | 项 | 结果 | 证据 |
@@ -247,7 +247,7 @@
 | REC-09 断线写冻结 | ✅ retrying → 写冻结文案；点击禁用发送 id40 未产生新发送（最近 accepted 仍 00:07:40.717；`21/22` 无新 send；truth Δ0）；恢复后未自动重放写（delta 0）；恢复后仍须显式发送。草稿文本未输入（见下） | `device/21-host-outage-writefreeze.txt`、`22..23` |
 | Host truth / 构建 / 脱敏 | ✅ 7 truth + 6 compare：`before-rec04→before-rec01` A/B 各 +1/+1/+1；`before-rec01→before-rec02` +1/+1/+1；`before-rec02→after-rec02` +1/+1/+1；`before-host-restart→after-host-restart` 仅 seq36 `session/end-seed`；`after-revoke` delta 0；全部 rpc 无重复、JSONL=RPC；MUST-1 修订后 leak-scan **1012 文本 / 326 已知隔离值 / 0 命中 / P0-07 高风险 0 / 路径 7 文件（6 truth x4 = 24 处 4 反斜杠嵌套完整用户路径 + scanner 自身 x3）**；red 独立复扫（1,011/1,012 文本 / 326 值 / 0 secret / 0 high-risk / 路径 7 文件）；66 单测 pass；独立 build HAP 未变 | `host/*.json`；`unit-tests.txt`；`leak-scan.*`；`red-audit/leak-audit-p07.*`；`hap-facts.txt` |
 
-**P0-07 未证/受限（须保留）**：① **REC-01 非物理「回执前断网」**——回执未知为客户端 20 ms 超时注入（Host 已执行）；真实飞行模式断网在该轮完成后（55 s）；T4「发送回执前断网」未以物理断网覆盖；② **草稿文本输入未实测**——`Emulator -fill`/`uitest inputText` 未触发 TextInput `onChange`，`draftSummary` 保持 `A「」 B「」`；按会话草稿保留仅代码/UI 字段呈现，REC-04 草稿/T3 草稿项未实测通过；③ **REC-07 为合成旧帧再投递**，非网络迟到帧；④ **T3 仅 A/B 两会话**，无 C 待答/工具/审批、无 20 次快切/旋转/深色；T1 引用 P0-03（部分通过）、T2 工具/停止引用 P0-05/06（未新跑）；⑤ auth-expired 后非发送按钮（连接/切会话/创建/回读）视觉仍可点（仅 openFresh guard；未点击）、`recoveryText` 仍「断线中」；既有快照仍显示（不清本地内存）；⑥ 模拟器/单实例/单模型、未真机/弱网/TLS；`ifconfig eth0 down` 权限拒绝无效，断网靠控制中心飞行模式；`uitest` 手势慢使 REC-01 断网迟；`hilog` buffer 仅保留 00:07:42 后；⑦ 调试遗留 10 个会话（list 22）与 3 台 Edge 设备、1 次校准短断网 896 ms；⑧ 设备 dump 的 `%TEMP%\dsh-p0-test\native-p04\a\same-name` 为隔离 fixture 路径；**6 个 host truth JSON 的 `summary.injectedUserMessages[].text` 以 4 反斜杠嵌套含完整用户目录路径（每个 target 1 夹具+1 安装=2 处；每文件 A+B 4 处；6 文件 24 处 = 夹具 12 + DSH 安装目录 12；MUST-1，LOW 非秘密，已披露；见 [P0-07 README](../artifacts/native/P0-07/README.md) §7.6）**；⑨ **P0-06 RUN-06 旧页未覆盖 → 重开（OPEN-38；lead 00:31 接受例外、永久披露，不补测）**；`RUN-02 generation` 按 epoch/gate 已覆盖（未单独取证 `NativeMuxClient.generation` 原字段）；⑩ lead 00:31 已接受 4 项例外并永久披露；**红队终审：通过（有保留）**（首轮严格部分通过（有保留）留痕；仍非无保留；T3 仅 A/B、T4 部分；P0-07 workspace 保持 `[ ]`；P0 未完成、不得原生默认）。详见 [P0-07 README](../artifacts/native/P0-07/README.md) §7、§9。
+**P0-07 未证/受限（须保留）**：① **REC-01 非物理「回执前断网」**——回执未知为客户端 20 ms 超时注入（Host 已执行）；真实飞行模式断网在该轮完成后（55 s）；T4「发送回执前断网」未以物理断网覆盖；② **草稿文本输入未实测**——`Emulator -fill`/`uitest inputText` 未触发 TextInput `onChange`，`draftSummary` 保持 `A「」 B「」`；按会话草稿保留仅代码/UI 字段呈现，REC-04 草稿/T3 草稿项未实测通过；③ **REC-07 为合成旧帧再投递**，非网络迟到帧；④ **T3 仅 A/B 两会话**，无 C 待答/工具/审批、无 20 次快切/旋转/深色；T1 引用 P0-03（部分通过）、T2 工具/停止引用 P0-05/06（未新跑）；⑤ auth-expired 后非发送按钮（连接/切会话/创建/回读）视觉仍可点（仅 openFresh guard；未点击）、`recoveryText` 仍「断线中」；既有快照仍显示（不清本地内存）；⑥ 模拟器/单实例/单模型、未真机/弱网/TLS；`ifconfig eth0 down` 权限拒绝无效，断网靠控制中心飞行模式；`uitest` 手势慢使 REC-01 断网迟；`hilog` buffer 仅保留 00:07:42 后；⑦ 调试遗留 10 个会话（list 22）与 3 台 Edge 设备、1 次校准短断网 896 ms；⑧ 设备 dump 的 `%TEMP%\dsh-p0-test\native-p04\a\same-name` 为隔离 fixture 路径；**6 个 host truth JSON 的 `summary.injectedUserMessages[].text` 以 4 反斜杠嵌套含完整用户目录路径（每个 target 1 夹具+1 安装=2 处；每文件 A+B 4 处；6 文件 24 处 = 夹具 12 + DSH 安装目录 12；MUST-1，LOW 非秘密，已披露；见 [P0-07 README](../artifacts/native/P0-07/README.md) §7.6）**；⑨ **P0-06 RUN-06 旧页未覆盖 → 重开（OPEN-38；lead 00:31 接受例外、永久披露，不补测）**；`RUN-02 generation` 按 epoch/gate 已覆盖（未单独取证 `NativeMuxClient.generation` 原字段）；⑩ lead 00:31 已接受 4 项例外并永久披露；**红队终审：通过（有保留）**（首轮严格部分通过（有保留）留痕；仍非无保留；T3 仅 A/B、T4 部分；（2026-12-18 当时口径）P0-07 workspace 保持 `[ ]`、P0 未完成、不得原生默认；**2026-12-20 §7.1 重评后前置解除 → P0-07 workspace 已勾选 `[x]`，但 4 项例外/T3·T4 部分保留、仍不得默认 native**）。详见 [P0-07 README](../artifacts/native/P0-07/README.md) §7、§9。
 
 ---
 
@@ -255,8 +255,8 @@
 
 **P0-03 已证明**：凭据受保护存储与冷启动恢复、HEAD 200/401/403 分流、只读 `session/list`、退出/离开/重新配对/模式切换、403 不清凭据不循环。
 **P0-04 已证明**：原生只读会话列表 + 历史（真实夹具、空列表/空对话/同名目录/删除/分页 39/39/Web 73/73/只读）；详见 §6.1。
-**P0-05 已证明**：Network Kit 同源 WS 101 + Cookie/Origin 存在性（`dsh-remote-*`、含端口 Origin=Host）、101 后 2–30 ms 业务数据、`session/control`+`session/follow` 快照/事件/`assistant-stream`（与 Host 参考/真实 prompt 逐项一致）、并发两流与取消隔离、error/end/cancel、1000/1001/1008、1 MiB 文本帧、binary 标记、心跳存活与 `--no-pong` 传输断开、401/403 栅栏（不建业务流）、同视图重连与 Host 重启恢复；详见 §6.2。**红队 23:27 复核：通过（有保留）**；MUX-06 `受限`；按 §0.3 前置 P0-03/P0-04 仍未收口（不升级前置）。
-**P0-06 已证明**：纯 ArkUI 最小会话闭环（新建 → 订阅首快照先于发送 → 唯一文本 → 长文本+停止 → 只读 read → session/events 回读 → 离开重开）；Host RPC/JSONL 对账 38/38、Web 同会话对照 13/13、workspace 只读未变；详见 §6.3。**红队复核：通过（有保留）**（§4D；收口链 `4208d6f → 1ca94f9 → 33f2079 → ecf2fa0 → 0f8215f`；按 §0.3 前置未收口、workspace 仍 `[ ]`）。**并入项**：RUN-02 generation 由 P0-07 epoch/gate 覆盖；**RUN-06 旧页未在 P0-07 覆盖 → 重开（OPEN-38；lead 00:31 接受例外、永久披露）**。**P0-07 红队终审：通过（有保留）**（00:37；首轮严格部分通过（有保留）留痕；lead 00:31 接受 4 项例外并永久披露、不补测；MUST-1/2 已修关闭；T3 仅 A/B、T4 部分；见 §6.4 与 [P0-07 README](../artifacts/native/P0-07/README.md)）。
+**P0-05 已证明**：Network Kit 同源 WS 101 + Cookie/Origin 存在性（`dsh-remote-*`、含端口 Origin=Host）、101 后 2–30 ms 业务数据、`session/control`+`session/follow` 快照/事件/`assistant-stream`（与 Host 参考/真实 prompt 逐项一致）、并发两流与取消隔离、error/end/cancel、1000/1001/1008、1 MiB 文本帧、binary 标记、心跳存活与 `--no-pong` 传输断开、401/403 栅栏（不建业务流）、同视图重连与 Host 重启恢复；详见 §6.2。**红队 23:27 复核：通过（有保留）**；MUX-06 `受限`；按 §0.3 前置 P0-03/P0-04 仍未收口（不升级前置）。（2026-12-18 历史口径；**2026-12-20 §7.1/§4AB 重评后前置已收口、P0-05 workspace 已勾选 `[x]`；MUX-06 受限等保留照旧**）
+**P0-06 已证明**：纯 ArkUI 最小会话闭环（新建 → 订阅首快照先于发送 → 唯一文本 → 长文本+停止 → 只读 read → session/events 回读 → 离开重开）；Host RPC/JSONL 对账 38/38、Web 同会话对照 13/13、workspace 只读未变；详见 §6.3。**红队复核：通过（有保留）**（§4D；收口链 `4208d6f → 1ca94f9 → 33f2079 → ecf2fa0 → 0f8215f`；按 §0.3 前置未收口、workspace 仍 `[ ]`）。**并入项**：RUN-02 generation 由 P0-07 epoch/gate 覆盖；**RUN-06 旧页未在 P0-07 覆盖 → 重开（OPEN-38；lead 00:31 接受例外、永久披露）**。**P0-07 红队终审：通过（有保留）**（00:37；首轮严格部分通过（有保留）留痕；lead 00:31 接受 4 项例外并永久披露、不补测；MUST-1/2 已修关闭；T3 仅 A/B、T4 部分；见 §6.4 与 [P0-07 README](../artifacts/native/P0-07/README.md)）。（2026-12-18 历史口径；**2026-12-20 §7.1/§4AB 重评后 P0-06 前置解除 → workspace `[x]`；RUN-06 旧页例外仍保留，当前 P2 仍无真实多页设备证据**）
 
 **P0-03 未证/受限（须保留在验收）**：
 1. 同主机不同端口**设备端**隔离：仅单测 + wire（设备无多 origin 入口可切 lastOrigin；如需强证需加“设备端多 origin 切换”入口或调试夹具——未做）。
@@ -270,11 +270,23 @@
 9. `workspace/follow`：P1-04d 已 wire 实测 baseline + `archivedSessionIds`（归档/恢复后新连接基线）；P1-03c 已接入 items/title/path/sessionIds/pinnedSessionIds 的官方项目树/未分组/成员顺序，并消费 baseline（新建后成员回读 103 ms；无原始 upsert 帧日志）；`pinnedSessionIds` 非空排序仅单测（设备始终 `[]`）、`pinSession`/`unpinSession` UI 未接；项目 CRUD/排序/归档项目等 `workspace/*` 写未测。
 10. Web 盘点中未测项（真实用户 profile 插件、真实会话数据、审批/工具交互等）见 web-inventory §7。
 
-**下一编号**：P0-07 恢复与故障注入（发送回执前断网、流中断网、退后台、切会话、Host 重启、身份撤销、晚到旧帧；T1–T4；见 `artifacts/native/P0-01/red-audit/verification-plan.md` §5 REC-01..09）。P0-06 已收口（通过，有保留；RUN-06 旧页重开例外）；**P0-07 红队终审：通过（有保留）**（00:37；lead 00:31 接受 4 项例外并永久披露、不补测；MUST-1/MUST-2 已修并关闭；T3 仅 A/B、T4 部分；README §7/§9、§6.4）。P0 未完成、**不得把原生设为默认**；P0-07 workspace 保持 `[ ]`（§0.3 前置 P0-03/P0-04 仍部分通过）。
+**下一编号（2026-12-18 历史，已被 §7.1 重评取代）**：P0-07 恢复与故障注入（发送回执前断网、流中断网、退后台、切会话、Host 重启、身份撤销、晚到旧帧；T1–T4；见 `artifacts/native/P0-01/red-audit/verification-plan.md` §5 REC-01..09）。P0-06 已收口（通过，有保留；RUN-06 旧页重开例外）；**P0-07 红队终审：通过（有保留）**（00:37；lead 00:31 接受 4 项例外并永久披露、不补测；MUST-1/MUST-2 已修并关闭；T3 仅 A/B、T4 部分；README §7/§9、§6.4）。P0 未完成、**不得把原生设为默认**；P0-07 workspace 保持 `[ ]`（§0.3 前置 P0-03/P0-04 仍部分通过）。（以上为 2026-12-18 原审口径；**2026-12-20 §7.1/§4AB 重评后 P0 达到原规则收口条件，P0-05/06/07 已按原结论勾选；但 P1-05、P2-04/05 完整、P2-06 未完成，P1-05/P2 框仍 `[ ]`，仍不得默认 native，默认仍官方 Web**）
+
+### 7.1 P0 前置 2026-12-20 重评与后证索引（lead 收口；以 [native-acceptance.md](native-acceptance.md) §4AB 为准）
+
+> 本节只做索引与当前口径更新，不改 §6/§7 原设备回填记录/raw 证据，不新增设备测试、构建或 HAP。对象 HEAD `7944f6e`（P2-05c lead closure）；日期 2026-12-20。
+
+- **P0-03 → 通过（有保留）**（原“部分通过（有保留）”留痕）：吸收 P0-07 REC-06 Host 撤销 → WS 401 → auth-expired（[P0-07 README](../artifacts/native/P0-07/README.md) §4.6、`red-audit/review.md`）；设备 timeout `kind=timeout code=2300028`（[P0-04 device hilog-excerpt](../artifacts/native/P0-04/device/hilog-excerpt.txt) 第 9–10 行）；`AppPreferences` 无 Cookie 字段（`app/entry/src/main/ets/services/AppPreferences.ets:19–34` 源码已核）；AUTH-08 按原规则（源码+旧日志扫描）满足。**残余**：同主机不同端口**无设备直测**（源码+`tests/unit/connection.test.ts:75–87` alias 单测+wire `05-isolation`）；跨源 3xx **未设备实测**（仅 `maxRedirects:0`+分类单测）；Asset 边界、`persisted=false`、部分 network 错误码未触发/未逐码；**不写“全项已实测”**。
+- **P0-04 → 通过（有保留）**：DATA-05/06 为契约/数据源**永久例外**（Host 无删除 RPC；`session/list` 无最近消息字段），接受既有替代口径。**只读口径更新**：无 prompt / 无业务消息写；Host 可追加恢复/投影元数据——P2-05c 环境重启后打开 B：events 119→120、hidden 86→87，user/assistant/tool 不变（[P2-05c README](../artifacts/native/P2-05c/README.md)）——**不得再写“打开会话零 Host 写”**。原设备 22→46 两页属 P0 旧 HAP/HistoryScreen，当前 P2 阅读器未复测多页（P2-01 README 明示）。
+- **P0-05 → 通过（有保留）**（原结论；前置解除后 workspace 勾选）：保留 MUX-06 `受限`（设备不 offer deflate）、仅 1 MiB 文本帧、畸形帧仅单测、真实 Host `end` 未观察、control 投影值未逐项对账、模拟器/单实例；101/WS 证据主要来自 `StreamProbeView`，**不等于当前 P2 对话 follow 验收**（P2-06 待做）。
+- **P0-06 → 通过（有保留）**（原结论 + RUN-06 旧页例外；前置解除后 workspace 勾选）：RUN-06 旧页未覆盖仍按 lead 已接受例外、永久披露；P2-01/05 当前都是单页（follow 快照一次给全量），**没有**当前 P2 真实多页设备证据，不写“旧页已由后来实测关闭”。
+- **P0-07 → 通过（有保留）**（原结论；前置解除后 workspace 勾选）：**4 项已接受例外全保留**——REC-01 物理回执前断网、REC-07 合成再投递、P0-06 旧页、草稿/T3 部分。草稿能力有 **P2-04a** 真实 TextArea 输入保留、**P2-04b** opt-in Asset 跨进程恢复/清除的后证，但**不追认原 T3**，也未覆盖滚动/阅读锚点、20 次快切、旋转、大字体/浅色/TalkBack 等（P1-05 仍 `[ ]`；P1-05e 只是 Composer 切片，不计 P1-05 完整）。**REC-06 是 `RecoveryProbeView` 探针路径，不声称主阅读器已集成撤销**；P2-06 仍需集成验证。
+
+**结论**：P0 前置补齐/重评后达到原规则下的收口条件；**P0 完成不等于可默认 native**：P1-05 全量回归、P2-04/05 完整、P2-06 发布验证仍未完成，`docs/native-workspace.md` 的 P1-01..05 与 P2-01..06 框仍 `[ ]`；默认仍官方 Web，手动回退保留，本次不切换默认。
 
 ## 8. P1-01 / P1-02 交付、修复与二轮复核（2026-12-18；二轮已录）
 
-> 本段是 lead 的实现/自测/修复口径，**不改变 §4/§6/§7 的 P0 历史结论**；P0 仍未完成、原生仍不默认、P1 仅实验预览。二轮红队（2026-12-18 17:25–17:35）已完成：**P1-01 通过（有保留）**（独立复算 38/38、OPEN-45 关闭、OPEN-46 保留）；**P1-02 仍部分通过（有保留）**（复算 42/42、**OPEN-40 已独立复核关闭**、OPEN-44/45 关闭、OPEN-41/42/43 为 lead 决定并永久披露的例外、OPEN-46 保留、OPEN-47/48 在本轮 docs 回填）。台账 `docs/native-acceptance.md` §4F.2/§4G.2/§7；二轮 review：`artifacts/native/P1-01/red-audit/review-round2.md`、`../P1-02/red-audit/review-round2.md`。
+> 本段是 lead 的实现/自测/修复口径，**不改变 §4/§6/§7 的 P0 历史结论**；P0 仍未完成（2026-12-18 当时口径；2026-12-20 §7.1 重评后 P0 前置已收口）、原生仍不默认、P1 仅实验预览。二轮红队（2026-12-18 17:25–17:35）已完成：**P1-01 通过（有保留）**（独立复算 38/38、OPEN-45 关闭、OPEN-46 保留）；**P1-02 仍部分通过（有保留）**（复算 42/42、**OPEN-40 已独立复核关闭**、OPEN-44/45 关闭、OPEN-41/42/43 为 lead 决定并永久披露的例外、OPEN-46 保留、OPEN-47/48 在本轮 docs 回填）。台账 `docs/native-acceptance.md` §4F.2/§4G.2/§7；二轮 review：`artifacts/native/P1-01/red-audit/review-round2.md`、`../P1-02/red-audit/review-round2.md`。
 >
 > 提交链：feat `26f1ac30266e5b6404de2470f10176124f65ce51`（首轮实现）→ docs/evidence `06b4b48bbba1bc790156bc2b30f11e6d83f5ab4d` → **fix `3ce864e5a7224c707c82449a11d9fc7bed06dd83`**（OPEN-40/44/45 修复 + 首轮 red-audit）→ docs/audit `900723a464b5aec2d6b5cc8ae0cc5c23c245019b`（首轮 acceptance）→ 本轮二轮 docs/audit 提交（SHA 见 `git log`）。最终 HAP（修复后，二轮独立构建前后未变）：**`596a7ace516727fbb0a4451f0822c798022a67e64f2153607a421c083e4054b9` / 2,725,156 B / 2026-12-18 17:20:18.222 +08**；首轮 HAP `710e4eda…`/2,726,234 B 已被修复构建取代（首轮审计轨迹保留在 red-audit）。
 
@@ -282,7 +294,7 @@
 - **已实现/已实测**：`core/design/theme.ts` 语义 light/dark 调色板、字号/间距/触区/圆角/动效 token；`tests/unit/design.test.ts` **5/5**（theme 解析/循环、tokens 合同、减少动效、16 组 WCAG AA 对比度、断点边界含 720/1024/1280）；全量单测 **71/71**；修复后 HAP 构建成功（2,725,156 B / 17:20:18.222 / `596a7ace…`）。
 - 设置页：外观三态循环（跟随系统/浅色/深色）+「减少动效」Toggle；主题即时切换并写入偏好；深色 + 减少动效开在 `aa force-stop` 冷启动后仍生效——修复后重拍**不同字节**的 `05-cold-restart-dark-motion-on.jpeg`（链路自检背景、深色+减少动效开）+ `05b-cold-restart-list-dark.jpeg` + `ui/settings-after-cold-restart.txt`。持久化只写 `themeMode`/`reduceMotion`，不写凭据。
 - 可访问性：新壳图标按钮、**7 个**侧栏导航项、外观按钮、减少动效 Toggle 有 `accessibilityText`；Tab/Enter 实测（Scroll 恢复后）：冷启动 Tab→菜单焦点环；Enter 开抽屉；再 Tab 5 次→「链路自检」焦点环（第 4 次为「会话」）；Enter 激活链路自检；抽屉内容区 `.enabled(false)`（非整页焦点陷阱，顶栏仍可聚焦）。读屏（TalkBack）朗读未实测；P0 旧页未逐项重审。
-- **首轮 OPEN-45 修复**：05/03 不再同字节（05 为冷启动后不同背景重拍）；侧栏「8 个」→**7 个**；外观胶囊 44→**48vp**（dump 196×144px）；`theme.ts` TOUCH 注释如实；P1-02 的 `shell-layout.ts` 从 P1-01 文件表移出。**保留偏差（披露）**：减少动效 Toggle 平台视觉 36×20vp、设置行不是整行 48vp 点击区（仅 Toggle 可点）；P0 历史正文 14fp / 加载更早 44vp 未重排；系统深色未交叉验证；减少动效仅新壳抽屉 `animateTo` 且未仪器测；`animateTo`/`getContext` 既有 deprecation 警告。P1-01 工作项保持 `[ ]`（P0 未收口）。
+- **首轮 OPEN-45 修复**：05/03 不再同字节（05 为冷启动后不同背景重拍）；侧栏「8 个」→**7 个**；外观胶囊 44→**48vp**（dump 196×144px）；`theme.ts` TOUCH 注释如实；P1-02 的 `shell-layout.ts` 从 P1-01 文件表移出。**保留偏差（披露）**：减少动效 Toggle 平台视觉 36×20vp、设置行不是整行 48vp 点击区（仅 Toggle 可点）；P0 历史正文 14fp / 加载更早 44vp 未重排；系统深色未交叉验证；减少动效仅新壳抽屉 `animateTo` 且未仪器测；`animateTo`/`getContext` 既有 deprecation 警告。P1-01 工作项保持 `[ ]`（当时 P0 未收口；2026-12-20 §7.1 后 P0 前置已收口，P1 完整仍未通过、本项仍 `[ ]`、不默认 native）。
 
 **P1-02 自适应壳**（证据 [P1-02 README](../artifacts/native/P1-02/README.md)）：
 - **首轮 MUST-01（OPEN-40）已修**：`ShellSidebar` 品牌区固定，状态卡/工作台/P0 入口/设置/离开/脚注统一置于单个 `Scroll`（`.layoutWeight(1)`、`.scrollBar(Off)`）；940×665 重拍/重 dump。`sidebar-overlap-check.cjs`：侧栏 7 Button/15 Text **0 相交对**，恢复按钮 1416→1548、设置按钮 1594→1726（**46px gap**）；`ui/widefold-overlap-check.txt`。修复后 `Emulator -click 56` 点击「恢复与注入自检」成功打开 P0-07（`ui/widefold-recovery-click.txt`、`screenshots/09`）；Back 返回列表。
@@ -292,7 +304,7 @@
 
 **二轮复核结论（已落盘）**：P1-01 通过（有保留）；P1-02 **部分通过（有保留）**（不因 lead 例外而升级为通过）。二轮 red 独立复核：P1-01 38/38、P1-02 42/42（0 FAIL）；unit 71/71、design 5/5；主仓增量 build exit0/2.98s（15 executed/18 up-to-date）/HAP 未变；manifest 18/18 + 28/28；泄漏 1,078 文本/338 值/0 命中、P1 文本 60/高风险 0/截图密钥 0/主路径 0。侧栏 7 Button/15 Text 三类相交全 0；恢复 1416–1548、设置 1594–1726（gap 46px）、离开 1743–1875；设置完整在初始视口 421–1752 内，离开/脚注首屏下；三态 22 会话 + 17:20·77ms 同 fetch；恢复→P0-07→Back、05/06/07 重拍、09 新增。二轮 red 指出并已在本轮 docs 修正的低项（OPEN-48）：P1-01 README 设置可见范围、P1-02 README 焦点截图索引、二轮/停止文案、设备 updateTime 早于 HAP mtime 约 2.5s 的同源重建 INFO、冷启动 Toggle 仅视觉+时间链与 combo/after-continue 仅后态 dump 的如实措辞。**OPEN-46 继续保留**；**OPEN-47 已关闭**（最终 docs 收口提交见 `git log`；red 已在 `docs/native-acceptance.md` 最终回填）；**OPEN-48 已修并 red 17:36 确认关闭**。
 
-**下一编号**：P1-03 项目树（尚未开始）。**P0 仍未完成、不得把原生设为默认**；P1 仍为实验预览，设置可切回官方 Web。
+**下一编号（2026-12-18 历史）**：P1-03 项目树（当时尚未开始）。**2026-12-20 §7.1 P0 前置重评收口后仍不得默认 native**（P1 完整、P1-05、P2/P2-06 未完成）；P1 仍为实验预览，设置可切回官方 Web。
 
 ---
 
@@ -323,7 +335,7 @@
 - **P2-03**：无自动重连（仅 lost/error 的「重连」按钮，未注入实测）；无 FPS/帧耗时、Emoji/代理对/长 Diff、长会话压测；每次 flush 重建可见行模型/Markdown，未做尾块局部失效；无精确 scroll anchor；45ms 是起测窗口不是性能结论；流式未闭合强调按字面显示（保守取舍）。
 - **P2-04 仍为只读占位**：手机端发送/停止/多行/草稿/键盘避让等未开始；本轮真实消息全部从电脑端 `tools/native-p05/prompt.mjs` 发出。dsh-Go 的再生成/分叉/版本/引用/编辑/语音/图片/审批提问等属后续 P2/P4/P6，不在本切片。
 
-**与 DSH Web / dsh-Go 的对照**：DSH Web 对话阅读/实时订阅/Markdown/工具折叠这一层，本切片用原生覆盖了主要阅读路径；DSH Web 的发送、停止、编辑重发、附件、交互审批/提问、任务面板、设置等仍未覆盖（P2-04/P2-05/P3+）。dsh-Go 的跟随与新内容按钮、折叠推理/工具、代码/表格/任务列表已按原生能力重写；其流式修补按更保守的原生口径实现；更丰富的消息动作与移动输入体验未全部移植。**结论：只读对话 UI 达到可演示阶段（lead 自测）；二轮 red = 通过（有保留，仅只读切片），MUST-01/02/03 关闭、OPEN-54/55 保留；P2-01/02/03 完整仍未通过，P0 未完成、原生仍实验预览、不得默认切换。**
+**与 DSH Web / dsh-Go 的对照**：DSH Web 对话阅读/实时订阅/Markdown/工具折叠这一层，本切片用原生覆盖了主要阅读路径；DSH Web 的发送、停止、编辑重发、附件、交互审批/提问、任务面板、设置等仍未覆盖（P2-04/P2-05/P3+）。dsh-Go 的跟随与新内容按钮、折叠推理/工具、代码/表格/任务列表已按原生能力重写；其流式修补按更保守的原生口径实现；更丰富的消息动作与移动输入体验未全部移植。**结论：只读对话 UI 达到可演示阶段（lead 自测）；二轮 red = 通过（有保留，仅只读切片），MUST-01/02/03 关闭、OPEN-54/55 保留；P2-01/02/03 完整仍未通过，P0 未完成、原生仍实验预览、不得默认切换（2026-12-18 当时口径；2026-12-20 §7.1 重评后 P0 前置已收口，原生仍实验预览、不得默认切换）**
 
 ### 9.1 首轮红队复核、must-fix 修复与二轮复核（2026-12-18 18:40；二轮 18:55）
 

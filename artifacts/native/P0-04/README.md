@@ -218,3 +218,12 @@ node artifacts/native/P0-04/web/capture.mjs ; node artifacts/native/P0-04/web/co
 - `web/` 的 `<TEST_ROOT>` / `<HOME>` / `<REPO>` 已占位；`fixtures/` 的 cwd 统一 `<TEST_ROOT>`；`device/` 是设备原始 UI dump/截图：cwd 显示为 `%TEMP%\…`（`displayCwd`），工具结果文本含原始 `C:\Users\…\AppData\Local\Temp\…\notes.txt` **环境路径（非秘密，测试目录）**；`ui-11`/`p04-11` 是 3093 空态。
 - 临时：`%TEMP%\dsh-native-p04-empty` 已停并删；p04-web 的 Edge profile 已删；lead 的 `p04-ui.txt`、`p04-hilog-raw.txt`、`p04-events-look.mjs`、`p04-smoke.mjs` 等临时文件在 `%TEMP%`（不入库，收尾清理）。**`%TEMP%\dsh-native-p04` 保留供 P0-05/06**（含 `.owner-url`、隔离 `.credentials.yaml`、`.zstd` 测试会话——全在仓库外；最终阶段清理）。
 - 测试工作目录 `%TEMP%\dsh-p0-test\native-p04`（保留给后续 P0-06 只读工具/夹具；最终阶段清理）。
+
+---
+
+## 2026-12-20 P0 前置重评 addendum（只追加；不改原文/raw）
+
+- **重评结论：P0-04 → 通过（有保留）**（原“部分通过（有保留）”与未勾选为 2026-12-17 历史，保留不改）。依据 [docs/native-acceptance.md](../../../docs/native-acceptance.md) §4AB。
+- **永久契约例外**：DATA-05 rc.3 无 `session/delete`/官方 Web 删除入口 → 保留“Host 存储删除+重启+设备陈旧行 `session/not-found`”替代；DATA-06 `session/list` 无最近消息字段 → 保留 updatedAt/顺序 + `session/events`/Web 气泡替代。二者按已接受口径一次性保留，不再作为设备待补项。
+- **只读口径更新**：**不得再写“打开会话零 Host 写”**。准确口径：**无 prompt / 无业务消息写；Host 可追加恢复/投影元数据**——P2-05c 环境重启后打开 B：events 119→120、hidden 86→87，user/assistant/tool 不变（[P2-05c README](../P2-05c/README.md)）。
+- **保留**：原 §4 的 22→46 两页等设备证据属 P0 旧 HAP/HistoryScreen，**当前 P2 阅读器未复测多页**（P2-01 README 明示）；设备错误 UI 仅 not-found、S_B 未开 Web 正文、`turnWindow` 仅 Node、模拟器/单模型等原披露全部保留；本 addendum 无新测试/构建，不改 raw/HAP/时间。

@@ -1,0 +1,12 @@
+P1-05 sensor-rotation smoke ledger (current candidate)
+Date: 2026-12-20 10:54 +08.
+Candidate: main fc1397c (adds EntryAbility orientation: auto_rotation); app HAP 666129858ec6921824db63c062efc632a9a29d26b90a1f105196e97c8220e4c0, 4,982,340 B, mtime 10:54:08.397; unit 478/478; coldstart 10:54:10.318-10:54:10.790.
+Before the change, the EntryAbility had no orientation field; repeated Emulator -rotation left/right runs left DMS Rotation at 0. After adding orientation:auto_rotation to app/entry/src/main/module.json5 and installing this HAP, the same emulator commands rotated the real display.
+
+Observed DMS: 10:54:14.230 screenId 0 rotation 90 width 2232 height 1320 ROTATION_BEGIN; 10:54:14.984 ROTATION_END (printed by hidumper during the test). Subsequent retained lines: 10:54:44.888 rotation 180 1320x2232; 10:54:51.266 rotation 270 2232x1320; 10:54:52.132 rotation 0 1320x2232 (see p1-05-rotation-dms.txt and p1-05-rotation-hilog.txt).
+
+At landscape (2232x1320 px), list dump p1-05-rotation-landscape-list.xml shows the whole list chrome. Search field accepted 55f69cd0, filter reported 匹配 1 / 11; after a landscape fling the row session-55f69cd0... became visible and was tapped.
+Landscape history p1-05-rotation-landscape-draft.xml (rc20-06): title CtrlEnterSmoke at top; event count 22; page 1 48 ms; the composer preset/model/attachment row and send at [2036,1114][2127,1167] all fit within the 1320px height. The TextArea accepted the draft ROT20 (5 字 footer).
+Rotated right: DMS rotation 180 (portrait 1320x2232) with ROT20 still present in the TextArea; then right x2: rotation 270 landscape 2232x1320, then rotation 0 1320x2232. Final dump p1-05-rotation-portrait-return.xml still has ROT20, title CtrlEnterSmoke and the 55f session.
+
+Limits: single 440vp-width baseline device, one light session, standard font, 10:54 auto-rotation context; did not test folded widths, 1.45+f rotation, keyboard-open landscape, TalkBack, or per-orientation scroll anchor. The extra rotation change needs later independent regression before default-native acceptance.

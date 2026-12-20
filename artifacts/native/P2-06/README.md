@@ -4,22 +4,21 @@
 only an interim evidence bundle; it is not the final release sign-off and none
 of the P2-04 / P2-05 / P1-05 / P2-06 acceptance boxes may be ticked from it.
 
-## Candidate facts (latest, 10:42)
+## Candidate facts (latest, 10:54)
 
-- App code: main `2816279` — the fcad266 IME guard plus the review-driven
-  changes: keep the preview guard through TextArea blur, debounce Ctrl/Meta+
-  Enter key repeat, accept Numpad Enter, and clear stale "正在重连" write-freeze
-  notices once the read link recovers.
+- App code: main `fc1397c` on top of `2816279`; it adds
+  `"orientation": "auto_rotation"` to EntryAbility after a real emulator
+  rotation test with the previous HAP stayed at DMS rotation 0.
 - Installed HAP: SHA-256
-  `f2377c6f3158aebdb20e0f1504e96f5c9e2c37b478cbe93ced62b479d17e7dae`,
-  4,982,310 bytes, mtime 2026-12-20 10:42:06.186, coldstart
-  10:42:13.901–.161. Device `127.0.0.1:5555`, package
+  `666129858ec6921824db63c062efc632a9a29d26b90a1f105196e97c8220e4c0`,
+  4,982,340 bytes, mtime 2026-12-20 10:54:08.397, coldstart
+  10:54:10.318–10:54:10.790. Device `127.0.0.1:5555`, package
   `com.asmh1989.dshremote`, EntryAbility.
-- Unit tests: **477 pass, 0 fail** (`evidence/p2-06-unit-477.txt`);
-  `hvigorw assembleHap` succeeded in 12.916 s (`evidence/p2-06-build-f237.txt`).
-- Previous candidate (kept as provenance for rows below): app `fcad266`, HAP
-  `fa3159a7ecea80870b0fb8da33d936d370e21b02b9951516080c1930f9466960`,
-  4,980,154 bytes, mtime 10:33:40.636, 476 tests. Evidence captured on that or
+- Unit tests: **478 pass, 0 fail** (`evidence/p2-06-unit-478.txt`);
+  `hvigorw assembleHap` succeeded in 6.851 s (`evidence/p2-06-build-fc1397c.txt`).
+- Previous candidate (kept as provenance for rows below): main `2816279`, HAP
+  `f2377c6f3158aebdb20e0f1504e96f5c9e2c37b478cbe93ced62b479d17e7dae`,
+  4,982,310 bytes, mtime 10:42:06.186, 477 tests. Evidence captured on that or
   earlier HAPs is not a current-candidate gate result unless re-run above.
 - Host used for the T5 / draft / timed work: isolated 3093 runtime
   `%TEMP%\dsh-native-p205` (no real API key).
@@ -36,6 +35,7 @@ of the P2-04 / P2-05 / P1-05 / P2-06 acceptance boxes may be ticked from it.
 | T5 unknown content block | `p2-06-t5-unknown-block-page1.xml` | `--unknown` variant `session-812a41f1…` loaded page 1 (360 events / 60+60, 40 ms) and rendered `未知内容` + `[暂不支持的内容块：p206-unknown-block]`; the raw payload string did not appear and there was no crash. Only page 1 was checked. |
 | P1-05 max system font | `p1-05-font145-shell.xml`, `p1-05-font145-keyboard-draft.xml`, `p1-05-font-restored-draft.xml` | System font “特大” (1.45 on this emulator) with keyboard closed/open: shell, TextArea, send button, and draft footer stayed on-screen; draft `FontCur145` was `10 字 · 草稿仅本次运行（未开启本机保存）`. After restoring “标准”, the draft was still present. Only portrait 440vp at 1.45 was covered here. |
 | P2-04 Ctrl+Enter | `p2-04-ctrl-enter-sent.xml` | After `uitest uiInput keyEvent 2072 2054` (Ctrl then Enter), UI showed the sent `CtrlEnterSmoke` user bubble and a Host prompt log with 15 chars; the Host has no API key so the following model call failed as expected. The plain-Enter attempt inserted a newline. No physical keyboard was tested. |
+| P1-05 sensor rotation on fc1397c | `p1-05-rotation-ledger.txt`, `p1-05-rotation-landscape-list.xml`, `p1-05-rotation-landscape-draft.xml`, `p1-05-rotation-portrait-return.xml`, `p1-05-rotation-dms.txt`, `p1-05-rotation-hilog.txt` | After adding `orientation: auto_rotation`, emulator rotation actually changed DMS from rotation 0 (440x744) to 90 (2232x1320) and the app's dump coordinates showed the landscape layout. In landscape the filtered list showed 55f; the 55f history showed header/events/composer/send within 1320px height, accepted draft `ROT20`, and the draft survived rotation 90→180→270→0 (portrait return). Before the config change repeated emulator rotation commands left DMS at 0. Only one light session at standard font was tested; keyboard-open landscape, 1.45+rotation, foldable widths, TalkBack and per-orientation scroll anchor remain untested. |
 | P1-05 rapid draft/anchor switching on f237 | `p1-05-switch-loop-ledger.txt`, `p1-05-switch-loop-A11.xml`, `p1-05-switch-loop-B10.xml` | 21 visits across two light sessions (20 transitions = 10 A→B→A round trips): every visit re-read the exact TextArea text (A: 0→11 `a`; B: 0→10 `b`), confirmed the top message anchor (`P204pendingcheck` / `CtrlEnterSmoke`), appended exactly one ASCII char, and returned to the list. Counts stayed 20 (A) and 22 (B); no message was sent. This was portrait 440vp/default font with non-scrolled light sessions, so it does not prove T5 scrolled-anchor isolation, other widths, fonts or TalkBack. |
 | T4 write freeze on f237 | `p2-06-t4-write-freeze-f237.xml` | With the Host stopped and draft `FreezeRO17` present, the read-reconnect banner showed; the send Button was disabled (`enabled=false` in the dump) and Ctrl+Enter showed `实时通道正在重连，暂时不能发送；草稿已保留，恢复后请再确认发送。` while the draft stayed. This was the first subsequent Host restart that produced the 401 row below, not a successful recovery. |
 | T4 401 / re-pair on f237 | `p2-06-t4-401-connect-page.xml`, `p2-06-t4-401-re-paired.xml`, `p2-06-t4-401-hilog.txt` | After stop/start of the same isolated 3093 runtime, the next auth check logged `phase=unauthorized status=401`; no further read reconnect attempts followed. The app cleared its stale credential, showed `登录状态已失效，请重新申请配对以继续。`, issued a one-time pairing request approved via owner-rpc, and returned to session 55f connected after re-pair. Draft `FreezeRO17` was not present after the re-pair flow. This is one 401 path only; 403 was not exercised. |

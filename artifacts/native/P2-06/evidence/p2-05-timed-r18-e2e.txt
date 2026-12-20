@@ -1,0 +1,8 @@
+[p205] plugin p205-test-trigger ready; origin=http://2.0.1.2:3093; mode=manual; rounds=timed
+[p205] MANUAL opened session=session-9b87fda1-7eea-459c-8246-1c3397a7dc90; waiting 120000ms before trigger
+[p205] MANUAL waiting for the device app to answer timed; or for its 8s Host deadline (trigger 784714eb); wait timeout 180000ms
+[p205] PASS timed: device answer reached the Host (shape valid; custom text not printed)
+
+{ "ok": true, "mode": "manual", "origin": "http://2.0.1.2:3093", "sessionIdPrefix": "session-", "note": "manual mode does not open $events; wire-frame checks are performed by the device app, this script verifies the plugin-settled Host outcome", "rounds": [ { "round": "timed", "event": "user-questions/request", "pluginPhase": "settled", "answerShape": { "answerCount": 1, "ids": [ "p205-timed" ], "selectedCounts": [ 1 ], "customPresent": [ false ] }, "elapsedMs": 11836 } ] }
+
+exit code 0; captured from the completed background job.

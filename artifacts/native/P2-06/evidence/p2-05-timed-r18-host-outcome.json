@@ -1,0 +1,18 @@
+{
+    "id":  "784714eb-3792-47a0-b819-e0d39f3a413a",
+    "kind":  "question",
+    "variant":  "timed",
+    "phase":  "settled",
+    "startedAt":  1797741976248,
+    "elapsedMs":  11836,
+    "outcome":  {
+                    "answers":  [
+                                    {
+                                        "id":  "p205-timed",
+                                        "selected":  [
+                                                         "P2-05 Timed A"
+                                                     ]
+                                    }
+                                ]
+                }
+}

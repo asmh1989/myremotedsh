@@ -1,6 +1,6 @@
 # Native workspace — current status
 
-更新：2026-12-20 18:21 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
+更新：2026-12-20 18:28 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
 [原生工作台开发手册](native-workspace.md)为准，逐项证据以
 [原生验收台账](native-acceptance.md)和 `artifacts/native/P2-06/` 为准。
 
@@ -9,21 +9,18 @@
 | 项 | 当前状态 |
 |---|---|
 | Native 工作台 | 仍是实验预览；默认入口仍是官方 Web，保留手动回退 |
-| 当前候选 | MF-2 candidate（作者自测，未独立验收；不升级 P2-04 / P2-06 验收） |
-| 当前应用源码 | `ba2990d`（在 `b977e2d` 上经只读代码复核修正并再修两项：`36ee20a` + `ba2990d`） |
-| 当前 HAP | `9731dd8aef5edbc0be58db14c6c5ae5a74237f7bc994576420342d862bd0f455`，5,160,631 B，安装在 16:24:36.153 |
-| 纯逻辑测试 | 521 通过 / 0 失败 / 0 跳过 |
-| 16:51 补证 | 最终 HAP 上已设备捕捉 `unconfirmed` 窗口、`待确认` 按钮 `enabled=false`、聚焦后 Ctrl+Enter 与 Host 计数；仍是作者自测，不是独立验收 |
-| 17:02 补证 | 同一 HAP 上经“离开→继续上次会话”完成同进程页面重挂；history 前恢复 `unconfirmed`、Button `enabled=false`，Host 13 个 rpcId 各 1；作者自测 |
-| 17:07 补证 | 关闭“本机保存”并清旧库后，同进程页面重挂仍靠内存恢复 `unconfirmed`（Button `enabled=false`）；Host 14 个 rpcId 各 1；作者自测 |
-| 17:12 补证 | 保存 ON 时 1001 字草稿超过 journal 预算，footer 明示“未保存”；点 Send 被预检拒绝、无新 prompt，Host human14 不变；清除后文本为空；作者自测 |
-| 17:15 补证 | A3 改字再改回：unconfirmed 期间实际改字/删回原 26 字，Send 仍禁用；history 对账后提示“已回读确认”，但新版本正文未被清空；Host human15、15 个 rpcId 各 1；作者自测 |
-| 17:18 补证 | A5 普通 A/B 会话切换：两个会话各存一份草稿，来回切换只显示本会话草稿；清除后不复活；两次 Host 计数均未变；作者自测 |
-| 17:34 独立审查 | `ba2990d` 被独立只读复核指出 F1/F4（即 D1/D2）等 HIGH 状态机缺陷；候选不能验收，修复/复审中 |
+| 当前候选 | MF-2 candidate（源码 `1747876`，作者自测并代码复审；**未独立验收，不升级 P2-04 / P2-06 验收**） |
+| 当前应用源码 | `1747876`（在 `ba2990d` 基础上修复 D1/D2/F2/F3/F5；之后只有 docs/证据提交至 `24ec4b1`） |
+| 当前 HAP | `964626BD8391E8D1EF2A21875FC3E3D109A47F5C1E6CD60470DAFE7D2A537A0B`，5,209,367 B，18:20:01 构建；安装后 app PID 2546（Host PID 6344） |
+| 纯逻辑测试 | **550 通过 / 0 失败 / 0 跳过** |
+| 最新自动 A3 | 18:21 在当前 HAP 上：18 检查通过，human21→22，恰好 1 新 rpcId，自动清除；作者运行非独立验收；见 §18:21 |
+| 仍开放 | D1 真实进程死亡/cleanup 未落盘可 conservative `unconfirmed`；D2 ledger 仅进程内；无动态 page harness/独立验收；A1–A5 未整体通过 |
+| 旧候选 `ba2990d` 证据（16:51–17:18，仅历史） | `9731dd8a…` / 5,160,631 B、521 tests 与该候选上的 A2/A3/A5 手证仍仅属于旧候选，见下方历史段；不得追认到当前 HAP |
+| 17:34 独立审查 | `ba2990d` 被独立只读复核指出 F1/F4（即 D1/D2）等 HIGH 状态机缺陷；之后由 `abab13d`、`2e04288`、`bf6f5d1`、`1747876` 逐项修复/复审（详见下） |
 | 17:44 复审/修复候选 | `abab13d`：F2 关闭；D1/D2 原序列已修，但 disposed/跨页残留未闭；F3/F5 未修；533 tests；未构建新 HAP |
 | 18:00 F3/F5 复核 | 提交 `2e04288`：F3（同页/重挂 tombstone R1）与 F5 经独立复审关闭；D1/D2 disposed/跨页残留仍开放；539 tests；未构建新 HAP |
 | 18:10 D2 跨页桥 | 提交 `bf6f5d1`：same-process 跨页移除回执（disposed 收据 + live 未载入 guard）经独立复审关闭；账本仅进程内；D1 disposed 残留仍在；547 tests；未构建新 HAP |
-| 18:13 新 HAP 自动 A3 | HEAD `3e573e3` 新建 HAP `A4BEA221…` / 5,205,286 B；安装后新 app PID 27986；自动场景 18 检查通过，human20→21、恰好 1 新 rpcId，结束自动清除；作者运行非独立验收 |
+| 18:13 新 HAP 自动 A3 | HEAD `3e573e3` 新建 HAP `A4BEA221…` / 5,205,286 B；安装后新 app PID 27986；自动场景 18 检查通过，human20→21、恰好 1 新 rpcId，结束自动清除；作者运行非独立验收；已被 18:20 候选超越 |
 | 18:20 D1 修复 + 最新 HAP | 提交 `1747876`：D1 同进程 disposed 残留关闭（只把未 dispatch 的 posting 置 failed）；新 HAP `964626BD…` / 5,209,367 B，app PID 2546；自动 A3 18 检查通过 human21→22；550 tests；真实冷启动残余仍 OPEN |
 | 整体发布验收 | **NOT ACCEPTED**；原生实验预览，不能切换默认 |
 
@@ -57,7 +54,7 @@
 
 **18:21 round-10：D1 disposed 同进程路径关闭 + 最新 HAP**：独立复审确认原 D1 残余（A 发送 marker 保存未决、B 的已排队快照包含 A、离开页面后 dispose）在同进程重挂中关闭。修法不敢把所有 `posting` 置 failed——posting 也可能已 dispatch 在飞；新增 `dispatchedComposerRequestIds`，`dispatchComposerPrompt` 在 `sdk.call` 前记录 requestId，`aboutToDisappear` 只把未 dispatch 的 posting 经 pure `failUndispatchedPostingSends` 置 failed（保正文/版本/附件标记，仅显式重试），随后才 remember/flush。已在飞请求保持保守，不会重复发。**提交 `1747876`**（4 files，222+，550 pass / 0 fail / 0 skipped；两个独立复审均无新安全回归）。并重建**最新候选 HAP**：源 HEAD `1747876`（构建 18:20:01，BUILD SUCCESSFUL 12 s 916 ms），SHA-256 `964626BD8391E8D1EF2A21875FC3E3D109A47F5C1E6CD60470DAFE7D2A537A0B`，5,209,367 B；安装成功、新 app PID 2546。自动 A3 再次 exit0 / 18 checks：human21→22，恰好新增 1 rpcId `889bf2ad-34b2-40af-8078-5633ed393144`，事件 209，结束自动清除；之后 inspect 空 TextArea、保存 ON、发送 disabled。**仍开放：真实进程死亡（内存丢失、cleanup 未落盘）仍会 unconfirmed；D2 ledger 仅进程内；A1–A5 未整体验收，非独立验收。** 详见 [`2026-12-20-mf2-r10-new-candidate-run.md`](../artifacts/native/P2-06/reviews/2026-12-20-mf2-r10-new-candidate-run.md)；`A4BEA221…` 是旧候选，不包含 D1 修复，旧证据不得追认。
 
-## MF-2 candidate 做了什么（作者自测，MF-2 仍未关闭）
+## 旧候选 `ba2990d`：当时的修复与设备证据（历史，不适用于当前 HAP）
 
 源码 `ba2990d`（`b977e2d` 的初版修复 + 复核修正 `36ee20a` / `ba2990d`）。首条可复现
 失败测试在 `79902a4`；最终树 `node --test tests/unit/*.test.ts` 为 **521 pass / 0 fail /
@@ -224,7 +221,7 @@
 
 ## 下一步（按优先级，沿原计划）
 
-1. **MF-2 仍是开放阻断项，先修独立复核缺陷**：F2、F3（含重挂 R1）、F5 已确认关闭；D2 same-process 跨页回执桥（`bf6f5d1`，547 tests）已确认关闭，但 ledger 仅进程内存（进程死亡后仍丢 accepted 确认）。F2、F3（含重挂 R1）、F5 已确认关闭；D2 same-process 跨页回执桥（`bf6f5d1`，547 tests）已确认关闭，但 ledger 仅进程内存（进程死亡后仍丢 accepted 确认）；D1 disposed 同进程路径由 `1747876` 关闭（550 tests），但真实进程死亡、cleanup 未落盘仍可能 unconfirmed。**已重建最新候选 HAP `964626BD…`（18:20，源 HEAD `1747876`），并在其上完成自动 A3 冒烟（18:21，见上）；下一轮补受影响时序与设备验证，旧 HAP 证据不追认。**已做的 A2 冷启动、同进程页面重挂与
+1. **MF-2 仍是开放阻断项，先修独立复核缺陷**：F2、F3（含重挂 R1）、F5 已确认关闭；D2 same-process 跨页回执桥（`bf6f5d1`，547 tests）已确认关闭，但 ledger 仅进程内存（进程死亡后仍丢 accepted 确认）；D1 disposed 同进程路径由 `1747876` 关闭（550 tests），但真实进程死亡、cleanup 未落盘仍可能 unconfirmed。**已重建最新候选 HAP `964626BD…`（18:20，源 HEAD `1747876`），并在其上完成自动 A3 冒烟（18:21，见上）；下一轮补受影响时序与设备验证，旧 HAP 证据不追认。**已做的 A2 冷启动、同进程页面重挂与
     关闭保存的纯内存路径已有 16:51 / 17:02 / 17:07 作者补证，但仍需补 A1
     写入失败/标记落盘后未发请求退出、A3 乱序/晚到（17:15 只覆盖编辑改回子例）、
     A4 附件与 A5 其余（旧快照、20 条/配额边界、退出再配对，以及 pending/附件/

@@ -492,6 +492,10 @@ export struct NativeWorkspacePage {
   @State historyOlderLoading: boolean = false;
   @State historyOlderError: string = '';
   @State historyVersion: number = 0;
+  // P1-05 foreground anchor fix: bumped when a full loadHistory() replaced
+  // historyEntries. ConversationView watches it and re-applies the reader's
+  // reading intent (bottom/auto-follow, pinned anchor, or pending anchor).
+  @State historyReloadVersion: number = 0;
 
   // P2 (pull-forward): live conversation reader (session/follow + assistant-stream)
   @State convLiveState: string = 'off';
@@ -4949,6 +4953,10 @@ export struct NativeWorkspacePage {
       this.historyPages = 1;
       this.historyLoaded = true;
       this.applyHistoryView(extractHistoryView(page.records));
+      // The reload has replaced the history window under a possibly still
+      // mounted ConversationView: tell it to re-apply the preserved reading
+      // position (auto-follow bottom / anchor / pending) now.
+      this.historyReloadVersion += 1;
       hilog.info(DOMAIN, TAG, 'native history loaded: events=%{public}d pages=1 hasMore=%{public}s elapsedMs=%{public}d',
         page.records.length, String(page.hasMore), this.historyElapsedMs);
       // P2: start the read-only live follow only after the first page loaded.
@@ -8219,6 +8227,7 @@ export struct NativeWorkspacePage {
               ? `还有更早的消息未加载（已加载 ${this.historyEventCount} 条事件；第 ${this.historyPages} 页）。`
               : `已到最早：共 ${this.historyPages} 页、${this.historyEventCount} 条事件（隐藏 ${this.historyHiddenCount} 条控制/上下文事件）。`,
             updateTick: this.convTick,
+            historyReloadVersion: this.historyReloadVersion,
             onAnchorChange: (sessionId: string, anchor: ReadingAnchor | null) => {
               this.storeReadingAnchor(sessionId, anchor);
             },

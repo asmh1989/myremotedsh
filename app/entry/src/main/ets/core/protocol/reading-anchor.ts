@@ -169,6 +169,44 @@ export function planReadingAnchorRestore(
   };
 }
 
+export type ReadingResumeKind = 'bottom' | 'key' | 'pending';
+
+export interface ReadingResumePlan {
+  readonly kind: ReadingResumeKind;
+  /** Row index for kind 'key', or the last row for kind 'bottom'; -1 otherwise. */
+  readonly index: number;
+  /** vp to scroll past the start-aligned row (kind 'key' only). */
+  readonly offset: number;
+}
+
+/**
+ * P1-05 foreground-resync resume (a full history reload while the live
+ * ConversationView may still be mounted). The list content is replaced under
+ * the same view instance, so the viewport can fall back to its top even though
+ * auto-follow / the reader's anchor were intact. Resume from the reading intent
+ * that was active before the reload:
+ * - auto-follow (the reader was at the bottom) always wins -> bottom. A stale
+ *   anchor left while auto-following must never drag the reader upward.
+ * - a pinned anchor present in the freshly reloaded window -> that key+offset.
+ * - a pinned anchor whose key is not in the (usually newest-only first) window
+ *   -> 'pending': the existing bounded pendingAnchor path waits for the widened
+ *   follow snapshot and never guesses top or bottom.
+ */
+export function planReadingResume(
+  keys: string[],
+  anchor: ReadingAnchor | null,
+  autoFollow: boolean,
+): ReadingResumePlan {
+  if (autoFollow || anchor === null || anchor.key.length === 0) {
+    return { kind: 'bottom', index: keys.length - 1, offset: 0 };
+  }
+  const restore: ReadingAnchorRestorePlan = planReadingAnchorRestore(keys, anchor);
+  if (restore.kind === 'key') {
+    return { kind: 'key', index: restore.index, offset: restore.offset };
+  }
+  return { kind: 'pending', index: -1, offset: 0 };
+}
+
 /**
  * Older-page prepend compensation: the same key is now at a larger index.
  * Align it with the saved relative offset and keep auto-follow off. If the

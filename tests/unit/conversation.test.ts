@@ -299,6 +299,62 @@ test('P2-05a: tool states are explicit: running while streaming, canceled after 
   assert.equal(toolStateLabel('something-else'), '未知');
 });
 
+test('P2-05 R46: Host tool/result isError · ABORTED maps to canceled (not error), keeps its result and pairs by callId', () => {
+  const canceled = buildConversation([
+    e({
+      seq: 54, kind: 'tool-call', speaker: '工具调用 · pwsh', text: '{"command":"sleep 30"}',
+      detail: 'call_aborted', toolCallId: 'call_aborted', tone: 'tool',
+    }),
+    e({
+      seq: 55, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'Error: tool call aborted',
+      detail: 'isError · ABORTED', toolCallId: 'call_aborted', tone: 'error',
+    }),
+  ]);
+  const tool = canceled.items[0].tool!;
+  assert.equal(tool.state, 'canceled');
+  assert.equal(tool.resultIsError, true);
+  assert.equal(tool.hasResult, true);
+  assert.equal(tool.resultDetail, 'isError · ABORTED');
+  assert.equal(tool.result, 'Error: tool call aborted');
+  assert.equal(toolStateLabel(tool.state), '已取消');
+
+  // Other isError codes remain the generic error state.
+  const failed = buildConversation([
+    e({
+      seq: 56, kind: 'tool-call', speaker: '工具调用 · read', text: '{"path":"missing"}',
+      detail: 'call_failed', toolCallId: 'call_failed', tone: 'tool',
+    }),
+    e({
+      seq: 57, kind: 'tool-result', speaker: '工具结果 · read', text: 'not found',
+      detail: 'isError · FS_NOT_FOUND', toolCallId: 'call_failed', tone: 'error',
+    }),
+  ]);
+  assert.equal(failed.items[0].tool!.state, 'error');
+
+  // Group counts use the same five-state model: an aborted call is 已取消, not 失败.
+  const grouped = groupConversationItems(buildConversation([
+    e({
+      seq: 58, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'sleep 30',
+      detail: 'call_stop', toolCallId: 'call_stop', tone: 'tool',
+    }),
+    e({
+      seq: 59, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'Error: tool call aborted',
+      detail: 'isError · ABORTED', toolCallId: 'call_stop', tone: 'error',
+    }),
+    e({
+      seq: 60, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'hostname',
+      detail: 'call_ok', toolCallId: 'call_ok', tone: 'tool',
+    }),
+    e({
+      seq: 61, kind: 'tool-result', speaker: '工具结果 · pwsh', text: 'SUN-T1',
+      detail: '', toolCallId: 'call_ok', tone: 'tool',
+    }),
+  ]).items);
+  assert.equal(grouped.length, 1);
+  assert.equal(grouped[0].summary, '已取消 1 · 完成 1');
+  assert.equal(grouped[0].items[0].tool!.state, 'canceled');
+});
+
 test('P2-05a MF-1: real turnRunning marks pending tools running when text streaming is false, and page wires composerTurnRunning into ConversationView', () => {
   const call = e({
     seq: 60, kind: 'tool-call', speaker: '工具调用 · pwsh', text: '{"command":"slow"}',

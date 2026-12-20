@@ -102,6 +102,19 @@ function withTool(item: ConversationItem, tool: ConversationTool): ConversationI
 }
 
 /**
+ * P2-05: a user-stop while a tool is running is observed from the real Host as
+ * a tool/result with isError=true and error.code ABORTED. Its history detail is
+ * the structured `isError · ABORTED`, not an unmatched call plus a notice, so
+ * it must still show the distinct canceled state instead of a generic failure.
+ */
+function toolResultState(isError: boolean, detail: string): ConversationToolState {
+  if (!isError) {
+    return 'success';
+  }
+  return detail === 'isError · ABORTED' ? 'canceled' : 'error';
+}
+
+/**
  * Build the conversation rows. A transient streaming assistant row is appended
  * only when the live text is not already present in the final message rows
  * (the follow snapshot/event may arrive before the stream end frame).
@@ -189,6 +202,7 @@ export function buildConversation(
         }
       }
       const isError: boolean = entry.tone === 'error' || entry.detail === 'isError' || entry.detail.startsWith('isError · ');
+      const resultState: ConversationToolState = toolResultState(isError, entry.detail);
       if (target >= 0) {
         const old: ConversationItem = items[target];
         if (old.tool !== null) {
@@ -198,7 +212,7 @@ export function buildConversation(
             resultDetail: entry.detail,
             resultIsError: isError,
             hasResult: true,
-            state: isError ? 'error' : 'success',
+            state: resultState,
           });
         }
         continue;
@@ -214,7 +228,7 @@ export function buildConversation(
           resultDetail: entry.detail,
           resultIsError: isError,
           hasResult: true,
-          state: isError ? 'error' : 'success',
+          state: resultState,
         },
       );
       items.push(resultItem);
@@ -239,11 +253,13 @@ export function buildConversation(
     noticeCount += 1;
   }
 
-  // P2-05a: explicit tool states. A call with a result is success/error. An
-  // unmatched call is running only while the live stream is active; a later
-  // aborted notice marks it canceled; interrupted/other idle pending rows stay
-  // unknown (never falsely reported as completed). Keys include the state so
-  // ForEach rebuilds a tool row when its state changes (e.g. running -> success).
+  // P2-05a: explicit tool states. A call with a result is success/error, except
+  // a structured ABORTED error result (user Stop during a running tool) which
+  // is canceled. An unmatched call is running only while the live stream is
+  // active; a later aborted notice marks it canceled; interrupted/other idle
+  // pending rows stay unknown (never falsely reported as completed). Keys
+  // include the state so ForEach rebuilds a tool row when its state changes
+  // (e.g. running -> success or running -> canceled).
   for (let index: number = 0; index < items.length; index++) {
     const item: ConversationItem = items[index];
     if (item.kind !== 'tool' || item.tool === null || item.tool.hasResult) {

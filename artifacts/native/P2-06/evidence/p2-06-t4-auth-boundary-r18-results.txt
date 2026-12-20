@@ -1,0 +1,13 @@
+P2-06 T4 raw HTTP auth boundary on r18 current Host (3093) — raw probe results
+All requests: POST JSON-RPC /api/session/list or /api/session/create; valid owner cookie obtained from owner-url; cookie not recorded.
+A same-origin list valid-cookie -> 200 result.ok true
+B valid-cookie Origin=https://evil.example Sec-Fetch-Site=cross-site list -> 403 body "forbidden"
+C valid-cookie no Origin, no Sec-Fetch-Site list -> 200 result.ok true
+D same-origin no-cookie list -> 401 body "unauthorized"
+E valid-cookie Origin=https://evil.example Sec-Fetch-Site=cross-site create -> 403 body "forbidden" (no session made)
+F valid-cookie no Origin, no Sec-Fetch-Site create -> 200 result.ok true sessionId session-c6a99749-de0f-4e58-95c6-dba6e19ea108 (one session added; count 17→18)
+G same-origin valid-cookie list after -> 200
+H valid-cookie Origin=https://evil.example Sec-Fetch-Site=same-origin list -> 403 body "forbidden"
+I valid-cookie same-Origin Sec-Fetch-Site=cross-site list -> 403 body "forbidden"
+J valid-cookie no-Origin Sec-Fetch-Site=cross-site list -> 403 body "forbidden"
+No cookie/Origin credential was written to evidence. Raw status/text captured before; list bodies saved only as 200-char prefixes in results.json.

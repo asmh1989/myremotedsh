@@ -1,0 +1,62 @@
+[
+  [
+    "A same-origin list valid-cookie",
+    {
+      "status": 200,
+      "ok": true,
+      "error": null,
+      "bodyPrefix": "{\"type\":\"server-response\",\"rpcId\":\"fe3bfbf7-8775-4c2b-b0f4-b63e3b27e4c0\",\"result\":{\"ok\":true,\"value\":{\"items\":[{\"sessionId\":\"session-81520353-66be-44c1-ad7f-a22fc469e642\",\"updatedAt\":1797742862740,\"ag"
+    }
+  ],
+  [
+    "B valid-cookie cross-site Origin list",
+    {
+      "status": 403,
+      "error": null,
+      "bodyPrefix": "forbidden"
+    }
+  ],
+  [
+    "C valid-cookie no-Origin list",
+    {
+      "status": 200,
+      "ok": true,
+      "error": null,
+      "bodyPrefix": "{\"type\":\"server-response\",\"rpcId\":\"59f73d8a-16b3-4bf4-b066-0b35817f4baa\",\"result\":{\"ok\":true,\"value\":{\"items\":[{\"sessionId\":\"session-81520353-66be-44c1-ad7f-a22fc469e642\",\"updatedAt\":1797742862740,\"ag"
+    }
+  ],
+  [
+    "D same-origin no-cookie list",
+    {
+      "status": 401,
+      "error": null,
+      "bodyPrefix": "unauthorized"
+    }
+  ],
+  [
+    "E valid-cookie cross-site Origin create(write)",
+    {
+      "status": 403,
+      "error": null,
+      "bodyPrefix": "forbidden"
+    }
+  ],
+  [
+    "F valid-cookie no-Origin create(write)",
+    {
+      "status": 200,
+      "ok": true,
+      "error": null,
+      "bodyPrefix": "{\"type\":\"server-response\",\"rpcId\":\"42fa96a2-bfd3-4c7f-943d-3527042b8561\",\"result\":{\"ok\":true,\"value\":{\"sessionId\":\"session-c6a99749-de0f-4e58-95c6-dba6e19ea108\",\"agentPreset\":\"standard\"}}}"
+    }
+  ],
+  [
+    "G valid-cookie same-origin list after",
+    {
+      "status": 200,
+      "ok": true,
+      "error": null,
+      "bodyPrefix": "{\"type\":\"server-response\",\"rpcId\":\"b51fc25b-8fb5-47dd-a2fe-337f052a55a8\",\"result\":{\"ok\":true,\"value\":{\"items\":[{\"sessionId\":\"session-c6a99749-de0f-4e58-95c6-dba6e19ea108\",\"updatedAt\":1797743485373,\"ag"
+    }
+  ]
+]

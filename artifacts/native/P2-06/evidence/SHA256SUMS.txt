@@ -336,6 +336,9 @@ af46d64a37d507f7eda0e23276b1b722401ddf5403f60d92e6e9b91fe137130a  p2-06-t4-403-f
 0ea634d39ced6f41be7c6eaea1123266471efa7c02fbba87f3205fefcbd947bf  p2-06-t4-403-ledger.txt
 2fe1d105bddb05e64f2a9abe377f99fb902b3540e52b062c2996498a01245f4a  p2-06-t4-403-recovered.png
 edffc441460c66d2461bde68ca9293060dbb77a9508100c1496757bd3affde24  p2-06-t4-403-recovered.xml
+7bfff45a1e4f9c50f5bd1e11aa528cae64baa2f4d15dcea151996cd3a699cf00  p2-06-t4-auth-boundary-r18-ledger.txt
+f601d00f8ff03e24551c80157418cc6cae7355d74a097f3f651ffb1318f4aa74  p2-06-t4-auth-boundary-r18-results.json
+d1cba6de2c2490dc28d23dff157bb19dc77474ed48003ce2e4fb36f6ddb56482  p2-06-t4-auth-boundary-r18-results.txt
 1c99a5a9fc02c2b750339d4b630839817dfa05372b32498fb0e80b4b1253ca0e  p2-06-t4-auth-expired-after-restart-current.xml
 4996db3a06074bfee0c222bdcacfd60f156eae8ad6475c16f681be2b3932cb80  p2-06-t4-auth-repaired-current.xml
 8d601b7b75ffb0f3a0ffeb48694dc4cf4f5f61ec5ba8f0c880266bb6993c0417  p2-06-t4-fg1-disconnected.xml

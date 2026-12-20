@@ -137,6 +137,14 @@ d183da7e8b9af1ea809867810d2bf5bfbde81551b3e814ebc6a0d20f560f1bdc  p1-05-r18-anch
 8e1158a80070bc2a2fa47d1fde178c1081b9ed91382e5f5305d51edf7ac73dd7  p1-05-r18-anchor-foreground-before.xml
 f31c04733b6b27105bc0e2bdc7ef12d8d177c920595f6204e6d03061c6770960  p1-05-r18-anchor-foreground-ledger.txt
 da17924657f1beab8c8ab8c5552244288cf6f825c2b85323f7bc77c86f1fefda  p1-05-r18-anchor-foreground-times.txt
+ab5aa61c663e1e262c6980370e6967ef85c3df767df5449e631dd03c6145e21d  p1-05-r18-anchor-hostpause-01-after-suspend.xml
+ea005d5d1b6e75ce6959f971cb588961145eacf4e06e174f4a31e4405d80d746  p1-05-r18-anchor-hostpause-02-refresh-loading.xml
+c32cb00ddd44b37064ccfbbf35306cf361608fdd70744b6d0c14eb4e8e05d92a  p1-05-r18-anchor-hostpause-03-retry-banner.xml
+fb5545628960dbaf8993e273e15aef5c479bbfe0dc83367663b9adb2b2d57c07  p1-05-r18-anchor-hostpause-04-recovered-banner.xml
+2a401e1492a3ec134dd04d8df760784a5bbbf50fe15ce1608c4a4d179c20cec7  p1-05-r18-anchor-hostpause-05-after.png
+dcfb93c037f9e0772e7a0813326ffd3525a5a7140289bbc1baae5ee82e94b126  p1-05-r18-anchor-hostpause-05-after.xml
+fae1db384fc51059f6d0c78078e8370fe4591b0caff02bf0c3adaaa043ae8e73  p1-05-r18-anchor-hostpause-ledger.txt
+46d79514ca95e30d628a44ec1789d0300d37193a446e5c933b85767205d820eb  p1-05-r18-anchor-hostpause-times.txt
 b8f4c9502706fb27a31d263d8663405353154033c7e5e3291c99bde0fe96cfba  p1-05-r18-darkfont-baseline.xml
 ade3748fc5987209d1eac3040116bea0a3e4f521f2e50532e63b4e652d3d1b1b  p1-05-r18-darkfont-font145.png
 c5ad4aab81f7cb83022f2bb51bbdc6722db9949d201e15fe640ddda28b7da5ae  p1-05-r18-darkfont-font145.xml

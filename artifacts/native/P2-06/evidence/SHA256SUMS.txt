@@ -399,6 +399,14 @@ d3af3a12d7324965ac3b178e0bd6fcdbf94b27108d7e93c6efbb84dfd704a1cd  p2-06-t5-page1
 8138be27b5c9b8270498fa3cb511d8d7ab1c3c87929556c098f5e1dd373a5a93  p2-06-t5-page9-3005-final.xml
 71065c04697bd3a16e3f7fc7eb160fbdb7b788862262766c32e656ae4dcaea5d  p2-06-t5-round1-earliest.xml
 45711c1a84b5ce97e347d43c96a8b49d12c08435fc9fbf1ba43c3bb0fc85b554  p2-06-t5-unknown-block-page1.xml
+47cf3f23a8a07a4c1fee29b449f876be7451fa1e790d780797828f3464a3b51d  p2-06-t5-unknown-block-r34-generator.cjs
+65c8cba2ce27cec96000a7d01ab9c1ee95dd3b962276afbdd244f524893d1ee4  p2-06-t5-unknown-block-r34-ledger.txt
+71ae64f4028a587991884fcea96e03e7516c2310dbd77a0f135b37862aab29c6  p2-06-t5-unknown-block-r34-list-after.xml
+654c98d3faefa2edbfd023d5ed18ad6c03aa904c15b19ac8fdb6e09e182b6dab  p2-06-t5-unknown-block-r34-list-filtered.xml
+52888c58bc87a717c04af11da54058ee29a8100146dfa90753d3bc8ee24a07db  p2-06-t5-unknown-block-r34-session.json
+9c86576b929fe29b5923c329be61f6f34f54d3355d2b6dd8cbbd50d4a9287611  p2-06-t5-unknown-block-r34-valid.png
+bc28752e9415df5d5f53af25e3000a5ecddd1ac9ea26171fcf00b05f870b7b1a  p2-06-t5-unknown-block-r34-valid.xml
+f24233373aae8b3d55f6a056bdf9dec3465765ed31fc61da0ed341383a7c09c4  p2-06-t5-unknown-block-r34-valid-response.json
 4d4dda9823359db7b8fb452ff17c58c546f23a28b655669e24052f5cba87b394  p2-06-t5-unknown-event-r33-generator.cjs
 268e740a0ab4cbd68345a622219fcbf6343b1e797495e004a94f46101ed96bec  p2-06-t5-unknown-event-r33-ledger.txt
 b15a62440f57d5876225036ba64ea11c3b84bc9529d0b7a6aae8f0aa5e833a3d  p2-06-t5-unknown-event-r33-list-after.xml

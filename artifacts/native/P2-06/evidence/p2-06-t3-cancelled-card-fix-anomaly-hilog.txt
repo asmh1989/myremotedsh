@@ -1,0 +1,5 @@
+12-20 12:21:49.077  1415  1415 I A04215/WMSHierarchy: request top id: 67, 5
+12-20 12:21:49.077  1415  1415 I A04215/WMSHierarchy: onRaiseSceneToTop with persistentId:67
+12-20 12:21:49.077  1415  1415 I A04200/WINDOW: SCBSPVM: getSceneContainerSessionWithPersistentId from containerSessionList id: 67
+12-20 12:21:49.169  3268  3268 I A0d5a0/DshRemoteNative: native composer prompt: session=session-810cdb5b-3131-4147-8271-dae3231a6143 chars=8 images=0 requestId=bc17cf75-ba55-43c3-b75e-8c0e76839d95
+12-20 12:21:49.181  1415  1415 I A01b09/RECENT: RecentDockRefreshAlarm --> refresh recent dock: EntryAbility/com.asmh1989.dshremote/entry/0(persistentId: 67)(containerId: 4)

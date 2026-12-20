@@ -58,6 +58,7 @@ function hasFlag(name) { return argv.includes(name) }
 if (hasFlag('--help') || hasFlag('-h')) {
   console.log('Usage: node tools/native-p205/e2e-client.mjs [--runtime <dir>] [--owner-url-file <path>]')
   console.log('       [--control-port <n>] [--timeout-ms <ms>] [--no-observer] [--manual]')
+  console.log('       [--manual-pre-trigger-ms <ms>]')
   console.log('       [--rounds approval,question-select,question-text-skip]')
   console.log('Rounds: approval | approval-minimal | question | question-select | question-text-skip | question-freeform | timed | deadline')
   console.log('Read tools/native-p205/README.md. Secrets (owner URL/token/cookie) are never printed.')
@@ -69,9 +70,11 @@ const ownerUrlFile = arg('--owner-url-file', join(runtime, 'owner-url.txt'))
 const manual = hasFlag('--manual')
 const noObserver = hasFlag('--no-observer')
 const timeoutMs = Number(arg('--timeout-ms', manual ? '180000' : '15000'))
+const manualPreTriggerMs = Number(arg('--manual-pre-trigger-ms', '0'))
 const roundsArg = arg('--rounds', 'approval,question-select,question-text-skip')
 const workspaceDir = join(runtime, 'workspace')
 if (!Number.isFinite(timeoutMs) || timeoutMs < 1000) throw new Error('--timeout-ms must be a number >= 1000')
+if (!Number.isFinite(manualPreTriggerMs) || manualPreTriggerMs < 0) throw new Error('--manual-pre-trigger-ms must be a number >= 0')
 
 let controlPort = arg('--control-port')
 if (controlPort === undefined) {
@@ -1065,6 +1068,13 @@ async function runAuto(rounds) {
 
 async function runManual(rounds) {
   const sessionId = await createSession()
+  if (manualPreTriggerMs > 0) {
+    // A short-lived timed question (8s) would otherwise leave no time to open
+    // the newly created session in the device app. Announce the id, wait for
+    // the operator to open it, then fire the trigger.
+    console.error(`[p205] MANUAL opened session=${sessionId}; waiting ${manualPreTriggerMs}ms before trigger`)
+    await delay(manualPreTriggerMs)
+  }
   const summaries = []
   for (const round of rounds) {
     const trigger = await postTrigger(round.kind, sessionId, round.variant)

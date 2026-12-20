@@ -200,8 +200,10 @@ skip 为 `selected:[]` 且无 custom），不打印用户输入的文字。
    # 设备出现 2 题问题卡：单选一个选项；多选两个选项可再添自定义文字；每题可跳过
    node tools/native-p205/e2e-client.mjs --manual --rounds question-text-skip --timeout-ms 180000
    # 覆盖纯文字（单选清空、题面填 custom）与跳过；question-freeform 可测无选项题
-   node tools/native-p205/e2e-client.mjs --manual --rounds timed,deadline --timeout-ms 180000
-   # timed：8s 内点答；或不作答，等 Host 返回 {pending:true,callId}（不产生 continued 投影）
+node tools/native-p205/e2e-client.mjs --manual --rounds timed,deadline --timeout-ms 180000
+# 新会话需要先在设备上打开才能看到 8 秒倒计时；可加 --manual-pre-trigger-ms 30000，
+# 脚本先打印 session=<完整 sessionId> 并等待，再触发定时问题。
+# timed：8s 内点答；或不作答，等 Host 返回 {pending:true,callId}（不产生 continued 投影）
    # deadline：8s 内点答，或点“保持等待（不再超时）”后再答；不操作则 Host 报 ASK_TIMED_OUT
    ```
    `--manual` 只做 `POST /trigger` 并轮询 `/status`；设备未作答时一直等到 `--timeout-ms`。没有设备/未配对时它会超时，

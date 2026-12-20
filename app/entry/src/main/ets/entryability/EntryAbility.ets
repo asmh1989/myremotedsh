@@ -46,10 +46,12 @@ export default class EntryAbility extends UIAbility {
       hilog.info(DOMAIN, TAG, 'loadContent succeeded');
       this.refreshSafeAreas();
       try {
-        // P2-04a: keep the composer above the soft keyboard by resizing the
-        // page instead of panning the full-screen shell (and its top bar) up.
-        windowStage.getMainWindowSync().getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
-        hilog.info(DOMAIN, TAG, 'keyboard avoid mode set to RESIZE');
+        // P1-05: in the 440vp-high landscape viewport RESIZE leaves only about
+        // 218vp after the keyboard opens, pushing the whole composer out of the
+        // tree. OFFSET keeps the page full height and pans the focused TextArea
+        // above the keyboard in both orientations.
+        windowStage.getMainWindowSync().getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
+        hilog.info(DOMAIN, TAG, 'keyboard avoid mode set to OFFSET');
       } catch (error) {
         hilog.warn(DOMAIN, TAG, 'keyboard avoid mode setup skipped: %{public}s', JSON.stringify(error));
       }

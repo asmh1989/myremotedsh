@@ -180,3 +180,45 @@ done for this diff. The process-memory tombstone is still lost if the
 process dies while an edit is unsaved — the ordinary durability boundary.
 The D1/D2 disposed/cross-page residuals from the 17:44 review remain open.
 MF-2 stays OPEN; this is not formal acceptance and no box is ticked.
+
+## 18:10 round-8 re-review — D2 same-process cross-page bridge (commit `bf6f5d1`)
+
+Two independent read-only reviews examined the bridge. The test audit first
+found a fail-to-release window: a live page whose vault guard was not loaded
+yet calls `releaseQueueGuardAfterConfirmedRemoval`, gets `false`, and used to
+discard the verified accepted receipt. Fixed by recording the receipt via
+`reportComposerQueueRemoval` when the live helper returns false; a direct
+successful release records nothing, and the disposed path still only
+records. The final re-review includes that fallback.
+
+- `composer-memory.ts` now has a login-scoped, process-only ledger of
+  Host-confirmed queue removals and a listener registry. Only
+  `outcome.ok && accepted:true` with exact non-empty sessionId/rpcId can
+  record or apply.
+- `applyComposerQueueRemovals` releases only a durable same-session pending
+  with exact non-empty rpcId via `releaseQueuedSend` using that entry's
+  current attempt; the local `queued` guess is ignored. A second apply is a
+  no-op. A ledger entry is consumed only after the first listener returns
+  true: the page returns true only after state mutation, attachment settle,
+  remember and flush.
+- Page lifecycle: restore memory → attach listener → drain, then enable/load;
+  after `restorePersistedSendGuards` the load drains again; detach is first
+  in `aboutToDisappear`; the callback re-checks disposed and captured
+  loginTag. A disposed accepted receipt only reports the confirmation, never
+  touches its dead map or flushes stale state. All maps are cleared by
+  `forgetComposerMemory` and forgotten tags cannot register/report/drain.
+- **Verdict: D2 same-process cross-page residual closed**, including a page
+  already mounted before the disposed receipt and a live page whose guard is
+  only restored from the vault afterwards. No wrong-release or double
+  side-effect path was found. Full suite: **547 pass / 0 fail / 0 skipped**.
+
+Remaining boundaries recorded, not waived: the ledger is process memory
+only (a process death after the accepted receipt but before the vault is
+updated loses the confirmation; cold start can still load `unconfirmed`
+with the queue row gone); unmatched ledger entries persist until
+logout/process exit; after a confirmed removal the old draft can still be
+shown/sent (same as the earlier live removal semantics; UX decision not
+made); two simultaneously live page instances remain an untested assumption;
+page wiring tests are source-string checks and there is no dynamic page
+harness, HAP build, or device evidence. **D1/F4 disposed/cross-process
+residual remains open. MF-2 stays OPEN; not formal acceptance.**

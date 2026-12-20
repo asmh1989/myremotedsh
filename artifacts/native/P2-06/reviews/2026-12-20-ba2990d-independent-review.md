@@ -147,3 +147,36 @@ suite (533 pass, 0 fail, 0 skipped at that point). Verdict:
 
 This is a partial fix, not acceptance. The installed HAP and old device
 evidence remain `ba2990d`; no new build was made. MF-2 stays OPEN.
+
+## 18:00 round-7 re-review — F3/F5 and R1 (commit `2e04288`)
+
+Independent read-only re-review on `321aa85` plus the uncommitted F3/F5 diff:
+
+- **F3 edit-to-empty during a pending opt-in load — fixed in-page and after a
+  same-process remount, including remount while the load is still pending.**
+  The successful merge suppresses loaded base records for explicitly cleared
+  session ids; a newer non-empty overlay still wins, other sessions are
+  unaffected, and failed/token-invalidated loads retain the tombstones.
+- **R1 found mid-review and then closed**: the cleared-session tombstones
+  originally lived only in a page field and were lost if the page unmounted
+  before the load resolved. `ComposerMemorySnapshot.clearedSessions` now
+  carries a clone through remember/recall; the page restores it before the
+  new load, clears it after a successful merge, and later remember stores
+  the consumed empty list. `forgetComposerMemory` still blocks late remember
+  for that login. Fresh helper/memory regression tests cover remember →
+  recall → merge, clone isolation, retype wins, and forget isolation.
+- **F3 superseded-version drop** is correct at the reducer/page-call level:
+  only loaded drafts bound to an older superseded send are removed by exact
+  version; the current live version and its guard remain, and the later
+  reconciliation cannot make the old text sendable. The regression is a
+  helper-level synthetic sequence; the page's dynamic harness remains
+  absent.
+- **F5 attachment wording** is fixed by passing both wording variants into
+  `rehydrateComposerPendingForMount` and selecting by each entry's
+  `hadAttachments`; the old visible-session-dependent block is removed.
+
+Full suite: **539 pass / 0 fail / 0 skipped**. No device/HAP verification was
+done for this diff. The process-memory tombstone is still lost if the
+process dies while an edit is unsaved — the ordinary durability boundary.
+The D1/D2 disposed/cross-page residuals from the 17:44 review remain open.
+MF-2 stays OPEN; this is not formal acceptance and no box is ticked.

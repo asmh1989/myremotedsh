@@ -1,6 +1,6 @@
 # Native workspace — current status
 
-更新：2026-12-20 17:50 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
+更新：2026-12-20 18:00 +08（Asia/Shanghai）。这是当前进度的简洁入口；要求仍以
 [原生工作台开发手册](native-workspace.md)为准，逐项证据以
 [原生验收台账](native-acceptance.md)和 `artifacts/native/P2-06/` 为准。
 
@@ -21,6 +21,7 @@
 | 17:18 补证 | A5 普通 A/B 会话切换：两个会话各存一份草稿，来回切换只显示本会话草稿；清除后不复活；两次 Host 计数均未变；作者自测 |
 | 17:34 独立审查 | `ba2990d` 被独立只读复核指出 F1/F4（即 D1/D2）等 HIGH 状态机缺陷；候选不能验收，修复/复审中 |
 | 17:44 复审/修复候选 | `abab13d`：F2 关闭；D1/D2 原序列已修，但 disposed/跨页残留未闭；F3/F5 未修；533 tests；未构建新 HAP |
+| 18:00 F3/F5 复核 | 提交 `2e04288`：F3（同页/重挂 tombstone R1）与 F5 经独立复审关闭；D1/D2 disposed/跨页残留仍开放；539 tests；未构建新 HAP |
 | 整体发布验收 | **NOT ACCEPTED**；原生实验预览，不能切换默认 |
 
 ## Accepted / still open
@@ -41,9 +42,11 @@
 
 这些都是状态机/源码可证明的缺陷，不等于已在真实 Host 证明重复发送。须先修复、加针对性回归、再独立复审，之后才生成新候选/HAP；旧 HAP 证据不得追认。独立审计还指出多数页面接线测试只是 substring/indexOf 检查，不能代替行为测试。
 
-按用户要求已把复杂时序做成自动化：提交 `2ca5f83` 新增 `tools/native-p206/mf2-device-driver.mjs`、`mf2-host-hold.ps1`、`mf2-scenario-remount-edit-revert.mjs` 与 3 个 parser 自测；自动 A3 冒烟 marker `MF2-AUTO-A3-20261220T1734` 在 `ba2990d` HAP 上 18 项检查通过，基线 human19→human20，事件 192，最终 清除 后结束。它降低后续复核成本，但仍是作者运行的工具自测，不是独立验收。阅读器 OPEN-54 纯 Markdown 修复已并行送出，正做独立复审/性能修正，不碰 composer。
+按用户要求已把复杂时序做成自动化：提交 `2ca5f83` 新增 `tools/native-p206/mf2-device-driver.mjs`、`mf2-host-hold.ps1`、`mf2-scenario-remount-edit-revert.mjs` 与 3 个 parser 自测；自动 A3 冒烟 marker `MF2-AUTO-A3-20261220T1734` 在 `ba2990d` HAP 上 18 项检查通过，基线 human19→human20，事件 192，最终 清除 后结束。它降低后续复核成本，但仍是作者运行的工具自测，不是独立验收。阅读器 OPEN-54 纯 Markdown 修复在独立复审/性能修正后已单独提交 `3dbd7cc`，不碰 composer；见下。
 
 **17:44 re-review（独立、read-only）**：在未提交修复 diff 上，F2 关闭；D1 原“save false + Back flush”序列关闭（barrier 阻止了 posting 快照排队），但 disposed 时清空被跳过、且另一会话已排队快照可携带失败 marker 的残留仍在；D2 同页导航序列关闭，但 replacement page 先恢复 guard 时 P1 的已 dispose 回调无法释放 P2 的 map 的残留仍在（且此前的 disposed 写入已加 guard 停止，避免覆盖新页内存/vault）。**已提交局部修复 `abab13d`**（D1/D2/F2 的页面/纯逻辑改动+回归；当前树 533 pass / 0 fail），**不构建新 HAP、不追认 `ba2990d` 设备证据、不算验收**。F3（载入中改空被旧稿复活/版本错位）与 F5 仍未修；D1/D2 的 disposed/跨页残留仍须修与复审。OPEN-54 的 v1 功能修复经独立复审发现 O(n²) 性能回归，v2 已改单次 delimiter-run 收集+表查询；独立复审对 v2 给出 focused PASS（无新正确性/安全回归，533 tests，本机 80k 字约 8 ms），并已单独提交 `3dbd7cc`。OPEN-54 候选只是纯解析器阶段切片（无 HAP/设备证据，P2-01/P2-02 仍 `[ ]`）。
+
+**18:00 round-7 复审（独立、read-only）**：在 `321aa85` 上复核未提交 F3/F5 diff。第一轮确认 F3 同页改空/version-superseded 过滤和 F5 已修，但指出 R1：载入未完成时卸载 page，cleared-session tombstone 只在页面字段中，重挂后旧 vault 草稿仍会回来。随后把 `clearedSessions` 纳入仅进程内的 `ComposerMemorySnapshot`（remember/recall 克隆、成功 merge 后清空、失败/过期保留、forget 隔离），复审确认 R1 关闭，F3/F5/version verdict 不变，未发现新缺陷。**已提交 `2e04288`**（7 files，323+/16−，含纯内存/合并/状态回归与 wiring 断言；全量 539 pass / 0 fail / 0 skipped）。边界：tombstone 只在进程内存，进程在 pending 载入期间死亡仍会丢未保存的空编辑（属正常“未确认保存”边界）；无动态 page harness，页面接线仍以字符串检查。**仍开放：D1/F4、D2/F1 的 disposed/跨页残留未修，未构建新 HAP，旧设备证据不追认。MF-2 仍 OPEN，非验收。**
 
 ## MF-2 candidate 做了什么（作者自测，MF-2 仍未关闭）
 
@@ -212,7 +215,7 @@
 
 ## 下一步（按优先级，沿原计划）
 
-1. **MF-2 仍是开放阻断项，先修独立复核缺陷**：处理 D1/F4、D2/F1、F2、F3（F5 低）；新增行为回归与复审通过后，才重新构建候选。已做的 A2 冷启动、同进程页面重挂与
+1. **MF-2 仍是开放阻断项，先修独立复核缺陷**：F2、F3（含重挂 R1）、F5 已由独立复审关闭；D1/F4、D2/F1 的 disposed/跨页残留仍开放，修好并复审后才新建 HAP。已做的 A2 冷启动、同进程页面重挂与
     关闭保存的纯内存路径已有 16:51 / 17:02 / 17:07 作者补证，但仍需补 A1
     写入失败/标记落盘后未发请求退出、A3 乱序/晚到（17:15 只覆盖编辑改回子例）、
     A4 附件与 A5 其余（旧快照、20 条/配额边界、退出再配对，以及 pending/附件/

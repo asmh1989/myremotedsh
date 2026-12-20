@@ -1,5 +1,6 @@
 import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { KeyCode } from '@kit.InputKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { AmbientBackground } from '../components/AmbientBackground';
@@ -673,6 +674,9 @@ export struct NativeWorkspacePage {
   @State composerTurnRunning: boolean = false;
   // Page-local transient confirmation banner (e.g. rpcId reconcile note).
   @State composerNotice: string = '';
+  // P2-04 IME: ArkUI reports previewText while a candidate composition is in
+  // flight. A preview is not yet committed text, so it must never be sent.
+  @State composerImePreviewActive: boolean = false;
   // P2-04 draft-save truth: single source for the opt-in enable flag and the
   // save/load/clear footer truth (pure reducers in
   // core/composer/composer-draft-save). "已加密保存本机" is only produced by
@@ -843,6 +847,7 @@ export struct NativeWorkspacePage {
         const restored: string = getSessionDraft(this.composerDrafts, this.historySessionId);
         if (restored.length > 0) {
           this.composerDraft = restored;
+          this.composerImePreviewActive = false;
         }
       }
       // The merge changes the map: bump the revision so any save of the
@@ -990,6 +995,7 @@ export struct NativeWorkspacePage {
     this.draftLoadToken += 1;
     this.composerDrafts = [];
     this.composerDraft = '';
+    this.composerImePreviewActive = false;
     if (this.historySessionId.length > 0) {
       // Explicit user action: only failed/uncertain become an idle draft again;
       // posting/accepted (and stop truth) are not unlocked by clearing drafts.
@@ -5486,6 +5492,7 @@ export struct NativeWorkspacePage {
     // saved to app-local preferences (login-scoped, bounded); opening another
     // session never clears or crosses drafts within or across app restarts.
     this.composerDraft = getSessionDraft(this.composerDrafts, item.sessionId);
+    this.composerImePreviewActive = false;
     this.composerTurnRunning = false;
     this.composerNotice = '';
     // P2-04 image attachments: the picker result belongs to the session it was
@@ -5704,6 +5711,7 @@ export struct NativeWorkspacePage {
         this.composerNotice = '已回读确认：消息已受理（未重复发送）。';
         if (this.composerDraft === sentBefore) {
           this.composerDraft = '';
+          this.composerImePreviewActive = false;
           this.composerDrafts = setSessionDraft(this.composerDrafts, sessionId, '');
           this.flushPersistedDrafts();
         }
@@ -5773,6 +5781,9 @@ export struct NativeWorkspacePage {
   }
 
   private canSendComposer(): boolean {
+    if (this.composerImePreviewActive) {
+      return false;
+    }
     if (this.readLinkWriteFrozen()) {
       return false;
     }
@@ -5792,6 +5803,10 @@ export struct NativeWorkspacePage {
       // P2-06 T4 write freeze: an entry-point refusal, not just a disabled
       // button. The draft/attachments/pending state are untouched.
       this.composerNotice = '实时通道正在重连，暂时不能发送；草稿已保留，恢复后请再确认发送。';
+      return;
+    }
+    if (this.composerImePreviewActive) {
+      this.composerNotice = '输入法仍在组合文字，请先确认候选内容再发送；草稿已保留。';
       return;
     }
     const sdk: NativeSessionSdk | null = this.sdk;
@@ -5901,6 +5916,7 @@ export struct NativeWorkspacePage {
         }
         if (this.historySessionId === sessionId && this.composerDraft === uiText) {
           this.composerDraft = '';
+          this.composerImePreviewActive = false;
         }
         // accepted:true consumes this message's receipts. Retire only the
         // attachment ids snapshotted for this attempt; a newer draft is safe.
@@ -8861,8 +8877,27 @@ export struct NativeWorkspacePage {
           .enabled(this.composerPhaseNow() !== 'posting')
           .borderRadius(SHELL.composerRadius)
           .border({ width: 1, color: $r('app.color.border') })
-          .onChange((value: string) => {
+          .enablePreviewText(true)
+          .onChange((value: string, previewText?: PreviewText) => {
+            this.composerImePreviewActive = previewText !== undefined && previewText.value.length > 0;
             this.onComposerChange(value);
+          })
+          .onEditChange((isEditing: boolean) => {
+            if (!isEditing) {
+              this.composerImePreviewActive = false;
+            }
+          })
+          .onKeyPreIme((event: KeyEvent): boolean => {
+            if (event.type !== KeyType.Down || event.keyCode !== KeyCode.KEYCODE_ENTER) {
+              return false;
+            }
+            const ctrl: boolean = event.getModifierKeyState !== undefined
+              && event.getModifierKeyState(['Ctrl']);
+            if (!ctrl && event.metaKey <= 0) {
+              return false;
+            }
+            this.sendComposer();
+            return true;
           })
         if (this.composerTurnRunning) {
           Button({ type: ButtonType.Capsule, stateEffect: true }) {

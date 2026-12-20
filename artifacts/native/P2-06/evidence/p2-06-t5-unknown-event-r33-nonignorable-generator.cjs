@@ -1,0 +1,17 @@
+const fs=require('fs'),path=require('path'),z=require('zlib'),crypto=require('crypto');
+const runtime=process.env.TEMP+'\\dsh-native-p205'; const root0=path.join(runtime,'home','sessions'); const root=path.join(root0,fs.readdirSync(root0).find(n=>fs.statSync(path.join(root0,n)).isDirectory())); const id='session-'+crypto.randomUUID(); const now=Date.now(); let seq=0; const lines=[]; const push=o=>lines.push(JSON.stringify(o));
+push({type:'session',version:4,id,createdAt:now-60000,cwd:path.join(runtime,'workspace'),isSeeded:false,delegationDepth:0,agentPreset:'standard'});
+push({type:'permission/preset',seq:seq++,time:now,data:{preset:'workspace-write'}});
+push({type:'sandbox/mode',seq:seq++,time:now,data:{mode:'workspace-write'}});
+push({type:'approval/policy',seq:seq++,time:now,data:{policy:'ask'}});
+const base=now+1000;
+push({type:'turn/start',seq:seq++,time:base,data:{turn:1}});
+push({type:'step/start',seq:seq++,time:base+50,data:{turn:1,step:1}});
+push({type:'user/message',seq:seq++,time:base+100,data:{content:[{type:'text',text:'R33 unknown-event-kind probe: synthetic one-turn fixture, no model/tool.'}],source:{kind:'user',rpcId:'p206-r33-unknown-1',clientTimeZone:'Asia/Shanghai'},role:'user',id:'r33-user-1'},surfaceOp:'append'});
+push({type:'assistant/message',seq:seq++,time:base+200,data:{turn:1,step:1,stream:[],message:{id:'r33-assistant-1',role:'assistant',source:{kind:'model',provider:'p206-synthetic',model:'p206-synthetic'},content:[{type:'text',text:'R33 visible assistant text before the unknown event.'}]}},surfaceOp:'append'});
+push({type:'p206/unknown-event-kind',seq:seq++,time:base+250,ignorable:false,data:{marker:'r33-unknown-event-kind',nested:{value:42}}});
+push({type:'step/end',seq:seq++,time:base+300,data:{turn:1,step:1}});
+push({type:'turn/end',seq:seq++,time:base+350,data:{turn:1,reason:{kind:'completed'}}});
+push({type:'session/title',seq:seq++,time:now+5000,data:{title:'R33未知事件类型探针',messageSeqs:[5],source:{kind:'fallback'}}});
+const dir=path.join(root,id); fs.mkdirSync(dir,{recursive:true}); const buf=Buffer.concat(lines.map(l=>z.zstdCompressSync(Buffer.from(l+'\n')))); fs.writeFileSync(path.join(dir,'session.v4.jsonl.zstd'),buf);
+const out={id,dir,lines:lines.length,seqTail:seq-1,bytes:buf.length,unknownEventSeq:8}; fs.writeFileSync(process.env.TEMP+'\\r33-unknown-event-session.json',JSON.stringify(out,null,2)); console.log(JSON.stringify(out));

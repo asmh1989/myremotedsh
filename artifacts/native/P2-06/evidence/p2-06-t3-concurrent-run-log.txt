@@ -1,0 +1,6 @@
+﻿& 12:55:48.139 list has pending banner; opening B row at 775,2133
+& 12:55:56.713 B after send: 事件 40 · 用户 3 · 助手 2 · 工具 2 · 隐藏 33 @547,450 [48,430][1045,469] | DSH 正在回复 · 可停止 @660,1366 [72,1340][1248,1391]
+& 12:55:58.884 list before D: #interaction-other-count 其他会话还有 1 个待处理交互；这里只显示计数，请打开对应会话处理，或到电脑端处理。 @660,411 [48,324][1272,498] 共 16 个会话 · 运行中 1 · 空对话 8 @474,1780 [87,1756][861,1804]
+& 12:56:05.963 HOST running>=2: total 16 running 2 776d8687,a361ff92 / C {"running":false,"asOfSeq":2,"active":[]}
+control trigger phase=pending
+D screen 

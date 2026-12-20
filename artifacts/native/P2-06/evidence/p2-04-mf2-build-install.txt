@@ -1,0 +1,23 @@
+MF-2 candidate build/install facts (author self-test, 2026-12-20 +08)
+====================================================================
+Source: b977e2dc37af739f5b21ddaad221877379696781
+Command: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/env/Invoke-HarmonyBuild.ps1 -ProjectDir .\app -Unsigned
+Result: BUILD SUCCESSFUL in 10 s 998 ms; 33 tasks: 17 executed / 16 up-to-date.
+Warnings: existing ArkTS warning classes only (PairingApi, MarkdownView,
+ConversationView, NativeWorkspacePage animateTo, Index getContext) + existing
+"No signingConfig found for product default"; no ERROR/FAILED in the build.
+HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+     5,153,362 B
+     mtime 2026-12-20 15:59:55.942 +08
+     sha256 f8c2c126c654213b6af99656512e38f72f72be35a8c068e39f3a34331b1c35db
+Installed: hdc -t 127.0.0.1:5555 install -r <HAP>
+           -> "install bundle successfully." / "AppMod finish"
+bm (com.asmh1989.dshremote) after install:
+     updateTime 1797753686381 = 16:01:26.381 +08
+     installTime 1797745102235 = 13:38:22.235 +08 (unchanged before/after)
+     firstInstallTime 1797501348643 (unchanged before/after)
+App launched with `aa force-stop` + `aa start -a EntryAbility -b com.asmh1989.dshremote`
+for every cold-start observation recorded in p2-04-mf2-device-ledger.txt.
+The installed HAP is the current worktree's build (sources were not edited after
+15:59:55 before these device observations).
+No independent review/acceptance is implied by this file.

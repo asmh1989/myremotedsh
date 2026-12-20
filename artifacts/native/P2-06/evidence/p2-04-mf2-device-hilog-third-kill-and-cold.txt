@@ -1,0 +1,5 @@
+12-20 16:07:24.537 31603 31603 I A0d5a0/DshRemoteNative: native composer prompt: session=session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 chars=26 images=0 requestId=03f9dcff-8680-4ab5-a638-0ae4a47ebc33
+12-20 16:08:22.874  3137  3137 I A0d5a0/DshRemoteNative: native probe: phase=ready head=200 rpcOk=true count=21
+12-20 16:08:22.923  3137  3137 I A0d5a0/DshRemoteNative: native list loaded: count=21 elapsedMs=49
+12-20 16:08:23.013  3137  3137 I A0d5a0/DshRemoteNative: native workspace follow ready: items=0 archived=0
+12-20 16:08:37.433  3137  3137 I A0d5a0/DshRemoteNative: native history loaded: events=50 pages=1 hasMore=false elapsedMs=72

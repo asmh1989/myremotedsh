@@ -1,0 +1,58 @@
+{
+  "origin": "http://2.0.1.2:3093",
+  "sessionId": "session-c68a2aa6-54dd-413f-bbd1-c665f4a28688",
+  "cursor": 46,
+  "recordCount": 47,
+  "hasMore": false,
+  "eventTypes": {
+    "permission/preset": 1,
+    "sandbox/mode": 1,
+    "approval/policy": 1,
+    "session/title": 1,
+    "agent/inbox/spliced": 6,
+    "turn/start": 3,
+    "step/start": 5,
+    "system/message": 1,
+    "user/message": 6,
+    "request/header": 1,
+    "request/context": 1,
+    "assistant/message": 4,
+    "tool/call": 3,
+    "job/registered": 2,
+    "job/settled": 2,
+    "tool/result": 3,
+    "step/end": 4,
+    "turn/end": 2
+  },
+  "humanMessageCount": 3,
+  "humanByRpcId": {
+    "475cd160-a1c8-4bf1-916c-7fcc5509cf5a": 1,
+    "ca44e0ed-42dd-403c-bf53-bff40eb7cead": 1,
+    "03f9dcff-8680-4ab5-a638-0ae4a47ebc33": 1
+  },
+  "human": [
+    {
+      "seq": 9,
+      "rpcId": "475cd160-a1c8-4bf1-916c-7fcc5509cf5a",
+      "chars": 25,
+      "sha256": "aa978c24e8ff9063f7b77a081bb78783dd96e494cd063520fbc1c9f628f49a73",
+      "marker": false
+    },
+    {
+      "seq": 31,
+      "rpcId": "ca44e0ed-42dd-403c-bf53-bff40eb7cead",
+      "chars": 25,
+      "sha256": "0dd23a79935a27862fb4a8a34604613fe81c84919f4e60d345cfa24beff9db12",
+      "marker": false
+    },
+    {
+      "seq": 39,
+      "rpcId": "03f9dcff-8680-4ab5-a638-0ae4a47ebc33",
+      "chars": 26,
+      "sha256": "b8cfa44f31f22750d47baa3d43aae55c23699d50de943e01056c2748a28250bd",
+      "marker": true
+    }
+  ],
+  "markerSha256": "b8cfa44f31f22750d47baa3d43aae55c23699d50de943e01056c2748a28250bd",
+  "markerHumanCount": 1
+}

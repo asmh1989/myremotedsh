@@ -1,0 +1,2 @@
+12-20 16:04:34.991 31603 31603 I A0d5a0/DshRemoteNative: native composer prompt: session=session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 chars=25 images=0 requestId=ca44e0ed-42dd-403c-bf53-bff40eb7cead
+12-20 16:07:24.537 31603 31603 I A0d5a0/DshRemoteNative: native composer prompt: session=session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 chars=26 images=0 requestId=03f9dcff-8680-4ab5-a638-0ae4a47ebc33

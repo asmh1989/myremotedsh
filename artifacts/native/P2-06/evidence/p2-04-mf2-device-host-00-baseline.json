@@ -1,0 +1,16 @@
+{
+  "origin": "http://2.0.1.2:3093",
+  "sessionId": "session-c68a2aa6-54dd-413f-bbd1-c665f4a28688",
+  "cursor": 3,
+  "recordCount": 4,
+  "hasMore": false,
+  "eventTypes": {
+    "permission/preset": 1,
+    "sandbox/mode": 1,
+    "approval/policy": 1,
+    "session/title": 1
+  },
+  "humanMessageCount": 0,
+  "humanByRpcId": {},
+  "human": []
+}

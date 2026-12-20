@@ -6,6 +6,8 @@
 
 > **2026-12-20 15:42 进展（r23 / R56）：** 当前应用源码 `2df79f3`，HAP `561f508d…`（5,057,558 B，497 单测全通过）。完成 P2-04 附件上传中移除的诚实提示、rpcId 抢在 HTTP 回执前对账时的草稿清理，以及认证失效后其余上传草稿转入可重试失败态。仍是实验预览；**P1-05、P2-01～04、P2-06 均未通过，默认仍 Web**。最新简洁状态与下一步见 [native-status.md](native-status.md)，本轮证据见 `artifacts/native/P2-06/README.md` R56 行。
 
+> **2026-12-20 16:10 进展（MF-2 candidate，作者自测；未独立复核）：** 当前应用源码 `b977e2d`，HAP `f8c2c126…`（5,153,362 B，**519 pass / 0 fail / 0 skipped**），安装于 16:01:26。新增 v2 草稿日志（草稿版本 + requestId + attempt + queued/hadAttachments 布尔标记）、页面重挂/冷启动恢复 `unconfirmed`、发送前先等待受保护存储写入成功并复核身份/页面/附件状态的门槛，以及损坏库 fail-closed 与明确清除释放路径。关闭本机保存不新增落盘，但同进程内存快照保留守卫；附件不保存字节/收据/凭据。设备隔离 Host 首轮计数证据：真实 Host 已记录 1 条原 rpcId 人类消息后杀进程，冷启动加载历史对账后旧草稿清空、无自动重发，同一 rpcId 始终恰 1 条；详见 `artifacts/native/P2-06/evidence/p2-04-mf2-device-ledger.txt`。**设备只覆盖部分 A2（未捕捉到对账前 `unconfirmed` 界面，也未驱动按钮/快捷键阻断；A1/A3–A5 未设备注入），没有独立验收；MF-2 仍开放，P2-04 / P1-05 / P2-01～03 / P2-06 仍未通过，默认仍 Web，不勾任何 P2 框。** 最新简洁状态见 [native-status.md](native-status.md)。
+
 ## 1. 二次复核结论与范围
 
 | 依据 | 可以依赖 | 不可推断 |

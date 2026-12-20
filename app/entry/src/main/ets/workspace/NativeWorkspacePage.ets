@@ -165,7 +165,27 @@ import {
   reconcileSentRpcId,
   releaseQueuedSend,
 } from '../core/composer/composer-pending';
-import { ComposerDraftStore } from '../services/ComposerDraftStore';
+import {
+  composerDraftPayloadContains,
+  serializeComposerDrafts,
+} from '../core/composer/composer-drafts';
+import {
+  ComposerDraftSaveState,
+  beginDraftClear,
+  beginDraftSave,
+  composerDraftSaveFooterText,
+  disableDraftSave,
+  emptyComposerDraftSaveState,
+  enableDraftSave,
+  markDraftClearFailed,
+  markDraftClearSucceeded,
+  markDraftLoadFailed,
+  markDraftLoadSucceeded,
+  markDraftSaveEdited,
+  markDraftSaveFailed,
+  markDraftSaved,
+} from '../core/composer/composer-draft-save';
+import { ComposerDraftLoadResult, ComposerDraftStore } from '../services/ComposerDraftStore';
 import {
   ModelCatalog,
   ModelSelectArgs,
@@ -648,8 +668,13 @@ export struct NativeWorkspacePage {
   @State composerTurnRunning: boolean = false;
   // Page-local transient confirmation banner (e.g. rpcId reconcile note).
   @State composerNotice: string = '';
-  @State draftSaveEnabled: boolean = false;
-  @State draftSaveNote: string = '';
+  // P2-04 draft-save truth: single source for the opt-in enable flag and the
+  // save/load/clear footer truth (pure reducers in
+  // core/composer/composer-draft-save). "已加密保存本机" is only produced by
+  // composerDraftSaveFooterText(state) for the saved phase of the current
+  // revision, and is overridden when the acknowledged bounded payload does
+  // not actually contain the visible draft.
+  @State draftSaveState: ComposerDraftSaveState = emptyComposerDraftSaveState();
   // P2-04c: Host-capability model + reasoning picker (models/catalog / selectModel).
   @State modelPickerOpen: boolean = false;
   @State modelCatalog: ModelCatalog = emptyModelCatalog();
@@ -699,6 +724,10 @@ export struct NativeWorkspacePage {
   private draftStore: ComposerDraftStore = new ComposerDraftStore();
   private draftSaveTimer: number = -1;
   private draftLoadToken: number = 0;
+  // Serialized payload of the last save acknowledged for the current revision
+  // ('' unless draftSaveState.savePhase === 'saved'). Used to verify that the
+  // bounded snapshot actually kept the currently visible draft.
+  private draftSavedPayload: string = '';
   // P2-04 image attachments: per-session drafts, per-session Host imageLimits,
   // and page-local upload/send attempt bookkeeping (never persisted).
   @State attachmentDrafts: AttachmentDraftState = emptyAttachmentDraftState();
@@ -770,23 +799,31 @@ export struct NativeWorkspacePage {
     this.foregroundSeenTick = this.appForegroundTick;
     this.sdk = new NativeSessionSdk(this.origin);
     this.backController.setHandler(() => this.handleNativeBack());
-    this.draftSaveEnabled = this.draftsSaveLocal;
-    if (this.draftSaveEnabled) {
+    if (this.draftsSaveLocal) {
+      // A stored opt-in starts in pending+loading: nothing was acknowledged
+      // for this page instance yet, so the footer must not claim "saved".
+      this.draftSaveState = enableDraftSave(this.draftSaveState);
       this.loadPersistedComposerDrafts();
     }
     this.runProbe('none');
   }
 
   private loadPersistedComposerDrafts(): void {
-    if (!this.draftSaveEnabled) {
+    if (!this.draftSaveState.enabled) {
       return;
     }
     const token: number = this.draftLoadToken + 1;
     this.draftLoadToken = token;
-    this.draftStore.load(this.loginTag).then((loaded: SessionDraft[]) => {
-      if (this.disposed || !this.draftSaveEnabled || token !== this.draftLoadToken) {
+    this.draftStore.loadResult(this.loginTag).then((result: ComposerDraftLoadResult) => {
+      if (this.disposed || !this.draftSaveState.enabled || token !== this.draftLoadToken) {
         return;
       }
+      if (!result.ok) {
+        this.draftSaveState = markDraftLoadFailed(this.draftSaveState, '本机草稿读取失败');
+        hilog.warn(DOMAIN, TAG, 'load composer drafts failed: storage read error');
+        return;
+      }
+      const loaded: SessionDraft[] = result.drafts;
       // Overlay in-memory drafts (if any) on top of restored ones.
       let merged: SessionDraft[] = [];
       for (let i = 0; i < loaded.length; i++) {
@@ -802,9 +839,17 @@ export struct NativeWorkspacePage {
           this.composerDraft = restored;
         }
       }
+      // The merge changes the map: bump the revision so any save of the
+      // pre-merge snapshot can never be shown as saved for it. The merged map
+      // still has to be saved and acknowledged before "已加密保存本机".
+      this.draftSaveState = markDraftLoadSucceeded(this.draftSaveState);
       // Persist the merged map (covers a draft typed while the opt-in loaded).
       this.schedulePersistedDrafts();
     }).catch((error: Object) => {
+      if (this.disposed || !this.draftSaveState.enabled || token !== this.draftLoadToken) {
+        return;
+      }
+      this.draftSaveState = markDraftLoadFailed(this.draftSaveState, '本机草稿读取异常');
       hilog.warn(DOMAIN, TAG, 'load composer drafts failed: %{public}s', JSON.stringify(error));
     });
   }
@@ -817,7 +862,7 @@ export struct NativeWorkspacePage {
   }
 
   private schedulePersistedDrafts(): void {
-    if (!this.draftSaveEnabled) {
+    if (!this.draftSaveState.enabled) {
       return;
     }
     this.clearDraftSaveTimer();
@@ -829,39 +874,109 @@ export struct NativeWorkspacePage {
 
   private flushPersistedDrafts(): void {
     this.clearDraftSaveTimer();
-    if (!this.draftSaveEnabled) {
+    if (!this.draftSaveState.enabled) {
       return;
     }
     const snapshot: SessionDraft[] = this.composerDrafts.slice();
+    const serialized: string = serializeComposerDrafts(snapshot);
+    const before: ComposerDraftSaveState = this.draftSaveState;
+    this.draftSaveState = beginDraftSave(before);
+    if (this.draftSaveState === before) {
+      // A clear request is in flight; do not write a snapshot that competes
+      // with the removal.
+      return;
+    }
+    const revision: number = this.draftSaveState.revision;
+    const saveToken: number = this.draftSaveState.saveToken;
+    this.draftSavedPayload = '';
     this.draftStore.save(this.loginTag, snapshot).then((ok: boolean) => {
       if (this.disposed) {
         return;
       }
-      if (!ok && this.draftSaveEnabled) {
-        this.draftSaveNote = '本机保存失败：当前文字仅本次运行保留';
+      if (ok) {
+        const beforeApply: ComposerDraftSaveState = this.draftSaveState;
+        const applied: ComposerDraftSaveState = markDraftSaved(beforeApply, revision, saveToken);
+        if (applied !== beforeApply) {
+          this.draftSaveState = applied;
+          this.draftSavedPayload = serialized;
+        }
+        return;
       }
+      // If the revision is still current the visible draft is still the one
+      // this snapshot was for (an accepted-send clear changes both the map
+      // and the visible draft without bumping the revision, so use the
+      // current text here instead of a value captured before the clear).
+      const reason: string = this.draftSaveFailureReason(
+        serialized, this.historySessionId, this.composerDraft);
+      this.draftSaveState = markDraftSaveFailed(this.draftSaveState, revision, saveToken, reason);
     }).catch((error: Object) => {
+      if (this.disposed) {
+        return;
+      }
+      this.draftSaveState = markDraftSaveFailed(
+        this.draftSaveState, revision, saveToken, '本机草稿保存异常');
       hilog.warn(DOMAIN, TAG, 'save composer drafts failed: %{public}s', JSON.stringify(error));
     });
   }
 
+  /**
+   * The bounded snapshot (what ComposerDraftStore.save actually writes) may
+   * drop the visible draft (blank/oversized/over-budget). A save that returned
+   * true then does NOT mean this draft is stored; report why instead of
+   * showing "已加密保存本机".
+   */
+  private draftSaveSnapshotUnsavedReason(serialized: string, sessionId: string, text: string): string {
+    if (text.length === 0) {
+      return '';
+    }
+    if (composerDraftPayloadContains(serialized, sessionId, text)) {
+      return '';
+    }
+    return text.trim().length === 0 ? '空白草稿不写入本机' : '超过本机保存上限';
+  }
+
+  private draftSaveFailureReason(serialized: string, sessionId: string, text: string): string {
+    const coverage: string = this.draftSaveSnapshotUnsavedReason(serialized, sessionId, text);
+    return coverage.length > 0 ? coverage : '本机草稿未能写入（存储不可用）';
+  }
+
   private onToggleDraftSave(isOn: boolean): void {
-    if (isOn === this.draftSaveEnabled) {
+    if (isOn === this.draftSaveState.enabled) {
       return;
     }
-    this.draftSaveEnabled = isOn;
     this.onSetDraftsSaveLocal(isOn);
     if (isOn) {
-      this.draftSaveNote = '已开启：草稿将加密保存到本机';
+      this.draftSaveState = enableDraftSave(this.draftSaveState);
+      this.draftSavedPayload = '';
       this.loadPersistedComposerDrafts();
     } else {
       this.clearDraftSaveTimer();
       this.draftLoadToken += 1;
-      this.draftSaveNote = '已关闭并清除本机保存的草稿';
-      this.draftStore.clear(this.loginTag).catch((error: Object) => {
-        hilog.warn(DOMAIN, TAG, 'clear composer drafts failed: %{public}s', JSON.stringify(error));
-      });
+      this.draftSaveState = disableDraftSave(this.draftSaveState);
+      this.draftSavedPayload = '';
+      // UI says "clearing…" until storage confirms; a failed remove is shown
+      // as a failure that may have left old drafts on this device.
+      this.clearStoredDrafts(this.draftSaveState.revision);
     }
+  }
+
+  private clearStoredDrafts(revision: number): void {
+    this.draftStore.clearResult(this.loginTag).then((cleared: boolean) => {
+      if (this.disposed) {
+        return;
+      }
+      if (cleared) {
+        this.draftSaveState = markDraftClearSucceeded(this.draftSaveState, revision);
+      } else {
+        this.draftSaveState = markDraftClearFailed(this.draftSaveState, revision, '本机存储删除失败');
+      }
+    }).catch((error: Object) => {
+      if (this.disposed) {
+        return;
+      }
+      this.draftSaveState = markDraftClearFailed(this.draftSaveState, revision, '本机存储删除异常');
+      hilog.warn(DOMAIN, TAG, 'clear composer drafts failed: %{public}s', JSON.stringify(error));
+    });
   }
 
   private clearSavedDrafts(): void {
@@ -875,25 +990,19 @@ export struct NativeWorkspacePage {
       this.composerPending = markDraftEdited(this.composerPending, this.historySessionId, '');
     }
     this.composerNotice = '';
-    this.draftSaveNote = '已清除本机保存的草稿';
-    this.draftStore.clear(this.loginTag).catch((error: Object) => {
-      hilog.warn(DOMAIN, TAG, 'clear composer drafts failed: %{public}s', JSON.stringify(error));
-    });
+    this.draftSaveState = beginDraftClear(this.draftSaveState);
+    this.draftSavedPayload = '';
+    const revision: number = this.draftSaveState.revision;
+    this.clearStoredDrafts(revision);
   }
 
   private draftFooterText(): string {
-    if (this.draftSaveNote.length > 0) {
-      return this.draftSaveNote;
+    let unsavedReason: string = '';
+    if (this.draftSaveState.enabled && this.draftSaveState.savePhase === 'saved') {
+      unsavedReason = this.draftSaveSnapshotUnsavedReason(
+        this.draftSavedPayload, this.historySessionId, this.composerDraft);
     }
-    if (this.composerDraft.length > 0) {
-      return this.draftSaveEnabled
-        ? `${this.composerDraft.length} 字 · 已加密保存本机（超长/超量仅本次运行）`
-        : `${this.composerDraft.length} 字 · 草稿仅本次运行（未开启本机保存）`;
-    }
-    if (this.draftSaveEnabled) {
-      return '本机保存已开启 · 草稿将按会话加密保存';
-    }
-    return '可用输入法换行；运行中可“排队”或停止本轮';
+    return composerDraftSaveFooterText(this.draftSaveState, this.composerDraft.length, unsavedReason);
   }
 
   aboutToDisappear(): void {
@@ -5371,7 +5480,6 @@ export struct NativeWorkspacePage {
     // saved to app-local preferences (login-scoped, bounded); opening another
     // session never clears or crosses drafts within or across app restarts.
     this.composerDraft = getSessionDraft(this.composerDrafts, item.sessionId);
-    this.draftSaveNote = '';
     this.composerTurnRunning = false;
     this.composerNotice = '';
     // P2-04 image attachments: the picker result belongs to the session it was
@@ -5640,7 +5748,11 @@ export struct NativeWorkspacePage {
       return;
     }
     this.composerDraft = value;
-    this.draftSaveNote = '';
+    // A real edit is a new draft revision: the previous save result (saved or
+    // failed) no longer describes this text. With saving on the footer becomes
+    // pending until a save for the new revision returns true.
+    this.draftSaveState = markDraftSaveEdited(this.draftSaveState);
+    this.draftSavedPayload = '';
     if (this.historySessionId.length > 0) {
       this.composerDrafts = setSessionDraft(this.composerDrafts, this.historySessionId, value);
       this.schedulePersistedDrafts();
@@ -8809,7 +8921,8 @@ export struct NativeWorkspacePage {
       .width('100%')
       .alignItems(VerticalAlign.Bottom)
       if (this.composerDraft.length > 0 || this.visibleAttachmentDrafts().length > 0
-        || this.composerTurnRunning || this.draftSaveEnabled) {
+        || this.composerTurnRunning || this.draftSaveState.enabled
+        || this.draftSaveState.clearPhase !== 'idle') {
         Row({ space: 6 }) {
           Text(this.draftFooterText())
             .fontSize(TYPE_MICRO.size)
@@ -8817,7 +8930,7 @@ export struct NativeWorkspacePage {
             .layoutWeight(1)
             .maxLines(2)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          if (this.draftSaveEnabled) {
+          if (this.draftSaveState.enabled) {
             Text('清除')
               .fontSize(TYPE_MICRO.size)
               .fontColor($r('app.color.brand_text'))
@@ -8831,7 +8944,7 @@ export struct NativeWorkspacePage {
             Text('本机保存')
               .fontSize(TYPE_MICRO.size)
               .fontColor($r('app.color.text_tertiary'))
-            Toggle({ type: ToggleType.Switch, isOn: this.draftSaveEnabled })
+            Toggle({ type: ToggleType.Switch, isOn: this.draftSaveState.enabled })
               .selectedColor($r('app.color.brand'))
               .width(40)
               .height(24)

@@ -7,6 +7,7 @@ import {
   COMPOSER_DRAFT_MAX_ITEMS,
   COMPOSER_DRAFT_STORE_VERSION,
   composerDraftStorageKey,
+  composerDraftPayloadContains,
   parseComposerDrafts,
   serializeComposerDrafts,
   utf8ByteLength,
@@ -105,4 +106,35 @@ test('P2-04b: duplicate session ids in a raw payload keep the later entry; over-
   assert.deepEqual(parseComposerDrafts(raw), [draft('s', 'new'), draft('t', 'other')]);
   const many = JSON.stringify({ v: 1, items: [draft('a', 'x'.repeat(500)), draft('b', 'y'.repeat(500))] });
   assert.deepEqual(parseComposerDrafts(many), [draft('b', 'y'.repeat(500))]);
+});
+
+test('P2-04 draft-save truth: bounded payload coverage only confirms a draft that actually survived serialization', () => {
+  const small: SessionDraft = draft('session-a', 'hello');
+  const payload: string = serializeComposerDrafts([small]);
+  assert.equal(composerDraftPayloadContains(payload, 'session-a', 'hello'), true);
+  assert.equal(composerDraftPayloadContains(payload, 'session-a', 'hello!'), false);
+  assert.equal(composerDraftPayloadContains(payload, 'session-b', 'hello'), false);
+  assert.equal(composerDraftPayloadContains(payload, 'session-a', ''), false);
+  assert.equal(composerDraftPayloadContains('', 'session-a', 'hello'), false);
+  assert.equal(composerDraftPayloadContains(payload, '', 'hello'), false);
+
+  // A single oversized draft is dropped by serializeComposerDrafts(): save()
+  // may still return true for the bounded snapshot, but it did not keep this
+  // draft, so the page must not say "已加密保存本机".
+  const oversized: SessionDraft = draft('session-big', '字'.repeat(400));
+  const bigPayload: string = serializeComposerDrafts([oversized]);
+  assert.equal(bigPayload.includes('session-big'), false);
+  assert.equal(composerDraftPayloadContains(bigPayload, 'session-big', oversized.text), false);
+
+  // Blank text is never serialized into the bounded payload.
+  const blankPayload: string = serializeComposerDrafts([draft('session-blank', '   ')]);
+  assert.equal(composerDraftPayloadContains(blankPayload, 'session-blank', '   '), false);
+
+  // Over-budget multi-draft payload drops the oldest entry; the newest still
+  // gets a truthful "saved" and the dropped one does not.
+  const older: SessionDraft = draft('session-old', 'x'.repeat(400));
+  const newer: SessionDraft = draft('session-new', 'y'.repeat(400));
+  const mixed: string = serializeComposerDrafts([older, newer]);
+  assert.equal(composerDraftPayloadContains(mixed, 'session-new', newer.text), true);
+  assert.equal(composerDraftPayloadContains(mixed, 'session-old', older.text), false);
 });

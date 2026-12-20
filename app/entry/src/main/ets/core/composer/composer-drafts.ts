@@ -181,3 +181,30 @@ export function parseComposerDrafts(raw: string): SessionDraft[] {
   }
   return items;
 }
+
+/**
+ * P2-04 draft-save truth: does the bounded payload that ComposerDraftStore
+ * writes still contain exactly this session's text?
+ *
+ * save() returning true only means the bounded snapshot was acknowledged:
+ * serializeComposerDrafts() deliberately drops blank, oversized (> MAX_DRAFT_CHARS),
+ * over-budget and beyond-count entries. The page must not tell the user their
+ * visible draft was "已加密保存本机" unless the acknowledged payload still
+ * includes it; this is a pure check over the same serialized payload.
+ */
+export function composerDraftPayloadContains(
+  payload: string,
+  sessionId: string,
+  text: string,
+): boolean {
+  if (payload.length === 0 || sessionId.length === 0 || text.length === 0) {
+    return false;
+  }
+  const drafts: SessionDraft[] = parseComposerDrafts(payload);
+  for (let i: number = 0; i < drafts.length; i++) {
+    if (drafts[i].sessionId === sessionId) {
+      return drafts[i].text === text;
+    }
+  }
+  return false;
+}

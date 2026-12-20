@@ -1,12 +1,23 @@
 import { webview } from '@kit.ArkWeb';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { cookieValueForWeb } from '../core/pairing';
 import { credentialStore, StoredCredential } from '../services/CredentialStore';
+import {
+  WorkspaceCookieAction,
+  WorkspaceCookieIdentity,
+  decideWorkspaceCookie,
+} from '../core/connection/workspace-cookie';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteWeb';
 
 type WorkspaceErrorKind = 'none' | 'expired' | 'network' | 'http';
+
+function webErrorCode(error: Object): number {
+  const err = error as BusinessError;
+  return err !== null && err !== undefined && typeof err.code === 'number' ? err.code : 0;
+}
 
 @Component
 export struct WorkspaceView {
@@ -33,6 +44,8 @@ export struct WorkspaceView {
   private loadFallbackTimer: number = -1;
   private watchdogTimer: number = -1;
   private provisionalError: boolean = false;
+  /** Invalidates in-flight credential loads across reload/unmount. */
+  private navigationToken: number = 0;
 
   aboutToDisappear(): void {
     this.disposed = true;
@@ -80,7 +93,7 @@ export struct WorkspaceView {
 
   private errorBody(): string {
     if (this.errorKind === 'expired') {
-      return '这台设备的登录状态已失效，或尚未获得批准。请返回连接页重新申请配对，配对成功后会自动进入工作台。';
+      return '这台设备的登录状态已失效，或尚未获得批准。请点“重新配对”：本机会清除这个站点的旧登录凭据与网页登录 Cookie，然后返回连接页重新申请配对，配对成功后会自动进入工作台。';
     }
     if (this.errorKind === 'http') {
       return `DSH 返回了 HTTP ${this.errorCode}。请确认电脑端 DSH 运行正常，然后重新加载。`;
@@ -124,49 +137,71 @@ export struct WorkspaceView {
       this.loadFallbackTimer = -1;
     }
     this.navigationStarted = true;
-    let existing: string = '';
-    try {
-      existing = webview.WebCookieManager.fetchCookieSync(this.origin + '/');
-    } catch (error) {
-      existing = '';
-    }
-    if (existing.includes('dsh-remote-')) {
-      hilog.info(DOMAIN, TAG, 'reusing persisted remote cookie');
-      this.startLoadingDocument();
+    this.navigateWithStoredCredential();
+  }
+
+  /**
+   * P2-06 T10: the protected credential for this exact origin is the only
+   * source of truth for every Web navigation (first load and reload). A cookie
+   * in the ArkWeb jar is reused only when it is byte-for-byte the stored
+   * same-origin cookie; otherwise it is overwritten with the stored credential
+   * before the request. No credential -> expired error, never a stale cookie.
+   */
+  private navigateWithStoredCredential(): void {
+    if (this.disposed) {
       return;
     }
-    // The WebView jar has no cookie yet (first Web entry after pairing, or a
-    // transition from the native workspace): read the same protected credential
-    // source the native stack uses, then inject it before the first request.
-    credentialStore.load(this.origin).then((stored: StoredCredential | null) => {
-      if (this.disposed || !this.navigationStarted) {
+    const origin: string = this.origin;
+    if (origin.length === 0) {
+      this.showError('expired', 401, '');
+      return;
+    }
+    const token: number = this.navigationToken + 1;
+    this.navigationToken = token;
+    credentialStore.load(origin).then((stored: StoredCredential | null) => {
+      if (this.disposed || token !== this.navigationToken) {
         return;
       }
-      if (stored === null) {
-        this.firstLoad = false;
-        this.loading = false;
-        this.errorKind = 'expired';
-        return;
-      }
+      const identity: WorkspaceCookieIdentity | null = stored === null ? null : {
+        origin: stored.origin,
+        name: stored.cookie.name,
+        value: stored.cookie.value,
+      };
+      // fetchCookieSync(origin + '/') returns only cookies ArkWeb considers
+      // applicable to this URL/origin; never read another origin's jar entry.
+      let existing: string = '';
       try {
-        // configCookieSync expects Set-Cookie format. This sets the official
-        // Remote cookie before the first document request, so DSH sees the
-        // same authenticated browser session it issued to this device.
-        webview.WebCookieManager.configCookieSync(
-          this.origin + '/', cookieValueForWeb(stored.cookie, true), false, true);
-        webview.WebCookieManager.saveCookieSync();
-        hilog.info(DOMAIN, TAG, 'remote cookie injected before navigation');
+        existing = webview.WebCookieManager.fetchCookieSync(origin + '/');
       } catch (error) {
-        hilog.warn(DOMAIN, TAG, 'cookie injection failed: %{public}s', JSON.stringify(error));
+        existing = '';
+        hilog.warn(DOMAIN, TAG, 'cookie fetch failed: code=%{public}d', webErrorCode(error as Object));
+      }
+      const action: WorkspaceCookieAction = decideWorkspaceCookie(origin, identity, existing);
+      if (action === 'expired' || stored === null) {
+        this.showError('expired', 401, '');
+        return;
+      }
+      hilog.info(DOMAIN, TAG, 'workspace cookie decision: action=%{public}s', action);
+      if (action === 'inject') {
+        try {
+          // configCookieSync expects Set-Cookie format. This sets the official
+          // Remote cookie before the first document request, so DSH sees the
+          // same authenticated browser session it issued to this device.
+          webview.WebCookieManager.configCookieSync(
+            origin + '/', cookieValueForWeb(stored.cookie, true), false, true);
+          webview.WebCookieManager.saveCookieSync();
+          hilog.info(DOMAIN, TAG, 'remote cookie injected before navigation');
+        } catch (error) {
+          hilog.warn(DOMAIN, TAG, 'cookie injection failed: code=%{public}d', webErrorCode(error as Object));
+        }
       }
       this.startLoadingDocument();
-    }).catch(() => {
-      if (this.disposed) {
+    }).catch((error: Object) => {
+      if (this.disposed || token !== this.navigationToken) {
         return;
       }
-      this.firstLoad = false;
-      this.loading = false;
-      this.errorKind = 'expired';
+      hilog.warn(DOMAIN, TAG, 'credential load failed: code=%{public}d', webErrorCode(error));
+      this.showError('expired', 401, '');
     });
   }
 
@@ -239,7 +274,10 @@ export struct WorkspaceView {
     this.firstLoad = true;
     this.navigationStarted = true;
     this.provisionalError = false;
-    this.loadDocument();
+    this.clearWatchdog();
+    // A reload is a new navigation too: re-read the current stored credential
+    // instead of trusting whatever cookie the jar holds now.
+    this.navigateWithStoredCredential();
   }
 
   private showError(kind: WorkspaceErrorKind, code: number, message: string): void {

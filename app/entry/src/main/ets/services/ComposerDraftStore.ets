@@ -16,6 +16,30 @@ const ACCESSIBILITY: asset.Accessibility = asset.Accessibility.DEVICE_FIRST_UNLO
 const ASSET_NOT_FOUND: number = 24000002;
 const ALIAS_MAX_BYTES: number = 256;
 
+/**
+ * P2-06 T10: logout must win over the unmounting page's draft flush.
+ *
+ * NativeWorkspacePage.aboutToDisappear() starts an async flushPersistedDrafts()
+ * with the old loginTag. Logout therefore calls clearForLogout(loginTag):
+ *   1. the tag is added to `revokedLoginTags` synchronously, before the first
+ *      await, so every later save for that login is refused (the tag itself is
+ *      never reused: a re-pair generates a new random loginTag);
+ *   2. per-login work is serialized, so the asset remove runs after any save
+ *      that had already started and cannot be overwritten by it.
+ * Deliberate in-page "清除"/toggle-off keeps using clear(), which does not
+ * revoke the tag and can be followed by a new save for the same login.
+ */
+const revokedLoginTags: Set<string> = new Set<string>();
+const loginQueues: Map<string, Promise<void>> = new Map<string, Promise<void>>();
+
+function enqueueLoginWork(loginTag: string, work: () => Promise<void>): Promise<void> {
+  const previous: Promise<void> | undefined = loginQueues.get(loginTag);
+  const base: Promise<void> = previous === undefined ? Promise.resolve() : previous;
+  const run: Promise<void> = base.then(work, work);
+  loginQueues.set(loginTag, run.then((): void => {}, (): void => {}));
+  return run;
+}
+
 function encodeText(text: string): Uint8Array {
   return util.TextEncoder.create('utf-8').encodeInto(text);
 }
@@ -40,6 +64,9 @@ function decodeText(bytes: Uint8Array): string {
  */
 export class ComposerDraftStore {
   async save(loginTag: string, drafts: SessionDraft[]): Promise<boolean> {
+    if (revokedLoginTags.has(loginTag)) {
+      return false;
+    }
     const payload: string = serializeComposerDrafts(drafts);
     const secretBytes: Uint8Array = encodeText(payload);
     const aliasBytes: Uint8Array = encodeText(composerDraftStorageKey(loginTag));
@@ -47,6 +74,17 @@ export class ComposerDraftStore {
       || aliasBytes.length < 1 || aliasBytes.length > ALIAS_MAX_BYTES) {
       return false;
     }
+    let saved: boolean = false;
+    await enqueueLoginWork(loginTag, async (): Promise<void> => {
+      if (revokedLoginTags.has(loginTag)) {
+        return;
+      }
+      saved = await this.writeDrafts(secretBytes, aliasBytes);
+    });
+    return saved;
+  }
+
+  private async writeDrafts(secretBytes: Uint8Array, aliasBytes: Uint8Array): Promise<boolean> {
     try {
       const attributes: asset.AssetMap = new Map();
       attributes.set(asset.Tag.SECRET, secretBytes);
@@ -63,10 +101,25 @@ export class ComposerDraftStore {
   }
 
   async load(loginTag: string): Promise<SessionDraft[]> {
+    if (revokedLoginTags.has(loginTag)) {
+      return [];
+    }
     const aliasBytes: Uint8Array = encodeText(composerDraftStorageKey(loginTag));
     if (aliasBytes.length < 1 || aliasBytes.length > ALIAS_MAX_BYTES) {
       return [];
     }
+    let loaded: SessionDraft[] = [];
+    await enqueueLoginWork(loginTag, async (): Promise<void> => {
+      if (revokedLoginTags.has(loginTag)) {
+        loaded = [];
+        return;
+      }
+      loaded = await this.readDrafts(aliasBytes);
+    });
+    return revokedLoginTags.has(loginTag) ? [] : loaded;
+  }
+
+  private async readDrafts(aliasBytes: Uint8Array): Promise<SessionDraft[]> {
     try {
       const query: asset.AssetMap = new Map();
       query.set(asset.Tag.ALIAS, aliasBytes);
@@ -96,6 +149,24 @@ export class ComposerDraftStore {
     if (aliasBytes.length < 1 || aliasBytes.length > ALIAS_MAX_BYTES) {
       return;
     }
+    await enqueueLoginWork(loginTag, async (): Promise<void> => {
+      await this.removeDrafts(aliasBytes);
+    });
+  }
+
+  /**
+   * Logout-only clear. Revokes the login tag synchronously before the first
+   * await (so the unmounting page's draft flush cannot re-save it) and queues
+   * the asset removal after any save that is already in flight. An empty tag
+   * is still cleared because `composerDraftStorageKey('')` maps to the
+   * `default` alias that a legacy workspace with no tag would have used.
+   */
+  clearForLogout(loginTag: string): Promise<void> {
+    revokedLoginTags.add(loginTag);
+    return this.clear(loginTag);
+  }
+
+  private async removeDrafts(aliasBytes: Uint8Array): Promise<void> {
     try {
       const query: asset.AssetMap = new Map();
       query.set(asset.Tag.ALIAS, aliasBytes);

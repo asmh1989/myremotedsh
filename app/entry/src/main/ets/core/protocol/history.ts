@@ -93,6 +93,8 @@ export interface HistoryEntry {
   readonly tone: string;
   /** P2-05a: Host tool call id used for exact callId -> toolCallId pairing. */
   readonly toolCallId?: string;
+  /** P2-05 R47: structured Host tool/result error.code (e.g. ABORTED, TOOL_OUTCOME_UNKNOWN). */
+  readonly toolErrorCode?: string;
 }
 
 export interface HistoryCounts {
@@ -537,10 +539,12 @@ export function extractHistoryView(records: SessionEventRecord[]): HistoryView {
         unknownBlocks += unknown.length;
         const isError: boolean = message !== undefined && message !== null && message.isError === true;
         let detail: string = '';
+        let toolErrorCode: string = '';
         if (isError) {
           detail = 'isError';
           if (data.error !== undefined && data.error !== null && typeof data.error.code === 'string') {
-            detail += ' · ' + data.error.code;
+            toolErrorCode = data.error.code;
+            detail += ' · ' + toolErrorCode;
           }
         }
         entries.push({
@@ -548,6 +552,7 @@ export function extractHistoryView(records: SessionEventRecord[]): HistoryView {
           speaker: name.length > 0 ? '工具结果 · ' + name : '工具结果',
           text: text.length > 0 ? text : (isError ? '（工具返回错误，无文本输出）' : '（工具没有文本输出）'),
           detail: detail, tone: isError ? 'error' : 'tool', toolCallId: toolCallId,
+          toolErrorCode: toolErrorCode,
         });
         toolResultCount += 1;
         rendered = true;

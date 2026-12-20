@@ -102,16 +102,31 @@ function withTool(item: ConversationItem, tool: ConversationTool): ConversationI
 }
 
 /**
- * P2-05: a user-stop while a tool is running is observed from the real Host as
- * a tool/result with isError=true and error.code ABORTED. Its history detail is
- * the structured `isError · ABORTED`, not an unmatched call plus a notice, so
- * it must still show the distinct canceled state instead of a generic failure.
+ * P2-05: Host tool error codes carry outcome semantics that differ from a
+ * generic tool failure. A user stop of a running call is error.code ABORTED;
+ * calls canceled before dispatch / not started have no side effect; crash
+ * repair uses TOOL_OUTCOME_UNKNOWN for a recorded call with no durable result;
+ * and the Host documents FS_ABORTED as an uncertain filesystem outcome. The
+ * structured code is preferred, with the legacy `isError · CODE` detail as a
+ * compatibility fallback for older synthetic HistoryEntry rows.
  */
-function toolResultState(isError: boolean, detail: string): ConversationToolState {
+function toolResultState(isError: boolean, detail: string, errorCode?: string): ConversationToolState {
   if (!isError) {
     return 'success';
   }
-  return detail === 'isError · ABORTED' ? 'canceled' : 'error';
+  let code: string = errorCode !== undefined ? errorCode : '';
+  if (code.length === 0 && detail.startsWith('isError · ')) {
+    code = detail.substring('isError · '.length);
+  }
+  if (code === 'TOOL_OUTCOME_UNKNOWN' || code === 'FS_ABORTED') {
+    return 'unknown';
+  }
+  if (code === 'ABORTED' || code === 'ABORTED_BEFORE_DISPATCH' || code === 'TOOL_NOT_STARTED'
+    || code === 'SEARCH_ABORTED' || code === 'WEB_ABORTED' || code === 'ASK_ABORTED'
+    || code === 'SESSION_QUERY_ABORTED') {
+    return 'canceled';
+  }
+  return 'error';
 }
 
 /**
@@ -202,7 +217,7 @@ export function buildConversation(
         }
       }
       const isError: boolean = entry.tone === 'error' || entry.detail === 'isError' || entry.detail.startsWith('isError · ');
-      const resultState: ConversationToolState = toolResultState(isError, entry.detail);
+      const resultState: ConversationToolState = toolResultState(isError, entry.detail, entry.toolErrorCode);
       if (target >= 0) {
         const old: ConversationItem = items[target];
         if (old.tool !== null) {

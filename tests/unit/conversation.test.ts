@@ -10,6 +10,7 @@ import {
   toolStateLabel,
 } from '../../app/entry/src/main/ets/core/protocol/conversation.ts';
 import { isTurnRunningFromRecords } from '../../app/entry/src/main/ets/core/composer/composer.ts';
+import { extractHistoryView } from '../../app/entry/src/main/ets/core/protocol/history.ts';
 import type { HistoryEntry, SessionEventRecord } from '../../app/entry/src/main/ets/core/protocol/history.ts';
 
 function e(partial: Partial<HistoryEntry> & Pick<HistoryEntry, 'seq' | 'kind'>): HistoryEntry {
@@ -353,6 +354,48 @@ test('P2-05 R46: Host tool/result isError · ABORTED maps to canceled (not error
   assert.equal(grouped.length, 1);
   assert.equal(grouped[0].summary, '已取消 1 · 完成 1');
   assert.equal(grouped[0].items[0].tool!.state, 'canceled');
+});
+
+test('P2-05 R47: Host error.code survives history parsing and maps the semantic five-state vocabulary', () => {
+  const cases: Array<[string, string]> = [
+    ['ABORTED', 'canceled'],
+    ['ABORTED_BEFORE_DISPATCH', 'canceled'],
+    ['TOOL_NOT_STARTED', 'canceled'],
+    ['SEARCH_ABORTED', 'canceled'],
+    ['WEB_ABORTED', 'canceled'],
+    ['ASK_ABORTED', 'canceled'],
+    ['SESSION_QUERY_ABORTED', 'canceled'],
+    ['TOOL_OUTCOME_UNKNOWN', 'unknown'],
+    ['FS_ABORTED', 'unknown'],
+    ['FS_NOT_FOUND', 'error'],
+    ['TOOL_TIMEOUT', 'error'],
+    ['E_OTHER', 'error'],
+  ];
+  for (const [code, expected] of cases) {
+    const records = [
+      {
+        type: 'tool/call', seq: 1, data: { callId: 'call_' + code, name: 'pwsh', arguments: '{}' },
+      },
+      {
+        type: 'tool/result', seq: 2,
+        data: {
+          message: {
+            role: 'tool', toolCallId: 'call_' + code, isError: true,
+            content: [{ type: 'text', text: 'result text for ' + code }],
+          },
+          error: { name: 'TestToolError', code: code },
+        },
+      },
+    ] as unknown as SessionEventRecord[];
+    const view = extractHistoryView(records);
+    const resultEntry = view.entries.find(entry => entry.kind === 'tool-result')!;
+    assert.equal(resultEntry.toolErrorCode, code);
+    assert.equal(resultEntry.detail, 'isError · ' + code);
+    const model = buildConversation(view.entries);
+    assert.equal(model.items[0].tool!.state, expected, code);
+    assert.equal(model.items[0].tool!.resultIsError, true);
+    assert.equal(model.items[0].tool!.result, 'result text for ' + code);
+  }
 });
 
 test('P2-05a MF-1: real turnRunning marks pending tools running when text streaming is false, and page wires composerTurnRunning into ConversationView', () => {

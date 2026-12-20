@@ -1,0 +1,32 @@
+MF-2 unconfirmed-window raw device timestamps (epoch ms from device date +%s%3N; +08)
+==============================================================================
+Selected send (baseline Host human=11):
+watch_ready=1797756663352 16:51:03.352
+send_s=1797756663356 16:51:03.356       (uitest uiInput click 1182 1935)
+send_e=1797756663539 16:51:03.539
+watch_seen=1797756663567 16:51:03.567   (DshRemoteNative prompt line seen by on-device watcher)
+watch_killed=1797756663644 16:51:03.644 (aa force-stop returned)
+hilog prompt=16:51:03.550 PID 1603 requestId a094bb8f-424c-4c85-a257-3cc216bcfbb8
+
+Cold start: 16:51:08.492, new PID 4202.
+
+Selected open/action window (Host history read delayed by read-only contention):
+click_s=1797756680897 16:51:20.897       (uitest uiInput click 500 1710; open test session)
+click_e=1797756681083 16:51:21.083
+btn_s=1797756681203 16:51:21.203         (uinput -T -c 1182 1935 1; tap disabled Send/待确认)
+btn_e=1797756681344 16:51:21.344
+focus_s=1797756681348 16:51:21.348       (uinput -T -c 300 1915 1; focus TextArea)
+focus_e=1797756681491 16:51:21.491
+key_s=1797756681563 16:51:21.563         (uitest uiInput keyEvent 2072 2054; Ctrl then Enter)
+key_e=1797756681748 16:51:21.748
+dump_s=1797756681761 16:51:21.761         (uitest dumpLayout -> pre-history UI tree)
+dump_e=1797756682658 16:51:22.658
+after_e=1797756682909 16:51:22.909       (snapshot_display finished; history callback was already logged)
+hilog history=16:51:22.768 PID 4202 events=125 elapsedMs=1688
+
+Device file mtimes (stat, +08):
+mf2_g8a_pre.jpeg       16:51:21.230948
+mf2_g8a_unconf.json    16:51:22.630948
+mf2_g8a_after.jpeg     16:51:22.896948
+Post-history dump (saved as p2-04-mf2-unconf-04-post-history-keyboard-ui.json): 16:51:51.826.
+Final screenshot/dump after Back: 16:51:54.947 / 16:51:55.319.

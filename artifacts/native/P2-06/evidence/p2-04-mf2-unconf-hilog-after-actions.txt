@@ -1,0 +1,1 @@
+12-20 16:51:22.768  4202  4202 I A0d5a0/DshRemoteNative: native history loaded: events=125 pages=1 hasMore=false elapsedMs=1688

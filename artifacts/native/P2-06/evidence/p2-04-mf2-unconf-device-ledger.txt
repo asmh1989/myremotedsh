@@ -1,0 +1,167 @@
+MF-2 unconfirmed-window device evidence — final candidate ba2990d
+Author self-test, NOT independent acceptance. MF-2 remains OPEN.
+============================================================================
+When: 2026-12-20 16:50:56–16:52 +08 (Asia/Shanghai)
+Candidate: production source ba2990d (docs HEAD was 511d7ac before this addendum).
+HAP: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+     sha256 9731dd8aef5edbc0be58db14c6c5ae5a74237f7bc994576420342d862bd0f455
+     5,160,631 B. No source, build or install change was made for this run.
+Device: emulator hdc target 127.0.0.1:5555, package com.asmh1989.dshremote.
+Host: isolated http://2.0.1.2:3093 (listener PID 6344, not restarted).
+Runtime: %TEMP%\dsh-native-p205. Test session:
+     session-c68a2aa6-54dd-413f-bbd1-c665f4a28688 ("MF2-SAFE-20261220-1606").
+All Host counts below are count-only host snapshots from tools/native-p206/
+mf2-truth.mjs (official owner RPC; owner URL token read into memory only and
+never printed/written). "human" means the helper's humanMessageCount, i.e.
+user/message records whose data.source.kind is "user".
+
+Why this addendum exists
+------------------------
+The 16:27 final-candidate run ended the previous missing-observation note:
+it did not capture the pre-history `unconfirmed` screen and did not drive
+Send/Ctrl+Enter in that state. This continuation fills that specific A2
+cold-start gap on the same ba2990d HAP. It does not close MF-2 and does not
+change any acceptance check box or the Web default.
+
+Method and calibration disclosure
+---------------------------------
+No source instrumentation was added. To make the roughly 60 ms history reply
+wide enough to observe, a temporary Node helper issued concurrent read-only
+session/events RPCs against this same isolated Host/session (it also logged
+in with the owner URL in memory). It never wrote Host state, settings or
+sessions. The 16:51 selected action used 1,200 concurrent reads; helper output
+in p2-04-mf2-unconf-load-action.txt reports 2,400 successful calls in 2 rounds
+(one round was already in flight), 0 errors. The send used the same kind of
+read-only contention (600 workers; see the load-send file).
+
+Calibration messages: the previous final evidence left this session with
+human=4. Before the selected run, seven additional harmless ASCII markers
+were sent one at a time in this same isolated test session to tune the
+window (human 5..11):
+  MF2-GATE-A2-20261220T1635, MF2-GATE2-A2-20261220T1637,
+  MF2-GATE3-A2-20261220T1638, MF2-GATE4-A2-20261220T1644,
+  MF2-GATE5-A2-20261220T1645, MF2-GATE6-A2-20261220T1647,
+  MF2-GATE7-A2-20261220T1650.
+They are counted in the Host snapshots. The selected run below adds
+MF2-GATE8-A2-20261220T1652, so the selected baseline is human=11, not 4,
+and this run goes 11→12. In host-03-after-observation all 12 rpcIds occur
+exactly once; no other session was written. Earlier preliminary captures
+(gate4 etc.) are not copied here; only the selected gate8 files are indexed.
+
+Selected run: send, kill, and persisted unconfirmed guard
+--------------------------------------------------------
+1) 16:50:56.759: draft-saved UI captured (p2-04-mf2-unconf-00-draft-saved).
+   TextArea text is "MF2-GATE8-A2-20261220T1652" (26 chars); 本机保存 Toggle
+   checked=true; footer "26 字 · 已加密保存本机（超长/超量仅本次运行）".
+   Host baseline (host-00-baseline): cursor=116, records=117, human=11,
+   markerHumanCount=0, 11 rpcIds all 1.
+
+2) Send with on-device hilog watcher. After clearing hilog, the device-side
+   watcher sees the DshRemoteNative prompt line and immediately calls
+   `aa force-stop com.asmh1989.dshremote`. Raw timings are in
+   p2-04-mf2-unconf-timings.txt.
+   - 16:51:03.356–03.539: `uitest uiInput click 1182 1935` (Send).
+   - 16:51:03.550 prompt log, PID 1603, chars=26, images=0,
+     requestId=a094bb8f-424c-4c85-a257-3cc216bcfbb8.
+   - watcher saw the prompt line at 16:51:03.567 and force-stop returned at
+     16:51:03.644 (no process remained).
+   - after-kill host snapshot (host-01-after-kill): cursor=124, records=125,
+     human=12 (11→12), markerHumanCount=1, new rpcId exactly 1 and every
+     earlier rpcId exactly 1.
+   - Cold start at 16:51:08.492 produced a new PID 4202. The state restored
+     before history loaded was unconfirmed (step 3), so the guard, not the
+     draft text alone, survived the process death.
+
+3) 1200-way read-only contention made history slow enough to observe.
+   - 16:51:20.897 click session starts; the uitest call returned 21.083.
+     DshRemoteNative logged `native history loaded: events=125 pages=1
+     hasMore=false elapsedMs=1688` at 16:51:22.768 (PID 4202).
+   - 16:51:21.203–21.344: `uinput -T -c 1182 1935 1` taps the disabled
+     Send button while the view is still `unconfirmed`.
+   - 16:51:21.348–21.491: `uinput -T -c 300 1915 1` focuses the TextArea.
+   - 16:51:21.563–21.748: `uitest uiInput keyEvent 2072 2054` sends Ctrl
+     then Enter (the shortcut recipe previously used for the current
+     candidate/Ctrl+Enter test).
+   - 16:51:21.761–22.658: `uitest dumpLayout` writes the pre-history UI tree
+     (device file mtime 22.630, before the 22.768 history line).
+     p2-04-mf2-unconf-03-prehistory-ui.json shows:
+       * Text: "发送结果待确认：本机保存的原请求尚未在当前历史窗口看到对应
+         人类消息（未看到不等于未发送）。未确认前不会重发；改字、切页或
+         超时也不会解锁。 尚未完成历史核对。 请刷新或查看该会话，也可到
+         电脑端核对。"
+       * TextArea: enabled=true, focused="true", bounds [48,1129][1022,1273],
+         text exactly the 26-char marker (no newline appended).
+       * The clickable Button bounds [1046,1129][1272,1273] has
+         enabled="false"; its child Text is "待确认".
+     p2-04-mf2-unconf-01-pre.jpeg (device mtime 21.230) shows the same red
+     unconfirmed warning, the grey "待确认" button, 26-char text and
+     "本机保存" still ON.
+   - HMKeyboard started after the focus tap: at 21.650 onCreate, 21.966
+     createPanel done, and at 22.055–056 the hardware input manager logged
+     a Ctrl-down with isCtrl:true (and Ctrl-up), still before history at
+     22.768. The excerpt is p2-04-mf2-unconf-hilog-keyboard-excerpt.txt.
+     Note: the log line says isSoftKeyboardShow:false at that instant (the
+     keyboard panel was still being shown); the dump at 22.630 has the
+     focused TextArea at its keyboard-open bounds and the screenshot
+     p2-04-mf2-unconf-02-keyboard-after-key.jpeg visibly shows the keyboard.
+     That screenshot's file mtime is 22.896 (after the history callback
+     log), so it is only illustrative of the rendered pre-history frame;
+     the prehistory UI tree above is the timing-bearing proof.
+   - There is no newline inserted: TextArea text remains exactly 26 chars
+     while focused. The app's guard returns silently when !canSendComposer
+     (no handler log), so we do not claim a log from inside sendComposer;
+     the outcome is: Ctrl/Enter input delivered to the focused field before
+     history, text not modified, no prompt, Host unchanged.
+
+4) Reconciliation and post-checks.
+   - History arrives at 16:51:22.768 as above. 04-post-history-keyboard-ui
+     and 05-reconciled UI/screenshot show the post-reconciliation state.
+   - host-02-after-actions: cursor=124, records=125, human=12,
+     markerHumanCount=1; all 12 rpcIds exactly 1.
+   - After a later observation host-03-after-observation is identical.
+   - DshRemoteNative hilog after clearing at cold start contains only the
+     history-loaded line; no prompt after the original one. The only prompt
+     of this run is 16:51:03.550 (PID 1603, requestId a094bb8f...).
+   - p2-04-mf2-unconf-05-reconciled.png and -ui.json (after Back closes the
+     keyboard) show 事件 125 · 用户 12 · 助手 12 · 工具 6 · 隐藏 93,
+     notice "已回读确认：消息已受理（未重复发送）。", TextArea placeholder
+     "发送消息给 DSH…", and 本机保存 still ON. The old draft did not revive.
+
+What this establishes, and what it does not
+-------------------------------------------
+Supports on the final ba2990d HAP, for this single cold-start lost-receipt
+instance: before history arrived the UI was in `unconfirmed`; the send
+Button was directly observed enabled=false; a tap at its coordinates, a
+focus tap, and the Ctrl+Enter input all happened while that pre-history
+state was current; no requestId/prompt was added and Host counts stayed
+human=12; later rpcId reconciliation produced the 已回读确认 notice and an
+empty composer. This is author self-test evidence, not independent review.
+
+Still NOT covered / not claimed: same-process page remount; A1 write failure
+or marker-saved-before-request-exit; A3 ordering/old-receipt/edit-revert;
+A4 attachment rejection vs lost receipt; A5 save on/off, old snapshot,
+capacity, logout/re-pair, A/B switch; A6. Those remain logic/wiring evidence
+or untested, not device pass. There is no independent acceptance sign-off.
+MF-2 remains OPEN; P2-04/P1-05/P2-06 remain NOT ACCEPTED; P2 boxes stay
+unchecked; Native is still experimental preview and Web stays default.
+The earlier p2-04-mf2-final-* evidence is retained unchanged; this addendum
+only supersedes the claim that the unconfirmed screen was never captured.
+
+Files
+-----
+p2-04-mf2-unconf-timings.txt                 raw device epoch/low-level times
+p2-04-mf2-unconf-00-draft-saved.json         saved 26-char draft, Toggle ON
+p2-04-mf2-unconf-01-pre.jpeg                 unconfirmed warning + 待确认 button
+p2-04-mf2-unconf-02-keyboard-after-key.jpeg  unconfirmed + keyboard rendered
+p2-04-mf2-unconf-03-prehistory-ui.json       pre-history dump: focused/disabled
+p2-04-mf2-unconf-04-post-history-keyboard-ui.json  post-history UI with IME
+p2-04-mf2-unconf-05-reconciled.{png,json}     final reconciled UI
+p2-04-mf2-unconf-host-00-baseline.json       cursor116/records117/human11
+p2-04-mf2-unconf-host-01-after-kill.json     cursor124/records125/human12
+p2-04-mf2-unconf-host-02-after-actions.json  same
+p2-04-mf2-unconf-host-03-after-observation.json same
+p2-04-mf2-unconf-hilog-send-kill.txt         one prompt line from PID 1603
+p2-04-mf2-unconf-hilog-after-actions.txt     history line only (no prompt)
+p2-04-mf2-unconf-hilog-keyboard-excerpt.txt  filtered HMKeyboard lines only
+p2-04-mf2-unconf-load-send.txt               read-only contention result
+p2-04-mf2-unconf-load-action.txt             read-only contention result

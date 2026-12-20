@@ -1,0 +1,18 @@
+Filtered excerpt of device hilog: only listed HMKeyboard lines, times unchanged (+08).
+Not the complete hilog. No input text or credentials are present in these lines.
+The DshRemoteNative history line for comparison is in p2-04-mf2-unconf-hilog-after-actions.txt
+DshRemoteNative history-loaded line (not HMKeyboard) for comparison:
+12-20 16:51:22.768  4202  4202 I A0d5a0/DshRemoteNative: native history loaded: events=125 pages=1 hasMore=false elapsedMs=1688
+
+12-20 16:51:21.650  4287  4287 I A000ff/HMKeyboard_AbilityStage: onCreate
+12-20 16:51:21.727  4287  4287 I A000ff/HMKeyboard_InputPanel: ima.createPanel width: 1320, height:807, page:pages/index
+12-20 16:51:21.965  4287  4287 I A000ff/HMKeyboard_InputPanel: ima.createPanel begin
+12-20 16:51:21.966  4287  4287 I A000ff/HMKeyboard_InputPanel: ima.createPanel done
+12-20 16:51:22.055  4287  4287 I A000ff/HMKeyboard_HardwareInputManager: onKeyEventNew. the action is Action.DOWN
+12-20 16:51:22.055  4287  4287 I A000ff/HMKeyboard_HardwareInputManager: onKeyDown, isShift:false, isCtrl:true, isCapsLock:false, isAlt:false, isNumLock:false, isAlphaKeyboardExist: false, isSoftKeyboardShow: false, isfull:true, isSpace:false, keysLenght: 1
+12-20 16:51:22.055  4287  4287 I A000ff/HMKeyboard_HardInputKeyEventCom: current key is ctrl. so set event into map
+12-20 16:51:22.055  4287  4287 I A000ff/HMKeyboard_HardwareInputManager: OnKeyDown: ctrl or alt is pressed. return false
+12-20 16:51:22.056  4287  4287 I A000ff/HMKeyboard_HardwareInputManager: onKeyEventNew. the action is Action.UP
+12-20 16:51:22.056  4287  4287 I A000ff/HMKeyboard_HardwareInputManager: onKeyUp. isShortCutForSwitchZhEn: false
+12-20 16:51:22.056  4287  4287 I A000ff/HMKeyboard_HardwareInputManager: onKeyEventNew. the action is Action.UP
+12-20 16:51:22.056  4287  4287 I A000ff/HMKeyboard_HardwareInputManager: onKeyUp. isShortCutForSwitchZhEn: false

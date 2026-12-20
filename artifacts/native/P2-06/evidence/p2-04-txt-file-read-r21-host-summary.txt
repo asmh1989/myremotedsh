@@ -1,0 +1,11 @@
+P2-04 r21 real plain-text DocumentViewPicker upload + model read — Host summary
+Original3093 PID6344, session c6a99749, r21 HAP a8e61284 source5865fa9; Host not restarted.
+before turn13: records=162 cursor=161 lastSeq=161
+after turn13: records=170 cursor=169 lastSeq=169
+after turn14: records=183 cursor=182 lastSeq=182
+turn13 seq162/166 user content[0] type:file {attachmentId:sha256:4dba3a266e926b7df90cbabd7b3d398f1b6610ec1d823ee020c64eded43fe968,name:r53-real-text.txt,bytes:116}+text rpcId3470bf44-fb66-4809-b3b7-8dcffcd8b417; seq169 completed. Model explicitly said content was not shown and tools were forbidden by prompt; no fabrication.
+turn14 seq170/174 same type:file attachment+text rpcId4dadbd5e-b711-44e8-bb7c-2085f9bba5b4; seq175 tool-call read; seq176 tool/call; seq177 tool/result isError false with exact file content lines incl R53-TXT-FILE-OK; seq180 assistant text R53-TXT-FILE-OK; seq182 completed.
+Upload object attachments/v1/files/4d/4dba3a266e926b7df90cbabd7b3d398f1b6610ec1d823ee020c64eded43fe968/r53-real-text.txt and attachments/v1/file-objects/4d/4dba3a26…, both116 bytes mtime15:00:11.895 SHA256=attachmentId; text content saved as local fixture exact:
+R53 REAL TEXT FILE
+This is a plain UTF-8 text attachment picked through DocumentViewPicker.
+Marker: R53-TXT-FILE-OK

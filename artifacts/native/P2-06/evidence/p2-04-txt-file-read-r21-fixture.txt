@@ -1,0 +1,3 @@
+R53 REAL TEXT FILE
+This is a plain UTF-8 text attachment picked through DocumentViewPicker.
+Marker: R53-TXT-FILE-OK

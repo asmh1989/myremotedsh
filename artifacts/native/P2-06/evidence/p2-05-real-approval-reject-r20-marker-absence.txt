@@ -1,0 +1,12 @@
+P2-05 r20 real loaded-tool approval reject — execution side-effect absence check
+
+Marker path: C:\Users\sun\AppData\Local\Temp\r48-approval-reject.txt
+Observed at: 2026-12-20 14:29:45.416 +08:00
+
+Before prompt: Test-Path -LiteralPath <marker> = False (r48a pre-prompt check).
+About 300 ms after clicking 拒绝: Test-Path = False (r48a-07 time).
+After settled Host turn/end completed: Test-Path = False (host-after-reject read).
+After pressing Back to original3093 list20: Test-Path = False (r48a-10 time).
+
+Current final check: Test-Path = False.
+The approved command would have been Set-Content -LiteralPath <marker> -Value R48-REAL-REJECT-SHOULD-NOT-EXIST -Encoding ASCII; Host recorded approval/decided outcome rejected and tool/result SANDBOX_ESCALATION_REJECTED, not a successful tool execution. No such file exists.

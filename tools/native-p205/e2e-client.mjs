@@ -26,9 +26,14 @@
  *   node tools/native-p205/e2e-client.mjs [--runtime <dir>] [--timeout-ms 15000]
  *       [--rounds approval,question-select,question-text-skip] [--no-observer]
  *   node tools/native-p205/e2e-client.mjs --manual --rounds approval --timeout-ms 180000
+ *   node tools/native-p205/e2e-client.mjs --manual --rounds timed,deadline --timeout-ms 180000
  *
  * `--rounds` names: approval, approval-minimal, question (alias of question-select),
- * question-select, question-text-skip, question-freeform.
+ * question-select, question-text-skip, question-freeform, timed, deadline.
+ * `timed` is a real askTimed(wait.timed, 8s) probe (answer inside 8s or timeout ->
+ * {pending:true,callId}); `deadline` is a real ask(timeoutMs:8000) probe
+ * (answer/hold, or Host ASK_TIMED_OUT). Neither is a tool call, so no continued
+ * projection exists for them.
  */
 import http from 'node:http'
 import https from 'node:https'
@@ -54,7 +59,7 @@ if (hasFlag('--help') || hasFlag('-h')) {
   console.log('Usage: node tools/native-p205/e2e-client.mjs [--runtime <dir>] [--owner-url-file <path>]')
   console.log('       [--control-port <n>] [--timeout-ms <ms>] [--no-observer] [--manual]')
   console.log('       [--rounds approval,question-select,question-text-skip]')
-  console.log('Rounds: approval | approval-minimal | question | question-select | question-text-skip | question-freeform')
+  console.log('Rounds: approval | approval-minimal | question | question-select | question-text-skip | question-freeform | timed | deadline')
   console.log('Read tools/native-p205/README.md. Secrets (owner URL/token/cookie) are never printed.')
   process.exit(0)
 }
@@ -768,6 +773,8 @@ const ROUNDS = {
   'question-select': { kind: 'question', variant: 'mixed', event: 'user-questions/request', plan: 'select' },
   'question-text-skip': { kind: 'question', variant: 'mixed', event: 'user-questions/request', plan: 'text-skip' },
   'question-freeform': { kind: 'question', variant: 'freeform', event: 'user-questions/request', plan: 'freeform' },
+  timed: { kind: 'question', variant: 'timed', event: 'user-questions/request', plan: 'single-option' },
+  deadline: { kind: 'question', variant: 'deadline', event: 'user-questions/request', plan: 'single-option' },
 }
 
 function parseRounds() {
@@ -782,12 +789,41 @@ function parseRounds() {
 
 const MIXED_LABELS = [['P2-05 Option A', 'P2-05 Option B'], ['P2-05 Multi A', 'P2-05 Multi B', 'P2-05 Multi C']]
 const FREEFORM_LABELS = [[], ['P2-05 Skip A', 'P2-05 Skip B']]
+const TIMED_LABELS = ['P2-05 Timed A', 'P2-05 Timed B']
+const DEADLINE_LABELS = ['P2-05 Deadline A', 'P2-05 Deadline B']
 
 function labelsOf(question) {
   return Array.isArray(question.options) ? question.options.map((option) => option.label) : []
 }
 
 function assertQuestionFixture(round, request) {
+  if (round.variant === 'timed' || round.variant === 'deadline') {
+    const timed = round.variant === 'timed'
+    const expectedId = timed ? 'p205-timed' : 'p205-deadline'
+    const expectedLabels = timed ? TIMED_LABELS : DEADLINE_LABELS
+    if (!Array.isArray(request.questions) || request.questions.length !== 1) {
+      throw new Error('the timed/deadline fixture must contain exactly 1 question')
+    }
+    const question = request.questions[0]
+    if (question.id !== expectedId) throw new Error('unexpected timed/deadline question id')
+    const labels = labelsOf(question)
+    if (labels.length !== expectedLabels.length || labels.some((label, index) => label !== expectedLabels[index])) {
+      throw new Error('unexpected option labels at the timed/deadline question')
+    }
+    if (timed) {
+      if (!isRecord(request.wait) || request.wait.timed !== true) throw new Error('timed fixture must carry wait.timed:true')
+      if (typeof request.wait.callId !== 'string' || !request.wait.callId.startsWith('p205-timed-')) {
+        throw new Error('timed fixture wait.callId prefix mismatch')
+      }
+      if (own(request, 'timeout')) throw new Error('timed fixture must not also carry timeout')
+    } else {
+      if (!isRecord(request.timeout) || typeof request.timeout.id !== 'string' || request.timeout.id.length === 0) {
+        throw new Error('deadline fixture must carry timeout:{id}')
+      }
+      if (own(request, 'wait')) throw new Error('deadline fixture must not also carry wait')
+    }
+    return
+  }
   if (own(request, 'wait') || own(request, 'timeout')) throw new Error('the P2-05 question fixture must be a blocking (no wait/timeout) request')
   const expected = round.variant === 'freeform'
     ? { ids: ['p205-text', 'p205-skip'], labels: FREEFORM_LABELS, multi: [false, false] }
@@ -820,6 +856,10 @@ function assertApprovalFixture(round, request) {
 
 function answerFor(plan, request) {
   const questions = request.questions
+  if (plan === 'single-option') {
+    const question = questions[0]
+    return { answers: [{ id: question.id, selected: [question.options[0].label] }] }
+  }
   if (plan === 'select') {
     return {
       answers: [
@@ -869,10 +909,17 @@ function deepEqual(left, right) {
 function validateManualAnswer(variant, answer) {
   const expected = variant === 'freeform'
     ? { ids: ['p205-text', 'p205-skip'], labels: FREEFORM_LABELS }
-    : { ids: ['p205-single', 'p205-multi'], labels: MIXED_LABELS }
+    : (variant === 'timed' || variant === 'deadline')
+      ? {
+          ids: [variant === 'timed' ? 'p205-timed' : 'p205-deadline'],
+          labels: [variant === 'timed' ? TIMED_LABELS : DEADLINE_LABELS],
+        }
+      : { ids: ['p205-single', 'p205-multi'], labels: MIXED_LABELS }
   if (!isRecord(answer)) throw new Error('answer must be an object')
   assertExactKeys(answer, ['answers'], 'answer')
-  if (!Array.isArray(answer.answers) || answer.answers.length !== 2) throw new Error('answer.answers must have exactly 2 items')
+  if (!Array.isArray(answer.answers) || answer.answers.length !== expected.ids.length) {
+    throw new Error(`answer.answers must have exactly ${expected.ids.length} items`)
+  }
   const seen = new Set()
   for (const [index, item] of answer.answers.entries()) {
     assertKeysWithin(item, ['id', 'selected', 'custom'], `answer.answers[${index}]`)
@@ -903,6 +950,22 @@ function validateManualAnswer(variant, answer) {
 }
 
 function shortId(value) { return typeof value === 'string' ? value.slice(0, 8) : '' }
+
+/** askTimed timed out: the real Host returns {pending:true, callId}. */
+function isTimedPendingOutcome(round, record) {
+  if (round.variant !== 'timed' || record.phase !== 'settled' || !isRecord(record.outcome)) return false
+  const outcome = record.outcome
+  return Object.keys(outcome).sort().join(',') === 'callId,pending'
+    && outcome.pending === true
+    && typeof outcome.callId === 'string'
+    && outcome.callId.startsWith('p205-timed-')
+}
+
+/** The blocking ask(timeoutMs) rejected after its Host deadline. */
+function isDeadlineTimeoutRecord(round, record) {
+  return round.variant === 'deadline' && record.phase === 'error'
+    && isRecord(record.error) && record.error.code === 'ASK_TIMED_OUT'
+}
 
 // ---------------------------------------------------------------------------
 // Modes
@@ -1005,8 +1068,26 @@ async function runManual(rounds) {
   const summaries = []
   for (const round of rounds) {
     const trigger = await postTrigger(round.kind, sessionId, round.variant)
-    console.error(`[p205] MANUAL waiting for the device app to answer ${round.name} (trigger ${shortId(trigger.id)}); timeout ${timeoutMs}ms`)
+    console.error(`[p205] MANUAL waiting for the device app to answer ${round.name}; or for its 8s Host deadline (trigger ${shortId(trigger.id)}); wait timeout ${timeoutMs}ms`)
     const record = await waitForTrigger(trigger.id, timeoutMs)
+    if (isTimedPendingOutcome(round, record)) {
+      summaries.push({
+        round: round.name, event: round.event, pluginPhase: record.phase,
+        timedOut: true, elapsedMs: record.elapsedMs,
+        note: 'askTimed deadline reached without a device answer; Host returned {pending:true, callId} (not an answer)',
+      })
+      console.error(`[p205] PASS ${round.name}: timed wait expired into Host pending outcome`)
+      continue
+    }
+    if (isDeadlineTimeoutRecord(round, record)) {
+      summaries.push({
+        round: round.name, event: round.event, pluginPhase: record.phase,
+        deadlineExpired: true, errorCode: record.error.code, elapsedMs: record.elapsedMs,
+        note: 'blocking ask(timeoutMs) rejected ASK_TIMED_OUT after 8s (not an answer; device sent no $events/result)',
+      })
+      console.error(`[p205] PASS ${round.name}: Host blocking deadline expired with ASK_TIMED_OUT`)
+      continue
+    }
     if (record.phase !== 'settled') {
       throw new Error(`${round.name}: trigger ended in phase ${record.phase}: ${record.error?.name ?? 'Error'} ${record.error?.message ?? ''}`.trim())
     }

@@ -200,6 +200,9 @@ skip 为 `selected:[]` 且无 custom），不打印用户输入的文字。
    # 设备出现 2 题问题卡：单选一个选项；多选两个选项可再添自定义文字；每题可跳过
    node tools/native-p205/e2e-client.mjs --manual --rounds question-text-skip --timeout-ms 180000
    # 覆盖纯文字（单选清空、题面填 custom）与跳过；question-freeform 可测无选项题
+   node tools/native-p205/e2e-client.mjs --manual --rounds timed,deadline --timeout-ms 180000
+   # timed：8s 内点答；或不作答，等 Host 返回 {pending:true,callId}（不产生 continued 投影）
+   # deadline：8s 内点答，或点“保持等待（不再超时）”后再答；不操作则 Host 报 ASK_TIMED_OUT
    ```
    `--manual` 只做 `POST /trigger` 并轮询 `/status`；设备未作答时一直等到 `--timeout-ms`。没有设备/未配对时它会超时，
    这时用 `stop-host.mjs` 重启隔离 Host 即可（或在同一 runtime 上停后再 start，会生成新 owner URL）。
@@ -283,8 +286,10 @@ skip 为 `selected:[]` 且无 custom），不打印用户输入的文字。
 - approval 是**直接派发 waterfall**（见上），不含真实 `ApprovalService.request`、open turn、`approval/asked|decided`、
   工具 pipeline/sandbox escalation、真实工具执行/拒绝。若需要这些，要另建带 fake model/fake tool 的隔离 driver（本工具未做）。
 - question 是真实 `ctx.userQuestions.ask`，但未绑定 tool call，不验证 `tool/result`、projection 或 `userQuestions/answer`
-  continued 路径；`wait`/`timeout`、`attachWait`/`watchTimeout`/`holdTimeout`、`intent`（CUA approval-intent、plan-review）、
-  多题任意长文本、超时取消均**未**覆盖。
+  continued 路径；`intent`（CUA approval-intent、plan-review）、多题任意长文本仍**未**覆盖。
+  `timed`/`deadline` 轮次覆盖真实 `askTimed(wait.timed, 8s)` / `ask(timeoutMs:8000)` 的瀑布形状与答案；manual 还覆盖
+  Host 侧超时结果（`{pending:true,callId}` / `ASK_TIMED_OUT`）。它们不是 tool call，故仍不产生 projection，也不验证设备
+  `attachWait`/`watchTimeout`/`holdTimeout` 的实际线上行为（由 app 在历史页打开对应流）。
 - 未测试非法/未知 waterfall、错误 `result` 形状、旧 `clientId`、断线重连重投（虽然客户端有 ready/形状/错误处理）；
   仅覆盖正常正路径 + observer cancel。
 - 设备 app 的 `--manual` 路径与文案/按钮布局需 lead 在设备上确认；本工具未操作设备。自动模式若设备同 origin 也连着，

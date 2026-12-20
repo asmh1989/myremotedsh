@@ -1,0 +1,13 @@
+{
+  "id": "session-da8189f0-427b-4816-bda4-ca9f162fb191",
+  "dir": "C:\\Users\\sun\\AppData\\Local\\Temp\\dsh-native-p205-r42\\home\\sessions\\--C-Users-sun-AppData-Local-Temp-dsh-native-p205-r42-workspace--\\session-da8189f0-427b-4816-bda4-ca9f162fb191",
+  "lines": 9,
+  "seqTail": 7,
+  "bytes": 1592,
+  "sha256": "3166ae5e1738a711a675eb819eeae633e157a6b0a762cfac27f99dcebefc6a44",
+  "callId": "call_r48_repair_f9b4231b327f",
+  "turns": 1,
+  "ended": false,
+  "toolCalls": 1,
+  "toolResults": 0
+}

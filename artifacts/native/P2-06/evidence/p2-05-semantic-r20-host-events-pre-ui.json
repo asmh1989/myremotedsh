@@ -1,0 +1,198 @@
+{
+  "cursor": 10,
+  "records": [
+    {
+      "type": "event",
+      "event": {
+        "type": "permission/preset",
+        "seq": 0,
+        "time": 1797747776323,
+        "data": {
+          "preset": "workspace-write"
+        }
+      }
+    },
+    {
+      "type": "event",
+      "event": {
+        "type": "sandbox/mode",
+        "seq": 1,
+        "time": 1797747776323,
+        "data": {
+          "mode": "workspace-write"
+        }
+      }
+    },
+    {
+      "type": "event",
+      "event": {
+        "type": "approval/policy",
+        "seq": 2,
+        "time": 1797747776323,
+        "data": {
+          "policy": "ask"
+        }
+      }
+    },
+    {
+      "type": "event",
+      "event": {
+        "type": "turn/start",
+        "seq": 3,
+        "time": 1797747777323,
+        "data": {
+          "turn": 1
+        }
+      }
+    },
+    {
+      "type": "event",
+      "event": {
+        "type": "step/start",
+        "seq": 4,
+        "time": 1797747777373,
+        "data": {
+          "turn": 1,
+          "step": 1
+        }
+      }
+    },
+    {
+      "type": "event",
+      "event": {
+        "type": "user/message",
+        "seq": 5,
+        "time": 1797747777423,
+        "data": {
+          "content": [
+            {
+              "type": "text",
+              "text": "R48 UNKNOWN RECOVERY PROBE: valid open-tail fixture. A tool call was recorded before interruption; Host recovery must synthesize TOOL_OUTCOME_UNKNOWN."
+            }
+          ],
+          "source": {
+            "kind": "user",
+            "rpcId": "r48-repair-user",
+            "clientTimeZone": "Asia/Shanghai"
+          },
+          "role": "user",
+          "id": "r48-repair-user"
+        },
+        "surfaceOp": "append"
+      }
+    },
+    {
+      "type": "event",
+      "event": {
+        "type": "assistant/message",
+        "seq": 6,
+        "time": 1797747777523,
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "stream": [],
+          "message": {
+            "id": "r48-repair-assistant",
+            "role": "assistant",
+            "source": {
+              "kind": "model",
+              "provider": "p206-synthetic",
+              "model": "p206-synthetic"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "R48 UNKNOWN STATE RECOVERY FIXTURE: a started tool call has no durably recorded result."
+              },
+              {
+                "type": "tool-call",
+                "id": "call_r48_repair_f9b4231b327f",
+                "name": "pwsh",
+                "arguments": "{\"command\":\"Start-Sleep -Seconds 30; Write-Output R48-REPAIR-DONE\",\"description\":\"R48 synthetic started call with no stored result\"}"
+              }
+            ]
+          }
+        },
+        "surfaceOp": "append"
+      }
+    },
+    {
+      "type": "event",
+      "event": {
+        "type": "tool/call",
+        "seq": 7,
+        "time": 1797747777623,
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "callId": "call_r48_repair_f9b4231b327f",
+          "name": "pwsh",
+          "arguments": "{\"command\":\"Start-Sleep -Seconds 30; Write-Output R48-REPAIR-DONE\",\"description\":\"R48 synthetic started call with no stored result\"}"
+        }
+      }
+    },
+    {
+      "type": "event",
+      "event": {
+        "type": "tool/result",
+        "seq": 8,
+        "time": 1797747777623,
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "message": {
+            "id": "interrupted-tool-result-call_r48_repair_f9b4231b327f-8",
+            "role": "tool",
+            "toolCallId": "call_r48_repair_f9b4231b327f",
+            "isError": true,
+            "source": {
+              "kind": "tool",
+              "callId": "call_r48_repair_f9b4231b327f"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "The tool call was interrupted after it was recorded, but no result was durably recorded. Its outcome is unknown. Decide whether to retry from the tool semantics: retry only if the operation is read-only or idempotent; if it may have side effects, first verify external state or ask the user. Do not retry blindly."
+              }
+            ]
+          },
+          "error": {
+            "name": "ToolOutcomeUnknownError",
+            "code": "TOOL_OUTCOME_UNKNOWN"
+          }
+        },
+        "surfaceOp": "append",
+        "sourceEventSeqs": [
+          7
+        ]
+      }
+    },
+    {
+      "type": "event",
+      "event": {
+        "type": "step/end",
+        "seq": 9,
+        "time": 1797747777623,
+        "data": {
+          "turn": 1,
+          "step": 1
+        }
+      }
+    },
+    {
+      "type": "event",
+      "event": {
+        "type": "turn/end",
+        "seq": 10,
+        "time": 1797747777623,
+        "data": {
+          "turn": 1,
+          "reason": {
+            "kind": "interrupted"
+          }
+        }
+      }
+    }
+  ],
+  "hasMore": false
+}

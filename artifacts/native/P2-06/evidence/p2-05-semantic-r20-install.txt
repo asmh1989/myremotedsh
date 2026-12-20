@@ -1,0 +1,8 @@
+R47 follow-up r20 semantic-state fix HAP installation / device package record
+
+Build/source: 4264239; HAP SHA-256 73668a94f858e9b6da615ae841a86a3a4e723b41fc29e971cc3436bcd1da58e3; 5012250 bytes; mtime 2026-12-20 14:22:22.563.
+Command: hdc install -r app\entry\build\default\outputs\default\entry-default-unsigned.hap
+Result: exitCode 0, elapsedMs 1096; device message install bundle successfully over the r19 116dc1d2 package.
+Package: com.asmh1989.dshremote; EntryAbility. bm dump versionName 0.1.0; updateTime 1797747745485 = 2026-12-20 14:22:25.485 +08.
+Post-install launch: EntryAbility started; r48-00 showed original3093 2.0.1.2:3093, 共20个会话·未分组20, 空对话9. No re-pair. Original Host PID6344 stayed alive, pending0.
+This record reflects the observed install/launch commands (not a new release acceptance).

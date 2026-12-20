@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "sessionId": "session-c68a2aa6-54dd-413f-bbd1-c665f4a28688",
+  "marker": "MF2-AUTO-R9-20261220T1815",
+  "baselineHuman": 20,
+  "finalHuman": 21,
+  "addedRpcIds": [
+    "fb8e1bf3-41b3-4a77-8497-8fb489a4b5b2"
+  ],
+  "eventAfter": "事件 201 · 用户 21 · 助手 21 · 工具 6 · 隐藏 151",
+  "checks": 18
+}

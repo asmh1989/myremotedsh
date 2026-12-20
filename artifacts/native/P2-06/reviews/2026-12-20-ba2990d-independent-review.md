@@ -222,3 +222,42 @@ made); two simultaneously live page instances remain an untested assumption;
 page wiring tests are source-string checks and there is no dynamic page
 harness, HAP build, or device evidence. **D1/F4 disposed/cross-process
 residual remains open. MF-2 stays OPEN; not formal acceptance.**
+
+## 18:21 round-10 re-review — D1 disposed same-process closure (commit `1747876`)
+
+Two independent read-only reviews checked the 4-file diff on `c479189`
+(550 pass / 0 fail). An earlier idea to mark every `posting` entry failed at
+page teardown was rejected as unsafe: `posting` also covers a prompt whose
+save already completed and whose `session/prompt` RPC is still awaiting its
+outcome. Converting that to `failed` would allow an explicit retry after a
+remount and duplicate the RPC.
+
+The accepted fix tracks `dispatchedComposerRequestIds` on the page.
+`dispatchComposerPrompt` records the requestId immediately before its single
+`sdk.call('session/prompt')`; the other RPC call sites are other components
+and never use this composer map. At `aboutToDisappear` (synchronously,
+before `rememberComposerState`/flush), pure `failUndispatchedPostingSends`
+moves only posting entries with non-empty requestId **not** in that list to
+`failed`, preserving text/attempt/draftVersion/flags; exact attachment
+attempts are settled rejected. A remaining posting entry may be an in-flight
+dispatched request and stays conservative (`unconfirmed` on remount).
+`markSendOutcome` and `rehydrateComposerPendingForMount` keep a failed entry
+failed and retryable only by explicit user action. The list is recorded
+before the call; an exception between record and call can only leave a
+conservative posting, never a false failed.
+
+No path was found to mark a dispatched/possibly-dispatched attempt failed,
+and no prompt path in this page bypasses `dispatchComposerPrompt`. With the
+same-process remount and a stale vault snapshot, memory is failed;
+`restorePersistedSendGuards` skips non-idle entries, so the marker cannot
+become unconfirmed; the post-load scheduled save writes a marker-free
+journal. Barrier/flush was not changed; the disposed-post-settle flush is
+still dropped.
+
+**Verdict: D1 disposed same-process remount residual closed; no new safety
+regression.** True process death while the save is unresolved (or before a
+cleanup save lands) remains: memory is lost and the stale vault marker
+restores `unconfirmed` for a request never sent. This is conservative
+(blocks, no duplicate). Tests are meaningful pure-helper/reducer/disk checks;
+wiring remains source-string only and there is no dynamic page harness,
+HAP-specific D1 evidence, or formal acceptance. MF-2 stays OPEN.

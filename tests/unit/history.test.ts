@@ -324,3 +324,46 @@ test('client paging loop covers all events exactly once for every page size', ()
     assert.equal(hasMore, false);
   }
 });
+
+test('client paging loop covers a 500-round / 1000-visible-message synthetic history exactly once', () => {
+  const all: SessionEventRecord[] = [];
+  for (let i = 0; i < 500; i++) {
+    const turn = i + 1;
+    all.push(record('turn/start', all.length, { turn }));
+    all.push(record('step/start', all.length, { turn, step: 1 }));
+    all.push(userRecord(all.length, 'P206 T5 synthetic question ' + turn));
+    all.push(record('assistant/message', all.length, {
+      turn, step: 1, stream: [], message: { id: 'a' + turn, role: 'assistant', content: [{ type: 'text', text: 'P206 T5 synthetic answer ' + turn }] },
+    }, 'append'));
+    all.push(record('step/end', all.length, { turn, step: 1 }));
+    all.push(record('turn/end', all.length, { turn, reason: { kind: 'completed' } }));
+  }
+  all.push(record('session/title', all.length, { title: 'P206-T5', messageSeqs: [2] }));
+  const cursor = all[all.length - 1].seq;
+  const visible = all.filter((event) => event.type === 'user/message' || event.type === 'assistant/message');
+  assert.equal(all.length, 3001);
+  assert.equal(visible.length, 1000);
+
+  for (const pageSize of [6, 30, 120]) {
+    let page = serverPaginate(all, cursor, null, pageSize);
+    let loaded: SessionEventRecord[] = page.records.slice();
+    let hasMore = page.hasMore;
+    let pages = 1;
+    while (true) {
+      const request = planOlderPage(page.cursor, loaded, hasMore, pageSize);
+      if (request === null) break;
+      const older = serverPaginate(all, request.throughSeq, request.beforeSeq, request.maxMessages);
+      const merged = mergeOlderRecords(loaded, older.records, request.beforeSeq);
+      assert.equal(merged.ok, true, 'pageSize=' + pageSize + ' problem=' + merged.problem);
+      loaded = merged.records;
+      hasMore = older.hasMore;
+      page = older;
+      pages += 1;
+      assert.ok(pages < 1000, 'pageSize=' + pageSize);
+    }
+    assert.equal(loaded.length, all.length, 'pageSize=' + pageSize);
+    assert.equal(new Set(loaded.map((r) => r.seq)).size, all.length, 'pageSize=' + pageSize);
+    assert.deepEqual(loaded.map((r) => r.seq), all.map((r) => r.seq), 'pageSize=' + pageSize);
+    assert.equal(hasMore, false);
+  }
+});

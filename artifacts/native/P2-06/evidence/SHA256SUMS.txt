@@ -451,6 +451,14 @@ ac936eccced2e615fcacb5900ccc755e7c378b9cea99987a9ec65aaa341c52af  p2-06-t9-leave
 7c251ea70da53ddb5748c7be6094692afe6a6a3aa6304587f5aa490a64bc2f63  p2-06-t9-native-confirm.xml
 b2f5c5301f7aac5c5076761bf1517ea66f77262f31ded6f512f529a80f20b1c3  p2-06-t9-native-return.png
 8e65d49150d754933ac50d07a46585eae8b2eceed687ccd45bdac471282f96c3  p2-06-t9-native-return.xml
+49285b29cffec125a83c02c0fcab290758ea9d790fafe31d75ecd0effbdc469c  p2-06-t9-r18-leave-continue-00-before.xml
+99a227a41c767b39f317ea8baa5a64397d349d6b1a8687cc7aad27880227c22f  p2-06-t9-r18-leave-continue-01-drawer.xml
+58f14b8a72e92042cd0755929a319d7f5eed8de139ce7554009266fb1ec32565  p2-06-t9-r18-leave-continue-02-confirm.xml
+c28b926aa1a5e3153af7a3cf5f0bd432d6f71dede4f79e184cc6197e72ab313e  p2-06-t9-r18-leave-continue-03-connect.png
+a68c47b24f087162056e0b0a25e33ddcae974dc4bf7815581e56f0e14ac64c87  p2-06-t9-r18-leave-continue-03-connect.xml
+cc37a93382060c118c2c78675875033ea7d20f80d21d8fc3dcba2871e8d43adf  p2-06-t9-r18-leave-continue-04-resumed.png
+df0c0aae0843136ab8c92b7c2c19b4df2e7d6905c6e91c323dc361565c8e4503  p2-06-t9-r18-leave-continue-04-resumed.xml
+1040bf7ae5bcd46410b5619dd587424ad4b9ef686312d9f7700356fa7fb5e6fe  p2-06-t9-r18-leave-continue-ledger.txt
 f090093d030358c1fbae17d5376ca35f9bf71feea6afbda52c1de8e1688db7bd  p2-06-t9-r18-switch-roundtrip-01-drawer.xml
 06b8a8599e062285420548768f801ba32ea54c1f5c734daf0e20a9a9f2ff02d1  p2-06-t9-r18-switch-roundtrip-02-chain-check.xml
 c7765f8addc2018863323025a108ea6cf6a5c7b6afa188808c594af9fb1163c5  p2-06-t9-r18-switch-roundtrip-03-web-confirm.xml

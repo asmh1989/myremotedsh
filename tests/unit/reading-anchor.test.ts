@@ -7,6 +7,7 @@ import {
   normalizeReadingAnchorOffset,
   planReadingAnchorPrepend,
   planReadingAnchorRestore,
+  planReadingResume,
   sameReadingAnchor,
   setSessionReadingAnchor,
 } from '../../app/entry/src/main/ets/core/protocol/reading-anchor.ts';
@@ -160,4 +161,49 @@ test('reading anchor equality ignores sub-hundredth jitter but notices key/index
   assert.equal(sameReadingAnchor(a, c), false);
   assert.equal(sameReadingAnchor(null, null), true);
   assert.equal(sameReadingAnchor(a, null), false);
+});
+
+test('reading anchor: foreground reload keeps auto-follow at the bottom even with a stale anchor', () => {
+  const stale = makeReadingAnchor(ROW_KEYS[0], 0, 0) as ReadingAnchor;
+  const bottom = planReadingResume(ROW_KEYS, stale, true);
+  assert.equal(bottom.kind, 'bottom');
+  assert.equal(bottom.index, ROW_KEYS.length - 1);
+  assert.equal(bottom.offset, 0);
+
+  // No pinned anchor: default bottom is unchanged by the reload.
+  assert.equal(planReadingResume(ROW_KEYS, null, false).kind, 'bottom');
+  assert.equal(planReadingResume(ROW_KEYS, null, true).kind, 'bottom');
+});
+
+test('reading anchor: foreground reload restores a pinned anchor present in the reloaded window', () => {
+  const anchor = makeReadingAnchor('assistant-2-2', 18.456, 1) as ReadingAnchor;
+  const plan = planReadingResume(ROW_KEYS, anchor, false);
+  assert.equal(plan.kind, 'key');
+  assert.equal(plan.index, 1);
+  assert.equal(plan.offset, 18.46);
+
+  // Even if the anchor is present, auto-follow at the bottom wins.
+  assert.equal(planReadingResume(ROW_KEYS, anchor, true).kind, 'bottom');
+});
+
+test('reading anchor: foreground reload missing key becomes pending, never top or bottom', () => {
+  // First page after reload may only hold the newest rows; the anchored row is
+  // older and arrives with the widened follow snapshot.
+  const anchor = makeReadingAnchor('assistant-2-2', 18, 1) as ReadingAnchor;
+  const newestOnly = ['assistant-6-3', 'assistant-7-4'];
+  const pending = planReadingResume(newestOnly, anchor, false);
+  assert.equal(pending.kind, 'pending');
+  assert.equal(pending.index, -1);
+  assert.equal(pending.offset, 0);
+  assert.notEqual(pending.kind, 'bottom');
+  assert.notEqual(pending.kind, 'key');
+
+  // Once the follow snapshot widens the window, the same anchor is restored.
+  const widened = planReadingResume(ROW_KEYS, anchor, false);
+  assert.equal(widened.kind, 'key');
+  assert.equal(widened.index, 1);
+  assert.equal(widened.offset, 18);
+
+  // A pinned anchor with no rows at all is pending as well (no bottom guess).
+  assert.equal(planReadingResume([], anchor, false).kind, 'pending');
 });

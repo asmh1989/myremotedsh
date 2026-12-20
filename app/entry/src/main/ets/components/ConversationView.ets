@@ -13,9 +13,11 @@ import {
 import {
   ReadingAnchor,
   ReadingAnchorRestorePlan,
+  ReadingResumePlan,
   makeReadingAnchor,
   planReadingAnchorPrepend,
   planReadingAnchorRestore,
+  planReadingResume,
   sameReadingAnchor,
 } from '../core/protocol/reading-anchor';
 import { MdBlock, parseMarkdown } from '../core/markdown/markdown';
@@ -70,6 +72,11 @@ export struct ConversationView {
   @Prop olderError: string = '';
   @Prop footerText: string = '';
   @Prop @Watch('onTick') updateTick: number = 0;
+  // P1-05 foreground resync: loadHistory() replaces the whole history window.
+  // The page bumps this after every completed history reload so a view that
+  // survived the reload (the loading state can be coalesced with the loaded
+  // one) re-applies its reading intent instead of staying at the list top.
+  @Prop @Watch('onHistoryReload') historyReloadVersion: number = 0;
   // P1-05: the page owns the per-session anchor store and passes the saved
   // anchor in for this mount; the view reports every changed anchor back.
   @Prop sessionId: string = '';
@@ -131,8 +138,10 @@ export struct ConversationView {
   }
 
   aboutToDisappear(): void {
-    if (this.alive && !this.suppressAnchorSave && !this.autoFollow) {
-      this.emitAnchor(this.currentAnchor);
+    if (this.alive) {
+      // auto-follow means "at the bottom": clear any stale anchor so a later
+      // reload can never restore a position the reader already left behind.
+      this.emitAnchor(this.autoFollow ? null : this.currentAnchor);
     }
     this.alive = false;
     this.clearRestoreTimer();
@@ -196,6 +205,10 @@ export struct ConversationView {
   }
 
   private scrollToBottomNow(): void {
+    // Choosing the bottom is an explicit auto-follow position: drop any
+    // previously pinned anchor first (also covers callers that arrive here
+    // while a settle-suppressed scroll-stop would skip refreshAnchorFromViewport).
+    this.emitAnchor(null);
     try {
       this.scroller.scrollEdge(Edge.Bottom);
     } catch (error) {
@@ -349,6 +362,27 @@ export struct ConversationView {
     this.onAnchorChange(this.sessionId, anchor);
   }
 
+  /**
+   * The visible-content event can lag (and a spring edge scroll to the edge
+   * need not report it). Ask the bound ListScroller which child is actually at
+   * the content-start coordinate before pinning an anchor: otherwise a stale
+   * start.index of 0 after reaching the bottom would save the first message as
+   * the reader's position, and a foreground reload would restore that top.
+   */
+  private measuredFirstVisibleIndex(): number {
+    try {
+      const info: VisibleListContentInfo =
+        this.scroller.getVisibleListContentInfo(1, CONVERSATION_CONTENT_START_VP + 1);
+      if (info.index >= 0) {
+        return info.index;
+      }
+    } catch (error) {
+      // Unbound scroller (or the probe point falls into an item gap): keep
+      // the last index reported by onScrollVisibleContentChange.
+    }
+    return this.firstVisibleIndex;
+  }
+
   private refreshAnchorFromViewport(): void {
     if (!this.alive) {
       return;
@@ -358,7 +392,8 @@ export struct ConversationView {
       return;
     }
     const keys: string[] = this.rowKeys();
-    const first: number = this.firstVisibleIndex;
+    const first: number = this.measuredFirstVisibleIndex();
+    this.firstVisibleIndex = first;
     if (first < 0 || first >= keys.length) {
       return;
     }
@@ -500,6 +535,61 @@ export struct ConversationView {
     } else {
       this.hasNew = true;
     }
+  }
+
+  /**
+   * P1-05 foreground anchor fix. loadHistory() replaces the whole history
+   * window while this view may still be the same mounted instance (the
+   * loading state can be coalesced with the loaded state, and the widened
+   * follow snapshot can return the list to the same count/seq range as
+   * before). The List content then collapses and re-grows at the top, while
+   * updateTick sees no visible change and never re-aligns. Re-apply the
+   * reading intent the reader had before the reload:
+   * - auto-follow / no pinned anchor: stay at the bottom;
+   * - anchor present in the reloaded keys: restore key + relative vp offset;
+   * - anchor not yet in the (newest-only first) window: the existing bounded
+   *   pendingAnchor path waits for the widened follow snapshot. Never guess.
+   */
+  private onHistoryReload(propName: string): void {
+    if (!this.alive) {
+      return;
+    }
+    this.clearRestoreTimer();
+    this.clearPendingDeadline();
+    this.pendingAnchor = null;
+    this.hasNew = false;
+    const keys: string[] = this.rowKeys();
+    // Adopt the reloaded page as the new baseline: the later, wider follow
+    // snapshot is then an older-page prepend that re-aligns the pinned anchor
+    // (or keeps following at the bottom) instead of an invisible no-op tick.
+    this.lastRowKeys = keys;
+    this.lastCount = this.entries.length;
+    this.lastFirstSeq = this.entries.length > 0 ? this.entries[0].seq : -1;
+    this.lastLastSeq = this.entries.length > 0 ? this.entries[this.entries.length - 1].seq : -1;
+    this.lastStreaming = this.streaming;
+    this.lastStreamingTextLen = this.streamingText.length;
+    this.lastStreamingReasoningLen = this.streamingReasoning.length;
+    const plan: ReadingResumePlan = planReadingResume(keys, this.currentAnchor, this.autoFollow);
+    if (plan.kind === 'bottom') {
+      this.emitAnchor(null);
+      this.autoFollow = true;
+      this.beginSuppress();
+      this.scheduleBottom(40);
+      return;
+    }
+    if (plan.kind === 'key') {
+      this.autoFollow = false;
+      this.beginSuppress();
+      const restorePlan: ReadingAnchorRestorePlan = {
+        kind: 'key', index: plan.index, offset: plan.offset, autoFollow: false,
+      };
+      this.scheduleRestore(restorePlan, 20, this.currentAnchor, null);
+      return;
+    }
+    this.autoFollow = false;
+    this.pendingAnchor = this.currentAnchor;
+    this.beginSuppress();
+    this.armPendingDeadline();
   }
 
   private jumpToBottom(): void {
@@ -700,6 +790,11 @@ export struct ConversationView {
           if (this.scrollerAtEnd()) {
             this.autoFollow = true;
             this.hasNew = false;
+            // Reaching the bottom is an auto-follow position. Clear the anchor
+            // even inside a beginSuppress() settle window: skipping this used
+            // to leave a pinned anchor alive while autoFollow was true, so a
+            // later foreground reload restored the old (possibly top) row.
+            this.emitAnchor(null);
           }
           if (!this.suppressAnchorSave) {
             this.refreshAnchorFromViewport();

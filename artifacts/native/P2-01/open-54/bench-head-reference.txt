@@ -1,0 +1,8 @@
+== OPEN-54 v2 unmatched-opener benchmark ==
+module: C:\Users\sun\AppData\Local\Temp\open54-v2\head-markdown.ts
+source pattern: "*.ts ".repeat(n)  (no valid closer; streaming parse path uses parseInline(text, true))
+columns: n tokens | chars | rounds | median ms | min ms | styled spans | text preserved
+2000 | 10000 | 3 | 0.903 | 0.401 | 1000 | false
+4000 | 20000 | 3 | 0.677 | 0.510 | 2000 | false
+8000 | 40000 | 2 | 1.954 | 1.590 | 4000 | false
+16000 | 80000 | 1 | 1.437 | 1.437 | 8000 | false

@@ -157,3 +157,16 @@ node tools/native-p05/prompt.mjs --session session-cd93f221-697e-4115-b83d-98650
 ```
 
 时间线：17:50 首版构建 → 17:51–17:56 富 Markdown/推理/气泡/滚动修复 → 18:00:13 首轮 HAP → 18:00–18:08 首轮证据/提交 `7c5cb82`+`4b067ee` → 18:11–18:28 red 首轮（部分通过，MUST-01..03；提交 `2c52849`）→ 18:33:35 修复 HAP `bd46c52e`（MUST-01/02、低项；93 测；代码提交 `aedda11`）→ 18:34–18:39 修复 HAP 重拍与复测（`final-*`、`fix-*`、`ui/*`、6 prompt JSON；证据提交 `a44f121`）→ 18:43–18:55 red 二轮（通过（有保留，仅只读切片）；MUST-01/02/03 关闭；OPEN-54/55 保留）→ 18:56–19:00 lead 收口：修 README/§9/workspace、manifest、提交二轮产物；收口时注释实验使本机 HAP 重建为 `b4b13a03…`（同一受审源码、非字节一致；设备仍为受审 `bd46c52e…`，已在 §2 披露）。
+
+## 2026-12-20 OPEN-54 解析器修复候选（并行实现，未经 HAP 或独立验收）
+
+前文披露的 OPEN-54（同段字面 `*`/`**` 误开、转义反引号流式多补尾 `` ` ``）在工作树
+修复：`core/markdown/markdown.ts` 与 `tests/unit/markdown.test.ts` 的 3 条新增回归；
+delimiter-run/flanking-like 扫描不是完整 CommonMark，仍保留空白邻接/下划线等简化。
+复现、差分、前缀扫描与性能记录见 [`open-54/REPORT.md`](open-54/REPORT.md)。
+
+2026-12-20 当日 Node 证据：markdown 文件 16 tests / 16 pass；全量
+`node --test tests/unit/*.test.ts` 533 pass / 0 fail。独立复审曾发现 v1 性能 O(n²)，
+v2 改为单次 delimiter-run 收集 + O(log n) 查询并加 80k 字回归；80k 字基准约 8 ms。
+这是纯解析器切片，**不改变 P2-01/P2-02 仍 `[ ]`、不重写已有 HAP/设备证据、不宣称
+P2-01 整体验收**。没有为它构建/安装 HAP，也没有设备截图。

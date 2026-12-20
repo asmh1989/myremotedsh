@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { performance } from 'node:perf_hooks';
 import {
   highlightCode,
   parseInline,
@@ -193,4 +194,105 @@ test('markdown: html is never executed and stays text', () => {
   const text = spans.map(s => s.text).join('');
   assert.match(text, /<script>alert\(1\)<\/script>/);
   assert.equal(spans.some(s => s.bold && s.text === 'safe'), true);
+});
+
+test('markdown: OPEN-54 literal stars before paired emphasis in one paragraph stay literal', () => {
+  const multiply = parseInline('计算 2 * 3 的结果，*重点* 说明');
+  assert.equal(multiply.map(s => s.text).join(''), '计算 2 * 3 的结果，重点 说明');
+  assert.deepEqual(multiply.filter(s => s.italic).map(s => s.text), ['重点']);
+  assert.equal(multiply.some(s => s.bold || s.strike || s.code), false);
+  assert.equal(repairStreamingMarkdown('计算 2 * 3 的结果，*重点* 说明'), '计算 2 * 3 的结果，*重点* 说明');
+
+  const exponent = parseInline('2 ** 3 = 8 和 **粗体**');
+  assert.equal(exponent.map(s => s.text).join(''), '2 ** 3 = 8 和 粗体');
+  assert.deepEqual(exponent.filter(s => s.bold).map(s => s.text), ['粗体']);
+  assert.equal(exponent.some(s => s.italic || s.strike || s.code), false);
+
+  const pointer = parseInline('变量 int *p 和 *重点* 说明');
+  assert.deepEqual(pointer.filter(s => s.italic).map(s => s.text), ['重点']);
+  assert.equal(pointer.map(s => s.text).join(''), '变量 int *p 和 重点 说明');
+
+  const kwargs = parseInline('**kwargs 和 **粗体**');
+  assert.deepEqual(kwargs.filter(s => s.bold).map(s => s.text), ['粗体']);
+  assert.equal(kwargs.map(s => s.text).join(''), '**kwargs 和 粗体');
+
+  const spaced = parseInline('a * b * c');
+  assert.equal(spaced.some(s => s.bold || s.italic || s.strike), false);
+  assert.equal(spaced.map(s => s.text).join(''), 'a * b * c');
+
+  const blocks = parseMarkdown('计算 2 * 3 的结果，*重点* 说明\n\n2 ** 3 = 8 和 **粗体**', { streaming: true });
+  const spans = blocks.flatMap(b => b.spans);
+  assert.deepEqual(spans.filter(s => s.italic).map(s => s.text), ['重点']);
+  assert.deepEqual(spans.filter(s => s.bold).map(s => s.text), ['粗体']);
+});
+
+test('markdown: OPEN-54 escaped backticks in prose do not trigger inline-code tail repair', () => {
+  for (const raw of ['反引号 \\` 示例', '- 列表 \\` 和 **粗**']) {
+    assert.equal(repairStreamingMarkdown(raw), raw);
+  }
+  const paragraph = parseMarkdown('反引号 \\` 示例', { streaming: true })[0];
+  assert.equal(paragraph.spans.map(s => s.text).join(''), '反引号 ` 示例');
+  const list = parseMarkdown('- 列表 \\` 和 **粗**', { streaming: true })[0];
+  assert.equal(list.items[0].spans.map(s => s.text).join(''), '列表 ` 和 粗');
+  assert.equal(list.items[0].spans.some(s => s.bold && s.text === '粗'), true);
+
+  assert.equal(repairStreamingMarkdown('反引号 ` 示例'), '反引号 ` 示例`');
+  assert.equal(repairStreamingMarkdown('反引号 \\\\` 示例'), '反引号 \\\\` 示例`');
+  assert.equal(repairStreamingMarkdown('文字 `code'), '文字 `code`');
+  assert.equal(repairStreamingMarkdown('文字 ``a`b`` 余'), '文字 ``a`b`` 余');
+});
+
+test('markdown: OPEN-54 closer scan skips escapes and inline code; paired controls stay green', () => {
+  const escaped = parseInline('*斜\\*体*');
+  assert.deepEqual(escaped.filter(s => s.italic).map(s => s.text), ['斜*体']);
+  assert.equal(escaped.map(s => s.text).join(''), '斜*体');
+
+  const coded = parseInline('*斜 `a*b` 体*');
+  assert.equal(coded.map(s => s.text).join(''), '斜 a*b 体');
+  assert.equal(coded.every(s => s.italic), true);
+  assert.equal(coded.some(s => s.code && s.text === 'a*b'), true);
+
+  const bold = parseInline('**粗体**');
+  assert.equal(bold.length, 1);
+  assert.equal(bold[0].bold, true);
+  assert.equal(bold[0].text, '粗体');
+  const italic = parseInline('*斜体*');
+  assert.equal(italic.length, 1);
+  assert.equal(italic[0].italic, true);
+  assert.equal(italic[0].text, '斜体');
+  const nested = parseInline('***重要***');
+  assert.equal(nested.some(s => s.bold && s.italic && s.text === '重要'), true);
+  const italicAroundBold = parseInline('*斜 **粗** 体*');
+  assert.equal(italicAroundBold.map(s => s.text).join(''), '斜 粗 体');
+  assert.equal(italicAroundBold.some(s => s.italic && s.text === '斜 '), true);
+  assert.equal(italicAroundBold.some(s => s.bold && s.italic && s.text === '粗'), true);
+  const boldAroundItalic = parseInline('**粗 *斜* 体**');
+  assert.equal(boldAroundItalic.map(s => s.text).join(''), '粗 斜 体');
+  assert.equal(boldAroundItalic.some(s => s.bold && s.italic && s.text === '斜'), true);
+  const code = parseInline('`a*b`');
+  assert.equal(code.length, 1);
+  assert.equal(code[0].code, true);
+  const fence = parseMarkdown('```js\nconst x = 2 * 3;\n```\n\n继续');
+  assert.deepEqual(fence.map(b => b.kind), ['code', 'paragraph']);
+  assert.equal(fence[0].code, 'const x = 2 * 3;');
+  assert.equal(fence[1].spans.some(s => s.bold || s.italic || s.strike), false);
+});
+
+test('markdown: OPEN-54 long unmatched-opener paragraph stays literal without quadratic rescans', () => {
+  // 16k literal `*.ts ` tokens (80k chars) with no valid closer. The first
+  // OPEN-54 patch rescanned the whole suffix for every opener (~6s here);
+  // the stack-paired run index must stay linear-ish. The bound is generous.
+  const src = '*.ts '.repeat(16000);
+  const started = performance.now();
+  const spans = parseInline(src, true);
+  const elapsed = performance.now() - started;
+  assert.equal(spans.length, 1);
+  assert.equal(spans[0].text, src);
+  assert.equal(spans.some(s => s.bold || s.italic || s.strike || s.code), false);
+  assert.ok(elapsed < 1000, `unmatched-opener parse took ${elapsed.toFixed(1)}ms for ${src.length} chars`);
+
+  const blocks = parseMarkdown(src, { streaming: true });
+  assert.equal(blocks.length, 1);
+  assert.equal(blocks[0].spans.map(s => s.text).join(''), src.trimEnd());
+  assert.equal(blocks[0].spans.some(s => s.bold || s.italic || s.strike || s.code), false);
 });

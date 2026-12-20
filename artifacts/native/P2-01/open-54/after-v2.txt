@@ -1,0 +1,80 @@
+== OPEN-54 before/after probe (P2-01 reader markdown.ts) ==
+
+-- PROBE 5d: literal * / ** before paired emphasis in the same paragraph
+src: "计算 2 * 3 的结果，*重点* 说明"
+  repairUnchanged: true
+  parseInline styled: ["italic:重点"]
+  parseInline text: "计算 2 * 3 的结果，重点 说明"
+  parseMarkdown styled: ["italic:重点"]
+  parseInline spans: [{"text":"计算 2 * 3 的结果，","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"重点","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false},{"text":" 说明","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "变量 int *p 和 *重点* 说明"
+  repairUnchanged: true
+  parseInline styled: ["italic:重点"]
+  parseInline text: "变量 int *p 和 重点 说明"
+  parseMarkdown styled: ["italic:重点"]
+  parseInline spans: [{"text":"变量 int *p 和 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"重点","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false},{"text":" 说明","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "2 ** 3 = 8 和 **粗体**"
+  repairUnchanged: true
+  parseInline styled: ["bold:粗体"]
+  parseInline text: "2 ** 3 = 8 和 粗体"
+  parseMarkdown styled: ["bold:粗体"]
+  parseInline spans: [{"text":"2 ** 3 = 8 和 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"粗体","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "**kwargs 和 **粗体**"
+  repairUnchanged: true
+  parseInline styled: ["bold:粗体"]
+  parseInline text: "**kwargs 和 粗体"
+  parseMarkdown styled: ["bold:粗体"]
+  parseInline spans: [{"text":"**kwargs 和 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"粗体","bold":true,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "a * b * c"
+  repairUnchanged: true
+  parseInline styled: []
+  parseInline text: "a * b * c"
+  parseMarkdown styled: []
+  parseInline spans: [{"text":"a * b * c","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false}]
+src: "2 * 3 和 *重点*"
+  repairUnchanged: true
+  parseInline styled: ["italic:重点"]
+  parseInline text: "2 * 3 和 重点"
+  parseMarkdown styled: ["italic:重点"]
+  parseInline spans: [{"text":"2 * 3 和 ","bold":false,"italic":false,"strike":false,"code":false,"href":null,"image":false},{"text":"重点","bold":false,"italic":true,"strike":false,"code":false,"href":null,"image":false}]
+
+-- PROBE 5e: escaped backtick in prose must not trigger odd-backtick tail repair
+src: "反引号 \\` 示例"
+  repairUnchanged: true | repaired: "反引号 \\` 示例"
+  parseMarkdown blocks: [{"kind":"paragraph","text":"反引号 ` 示例","styled":[]}]
+src: "- 列表 \\` 和 **粗**"
+  repairUnchanged: true | repaired: "- 列表 \\` 和 **粗**"
+  parseMarkdown blocks: [{"kind":"list","items":[{"text":"列表 ` 和 粗","styled":["bold:粗"]}]}]
+
+-- controls: existing paired emphasis / inline code / fence behaviour
+src: "**粗体** 和 *斜体*"
+  repairUnchanged: true
+  parseInline styled: ["bold:粗体","italic:斜体"]
+  parseMarkdown kinds: ["paragraph"]
+src: "***重要***"
+  repairUnchanged: true
+  parseInline styled: ["bolditalic:重要"]
+  parseMarkdown kinds: ["paragraph"]
+src: "~~删除~~"
+  repairUnchanged: true
+  parseInline styled: ["strike:删除"]
+  parseMarkdown kinds: ["paragraph"]
+src: "前 **粗体** 中 `a*b` 后 *斜体*"
+  repairUnchanged: true
+  parseInline styled: ["bold:粗体","italic:斜体"]
+  parseMarkdown kinds: ["paragraph"]
+src: "```js\nconst x = 2 * 3;\n```\n\n继续"
+  repairUnchanged: true
+  parseInline styled: []
+  parseMarkdown kinds: ["code","paragraph"]
+literal control: "计算 2 * 3 的结果。" | repairUnchanged: true | styled: []
+literal control: "int *p = &x;" | repairUnchanged: true | styled: []
+literal control: "SELECT * FROM t;" | repairUnchanged: true | styled: []
+literal control: "2 ** 3 = 8" | repairUnchanged: true | styled: []
+literal control: "**kwargs 参数" | repairUnchanged: true | styled: []
+
+-- escape/code aware closer scan (same OPEN-54 scanner)
+src: "*斜\\*体*" | styled: ["italic:斜*体"] | text: "斜*体"
+src: "*斜 `a*b` 体*" | styled: ["italic:斜 ","italic:a*b","italic: 体"] | text: "斜 a*b 体"
+
+legacy literal controls preserved by repair: [{"src":"反引号 ` 示例","repaired":"反引号 ` 示例`"},{"src":"文字 `code","repaired":"文字 `code`"},{"src":"`a` 和 `b","repaired":"`a` 和 `b`"},{"src":"a `b` c `d","repaired":"a `b` c `d`"},{"src":"文字 ``a`b`` 余","repaired":"文字 ``a`b`` 余"}]

@@ -1,0 +1,15 @@
+== OPEN-54 v2 equivalence checks (throwaway local scripts, v1 copy saved in %TEMP% before the follow-up) ==
+v1 = markdown.ts as reviewed with the quadratic unmatched-opener scan.
+v2 = current markdown.ts with the stack-paired run index / answer table.
+
+fuzz-1: 60,000 deterministic pseudo-random token strings (delimiter runs, escapes, code spans,
+        brackets/URLs, whitespace, newlines, `.ts ` tokens), length 1-14 tokens:
+        parseInline(streaming=false) diffs: 0
+        parseInline(streaming=true)  diffs: 0
+        parseMarkdown(streaming=false) diffs: 0
+        parseMarkdown(streaming=true)  diffs: 0
+        repairStreamingMarkdown diffs: 0
+fuzz-2: 9,000 deterministic longer strings, length 20-49 tokens:
+        parseInline(false/true) + parseMarkdown(streaming=true) diffs: 0
+probe:  after-v2.txt is byte-identical to after.txt (v1).
+sweep:  prefix-sweep-after-v2.txt has the same counts as prefix-sweep-after.txt.

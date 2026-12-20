@@ -74,6 +74,7 @@ export interface MdParseOptions {
 }
 
 const SAFE_LINK = /^https?:\/\/[^\s]+$/i;
+const INLINE_ESCAPABLE: string = '\\`*_{}[]()#+-.!~>|';
 
 export function sanitizeHref(raw: string): string | null {
   const trimmed: string = raw.trim().replace(/^<|>$/g, '');
@@ -127,21 +128,153 @@ function countRun(text: string, start: number, ch: string): number {
   return n;
 }
 
-function findClosing(text: string, from: number, marker: string): number {
-  let at: number = text.indexOf(marker, from);
-  while (at >= 0) {
-    // A single `*` or `_` must not match the first character of `**`/`__`.
-    const previous: string = at > 0 ? text[at - 1] : '';
-    if (marker.length === 1 && (text[at + 1] === marker || previous === marker)) {
-      at = text.indexOf(marker, at + 1);
+interface EmphasisRun {
+  readonly start: number;
+  readonly canOpen: boolean;
+  readonly canClose: boolean;
+  matchIndex: number;
+}
+
+interface EmphasisScan {
+  readonly runs: EmphasisRun[];
+  readonly answer: number[];
+}
+
+/**
+ * Collect the delimiter runs that participate in a closer scan for one
+ * (marker char, marker length) pair and pair them in a single stack pass.
+ *
+ * This is the same delimiter-run / flanking-like rule as the OPEN-54 probe fix
+ * (whitespace-aware edges, escape/code/link-aware scanning, the nearest nested
+ * opener consuming its own closer first; not full CommonMark). The pairing is
+ * computed once per marker kind instead of rescanning the suffix for every
+ * unmatched opener, so a long paragraph of literal `*` stays linear.
+ */
+function collectEmphasisRuns(text: string, ch: string, markerLen: number, streaming: boolean): EmphasisScan {
+  const runs: EmphasisRun[] = [];
+  let i: number = 0;
+  while (i < text.length) {
+    const c: string = text[i];
+    if (c === '\\' && i + 1 < text.length && INLINE_ESCAPABLE.indexOf(text[i + 1]) >= 0) {
+      i += 2;
       continue;
     }
-    if (at > from) {
-      return at;
+    if (c === '`') {
+      const n: number = countRun(text, i, '`');
+      const close: number = text.indexOf('`'.repeat(n), i + n);
+      if (close > i + n) {
+        i = close + n;
+        continue;
+      }
+      if (streaming && i + n < text.length) {
+        break;
+      }
+      i += n;
+      continue;
     }
-    at = text.indexOf(marker, at + marker.length);
+    if (c === '[') {
+      const link: BracketLink | null = parseBracketLink(text, i);
+      if (link !== null) {
+        i = link.end;
+        continue;
+      }
+      if (streaming && text.indexOf('](', i + 1) > i) {
+        break;
+      }
+      i += 1;
+      continue;
+    }
+    const bare: BareUrl | null = c === 'h' ? bareUrlAt(text, i) : null;
+    if (bare !== null) {
+      i += bare.url.length;
+      continue;
+    }
+    if (c === ch) {
+      const run: number = countRun(text, i, ch);
+      // Preserve the existing rule that a single marker never matches inside
+      // a longer run (`*` must not close on part of `**`).
+      const singleInLongRun: boolean = markerLen === 1 && run >= 2;
+      if (run >= markerLen && !singleInLongRun) {
+        const before: string = i > 0 ? text[i - 1] : '';
+        const after: string = i + run < text.length ? text[i + run] : '';
+        const canClose: boolean = before.length > 0 && !/\s/.test(before);
+        const canOpen: boolean = after.length > 0 && !/\s/.test(after)
+          && (ch !== '_' || cursorBoundary(text, i));
+        if (canOpen || canClose) {
+          runs.push({ start: i, canOpen, canClose, matchIndex: -1 });
+        }
+      }
+      i += run;
+      continue;
+    }
+    i += 1;
   }
-  return -1;
+  const stack: EmphasisRun[] = [];
+  for (let k = 0; k < runs.length; k++) {
+    const run: EmphasisRun = runs[k];
+    if (run.canClose) {
+      if (stack.length > 0) {
+        const opener: EmphasisRun | undefined = stack.pop();
+        if (opener !== undefined) {
+          opener.matchIndex = k;
+        }
+      }
+    } else if (run.canOpen) {
+      stack.push(run);
+    }
+  }
+  // answer[k] is the closing run index a scan starting at run k would return:
+  // a closer returns itself; an opener skips its own match and looks for the
+  // next closer after that balance, exactly like the old suffix depth scan.
+  const answer: number[] = [];
+  for (let k = 0; k < runs.length; k++) {
+    answer.push(-1);
+  }
+  for (let k = runs.length - 1; k >= 0; k--) {
+    const run: EmphasisRun = runs[k];
+    if (run.canClose) {
+      answer[k] = k;
+    } else if (run.matchIndex >= 0) {
+      const afterMatch: number = run.matchIndex + 1;
+      answer[k] = afterMatch < runs.length ? answer[afterMatch] : -1;
+    }
+  }
+  return { runs, answer };
+}
+
+/**
+ * Answer one closer lookup from the precomputed run list in O(log n): find the
+ * first run at/after `from` and return the closer its answer entry points at
+ * (the run itself, or the next closer after a nested pair balances).
+ */
+function findClosing(scan: EmphasisScan, from: number): number {
+  const runs: EmphasisRun[] = scan.runs;
+  let lo: number = 0;
+  let hi: number = runs.length;
+  while (lo < hi) {
+    const mid: number = (lo + hi) >> 1;
+    if (runs[mid].start < from) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
+  }
+  if (lo >= runs.length) {
+    return -1;
+  }
+  const close: number = scan.answer[lo];
+  return close >= 0 ? runs[close].start : -1;
+}
+
+/**
+ * A delimiter run needs a non-whitespace character on its inner side to open
+ * (`2 * 3` and `2 ** 3` therefore stay literal). Closers need the same check
+ * on their other edge; this is deliberately a whitespace-only, flanking-like
+ * simplification for the supported inline constructs, not full CommonMark.
+ */
+function delimiterCanOpen(text: string, at: number, run: number): boolean {
+  const after: string = at + run < text.length ? text[at + run] : '';
+  return after.length > 0 && !/\s/.test(after);
 }
 
 interface InlineStyle {
@@ -155,6 +288,7 @@ function parseInlineDepth(text: string, style: InlineStyle, depth: number, strea
     return text.length > 0 ? [styledSpan(text, style.bold, style.italic, style.strike, false, null, false)] : [];
   }
   const out: MdInlineSpan[] = [];
+  const closingScans: Map<string, EmphasisScan> = new Map<string, EmphasisScan>();
   let buf: string = '';
   const flush = (): void => {
     if (buf.length > 0) {
@@ -165,7 +299,7 @@ function parseInlineDepth(text: string, style: InlineStyle, depth: number, strea
   let i: number = 0;
   while (i < text.length) {
     const ch: string = text[i];
-    if (ch === '\\' && i + 1 < text.length && '\\`*_{}[]()#+-.!~>|'.indexOf(text[i + 1]) >= 0) {
+    if (ch === '\\' && i + 1 < text.length && INLINE_ESCAPABLE.indexOf(text[i + 1]) >= 0) {
       buf += text[i + 1];
       i += 2;
       continue;
@@ -258,7 +392,18 @@ function parseInlineDepth(text: string, style: InlineStyle, depth: number, strea
         continue;
       }
       const marker: string = run >= 3 ? ch + ch + ch : (double ? ch + ch : ch);
-      const close: number = findClosing(text, i + marker.length, marker);
+      if (!delimiterCanOpen(text, i, run)) {
+        buf += marker;
+        i += marker.length;
+        continue;
+      }
+      const key: string = ch + ':' + marker.length;
+      let scan: EmphasisScan | undefined = closingScans.get(key);
+      if (scan === undefined) {
+        scan = collectEmphasisRuns(text, ch, marker.length, streaming);
+        closingScans.set(key, scan);
+      }
+      const close: number = findClosing(scan, i + marker.length);
       if (close >= 0) {
         flush();
         const innerText: string = text.substring(i + marker.length, close);
@@ -288,22 +433,12 @@ function parseInlineDepth(text: string, style: InlineStyle, depth: number, strea
       i += marker.length;
       continue;
     }
-    if (ch === 'h' && (i === 0 || '/ \n\t('.indexOf(text[i - 1]) >= 0)
-      && /^https?:\/\/[^\s]+/i.test(text.substring(i))) {
-      const match: RegExpMatchArray | null = text.substring(i).match(/^https?:\/\/[^\s]+/i);
-      if (match !== null) {
-        let url: string = match[0];
-        while (/[.,;:!?)\]}。，；：！？]$/.test(url) && url.length > 8) {
-          url = url.substring(0, url.length - 1);
-        }
-        const href: string | null = sanitizeHref(url);
-        if (href !== null) {
-          flush();
-          pushSpan(out, styledSpan(url, style.bold, style.italic, style.strike, false, href, false));
-          i += url.length;
-          continue;
-        }
-      }
+    const bare: BareUrl | null = ch === 'h' ? bareUrlAt(text, i) : null;
+    if (bare !== null) {
+      flush();
+      pushSpan(out, styledSpan(bare.url, style.bold, style.italic, style.strike, false, bare.href, false));
+      i += bare.url.length;
+      continue;
     }
     buf += ch;
     i += 1;
@@ -318,6 +453,27 @@ function cursorBoundary(text: string, at: number): boolean {
   const beforeWord: boolean = /[A-Za-z0-9]/.test(before);
   const afterWord: boolean = /[A-Za-z0-9]/.test(after);
   return !(beforeWord && afterWord);
+}
+
+interface BareUrl {
+  readonly url: string;
+  readonly href: string;
+}
+
+function bareUrlAt(text: string, at: number): BareUrl | null {
+  if (text[at] !== 'h' || (at > 0 && '/ \n\t('.indexOf(text[at - 1]) < 0)) {
+    return null;
+  }
+  const match: RegExpMatchArray | null = text.substring(at).match(/^https?:\/\/[^\s]+/i);
+  if (match === null) {
+    return null;
+  }
+  let url: string = match[0];
+  while (/[.,;:!?)\]}。，；：！？]$/.test(url) && url.length > 8) {
+    url = url.substring(0, url.length - 1);
+  }
+  const href: string | null = sanitizeHref(url);
+  return href !== null ? { url, href } : null;
 }
 
 interface BracketLink {
@@ -474,7 +630,42 @@ function stripFencedBlocks(text: string): string {
 
 /** Remove completed inline code spans; an unclosed tail backtick remains. */
 function stripInlineCode(text: string): string {
-  return text.replace(/`+[^`\n]*`+/g, '');
+  let out: string = '';
+  let i: number = 0;
+  while (i < text.length) {
+    const ch: string = text[i];
+    // Escaped backticks are prose, not code delimiters (OPEN-54 probe 5e):
+    // they must not contribute an unmatched backtick to the odd-count repair.
+    // Consume the whole escape pair so `\\`` still leaves its backtick live.
+    if (ch === '\\' && i + 1 < text.length && INLINE_ESCAPABLE.indexOf(text[i + 1]) >= 0) {
+      out += text[i + 1] === '`' ? ' ' : text.substring(i, i + 2);
+      i += 2;
+      continue;
+    }
+    if (ch === '`') {
+      const n: number = countRun(text, i, '`');
+      let j: number = i + n;
+      while (j < text.length && text[j] !== '`' && text[j] !== '\n') {
+        j += 1;
+      }
+      if (j < text.length && text[j] === '`') {
+        i = j + countRun(text, j, '`');
+        continue;
+      }
+      // A run of two or more backticks also pairs with itself, as the old
+      // /`+[^`\n]*`+/ masking did; only a lone tail backtick stays visible.
+      if (n === 1) {
+        out += '`';
+        i += 1;
+        continue;
+      }
+      i += n;
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
 }
 
 function makeBlock(

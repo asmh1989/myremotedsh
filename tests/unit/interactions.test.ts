@@ -1084,6 +1084,87 @@ test('multi-session bookkeeping: current-session filter and other-session count 
   assert.equal(countOtherOpenInteractions(list, 'session-a'), 1);
 });
 
+test('pending counts exclude acknowledged submitted cards; canSubmit guard is unchanged', () => {
+  const a = parsedWaterfall(approvalWaterfall({ eventId: 'evt-a', agentId: 'session-a' }));
+  const b = parsedWaterfall(approvalWaterfall({ eventId: 'evt-b', agentId: 'session-b' }));
+  let list = upsertInteraction([], a, 'c-1', 1, 1);
+  list = upsertInteraction(list, b, 'c-1', 2, 2);
+  assert.equal(countOpenInteractions(list, 'session-b'), 1);
+  assert.equal(countOtherOpenInteractions(list, 'session-a'), 1);
+  assert.equal(countOtherOpenInteractions(list, ''), 2);
+
+  // While sending, the card is still briefly counted.
+  list = markInteractionSending(list, 'evt-b', 'c-1');
+  assert.equal(isInteractionOpen(findInteraction(list, 'evt-b')!), true);
+  assert.equal(countOpenInteractions(list, 'session-b'), 1);
+  assert.equal(countOtherOpenInteractions(list, 'session-a'), 1);
+
+  // Device bug: Host ok:true (submitted + acknowledged) was still counted as
+  // "another session has 1 pending interaction" forever. It must not be.
+  list = markInteractionSubmitted(list, 'evt-b', 'c-1');
+  const submitted = findInteraction(list, 'evt-b')!;
+  assert.equal(submitted.phase, 'submitted');
+  assert.equal(submitted.acknowledged, true);
+  assert.equal(isInteractionOpen(submitted), false);
+  assert.equal(countOpenInteractions(list, 'session-b'), 0);
+  assert.equal(countOtherOpenInteractions(list, 'session-a'), 0);
+  assert.equal(countOtherOpenInteractions(list, ''), 1, 'session-a is still pending');
+  assert.equal(interactionsForSession(list, 'session-b').length, 1, 'the submitted card is still shown in its session');
+
+  // Only the counts changed. The no-resend guard is untouched.
+  assert.equal(canSubmitInteraction(submitted), false);
+  assert.equal(markInteractionSending(list, 'evt-b', 'c-1'), list);
+  assert.equal(markInteractionSubmitted(list, 'evt-b', 'c-1'), list);
+  assert.equal(markInteractionError(list, 'evt-b', 'c-1', 'late', '', true), list);
+
+  // A submitted card that later disconnects keeps acknowledged=true and must
+  // not resurrect the stale pending count. An unacknowledged pending card
+  // (session-a) still counts after the same disconnect.
+  const lost = markInteractionsDisconnected(list);
+  const lostB = findInteraction(lost, 'evt-b')!;
+  assert.equal(lostB.phase, 'disconnected');
+  assert.equal(lostB.acknowledged, true);
+  assert.equal(isInteractionOpen(lostB), false);
+  assert.equal(countOpenInteractions(lost, 'session-b'), 0);
+  assert.equal(countOtherOpenInteractions(lost, 'session-a'), 0);
+  assert.equal(countOtherOpenInteractions(lost, ''), 1);
+  assert.equal(isInteractionOpen(findInteraction(lost, 'evt-a')!), true);
+});
+
+test('open-count semantics: only cancelled and acknowledged entries are excluded', () => {
+  const questionEntry = upsertInteraction([], parsedWaterfall(questionsWaterfall([questionItem()])), 'c-1', 3, 3)[0];
+  const questionList = [questionEntry];
+  assert.equal(isInteractionOpen(questionEntry), true); // pending
+  const qSending = markInteractionSending(questionList, 'evt-question-1', 'c-1');
+  assert.equal(isInteractionOpen(qSending[0]), true); // sending
+  assert.equal(countOpenInteractions(qSending, 'session-1'), 1);
+  const qRetry = markInteractionError(qSending, 'evt-question-1', 'c-1', 'retry', 'gateway/internal', true);
+  assert.equal(isInteractionOpen(qRetry[0]), true); // retryable error
+  assert.equal(countOpenInteractions(qRetry, 'session-1'), 1);
+  const qFatal = markInteractionError(
+    qSending, 'evt-question-1', 'c-1', 'go to computer', 'gateway/interactions-forbidden', false);
+  assert.equal(isInteractionOpen(qFatal[0]), true); // fatal error still points at the computer
+  const qUnsupported = upsertInteraction([], parsedWaterfall({
+    type: 'waterfall', event: 'unknown/x', eventId: 'evt-u', agentId: 'session-1', request: {},
+  }), 'c-1', 4, 4);
+  assert.equal(isInteractionOpen(qUnsupported[0]), true); // unsupported
+  const qDisc = markInteractionsDisconnected(qRetry);
+  assert.equal(isInteractionOpen(qDisc[0]), true); // unacknowledged disconnected still needs attention
+  assert.equal(countOpenInteractions(qDisc, 'session-1'), 1);
+  const qCancel = applyInteractionCancel(qRetry, 'evt-question-1');
+  assert.equal(isInteractionOpen(qCancel[0]), false);
+  assert.equal(countOpenInteractions(qCancel, 'session-1'), 0);
+
+  // acknowledged is excluded regardless of phase; cancelled is always excluded.
+  const pending = questionEntry;
+  assert.equal(isInteractionOpen({ ...pending, acknowledged: true }), false);
+  assert.equal(isInteractionOpen({ ...pending, phase: 'cancelled', acknowledged: false }), false);
+  assert.equal(isInteractionOpen({ ...pending, phase: 'cancelled', acknowledged: true }), false);
+  // A submitted-but-not-acknowledged entry (not produced by the reducer) is
+  // still counted; only the Host ok:true acknowledgement finishes it.
+  assert.equal(isInteractionOpen({ ...pending, phase: 'submitted', acknowledged: false }), true);
+});
+
 // ---------------------------------------------------------------------------
 // Result / stream error mapping
 // ---------------------------------------------------------------------------

@@ -1688,9 +1688,24 @@ export function markInteractionsDisconnected(list: RemoteInteractionEntry[]): Re
   return changed ? copy : list;
 }
 
-/** Cancelled cards are settled; everything else still needs the user or Host. */
+/**
+ * Whether a card is still "open" for the pending-count hints.
+ *
+ * Cancelled cards are settled. Acknowledged cards (the Host answered ok:true
+ * to this client's `$events/result`) are also done from this client's point
+ * of view: the Host removes that answered delivery and will NOT send a cancel
+ * frame back to this client, so counting them would leave a forever-stale
+ * "other session still has N pending" hint. This still holds if the stream
+ * later drops (acknowledged is preserved on disconnected entries).
+ *
+ * This is a display-count predicate only. It is NOT a submission guard:
+ * `canSubmitInteraction` keeps the no-resend semantics independently.
+ */
 export function isInteractionOpen(entry: RemoteInteractionEntry): boolean {
-  return entry.phase !== 'cancelled';
+  if (entry.phase === 'cancelled') {
+    return false;
+  }
+  return !entry.acknowledged;
 }
 
 export function countOpenInteractions(list: RemoteInteractionEntry[], sessionId: string): number {

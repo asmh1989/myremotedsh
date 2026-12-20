@@ -14,6 +14,7 @@ export default class EntryAbility extends UIAbility {
     hilog.info(DOMAIN, TAG, 'Ability onCreate');
     AppStorage.setOrCreate('appForeground', true);
     AppStorage.setOrCreate('appForegroundTick', 0);
+    this.publishFontScale(this.context.config.fontSizeScale);
   }
 
   onDestroy(): void {
@@ -61,7 +62,20 @@ export default class EntryAbility extends UIAbility {
   }
 
   onConfigurationUpdate(newConfig: Configuration): void {
+    // P1-05: AppScope configuration.json now follows the system font scale
+    // (fontSizeScale: followSystem, fontSizeMaxScale: 1.75). Publish the live
+    // ratio so the page can recompute the vp height of the fixed-height-free
+    // composer and the reader can re-anchor after metric changes.
+    this.publishFontScale(newConfig.fontSizeScale);
     this.applySystemBars();
+  }
+
+  private publishFontScale(scale: number | undefined): void {
+    let value: number = 1;
+    if (scale !== undefined && scale !== null && Number.isFinite(scale) && scale > 0) {
+      value = scale;
+    }
+    AppStorage.setOrCreate('fontSizeScale', value);
   }
 
   private isDarkMode(): boolean {

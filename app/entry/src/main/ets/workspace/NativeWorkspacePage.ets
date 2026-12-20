@@ -5,6 +5,7 @@ import { StreamProbeView } from '../views/StreamProbeView';
 import { SessionRunView } from '../views/SessionRunView';
 import { RecoveryProbeView } from '../views/RecoveryProbeView';
 import { ConversationView } from '../components/ConversationView';
+import { InteractionPromptView } from '../components/InteractionPromptView';
 import { NativeBackController } from './NativeBackController';
 import { ConnectionPhase, canRetryPhase, describeConnectionPhase } from '../core/connection/session-context';
 import {
@@ -28,11 +29,49 @@ import {
 } from '../core/protocol/history';
 import { mergeConversationRecords } from '../core/protocol/conversation';
 import {
+  ReadingAnchor,
+  ReadingAnchorStoreEntry,
+  getSessionReadingAnchor,
+  setSessionReadingAnchor,
+} from '../core/protocol/reading-anchor';
+import {
+  ForegroundResyncDecision,
+  planForegroundResync,
+} from '../core/protocol/foreground-resync';
+import {
   MuxCallbacks,
   MuxConnectOptions,
   NativeMuxClient,
 } from '../services/NativeMuxClient';
 import { MuxServerFrame, buildMuxOpen, parseMuxServerFrame } from '../core/protocol/mux';
+import {
+  APPROVAL_ALLOWED_ONCE,
+  APPROVAL_REJECTED,
+  REMOTE_EVENTS_ENDPOINT,
+  REMOTE_EVENT_RESULT_ENDPOINT,
+  RemoteEventOutcome,
+  RemoteEventParse,
+  RemoteEventResultFacts,
+  RemoteInteractionEntry,
+  RemoteQuestionAnswerValue,
+  applyInteractionCancel,
+  approvalTargetFromRecords,
+  buildApprovalOutcome,
+  buildRemoteEventResultArgs,
+  canSubmitInteraction,
+  classifyRemoteEventResult,
+  countOtherOpenInteractions,
+  describeRemoteEventsStreamError,
+  findInteraction,
+  isApprovalTargetConfirmed,
+  isQuestionAnswerValid,
+  markInteractionError,
+  markInteractionSending,
+  markInteractionSubmitted,
+  markInteractionsDisconnected,
+  parseRemoteEventValue,
+  upsertInteraction,
+} from '../core/protocol/interactions';
 import {
   FollowStreamState,
   applyFollowValue,
@@ -263,6 +302,13 @@ export struct NativeWorkspacePage {
   backController: NativeBackController = new NativeBackController();
   // P2-04b: explicit opt-in stored in app preferences; off by default.
   @Prop draftsSaveLocal: boolean = false;
+  // P1-05: EntryAbility publishes the shared foreground tick on BOTH
+  // onForeground and onBackground; the boolean disambiguates the direction.
+  // Do not rename: RecoveryProbeView polls the same AppStorage keys (P0-07).
+  @StorageProp('appForegroundTick') @Watch('onAppForegroundTick') appForegroundTick: number = 0;
+  // P1-05: EntryAbility publishes Configuration.fontSizeScale after applying
+  // AppScope's configuration.json followSystem setting.
+  @StorageProp('fontSizeScale') fontSizeScale: number = 1;
 
   onBack: () => void = () => {};
   onOpenSettings: () => void = () => {};
@@ -509,6 +555,17 @@ export struct NativeWorkspacePage {
   private convMergedFirstSeq: number = -1;
   private convMergedLastSeq: number = -1;
   private convMergedCount: number = -1;
+  // P2-05d: page-level `$events` interaction channel (approval + questions).
+  // Kept for the whole page (list + history); switching sessions never
+  // restarts it. `remoteEventState`: off | connecting | ready | error.
+  @State remoteEventState: string = 'off';
+  @State remoteEventMessage: string = '';
+  @State remoteInteractions: RemoteInteractionEntry[] = [];
+  private eventsMux: NativeMuxClient | null = null;
+  private eventsStreamId: string = '';
+  private eventsToken: number = 0;
+  private eventsClientId: string = '';
+  private eventsOrder: number = 0;
 
   private sdk: NativeSessionSdk | null = null;
   private attempt: number = 0;
@@ -519,8 +576,14 @@ export struct NativeWorkspacePage {
   private historyRecords: SessionEventRecord[] = [];
   private historyThroughSeq: number = -1;
   private historyStartedAt: number = 0;
+  // P1-05: reading anchors persist per sessionId for this page instance (not
+  // across cold starts) and survive list <-> history navigation / re-mounts.
+  private readingAnchors: ReadingAnchorStoreEntry[] = [];
+  private foregroundSeenTick: number = -1;
+  private foregroundResyncTick: number = -1;
 
   aboutToAppear(): void {
+    this.foregroundSeenTick = this.appForegroundTick;
     this.sdk = new NativeSessionSdk(this.origin);
     this.backController.setHandler(() => this.handleNativeBack());
     this.draftSaveEnabled = this.draftsSaveLocal;
@@ -661,6 +724,7 @@ export struct NativeWorkspacePage {
     this.backController.setHandler(null);
     this.stopConversationFollow();
     this.stopWorkspaceFollow();
+    this.stopRemoteEvents();
     this.disposed = true;
     this.attempt += 1;
     this.listToken += 1;
@@ -765,7 +829,9 @@ export struct NativeWorkspacePage {
       this.screen = 'list';
       this.loadSessions();
       this.startWorkspaceFollow();
+      this.startRemoteEvents();
     } else if (report.phase !== 'ready') {
+      this.stopRemoteEvents();
       this.screen = 'check';
       this.listToken += 1;
       this.listLoading = false;
@@ -800,6 +866,110 @@ export struct NativeWorkspacePage {
       }
     } else {
       this.retry();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // P1-05: per-session reading-anchor store + font-scale helpers
+  // ---------------------------------------------------------------------------
+
+  private readingAnchorFor(sessionId: string): ReadingAnchor | null {
+    return getSessionReadingAnchor(this.readingAnchors, sessionId);
+  }
+
+  private readingAnchorKeyFor(sessionId: string): string {
+    const anchor: ReadingAnchor | null = this.readingAnchorFor(sessionId);
+    return anchor === null ? '' : anchor.key;
+  }
+
+  private readingAnchorOffsetFor(sessionId: string): number {
+    const anchor: ReadingAnchor | null = this.readingAnchorFor(sessionId);
+    return anchor === null ? 0 : anchor.offset;
+  }
+
+  private readingAnchorIndexFor(sessionId: string): number {
+    const anchor: ReadingAnchor | null = this.readingAnchorFor(sessionId);
+    return anchor === null ? -1 : anchor.index;
+  }
+
+  private storeReadingAnchor(sessionId: string, anchor: ReadingAnchor | null): void {
+    if (sessionId.length === 0) {
+      return;
+    }
+    this.readingAnchors = setSessionReadingAnchor(this.readingAnchors, sessionId, anchor);
+  }
+
+  private layoutFontScale(): number {
+    const value: number = Number(this.fontSizeScale);
+    if (!Number.isFinite(value) || value < 1) {
+      return 1;
+    }
+    return value > 3.2 ? 3.2 : value;
+  }
+
+  /**
+   * P1-05 foreground resync. One pass per foreground tick, guarded by the
+   * tick value + disposed + phase + write-busy. Read-only: it re-reads
+   * sessions/projections/the history window and lets the existing
+   * session/follow + workspace/follow start paths reconnect. It never sends
+   * a prompt and never touches composerDraft/composerDrafts.
+   */
+  private onAppForegroundTick(propName: string): void {
+    const foreground: boolean = AppStorage.get<boolean>('appForeground') ?? true;
+    const decision: ForegroundResyncDecision = planForegroundResync({
+      disposed: this.disposed,
+      foreground: foreground,
+      tick: this.appForegroundTick,
+      lastTick: this.foregroundSeenTick,
+      phase: this.phase,
+      screen: this.screen,
+      historySessionId: this.historySessionId,
+      historyLoaded: this.historyLoaded,
+      listLoaded: this.listLoaded,
+      hasSessions: this.sessions.length > 0,
+      writeBusy: this.createBusy || this.renameBusy || this.archiveBusy || this.projectAdminBusy,
+      conversationLiveState: this.convLiveState,
+      workspaceFollowState: this.wsFollowState,
+      resyncInFlightTick: this.foregroundResyncTick,
+    });
+    if (decision.consume) {
+      this.foregroundSeenTick = this.appForegroundTick;
+    }
+    if (decision.action === 'none') {
+      if (decision.reason === 'background' || decision.reason === 'phase-not-ready') {
+        hilog.info(DOMAIN, TAG, 'foreground tick consumed without resync: reason=%{public}s tick=%{public}d',
+          decision.reason, this.appForegroundTick);
+      }
+      return;
+    }
+    this.foregroundResyncTick = this.appForegroundTick;
+    hilog.info(DOMAIN, TAG, 'foreground resync: action=%{public}s tick=%{public}d screen=%{public}s live=%{public}s ws=%{public}s',
+      decision.action, this.appForegroundTick, this.screen, this.convLiveState, this.wsFollowState);
+    if (decision.action === 'history') {
+      const sessionId: string = this.historySessionId;
+      // loadHistory() stops the old follow, re-reads the newest session/events
+      // window and (on success) starts one clean session/follow subscription.
+      this.loadHistory();
+      if (decision.reloadList) {
+        this.loadSessions();
+      }
+      if (decision.restartWorkspaceFollow) {
+        this.startWorkspaceFollow();
+      }
+      if (decision.reloadProjections) {
+        this.refreshModelSelection(sessionId);
+        this.refreshPresetState(sessionId);
+        this.refreshComposerQueue(sessionId);
+      }
+      return;
+    }
+    if (decision.action === 'list') {
+      if (decision.reloadList) {
+        this.loadSessions();
+      }
+      if (decision.restartWorkspaceFollow) {
+        this.startWorkspaceFollow();
+      }
     }
   }
 
@@ -981,6 +1151,7 @@ export struct NativeWorkspacePage {
   private handleAuthOutcome(outcome: RpcCallOutcome): void {
     if (outcome.phase === 'unauthorized' || outcome.phase === 'forbidden') {
       this.stopConversationFollow();
+      this.stopRemoteEvents();
       this.phase = outcome.phase;
       this.message = outcome.message;
       this.screen = 'check';
@@ -2982,6 +3153,324 @@ export struct NativeWorkspacePage {
   }
 
   // ---------------------------------------------------------------------------
+  // P2-05d: page-level `$events` interaction channel (approval + questions)
+  //
+  // Opened only after the native data link reports `ready`. It stays alive on
+  // the list and history screens (switching sessions never reopens it) and
+  // receives Host pendings for EVERY session; only the current session's cards
+  // are rendered, other sessions are count-only. Every callback is guarded by
+  // token + clientId + eventId. Nothing is auto-answered, auto-retried or sent
+  // as `next`; "go to computer" only switches the page and leaves the Host
+  // pending untouched for the Web owner.
+  // ---------------------------------------------------------------------------
+
+  private startRemoteEvents(): void {
+    this.stopRemoteEvents();
+    if (this.disposed || this.phase !== 'ready' || this.sdk === null) {
+      return;
+    }
+    const token: number = this.eventsToken;
+    this.remoteEventState = 'connecting';
+    this.remoteEventMessage = '';
+    this.eventsClientId = '';
+    this.eventsOrder = 0;
+    this.remoteInteractions = [];
+    const mux: NativeMuxClient = new NativeMuxClient(this.origin);
+    this.eventsMux = mux;
+    const callbacks: MuxCallbacks = {
+      onOpen: () => {
+        if (this.disposed || token !== this.eventsToken) {
+          return;
+        }
+        this.eventsStreamId = 'events-' + token.toString(36) + '-' + Date.now().toString(36);
+        // payload.args MUST be exactly {} for $events.
+        const text: string = buildMuxOpen(this.eventsStreamId, REMOTE_EVENTS_ENDPOINT, {});
+        mux.send(text).then((ok: boolean) => {
+          if (this.disposed || token !== this.eventsToken) {
+            return;
+          }
+          if (!ok) {
+            this.failRemoteEvents(token, '交互通道 open 发送失败');
+          }
+        }).catch(() => {
+          if (this.disposed || token !== this.eventsToken) {
+            return;
+          }
+          this.failRemoteEvents(token, '交互通道 open 发送异常');
+        });
+      },
+      onHeaders: () => {
+        // Interaction channel headers are transport details only.
+      },
+      onText: (text: string) => {
+        if (this.disposed || token !== this.eventsToken) {
+          return;
+        }
+        const frameOutcome = parseMuxServerFrame(text);
+        if (!frameOutcome.ok || frameOutcome.frame === null) {
+          return;
+        }
+        const frame: MuxServerFrame = frameOutcome.frame;
+        if (this.eventsStreamId.length > 0 && frame.streamId === this.eventsStreamId) {
+          this.handleRemoteEventsFrame(frame, token);
+        }
+      },
+      onBinary: () => {
+        // $events frames are text only.
+      },
+      onClosed: (code: number, reason: string) => {
+        if (this.disposed || token !== this.eventsToken) {
+          return;
+        }
+        this.failRemoteEvents(token, '交互通道连接已关闭（' + String(code) + '）');
+      },
+      onError: (code: number, data: string, message: string) => {
+        if (this.disposed || token !== this.eventsToken) {
+          return;
+        }
+        this.failRemoteEvents(token, '交互通道连接错误（' + String(code) + '）');
+      },
+      onTimeout: (phase: string) => {
+        if (this.disposed || token !== this.eventsToken) {
+          return;
+        }
+        this.failRemoteEvents(token, '交互通道超时（' + phase + '）');
+      },
+    };
+    const options: MuxConnectOptions = { cookie: true, originPort: true };
+    mux.connect(callbacks, options).then((requested: boolean) => {
+      if (this.disposed || token !== this.eventsToken) {
+        return;
+      }
+      if (!requested) {
+        this.failRemoteEvents(token, '交互通道连接未发起');
+      }
+    }).catch(() => {
+      if (this.disposed || token !== this.eventsToken) {
+        return;
+      }
+      this.failRemoteEvents(token, '交互通道连接异常');
+    });
+  }
+
+  private stopRemoteEvents(): void {
+    this.eventsToken += 1;
+    const mux: NativeMuxClient | null = this.eventsMux;
+    this.eventsMux = null;
+    this.eventsStreamId = '';
+    this.eventsClientId = '';
+    this.eventsOrder = 0;
+    this.remoteInteractions = [];
+    this.remoteEventState = 'off';
+    this.remoteEventMessage = '';
+    if (mux !== null) {
+      mux.dispose('p2-interactions-stop').catch(() => {});
+    }
+  }
+
+  /**
+   * Event-stream loss (closed/error/end/protocol error): keep the pending
+   * cards, clear the event clientId, disable all answer controls and wait for
+   * an explicit reconnect. No automatic reconnect and no automatic result.
+   */
+  private failRemoteEvents(token: number, message: string): void {
+    if (this.disposed || token !== this.eventsToken) {
+      return;
+    }
+    this.eventsToken += 1;
+    this.eventsClientId = '';
+    this.eventsStreamId = '';
+    const mux: NativeMuxClient | null = this.eventsMux;
+    this.eventsMux = null;
+    if (mux !== null) {
+      mux.dispose('p2-interactions-lost').catch(() => {});
+    }
+    this.remoteInteractions = markInteractionsDisconnected(this.remoteInteractions);
+    this.remoteEventState = 'error';
+    this.remoteEventMessage = message;
+    hilog.warn(DOMAIN, TAG, 'native remote events lost: %{public}s', message);
+  }
+
+  private handleRemoteEventsFrame(frame: MuxServerFrame, token: number): void {
+    if (this.disposed || token !== this.eventsToken) {
+      return;
+    }
+    if (frame.type === 'error' && frame.error !== null) {
+      this.failRemoteEvents(token, describeRemoteEventsStreamError(frame.error.code, frame.error.message));
+      return;
+    }
+    if (frame.type === 'end') {
+      this.failRemoteEvents(token, '交互通道已结束（Host 关闭）。未处理项仍保留，可手动重连。');
+      return;
+    }
+    if (frame.type !== 'item') {
+      return;
+    }
+    const parsed: RemoteEventParse = parseRemoteEventValue(frame.value);
+    if (!parsed.ok) {
+      this.failRemoteEvents(token, '交互通道收到无法识别的数据（' + parsed.problem + '），已停止；请手动重连。');
+      return;
+    }
+    if (parsed.kind === 'ready' && parsed.ready !== null) {
+      if (this.eventsClientId.length > 0) {
+        this.failRemoteEvents(token, '交互通道协议错误：重复的 ready。');
+        return;
+      }
+      this.eventsClientId = parsed.ready.clientId;
+      this.remoteEventState = 'ready';
+      this.remoteEventMessage = '';
+      // New generation: the old clientId is dead. Host re-delivers every
+      // still-pending waterfall right after ready, with this new clientId.
+      this.remoteInteractions = [];
+      return;
+    }
+    if (this.eventsClientId.length === 0) {
+      this.failRemoteEvents(token, '交互通道协议错误：ready 之前收到交互帧。');
+      return;
+    }
+    if (parsed.kind === 'emit') {
+      return;
+    }
+    if (parsed.kind === 'cancel' && parsed.cancel !== null) {
+      this.remoteInteractions = applyInteractionCancel(this.remoteInteractions, parsed.cancel.eventId);
+      return;
+    }
+    if (parsed.kind === 'waterfall' && parsed.waterfall !== null) {
+      this.eventsOrder += 1;
+      this.remoteInteractions = upsertInteraction(
+        this.remoteInteractions, parsed.waterfall, this.eventsClientId, Date.now(), this.eventsOrder);
+    }
+  }
+
+  /**
+   * Send exactly one `$events/result` for an explicit tap. The reducer's
+   * pending -> sending guard returns the same array reference for a duplicate
+   * tap, stale clientId or a cancelled/submitted card, so nothing is sent.
+   * `ok:true` becomes "submitted (waiting Host confirmation)", never "done".
+   */
+  private submitInteractionOutcome(eventId: string, outcome: RemoteEventOutcome): void {
+    if (this.disposed) {
+      return;
+    }
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null) {
+      return;
+    }
+    const entry: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, eventId);
+    if (entry === null) {
+      return;
+    }
+    const clientId: string = this.eventsClientId;
+    if (clientId.length === 0 || entry.clientId !== clientId || !canSubmitInteraction(entry)) {
+      return;
+    }
+    const token: number = this.eventsToken;
+    const agentId: string = entry.agentId;
+    const sending: RemoteInteractionEntry[] =
+      markInteractionSending(this.remoteInteractions, eventId, clientId);
+    if (sending === this.remoteInteractions) {
+      return;
+    }
+    this.remoteInteractions = sending;
+    // args are the result object itself: {clientId, eventId, outcome} (no
+    // request wrapper, no extra fields).
+    const args = buildRemoteEventResultArgs(clientId, eventId, outcome);
+    sdk.call(REMOTE_EVENT_RESULT_ENDPOINT, args, 15000).then((result: RpcCallOutcome) => {
+      if (this.disposed || token !== this.eventsToken || this.eventsClientId !== clientId) {
+        return;
+      }
+      const current: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, eventId);
+      if (current === null || current.clientId !== clientId || current.agentId !== agentId) {
+        return;
+      }
+      if (result.phase === 'unauthorized' || result.phase === 'forbidden') {
+        this.handleAuthOutcome(result);
+        return;
+      }
+      const facts: RemoteEventResultFacts = {
+        ok: result.ok,
+        hasBusinessError: result.businessError !== null,
+        code: result.businessError === null ? '' : result.businessError.code,
+        message: result.businessError === null ? result.message : result.businessError.message,
+        phase: result.phase,
+        status: result.status,
+      };
+      const disposition = classifyRemoteEventResult(facts);
+      if (disposition.state === 'submitted') {
+        this.remoteInteractions =
+          markInteractionSubmitted(this.remoteInteractions, eventId, clientId);
+        return;
+      }
+      this.remoteInteractions = markInteractionError(
+        this.remoteInteractions, eventId, clientId,
+        disposition.text, disposition.code, disposition.retryable);
+      if (!disposition.retryable
+        && (disposition.code === 'gateway/peer-disposed' || disposition.code === 'gateway/internal')) {
+        // The Host says this event-stream identity is gone; stop relying on
+        // the old clientId and offer an explicit event-channel reconnect.
+        this.failRemoteEvents(token, disposition.text + ' 未处理项仍在 Host 等待；请手动重连交互通道。');
+      }
+    }).catch(() => {
+      if (this.disposed || token !== this.eventsToken || this.eventsClientId !== clientId) {
+        return;
+      }
+      const current: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, eventId);
+      if (current === null || current.clientId !== clientId || current.agentId !== agentId) {
+        return;
+      }
+      this.remoteInteractions = markInteractionError(
+        this.remoteInteractions, eventId, clientId,
+        '结果未知：请等待 Host 取消帧或重连交互通道；不会自动重发。', '', false);
+    });
+  }
+
+  /** Explicit "allow once" only: requires a confirmed correlated tool/call target. */
+  private onInteractionApprove(eventId: string): void {
+    const entry: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, eventId);
+    if (entry === null || entry.kind !== 'approval' || entry.approval === null) {
+      return;
+    }
+    if (entry.approval.callId.length === 0) {
+      return;
+    }
+    const target = approvalTargetFromRecords(this.historyRecords, entry.approval.callId);
+    if (!isApprovalTargetConfirmed(target, entry.approval)) {
+      return;
+    }
+    const outcome: RemoteEventOutcome | null = buildApprovalOutcome(APPROVAL_ALLOWED_ONCE);
+    if (outcome === null) {
+      return;
+    }
+    this.submitInteractionOutcome(eventId, outcome);
+  }
+
+  /** Explicit "reject": allowed even when the actual target could not be correlated. */
+  private onInteractionReject(eventId: string): void {
+    const entry: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, eventId);
+    if (entry === null || entry.kind !== 'approval' || entry.approval === null) {
+      return;
+    }
+    const outcome: RemoteEventOutcome | null = buildApprovalOutcome(APPROVAL_REJECTED);
+    if (outcome === null) {
+      return;
+    }
+    this.submitInteractionOutcome(eventId, outcome);
+  }
+
+  /** Explicit question submit; the answer was encoded by the pure helper. */
+  private onInteractionAnswer(eventId: string, answer: RemoteQuestionAnswerValue): void {
+    const entry: RemoteInteractionEntry | null = findInteraction(this.remoteInteractions, eventId);
+    if (entry === null || entry.kind !== 'questions' || entry.questions === null) {
+      return;
+    }
+    if (!isQuestionAnswerValid(entry.questions.questions, answer)) {
+      return;
+    }
+    const outcome: RemoteEventOutcome = { kind: 'result', value: answer };
+    this.submitInteractionOutcome(eventId, outcome);
+  }
+
+  // ---------------------------------------------------------------------------
   // P2 pull-forward: native conversation live stream (read-only, no prompts)
   // ---------------------------------------------------------------------------
 
@@ -4326,7 +4815,13 @@ export struct NativeWorkspacePage {
   }
 
   private composerInputHeight(): number {
-    return composerHeightVp(this.composerDraft);
+    // composerHeightVp() is measured in vp at font scale 1; the text itself
+    // is fp, so scale the estimate by the live system font ratio (1..3.2).
+    return Math.ceil(composerHeightVp(this.composerDraft) * this.layoutFontScale());
+  }
+
+  private composerInputMaxHeight(): number {
+    return Math.ceil(132 * this.layoutFontScale());
   }
 
   private composerStatusText(): string {
@@ -4611,8 +5106,8 @@ export struct NativeWorkspacePage {
         })
       }
       .width('100%')
-      .height(56)
-      .padding({ left: 4, right: 4 })
+      .constraintSize({ minHeight: 56 })
+      .padding({ left: 4, right: 4, top: 4, bottom: 4 })
       .alignItems(VerticalAlign.Center)
       .backgroundColor($r('app.color.card'))
 
@@ -5919,8 +6414,8 @@ export struct NativeWorkspacePage {
         }
       }
       .width('100%')
-      .height(TOUCH.topBar)
-      .padding({ left: 16, right: 8 })
+      .constraintSize({ minHeight: TOUCH.topBar })
+      .padding({ left: 16, right: 8, top: 4, bottom: 4 })
       .alignItems(VerticalAlign.Center)
 
       Divider()
@@ -6090,8 +6585,8 @@ export struct NativeWorkspacePage {
         })
       }
       .width('100%')
-      .height(TOUCH.topBar)
-      .padding({ left: 4, right: 4 })
+      .constraintSize({ minHeight: TOUCH.topBar })
+      .padding({ left: 4, right: 4, top: 4, bottom: 4 })
       .alignItems(VerticalAlign.Center)
       .backgroundColor($r('app.color.card'))
 
@@ -6138,8 +6633,8 @@ export struct NativeWorkspacePage {
         }
         .id('composer-preset-row')
         .width('100%')
-        .height(32)
-        .padding({ left: 8, right: 8 })
+        .constraintSize({ minHeight: 32 })
+        .padding({ left: 8, right: 8, top: 4, bottom: 4 })
         .alignItems(VerticalAlign.Center)
         .accessibilityText('选择 Agent Preset：' + this.presetChipText())
         .onClick(() => {
@@ -6172,8 +6667,8 @@ export struct NativeWorkspacePage {
             .fontColor($r('app.color.brand_text'))
         }
         .width('100%')
-        .height(32)
-        .padding({ left: 8, right: 8 })
+        .constraintSize({ minHeight: 32 })
+        .padding({ left: 8, right: 8, top: 4, bottom: 4 })
         .alignItems(VerticalAlign.Center)
         .accessibilityText('选择模型与推理等级：' + this.modelChipText())
         .onClick(() => {
@@ -6263,7 +6758,10 @@ export struct NativeWorkspacePage {
           .padding({ left: 14, right: 14, top: 11, bottom: 11 })
           .layoutWeight(1)
           .height(this.composerInputHeight())
-          .constraintSize({ minHeight: TOUCH.primary, maxHeight: 132 })
+          .constraintSize({
+            minHeight: Math.ceil(TOUCH.primary * this.layoutFontScale()),
+            maxHeight: this.composerInputMaxHeight(),
+          })
           .enabled(this.composerPhase !== 'posting')
           .borderRadius(SHELL.composerRadius)
           .border({ width: 1, color: $r('app.color.border') })
@@ -6278,8 +6776,8 @@ export struct NativeWorkspacePage {
               .fontColor($r('app.color.error'))
               .maxLines(1)
           }
-          .height(TOUCH.primary)
-          .padding({ left: 14, right: 14 })
+          .constraintSize({ minHeight: TOUCH.primary })
+          .padding({ left: 14, right: 14, top: 8, bottom: 8 })
           .backgroundColor($r('app.color.error_bg'))
           .border({ width: 1, color: $r('app.color.error_border') })
           .enabled(!this.composerStopping && !this.composerCancelAccepted)
@@ -6297,8 +6795,8 @@ export struct NativeWorkspacePage {
                 .maxLines(1)
             }
             .id('composer-queue-send')
-            .height(TOUCH.primary)
-            .padding({ left: 12, right: 12 })
+            .constraintSize({ minHeight: TOUCH.primary })
+            .padding({ left: 12, right: 12, top: 8, bottom: 8 })
             .backgroundColor(this.canSendComposer() && !this.composerQueuePosting
               ? $r('app.color.brand') : $r('app.color.input_bg'))
             .border({
@@ -6320,8 +6818,8 @@ export struct NativeWorkspacePage {
               .fontColor(this.canSendComposer() ? $r('app.color.on_brand') : $r('app.color.text_tertiary'))
               .maxLines(1)
           }
-          .height(TOUCH.primary)
-          .padding({ left: 14, right: 14 })
+          .constraintSize({ minHeight: TOUCH.primary })
+          .padding({ left: 14, right: 14, top: 8, bottom: 8 })
           .backgroundColor(this.canSendComposer() ? $r('app.color.brand') : $r('app.color.input_bg'))
           .border({
             width: 1,
@@ -7431,6 +7929,74 @@ export struct NativeWorkspacePage {
   }
 
   @Builder
+  InteractionPromptPanel() {
+    InteractionPromptView({
+      interactions: this.remoteInteractions,
+      records: this.historyRecords,
+      sessionId: this.historySessionId,
+      channelState: this.remoteEventState,
+      channelMessage: this.remoteEventMessage,
+      otherCount: countOtherOpenInteractions(this.remoteInteractions, this.historySessionId),
+      onApprove: (eventId: string) => {
+        this.onInteractionApprove(eventId);
+      },
+      onReject: (eventId: string) => {
+        this.onInteractionReject(eventId);
+      },
+      onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => {
+        this.onInteractionAnswer(eventId, answer);
+      },
+      onSwitchToWeb: () => {
+        this.onSwitchToWeb();
+      },
+      onReconnect: () => {
+        this.startRemoteEvents();
+      },
+    })
+  }
+
+  /** List screen: channel status (error + manual reconnect) and count-only other sessions. */
+  @Builder
+  InteractionListHint() {
+    InteractionPromptView({
+      interactions: this.remoteInteractions,
+      records: [],
+      sessionId: '',
+      channelState: this.remoteEventState,
+      channelMessage: this.remoteEventMessage,
+      otherCount: countOtherOpenInteractions(this.remoteInteractions, ''),
+      onApprove: (eventId: string) => {
+        this.onInteractionApprove(eventId);
+      },
+      onReject: (eventId: string) => {
+        this.onInteractionReject(eventId);
+      },
+      onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => {
+        this.onInteractionAnswer(eventId, answer);
+      },
+      onSwitchToWeb: () => {
+        this.onSwitchToWeb();
+      },
+      onReconnect: () => {
+        this.startRemoteEvents();
+      },
+    })
+  }
+
+  private interactionPanelVisible(): boolean {
+    if (this.remoteEventState === 'error') {
+      return true;
+    }
+    const sessionId: string = this.historySessionId;
+    for (let index = 0; index < this.remoteInteractions.length; index++) {
+      if (this.remoteInteractions[index].agentId === sessionId) {
+        return true;
+      }
+    }
+    return countOtherOpenInteractions(this.remoteInteractions, sessionId) > 0;
+  }
+
+  @Builder
   ShellMain() {
     Column() {
       if (this.screen === 'history') {
@@ -7441,10 +8007,30 @@ export struct NativeWorkspacePage {
         .layoutWeight(1)
         .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 12 })
         .alignItems(HorizontalAlign.Start)
+        // The wrapper is always present so conditional panel content never
+        // changes the ComposerBar's sibling position (no focus/IME reset).
+        Column() {
+          if (this.interactionPanelVisible()) {
+            Scroll() {
+              Column() {
+                this.InteractionPromptPanel()
+              }
+              .width('100%')
+              .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 6, bottom: 4 })
+            }
+            .width('100%')
+            .constraintSize({ maxHeight: 340 })
+            .scrollBar(BarState.Off)
+            .edgeEffect(EdgeEffect.Spring)
+          }
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
         this.ComposerBar()
       } else if (this.screen === 'list') {
         Scroll() {
           Column() {
+            this.InteractionListHint()
             this.SessionsScreen()
             Row().height(24)
           }
@@ -7581,6 +8167,10 @@ export struct NativeWorkspacePage {
           .alignItems(HorizontalAlign.Start)
         } else {
           ConversationView({
+            sessionId: this.historySessionId,
+            initialAnchorKey: this.readingAnchorKeyFor(this.historySessionId),
+            initialAnchorOffset: this.readingAnchorOffsetFor(this.historySessionId),
+            initialAnchorIndex: this.readingAnchorIndexFor(this.historySessionId),
             entries: this.historyEntries,
             streamingText: this.convStreamingText,
             streamingReasoning: this.convStreamingReasoning,
@@ -7594,11 +8184,15 @@ export struct NativeWorkspacePage {
               ? `还有更早的消息未加载（已加载 ${this.historyEventCount} 条事件；第 ${this.historyPages} 页）。`
               : `已到最早：共 ${this.historyPages} 页、${this.historyEventCount} 条事件（隐藏 ${this.historyHiddenCount} 条控制/上下文事件）。`,
             updateTick: this.convTick,
+            onAnchorChange: (sessionId: string, anchor: ReadingAnchor | null) => {
+              this.storeReadingAnchor(sessionId, anchor);
+            },
             onLoadOlder: () => {
               this.loadOlderHistory();
             },
             onReconnect: () => {
               this.startConversationFollow(this.historySessionId);
+              this.startRemoteEvents();
             },
           })
         }

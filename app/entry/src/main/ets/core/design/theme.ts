@@ -124,7 +124,12 @@ export interface TypeToken {
   readonly weight: number;
 }
 
-/** Font sizes are fp (scale with system font size); never fixed px. */
+/**
+ * Font sizes are fp and never fixed px. P1-05 adds
+ * AppScope/resources/base/profile/configuration.json with
+ * fontSizeScale=followSystem (fontSizeMaxScale=1.75), so numeric .fontSize()
+ * values now actually follow the system setting up to that cap.
+ */
 export const TYPE_HERO: TypeToken = { size: 30, lineHeight: 38, weight: 700 };
 export const TYPE_H1: TypeToken = { size: 24, lineHeight: 32, weight: 700 };
 export const TYPE_H2: TypeToken = { size: 20, lineHeight: 28, weight: 700 };

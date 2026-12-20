@@ -1,0 +1,163 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  READING_ANCHOR_MAX_SESSIONS,
+  getSessionReadingAnchor,
+  makeReadingAnchor,
+  normalizeReadingAnchorOffset,
+  planReadingAnchorPrepend,
+  planReadingAnchorRestore,
+  sameReadingAnchor,
+  setSessionReadingAnchor,
+} from '../../app/entry/src/main/ets/core/protocol/reading-anchor.ts';
+import type { ReadingAnchor, ReadingAnchorStoreEntry } from '../../app/entry/src/main/ets/core/protocol/reading-anchor.ts';
+
+const ROW_KEYS: string[] = ['user-1-1', 'assistant-2-2', 'toolgroup-read-3-2-2-0,0,0,0,2', 'assistant-6-3'];
+
+test('reading anchor: no saved anchor opens at the default bottom with auto-follow', () => {
+  const plan = planReadingAnchorRestore(ROW_KEYS, null);
+  assert.equal(plan.kind, 'bottom');
+  assert.equal(plan.index, ROW_KEYS.length - 1);
+  assert.equal(plan.offset, 0);
+  assert.equal(plan.autoFollow, true);
+
+  const empty = planReadingAnchorRestore([], null);
+  assert.equal(empty.kind, 'none');
+  assert.equal(empty.index, -1);
+  assert.equal(empty.autoFollow, true);
+});
+
+test('reading anchor: save and restore first-visible key plus relative offset', () => {
+  const anchor = makeReadingAnchor('assistant-2-2', 18.456, 1);
+  assert.ok(anchor !== null);
+  assert.equal(anchor.key, 'assistant-2-2');
+  assert.equal(anchor.offset, 18.46);
+  assert.equal(anchor.index, 1);
+
+  // Existing anchors are recalled per session and survive a later save of another session.
+  let store: ReadingAnchorStoreEntry[] = [];
+  store = setSessionReadingAnchor(store, 'session-A', anchor);
+  store = setSessionReadingAnchor(store, 'session-B', makeReadingAnchor('user-1-1', 0, 0));
+  assert.deepEqual(getSessionReadingAnchor(store, 'session-A'), anchor);
+  assert.equal(getSessionReadingAnchor(store, 'session-B')?.key, 'user-1-1');
+  assert.equal(getSessionReadingAnchor(store, 'session-unknown'), null);
+  assert.equal(getSessionReadingAnchor(store, ''), null);
+
+  // Overwriting one session leaves the other untouched and does not mutate the input array.
+  const before = store;
+  const next = setSessionReadingAnchor(store, 'session-A', makeReadingAnchor('assistant-6-3', 4, 3));
+  assert.equal(store, before);
+  assert.equal(before.length, 2);
+  assert.equal(getSessionReadingAnchor(next, 'session-B')?.key, 'user-1-1');
+  assert.equal(getSessionReadingAnchor(next, 'session-A')?.key, 'assistant-6-3');
+
+  // A null anchor clears that session only (next open defaults to the bottom).
+  const cleared = setSessionReadingAnchor(next, 'session-A', null);
+  assert.equal(getSessionReadingAnchor(cleared, 'session-A'), null);
+  assert.equal(getSessionReadingAnchor(cleared, 'session-B')?.key, 'user-1-1');
+  assert.equal(next.length, 2);
+});
+
+test('reading anchor: store is bounded and keeps the most recently written sessions', () => {
+  let store: ReadingAnchorStoreEntry[] = [];
+  for (let i = 0; i < READING_ANCHOR_MAX_SESSIONS + 5; i++) {
+    store = setSessionReadingAnchor(store, 'session-' + i, makeReadingAnchor('row-' + i, i, 0));
+  }
+  assert.equal(store.length, READING_ANCHOR_MAX_SESSIONS);
+  assert.equal(getSessionReadingAnchor(store, 'session-0'), null);
+  assert.equal(getSessionReadingAnchor(store, 'session-4'), null);
+  assert.equal(getSessionReadingAnchor(store, 'session-5')?.key, 'row-5');
+  assert.equal(getSessionReadingAnchor(store, 'session-' + (READING_ANCHOR_MAX_SESSIONS + 4))?.key,
+    'row-' + (READING_ANCHOR_MAX_SESSIONS + 4));
+});
+
+test('reading anchor: offset normalization keeps a signed vp offset and rejects non-finite values', () => {
+  assert.equal(normalizeReadingAnchorOffset(-12), -12);
+  assert.equal(normalizeReadingAnchorOffset(0), 0);
+  assert.equal(normalizeReadingAnchorOffset(Number.NaN), 0);
+  assert.equal(normalizeReadingAnchorOffset(Number.POSITIVE_INFINITY), 0);
+  assert.equal(normalizeReadingAnchorOffset(10.129), 10.13);
+  assert.equal(makeReadingAnchor('', 10, 0), null);
+  assert.equal(makeReadingAnchor('row', 10, -3)?.index, -1);
+  assert.equal(makeReadingAnchor('row', 10, 2.9)?.index, 2);
+});
+
+test('reading anchor: restore finds the same key at its new index and never forces auto-follow', () => {
+  const anchor = makeReadingAnchor('assistant-2-2', 12, 1) as ReadingAnchor;
+  const plan = planReadingAnchorRestore(['notice-0-0'].concat(ROW_KEYS), anchor);
+  assert.equal(plan.kind, 'key');
+  assert.equal(plan.index, 2);
+  assert.equal(plan.offset, 12);
+  assert.equal(plan.autoFollow, false);
+
+  // A message sitting below a boundary row keeps its signed offset too.
+  const below = planReadingAnchorRestore(ROW_KEYS, makeReadingAnchor('assistant-2-2', -18, 1) as ReadingAnchor);
+  assert.equal(below.kind, 'key');
+  assert.equal(below.offset, -18);
+
+  // Replacing the same key at the same index is also stable.
+  const same = planReadingAnchorRestore(ROW_KEYS, anchor);
+  assert.equal(same.kind, 'key');
+  assert.equal(same.index, 1);
+});
+
+test('reading anchor: a deleted or unknown key safely falls back to the bottom', () => {
+  const missing = makeReadingAnchor('deleted-row', 20, 2) as ReadingAnchor;
+  const plan = planReadingAnchorRestore(ROW_KEYS, missing);
+  assert.equal(plan.kind, 'bottom');
+  assert.equal(plan.index, ROW_KEYS.length - 1);
+  assert.equal(plan.offset, 0);
+  assert.equal(plan.autoFollow, true);
+
+  // Empty keys cannot be restored either.
+  const blank = planReadingAnchorRestore(ROW_KEYS, { key: '', offset: 20, index: 0 });
+  assert.equal(blank.kind, 'bottom');
+  assert.equal(blank.autoFollow, true);
+});
+
+test('reading anchor: older-page prepend keeps the old first-visible row and offset', () => {
+  const previous = ['m3-3', 'm4-4', 'm5-5'];
+  const next = ['m0-0', 'm1-1', 'm2-2', 'm3-3', 'm4-4', 'm5-5'];
+  const anchor = makeReadingAnchor('m4-4', 14.5, 1) as ReadingAnchor;
+  const plan = planReadingAnchorPrepend(previous, next, anchor);
+  assert.equal(plan.kind, 'key');
+  assert.equal(plan.index, 4);
+  assert.equal(plan.offset, 14.5);
+  assert.equal(plan.autoFollow, false);
+
+  // No rows may be skipped that would move the reader to the top or bottom.
+  const shifted = planReadingAnchorPrepend(previous, next, makeReadingAnchor('m3-3', 3, 0) as ReadingAnchor);
+  assert.equal(shifted.kind, 'key');
+  assert.equal(shifted.index, 3);
+});
+
+test('reading anchor: prepend with a vanished key shifts the old index and never jumps to bottom', () => {
+  const previous = ['m3-3', 'm4-4', 'm5-5'];
+  const next = ['m0-0', 'm1-1', 'm2-2', 'm3-3', 'm5-5'];
+  const anchor = makeReadingAnchor('m4-4', 9, 1) as ReadingAnchor;
+  const plan = planReadingAnchorPrepend(previous, next, anchor);
+  assert.equal(plan.kind, 'index');
+  assert.equal(plan.index, 3); // 1 + (5 - 3)
+  assert.equal(plan.offset, 9);
+  assert.equal(plan.autoFollow, false);
+
+  // Out-of-range index is clamped into the new list; it is still not a bottom plan.
+  const clamped = planReadingAnchorPrepend(['a'], ['x', 'y'], makeReadingAnchor('gone', 0, 99) as ReadingAnchor);
+  assert.equal(clamped.kind, 'index');
+  assert.equal(clamped.index, 1);
+  assert.notEqual(clamped.kind, 'bottom');
+
+  // No anchor / no next rows => no scroll instruction at all (stay put).
+  assert.equal(planReadingAnchorPrepend(previous, next, null).kind, 'none');
+  assert.equal(planReadingAnchorPrepend(previous, [], anchor).kind, 'none');
+});
+
+test('reading anchor equality ignores sub-hundredth jitter but notices key/index changes', () => {
+  const a = makeReadingAnchor('row', 10, 2);
+  const b = makeReadingAnchor('row', 10.01, 2);
+  const c = makeReadingAnchor('row', 10, 3);
+  assert.equal(sameReadingAnchor(a, b), true);
+  assert.equal(sameReadingAnchor(a, c), false);
+  assert.equal(sameReadingAnchor(null, null), true);
+  assert.equal(sameReadingAnchor(a, null), false);
+});

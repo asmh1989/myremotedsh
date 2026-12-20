@@ -1,4 +1,5 @@
 import { pasteboard } from '@kit.BasicServicesKit';
+import { LengthMetrics } from '@kit.ArkUI';
 import { HistoryEntry } from '../core/protocol/history';
 import {
   ConversationItem,
@@ -9,6 +10,14 @@ import {
   toolStateLabel,
   toolResultPreview,
 } from '../core/protocol/conversation';
+import {
+  ReadingAnchor,
+  ReadingAnchorRestorePlan,
+  makeReadingAnchor,
+  planReadingAnchorPrepend,
+  planReadingAnchorRestore,
+  sameReadingAnchor,
+} from '../core/protocol/reading-anchor';
 import { MdBlock, parseMarkdown } from '../core/markdown/markdown';
 import { MarkdownView } from './MarkdownView';
 
@@ -19,6 +28,19 @@ const EMPTY_ITEM: ConversationItem = {
 const EMPTY_GROUP: ConversationToolGroup = {
   key: '', name: '', count: 0, summary: '', items: [],
 };
+/**
+ * contentStartOffset used by the conversation List. ScrollAlign.START aligns
+ * relative to this content start, so the saved relative offset is measured
+ * from the same baseline (see readAnchorOffset()).
+ */
+const CONVERSATION_CONTENT_START_VP: number = 6;
+const CONVERSATION_CONTENT_END_VP: number = 8;
+const ROW_KEY_OLDER_BUTTON: string = '__p105_reading_row_older_button__';
+const ROW_KEY_OLDER_ERROR: string = '__p105_reading_row_older_error__';
+const ROW_KEY_STREAMING: string = '__p105_reading_row_streaming__';
+const ROW_KEY_FOOTER: string = '__p105_reading_row_footer__';
+const ROW_KEY_SPACER: string = '__p105_reading_row_spacer__';
+const READING_ROW_PREFIX: string = '__p105_reading_row_';
 
 function clipForDisplay(value: string, max: number): string {
   if (value.length <= max) {
@@ -48,12 +70,21 @@ export struct ConversationView {
   @Prop olderError: string = '';
   @Prop footerText: string = '';
   @Prop @Watch('onTick') updateTick: number = 0;
+  // P1-05: the page owns the per-session anchor store and passes the saved
+  // anchor in for this mount; the view reports every changed anchor back.
+  @Prop sessionId: string = '';
+  @Prop initialAnchorKey: string = '';
+  @Prop initialAnchorOffset: number = 0;
+  @Prop initialAnchorIndex: number = -1;
+  @StorageProp('fontSizeScale') @Watch('onFontScaleChange') layoutFontScale: number = 1;
   onLoadOlder: () => void = () => {};
   onReconnect: () => void = () => {};
+  onAnchorChange: (sessionId: string, anchor: ReadingAnchor | null) => void =
+    (sessionId: string, anchor: ReadingAnchor | null) => {};
 
   @State autoFollow: boolean = true;
   @State hasNew: boolean = false;
-  private scroller: Scroller = new Scroller();
+  private scroller: ListScroller = new ListScroller();
   private lastFirstSeq: number = -1;
   private lastLastSeq: number = -1;
   private lastCount: number = 0;
@@ -61,11 +92,318 @@ export struct ConversationView {
   private lastStreaming: boolean = false;
   private lastStreamingTextLen: number = 0;
   private lastStreamingReasoningLen: number = 0;
+  private alive: boolean = false;
+  private currentAnchor: ReadingAnchor | null = null;
+  private pendingAnchor: ReadingAnchor | null = null;
+  private firstVisibleIndex: number = 0;
+  private lastRowKeys: string[] = [];
+  private suppressAnchorSave: boolean = false;
+  private restoreTimer: number = -1;
+  private settleTimer: number = -1;
+  private pendingDeadlineTimer: number = -1;
 
   aboutToAppear(): void {
-    setTimeout(() => {
+    this.alive = true;
+    this.currentAnchor = makeReadingAnchor(this.initialAnchorKey, this.initialAnchorOffset, this.initialAnchorIndex);
+    this.lastRowKeys = this.rowKeys();
+    this.hasNew = false;
+    const plan: ReadingAnchorRestorePlan = planReadingAnchorRestore(this.lastRowKeys, this.currentAnchor);
+    if (this.currentAnchor !== null && plan.kind !== 'key') {
+      // The first HTTP page holds only the newest messages. A saved anchor for
+      // an older row may only appear once the follow snapshot widens the
+      // window; wait for it (bounded) instead of forcing the bottom at once.
+      this.pendingAnchor = this.currentAnchor;
+      this.autoFollow = false;
+      this.beginSuppress();
+      this.armPendingDeadline();
+      return;
+    }
+    if (plan.kind === 'key') {
+      this.autoFollow = false;
+      this.beginSuppress();
+      this.scheduleRestore(plan, 80, this.currentAnchor, null);
+      return;
+    }
+    // No saved anchor: first entry defaults to the bottom with auto-follow on.
+    this.autoFollow = true;
+    this.beginSuppress();
+    this.scheduleBottom(80);
+  }
+
+  aboutToDisappear(): void {
+    if (this.alive && !this.suppressAnchorSave && !this.autoFollow) {
+      this.emitAnchor(this.currentAnchor);
+    }
+    this.alive = false;
+    this.clearRestoreTimer();
+    this.clearPendingDeadline();
+    if (this.settleTimer !== -1) {
+      clearTimeout(this.settleTimer);
+      this.settleTimer = -1;
+    }
+  }
+
+  private rowKeys(): string[] {
+    const keys: string[] = [];
+    // Mirror every direct List child (including the non-message boundary
+    // rows) so onScrollVisibleContentChange's start.index maps 1:1 to a key.
+    if (this.hasMore) {
+      keys.push(ROW_KEY_OLDER_BUTTON);
+    }
+    if (this.olderError.length > 0) {
+      keys.push(ROW_KEY_OLDER_ERROR);
+    }
+    const rows: ConversationToolGroup[] = this.groups();
+    for (let i = 0; i < rows.length; i++) {
+      keys.push(rows[i].key);
+    }
+    if (this.streaming && this.streamingText.trim().length === 0) {
+      keys.push(ROW_KEY_STREAMING);
+    }
+    if (this.footerText.length > 0) {
+      keys.push(ROW_KEY_FOOTER);
+    }
+    keys.push(ROW_KEY_SPACER);
+    return keys;
+  }
+
+  private clearRestoreTimer(): void {
+    if (this.restoreTimer !== -1) {
+      clearTimeout(this.restoreTimer);
+      this.restoreTimer = -1;
+    }
+  }
+
+  private clearPendingDeadline(): void {
+    if (this.pendingDeadlineTimer !== -1) {
+      clearTimeout(this.pendingDeadlineTimer);
+      this.pendingDeadlineTimer = -1;
+    }
+  }
+
+  /** Ignore visible-content callbacks while a programmatic scroll settles. */
+  private beginSuppress(): void {
+    this.suppressAnchorSave = true;
+    if (this.settleTimer !== -1) {
+      clearTimeout(this.settleTimer);
+    }
+    this.settleTimer = setTimeout(() => {
+      this.settleTimer = -1;
+      if (this.alive) {
+        this.suppressAnchorSave = false;
+      }
+    }, 500);
+  }
+
+  private scrollToBottomNow(): void {
+    try {
       this.scroller.scrollEdge(Edge.Bottom);
-    }, 80);
+    } catch (error) {
+      // The list may not be bound yet (for example the reader left in this frame).
+    }
+  }
+
+  private scheduleBottom(delayMs: number): void {
+    this.clearRestoreTimer();
+    this.restoreTimer = setTimeout(() => {
+      this.restoreTimer = -1;
+      if (!this.alive) {
+        return;
+      }
+      this.scrollToBottomNow();
+    }, delayMs);
+  }
+
+  /**
+   * When `anchor` is supplied the plan is recomputed against the row keys at
+   * fire time. That matters because the follow snapshot can insert many rows
+   * above the saved key between mount and the restore timer.
+   */
+  private scheduleRestore(
+    plan: ReadingAnchorRestorePlan,
+    delayMs: number,
+    anchor: ReadingAnchor | null = null,
+    prependFrom: string[] | null = null,
+  ): void {
+    this.clearRestoreTimer();
+    this.restoreTimer = setTimeout(() => {
+      this.restoreTimer = -1;
+      if (!this.alive) {
+        return;
+      }
+      let runtimePlan: ReadingAnchorRestorePlan = plan;
+      if (anchor !== null) {
+        runtimePlan = prependFrom === null
+          ? planReadingAnchorRestore(this.rowKeys(), anchor)
+          : planReadingAnchorPrepend(prependFrom, this.rowKeys(), anchor);
+      }
+      this.applyRestorePlan(runtimePlan);
+    }, delayMs);
+  }
+
+  private applyRestorePlan(plan: ReadingAnchorRestorePlan): void {
+    if (plan.kind === 'bottom') {
+      this.scrollToBottomNow();
+      return;
+    }
+    if (plan.kind !== 'key' && plan.kind !== 'index') {
+      return;
+    }
+    if (plan.index < 0) {
+      return;
+    }
+    try {
+      // ScrollToIndexOptions.extraOffset: a positive value scrolls further
+      // toward the bottom. A row clipped `offset` vp above the viewport top is
+      // therefore restored to exactly that relative position in one call.
+      this.scroller.scrollToIndex(plan.index, false, ScrollAlign.START,
+        { extraOffset: LengthMetrics.vp(plan.offset) });
+    } catch (error) {
+      // Out-of-range or unbound scroller: leave the reader where it is.
+    }
+  }
+
+  private armPendingDeadline(): void {
+    this.clearPendingDeadline();
+    this.pendingDeadlineTimer = setTimeout(() => {
+      this.pendingDeadlineTimer = -1;
+      if (!this.alive || this.pendingAnchor === null) {
+        return;
+      }
+      if (this.tryRestorePendingAnchor(this.rowKeys())) {
+        return;
+      }
+      this.fallbackPendingToBottom();
+    }, 2500);
+  }
+
+  private tryRestorePendingAnchor(nextKeys: string[]): boolean {
+    const pending: ReadingAnchor | null = this.pendingAnchor;
+    if (pending === null) {
+      return false;
+    }
+    const plan: ReadingAnchorRestorePlan = planReadingAnchorRestore(nextKeys, pending);
+    if (plan.kind !== 'key') {
+      return false;
+    }
+    this.clearPendingDeadline();
+    this.pendingAnchor = null;
+    this.currentAnchor = makeReadingAnchor(pending.key, plan.offset, plan.index);
+    this.autoFollow = false;
+    this.hasNew = false;
+    this.beginSuppress();
+    this.scheduleRestore(plan, 20, pending, null);
+    return true;
+  }
+
+  private pendingDataSettled(): boolean {
+    if (this.liveState === 'live') {
+      return true;
+    }
+    if (this.liveState === 'off' || this.liveState === 'lost' || this.liveState === 'error') {
+      return true;
+    }
+    return !this.hasMore;
+  }
+
+  private fallbackPendingToBottom(): void {
+    this.clearPendingDeadline();
+    this.pendingAnchor = null;
+    this.emitAnchor(null);
+    this.autoFollow = true;
+    this.hasNew = false;
+    this.beginSuppress();
+    this.scheduleBottom(20);
+  }
+
+  private scrollerAtEnd(): boolean {
+    try {
+      return this.scroller.isAtEnd();
+    } catch (error) {
+      return false;
+    }
+  }
+
+  private readAnchorOffset(index: number): number {
+    try {
+      const rect: RectResult = this.scroller.getItemRect(index);
+      const y: number = rect.y;
+      const relative: number = CONVERSATION_CONTENT_START_VP - y;
+      if (!Number.isFinite(relative)) {
+        return 0;
+      }
+      return relative;
+    } catch (error) {
+      return 0;
+    }
+  }
+
+  private emitAnchor(anchor: ReadingAnchor | null): void {
+    if (!this.alive) {
+      return;
+    }
+    if (sameReadingAnchor(this.currentAnchor, anchor)) {
+      return;
+    }
+    this.currentAnchor = anchor;
+    this.onAnchorChange(this.sessionId, anchor);
+  }
+
+  private refreshAnchorFromViewport(): void {
+    if (!this.alive) {
+      return;
+    }
+    if (this.autoFollow) {
+      this.emitAnchor(null);
+      return;
+    }
+    const keys: string[] = this.rowKeys();
+    const first: number = this.firstVisibleIndex;
+    if (first < 0 || first >= keys.length) {
+      return;
+    }
+    // Boundary rows (load-older button / footer / spinner / spacer) are not
+    // reading anchors. Use the first visible *message* row instead; if only
+    // boundary rows are visible keep the exact list position.
+    let index: number = first;
+    if (keys[first].startsWith(READING_ROW_PREFIX)) {
+      index = -1;
+      for (let i = first + 1; i < keys.length; i++) {
+        if (!keys[i].startsWith(READING_ROW_PREFIX)) {
+          index = i;
+          break;
+        }
+      }
+      if (index < 0) {
+        index = first;
+      }
+    }
+    const anchor: ReadingAnchor | null =
+      makeReadingAnchor(keys[index], this.readAnchorOffset(index), index);
+    if (anchor === null) {
+      return;
+    }
+    this.emitAnchor(anchor);
+  }
+
+  /** Re-apply the saved position after a viewport or font-scale change. */
+  private reapplyReadingPosition(): void {
+    if (!this.alive || this.pendingAnchor !== null) {
+      return;
+    }
+    this.beginSuppress();
+    if (this.autoFollow) {
+      this.scheduleBottom(40);
+      return;
+    }
+    const plan: ReadingAnchorRestorePlan = planReadingAnchorRestore(this.rowKeys(), this.currentAnchor);
+    if (plan.kind === 'key') {
+      this.scheduleRestore(plan, 40, this.currentAnchor, null);
+    }
+  }
+
+  private onFontScaleChange(propName: string): void {
+    this.reapplyReadingPosition();
   }
 
   private model(): ConversationModel {
@@ -94,34 +432,84 @@ export struct ConversationView {
     const streamChanged: boolean = this.streaming !== this.lastStreaming
       || this.streamingText.length !== this.lastStreamingTextLen
       || this.streamingReasoning.length !== this.lastStreamingReasoningLen;
+    const previousKeys: string[] = this.lastRowKeys;
     this.lastFirstSeq = first;
     this.lastLastSeq = last;
     this.lastCount = this.entries.length;
     this.lastStreaming = this.streaming;
     this.lastStreamingTextLen = this.streamingText.length;
     this.lastStreamingReasoningLen = this.streamingReasoning.length;
+    const nextKeys: string[] = this.rowKeys();
+    this.lastRowKeys = nextKeys;
+    if (!hasPrev) {
+      // Adopt the first baseline only: a pending anchor may now be present in
+      // the widened follow window, and the first tick must not raise "有新内容".
+      if (this.pendingAnchor !== null) {
+        if (!this.tryRestorePendingAnchor(nextKeys) && this.pendingDataSettled()) {
+          this.fallbackPendingToBottom();
+        }
+        return;
+      }
+      if (this.autoFollow) {
+        this.scheduleBottom(40);
+        return;
+      }
+      if (this.currentAnchor !== null) {
+        // The follow snapshot may have widened the window above the saved row
+        // (or inserted the anchor between mount and the timer). Re-align it.
+        const baselinePlan: ReadingAnchorRestorePlan =
+          planReadingAnchorRestore(nextKeys, this.currentAnchor);
+        if (baselinePlan.kind === 'key') {
+          this.beginSuppress();
+          this.scheduleRestore(baselinePlan, 20, this.currentAnchor, null);
+        }
+      }
+      return;
+    }
+    if (this.pendingAnchor !== null) {
+      if (!this.tryRestorePendingAnchor(nextKeys) && this.pendingDataSettled()) {
+        this.fallbackPendingToBottom();
+      }
+      return;
+    }
     if (olderPrepended) {
-      // Loading older history must not yank the reader to the bottom or raise
-      // the new-content pill: it is an earlier page, not an arrival.
-      this.autoFollow = false;
+      if (!this.autoFollow && this.currentAnchor !== null) {
+        // Loading older history must not yank the reader to the bottom or raise
+        // the new-content pill: re-align the old first-visible row against the
+        // inserted rows after the list has adopted the new data.
+        const plan: ReadingAnchorRestorePlan =
+          planReadingAnchorPrepend(previousKeys, nextKeys, this.currentAnchor);
+        if (plan.kind === 'key' || plan.kind === 'index') {
+          this.beginSuppress();
+          this.scheduleRestore(plan, 30, this.currentAnchor, previousKeys);
+        }
+        return;
+      }
+      // No pinned reading position: a wider live snapshot may extend upward.
+      // Keep following while at the bottom; otherwise leave the viewport alone.
+      if (this.autoFollow) {
+        this.scheduleBottom(40);
+      }
       return;
     }
     if (!visibleChanged && !streamChanged) {
       return;
     }
     if (this.autoFollow) {
-      setTimeout(() => {
-        this.scroller.scrollEdge(Edge.Bottom);
-      }, 50);
+      this.scheduleBottom(50);
     } else {
       this.hasNew = true;
     }
   }
 
   private jumpToBottom(): void {
+    this.clearPendingDeadline();
+    this.pendingAnchor = null;
+    this.emitAnchor(null);
     this.autoFollow = true;
     this.hasNew = false;
-    this.scroller.scrollEdge(Edge.Bottom);
+    this.clearRestoreTimer();
+    this.scrollToBottomNow();
   }
 
   private liveLabel(): string {
@@ -190,98 +578,146 @@ export struct ConversationView {
         this.LiveBar()
       }
       Stack({ alignContent: Alignment.BottomEnd }) {
-        Scroll(this.scroller) {
-          Column({ space: 14 }) {
+        // P1-05: List rows keep the ConversationToolGroup keys stable, expose
+        // the first visible row through onScrollVisibleContentChange and let
+        // Scroller.getItemRect()/scrollToIndex(extraOffset) save and restore
+        // the exact first-visible key + relative offset. Auto-follow, the
+        // new-content pill and tool expansion keep their P2 behaviour.
+        List({ scroller: this.scroller, space: 14 }) {
           if (this.hasMore) {
-            Button({ type: ButtonType.Capsule, stateEffect: true }) {
-              Text(this.olderLoading ? '正在加载更早消息…' : '加载更早消息')
-                .fontSize(13)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.text_primary'))
+            ListItem() {
+              Button({ type: ButtonType.Capsule, stateEffect: true }) {
+                Text(this.olderLoading ? '正在加载更早消息…' : '加载更早消息')
+                  .fontSize(13)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.text_primary'))
+              }
+              .width('100%')
+              .constraintSize({ minHeight: 44 })
+              .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+              .backgroundColor($r('app.color.input_bg'))
+              .border({ width: 1, color: $r('app.color.border') })
+              .enabled(!this.olderLoading)
+              .onClick(() => {
+                this.onLoadOlder();
+              })
             }
             .width('100%')
-            .height(44)
-            .padding(0)
-            .backgroundColor($r('app.color.input_bg'))
-            .border({ width: 1, color: $r('app.color.border') })
-            .enabled(!this.olderLoading)
-            .onClick(() => {
-              this.onLoadOlder();
-            })
           }
           if (this.olderError.length > 0) {
-            Text(this.olderError)
-              .fontSize(12)
-              .fontColor($r('app.color.error'))
-              .lineHeight(18)
-              .width('100%')
+            ListItem() {
+              Text(this.olderError)
+                .fontSize(12)
+                .fontColor($r('app.color.error'))
+                .lineHeight(18)
+                .width('100%')
+            }
+            .width('100%')
           }
 
           ForEach(this.groups(), (group: ConversationToolGroup) => {
-            if (group.count > 1) {
-              ToolGroupRow({ group: group })
-            } else {
-              ConversationRow({ item: group.items[0] })
+            ListItem() {
+              if (group.count > 1) {
+                ToolGroupRow({ group: group })
+              } else {
+                ConversationRow({ item: group.items[0] })
+              }
             }
+            .width('100%')
           }, (group: ConversationToolGroup) => group.key)
 
           if (this.streaming && this.streamingText.trim().length === 0) {
-            Row({ space: 8 }) {
-              LoadingProgress()
-                .width(16)
-                .height(16)
-                .color($r('app.color.brand'))
-              Text('DSH 正在生成…')
-                .fontSize(13)
-                .fontColor($r('app.color.text_secondary'))
+            ListItem() {
+              Row({ space: 8 }) {
+                LoadingProgress()
+                  .width(16)
+                  .height(16)
+                  .color($r('app.color.brand'))
+                Text('DSH 正在生成…')
+                  .fontSize(13)
+                  .fontColor($r('app.color.text_secondary'))
+              }
+              .width('100%')
+              .padding({ left: 4, top: 4, bottom: 4 })
+              .alignItems(VerticalAlign.Center)
             }
             .width('100%')
-            .padding({ left: 4, top: 4, bottom: 4 })
-            .alignItems(VerticalAlign.Center)
           }
 
           if (this.footerText.length > 0) {
-            Text(this.footerText)
-              .fontSize(11)
-              .fontColor($r('app.color.text_tertiary'))
-              .lineHeight(17)
-              .width('100%')
+            ListItem() {
+              Text(this.footerText)
+                .fontSize(11)
+                .fontColor($r('app.color.text_tertiary'))
+                .lineHeight(17)
+                .width('100%')
+            }
+            .width('100%')
           }
-          Row().height(16)
+          ListItem() {
+            Row().height(16)
+          }
+          .width('100%')
         }
         .width('100%')
-        .padding({ top: 6, bottom: 8 })
-        .alignItems(HorizontalAlign.Start)
-      }
-      .width('100%')
-      .height('100%')
-      .scrollBar(BarState.Off)
-      .edgeEffect(EdgeEffect.Spring)
-      .onWillScroll((xOffset: number, yOffset: number, scrollState: ScrollState, scrollSource: ScrollSource) => {
-        // Programmatic scrollEdge() calls must never cancel follow mode: a
-        // transiently-not-at-end frame while streaming used to flip
-        // autoFollow off and show a spurious "新内容" button.
-        if (scrollSource !== ScrollSource.SCROLLER && scrollSource !== ScrollSource.SCROLLER_ANIMATION) {
-          this.userScrolling = true;
-        }
-      })
-      .onDidScroll((xOffset: number, yOffset: number, scrollState: ScrollState) => {
-        if (this.userScrolling) {
-          if (this.scroller.isAtEnd()) {
+        .height('100%')
+        .contentStartOffset(CONVERSATION_CONTENT_START_VP)
+        .contentEndOffset(CONVERSATION_CONTENT_END_VP)
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
+        .maintainVisibleContentPosition(true)
+        .onScrollVisibleContentChange((start: VisibleListContentInfo, end: VisibleListContentInfo) => {
+          if (start.index >= 0) {
+            this.firstVisibleIndex = start.index;
+          }
+          if (!this.suppressAnchorSave) {
+            this.refreshAnchorFromViewport();
+          }
+        })
+        .onWillScroll((scrollOffset: number, scrollState: ScrollState, scrollSource: ScrollSource) => {
+          // Programmatic scrollEdge() calls must never cancel follow mode: a
+          // transiently-not-at-end frame while streaming used to flip
+          // autoFollow off and show a spurious "新内容" button.
+          if (scrollSource !== ScrollSource.SCROLLER && scrollSource !== ScrollSource.SCROLLER_ANIMATION) {
+            this.userScrolling = true;
+            // A real user gesture wins over a settle window: capture its anchor.
+            this.suppressAnchorSave = false;
+          }
+        })
+        .onDidScroll((scrollOffset: number, scrollState: ScrollState) => {
+          if (this.userScrolling) {
+            if (this.scrollerAtEnd()) {
+              this.autoFollow = true;
+              this.hasNew = false;
+              this.emitAnchor(null);
+            } else {
+              this.autoFollow = false;
+            }
+          }
+        })
+        .onScrollStop(() => {
+          this.userScrolling = false;
+          if (this.scrollerAtEnd()) {
             this.autoFollow = true;
             this.hasNew = false;
-          } else {
-            this.autoFollow = false;
           }
-        }
-      })
-      .onScrollStop(() => {
-        this.userScrolling = false;
-        if (this.scroller.isAtEnd()) {
-          this.autoFollow = true;
-          this.hasNew = false;
-        }
-      })
+          if (!this.suppressAnchorSave) {
+            this.refreshAnchorFromViewport();
+          }
+        })
+        .onAreaChange((oldValue: Area, newValue: Area) => {
+          const oldWidth: number = Number(oldValue.width);
+          const oldHeight: number = Number(oldValue.height);
+          const nextWidth: number = Number(newValue.width);
+          const nextHeight: number = Number(newValue.height);
+          if (oldWidth <= 0 || oldHeight <= 0 || nextWidth <= 0 || nextHeight <= 0) {
+            return;
+          }
+          if (Math.abs(oldWidth - nextWidth) < 0.5 && Math.abs(oldHeight - nextHeight) < 0.5) {
+            return;
+          }
+          this.reapplyReadingPosition();
+        })
 
       if (this.hasNew) {
         Button({ type: ButtonType.Capsule, stateEffect: true }) {
@@ -290,8 +726,8 @@ export struct ConversationView {
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.on_brand'))
         }
-        .height(40)
-        .padding({ left: 14, right: 14 })
+        .constraintSize({ minHeight: 40 })
+        .padding({ left: 14, right: 14, top: 8, bottom: 8 })
         .backgroundColor($r('app.color.brand'))
         .margin({ right: 10, bottom: 10 })
         .onClick(() => {
@@ -409,6 +845,7 @@ struct ConversationRow {
             .fontSize(12)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.item.streaming ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
+            .layoutWeight(1)
           if (this.item.streaming) {
             Text('生成中')
               .fontSize(10)
@@ -420,7 +857,6 @@ struct ConversationRow {
           Text('· ' + this.item.text.length + ' 字')
             .fontSize(11)
             .fontColor($r('app.color.text_tertiary'))
-          Blank()
           Text(this.expanded ? '收起' : '展开')
             .fontSize(11)
             .fontColor($r('app.color.brand_text'))
@@ -457,6 +893,7 @@ struct ConversationRow {
             .fontColor($r('app.color.text_primary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
           if (this.item.tool !== null) {
             Text(toolStateLabel(this.item.tool.state))
               .fontSize(10)
@@ -469,7 +906,6 @@ struct ConversationRow {
                 : this.item.tool.state === 'success' ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
               .borderRadius(8)
           }
-          Blank()
           Text(this.expanded ? '收起' : '展开')
             .fontSize(11)
             .fontColor($r('app.color.brand_text'))
@@ -570,7 +1006,7 @@ struct ConversationRow {
             .fontSize(13)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.error'))
-          Blank()
+            .layoutWeight(1)
           if (this.item.detail.length > 0) {
             Text(this.item.detail)
               .fontSize(10)
@@ -637,13 +1073,13 @@ struct ToolGroupRow {
           .fontColor($r('app.color.text_primary'))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .layoutWeight(1)
         Text(this.group.summary)
           .fontSize(10)
           .fontColor($r('app.color.text_secondary'))
           .padding({ left: 6, right: 6, top: 2, bottom: 2 })
           .backgroundColor($r('app.color.brand_tint'))
           .borderRadius(8)
-        Blank()
         Text(this.expanded ? '收起' : '展开')
           .fontSize(11)
           .fontColor($r('app.color.brand_text'))

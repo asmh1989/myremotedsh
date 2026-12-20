@@ -17,11 +17,12 @@ import {
   makeReadingAnchor,
   planReadingAnchorPrepend,
   planReadingAnchorRestore,
+  planReadingBlockOffset,
   planReadingResume,
   sameReadingAnchor,
 } from '../core/protocol/reading-anchor';
 import { MdBlock, parseMarkdown } from '../core/markdown/markdown';
-import { MarkdownView } from './MarkdownView';
+import { MarkdownView, markdownBlockElementId } from './MarkdownView';
 
 const EMPTY_ITEM: ConversationItem = {
   key: '', kind: 'notice', seq: 0, endSeq: 0, title: '', text: '', detail: '', tone: 'muted',
@@ -37,12 +38,19 @@ const EMPTY_GROUP: ConversationToolGroup = {
  */
 const CONVERSATION_CONTENT_START_VP: number = 6;
 const CONVERSATION_CONTENT_END_VP: number = 8;
+const CONVERSATION_LIST_ID: string = 'p105-conversation-list';
 const ROW_KEY_OLDER_BUTTON: string = '__p105_reading_row_older_button__';
 const ROW_KEY_OLDER_ERROR: string = '__p105_reading_row_older_error__';
 const ROW_KEY_STREAMING: string = '__p105_reading_row_streaming__';
 const ROW_KEY_FOOTER: string = '__p105_reading_row_footer__';
 const ROW_KEY_SPACER: string = '__p105_reading_row_spacer__';
 const READING_ROW_PREFIX: string = '__p105_reading_row_';
+
+/** Screen-vp vertical band of one Markdown block inside its message row. */
+interface AnchorBlockBand {
+  readonly top: number;
+  readonly height: number;
+}
 
 function clipForDisplay(value: string, max: number): string {
   if (value.length <= max) {
@@ -83,6 +91,8 @@ export struct ConversationView {
   @Prop initialAnchorKey: string = '';
   @Prop initialAnchorOffset: number = 0;
   @Prop initialAnchorIndex: number = -1;
+  @Prop initialAnchorBlockIndex: number = -1;
+  @Prop initialAnchorBlockFraction: number = 0;
   @StorageProp('fontSizeScale') @Watch('onFontScaleChange') layoutFontScale: number = 1;
   onLoadOlder: () => void = () => {};
   onReconnect: () => void = () => {};
@@ -104,6 +114,7 @@ export struct ConversationView {
   private pendingAnchor: ReadingAnchor | null = null;
   private firstVisibleIndex: number = 0;
   private lastRowKeys: string[] = [];
+  private viewportHeight: number = 0;
   private suppressAnchorSave: boolean = false;
   private restoreTimer: number = -1;
   private settleTimer: number = -1;
@@ -111,7 +122,8 @@ export struct ConversationView {
 
   aboutToAppear(): void {
     this.alive = true;
-    this.currentAnchor = makeReadingAnchor(this.initialAnchorKey, this.initialAnchorOffset, this.initialAnchorIndex);
+    this.currentAnchor = makeReadingAnchor(this.initialAnchorKey, this.initialAnchorOffset, this.initialAnchorIndex,
+      this.initialAnchorBlockIndex, this.initialAnchorBlockFraction);
     this.lastRowKeys = this.rowKeys();
     this.hasNew = false;
     const plan: ReadingAnchorRestorePlan = planReadingAnchorRestore(this.lastRowKeys, this.currentAnchor);
@@ -250,6 +262,22 @@ export struct ConversationView {
           ? planReadingAnchorRestore(this.rowKeys(), anchor)
           : planReadingAnchorPrepend(prependFrom, this.rowKeys(), anchor);
       }
+      if (anchor !== null && runtimePlan.kind === 'key') {
+        // P1-05: for an anchor deep inside a very tall Markdown row the flat
+        // vp offset was measured at the old font scale and now names a
+        // different block. Re-derive it from the measured block band; fall
+        // back to the row-level offset when geometry is unavailable.
+        const measured: number | null = this.measuredBlockOffset(runtimePlan.index, anchor);
+        if (measured !== null) {
+          runtimePlan = {
+            kind: 'key', index: runtimePlan.index, offset: measured, autoFollow: runtimePlan.autoFollow,
+          };
+          if (this.currentAnchor !== null && this.currentAnchor.key === anchor.key) {
+            this.emitAnchor(makeReadingAnchor(anchor.key, measured, runtimePlan.index,
+              anchor.blockIndex, anchor.blockFraction));
+          }
+        }
+      }
       this.applyRestorePlan(runtimePlan);
     }, delayMs);
   }
@@ -301,7 +329,8 @@ export struct ConversationView {
     }
     this.clearPendingDeadline();
     this.pendingAnchor = null;
-    this.currentAnchor = makeReadingAnchor(pending.key, plan.offset, plan.index);
+    this.currentAnchor = makeReadingAnchor(pending.key, plan.offset, plan.index,
+      pending.blockIndex, pending.blockFraction);
     this.autoFollow = false;
     this.hasNew = false;
     this.beginSuppress();
@@ -383,6 +412,133 @@ export struct ConversationView {
     return this.firstVisibleIndex;
   }
 
+  private anchorGroupFor(key: string): ConversationToolGroup | null {
+    const groups: ConversationToolGroup[] = this.groups();
+    for (let i = 0; i < groups.length; i++) {
+      if (groups[i].key === key) {
+        return groups[i];
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Screen-vp band of one Markdown block of the anchored row. The id is set
+   * on the measuring container MarkdownView puts around each block. Returns
+   * null whenever the component is not laid out / the id is unknown.
+   */
+  private anchorBlockBand(scope: string, blockIndex: number): AnchorBlockBand | null {
+    try {
+      const info = this.getUIContext().getComponentUtils()
+        .getRectangleById(markdownBlockElementId(scope, blockIndex));
+      const top: number = this.getUIContext().px2vp(info.screenOffset.y);
+      const height: number = this.getUIContext().px2vp(info.size.height);
+      if (!Number.isFinite(top) || !Number.isFinite(height) || height <= 0) {
+        return null;
+      }
+      return { top: top, height: height };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  private listTopScreenVp(): number | null {
+    try {
+      const info = this.getUIContext().getComponentUtils().getRectangleById(CONVERSATION_LIST_ID);
+      const top: number = this.getUIContext().px2vp(info.screenOffset.y);
+      return Number.isFinite(top) ? top : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /**
+   * P1-05 deep anchor capture. A single assistant message can be far taller
+   * than the viewport (the T5 message has a long code block and a 30-row
+   * Markdown table). Its row-level offset is a vp distance into that row; a
+   * font-scale reflow changes that distance, so also remember which Markdown
+   * block the viewport top is in and how far into it (0..1).
+   * Only rows large enough to make the flat offset ambiguous are measured.
+   */
+  private captureBlockPosition(key: string, rowIndex: number): number[] | null {
+    try {
+      const row: RectResult = this.scroller.getItemRect(rowIndex);
+      if (this.viewportHeight > 0 && row.height < this.viewportHeight * 0.6) {
+        return null;
+      }
+    } catch (error) {
+      return null;
+    }
+    const group: ConversationToolGroup | null = this.anchorGroupFor(key);
+    if (group === null || group.count !== 1 || group.items[0].kind !== 'assistant'
+      || group.items[0].streaming) {
+      return null;
+    }
+    const blocks: MdBlock[] = parseFor(group.items[0]);
+    if (blocks.length < 2) {
+      return null;
+    }
+    const listTop: number | null = this.listTopScreenVp();
+    if (listTop === null) {
+      return null;
+    }
+    let chosen: number = -1;
+    let chosenBand: AnchorBlockBand | null = null;
+    for (let i = 0; i < blocks.length; i++) {
+      const candidate: AnchorBlockBand | null = this.anchorBlockBand(key, i);
+      if (candidate === null) {
+        return null;
+      }
+      if (candidate.top <= listTop + 0.5) {
+        chosen = i;
+        chosenBand = candidate;
+      } else {
+        break;
+      }
+    }
+    if (chosen < 0 || chosenBand === null) {
+      return null;
+    }
+    let fraction: number = (listTop - chosenBand.top) / chosenBand.height;
+    if (fraction < 0) {
+      fraction = 0;
+    }
+    if (fraction > 1) {
+      fraction = 1;
+    }
+    return [chosen, Math.round(fraction * 10000) / 10000];
+  }
+
+  /**
+   * Re-derive the anchor offset from the current (possibly reflowed) block
+   * geometry: same block, same fraction inside it, plus the List content
+   * start baseline used by applyRestorePlan()'s extraOffset.
+   */
+  private measuredBlockOffset(rowIndex: number, anchor: ReadingAnchor): number | null {
+    if (anchor.blockIndex < 0 || anchor.key.length === 0) {
+      return null;
+    }
+    const keys: string[] = this.rowKeys();
+    if (rowIndex < 0 || rowIndex >= keys.length || keys[rowIndex] !== anchor.key) {
+      return null;
+    }
+    const band: AnchorBlockBand | null = this.anchorBlockBand(anchor.key, anchor.blockIndex);
+    const listTop: number | null = this.listTopScreenVp();
+    if (band === null || listTop === null) {
+      return null;
+    }
+    try {
+      const row: RectResult = this.scroller.getItemRect(rowIndex);
+      const blockTopInRow: number = band.top - listTop - row.y;
+      if (blockTopInRow < -1 || blockTopInRow > row.height + 1) {
+        return null;
+      }
+      return planReadingBlockOffset(anchor, blockTopInRow, band.height, CONVERSATION_CONTENT_START_VP);
+    } catch (error) {
+      return null;
+    }
+  }
+
   private refreshAnchorFromViewport(): void {
     if (!this.alive) {
       return;
@@ -413,8 +569,16 @@ export struct ConversationView {
         index = first;
       }
     }
+    const offset: number = this.readAnchorOffset(index);
+    let blockIndex: number = -1;
+    let blockFraction: number = 0;
+    const blockPosition: number[] | null = this.captureBlockPosition(keys[index], index);
+    if (blockPosition !== null) {
+      blockIndex = blockPosition[0];
+      blockFraction = blockPosition[1];
+    }
     const anchor: ReadingAnchor | null =
-      makeReadingAnchor(keys[index], this.readAnchorOffset(index), index);
+      makeReadingAnchor(keys[index], offset, index, blockIndex, blockFraction);
     if (anchor === null) {
       return;
     }
@@ -751,6 +915,7 @@ export struct ConversationView {
         }
         .width('100%')
         .height('100%')
+        .id(CONVERSATION_LIST_ID)
         .contentStartOffset(CONVERSATION_CONTENT_START_VP)
         .contentEndOffset(CONVERSATION_CONTENT_END_VP)
         .scrollBar(BarState.Off)
@@ -805,6 +970,9 @@ export struct ConversationView {
           const oldHeight: number = Number(oldValue.height);
           const nextWidth: number = Number(newValue.width);
           const nextHeight: number = Number(newValue.height);
+          if (nextHeight > 0) {
+            this.viewportHeight = nextHeight;
+          }
           if (oldWidth <= 0 || oldHeight <= 0 || nextWidth <= 0 || nextHeight <= 0) {
             return;
           }
@@ -919,6 +1087,7 @@ struct ConversationRow {
         MarkdownView({
           blocks: parseFor(this.item),
           streaming: this.item.streaming,
+          blockScope: this.item.key,
         })
 
         if (!this.item.streaming) {

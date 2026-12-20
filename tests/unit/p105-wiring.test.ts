@@ -105,3 +105,59 @@ test('P1-05 anchor fix: anchor capture measures the real first visible row inste
   const measured = methodBlock(view, 'private measuredFirstVisibleIndex(): number {');
   assert.ok(measured.includes('this.firstVisibleIndex'));
 });
+
+test('P1-05 deep anchor: block fields flow through the page store into the view mount', () => {
+  const page = readSource('app/entry/src/main/ets/workspace/NativeWorkspacePage.ets');
+  assert.ok(page.includes('private readingAnchorBlockIndexFor(sessionId: string): number {'));
+  assert.ok(page.includes('private readingAnchorBlockFractionFor(sessionId: string): number {'));
+  assert.ok(page.includes('initialAnchorBlockIndex: this.readingAnchorBlockIndexFor(this.historySessionId)'));
+  assert.ok(page.includes('initialAnchorBlockFraction: this.readingAnchorBlockFractionFor(this.historySessionId)'));
+
+  const view = readSource('app/entry/src/main/ets/components/ConversationView.ets');
+  assert.ok(view.includes('@Prop initialAnchorBlockIndex: number = -1;'));
+  assert.ok(view.includes('@Prop initialAnchorBlockFraction: number = 0;'));
+  const appear = methodBlock(view, 'aboutToAppear(): void {');
+  assert.ok(appear.includes('this.initialAnchorBlockIndex, this.initialAnchorBlockFraction'));
+});
+
+test('P1-05 deep anchor: tall Markdown rows measure block ids and re-derive the offset from block geometry', () => {
+  const view = readSource('app/entry/src/main/ets/components/ConversationView.ets');
+  const markdown = readSource('app/entry/src/main/ets/components/MarkdownView.ets');
+
+  // MarkdownView exposes one measurable wrapper per block with a stable id
+  // scoped by the ConversationItem key; ConversationView supplies that scope.
+  assert.ok(markdown.includes('@Prop blockScope: string = \'\';'));
+  assert.ok(markdown.includes('export function markdownBlockElementId(scope: string, blockIndex: number): string {'));
+  assert.ok(markdown.includes('.id(markdownBlockElementId(this.blockScope, index))'));
+  assert.ok(view.includes("import { MarkdownView, markdownBlockElementId } from './MarkdownView';"));
+  assert.ok(view.includes('blockScope: this.item.key,'));
+
+  // The List itself is measured (for the viewport-top coordinate).
+  assert.ok(view.includes("const CONVERSATION_LIST_ID: string = 'p105-conversation-list';"));
+  assert.ok(view.includes('.id(CONVERSATION_LIST_ID)'));
+  assert.ok(view.includes('getRectangleById(markdownBlockElementId(scope, blockIndex))'));
+  assert.ok(view.includes('getRectangleById(CONVERSATION_LIST_ID)'));
+
+  // Capture records (blockIndex, blockFraction) for a tall assistant row and
+  // keeps the flat offset fallback for ordinary rows.
+  const refresh = methodBlock(view, 'private refreshAnchorFromViewport(): void {');
+  assert.ok(refresh.includes('this.captureBlockPosition(keys[index], index)'));
+  assert.ok(refresh.includes('makeReadingAnchor(keys[index], offset, index, blockIndex, blockFraction)'));
+  const capture = methodBlock(view, 'private captureBlockPosition(key: string, rowIndex: number): number[] | null {');
+  assert.ok(capture.includes('row.height < this.viewportHeight * 0.6'));
+  assert.ok(capture.includes("group.items[0].kind !== 'assistant'"));
+  assert.ok(capture.includes('parseFor(group.items[0])'));
+  assert.ok(capture.includes('(listTop - chosenBand.top) / chosenBand.height'));
+
+  // The scheduled restore re-measures the anchor block under the current
+  // layout before applying scrollToIndex, and updates the stored vp offset.
+  const schedule = methodBlock(view, 'private scheduleRestore(');
+  assert.ok(schedule.includes('this.measuredBlockOffset(runtimePlan.index, anchor)'));
+  assert.ok(schedule.includes('offset: measured'));
+  assert.ok(schedule.includes('makeReadingAnchor(anchor.key, measured, runtimePlan.index,'));
+  assert.ok(view.includes('return planReadingBlockOffset(anchor, blockTopInRow, band.height, CONVERSATION_CONTENT_START_VP);'));
+
+  // Pending-anchor restore must not drop the deep locator.
+  const pending = methodBlock(view, 'private tryRestorePendingAnchor(nextKeys: string[]): boolean {');
+  assert.ok(pending.includes('pending.blockIndex, pending.blockFraction'));
+});

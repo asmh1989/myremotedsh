@@ -7,6 +7,7 @@ import {
   normalizeReadingAnchorOffset,
   planReadingAnchorPrepend,
   planReadingAnchorRestore,
+  planReadingBlockOffset,
   planReadingResume,
   sameReadingAnchor,
   setSessionReadingAnchor,
@@ -206,4 +207,54 @@ test('reading anchor: foreground reload missing key becomes pending, never top o
 
   // A pinned anchor with no rows at all is pending as well (no bottom guess).
   assert.equal(planReadingResume([], anchor, false).kind, 'pending');
+});
+
+test('reading anchor: deep block fields round-trip through the store and equality', () => {
+  const deep = makeReadingAnchor('assistant-big', 563.3, 7, 2, 0.13756) as ReadingAnchor;
+  assert.equal(deep.blockIndex, 2);
+  assert.equal(deep.blockFraction, 0.1376);
+
+  const shallow = makeReadingAnchor('assistant-2-2', 12, 1) as ReadingAnchor;
+  assert.equal(shallow.blockIndex, -1);
+  assert.equal(shallow.blockFraction, 0);
+
+  // The fraction is clamped and a negative block index clears the deep part.
+  assert.equal((makeReadingAnchor('k', 0, 0, 0, 2) as ReadingAnchor).blockFraction, 1);
+  const cleared = makeReadingAnchor('k', 0, 0, -3, 0.5) as ReadingAnchor;
+  assert.equal(cleared.blockIndex, -1);
+  assert.equal(cleared.blockFraction, 0);
+
+  const store: ReadingAnchorStoreEntry[] = setSessionReadingAnchor([], 'session-big', deep);
+  const stored = getSessionReadingAnchor(store, 'session-big') as ReadingAnchor;
+  assert.equal(stored.blockIndex, 2);
+  assert.equal(stored.blockFraction, 0.1376);
+  assert.equal(sameReadingAnchor(deep, stored), true);
+  assert.equal(sameReadingAnchor(deep, makeReadingAnchor('assistant-big', 563.3, 7, 2, 0.2)), false);
+  assert.equal(sameReadingAnchor(deep, makeReadingAnchor('assistant-big', 563.3, 7, 3, 0.1376)), false);
+});
+
+test('reading anchor: block geometry re-derives the offset after a font reflow (old vp distance would name an earlier block)', () => {
+  // Scale 1.0: the anchor was 563.3vp into one huge assistant row, inside its
+  // third Markdown block (a table): block top 420vp in the row, height 1001vp.
+  const anchor = makeReadingAnchor('assistant-big', 563.3, 7, 2, 0.137) as ReadingAnchor;
+  const before = planReadingBlockOffset(anchor, 420, 1001, 6) as number;
+  assert.ok(before !== null);
+  assert.ok(Math.abs(before - (420 + 0.137 * 1001 + 6)) < 0.01);
+
+  // Scale 1.45: that block now starts at 569.3vp in the row and is 1208vp
+  // high. Reusing the old 563.3vp offset would put the viewport in the code
+  // block above (the device's a0 land); re-deriving from the block band keeps
+  // the same fraction inside the same table block.
+  const after = planReadingBlockOffset(anchor, 569.3, 1208, 6) as number;
+  assert.ok(after !== null);
+  assert.ok(Math.abs(after - (569.3 + 0.137 * 1208 + 6)) < 0.01);
+  assert.ok(after > anchor.offset + 100);
+  assert.ok(Math.abs((after - 6 - 569.3) / 1208 - 0.137) < 0.0001);
+
+  // No usable geometry or no deep part: caller keeps the ordinary offset.
+  assert.equal(planReadingBlockOffset(anchor, 569.3, 0, 6), null);
+  assert.equal(planReadingBlockOffset(anchor, Number.NaN, 1208, 6), null);
+  assert.equal(planReadingBlockOffset(anchor, 569.3, 1208, Number.NaN), null);
+  const shallow = makeReadingAnchor('assistant-2-2', 12, 1) as ReadingAnchor;
+  assert.equal(planReadingBlockOffset(shallow, 420, 1001, 6), null);
 });

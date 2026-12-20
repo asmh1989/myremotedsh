@@ -26,7 +26,7 @@ import {
   interactionCardTargetRenderKey,
   interactionRemainingMs,
   interactionWaitCallId,
-  interactionsForSession,
+  visibleInteractionsForSession,
   isApprovalIntentQuestion,
   isApprovalTargetConfirmed,
   isQuestionComplete,
@@ -121,7 +121,7 @@ export struct InteractionPromptView {
    * `userQuestions/answer` because its synthetic entry has continuedCallId.
    */
   private cards(): RemoteInteractionEntry[] {
-    const live: RemoteInteractionEntry[] = interactionsForSession(this.interactions, this.sessionId);
+    const live: RemoteInteractionEntry[] = visibleInteractionsForSession(this.interactions, this.sessionId);
     const continued: RemoteInteractionEntry[] = this.continuedCardsForSession();
     if (continued.length === 0) {
       return live;

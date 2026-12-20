@@ -105,6 +105,7 @@ import {
   setInteractionTimer,
   updateContinuedQuestion,
   upsertInteraction,
+  visibleInteractionsForSession,
 } from '../core/protocol/interactions';
 import {
   FollowStreamState,
@@ -1217,6 +1218,16 @@ export struct NativeWorkspacePage {
   private readingAnchorIndexFor(sessionId: string): number {
     const anchor: ReadingAnchor | null = this.readingAnchorFor(sessionId);
     return anchor === null ? -1 : anchor.index;
+  }
+
+  private readingAnchorBlockIndexFor(sessionId: string): number {
+    const anchor: ReadingAnchor | null = this.readingAnchorFor(sessionId);
+    return anchor === null ? -1 : anchor.blockIndex;
+  }
+
+  private readingAnchorBlockFractionFor(sessionId: string): number {
+    const anchor: ReadingAnchor | null = this.readingAnchorFor(sessionId);
+    return anchor === null ? 0 : anchor.blockFraction;
   }
 
   private storeReadingAnchor(sessionId: string, anchor: ReadingAnchor | null): void {
@@ -10208,10 +10219,8 @@ export struct NativeWorkspacePage {
       return true;
     }
     const sessionId: string = this.historySessionId;
-    for (let index = 0; index < this.remoteInteractions.length; index++) {
-      if (this.remoteInteractions[index].agentId === sessionId) {
-        return true;
-      }
+    if (visibleInteractionsForSession(this.remoteInteractions, sessionId).length > 0) {
+      return true;
     }
     for (let index = 0; index < this.continuedQuestions.length; index++) {
       if (this.continuedQuestions[index].agentId === sessionId) {
@@ -10430,6 +10439,8 @@ export struct NativeWorkspacePage {
             initialAnchorKey: this.readingAnchorKeyFor(this.historySessionId),
             initialAnchorOffset: this.readingAnchorOffsetFor(this.historySessionId),
             initialAnchorIndex: this.readingAnchorIndexFor(this.historySessionId),
+            initialAnchorBlockIndex: this.readingAnchorBlockIndexFor(this.historySessionId),
+            initialAnchorBlockFraction: this.readingAnchorBlockFractionFor(this.historySessionId),
             entries: this.historyEntries,
             streamingText: this.convStreamingText,
             streamingReasoning: this.convStreamingReasoning,

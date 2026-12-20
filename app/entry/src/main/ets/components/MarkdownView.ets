@@ -32,6 +32,17 @@ function cellWidth(cell: MdCell): number {
   return Math.max(76, Math.min(232, units + 24));
 }
 
+/**
+ * P1-05 deep-anchor measurement: a stable component id for one Markdown block.
+ * ConversationView measures these block bands (via ComponentUtils) to convert
+ * an anchor inside a very tall message row across a font-scale reflow. The
+ * wrapper this id sits on is purely a measuring container; it does not change
+ * block content or styling.
+ */
+export function markdownBlockElementId(scope: string, blockIndex: number): string {
+  return 'p105-mdblock-' + scope + '-' + blockIndex;
+}
+
 function rowKey(row: MdTableRow): string {
   return row.key;
 }
@@ -65,15 +76,22 @@ function tokenColor(kind: string): ResourceColor {
 export struct MarkdownView {
   @Prop blocks: MdBlock[] = [];
   @Prop streaming: boolean = false;
+  /** Unique scope for the block measuring ids (the ConversationItem key). */
+  @Prop blockScope: string = '';
 
   build() {
     Column({ space: 10 }) {
       ForEach(this.blocks, (block: MdBlock, index: number) => {
-        MarkdownBlockView({
-          block: block,
-          streaming: this.streaming,
-          cursor: this.streaming && index === this.blocks.length - 1,
-        })
+        Column() {
+          MarkdownBlockView({
+            block: block,
+            streaming: this.streaming,
+            cursor: this.streaming && index === this.blocks.length - 1,
+          })
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .id(markdownBlockElementId(this.blockScope, index))
       }, (block: MdBlock, index: number) => `${block.key}-${index}`)
     }
     .width('100%')

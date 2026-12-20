@@ -1794,7 +1794,7 @@ export function countOtherOpenInteractions(list: RemoteInteractionEntry[], sessi
   return count;
 }
 
-/** Current-session cards in arrival order (all phases, so cancel/error show). */
+/** Current-session cards in arrival order (all phases; see visibleInteractionsForSession). */
 export function interactionsForSession(
   list: RemoteInteractionEntry[],
   sessionId: string,
@@ -1807,6 +1807,31 @@ export function interactionsForSession(
     if (list[index].agentId === sessionId) {
       cards.push(list[index]);
     }
+  }
+  return cards;
+}
+
+/**
+ * Cards that should consume InteractionPromptPanel space. Terminal cancelled
+ * (another owner/Host already settled it) and submitted (local ack only, never
+ * answerable again) entries are omitted so a dead card cannot occupy the
+ * panel forever and squeeze the history scroll. Pending/sending/error/
+ * disconnected entries remain visible. This is presentation only: reducers,
+ * isInteractionOpen and canSubmitInteraction remain the no-resend gate, and
+ * interactionsForSession keeps the full all-phase view for diagnostics/tests.
+ */
+export function visibleInteractionsForSession(
+  list: RemoteInteractionEntry[],
+  sessionId: string,
+): RemoteInteractionEntry[] {
+  const all: RemoteInteractionEntry[] = interactionsForSession(list, sessionId);
+  const cards: RemoteInteractionEntry[] = [];
+  for (let index = 0; index < all.length; index++) {
+    const entry: RemoteInteractionEntry = all[index];
+    if (entry.phase === 'cancelled' || entry.phase === 'submitted') {
+      continue;
+    }
+    cards.push(entry);
   }
   return cards;
 }

@@ -52,6 +52,7 @@ import {
   interactionTimeoutId,
   interactionWaitCallId,
   interactionsForSession,
+  visibleInteractionsForSession,
   isApprovalIntentLabel,
   isApprovalIntentQuestion,
   isApprovalTargetConfirmed,
@@ -1452,6 +1453,43 @@ test('multi-session bookkeeping: current-session filter and other-session count 
   assert.equal(countOtherOpenInteractions(list, 'session-a'), 1);
 });
 
+test('visibleInteractionsForSession hides only terminal cancelled/submitted cards; counts and no-resend stay intact', () => {
+  const a = parsedWaterfall(approvalWaterfall({ eventId: 'evt-a', agentId: 'session-a' }));
+  const b = parsedWaterfall(approvalWaterfall({ eventId: 'evt-b', agentId: 'session-b' }));
+  let list = upsertInteraction([], a, 'c-1', 1, 1);
+  list = upsertInteraction(list, b, 'c-1', 2, 2);
+  list = applyInteractionCancel(list, 'evt-b');
+
+  assert.equal(interactionsForSession(list, 'session-b').length, 1,
+    'all-phase session view is kept for diagnostics/tests');
+  assert.equal(visibleInteractionsForSession(list, 'session-b').length, 0,
+    'cancelled card no longer allocates the prompt panel');
+  assert.deepEqual(visibleInteractionsForSession(list, 'session-a').map((entry) => entry.eventId), ['evt-a']);
+  assert.equal(visibleInteractionsForSession(list, 'session-other').length, 0);
+  assert.equal(visibleInteractionsForSession(list, '').length, 0);
+  assert.equal(countOpenInteractions(list, 'session-b'), 0);
+  assert.equal(countOtherOpenInteractions(list, 'session-a'), 0);
+
+  let sent = markInteractionSending(list, 'evt-a', 'c-1');
+  assert.deepEqual(visibleInteractionsForSession(sent, 'session-a').map((entry) => entry.phase), ['sending'],
+    'in-flight sending card remains visible');
+  sent = markInteractionSubmitted(sent, 'evt-a', 'c-1');
+  assert.equal(visibleInteractionsForSession(sent, 'session-a').length, 0,
+    'acknowledged submitted terminal card is also hidden from the panel');
+  assert.equal(interactionsForSession(sent, 'session-a').length, 1,
+    'all-phase session view still contains the submitted ack');
+  assert.equal(canSubmitInteraction(findInteraction(sent, 'evt-a')!), false);
+  assert.equal(markInteractionSending(sent, 'evt-a', 'c-1'), sent,
+    'presentation filtering must not re-enable a settled card');
+
+  const c = parsedWaterfall(approvalWaterfall({ eventId: 'evt-c', agentId: 'session-a' }));
+  let disconnected = upsertInteraction([], c, 'c-1', 3, 3);
+  disconnected = markInteractionsDisconnected(disconnected);
+  assert.equal(visibleInteractionsForSession(disconnected, 'session-a').length, 1,
+    'disconnected pending cards remain visible for the reconnect path');
+  assert.equal(isInteractionOpen(disconnected[0]), true);
+});
+
 test('pending counts exclude acknowledged submitted cards; canSubmit guard is unchanged', () => {
   const a = parsedWaterfall(approvalWaterfall({ eventId: 'evt-a', agentId: 'session-a' }));
   const b = parsedWaterfall(approvalWaterfall({ eventId: 'evt-b', agentId: 'session-b' }));
@@ -1673,7 +1711,7 @@ test('component wiring: explicit buttons/ids, disabled states, no auto submit, c
   assert.ok(VIEW.includes('interaction-option-'));
   assert.ok(VIEW.includes('interaction-reconnect'));
   assert.ok(VIEW.includes('interaction-other-count'));
-  assert.ok(VIEW.includes('interactionsForSession(this.interactions, this.sessionId)'));
+  assert.ok(VIEW.includes('visibleInteractionsForSession(this.interactions, this.sessionId)'));
   assert.ok(VIEW.includes('isApprovalTargetConfirmed(this.target(), request)'));
   assert.ok(VIEW.includes('encodeQuestionAnswer(questions, drafts)'));
   assert.ok(VIEW.includes('canSubmitInteraction(this.entry)'));
@@ -1907,6 +1945,31 @@ test('timed engage wiring: first edit freezes only the local wait deadline and k
   assert.ok(VIEW.includes('onEngage: (eventId: string) => void = (eventId: string) => {};'));
   assert.ok(PAGE.includes('onEngage: (eventId: string) => {\n        this.onInteractionEngage(eventId);\n      },'));
   assert.ok(PAGE.includes('this.onInteractionEngage(eventId);'));
+});
+
+test('interaction panel lifecycle: cancelled/submitted terminal cards no longer allocate panel space', () => {
+  assert.ok(MODULE_TEXT.includes('export function visibleInteractionsForSession('));
+  assert.ok(MODULE_TEXT.includes("if (entry.phase === 'cancelled' || entry.phase === 'submitted')"));
+  assert.ok(VIEW.includes('visibleInteractionsForSession(this.interactions, this.sessionId)'));
+  assert.equal(VIEW.includes('interactionsForSession(this.interactions, this.sessionId)'), false);
+
+  const panelStart = PAGE.indexOf('private interactionPanelVisible(): boolean {');
+  const panelEnd = PAGE.indexOf('ReadReconnectBanner()', panelStart);
+  assert.ok(panelStart >= 0 && panelEnd > panelStart);
+  const panelVisible = PAGE.slice(panelStart, panelEnd);
+  assert.ok(panelVisible.includes('visibleInteractionsForSession(this.remoteInteractions, sessionId).length > 0'));
+  assert.equal(panelVisible.includes('this.remoteInteractions[index].agentId === sessionId'), false,
+    'terminal entries must not keep the panel visible through the old any-entry loop');
+  assert.ok(panelVisible.includes("if (this.remoteEventState === 'error')"));
+  assert.ok(panelVisible.includes('for (let index = 0; index < this.continuedQuestions.length; index++)'));
+
+  const cardsStart = VIEW.indexOf('private cards(): RemoteInteractionEntry[] {');
+  const cardsEnd = VIEW.indexOf('private cardKey(entry: RemoteInteractionEntry): string {', cardsStart);
+  assert.ok(cardsStart >= 0 && cardsEnd > cardsStart);
+  const cardsFn = VIEW.slice(cardsStart, cardsEnd);
+  assert.ok(cardsFn.includes('visibleInteractionsForSession(this.interactions, this.sessionId)'));
+  assert.ok(cardsFn.includes('const continued: RemoteInteractionEntry[] = this.continuedCardsForSession();'));
+  assert.ok(VIEW.includes('ForEach(this.cards()'));
 });
 
 test('layout smoke: component uses only theme color tokens and keeps explicit 44/48vp controls', () => {

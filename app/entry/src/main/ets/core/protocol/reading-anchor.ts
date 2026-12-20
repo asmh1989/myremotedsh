@@ -27,6 +27,16 @@ export interface ReadingAnchor {
   readonly offset: number;
   /** Row index when the anchor was captured; only an older-page compensation hint. */
   readonly index: number;
+  /**
+   * Optional deep anchor for rows much taller than the viewport (for example
+   * one assistant message containing a huge Markdown table). `offset` alone
+   * is a vp distance into that row and stops naming the same text after a
+   * font-scale reflow. `blockIndex` is the anchored Markdown block (the same
+   * order as the message's parseMarkdown blocks) and `blockFraction` is how
+   * far into that block the viewport top sits (0..1). -1 means not captured.
+   */
+  readonly blockIndex: number;
+  readonly blockFraction: number;
 }
 
 export interface ReadingAnchorStoreEntry {
@@ -69,16 +79,28 @@ export function normalizeReadingAnchorOffset(offset: number): number {
   return Math.round(offset * 100) / 100;
 }
 
-/** Returns null for an empty key so a blank row can never become an anchor. */
-export function makeReadingAnchor(key: string, offset: number, index: number): ReadingAnchor | null {
+/**
+ * Returns null for an empty key so a blank row can never become an anchor.
+ * blockIndex < 0 (the default) keeps the ordinary row-level anchor only.
+ */
+export function makeReadingAnchor(
+  key: string,
+  offset: number,
+  index: number,
+  blockIndex: number = -1,
+  blockFraction: number = 0,
+): ReadingAnchor | null {
   if (key.length === 0) {
     return null;
   }
   const safeIndex: number = Number.isFinite(index) && index >= 0 ? Math.floor(index) : -1;
+  const safeBlock: number = Number.isFinite(blockIndex) && blockIndex >= 0 ? Math.floor(blockIndex) : -1;
   return {
     key: key,
     offset: normalizeReadingAnchorOffset(offset),
     index: safeIndex,
+    blockIndex: safeBlock,
+    blockFraction: safeBlock < 0 ? 0 : Math.round(clampNumber(blockFraction, 0, 1) * 10000) / 10000,
   };
 }
 
@@ -87,7 +109,9 @@ export function sameReadingAnchor(a: ReadingAnchor | null, b: ReadingAnchor | nu
     return a === b;
   }
   return a.key === b.key && a.index === b.index
-    && Math.abs(a.offset - b.offset) < 0.05;
+    && Math.abs(a.offset - b.offset) < 0.05
+    && a.blockIndex === b.blockIndex
+    && Math.abs(a.blockFraction - b.blockFraction) < 0.001;
 }
 
 export function getSessionReadingAnchor(
@@ -133,6 +157,8 @@ export function setSessionReadingAnchor(
       key: anchor.key,
       offset: normalizeReadingAnchorOffset(anchor.offset),
       index: anchor.index,
+      blockIndex: anchor.blockIndex,
+      blockFraction: anchor.blockFraction,
     },
   });
   while (next.length > READING_ANCHOR_MAX_SESSIONS) {
@@ -205,6 +231,30 @@ export function planReadingResume(
     return { kind: 'key', index: restore.index, offset: restore.offset };
   }
   return { kind: 'pending', index: -1, offset: 0 };
+}
+
+/**
+ * Re-derive the vp offset of a deep anchor after its row has been laid out
+ * again at a different font scale (or after a reload). `blockTopInRow` is the
+ * vp distance from the row top to the anchored block's top and `blockHeight`
+ * is the block's current measured height. With the block geometry the flat
+ * old offset is replaced by "same block + same fraction into that block",
+ * which is stable when a huge single-message row reflows far from its top.
+ * Returns null when there is no usable deep anchor/geometry (caller keeps the
+ * ordinary row-level offset).
+ */
+export function planReadingBlockOffset(
+  anchor: ReadingAnchor,
+  blockTopInRow: number,
+  blockHeight: number,
+  startOffsetVp: number,
+): number | null {
+  if (anchor.blockIndex < 0 || !Number.isFinite(blockTopInRow)
+    || !Number.isFinite(blockHeight) || blockHeight <= 0 || !Number.isFinite(startOffsetVp)) {
+    return null;
+  }
+  const fraction: number = clampNumber(anchor.blockFraction, 0, 1);
+  return normalizeReadingAnchorOffset(blockTopInRow + fraction * blockHeight + startOffsetVp);
 }
 
 /**

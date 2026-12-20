@@ -1,0 +1,9 @@
+P1-05 landscape keyboard avoidance ledger (current candidate)
+Date: 2026-12-20 10:55-10:57 +08.
+Before: fc1397c HAP 666129858ec6921824db63c062efc632a9a29d26b90a1f105196e97c8220e4c0 used KeyboardAvoidMode.RESIZE. In landscape 2232x1320 with keyboard open, the resized tree ended at 654px; the TextArea and ROT20 draft disappeared (hasTextAreaRaw=False; composer rows already at y230..570, send/TextArea below y654). Evidence p1-05-keyboard-resize-failure.xml (rc21-03, 38 list lines).
+Fix: main 3103903 switches EntryAbility to KeyboardAvoidMode.OFFSET; test tests/unit/keyboard-avoid.test.ts. Unit 479/479; HAP cf446b8b93ee959f7da40894ce087975c8ea9623bb4007f4cc4ba55fc434fe3e, 4,982,376 B, mtime 10:56:20.231, build 6.479 s, coldstart 10:56:21.917-.248.
+
+Re-test on 3103903: after coldstart the launcher was portrait; starting the app auto-rotated (DMS Rotation 3, landscape 2232x1320). Opened 55f (draft empty after reinstall). Tapped TextArea: dump rc21-11 still contains TextArea (raw type TextArea) at [60,490][1967,634], center 1014,562; preset row y88-184, model y231-270, attachment y316-472, send [2036,536][2127,589] all above the keyboard. Typed ROT21: rc21-12 shows TextArea ROT21 at bounds [60,372][1967,516] and footer 5 字; Back hides keyboard, rc21-13 restores TextArea center 1014,1022 with ROT21.
+Then emulator rotation right produced DMS Rotation 0 (portrait 1320x2232); rc21-14 keeps ROT21 at [48,1862][1067,2006]. Tapped TextArea: rc21-15 keeps ROT21 at [48,1129][1067,1273] center 558,1201 with preset/model/attachment/send visible above keyboard, so the portrait keyboard behavior did not regress.
+
+Limits: single 440vp baseline device, one light session, standard font. Did not test foldable widths, font 1.45 plus keyboard, TalkBack, or rotation while the keyboard is already open. The OFFSET change affects all orientations and needs later full P1-05/P2-04 regression.

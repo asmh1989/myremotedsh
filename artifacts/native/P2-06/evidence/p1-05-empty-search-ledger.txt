@@ -1,0 +1,5 @@
+P1-05 empty search result state ledger (filtered list, NOT an empty Host)
+Date: 2026-12-20 11:05 +08; candidate main 566ec3e / HAP c0828124...; standard font; portrait; from the cleared 11-session list.
+Tapped the visible #session-search at 660,833 (portrait standard layout), typed NoSuchSessionZ9 and hid the keyboard. rc23-07: 共0 (group): 未分组会话 0 个; 匹配 0 / 11; displays 没有匹配的会话; 没有符合“NoSuchSessionZ9”的会话；搜索/筛选仅作用于当前已加载的 11 个会话。; 不会请求远端搜索…; and a 清除搜索与筛选 action at 660,1829.
+Tapped 清除搜索与筛选 -> rc23-08 shows 共 11 个会话, 空对话 7, CtrlEnterSmoke row and empty #session-search field. No filter/search left behind.
+Limit: this is the UI zero-match filtered state, not a Host with zero sessions and not loading/error empty states.

@@ -1,0 +1,5 @@
+P1-05 rotation while keyboard is open (standard font) ledger
+Date: 2026-12-20 11:05 +08. Candidate main 566ec3e; HAP c08281240343891ca323b4a82586fc8716061bf3476b3123cf6c46348fddfa63; 480 unit tests. Font restored to 标准, rotation 0 before test.
+55f portrait with FNT145. Tap TextArea -> rc23-01 (portrait keyboard open) TextArea FNT145 center 558,1201 bounds [48,1129][1067,1273]. Then Emulator -rotation left -> DMS Rotation 3 landscape (2232x1320).
+rc23-02: keyboard stayed open; TextArea FNT145 center 1014,565 bounds [60,493][1967,637]; send [2036,539][2127,592]; composer preset row y91..187; add-image y319..412; footer 6 字 y686..725. No composer hidden. Typed x -> rc23-03 FNT145x center 1014,565. rotation right -> DMS Rotation 0; rc23-04 FNT145x center 558,1201 bounds [48,1129][1067,1273], still with keyboard open. Back hid keyboard; rc23-05 FNT145x center 558,1934 bounds [48,1862][1067,2006]. This covers both directions with keyboard open at standard font 1.0 only (1.45 keyboard was opened after rotation, not rotated while open).
+The same rc23-02 PNG shows the standard-font landscape keyboard-open layout; no errors appeared.

@@ -1,0 +1,6 @@
+P1-05 true zero-session Host state on current HAP
+Date 2026-12-20 11:53-11:56 +08. Candidate 566ec3e,HAP c0828124…,480 tests. Phone 440x744vp, dark/standard. To avoid touching 3093 data, started a fresh isolated DSH Host via tools/native-p205/start-host.mjs --host 2.0.1.2 --port 3094 --runtime %TEMP%\dsh-native-p205-empty (new runtime/home; ready 2529ms).
+Left 3093 workspace (kept login), changed connect field to 2.0.1.2:3094, 申请配对; host owner-rpc approved the code on the new runtime; auto-entered native mode.
+rc33-06 state: 2.0.1.2:3094; group-mode-label says Host 项目 0 个 + 未分组会话 0 个; 暂无会话; explanation “电脑端这个账号下还没有可见的会话。可以在电脑端新建会话后点右上角刷新，或点下面的按钮重试。”; button 刷新会话列表. Empty search has no query; this is not the filtered zero-result state.
+Tapped 刷新会话列表: rc33-07 remained zero sessions with same explanation and button; no error card. Then left 3094, changed the address to 2.0.1.2:3093, requested/owner-approved pairing; rc33-12 lists 共11个会话 (3093) again, 14ms. The temporary 3094 Host was stopped (tools/native-p205/stop-host.mjs --runtime ...empty returned stopped:true pid18868).
+Limits: one empty fresh Host; no project creation or session create inside empty host; no empty+loading/empty+error combination; UI text only, 3094 isolated runtime not the primary. The earlier filtered zero-result evidence remains separate.

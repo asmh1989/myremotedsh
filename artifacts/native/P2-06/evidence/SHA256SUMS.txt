@@ -14,6 +14,12 @@ e5e60f3516f85910e0feab0778166aeaa02dfeb9a8f3e74ab56edbabcdf7c867  p1-05-anchor-s
 533dec67032425c072cd911585c5a3072d54867c4cd6bce19e1d15ead5804f06  p1-05-anchor-state-theme-light.png
 48562c2594107ea9c3897c4eebf75b853614ed016c85ada80978c240b027088b  p1-05-anchor-state-theme-light.xml
 82d68fa4f98a29fe65094cec8756373765a9e3b52cdf8aabf91052af235ff1f9  p1-05-anchor-state-theme-light-settings.xml
+6c4654029adb4bb5ae6ce6b744feccf0ee1af12acf075f1736e4a94c870005ad  p1-05-empty-host-after-refresh.png
+4413dc1bb36ac278f4a284b8df5630e151cb1761950dade80837bfbd5a1331c8  p1-05-empty-host-after-refresh.xml
+064a7bb1ac4763fc45f27c6724599c96337b24b880ecfc657508141b8b757a2c  p1-05-empty-host-current-ledger.txt
+2fc472dbb58ab91467f4bcb039ec9eb9bc4c168fcaaa6312e42c5a9d3c26fcf9  p1-05-empty-host-restored-3093.xml
+6c4654029adb4bb5ae6ce6b744feccf0ee1af12acf075f1736e4a94c870005ad  p1-05-empty-host-state.png
+4413dc1bb36ac278f4a284b8df5630e151cb1761950dade80837bfbd5a1331c8  p1-05-empty-host-state.xml
 d80b308e604edb73b2350b4498e009487f025bdb22f60046a548454258948a2e  p1-05-empty-search.xml
 4aa1797f5f890b8273c8d0d55d058e6cf32591ab3cc0418d80cfc234f44a8d32  p1-05-empty-search-cleared.xml
 e0c057f3b04e4248947358c0e2af07b608684e631705f0c8b7033c2c6eb2ff01  p1-05-empty-search-ledger.txt

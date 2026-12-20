@@ -48,17 +48,20 @@ of the P2-04 / P2-05 / P1-05 / P2-06 acceptance boxes may be ticked from it.
 | P1-05 rapid draft/anchor switching on f237 | `p1-05-switch-loop-ledger.txt`, `p1-05-switch-loop-A11.xml`, `p1-05-switch-loop-B10.xml` | 21 visits across two light sessions (20 transitions = 10 A→B→A round trips): every visit re-read the exact TextArea text (A: 0→11 `a`; B: 0→10 `b`), confirmed the top message anchor (`P204pendingcheck` / `CtrlEnterSmoke`), appended exactly one ASCII char, and returned to the list. Counts stayed 20 (A) and 22 (B); no message was sent. This was portrait 440vp/default font with non-scrolled light sessions, so it does not prove T5 scrolled-anchor isolation, other widths, fonts or TalkBack. |
 | T4 write freeze on f237 | `p2-06-t4-write-freeze-f237.xml` | With the Host stopped and draft `FreezeRO17` present, the read-reconnect banner showed; the send Button was disabled (`enabled=false` in the dump) and Ctrl+Enter showed `实时通道正在重连，暂时不能发送；草稿已保留，恢复后请再确认发送。` while the draft stayed. This was the first subsequent Host restart that produced the 401 row below, not a successful recovery. |
 | T4 401 / re-pair on f237 | `p2-06-t4-401-connect-page.xml`, `p2-06-t4-401-re-paired.xml`, `p2-06-t4-401-hilog.txt` | After stop/start of the same isolated 3093 runtime, the next auth check logged `phase=unauthorized status=401`; no further read reconnect attempts followed. The app cleared its stale credential, showed `登录状态已失效，请重新申请配对以继续。`, issued a one-time pairing request approved via owner-rpc, and returned to session 55f connected after re-pair. Draft `FreezeRO17` was not present after the re-pair flow. This is one 401 path only; 403 was not exercised. |
+| T4 403 keep-credentials on 566ec3e | `p2-06-t4-403-ledger.txt`, `p2-06-t4-403-before.xml`, `p2-06-t4-403-forbidden.xml`, `p2-06-t4-403-forbidden-top.xml`, `p2-06-t4-403-forbidden.png`, `p2-06-t4-403-recovered.xml`, `p2-06-t4-403-recovered.png` | Current-HAP 链路自检→开发者自检→注入错误来源（预期403） ran once: HTTP 403, phase forbidden, 访问被拒绝, session/list 未完成, 已停止自动重试. After the failed probe the top still showed 受保护凭据 已从受保护存储读取 and the login isolation · 代次 1 was unchanged; no auto re-pair/recheck observed. Clicking 恢复正常校验 returned to the 3093 list (11 sessions, 38 ms). Built-in cross-site HEAD fault injection only: no raw HTTP capture, no write entry 403, no write-freeze check. |
+| T5 unknown-block page1 on 566ec3e | `p2-06-t5-current-unknown-ledger.txt`, `p2-06-t5-current-unknown-page1.xml`, `p2-06-t5-current-unknown-page1.png` | Opened the --unknown fixture 812a41f1 from the list. Header 事件360·用户60·助手60·隐藏240, 第1页 53 ms. Visible `未知内容` and `[暂不支持的内容块：p206-unknown-block]` fallback; other rows and image placeholder still show, no crash. Only page 1; not full pagination or raw-payload proof. |
 
 ## Still required before release acceptance
 
 - Real Chinese IME candidate/preview verification (the `previewText` guard is
   only compiled + static-tested); real hardware keyboard; full large-font,
   rotation, foldable, and TalkBack matrix.
-- T5 unknown event kind, duplicate/reconciled revision injection, frame/memory
-  metrics and a formal p50/p95 run.
-- T4 403 keep-credentials behavior, write freeze for the other write entry
-  points (only prompt send was device-checked on f237), workspace/follow-only
-  loss, stale-frame races and before-receipt disconnect.
+- T5 unknown event kind beyond the current page1 sample, duplicate/reconciled
+  revision injection, frame/memory metrics and a formal p50/p95 run.
+- T4 403 paths beyond the built-in cross-site HEAD probe (no write endpoint or
+  raw HTTP capture), write freeze for the other write entry points (only
+  prompt send was device-checked on f237), workspace/follow-only loss,
+  stale-frame races and before-receipt disconnect.
 - Current-HAP T9/T10 end-to-end regression; final capability table, acceptance
   records and release notes; independent red-team review.
 - Only after those gates pass may the default entry switch to native with a

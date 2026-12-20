@@ -1,0 +1,32 @@
+✔ conversation: user and assistant rows keep order and merge same-seq text blocks (1.5775ms)
+✔ conversation: tool call and result are paired into one card (0.1997ms)
+✔ conversation: multiple tools pair by name; failed and orphan results stay explicit (0.1802ms)
+✔ conversation: error, notice, unknown and future kinds remain visible (0.1253ms)
+✔ conversation: streaming tail appends, then disappears when final assistant text arrives (0.1459ms)
+✔ conversation: streaming tail dedupes the committed answer of this turn behind a notice (0.1156ms)
+✔ conversation: empty stream does not add a ghost row (0.0747ms)
+✔ conversation: live reasoning tail stays separate from assistant text (0.1135ms)
+✔ conversation: keys are deterministic and plain-text export keeps tool details (0.2557ms)
+✔ conversation: live records merge with loaded window by seq and live copy wins (0.1991ms)
+✔ P2-05a: tool results pair by exact toolCallId even when same-name calls finish out of order (0.1342ms)
+✔ P2-05a: an explicit unmatched toolCallId stays an orphan result and never falls back to a same-name pending call (0.0858ms)
+✔ P2-05a: tool states are explicit: running while streaming, canceled after aborted notice, unknown when idle/interrupted, error on error result (0.1244ms)
+✔ P2-05a MF-1: real turnRunning marks pending tools running when text streaming is false, and page wires composerTurnRunning into ConversationView (1.7443ms)
+✔ P2-05b: consecutive same-name tool cards group into an expandable summary while non-tool rows stay unchanged (0.3959ms)
+✔ P2-05c: toolResultPreview flattens/caps completed results, labels errors, and invents nothing for pending or missing results (0.3829ms)
+✔ parseSessionEventsPage accepts the locked page shape and normalizes records (0.7051ms)
+✔ parseSessionEventsPage rejects malformed pages instead of guessing (0.8637ms)
+✔ extractHistoryView filters context user messages and renders user/assistant/tool/error entries (1.4027ms)
+✔ extractHistoryView degrades unknown blocks safely and reports tool errors (0.2051ms)
+✔ extractHistoryView handles replacement events and null data without throwing (0.0923ms)
+✔ planOlderPage stops on no-more, empty window, seq 0 or invalid page size (0.112ms)
+✔ mergeOlderRecords prepends a valid older page and rejects overlap/reorder (0.1948ms)
+✔ client paging loop covers all events exactly once for every page size (0.4563ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.3707

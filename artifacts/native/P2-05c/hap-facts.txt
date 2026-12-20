@@ -1,0 +1,12 @@
+== P2-05c final HAP facts (1 build) ==
+
+FINAL path: app/entry/build/default/outputs/default/entry-default-unsigned.hap
+FINAL sha256: af70419df0e8a5368f15d0b228ae52f1cebedfa411a52cc1e20a1d587473d002
+FINAL size: 4,075,363 bytes
+FINAL mtime: 2026-12-20 08:19:08.518 +08
+Build: BUILD SUCCESSFUL 11 s 320 ms; CompileArkTS 7 s 812 ms; 33 tasks (17 executed/16 up-to-date); 9 pre-existing warnings + No signingConfig; no ERROR.
+Install: 08:19:14.198-08:19:14.990; updateTime 1797725954312 = 08:19:14.312 +08; firstInstallTime 1797501348643 unchanged.
+Coldstart: 08:19:15.347-08:19:16.036; Mission #35 (emulator restarted; numbering reset).
+Captures: 6 final (01-06) all from this HAP at 08:19:22.342-08:19:54.984; no rebuild/reinstall/coldstart after.
+Baseline HAP before P2-05c (P2-05b final, historical): f34676a660c06fdee50993481f5ddcdf81757c0bcb974cc9351d401cbb0f0386 / 4,067,229 B / 2026-12-19 03:41:47.280.
+Unsigned debug HAP (No signingConfig; enableSignTask=false); not for production distribution.

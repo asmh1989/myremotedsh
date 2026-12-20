@@ -1,0 +1,47 @@
+# P2-05c / P2-05 — 工具卡结果预览与复制（P2-05 切片；实验预览；不勾 P2-05）
+
+> **状态（author v1；2026-12-20 08:25 +08；待 red 独立复核；仅切片；不计完成）**：仅 P2-05 切片；**不计 P2-05 完整 / P2-04 完成**；P2/P1-05 复选框保持 `[ ]`；不默认 native。在 P2-05a/05b 之上新增**工具结果可读性**：折叠子卡显示单行结果预览（`结果：…` / `错误：…`，空白压平、正文≤96 字、超长加 `…`；空结果显式 `（空结果）`；未完成/无结果什么都不显示、不伪造完成），预览行右侧 `复制结果`（点击复制并 toast `已复制结果`）；展开卡 `参数`/`结果` 标题行新增 `复制参数`/`复制结果`，保留原 `调用 ID`、参数、结果全文与展开行为。**view/pure helper only**：不改模型/配对/五态/流式/自动跟随/Composer/Group 规则。**1 build / 1 install / 1 cold start**：HAP `af70419d…` / 4,075,363 B / 08:19:08.518；6 捕获 08:19:22–08:19:54 全 build1（6 JPEG+6 XML 1320×2232/6 唯一）；单测 **261/261（25 文件）**、focused **24/24**；Host 环境中断约 15h 后重启（同 runtime `%TEMP%\dsh-native-p04`/2.0.1.2:3092），打开 B 触发隐藏 restore 元事件（B events 119→120、hidden 86→87；user 7/assistant 5/tool 14 不变），home 相对昨日基线 52 同/5 变（非零写入，已披露）；leak 待跑。**待 red 独立复核**。
+
+## 1. 实现
+- `conversation.ts` 新增 export `toolResultPreview(tool: ConversationTool | null, maxChars = 96): string`：`tool===null || !hasResult` → `''`（未完成不显示，不发明结果）；`result` 经 `replace(/\s+/g, ' ').trim()` 压平；错误结果前缀 `错误：`，成功 `结果：`；`flat.length===0` → `结果：（空结果）`/`错误：（空结果）`；超过 `maxChars` → `label + substring(0,limit).trim() + '…'`；`maxChars<=0` 回退 96。纯函数，无 RPC/状态。
+- `ConversationView.ets` 工具分支：
+  - 折叠态（`!expanded && tool!==null && toolResultPreview(tool).length>0`）：头部折叠行之下新增单行预览 `Row`：`Text(preview)`（11fp、单行 ellipsis、错误用 error 色）+ `复制结果` 可点文本；点击走已有 `copyText(tool.result, '已复制结果')`（`pasteboard` + toast），**不与头部展开点击嵌套**（预览行在头部 Row 之外）。无结果/运行中不渲染预览行。
+  - 展开态：`参数` 标题行右侧加 `this.CopyAction('复制参数', this.item.tool.args)`；`结果`/`错误结果` 标题行右侧加 `this.CopyAction('复制结果', this.item.tool.result)`（既有 CopyAction → `copyText(..., '已复制')`）；参数/结果全文、`调用 ID`、顺序（callId→参数→结果）不变。
+  - 未改：ConversationRow 其它分支、ToolGroupRow、模型/配对/五态、流式/自动跟随、Composer、Markdown、Composer、状态。无新文件/依赖/RPC/Host 写。
+- 限制：预览只显示单行（正文≤96 字、空白压平）；完整结果仍在展开卡参数之后（长参数仍把结果推到视口下方，Capture 05 未入结果区）；剪贴板内容未独立粘贴/读取验证（toast `已复制结果` 证明 handler 执行）；错误/空结果预览、超长截断仅单测；无 live pending 预览；不改 P2-05 问题/审批等未做项。
+
+## 2. 测试
+`tests/unit/conversation.test.ts` +1 P2-05c 用例（总 **261/261（25 文件）**、focused **24/24**）：多行/空白归一 → `结果：first line second line`；error → `错误：boom`；空结果 → `结果：（空结果）`；null → ''；长结果按 maxChars=20 截断 `结果：AAAA…` 并保证默认 ≤96+label+…；pending 无结果 → ''；静态接线断言预览条件、`复制结果`、`CopyAction('复制参数')`、`CopyAction('复制结果')`、`copyText(... '已复制结果')`。既有 260 测试全过；日志 `unit-tests.txt`、`tool-result-focused.txt`。
+
+## 3. 构建 / 安装 / 设备
+- **1 build / 1 install / 1 cold start**：build1 全程唯一构建；`BUILD SUCCESSFUL in 11 s 320 ms`；`CompileArkTS 7 s 812 ms`；33 tasks（17 executed/16 up-to-date）；9 既有 ArkTS warning（`ConversationView.ets:318:43`，P2-05b 317→318 因 +1 import；PairingApi 34:36/35:25、MarkdownView 128:43/148:23、NativeWorkspacePage 858:5/867:5、Index 95:23/187:23）+ No signingConfig；无 ERROR；**HAP `af70419df0e8a5368f15d0b228ae52f1cebedfa411a52cc1e20a1d587473d002` / 4,075,363 B / 2026-12-20 08:19:08.518**。
+- install 08:19:14.198–08:19:14.990；updateTime `1797725954312` = **08:19:14.312**；firstInstallTime `1797501348643` 不变；coldstart 08:19:15.347–08:19:16.036；Mission **#35**（模拟器重启后 mission 编号重置，不可与昨日 #228 比较）；build1 后未再构建/安装/冷启动。
+- **环境重启披露**：距上次约 15h 后，模拟器 `dsh_remote_api26` 重新启动（existing instance，hdc `127.0.0.1:5555`）；Host 2.0.1.2:3092 原未监听，lead 用 `tools/e2e/start-dsh-web.mjs --host 2.0.1.2 --port 3092 --runtime %TEMP%\dsh-native-p04` 重启同一隔离 runtime（约 08:17:52；owner-url 未读/未打印；app 已保存配对沿用；列表 24/2/18）。**这是 Host 重启，不再声称“Host 未启/未重启”**；重启后仅打开/查看 B，无 prompt/Toggle/草稿/模型/Preset/rename/archive 写。
+- 设备动作：冷启动、打开 B (645,1953)、展开分组摘要 (250,966)、点首卡 `复制结果` (1116,1191)、展开首子卡头部 (250,1105)、返回 (189,359)。A 未点；无 prompt/steer/stop/remove/edit/rename/model/preset/workspace/Toggle/draft/Asset Store。
+
+## 4. 最终 6 捕获（全 build1；6 JPEG+6 XML；全 1320×2232；6/6 唯一；无 PNG）
+| # | 文件 | XML / JPEG mtime (+08) | JPEG / XML B | JPEG sha prefix / XML sha prefix | 实见 |
+|---|---|---|---|---|---|
+| 01 | `01-coldstart-list` | 08:19:22.342 / 23.108 | 202,407 / 84,811 | `9ce28059e57b9760` / `f88d6588e0bede00` | 冷启动列表：共 24 会话 · Host 项目 2 个 · 未分组 18；`刷新于 12-20 08:19 · 39 ms`；B 行存在 |
+| 02 | `02-b-open` | 08:19:25.962 / 26.777 | 146,393 / 84,716 | `c750ff57bdf024b8` / `6c9deecda35bec5e` | 打开 B：`事件 120 · 用户 7 · 助手 5 · 工具 14 · 隐藏 87`；`第 1 页 · 48 ms`；`思考过程` @809；`工具 · pwsh ×2` @966 + `完成 2` + `展开`；下方 user bubble + 回复 |
+| 03 | `03-group-expanded` | 08:19:33.419 / 34.251 | 157,558 / 97,035 | `d14a13e809871403` / `f6a4cd610699a7b4` | 点摘要 (250,966) → `收起`；首子卡 `工具 · pwsh` @1105 + 完成 + 展开；**`结果：P1: 200 P2: 193 P3: 200 P4: 202 P5: 212 P6: 221 P7: 204 P8: 193 Total: 1625 [stderr] InvalidOper…` @594,1191 + `复制结果`(clickable) @1116,1191**；`思考过程` @1325；第二子卡 @1458 + **`结果：P1: 223 … Total: 1800 [stderr] InvalidOper…` @594,1544 + `复制结果` @1116,1544**；user bubble @1685 |
+| 04 | `04-copy-result-toast` | 08:19:38.928 / 39.738 | 161,557 / 98,338 | `e942d6ea789ab900` / `599afcca7fe2af7e` | 点首卡 `复制结果` (1116,1191)：**toast `已复制结果` @660,1854**（a11y 树两处）；预览/复制按钮仍在；未独立读剪贴板内容 |
+| 05 | `05-card-expanded` | 08:19:44.334 / 45.105 | 197,574 / 96,275 | `a8e4eb52e031e896` / `926e52dee5d51a27` | 点首子卡头部 (250,1105) → 子卡 `收起`；`调用 ID` @1177、`call_324881207fca483c9d8081e4` @1235、`参数` @1307、**`复制参数`(clickable) @1134,1307**；结果/`复制结果` 在长参数下方视口外（04 已证预览行复制） |
+| 06 | `06-final-list` | 08:19:54.292 / 54.984 | 202,004 / 84,265 | `e28d4086227b4cbc` / `7ae37c0d4b0e1762` | 返回列表：24 会话/2 项目/18 未分组；`刷新于 12-20 08:19 · 38 ms`；B 标题不变；无 prompt/队列/草稿/Toggle |
+
+## 5. Host / home / 写入披露（不再声称零写入）
+- 重启 Host 后 app 配对沿用，B 可读；列表 24 会话、2 Host 项目、18 未分组。**B 打开后显示事件 120 / 用户 7 / 助手 5 / 工具 14 / 隐藏 87**（昨日 P2-05b 基线 119/86）：隐藏事件 +1，普通消息/工具计数不变；与 Host 重启后打开会话触发隐藏 restore 元事件（如 `session/end-seed`）一致；未逐条解码确认类型（待 red 可只读核）。
+- `home-stat-after.json`（stat-only，57 文件；不读/不哈希内容）相对 P2-05b 基线：**52 同 / 5 变**（`home-stat-diff.txt`）：`profiles/web/cordis.yml` size 同 223、mtime 08:17:52（Host 重启）；A `session-814ba92c…` log 26,435→26,516 B（+81 B，mtime 08:18:32）与 projcache mtime；B `session-a2962f22…` log 174,503→174,585 B（+82 B，mtime 08:19:23）与 projcache mtime。**A 在本次点按中未打开（08:18:32 首次 app 重启时变；不是 P2-05c 点按造成）**；`.credentials.yaml` stat 未变、内容从不读取/不哈希；不声称零 Host 写/零 home 变化；无 prompt/内容写入 RPC、无新 Host 快照/无 helper pairing。
+
+## 6. 已知限制（请 red 独立核）
+- 结果预览单行 96 字、空白压平；完整结果仍排在参数之后（长参数视口外）；`复制结果` 剪贴板内容未独立粘贴/读取（toast 仅证明 handler）；错误/空结果/超长预览、无结果不显示仅单测（设备 B 两条均成功且有输出）；无 live pending/失败注入；不改分组摘要（摘要不显示预览）；无 preview 独立展开态/持久化；`toolResultPreview` 每次 build 调用（纯计算）。
+- Host 重启/模拟器重启/15h 间隔/Home 5 变/隐藏事件 +1 必须计入披露；不能沿用“Host 未启/未重启”措辞；Mission #35 为新 emulator 编号。
+- P2-05 完整（问题单选/多选/文字/跳过、Agent 审批转电脑提示、跨名/全局分组、耗时/重试/取消等）仍未做；P2-04 完整、P1-05、P2-06 未完成；P2/P1-05 框 `[ ]`；不默认 native；仅切片。
+
+## 7. 提交链（author v1 state）
+- 基线 `3d6cb5b4ce868f956e8be28b5c3cde88490545d6`（P2-05b final record，2026-12-19 17:19:59；P2-05a/05b 历史不改）
+- feat `8655a055f61e481c6e82aebc1837fa3cba7dfd57`（2026-12-20 08:20:11；3 files +105/−6：conversation.ts、ConversationView.ets、conversation.test.ts）
+- author v1 证据（本提交；docs/evidence + P2-05c 证据 + manifest；待 red 独立复核）→ red 首轮 → 修复（如有）→ red 终稿 → lead closure → red closure-check → final record。
+
+## 8. 证据文件（author 证据 + manifest；不含 red-audit）
+6 JPEG + 6 XML；`README.md`、`tool-result-contract.txt`、`build.txt`、`hap-facts.txt`、`device-facts.txt`、`ui-evidence-summary.txt`、`unit-tests.txt`、`tool-result-focused.txt`、`leak-scan.cjs`、`leak-scan.txt`、`home-stat.cjs`、`home-stat-after.json`、`home-stat-diff.txt`、`capture.ps1`、`ui-reader.mjs`、`manifest.txt`。

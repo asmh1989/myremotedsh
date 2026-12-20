@@ -1,0 +1,35 @@
+== P2-05c/P2-05 工具卡结果预览与复制（实验预览；仅切片；不勾 P2-05）==
+
+1) pure helper (app/entry/src/main/ets/core/protocol/conversation.ts)
+- export function toolResultPreview(tool: ConversationTool | null, maxChars: number = 96): string
+- tool===null or !tool.hasResult -> '' (pending/no result: render nothing; never invent success).
+- flat = tool.result.replace(/\s+/g, ' ').trim(); label = tool.resultIsError ? '错误：' : '结果：'; limit = maxChars>0?maxChars:96.
+- flat.length===0 -> label + '（空结果）'; flat.length>limit -> label + flat.substring(0,limit).trim() + '…'; else label + flat.
+- pure; no RPC/state/model/keys/toolCount/grouping/pairing/state changes.
+
+2) ConversationView.ets tool branch
+- collapsed (!expanded && tool!==null && preview.length>0): new Row outside the header toggle Row: Text(preview) 11fp lineHeight 17, maxLines 1, ellipsis, error color when resultIsError else text_tertiary; Text('复制结果') brand_text clickable -> copyText(tool.result, '已复制结果') (pasteboard + toast); row padding left 22 right 8 bottom 8; layoutWeight(1) on preview. Pending/no-result -> row not rendered.
+- expanded: `参数` header row + Blank + CopyAction('复制参数', tool.args); `结果`/`错误结果` header row + Blank + CopyAction('复制结果', tool.result). Existing CopyAction copies via pasteboard/toast '已复制'. Full args/result text, callId, ordering callId->参数->结果 unchanged; existing expanded behavior unchanged.
+- unchanged: ConversationRow other branches, ToolGroupRow/summary, model/pairing/5 states, streaming/auto-follow, composer, markdown. No new file/dependency/RPC/Host write.
+- In collapsed group-expanded children, preview rows are visible (capture 03); group summary itself does not show preview.
+
+3) tests
+- conversation.test.ts +1 P2-05c test: flatten/cap success; error label; empty finished -> （空结果）; null -> ''; pending -> ''; maxChars 20 truncation `结果：AAAA…`; default length bound; static wiring assertions for preview condition, 复制结果, CopyAction('复制参数'), CopyAction('复制结果'), copyText(tool.result,'已复制结果').
+- total 261/261 (25 files), focused 24/24, 0 fail; logs unit-tests.txt / tool-result-focused.txt.
+
+4) device evidence (build1 only; 08:19:22–08:19:54 +08; 6 JPEG+6 XML 1320x2232 6/6 unique)
+- 01 list: 24 sessions/2 Host projects/18 ungrouped; 刷新于 12-20 08:19 · 39 ms.
+- 02 B open: 事件 120 / 用户 7 / 助手 5 / 工具 14 / 隐藏 87; 第 1 页 · 48 ms; 思考过程 @809; 工具 · pwsh ×2 @966 完成 2 展开; user bubble + reply.
+- 03 group expanded: 收起; first child 工具 · pwsh @1105 完成 展开; preview `结果：P1: 200 P2: 193 P3: 200 P4: 202 P5: 212 P6: 221 P7: 204 P8: 193 Total: 1625 [stderr] InvalidOper…` @594,1191 + 复制结果 clickable @1116,1191; 思考过程 @1325; second child @1458 完成 展开; preview `结果：P1: 223 … Total: 1800 [stderr] InvalidOper…` @594,1544 + 复制结果 @1116,1544; user bubble @1685.
+- 04 tap first 复制结果 (1116,1191): toast `已复制结果` @660,1854 (two a11y nodes); previews still present. Clipboard content not independently pasted/read; toast proves handler ran.
+- 05 tap first child header (250,1105): child 收起; 调用 ID @1177; call_324881207fca483c9d8081e4 @1235; 参数 @1307; 复制参数 clickable @1134,1307; result/复制结果 below viewport due long args (not in capture 05; copy verified from preview 04).
+- 06 back: list 24/2/18; 刷新于 12-20 08:19 · 38 ms; B title unchanged.
+- actions only: cold start, open B (645,1953), expand group (250,966), copy first result (1116,1191), expand first child header (250,1105), back (189,359). No prompt/steer/stop/remove/edit/rename/model/preset/workspace/Toggle/draft/Asset Store; A not tapped.
+
+5) environment / writes disclosure
+- ~15h gap: emulator dsh_remote_api26 restarted (existing instance; hdc 127.0.0.1:5555); Host 2.0.1.2:3092 was NOT listening; lead restarted the same isolated runtime %TEMP%\dsh-native-p04 via tools/e2e/start-dsh-web.mjs at approx 08:17:52 (host/port/runtime same; owner-url not read/printed; app pairing persisted; list 24/2/18). This is a Host restart, not claiming prior Host uptime.
+- App open/relaunch produced hidden restore metadata: B UI events 119->120, hidden 86->87 (user/assistant/tool counts unchanged); A log +81 B at 08:18:32 (A not tapped by P2-05c; during first app relaunch), B log +82 B at 08:19:23; projcache mtimes; cordis.yml unchanged size, mtime 08:17:52 (Host start). home stat-only after (57 files) vs P2-05b baseline: 52 same / 5 changed (home-stat-diff.txt); `.credentials.yaml` stat unchanged and never read/hashed. Do not claim zero Host writes/home changes; no prompt/content write RPC, no new Host snapshot, no helper pairing.
+- HAP/build/install/coldstart: af70419df0e8a5368f15d0b228ae52f1cebedfa411a52cc1e20a1d587473d002 / 4,075,363 B / 08:19:08.518; 11 s 320 ms; CompileArkTS 7 s 812 ms; 33 tasks 17/16; 9 pre-existing warnings incl ConversationView.ets:318:43 + No signingConfig; no ERROR; install 08:19:14.198-14.990 (updateTime 1797725954312 = 08:19:14.312; firstInstallTime unchanged); coldstart 08:19:15.347-16.036 Mission #35 (mission numbering reset after emulator restart).
+
+6) limits
+- one-line preview, 96 body chars, whitespace flattened; full result still after args (long args push below viewport); clipboard not independently verified; error/empty/long preview only unit-tested (B both success with output); no pending/failed live capture; no preview on group summary; no persistence; no question/approval handling; P2-05 full/P2-04 full/P1-05/P2-06 incomplete; P2/P1-05 checkboxes [ ]; not default native; slice only.

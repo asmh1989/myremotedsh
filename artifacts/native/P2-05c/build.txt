@@ -1,0 +1,9 @@
+== P2-05c build facts (1 build / 1 install / 1 cold start; 2026-12-20 +08) ==
+
+Only build (build1, final): BUILD SUCCESSFUL in 11 s 320 ms; CompileArkTS 7 s 812 ms; 33 tasks (17 executed, 16 up-to-date); 9 pre-existing ArkTS warnings + No signingConfig; no ERROR; HAP mtime 08:19:08.518.
+warnings: PairingApi.ets:34:36, 35:25; MarkdownView.ets:128:43, 148:23; ConversationView.ets:318:43 (P2-05b 317 -> 318 from +1 import); NativeWorkspacePage.ets:858:5, 867:5; Index.ets:95:23, 187:23.
+HAP: af70419df0e8a5368f15d0b228ae52f1cebedfa411a52cc1e20a1d587473d002 / 4,075,363 B / 2026-12-20 08:19:08.518.
+install: 08:19:14.198-08:19:14.990; updateTime 1797725954312 = 08:19:14.312; firstInstallTime 1797501348643 unchanged.
+coldstart: 08:19:15.347-08:19:16.036; Mission #35 (emulator restarted; numbering reset).
+All 6 final captures from this build (08:19:22.342-08:19:54.984); no rebuild/reinstall/coldstart after.
+Environment: emulator dsh_remote_api26 restarted (existing instance); Host 2.0.1.2:3092 was not listening after ~15h gap; same isolated runtime %TEMP%\dsh-native-p04 restarted via tools/e2e/start-dsh-web.mjs at approx 08:17:52; app pairing persisted; list 24/2/18.

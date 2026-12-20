@@ -1,0 +1,30 @@
+== P2-05c author leak / evidence-hygiene scan ==
+generatedAt: 2026-12-20T00:21:34.413Z
+text files scanned: 19 (P2-05c evidence + changed docs/sources/tests; excludes scanner output, manifest, XML dumps and red-audit)
+images in P2-05c: 6 JPEG; PNG in dir: 0; XML dumps: 6
+image bytes are not text-scanned; retained build2 JPEGs show session B list/open, two completed pwsh tool cards, expanded tool card with callId call_324881207fca483c9d8081e4, and list after back; model vigo-dsv41-flash / preset standard; no credentials/tokens
+image dimensions all 1320x2232: true; unique image sha256: 6 of 6; duplicates found: none
+docs/native-acceptance.md is not in the author scanner scope (it has pre-existing baseline lines); red should include it in the full repo scan.
+no new Host snapshot, no host-capture.mjs / pairRemote invocation, no credential content read, no content hash of any home file; home-stat-after.json is stat-only name/size/mtime and identical 57/57 to P2-04f/home-stat-after.json (0 changed).
+red-audit/ is red's independent workspace and is excluded here; it will be included unchanged in the closure/final manifest.
+
+high-risk literal hits: 0
+pre-existing baseline hits (not introduced by P2-05c): 1
+  BASELINE docs/native-capabilities.md [pre-existing P0-06 disclosure line, not introduced by P2-05c]
+
+distinct URLs/origins in scanned text (no query-string values are expected):
+  http://,
+  http://2.0.1.2:3092
+  http://2.0.1.3:3090
+  http://2.0.1.3:3092
+  https://github.com/ccch1mneyyy/dsh-Go
+
+notes:
+- P2-05c author-only slice: tool result one-line preview on collapsed cards + copy result/参数 actions + expanded copy actions; view/pure helper/test only; ConversationRow behavior/state/pairing/model unchanged; no RPC/Host write by app; no prompt/Toggle/draft; no new Host snapshot/pairing.
+- 1 build / 1 install / 1 cold start: build1 08:19:08.518 HAP af70419d... / 4,075,363 B; BUILD SUCCESSFUL 11 s 320 ms; CompileArkTS 7 s 812 ms; 9 pre-existing warnings incl ConversationView.ets:318:43 + No signingConfig; no ERROR; install 08:19:14.198-08:19:14.990 (updateTime 1797725954312 = 08:19:14.312; firstInstallTime unchanged); coldstart 08:19:15.347-08:19:16.036 Mission #35 (emulator restarted; mission numbering reset).
+- Environment was restarted after ~15h gap: emulator dsh_remote_api26 restarted on existing instance; Host was not listening on 2.0.1.2:3092; lead restarted the same isolated runtime %TEMP%\dsh-native-p04 via tools/e2e/start-dsh-web.mjs at ~08:17:52 (same host/port/runtime; owner-url not read/printed; app pairing persisted; list 24/2/18). This is a Host restart disclosure, not claiming prior Host uptime.
+- Host/home side effects: opening/relaunching sessions added hidden restore metadata. B UI shows 事件 120 / 用户 7 / 助手 5 / 工具 14 / 隐藏 87 (P2-05b baseline 119/86); A log +81 B, B log +82 B, projcache mtime changes, profiles/web/cordis.yml mtime 08:17:52 size same; `.credentials.yaml` stat unchanged and content never read/hashed. home-stat-after.json (57 files; stat only) vs P2-05b baseline: 52 same, 5 changed (see home-stat-diff.txt); not claiming zero Host writes / zero home changes.
+- 6 captures (all build1; 6 JPEG + 6 XML; 1320x2232; 6/6 unique): 01 list (refresh 12-20 08:19 · 39 ms; 24 sessions), 02 B open (events 120/7/5/14/87; 第 1 页 · 48 ms; group summary 工具 · pwsh ×2 完成 2 展开), 03 group expanded (two result previews with 复制结果; 结果：... [stderr] InvalidOper…), 04 copy result toast 已复制结果, 05 first child expanded (调用 ID call_324881207fca483c9d8081e4; 参数; 复制参数; result/复制结果 below viewport), 06 back list (refresh 12-20 08:19 · 38 ms). Clipboard content was not independently pasted/read; toast proves the copy handler ran.
+- Tap times not logged; XML/JPEG mtimes are after ordered actions: 01 08:19:22.342/23.108; 02 25.962/26.777; 03 33.419/34.251; 04 38.928/39.738; 05 44.334/45.105; 06 54.292/54.984 (+08). Device actions only cold start, open B (645,1953), expand group (250,966), copy result (1116,1191), expand first child (250,1105), back (189,359). No prompt/steer/stop/remove/edit/rename/model/preset/workspace/Toggle/draft/Asset Store; A not tapped.
+- Known limits: preview is one line max 96 body chars, whitespace-flattened, error labeled 错误：, empty result （空结果）, pending/no-result shows nothing; full result still below args in expanded card (long args push it below viewport); clipboard content not independently verified; preview state updates only on rebuild (tool key includes state); no new device evidence for error preview (unit only); no live pending preview; P2-05/P2-04 full still incomplete; slice only.
+- No credentials/tokens/pairing code or secret values in evidence; no known runtime secret values loaded for author scan; red should repeat full-repo scan.

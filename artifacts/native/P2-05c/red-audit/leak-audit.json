@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-12-20T00:37:59.237Z",
+  "pass": true,
+  "filesScanned": 1993,
+  "scopeFiles": 34,
+  "scannedTextBytes": 2194058,
+  "skippedCredentialPaths": 0,
+  "highRiskTotal": 0,
+  "highRiskBaseline": 0,
+  "highRiskNew": 0,
+  "highRiskBaselineByFile": {},
+  "newHighRisk": [],
+  "pathOccurrences": 22,
+  "baselinePathOccurrences": 22,
+  "newPathOccurrences": 0,
+  "pathFiles": [
+    {
+      "file": "docs/native-acceptance.md",
+      "matches": 21,
+      "baselineMatches": 21,
+      "newMatches": 0,
+      "lines": [
+        240,
+        241,
+        389,
+        448,
+        476,
+        507,
+        558,
+        1637,
+        1639,
+        1727,
+        1779,
+        1796
+      ]
+    },
+    {
+      "file": "docs/native-capabilities.md",
+      "matches": 1,
+      "baselineMatches": 1,
+      "newMatches": 0,
+      "lines": [
+        230
+      ]
+    }
+  ],
+  "jpegCount": 6,
+  "jpegUnique": 6,
+  "crossArtifactDuplicates": [],
+  "screenshotPathLiteral": 0,
+  "knownSecretsLoaded": 0
+}

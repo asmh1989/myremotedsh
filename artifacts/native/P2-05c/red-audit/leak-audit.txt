@@ -1,0 +1,21 @@
+== P2-05c red-verifier independent leak / evidence-hygiene scan ==
+generatedAt: 2026-12-20T00:37:59.236Z
+scope: 1993 repo text files (git tracked + untracked minus ignored; excludes scanner outputs); 34 P2-05c scope files = 13 author evidence text + 6 XML + red-audit + changed repo docs/sources/tests
+read policy: no .credentials.yaml content (skipped credential-like paths: 0); no runtime owner-url/server.out.log content read; no runtime files read by this scan; no secret values loaded/printed
+method: high-risk literal regex + full local-user-path rules in text; baseline = git blob at 3d6cb5b; new = current hit not on an identical baseline line; known-secret literal correlation NOT performed (would need prohibited runtime secret reads); this limitation is explicit.
+text scanned bytes: 2194058
+high-risk matches: 0; baseline=0; NEW=0
+full-user-path occurrences: total=22; baseline=22; NEW=0; files=2; rules={"windows-user-root-generic":12,"literal-user-path":9,"dash-encoded-user-path":1}
+  PATH docs/native-acceptance.md x21 baseline x21 new x0 lines=[240,241,389,448,476,507,558,1637,1639,1727,1779,1796]
+  PATH docs/native-capabilities.md x1 baseline x1 new x0 lines=[230]
+P2-05c JPEGs: 6; unique sha256=6; 6 XML unique by author manifest/red checks; cross-artifact duplicate JPEG groups=0
+  IMG 01-coldstart-list.jpeg 202407 9ce28059e57b97601dbb20ac52ca4237f70ff4f7eb513f4f3a331ee9de2d22d2
+  IMG 02-b-open.jpeg 146393 c750ff57bdf024b89472ee3031b03d45910545afeceb4ba2fd2983861506a4d0
+  IMG 03-group-expanded.jpeg 157558 d14a13e8098714036d7b74ddbd38bddec4e49735366ecb4f5d53a80a45e571cf
+  IMG 04-copy-result-toast.jpeg 161557 e942d6ea789ab90098ebb476ce7f4ed0b932eecf23a1656ce35be7148c113143
+  IMG 05-card-expanded.jpeg 197574 a8e4eb52e031e8965db5bc8e969da91f6872013bb9bb13dcad27f91d3cdd4042
+  IMG 06-final-list.jpeg 202004 e28d4086227b4cbc6715dc41fcbc7a12d784d82a68ad91a5744e33adc6f80371
+screenshot raw byte literal for local user profile path: 0 (supplemental; JPEG bytes are compressed; all six were viewed by red)
+no new Host snapshot, no host-capture.mjs/pairRemote/helper pairing in this slice diff; no write RPC added (static feat diff reviewed); home stat after=57 files 52 same/5 changed vs P2-05b baseline; .credentials.yaml stat unchanged in those artifacts.
+RESULT: pass=true | high-risk new=0 baseline=0 | new-path=0 | JPEG unique=6/6 | cross-dup=0 | screenshot-path-literal=0
+Limits: regex-only (no known-secret correlation); author leak-scan.txt has stale build2/zero-home-change wording and excludes acceptance (red D-1/D-3); red includes acceptance, caps, workspace, sources/tests, all P2-05c XML and red-audit. Nothing secret is printed.

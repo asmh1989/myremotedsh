@@ -1,5 +1,5 @@
 // P2-05c author leak / evidence-hygiene scan (read-only; secret values never printed).
-// Scope: P2-05c text evidence + changed docs/sources/tests. Run: node artifacts/native/P2-05c/leak-scan.cjs
+// Scope: P2-05c text evidence + changed docs (incl docs/native-acceptance.md)/sources/tests. Run: node artifacts/native/P2-05c/leak-scan.cjs
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -8,6 +8,16 @@ const P2 = path.join(ROOT, 'artifacts/native/P2-05c');
 const OUT = path.join(P2, 'leak-scan.txt');
 const EXT = new Set(['.md', '.txt', '.json', '.cjs', '.mjs', '.ts', '.ets']);
 const SELF = new Set(['leak-scan.cjs', 'leak-scan.txt', 'manifest.txt']);
+const cp = require('child_process');
+const BASELINE = '3d6cb5b4ce868f956e8be28b5c3cde88490545d6';
+const PATH_MASKS = new Set(['local-user-profile-path', 'local-user-profile-path-json-escaped', 'local-user-profile-path-forward', 'dash-encoded-user-profile-path', 'appdata-path']);
+let baselineAcceptance = new Set();
+try {
+  baselineAcceptance = new Set(cp.execFileSync('git', ['show', BASELINE + ':docs/native-acceptance.md'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).split(/\r?\n/));
+} catch (e) {
+  process.stderr.write('baseline read failed; refusing to scan acceptance without baseline comparison\n');
+  process.exit(2);
+}
 const files = [];
 function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -18,6 +28,7 @@ function walk(dir) {
 }
 walk(P2);
 for (const rel of [
+  'docs/native-acceptance.md',
   'docs/native-capabilities.md',
   'docs/native-workspace.md',
   'app/entry/src/main/ets/core/protocol/conversation.ts',
@@ -46,21 +57,45 @@ const masks = [
 ];
 const hits = [];
 const baseline = [];
+const baselineCounts = {};
 const urls = new Set();
 for (const f of files) {
   let t;
   try { t = fs.readFileSync(f, 'utf8'); } catch { continue; }
   const rel = path.relative(ROOT, f).replace(/\\/g, '/');
+  const isAcceptance = rel === 'docs/native-acceptance.md';
+  const linesArr = t.split(/\r?\n/);
+  const acceptanceBaselineLineSet = new Set(isAcceptance ? linesArr.filter((ln) => {
+    if (!baselineAcceptance.has(ln)) return false;
+    for (const [name, re] of masks) {
+      if (!PATH_MASKS.has(name)) continue;
+      re.lastIndex = 0;
+      if (re.test(ln)) return true;
+    }
+    return false;
+  }) : []);
   for (const [name, re] of masks) {
     let body = t;
     if (name === 'local-user-profile-path') {
-      body = t.split(/\r?\n/).filter((ln) => !ln.startsWith('**P0-06 未证/受限')).join('\n');
+      body = linesArr.filter((ln) => !ln.startsWith('**P0-06 未证/受限')).join('\n');
+    }
+    if (isAcceptance && PATH_MASKS.has(name)) {
+      body = linesArr.filter((ln) => !acceptanceBaselineLineSet.has(ln)).join('\n');
     }
     re.lastIndex = 0;
     for (const m of body.matchAll(re)) hits.push(rel + ' [' + name + '] len=' + m[0].length + ' (value not printed)');
   }
-  for (const ln of t.split(/\r?\n/)) {
-    if (ln.startsWith('**P0-06 未证/受限') && /[A-Za-z]:\\Users\\[^\\\s"`]+\\/.test(ln)) baseline.push(rel + ' [pre-existing P0-06 disclosure line, not introduced by P2-05c]');
+  for (const ln of linesArr) {
+    if (ln.startsWith('**P0-06 未证/受限') && /[A-Za-z]:\\Users\\[^\\\s"`]+\\/.test(ln)) {
+      baseline.push(rel + ' [pre-existing P0-06 disclosure line, not introduced by P2-05c]');
+      baselineCounts[rel] = (baselineCounts[rel] || 0) + 1;
+    }
+  }
+  if (isAcceptance) {
+    for (const ln of acceptanceBaselineLineSet) {
+      baseline.push(rel + ' [pre-existing baseline acceptance line, verbatim in ' + BASELINE.slice(0, 7) + '; not introduced by P2-05c]');
+      baselineCounts[rel] = (baselineCounts[rel] || 0) + 1;
+    }
   }
   for (const m of t.matchAll(/https?:\/\/[^\s"'`)<]+/g)) {
     let u = m[0];
@@ -101,17 +136,18 @@ if (numericMismatch) hits.push('IMAGE_OR_XML_CHECK_FAILED images=' + images.leng
 const lines = [];
 lines.push('== P2-05c author leak / evidence-hygiene scan ==');
 lines.push('generatedAt: ' + new Date().toISOString());
-lines.push('text files scanned: ' + files.length + ' (P2-05c evidence + changed docs/sources/tests; excludes scanner output, manifest, XML dumps and red-audit)');
+lines.push('text files scanned: ' + files.length + ' (P2-05c evidence + changed docs incl docs/native-acceptance.md / sources / tests; excludes scanner output, manifest, XML dumps and red-audit)');
 lines.push('images in P2-05c: ' + images.length + ' JPEG; PNG in dir: ' + otherImages.length + '; XML dumps: ' + xmls.length);
-lines.push('image bytes are not text-scanned; retained build2 JPEGs show session B list/open, two completed pwsh tool cards, expanded tool card with callId call_324881207fca483c9d8081e4, and list after back; model vigo-dsv41-flash / preset standard; no credentials/tokens');
+lines.push('image bytes are not text-scanned; 6 build1 JPEGs show session B list/open, two completed pwsh tool cards, expanded tool card with callId call_324881207fca483c9d8081e4, and list after back; model vigo-dsv41-flash / preset standard; no credentials/tokens');
 lines.push('image dimensions all 1320x2232: ' + allImages1320x2232 + '; unique image sha256: ' + imageHashes.size + ' of ' + images.length + '; duplicates found: ' + (dups.length ? dups.map((g) => g.join('=')).join('; ') : 'none'));
-lines.push('docs/native-acceptance.md is not in the author scanner scope (it has pre-existing baseline lines); red should include it in the full repo scan.');
-lines.push('no new Host snapshot, no host-capture.mjs / pairRemote invocation, no credential content read, no content hash of any home file; home-stat-after.json is stat-only name/size/mtime and identical 57/57 to P2-04f/home-stat-after.json (0 changed).');
+lines.push('docs/native-acceptance.md is included in the author scanner scope (closure D-3). Path-mask hits on lines verbatim from baseline ' + BASELINE.slice(0, 7) + ' are reported as pre-existing baseline lines; any line not verbatim in baseline is scanned normally.');
+lines.push('no new Host snapshot, no host-capture.mjs / pairRemote invocation, no credential content read, no content hash of any home file; home-stat-after.json is stat-only name/size/mtime: 57 files vs P2-05b baseline, 52 same / 5 changed (0 added / 0 removed; see home-stat-diff.txt).');
 lines.push('red-audit/ is red\'s independent workspace and is excluded here; it will be included unchanged in the closure/final manifest.');
 lines.push('');
 lines.push('high-risk literal hits: ' + hits.length);
 for (const h of hits.slice(0, 60)) lines.push('  HIT ' + h);
 lines.push('pre-existing baseline hits (not introduced by P2-05c): ' + baseline.length);
+lines.push('baseline breakdown by file: ' + Object.entries(baselineCounts).map(([k, v]) => k + ' ' + v).join('; '));
 for (const b of baseline) lines.push('  BASELINE ' + b);
 lines.push('');
 lines.push('distinct URLs/origins in scanned text (no query-string values are expected):');

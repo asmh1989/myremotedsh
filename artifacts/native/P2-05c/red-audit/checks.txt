@@ -1,0 +1,54 @@
+== P2-05c red-verifier independent checks ==
+generatedAt: 2026-12-20T00:37:57.763Z
+object: HEAD 1833d76576b4825f9754229639bc4d7fd625ce23 (author v1 evidence); feat 8655a055f61e481c6e82aebc1837fa3cba7dfd57; baseline 3d6cb5b4ce868f956e8be28b5c3cde88490545d6; slice only
+scope: read-only Git/worktree/source/tests/evidence/HAP/stat-only-home; writes only red-audit; no build/install/device/Host write; no simulator UI; no .credentials.yaml content read; no runtime owner-url/server.out.log read
+
+[PASS] Git: HEAD = author evidence 1833d76 <- feat 8655a05 <- baseline 3d6cb5b; parent/commit times/subjects match; feat only 3 files +105/-6; evidence commit adds only P2-05c evidence + three docs; no unrelated history slice changed
+[PASS] Worktree: no tracked or staged edits; only untracked red-audit directory; git diff whitespace check clean for slice; no red write outside red-audit
+[PASS] Manifest: 27 rows / 27 author files + manifest.txt; names cover disk exactly; every SHA-256, byte size and HEAD blob matches; 6 JPEG + 6 XML + 15 other text files; author manifest excludes red-audit; generatedAt matches commit minute
+[PASS] Captures: exactly 6 JPEG + 6 XML from 01..06; no PNG; JPEG 1320x2232 and valid SOI/EOI; all 12 hashes unique; 6 JPEG hashes unique; mtimes ordered, XML before JPEG per action, first 08:19:22.342 / last 08:19:54.984 (+08)
+[PASS] XML list/open: 01/06 show 24 sessions / 2 Host projects / 18 ungrouped, B title, refresh 39/38 ms; 02 shows events 120/7/5/14/87, 第1页 48 ms, Session ID, collapsed pwsh x2 + 完成 2 + 展开; 02 has no preview/copy-result node (group summary is collapsed, P2-05c does not alter summary)
+[PASS] XML 03 preview/copy: two success preview nodes (full Text is 100 UTF-16 units: label + capped body + ellipsis) at centers (594,1191)/(594,1544); exactly two enabled clickable Text 复制结果 at (1116,1191)/(1116,1544); group shows 收起; XML node bounds expose a 52x21vp-like target (height 63px at 3px/vp), not a 44/48vp target
+[PASS] XML 04 copy toast/no bubbling: identical two previews + two clickable 复制结果 still present, group remains expanded; exactly two nodes (Toast + Text) say 已复制结果 at center (660,1854); no 复制失败/已复制参数; no card collapse from the copy tap
+[PASS] XML 05 expansion: first child 收起, callId and 参数 shown, exactly one enabled clickable 复制参数 at (1134,1307); annotations stay expanded; first child preview removed; no 复制结果/preview node in viewport (long args); no argument/result swap visible
+[PASS] Independent helper: flatten whitespace, success/error labels, empty finished result (success and error), null/hasResult=false cases, error from detail or tone/state, pending/canceled/idle hidden, exact 96 no ellipsis, <=0 fallback to 96, default long ASCII cap
+[PASS] LOW code finding reproduced: default preview uses UTF-16 substring and can split a surrogate pair (emoji boundary), yielding one lone high surrogate before the ellipsis; non-integer cap/Infinity also behave poorly (not used by UI). No test covers non-BMP truncation.
+[PASS] Independent unit run: red full log 261 passing checks / 0 fail (summary tests 261, pass 261, fail 0), focused log 24/24 (summary), names exactly match author logs; tests/unit has 25 *.test.ts; all 261 names unique in full log
+[PASS] HAP/build facts: one HAP in outputs/default; SHA-256 af70419d…, 4,075,363 B, mtime 08:19:08.518 +08; full SHA agrees in hap-facts/build/README/docs/caps; build.txt claims 1 build / 11.320s / 33 tasks / 17+16 / 9 warnings / no ERROR; raw compiler log is not part of slice (identity only, red did not rebuild)
+[PASS] Host/home: after JSON 57 = baseline 57; add/remove 0, same 52 / changed exactly 5 (cordis mtime, A zstd +81 B+mtime, B zstd +82 B+mtime, A/B projcache mtime only); credentials stat unchanged; all five changes explicitly disclosed in README/manifest/device/contract/acceptance/caps/workspace; independent stat-only recheck of real runtime home = 57 files, 57/57 equal after JSON
+[PASS] DOC LOW D-1: author leak-scan script+output still contain stale P2-05b wording ("retained build2 JPEGs", "identical 57/57 to P2-04f/home-stat-after.json (0 changed)") contradicting its own README/manifest and actual bytes (6 build1 JPEGs, 52 same / 5 changed vs P2-05b); manifest hashes the stale scanner output
+[PASS] DOC LOW D-2: README status says 2026-12-20 08:25 +08 and still "leak 待跑" even though leak-scan.txt exists (generatedAt 00:21:34.413Z) and caps/manifest say leak 19/0/1; caps §28.1 heading also 08:25; HEAD commit time/manifest generatedAt is 08:21:34 (+08), so 08:25 postdates the committed evidence
+[PASS] DOC LOW D-3: manifest says leak scan covers "changed docs" (19 text) but author scanner list lacks docs/native-acceptance.md; README/leak-scan acknowledges omission; red full scan closes coverage
+
+Pass count: 16/16; fail=0; must-fix (blocking)=0
+
+Code low findings:
+  R-L1 [app/entry/src/main/ets/core/protocol/conversation.ts:386-387]: UTF-16 substring may split a surrogate pair at the 96-unit preview boundary (a + 60 emoji => lone high surrogate U+D83D before …); non-integer maxChars=0.5 yields 结果：…; Infinity bypasses the cap.
+    repro: toolResultPreview({...tool,result:'a'+'😀'.repeat(60)}) has length 100; charCodeAt(98)=0xD83D; [...p] contains a lone surrogate. maxChars=0.5 => '结果：…'; maxChars=Infinity => len 153.
+
+Doc/evidence lows (must correct or explicitly accept before lead closure; not product must-fix):
+  D-1 [evidence/doc low (must correct before lead closure; not a product must-fix)]: artifacts/native/P2-05c/leak-scan.cjs:106,109; leak-scan.txt:5,8; manifest.txt:15,41
+    The author leak-scan output and hardcoded script lines describe build2/57-of-57-identical zero changed; actual slice is build1 and 52 same/5 changed. manifest hashes the stale text. Closure must correct wording and recompute leak-scan/manifest hashes (D-3 covers the omitted acceptance file).
+  D-2 [doc/status low]: artifacts/native/P2-05c/README.md:3; docs/native-capabilities.md:639; manifest.txt:2; leak-scan.txt:2 generatedAt
+    README L3 says 08:25 and leak pending; caps §28.1 says 08:25. Author commit/manifest generatedAt is 08:21:34 +08 and leak-scan.txt already exists (00:21:34.413Z, 19 text/0 new/1 baseline). Use actual commit/manifest time and finish/remove "leak 待跑".
+  D-3 [doc/scope low]: artifacts/native/P2-05c/leak-scan.cjs:20-28; leak-scan.txt:7; manifest.txt:15; README.md:3
+    Changed-doc wording overstates author scan coverage: acceptance is omitted (author 19 = 13 evidence + 6 repo files; adding acceptance gives 20). Red full-repo scan includes acceptance, docs, red-audit.
+  D-4 [doc/evidence wording low]: README.md:27; ui-evidence-summary.txt:6; tool-result-contract.txt:23; manifest.txt:12
+    XML Text nodes hold the complete 100-unit capped preview (…Total: 1625 [stderr] InvalidOper…), but the actual 03 JPEG shows only 结果：P1: 200 P2: 193 P3: 200 P4: 202 P5: 212 P6: 221… (and second 结果：P1: 223 … P6: 221…), because maxLines(1)+ellipsis clips earlier at screen width. The "实见" rows call the full XML string visible; it is accessibility text, not all visually legible. Product behavior matches one-line ellipsis; doc wording should separate XML text from visible text.
+
+Notes:
+- git status: tracked clean; 9 untracked red-audit files (all under artifacts/native/P2-05c/red-audit/).
+- HEAD manifest SHA-256=b9f3e4ea161f1a1eb1f9512f2390eac20c943245e423a4242b543690f7a0da8c; generatedAt=00:21:34.458Z (=08:21:34.458 +08).
+- unit-tests.txt normalized names match author log (durations excluded). Node v24.14.1.
+- Build timing/task/warning counts are author-recorded facts in build.txt; no raw build log exists in the slice, so red verified artifact identity and source/static wiring only, not a rebuild. No candidate HAP other than the accepted one.
+- Host/home current recheck was produced with the author-provided stat-only home-stat.cjs into red-owned home-stat-recheck.json. It stats 57 files only; no home file content is read by red (and credentials content never read/hashed).
+
+Capture facts (mtimes UTC; +08 = UTC+8):
+  01-coldstart-list.jpeg / 01-coldstart-list.xml: jpeg=202407 sha=9ce28059e57b9760 1320x2232 mtime=2026-12-20T00:19:23.108Z; xml=84811 sha=f88d6588e0bede00 mtime=2026-12-20T00:19:22.342Z
+  02-b-open.jpeg / 02-b-open.xml: jpeg=146393 sha=c750ff57bdf024b8 1320x2232 mtime=2026-12-20T00:19:26.777Z; xml=84716 sha=6c9deecda35bec5e mtime=2026-12-20T00:19:25.962Z
+  03-group-expanded.jpeg / 03-group-expanded.xml: jpeg=157558 sha=d14a13e809871403 1320x2232 mtime=2026-12-20T00:19:34.251Z; xml=97035 sha=f6a4cd610699a7b4 mtime=2026-12-20T00:19:33.419Z
+  04-copy-result-toast.jpeg / 04-copy-result-toast.xml: jpeg=161557 sha=e942d6ea789ab900 1320x2232 mtime=2026-12-20T00:19:39.738Z; xml=98338 sha=599afcca7fe2af7e mtime=2026-12-20T00:19:38.928Z
+  05-card-expanded.jpeg / 05-card-expanded.xml: jpeg=197574 sha=a8e4eb52e031e896 1320x2232 mtime=2026-12-20T00:19:45.105Z; xml=96275 sha=926e52dee5d51a27 mtime=2026-12-20T00:19:44.334Z
+  06-final-list.jpeg / 06-final-list.xml: jpeg=202004 sha=e28d4086227b4cbc 1320x2232 mtime=2026-12-20T00:19:54.984Z; xml=84265 sha=7ae37c0d4b0e1762 mtime=2026-12-20T00:19:54.292Z
+Copy control target bounds on 03 (before the tap): {"widthPx":156,"heightPx":63,"widthVpAt3":52,"heightVpAt3":21}; clickable=true enabled=true, type Text, no separate description. At 440vp/1320px this is 52vp x 21vp; no 44/48vp touch target claim and no TalkBack test.
+RESULT: checks pass=16/16, fail=0 | reviewed, PASS (with reservations, slice only) | must-fix=0 | code-low=1 | doc/evidence-low=4

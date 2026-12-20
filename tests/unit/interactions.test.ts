@@ -41,6 +41,7 @@ import {
   dropClosedWaitInteractions,
   emptyQuestionDraft,
   encodeQuestionAnswer,
+  engageInteractionDeadline,
   formatInteractionRemaining,
   findInteraction,
   findContinuedQuestion,
@@ -1332,6 +1333,58 @@ test('timed/continued entry fields: render key covers timer state; reducers pres
   assert.equal(dropClosedWaitInteractions([submitted, active], [])[0], submitted);
 });
 
+test('engage freezes only the local wait deadline while keeping the question answerable', () => {
+  const timed = entryFor(questionsWaterfall([questionItem()], { wait: { callId: 'call_1', timed: true } }));
+  const opening = setInteractionTimer([timed], timed.eventId, 'wait', 'opening', 0)[0];
+  const engagedOpening = engageInteractionDeadline([opening], opening.eventId, 1000)[0];
+  assert.equal(engagedOpening.timerKind, 'wait');
+  assert.equal(engagedOpening.timerState, 'engaged');
+  assert.equal(engagedOpening.deadlineAt, 0);
+  assert.equal(engagedOpening.phase, 'pending');
+  assert.equal(canSubmitInteraction(engagedOpening), true, 'opening -> engaged still answerable');
+
+  const active = setInteractionTimer([timed], timed.eventId, 'wait', 'active', 5000)[0];
+  const engaged = engageInteractionDeadline([active], active.eventId, 2000)[0];
+  assert.equal(engaged.timerKind, 'wait');
+  assert.equal(engaged.timerState, 'engaged');
+  assert.equal(engaged.deadlineAt, 0);
+  assert.equal(engaged.phase, 'pending');
+  assert.equal(canSubmitInteraction(engaged), true, 'engaged is not expired: submit still allowed');
+  assert.notEqual(interactionCardRenderKey(engaged), interactionCardRenderKey(active),
+    'timerState/deadline change must rebuild the card');
+  assert.equal(engageInteractionDeadline([engaged], engaged.eventId, 3000)[0], engaged);
+  assert.equal(engageInteractionDeadline([active], active.eventId, 5000)[0], active,
+    'a deadline already reached at now must not be revived');
+
+  const timeout = entryFor(questionsWaterfall([questionItem()], { timeout: { id: 'timeout_1' } }));
+  const timeoutActive = setInteractionTimer([timeout], timeout.eventId, 'timeout', 'active', 777)[0];
+  assert.equal(engageInteractionDeadline([timeoutActive], timeoutActive.eventId, 100)[0], timeoutActive,
+    'watchTimeout blocking deadline is Host-owned and never frozen by editing');
+
+  const sending = markInteractionSending([active], active.eventId, 'client-1')[0];
+  const submitted = markInteractionSubmitted([sending], sending.eventId, 'client-1')[0];
+  const cancelled = applyInteractionCancel([active], active.eventId)[0];
+  const expired = setInteractionTimer([active], active.eventId, 'wait', 'expired', 0)[0];
+  assert.equal(engageInteractionDeadline([sending], sending.eventId, 2000)[0], sending);
+  assert.equal(engageInteractionDeadline([submitted], submitted.eventId, 2000)[0], submitted);
+  assert.equal(engageInteractionDeadline([cancelled], cancelled.eventId, 2000)[0], cancelled);
+  assert.equal(engageInteractionDeadline([expired], expired.eventId, 2000)[0], expired);
+  assert.equal(engaged.timerKind, 'wait');
+  assert.equal(clearAllInteractionTimers([engaged])[0].timerState, 'none');
+  assert.equal(applyInteractionCancel([engaged], engaged.eventId)[0].timerKind, 'none');
+
+  const other = entryFor(questionsWaterfall(
+    [questionItem()], { wait: { callId: 'call_2' } }, { eventId: 'evt-question-2' }));
+  const otherActive = setInteractionTimer([other], other.eventId, 'wait', 'active', 9000)[0];
+  const both = engageInteractionDeadline([active, otherActive], active.eventId, 2000);
+  assert.equal(both.length, 2);
+  assert.equal(both[0].timerState, 'engaged');
+  assert.equal(both[0].deadlineAt, 0);
+  assert.equal(both[1], otherActive, 'other entries stay untouched');
+  assert.equal(active.timerState, 'active', 'input entries are not mutated');
+  assert.equal(both[1].timerState, 'active');
+});
+
 test('continued card adapter never looks like an $events delivery and maps phases to non-submittable states', () => {
   const view = parseUserQuestionsProjection({
     active: [{ callId: 'call_1', state: 'continued', questions: [questionItem()] }],
@@ -1792,6 +1845,68 @@ test('timed/continued wiring: wait-claim lifecycle, one-shot timeout result, pro
   assert.ok(VIEW.includes('attachWait'));
   assert.ok(VIEW.includes('watchTimeout'));
   assert.ok(VIEW.includes('session/projections'));
+});
+
+test('timed engage wiring: first edit freezes only the local wait deadline and keeps the claim', () => {
+  assert.ok(MODULE_TEXT.includes('export function engageInteractionDeadline('));
+  assert.ok(PAGE.includes('engageInteractionDeadline(this.remoteInteractions, eventId, now)'));
+  const engage = PAGE.slice(
+    PAGE.indexOf('private onInteractionEngage('),
+    PAGE.indexOf('private fireInteractionTimeout('));
+  assert.ok(engage.includes("if (entry.timerKind !== 'wait') {"),
+    'only wait.timed may freeze; timeout/watchTimeout must keep the Host deadline');
+  assert.ok(engage.includes('entry.agentId !== this.historySessionId'));
+  assert.ok(engage.includes('entry.clientId !== this.eventsClientId'));
+  assert.ok(engage.includes('this.ensureInteractionTick();'));
+  assert.equal(engage.includes('releaseInteractionAux'), false, 'engaging must not release the claim');
+  assert.equal(engage.includes('releaseAllInteractionAux'), false);
+  assert.equal(engage.includes('buildMuxCancel'), false);
+  assert.equal(engage.includes('REMOTE_EVENT_RESULT_ENDPOINT'), false);
+  assert.ok(engage.includes("entry.timerState === 'active' && entry.deadlineAt > 0 && entry.deadlineAt <= now"));
+  assert.ok(engage.includes('this.onInteractionTick();'),
+    'an edit racing the deadline must run normal expiry rather than revive a late deadline');
+
+  // Only still-active entries participate in the 1s tick / active-deadline scan.
+  const tickOnly = PAGE.slice(
+    PAGE.indexOf('private onInteractionTick(): void {'),
+    PAGE.indexOf('private onInteractionEngage('));
+  assert.ok(tickOnly.includes("entry.timerState !== 'active'"));
+  assert.equal(tickOnly.includes("'engaged'"), false);
+  const hasActive = PAGE.slice(
+    PAGE.indexOf('private hasActiveInteractionDeadline(): boolean {'),
+    PAGE.indexOf('private ensureInteractionTick(): void {'));
+  assert.ok(hasActive.includes("entry.timerState === 'active'"));
+  assert.equal(hasActive.includes("'engaged'"), false);
+  assert.ok(PAGE.includes("entry.timerState === 'expired' && !allowExpired"));
+
+  // First attachWait frame only ever turns opening -> active. An engaged entry
+  // (opening -> engaged while the frame was in flight) must stay engaged.
+  const waitFrameStart = PAGE.indexOf("if (aux.kind === 'wait') {");
+  const waitFrameEnd = PAGE.indexOf('const timeoutFrame = parseTimeoutFrame(frame.value);', waitFrameStart);
+  assert.ok(waitFrameStart >= 0 && waitFrameEnd > waitFrameStart);
+  const waitFrame = PAGE.slice(waitFrameStart, waitFrameEnd);
+  assert.ok(waitFrame.includes("if (entry.timerState !== 'opening') {\n        return;\n      }"));
+  assert.ok(waitFrame.includes("'wait', 'active', deadline"));
+
+  // An engaged stream that ends must become honestly 'lost' (no local timer).
+  assert.ok(PAGE.includes("entry.timerState !== 'opening' && entry.timerState !== 'active'\n      && entry.timerState !== 'engaged'"));
+  assert.ok(VIEW.includes('切走会释放 claim'));
+  assert.ok(VIEW.includes('交互通道已断开：不再由本机计时；attachWait claim 已释放'));
+  // A late claimed stream must not reactivate the countdown; the UI copy says
+  // the local countdown stopped while attachWait still keeps Host paused.
+  assert.ok(VIEW.includes('已开始作答：本机倒计时已停止；attachWait 仍保持，Host 计时暂停，仍可正常提交。'));
+
+  // First edit path: QuestionPromptCard applyDraft -> root onDraftChanged ->
+  // root onEngage -> page onInteractionEngage on the same eventId.
+  const draftCallbackStart = VIEW.indexOf('onDraftChanged: (draft: QuestionDraftState) => {');
+  const draftCallbackEnd = VIEW.indexOf('onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => {', draftCallbackStart);
+  assert.ok(draftCallbackStart >= 0 && draftCallbackEnd > draftCallbackStart);
+  const draftCallback = VIEW.slice(draftCallbackStart, draftCallbackEnd);
+  assert.ok(draftCallback.includes('this.rememberDraft(entry.eventId, draft);'));
+  assert.ok(draftCallback.includes('this.onEngage(entry.eventId);'));
+  assert.ok(VIEW.includes('onEngage: (eventId: string) => void = (eventId: string) => {};'));
+  assert.ok(PAGE.includes('onEngage: (eventId: string) => {\n        this.onInteractionEngage(eventId);\n      },'));
+  assert.ok(PAGE.includes('this.onInteractionEngage(eventId);'));
 });
 
 test('layout smoke: component uses only theme color tokens and keeps explicit 44/48vp controls', () => {

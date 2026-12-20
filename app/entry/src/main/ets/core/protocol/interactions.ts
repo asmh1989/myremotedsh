@@ -2406,6 +2406,39 @@ export function clearAllInteractionTimers(list: RemoteInteractionEntry[]): Remot
 }
 
 /**
+ * The user began answering a timed (`wait.timed`) question: freeze only its
+ * LOCAL deadline while keeping the live `attachWait` claim (and therefore the
+ * Host-side pause) completely untouched. Only pending wait cards in the
+ * opening/active phase may engage; sending/submitted/cancelled/expired and
+ * every `timeout` observer are left exactly as they are. A deadline already
+ * reached at `now` is not revived: return the same list so the caller can run
+ * the normal expiry path instead.
+ */
+export function engageInteractionDeadline(
+  list: RemoteInteractionEntry[],
+  eventId: string,
+  now: number,
+): RemoteInteractionEntry[] {
+  for (let index = 0; index < list.length; index++) {
+    const entry: RemoteInteractionEntry = list[index];
+    if (entry.eventId !== eventId) {
+      continue;
+    }
+    if (entry.kind !== 'questions' || entry.phase !== 'pending' || entry.timerKind !== 'wait') {
+      return list;
+    }
+    if (entry.timerState !== 'opening' && entry.timerState !== 'active') {
+      return list;
+    }
+    if (entry.timerState === 'active' && entry.deadlineAt > 0 && entry.deadlineAt <= now) {
+      return list;
+    }
+    return setInteractionTimer(list, eventId, 'wait', 'engaged', 0);
+  }
+  return list;
+}
+
+/**
  * A continued projection was settled/removed (or its history scope ended).
  * Drop the closed live card that represented the same wait callId so it
  * cannot reappear after the continued card is gone. Pending/sending live

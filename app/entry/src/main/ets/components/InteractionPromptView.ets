@@ -86,6 +86,7 @@ export struct InteractionPromptView {
   onReject: (eventId: string) => void = (eventId: string) => {};
   onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => void =
     (eventId: string, answer: RemoteQuestionAnswerValue) => {};
+  onEngage: (eventId: string) => void = (eventId: string) => {};
   onContinuedAnswer: (callId: string, answer: RemoteQuestionAnswerValue) => void =
     (callId: string, answer: RemoteQuestionAnswerValue) => {};
   onHoldTimeout: (eventId: string) => void = (eventId: string) => {};
@@ -300,6 +301,7 @@ export struct InteractionPromptView {
             initialDrafts: this.cachedDrafts(entry.eventId),
             onDraftChanged: (draft: QuestionDraftState) => {
               this.rememberDraft(entry.eventId, draft);
+              this.onEngage(entry.eventId);
             },
             onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => {
               this.onAnswer(eventId, answer);
@@ -955,6 +957,14 @@ struct QuestionPromptCard {
     if (request === null) {
       return '';
     }
+    if (this.entry.phase === 'disconnected') {
+      if (request.wait !== null && request.wait.timed) {
+        return '交互通道已断开：不再由本机计时；attachWait claim 已释放，Host 计时已恢复，等待 Host 撤销或重连重投（切走不会重新开计时）。';
+      }
+      if (request.timeout !== null) {
+        return '交互通道已断开：不再读取 watchTimeout（只观察，不会暂停 Host 计时）；等待重连重投或 Host 撤销。';
+      }
+    }
     if (this.entry.timerKind === 'wait') {
       if (this.entry.timerState === 'opening') {
         return '正在连接 Host 的 timed 等待（attachWait），以暂停 Host 计时；收到首帧前仍可能超时。';
@@ -963,11 +973,14 @@ struct QuestionPromptCard {
         return '已挂接 Host 的 timed 等待（attachWait 已暂停 Host 计时）。剩余 ' + this.remainingText()
           + '；到 0 仍未作答，会向 Host 发送一次“超时未答”（ASK_TIMED_OUT），之后不能作答。';
       }
+      if (this.entry.timerState === 'engaged') {
+        return '已开始作答：本机倒计时已停止；attachWait 仍保持，Host 计时暂停，仍可正常提交。';
+      }
       if (this.entry.timerState === 'expired') {
         return '本机保持的等待截止已到：已按超时处理并向 Host 发送一次 ASK_TIMED_OUT；此卡不能再作答。';
       }
       if (this.entry.timerState === 'lost') {
-        return 'Host 的 timed 等待计时流已结束或不可用（attachWait）；不再由本机计时，等待 Host 撤销或重投。';
+        return 'Host 的 timed 等待计时流已结束或不可用（attachWait）；不再由本机计时，等待 Host 撤销或重投（切走会释放 claim）。';
       }
     }
     if (this.entry.timerKind === 'timeout') {

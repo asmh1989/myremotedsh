@@ -1,0 +1,7 @@
+triggerId=91d18ef9-77f4-4bfc-ade5-90781a65c1da
+kind=question
+variant=mixed
+agentId=session-c6a99749-de0f-4e58-95c6-dba6e19ea108
+phase=settled
+startedAt=1797746495244
+elapsedMs=65328

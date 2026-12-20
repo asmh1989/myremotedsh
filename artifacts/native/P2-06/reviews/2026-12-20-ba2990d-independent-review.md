@@ -1,0 +1,149 @@
+# MF-2 independent defect review — candidate `ba2990d`
+
+Date: 2026-12-20 (Asia/Shanghai). Reviewers: two independent read-only
+subagents; neither used the emulator or modified source. This is a defect
+review, **not formal acceptance**. MF-2 remains OPEN; P2-04/P2-06 and all
+acceptance boxes are unchanged; Web remains the default.
+
+The review was requested after the user's direction to stop serial
+hand-authored self-tests and review the finished candidate early. Findings
+below are defects in the state machine; they are not proof of a duplicate
+RPC on a real Host.
+
+## High — D1 / F4: a queued stale snapshot can persist a marker for a
+## request whose marker save failed (false `unconfirmed` after cold start)
+
+`sendComposer` locks `posting` and calls `saveJournal(candidate with marker)`
+(`NativeWorkspacePage.ets:6402`, source `ba2990d`). Before it settles, Back
+calls `flushPersistedDrafts()` (`:5844-5847`). `beginDraftSave` does not
+block another save while one is in flight, so a second snapshot built from
+the still-`posting` map (also containing the marker) is queued behind the
+first (per-login FIFO, `ComposerDraftStore.ets:51-57`; payload fixed before
+enqueue at `:93-108`).
+
+If the first save returns `false` or rejects, `abortUnsentComposerSend(...,
+clearPersistedMarker=false)` (`:6427-6434`) marks the attempt failed but
+does not write a sans-marker snapshot. The already-queued second snapshot
+can then write successfully, leaving the never-dispatched marker in the
+vault. Cold start calls `restoreUnconfirmedSend` and shows `unconfirmed`
+forever although Host never saw that rpcId. No prompt RPC was issued after
+the failed save.
+
+The independent audit exercised the real reducer/payload part (posting
+payload contains the rpcId; after `failed` a fresh payload omits it; the
+serialized old snapshot still cold-restores to `unconfirmed`). The page
+queueing step is proven from the source lines above. Existing tests never
+run two overlapping snapshots with a false first result.
+
+## High — D2 / F1: a Host-confirmed queue removal is dropped after
+## navigation, leaving the queued guard unreleasable
+
+An accepted queue send remains a durable guard. Tapping remove increments
+`composerQueueRemoveToken` and sends `session/updateQueue`.
+`backToList`/`openHistory` call `resetComposerQueue` and bump the token
+(`:6668-6680`; called at `:5817`, `:5867`). The `{accepted:true}` callback
+returns at the token/session/screen check (`:6771-6775`) before calling
+`releaseQueueGuardAfterConfirmedRemoval` (`:6796`, `:6819-6839`).
+
+The queue item is gone, so there is no row to retry; no `user/message` with
+that rpcId can arrive. The pending entry stays `accepted/queued` (or
+`unconfirmed/queued` after cold start; `rehydrateComposerPendingForMount`
+keeps `queued`) and no other path calls `releaseQueuedSend`. Sessions remain
+locked until a vault reset/logout. This became consequential after
+`36ee20a` stopped releasing immediately on queue acceptance.
+
+## High — F2: local `queued` is only a guess; confirmed removal cannot
+## release a prompt Host actually queued (also missing optional rpcId)
+
+All prompt args use `mode:'queue'` (`composer-attachments.ts:822`), but the
+page stores `queueMode = this.composerTurnRunning` (`:6270`, `:6321-6323`).
+During `openHistory` that flag is forced false (`:5786`) and during
+reconnect/re-follow (`stopConversationFollow`/`startConversationFollow`) it
+is also false until a refresh. If Host already has a running turn it
+enqueues the prompt while the page stored `queued=false`. On
+`accepted:true` the non-queue branch still leaves accepted and clears the
+draft; a later queue-row removal is accepted, but
+`releaseQueueGuardAfterConfirmedRemoval` requires `pending.queued`
+(`:6821`) and `releaseQueuedSend` also requires it
+(`composer-pending.ts:698`). The guard never clears.
+
+Separately, queue parsing can accept an item with absent optional `rpcId`
+as `''` (`composer-queue.ts:195`); equality with `pending.requestId` then
+also fails. Tests always create queued sends with `beginSend(..., true)` and
+do not exercise the racing flag or absent rpcId.
+
+## High/Medium — F3: edit-to-empty during the opt-in load is lost, and an
+## old draft version can be restored beside an idle guard
+
+`setComposerJournalDraft(..., text='')` deletes the record
+(`composer-journal.ts:527-530`). `mergeComposerJournalDrafts` overlays only
+existing records (`:551-565`), so an empty edit made during the async vault
+read is indistinguishable from "no overlay". After `loadJournalResult`
+resolves, the page restores the loaded text whenever `composerDraft` is
+empty (`NativeWorkspacePage.ets:1003-1016`); the user's delete is undone
+and stale text can return and become sendable.
+
+Related version variant: if memory pending is `unconfirmed` bound to v2
+while the vault still holds marker v1 + draft T1 (the post-send edit save
+never reached disk), reconciliation sees current draft version v1 !=
+entry.draftVersion v2 and deliberately keeps T1 (`:5995-6016`). The pending
+becomes idle, but T1 is now sendable and one tap can re-issue text already
+accepted under rpcId v1. Existing journal tests cover non-empty overlays
+only.
+
+## Low — F5: attachment wording update never applies at aboutToAppear
+
+`restoreRememberedComposerState` (`:893-907`) calls
+`composerPendingForCurrent()` while `historySessionId` is still empty
+(`:671`), so the branch that updates `unconfirmed.hadAttachments` wording
+never runs. Current `composerStatusText` reconstructs the hint from
+`pending.hadAttachments` (`:6945-6946`), so there is no visible effect
+today; other consumers would see the wrong error field.
+
+## Unverified hypothesis (needs instrumentation; not counted as a finding)
+
+Logout while a marker save is unresolved could still let the save
+continuation issue a prompt before ArkUI propagates the parent prop:
+`connectionGeneration` increments and `stage='switching'` is set
+synchronously (`:627-630`), but the captured generation in the save callback
+is the old prop; logout clears `loginTag` in `finally` after cleanup awaits
+(`:668`). `draftSafetyEpoch` is not bumped on logout. This is not proven.
+
+## Reviewer conclusion and next gate
+
+`ba2990d` is not safe to accept: F1/F4 are high-severity state-machine
+defects; F2 and F3 are additional high-severity paths not covered by the
+521-pass suite. Test-audit also flagged that most page wiring tests are
+substring/index checks and that the MF-2 state tests mirror the page rather
+than executing it. Fixes need focused regression tests, then another
+independent review before a new candidate/HAP is built.
+
+Candidate source, acceptance numbers, and the installed HAP are unchanged
+by this review. Web stays default.
+
+## 17:44 re-review of partial fix `abab13d`
+
+The original independent reviewer re-read the uncommitted D1/D2/F2 diff and
+ran `node --test tests/unit/composer-*.test.ts` (186 pass) and the full
+suite (533 pass, 0 fail, 0 skipped at that point). Verdict:
+
+- **F2 closed** by the safe exact-rpcId/exact-attempt reducer and helper
+  truth-table changes. Missing/empty rpcId still conservatively cannot
+  release a guard.
+- **D1 original sequence closed** (barrier defers a Back/second-session flush
+  snapshot while the send save is unresolved; false/reject rebuilds from
+  failed/no-marker state). Residual: when the page is disposed before both
+  an overlapping second-session send snapshot and the failed marker save
+  settle, the deferred cleanup is dropped by the `!this.disposed` gate and a
+  cold start can still show a false `unconfirmed` for A. No duplicate RPC.
+- **D2 same-live-page sequence closed**; still open when a replacement page
+  P2 recalled the guard before P1 receives accepted:true: P1 releases its
+  dead map, P2 keeps its own guard and can write it back. The initial
+  disposed release also caused a new stale-write risk; commit `abab13d`
+  adds an early `disposed` return before release/remember/flush. This makes
+  the disposed receipt a safe no-op, but does not close the cross-page gap.
+- **F3 and F5 untouched**. Tests for page wiring remain substring assertions,
+  not executed controller interleavings.
+
+This is a partial fix, not acceptance. The installed HAP and old device
+evidence remain `ba2990d`; no new build was made. MF-2 stays OPEN.

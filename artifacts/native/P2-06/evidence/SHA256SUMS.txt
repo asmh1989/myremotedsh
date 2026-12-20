@@ -215,6 +215,7 @@ d4e657f858b4475479550b64428ac5651779cd98fc1ab6f1800f96d800ce295b  p2-05-timed-r1
 b3436c0b0fcfcb8308b30962314acb351e7445c9b12f33180c37db79f98f8da6  p2-05-timed-r18-settled.png
 bbf1c8444509770a2124b6ab31baacc7a40a5b4696406124628798613a839c6f  p2-05-timed-r18-settled.xml
 ccc4195bb745706fdb706fdcda3e91cadc54bbc8d2df6412cb024922a6669fbf  p2-05-timed-r18-submit-visible.xml
+b4af5b829f1eb9cf7a8289894a860f9d3340857f81ac9bd0d989ed2c3a94496d  p2-06-anomaly-independent-audit-r25.txt
 5ffbb79acf1f64400f0256ae7824a0b0f7762529b4f4e012a52255db0ed941d9  p2-06-build-3103903.txt
 5c9b3e03bd0aaeaec6b3330ecb7f5cb2198bec72131602c8b8fc33b9ef8d454e  p2-06-build-566ec3e.txt
 0768219b53ce97d0bdabd566fcc2b09b5fa65dcdad50498d37d5cc3db2cb87cb  p2-06-build-f237.txt
@@ -244,7 +245,7 @@ cbde87e9500ac1ea1e0b627a416fe8a69bcb77cf4bce1abb130710bb1da00061  p2-06-t3-cance
 b2f51896bbc803f54769795842143617b11b584a11e9f9e7f7123fa19520f247  p2-06-t3-cancelled-card-fix-anomaly-drawer.png
 4e5a148c772da5bd9fd84db4506215b9bf22c63eb0e5e17b30a04df37fbd992c  p2-06-t3-cancelled-card-fix-anomaly-hilog.txt
 b799d87478b409cb455773fa77c57e63893dce921c7984f2b8d237eb2b8a11b1  p2-06-t3-cancelled-card-fix-anomaly-pending.xml
-b0c4f7e072c01b86ab85e6861b866463a0fe0f36d8bce7aaf16cf42751300eb3  p2-06-t3-cancelled-card-fix-current-ledger.txt
+3cce7668becd7e149a6b80d9977e4363f03ebdf58ed93b12db87435e31defbec  p2-06-t3-cancelled-card-fix-current-ledger.txt
 153b94c9fdf498a3409a7f352fab39d3df1c85c58e00124f5b8ee8b234176dc6  p2-06-t3-cancelled-card-fix-draft-r18auto1.xml
 df03d8da48f8a339c61cb73fb0fe4c2ec4fb10bd917b78999931481f5b79d6f4  p2-06-t3-cancelled-card-fix-list-after-back.xml
 a17eb171be385d3749983ece1b406af947c1bed1dd67ba51dde90fa813ab9b90  p2-06-t3-cancelled-card-fix-pending.xml

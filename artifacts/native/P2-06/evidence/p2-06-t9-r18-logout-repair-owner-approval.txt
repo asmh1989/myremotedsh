@@ -1,0 +1,1 @@
+{"decision":"allow","result":"approved","matchedCode":"GEUGHTBQ","authority":"http://2.0.1.2:3093"}

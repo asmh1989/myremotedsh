@@ -39,6 +39,7 @@ import {
   isPromptContentSubmittable,
   isReceiptRetired,
   isSafeReceiptId,
+  markAllUploadingDraftsFailed,
   markDraftUploadFailed,
   markDraftUploadReady,
   maxUploadImageBytes,
@@ -1135,6 +1136,52 @@ test('reducer: removal retires only ready/sending receipts; upload-failed drafts
   // a fresh draft cannot bind a retired receipt
   const fresh = addUploadingDraft(removed, draftInput('draft-2'));
   assert.equal(markDraftUploadReady(fresh, 'draft-2', { receiptId: 'receipt-1', storedBytes: 1 }), fresh);
+});
+
+test('reducer: auth loss makes every still-uploading draft retryable and leaves settled drafts alone', () => {
+  let mixed = addUploadingDraft(emptyAttachmentDraftState(), draftInput('uploading-file'));
+  mixed = addUploadingDraft(mixed, draftInput('uploading-image', {
+    kind: 'image', name: 'pic.png', mediaType: 'image/png', bytes: 12,
+  }));
+  mixed = addUploadingDraft(mixed, draftInput('ready-file'));
+  mixed = markDraftUploadReady(mixed, 'ready-file', {
+    receiptId: 'receipt-ready', storedBytes: 10,
+  });
+  mixed = addUploadingDraft(mixed, draftInput('sending-draft'));
+  mixed = markDraftUploadReady(mixed, 'sending-draft', {
+    receiptId: 'receipt-sending', storedBytes: 10,
+  });
+  mixed = beginSendingDrafts(mixed, 'session-1', ['sending-draft']);
+  mixed = addUploadingDraft(mixed, draftInput('failed-draft'));
+  mixed = markDraftUploadFailed(mixed, 'failed-draft', 'upload', '已有失败');
+  const before = JSON.parse(JSON.stringify(mixed));
+
+  const stopped = markAllUploadingDraftsFailed(
+    mixed, 'auth-cancelled', '登录或权限已失效，本机已停止该附件上传；草稿已保留。');
+  assert.equal(stopped.drafts.length, 5);
+  for (const id of ['uploading-image', 'uploading-file']) {
+    const draft = draftOf(stopped, id);
+    assert.equal(draft.status, 'upload-failed');
+    assert.equal(draft.reason, 'auth-cancelled');
+    assert.equal(draft.message, '登录或权限已失效，本机已停止该附件上传；草稿已保留。');
+    assert.equal(draft.receiptId, '');
+    assert.equal(draft.storedBytes, 0);
+    assert.equal(canBeginSendingDrafts(stopped, 'session-1', [id]), false);
+    assert.equal(resetUploadFailedDraft(stopped, id) !== stopped, true);
+  }
+  assert.equal(draftOf(stopped, 'uploading-image').name, 'pic.png');
+  assert.equal(draftOf(stopped, 'uploading-image').mediaType, 'image/png');
+  assert.equal(draftOf(stopped, 'uploading-image').bytes, 12);
+  assert.equal(draftOf(stopped, 'uploading-file').bytes, 10);
+  assert.equal(draftOf(stopped, 'sending-draft').status, 'sending');
+  assert.equal(draftOf(stopped, 'sending-draft').receiptId, 'receipt-sending');
+  assert.equal(draftOf(stopped, 'ready-file').status, 'ready');
+  assert.equal(draftOf(stopped, 'ready-file').receiptId, 'receipt-ready');
+  assert.equal(draftOf(stopped, 'failed-draft').status, 'upload-failed');
+  assert.equal(draftOf(stopped, 'failed-draft').message, '已有失败');
+  assert.equal(draftOf(stopped, 'uploading-file').status, 'upload-failed');
+  assert.deepEqual(JSON.parse(JSON.stringify(mixed)), before, 'input state is not mutated');
+  assert.equal(markAllUploadingDraftsFailed(stopped, 'auth-cancelled', 'ignored'), stopped);
 });
 
 test('reducer helpers never mutate the input state arrays or objects', () => {

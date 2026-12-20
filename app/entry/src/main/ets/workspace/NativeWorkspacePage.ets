@@ -269,6 +269,7 @@ import {
   isPromptContentSubmittable,
   markDraftUploadFailed,
   markDraftUploadReady,
+  markAllUploadingDraftsFailed,
   parseBinaryUploadResponse,
   parseImageLimitsProjection,
   removeAttachmentDraft,
@@ -299,6 +300,8 @@ import {
   attachmentDraftsOfKind,
   attachmentReadyIds,
   attachmentSendBlockReason,
+  attachmentUploadRemoveNotice,
+  composerDraftMatchesReconciledSend,
   imageLimitsEntryFor,
   imageLimitsReadApplied,
   imageLimitsReadFailed,
@@ -1527,6 +1530,13 @@ export struct NativeWorkspacePage {
       // An auth loss cancels/freezes all in-flight image requests; their late
       // results must not re-enable or mutate the composer on the auth screen.
       this.cancelAllAttachmentUploads();
+      // Cancelling a handle only discards its late result. Without an explicit
+      // failed state, every other in-flight draft stays "uploading" forever
+      // (no retry button, send blocked) after a 403 recovery returns to the
+      // list. Keep the source bytes and make all of them retryable instead.
+      this.attachmentDrafts = markAllUploadingDraftsFailed(
+        this.attachmentDrafts, 'auth-cancelled',
+        '登录或权限已失效，本机已停止该附件上传；草稿已保留，重新校验成功后请点“重新上传”。');
       this.attachmentPickToken += 1;
       this.attachmentPicking = false;
       this.attachmentFilePicking = false;
@@ -5762,6 +5772,7 @@ export struct NativeWorkspacePage {
       }
       const phaseBefore: string = entry.phase;
       const sentBefore: string = entry.sentText;
+      const draftStillMatches: boolean = composerDraftMatchesReconciledSend(sentBefore, this.composerDraft);
       this.composerPending = reconcileSentRpcId(this.composerPending, sessionId, entry.requestId);
       // Persisted user/message for this exact rpcId proves the attempt was
       // accepted. Retire only the attachment ids snapshotted for that attempt;
@@ -5770,17 +5781,21 @@ export struct NativeWorkspacePage {
       if (attemptIds.length > 0) {
         this.attachmentDrafts = settleDraftsAccepted(this.attachmentDrafts, attemptIds);
       }
+      // The persisted human user/message with this exact rpcId proves the
+      // prompt was accepted, regardless of whether its HTTP receipt already
+      // arrived. Clear the preserved text even when reconciliation beats a
+      // still-posting/accepted callback; otherwise that late callback becomes
+      // a no-op and the same text could be sent again under a new requestId.
+      // Only the exact sent text (or the whitespace of an attachment-only
+      // message) is cleared, so a later user edit is never discarded.
+      if (draftStillMatches) {
+        this.composerDraft = '';
+        this.composerImePreviewActive = false;
+        this.composerDrafts = setSessionDraft(this.composerDrafts, sessionId, '');
+        this.flushPersistedDrafts();
+      }
       if (phaseBefore === 'failed' || phaseBefore === 'uncertain') {
-        // The Host actually persisted a prompt whose rpc outcome was failed /
-        // uncertain: keep the old confirmation note and clear the preserved
-        // draft only when it still is exactly the text that was sent.
         this.composerNotice = '已回读确认：消息已受理（未重复发送）。';
-        if (this.composerDraft === sentBefore) {
-          this.composerDraft = '';
-          this.composerImePreviewActive = false;
-          this.composerDrafts = setSessionDraft(this.composerDrafts, sessionId, '');
-          this.flushPersistedDrafts();
-        }
       }
     }
     // Stop is confirmed only by a real Host turn/end whose seq is newer than
@@ -7105,7 +7120,7 @@ export struct NativeWorkspacePage {
     this.deactivateAttachmentUpload(draftId);
     this.removeAttachmentSource(draftId);
     this.attachmentDrafts = removeAttachmentDraft(this.attachmentDrafts, draftId);
-    this.attachmentNotice = '';
+    this.attachmentNotice = attachmentUploadRemoveNotice(draft);
   }
 
   private attachmentSourceBytes(draftId: string): Uint8Array | null {

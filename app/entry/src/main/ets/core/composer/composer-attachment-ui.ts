@@ -286,6 +286,38 @@ export function attachmentDraftCanRetry(draft: AttachmentDraft): boolean {
 }
 
 /**
+ * Whether the visible draft is still exactly what a now-reconciled prompt
+ * attempt carried. The pending machine stores a non-blank sentinel for an
+ * attachment-only prompt; any whitespace-only visible draft is that message's
+ * text. For ordinary text the match must be literal: a user edit must never
+ * be erased by an older rpcId confirmation. Callers use this before clearing
+ * the visible/stored text after positive user/message reconciliation,
+ * including when that reconciliation beats the HTTP accepted receipt.
+ */
+export function composerDraftMatchesReconciledSend(sentText: string, currentDraft: string): boolean {
+  if (sentText === ATTACHMENT_ONLY_SENT_TEXT) {
+    return currentDraft.trim().length === 0;
+  }
+  return sentText.length > 0 && currentDraft === sentText;
+}
+
+/**
+ * Removing an uploading draft stops the local request and invalidates every
+ * late result, but the Host may already have received enough bytes to store
+ * the object before its response arrives. Say that explicitly: local removal
+ * is not a Host delete, and it must not imply that the message was sent.
+ * Removing any other status keeps the existing quiet tray behavior.
+ */
+export function attachmentUploadRemoveNotice(draft: AttachmentDraft): string {
+  if (draft.status !== 'uploading') {
+    return '';
+  }
+  const noun: string = attachmentDraftKindLabel(draft);
+  return '已停止该' + noun + '的本地上传并移除草稿；Host 可能已保存该' + noun
+    + '的副本，但不会自动发送。移除只清理本地草稿，不等于删除 Host 文件。';
+}
+
+/**
  * Explicit refusal for opening the image picker. Missing/unavailable limits
  * is a hard stop, not a fallback to HOST_DEFAULT_IMAGE_LIMITS.
  */

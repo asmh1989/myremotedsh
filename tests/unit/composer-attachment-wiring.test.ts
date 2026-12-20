@@ -124,6 +124,15 @@ test('P2-04 attachment UI: send uses receipt content + text builder and settles 
   const reconcile: string = methodBody(page, 'private refreshComposerAfterRecords(): void {');
   assert.ok(reconcile.includes('const attemptIds: string[] = this.takeAttachmentAttempt(sessionId, entry.requestId);'));
   assert.ok(reconcile.includes('settleDraftsAccepted(this.attachmentDrafts, attemptIds)'));
+  assert.ok(reconcile.includes('const draftStillMatches: boolean = composerDraftMatchesReconciledSend(sentBefore, this.composerDraft);'));
+  const clearAt: number = reconcile.indexOf('if (draftStillMatches) {');
+  const failedNoteAt: number = reconcile.indexOf("if (phaseBefore === 'failed' || phaseBefore === 'uncertain') {");
+  assert.ok(clearAt >= 0 && failedNoteAt > clearAt,
+    'rpcId reconciliation must clear a matching draft before the phase-specific note');
+  const clearBlock: string = reconcile.slice(clearAt, failedNoteAt);
+  assert.ok(clearBlock.includes('this.composerDraft = \'\''));
+  assert.ok(clearBlock.includes("this.composerDrafts = setSessionDraft(this.composerDrafts, sessionId, '');"));
+  assert.ok(clearBlock.includes('this.flushPersistedDrafts();'));
   const attemptStore: string = methodBody(page, 'private takeAttachmentAttempt(sessionId: string, requestId: string): string[] {');
   assert.ok(attemptStore.includes('attempt.sessionId === sessionId && attempt.requestId === requestId'));
 });
@@ -199,6 +208,8 @@ test('P2-04 attachment UI: explicit retry, removal cancel, logout/dispose cleanu
   assert.ok(remove.includes('this.removeAttachmentSource(draftId)'));
   assert.ok(remove.includes('removeAttachmentDraft(this.attachmentDrafts, draftId)'));
   assert.ok(remove.includes('draft.sessionId !== this.historySessionId'));
+  assert.ok(remove.includes('attachmentUploadRemoveNotice(draft)'));
+  assert.ok(remove.includes('this.attachmentNotice = attachmentUploadRemoveNotice(draft)'));
   const deactivate: string = methodBody(page, 'private deactivateAttachmentUpload(draftId: string): void {');
   assert.ok(deactivate.includes('handle.active = false'));
   assert.ok(deactivate.includes('handle.token.cancel()'));
@@ -212,6 +223,10 @@ test('P2-04 attachment UI: explicit retry, removal cancel, logout/dispose cleanu
   assert.ok(disappear.includes('this.attachmentLimits = []'));
   const auth: string = methodBody(page, 'private handleAuthOutcome(outcome: RpcCallOutcome): void {');
   assert.ok(auth.includes('this.cancelAllAttachmentUploads()'));
+  assert.ok(auth.includes('this.attachmentDrafts = markAllUploadingDraftsFailed('));
+  assert.ok(auth.includes("'auth-cancelled'"));
+  assert.ok(auth.indexOf('markAllUploadingDraftsFailed(') > auth.indexOf('this.cancelAllAttachmentUploads()'),
+    'cancel the transport handles before putting every uploading draft into its retryable failed state');
   assert.ok(auth.includes('this.attachmentPickToken += 1'));
 });
 

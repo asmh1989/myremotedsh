@@ -1686,6 +1686,40 @@ export function markDraftUploadFailed(
 }
 
 /**
+ * Stop every draft that is still uploading without inventing a receipt or a
+ * success. Used when authentication is lost while several uploads are in
+ * flight: the caller cancels their handles first, then this puts every still-
+ * uploading draft into the explicit, retryable upload-failed state. The
+ * caller keeps the original local bytes so the normal 重新上传 control can
+ * start a fresh request after re-authentication. Ready/sending/failed drafts
+ * and retired receipts are untouched.
+ */
+export function markAllUploadingDraftsFailed(
+  state: AttachmentDraftState,
+  reason: string,
+  message: string,
+): AttachmentDraftState {
+  const drafts: AttachmentDraft[] = state.drafts.slice();
+  let changed: boolean = false;
+  for (let index: number = 0; index < drafts.length; index++) {
+    const draft: AttachmentDraft = drafts[index];
+    if (draft.status !== 'uploading') {
+      continue;
+    }
+    changed = true;
+    drafts[index] = {
+      id: draft.id, sessionId: draft.sessionId, kind: draft.kind, name: draft.name,
+      mediaType: draft.mediaType, bytes: draft.bytes, storedBytes: 0, receiptId: '',
+      status: 'upload-failed', reason: reason, message: message,
+    };
+  }
+  if (!changed) {
+    return state;
+  }
+  return { drafts: drafts, retiredReceipts: state.retiredReceipts.slice() };
+}
+
+/**
  * Remove one draft. A ready/sending draft's receipt is retired first so a
  * stale copy of the draft cannot attach it to another prompt later. Removing
  * an uploading draft only forgets it (the caller must abort its transport

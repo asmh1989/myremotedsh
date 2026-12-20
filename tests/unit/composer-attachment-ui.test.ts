@@ -18,6 +18,8 @@ import {
   attachmentDraftsOfKind,
   attachmentReadyIds,
   attachmentSendBlockReason,
+  attachmentUploadRemoveNotice,
+  composerDraftMatchesReconciledSend,
   emptySessionImageLimits,
   imageLimitsEntryFor,
   imageLimitsReadApplied,
@@ -51,6 +53,7 @@ import {
   emptyComposerPendingMap,
   markDraftEdited,
   markSendOutcome,
+  reconcileSentRpcId,
 } from '../../app/entry/src/main/ets/core/composer/composer-pending.ts';
 
 const LIMITS: ImageLimitsView = {
@@ -290,6 +293,55 @@ test('local file memory-safety constants are bounded and separate from Host imag
   assert.equal(LIMITS.maxImagesPerMessage, 2);
   assert.equal(LIMITS.maxImageBytes, 50 * 1024 * 1024);
   assert.equal(LIMITS.maxMessageImageBytes, 60 * 1024 * 1024);
+});
+
+test('removing an uploading draft states that Host may still have saved the object', () => {
+  const uploadingFile: AttachmentDraft = addUploadingDraft(emptyAttachmentDraftState(), {
+    id: 'uploading-file', sessionId: 'session-a', kind: 'file', name: 'notes.txt', mediaType: '', bytes: 10,
+  }).drafts[0];
+  const uploadingImage: AttachmentDraft = addUploadingDraft(emptyAttachmentDraftState(), {
+    id: 'uploading-image', sessionId: 'session-a', kind: 'image', name: 'shot.png',
+    mediaType: 'image/png', bytes: 10,
+  }).drafts[0];
+  const fileCopy: string = attachmentUploadRemoveNotice(uploadingFile);
+  assert.ok(fileCopy.includes('已停止该文件的本地上传并移除草稿'));
+  assert.ok(fileCopy.includes('Host 可能已保存该文件的副本'));
+  assert.ok(fileCopy.includes('不会自动发送'));
+  assert.ok(fileCopy.includes('不等于删除 Host 文件'));
+  const imageCopy: string = attachmentUploadRemoveNotice(uploadingImage);
+  assert.ok(imageCopy.includes('已停止该图片的本地上传并移除草稿'));
+  assert.ok(imageCopy.includes('Host 可能已保存该图片的副本'));
+  // Only an in-flight upload needs the warning; a settled draft removal stays quiet.
+  assert.equal(attachmentUploadRemoveNotice(readyDraft('ready-image')), '');
+  assert.equal(attachmentUploadRemoveNotice(readyFileDraft('ready-file')), '');
+  const failedState: AttachmentDraftState = markDraftUploadFailed(
+    addUploadingDraft(emptyAttachmentDraftState(), {
+      id: 'failed-file', sessionId: 'session-a', kind: 'file', name: 'failed.txt', mediaType: '', bytes: 10,
+    }), 'failed-file', 'upload', '上传失败',
+  );
+  assert.equal(attachmentUploadRemoveNotice(failedState.drafts[0]), '');
+});
+
+test('rpcId reconciliation can clear the draft before its late accepted callback arrives', () => {
+  assert.equal(composerDraftMatchesReconciledSend('same text', 'same text'), true);
+  assert.equal(composerDraftMatchesReconciledSend('same text', 'same text '), false);
+  assert.equal(composerDraftMatchesReconciledSend('same text', 'edited'), false);
+  assert.equal(composerDraftMatchesReconciledSend('', ''), false);
+  assert.equal(composerDraftMatchesReconciledSend(ATTACHMENT_ONLY_SENT_TEXT, ''), true);
+  assert.equal(composerDraftMatchesReconciledSend(ATTACHMENT_ONLY_SENT_TEXT, '  \n'), true);
+  assert.equal(composerDraftMatchesReconciledSend(ATTACHMENT_ONLY_SENT_TEXT, 'new text'), false);
+
+  // The pure pending machine releases on the persisted rpcId and then ignores
+  // the late HTTP accepted receipt. The page must clear the matching visible
+  // draft in the same reconciliation step or it would become sendable again.
+  let pending = beginSend(emptyComposerPendingMap(), 'session-a', 'request-race', 'same text', false);
+  pending = reconcileSentRpcId(pending, 'session-a', 'request-race');
+  assert.equal(composerStateFor(pending, 'session-a').phase, 'idle');
+  assert.equal(canSendForSession(composerStateFor(pending, 'session-a'), 'same text'), true);
+  assert.equal(markSendOutcome(pending, 'session-a', 'request-race', 1, 'accepted'), pending,
+    'late accepted cannot find the already-reconciled posting attempt');
+  assert.equal(composerDraftMatchesReconciledSend('same text', 'same text'), true,
+    'the page has the match it needs to clear the draft before the late callback');
 });
 
 test('local file usage counts every kind:file draft across all sessions and statuses, never images', () => {

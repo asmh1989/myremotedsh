@@ -1,6 +1,8 @@
 import { SessionEventRecord } from '../core/protocol/history';
 import {
   ApprovalTarget,
+  CONTINUED_QUESTIONS_TEXT,
+  ContinuedQuestionEntry,
   EMPTY_INTERACTION,
   INTERACTION_CANCELLED_TEXT,
   INTERACTION_MISSING_TARGET_REASON,
@@ -17,9 +19,13 @@ import {
   approvalTargetFromRecords,
   approvalTitle,
   canSubmitInteraction,
+  continuedQuestionToInteractionEntry,
   encodeQuestionAnswer,
+  formatInteractionRemaining,
   interactionCardRenderKey,
   interactionCardTargetRenderKey,
+  interactionRemainingMs,
+  interactionWaitCallId,
   interactionsForSession,
   isApprovalIntentQuestion,
   isApprovalTargetConfirmed,
@@ -74,10 +80,15 @@ export struct InteractionPromptView {
   @Prop channelState: string = 'off';
   @Prop channelMessage: string = '';
   @Prop otherCount: number = 0;
+  @Prop continued: ContinuedQuestionEntry[] = [];
+  @Prop continuedNotice: string = '';
   onApprove: (eventId: string) => void = (eventId: string) => {};
   onReject: (eventId: string) => void = (eventId: string) => {};
   onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => void =
     (eventId: string, answer: RemoteQuestionAnswerValue) => {};
+  onContinuedAnswer: (callId: string, answer: RemoteQuestionAnswerValue) => void =
+    (callId: string, answer: RemoteQuestionAnswerValue) => {};
+  onHoldTimeout: (eventId: string) => void = (eventId: string) => {};
   onSwitchToWeb: () => void = () => {};
   onReconnect: () => void = () => {};
   // Child cards hold their live drafts in @State. The ForEach key below
@@ -86,8 +97,69 @@ export struct InteractionPromptView {
   // user's question drafts on the rebuilt card.
   private draftCache: CachedQuestionDraft[] = [];
 
+  private continuedCardsForSession(): RemoteInteractionEntry[] {
+    const out: RemoteInteractionEntry[] = [];
+    if (this.sessionId.length === 0) {
+      return out;
+    }
+    for (let index = 0; index < this.continued.length; index++) {
+      const entry: ContinuedQuestionEntry = this.continued[index];
+      if (entry.agentId !== this.sessionId) {
+        continue;
+      }
+      out.push(continuedQuestionToInteractionEntry(entry));
+    }
+    return out;
+  }
+
+  /**
+   * Live cards plus projection-derived continued question cards. A callId is
+   * never shown twice: while the live waterfall is still pending/sending the
+   * live card wins; once it is closed (cancelled/submitted/...) the continued
+   * card takes over. The continued card is still only answerable through
+   * `userQuestions/answer` because its synthetic entry has continuedCallId.
+   */
   private cards(): RemoteInteractionEntry[] {
-    return interactionsForSession(this.interactions, this.sessionId);
+    const live: RemoteInteractionEntry[] = interactionsForSession(this.interactions, this.sessionId);
+    const continued: RemoteInteractionEntry[] = this.continuedCardsForSession();
+    if (continued.length === 0) {
+      return live;
+    }
+    const showLive: RemoteInteractionEntry[] = [];
+    for (let index = 0; index < live.length; index++) {
+      const entry: RemoteInteractionEntry = live[index];
+      const callId: string = interactionWaitCallId(entry);
+      let hasContinued: boolean = false;
+      for (let c = 0; c < continued.length; c++) {
+        if (callId.length > 0 && continued[c].continuedCallId === callId) {
+          hasContinued = true;
+        }
+      }
+      if (!hasContinued) {
+        showLive.push(entry);
+        continue;
+      }
+      if (entry.phase === 'pending' || entry.phase === 'sending') {
+        showLive.push(entry);
+      }
+    }
+    const shown: RemoteInteractionEntry[] = [];
+    for (let c = 0; c < continued.length; c++) {
+      const continuedEntry: RemoteInteractionEntry = continued[c];
+      const callId: string = continuedEntry.continuedCallId;
+      let suppressed: boolean = false;
+      for (let index = 0; index < live.length; index++) {
+        const liveEntry: RemoteInteractionEntry = live[index];
+        if (callId.length > 0 && interactionWaitCallId(liveEntry) === callId
+          && (liveEntry.phase === 'pending' || liveEntry.phase === 'sending')) {
+          suppressed = true;
+        }
+      }
+      if (!suppressed) {
+        shown.push(continuedEntry);
+      }
+    }
+    return showLive.concat(shown);
   }
 
   private cardKey(entry: RemoteInteractionEntry): string {
@@ -195,6 +267,18 @@ export struct InteractionPromptView {
           .borderRadius(10)
           .border({ width: 1, color: $r('app.color.border') })
       }
+      if (this.continuedNotice.length > 0) {
+        Text(this.continuedNotice)
+          .id('interaction-continued-notice')
+          .fontSize(TYPE_CAPTION_SM.size)
+          .fontColor($r('app.color.warning'))
+          .lineHeight(18)
+          .width('100%')
+          .padding(10)
+          .backgroundColor($r('app.color.warning_bg'))
+          .borderRadius(10)
+          .border({ width: 1, color: $r('app.color.warning_border') })
+      }
       ForEach(this.cards(), (entry: RemoteInteractionEntry) => {
         if (entry.kind === 'approval') {
           ApprovalPromptCard({
@@ -219,6 +303,12 @@ export struct InteractionPromptView {
             },
             onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => {
               this.onAnswer(eventId, answer);
+            },
+            onContinuedAnswer: (callId: string, answer: RemoteQuestionAnswerValue) => {
+              this.onContinuedAnswer(callId, answer);
+            },
+            onHoldTimeout: (eventId: string) => {
+              this.onHoldTimeout(eventId);
             },
             onSwitchToWeb: () => {
               this.onSwitchToWeb();
@@ -645,9 +735,15 @@ struct QuestionPromptCard {
   @Prop entry: RemoteInteractionEntry = EMPTY_INTERACTION;
   @Prop initialDrafts: QuestionDraftState[] = [];
   @State drafts: QuestionDraftState[] = [];
+  /** Local clock used only for the countdown Text (never part of the ForEach key). */
+  @State nowMs: number = 0;
+  private countdownTimer: number = -1;
   onDraftChanged: (draft: QuestionDraftState) => void = (draft: QuestionDraftState) => {};
   onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => void =
     (eventId: string, answer: RemoteQuestionAnswerValue) => {};
+  onContinuedAnswer: (callId: string, answer: RemoteQuestionAnswerValue) => void =
+    (callId: string, answer: RemoteQuestionAnswerValue) => {};
+  onHoldTimeout: (eventId: string) => void = (eventId: string) => {};
   onSwitchToWeb: () => void = () => {};
 
   aboutToAppear(): void {
@@ -662,6 +758,46 @@ struct QuestionPromptCard {
       });
     }
     this.drafts = restored;
+    this.nowMs = Date.now();
+    this.syncCountdownTimer();
+  }
+
+  aboutToDisappear(): void {
+    this.stopCountdownTimer();
+  }
+
+  private countdownRunning(): boolean {
+    return (this.entry.timerKind === 'wait' || this.entry.timerKind === 'timeout')
+      && this.entry.timerState === 'active' && this.entry.deadlineAt > 0;
+  }
+
+  private syncCountdownTimer(): void {
+    if (!this.countdownRunning()) {
+      this.stopCountdownTimer();
+      return;
+    }
+    this.nowMs = Date.now();
+    if (this.countdownTimer !== -1) {
+      return;
+    }
+    this.countdownTimer = setInterval(() => {
+      this.nowMs = Date.now();
+    }, 500);
+  }
+
+  private stopCountdownTimer(): void {
+    if (this.countdownTimer !== -1) {
+      clearInterval(this.countdownTimer);
+      this.countdownTimer = -1;
+    }
+  }
+
+  private remainingText(): string {
+    if (!this.countdownRunning()) {
+      return '';
+    }
+    const now: number = this.nowMs > 0 ? this.nowMs : Date.now();
+    return formatInteractionRemaining(interactionRemainingMs(this.entry.deadlineAt, now));
   }
 
   private request(): RemoteQuestionRequest | null {
@@ -680,6 +816,11 @@ struct QuestionPromptCard {
   }
 
   private canAct(): boolean {
+    if (this.entry.timerState === 'expired') {
+      // Host wait deadline reached (or a blocking timeout expired): never answer
+      // through the ordinary path again.
+      return false;
+    }
     return canSubmitInteraction(this.entry);
   }
 
@@ -766,6 +907,16 @@ struct QuestionPromptCard {
     return this.canAct() && this.allComplete();
   }
 
+  /** Only a live blocking-timeout question can be put on hold, by explicit tap. */
+  private canHold(): boolean {
+    if (this.entry.continuedCallId.length > 0) {
+      return false;
+    }
+    const request: RemoteQuestionRequest | null = this.request();
+    return this.entry.phase === 'pending' && request !== null && request.timeout !== null
+      && this.entry.timerKind === 'timeout' && this.entry.timerState === 'active';
+  }
+
   private questionHeadline(question: RemoteQuestionItem): string {
     const intent = question.intent;
     if (intent !== null && intent.known && intent.kind === 'approval' && intent.displayQuestion !== null) {
@@ -797,22 +948,82 @@ struct QuestionPromptCard {
   }
 
   private timingNote(): string {
+    if (this.entry.continuedCallId.length > 0) {
+      return CONTINUED_QUESTIONS_TEXT + ' 成功提交后仍要等 session/projections 的 continued 结算。';
+    }
     const request: RemoteQuestionRequest | null = this.request();
     if (request === null) {
       return '';
     }
+    if (this.entry.timerKind === 'wait') {
+      if (this.entry.timerState === 'opening') {
+        return '正在连接 Host 的 timed 等待（attachWait），以暂停 Host 计时；收到首帧前仍可能超时。';
+      }
+      if (this.entry.timerState === 'active') {
+        return '已挂接 Host 的 timed 等待（attachWait 已暂停 Host 计时）。剩余 ' + this.remainingText()
+          + '；到 0 仍未作答，会向 Host 发送一次“超时未答”（ASK_TIMED_OUT），之后不能作答。';
+      }
+      if (this.entry.timerState === 'expired') {
+        return '本机保持的等待截止已到：已按超时处理并向 Host 发送一次 ASK_TIMED_OUT；此卡不能再作答。';
+      }
+      if (this.entry.timerState === 'lost') {
+        return 'Host 的 timed 等待计时流已结束或不可用（attachWait）；不再由本机计时，等待 Host 撤销或重投。';
+      }
+    }
+    if (this.entry.timerKind === 'timeout') {
+      if (this.entry.timerState === 'opening') {
+        return '正在读取 Host 的阻塞截止时间（watchTimeout；只观察，不会暂停计时）…';
+      }
+      if (this.entry.timerState === 'active') {
+        return 'Host 的阻塞截止时间还剩 ' + this.remainingText()
+          + '（watchTimeout 只观察，不会暂停计时）。到点由 Host 撤销；本机不会发送 $events/result。';
+      }
+      if (this.entry.timerState === 'held') {
+        return '已保持等待：Host 已永久取消该阻塞截止（holdTimeout）。仍可正常作答。';
+      }
+      if (this.entry.timerState === 'expired') {
+        return 'Host 的阻塞截止时间已到，正在等待 Host 撤销（cancel）；本机不会发送 $events/result，也不再作答。';
+      }
+      if (this.entry.timerState === 'lost') {
+        return 'Host 截止时间的观察流已结束或不可用（watchTimeout）；到点仍由 Host 撤销，本机不会自行发结果。';
+      }
+    }
     if (request.wait !== null) {
       return request.wait.timed
-        ? 'Host 标记了 timed 等待（wait.timed）：本版本未挂接 attachWait，不会暂停 Host 计时；可能被 Host 超时撤销。'
+        ? 'Host 标记了 timed 等待（wait.timed）：当前未持有 attachWait（不在当前会话/历史页），Host 计时未暂停。'
         : 'Host 标记了 wait 等待：本版本不会占用/暂停 Host 计时。';
     }
     if (request.timeout !== null) {
-      return 'Host 带截止时间（timeout）：本版本未实现 watchTimeout 倒计时/保持等待；到点由 Host 撤销（cancel 帧）。';
+      return 'Host 带截止时间（timeout）：尚未收到 watchTimeout 的剩余时间；到点由 Host 撤销，本机不自行发结果。';
     }
     return '';
   }
 
   private phaseLabel(): string {
+    if (this.entry.phase === 'queued') {
+      return '已交给 Agent，等待确认/生效';
+    }
+    if (this.entry.phase === 'unavailable') {
+      return '当前不能回答';
+    }
+    if (this.entry.timerKind === 'wait' && this.entry.timerState === 'expired') {
+      if (this.entry.phase === 'submitted') {
+        return '已超时，已通知 Host';
+      }
+      if (this.entry.phase === 'error') {
+        return '超时通知失败';
+      }
+      if (this.entry.phase === 'sending') {
+        return '已超时，正在通知 Host…';
+      }
+      if (this.entry.phase === 'pending') {
+        return '已超时';
+      }
+    }
+    if (this.entry.timerKind === 'timeout' && this.entry.timerState === 'expired'
+      && this.entry.phase === 'pending') {
+      return 'Host 截止时间已到';
+    }
     if (this.entry.phase === 'pending') {
       return '等待回答';
     }
@@ -835,6 +1046,25 @@ struct QuestionPromptCard {
   }
 
   private phaseNote(): string {
+    if (this.entry.continuedCallId.length > 0) {
+      if (this.entry.phase === 'sending') {
+        return '正在提交回答（userQuestions/answer），请稍候…';
+      }
+      if (this.entry.phase === 'queued') {
+        return this.entry.errorText.length > 0
+          ? this.entry.errorText : '已交给 Agent，等待确认/生效；不会重复提交。';
+      }
+      if (this.entry.phase === 'unavailable') {
+        return this.entry.errorText.length > 0 ? this.entry.errorText : '当前不能回答；正在重新读取投影。';
+      }
+      if (this.entry.phase === 'error') {
+        return this.entry.errorText;
+      }
+      if (this.entry.phase === 'pending' && this.entry.errorText.length > 0) {
+        return this.entry.errorText;
+      }
+      return '';
+    }
     if (this.entry.phase === 'sending') {
       return '正在提交回答，请稍候…';
     }
@@ -857,7 +1087,8 @@ struct QuestionPromptCard {
     if (this.entry.phase === 'cancelled' || this.entry.phase === 'error') {
       return $r('app.color.error');
     }
-    if (this.entry.phase === 'submitted' || this.entry.phase === 'sending') {
+    if (this.entry.phase === 'submitted' || this.entry.phase === 'sending'
+      || this.entry.phase === 'queued') {
       return $r('app.color.brand_text');
     }
     return $r('app.color.warning');
@@ -867,7 +1098,8 @@ struct QuestionPromptCard {
     if (this.entry.phase === 'cancelled' || this.entry.phase === 'error') {
       return $r('app.color.error_bg');
     }
-    if (this.entry.phase === 'submitted' || this.entry.phase === 'sending') {
+    if (this.entry.phase === 'submitted' || this.entry.phase === 'sending'
+      || this.entry.phase === 'queued') {
       return $r('app.color.brand_tint');
     }
     return $r('app.color.warning_bg');
@@ -937,6 +1169,11 @@ struct QuestionPromptCard {
     if (answer === null) {
       return;
     }
+    if (this.entry.continuedCallId.length > 0) {
+      // Projection-derived continued questions NEVER go through $events/result.
+      this.onContinuedAnswer(this.entry.continuedCallId, answer);
+      return;
+    }
     this.onAnswer(this.entry.eventId, answer);
   }
 
@@ -967,6 +1204,27 @@ struct QuestionPromptCard {
           .padding(8)
           .backgroundColor($r('app.color.warning_bg'))
           .borderRadius(8)
+      }
+
+      if (this.canHold()) {
+        Button({ type: ButtonType.Capsule, stateEffect: true }) {
+          Text('保持等待（不再超时）')
+            .fontSize(TYPE_SUBTITLE.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+        }
+        .id('interaction-hold-' + this.entry.eventId)
+        .width('100%')
+        .height(TOUCH.buttonSecondary)
+        .padding(0)
+        .backgroundColor($r('app.color.brand_tint'))
+        .border({ width: 1, color: $r('app.color.brand_border') })
+        .accessibilityText('保持等待：让 Host 永久取消该阻塞问题的截止时间；不会替用户作答')
+        .onClick(() => {
+          if (this.canHold()) {
+            this.onHoldTimeout(this.entry.eventId);
+          }
+        })
       }
 
       ForEach(this.questions(), (question: RemoteQuestionItem) => {

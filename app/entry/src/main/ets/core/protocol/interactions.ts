@@ -1730,6 +1730,54 @@ export function interactionsForSession(
   return cards;
 }
 
+/**
+ * ArkUI ForEach skips regenerating an item whose key is unchanged, even when
+ * the item's @Prop fields changed. Every field that can change an interaction
+ * card's UI must therefore be part of its render key: eventId + clientId
+ * (Host generation) + phase (pending/sending/submitted/error/cancelled/
+ * disconnected/unsupported) + acknowledged + retryable + errorCode (plus kind
+ * and diagnostic text for completeness).
+ */
+export function interactionCardRenderKey(entry: RemoteInteractionEntry): string {
+  return JSON.stringify([
+    entry.eventId,
+    entry.clientId,
+    entry.kind,
+    entry.phase,
+    entry.acknowledged,
+    entry.retryable,
+    entry.errorCode,
+    entry.errorText,
+  ]);
+}
+
+/**
+ * Records-dependent part of an approval card's render key. The approval
+ * target is correlated lazily from the loaded session history, so loading a
+ * matching tool/call (or the target changing) must rebuild the card too.
+ * Question / unsupported cards are unaffected by history and return ''.
+ */
+export function interactionCardTargetRenderKey(
+  entry: RemoteInteractionEntry,
+  records: SessionEventRecord[],
+): string {
+  if (entry.kind !== 'approval' || entry.approval === null) {
+    return '';
+  }
+  const request: RemoteApprovalRequest = entry.approval;
+  if (request.callId.length === 0) {
+    return 'no-call-id';
+  }
+  const target: ApprovalTarget | null = approvalTargetFromRecords(records, request.callId);
+  if (target === null) {
+    return 'no-target';
+  }
+  if (!target.hasTarget) {
+    return 'no-command:' + target.toolName;
+  }
+  return 'target:' + target.toolName + ':' + target.command;
+}
+
 /** Empty placeholder entry for ArkUI @Prop initializers (never rendered). */
 export const EMPTY_INTERACTION: RemoteInteractionEntry = {
   eventId: '',

@@ -35,6 +35,8 @@ import {
   emptyQuestionDraft,
   encodeQuestionAnswer,
   findInteraction,
+  interactionCardRenderKey,
+  interactionCardTargetRenderKey,
   interactionsForSession,
   isApprovalIntentLabel,
   isApprovalIntentQuestion,
@@ -952,6 +954,107 @@ test('disconnect keeps pending cards, disables them, and clears only after new c
   assert.equal(redelivered[0].clientId, 'client-2');
 });
 
+test('interactionCardRenderKey: every UI-relevant phase/ack/error/clientId change yields a new key', () => {
+  const waterfall = parsedWaterfall(approvalWaterfall());
+  const pending = upsertInteraction([], waterfall, 'client-1', 100, 1)[0];
+  const sending = markInteractionSending([pending], 'evt-approval-1', 'client-1')[0];
+  const submitted = markInteractionSubmitted([sending], 'evt-approval-1', 'client-1')[0];
+  const errorRetryable = markInteractionError(
+    [sending], 'evt-approval-1', 'client-1', 'retry later', 'gateway/internal', true)[0];
+  const errorFatal = markInteractionError(
+    [sending], 'evt-approval-1', 'client-1', 'stale', 'gateway/interactions-forbidden', false)[0];
+  const cancelled = applyInteractionCancel([pending], 'evt-approval-1')[0];
+  const disconnected = markInteractionsDisconnected([pending])[0];
+
+  const entries: RemoteInteractionEntry[] = [
+    pending, sending, submitted, errorRetryable, errorFatal, cancelled, disconnected,
+  ];
+  const keys = entries.map((entry) => interactionCardRenderKey(entry));
+  assert.equal(new Set(keys).size, keys.length, 'every phase/error combination must be a distinct key');
+  assert.ok(keys.every((key) => key.includes('"evt-approval-1"')));
+
+  // The exact P2-05d device regression: after "reject" the phase becomes
+  // sending then submitted; both keys must differ from the pending key so
+  // ArkUI rebuilds the approval card instead of keeping the old clickable one.
+  assert.notEqual(interactionCardRenderKey(sending), interactionCardRenderKey(pending));
+  assert.notEqual(interactionCardRenderKey(submitted), interactionCardRenderKey(sending));
+  assert.notEqual(interactionCardRenderKey(submitted), interactionCardRenderKey(pending));
+  assert.notEqual(interactionCardRenderKey(cancelled), interactionCardRenderKey(submitted));
+  assert.notEqual(interactionCardRenderKey(disconnected), interactionCardRenderKey(pending));
+  for (const entry of entries) {
+    assert.ok(interactionCardRenderKey(entry).includes('"' + entry.phase + '"'));
+  }
+  assert.equal(interactionCardRenderKey(pending), interactionCardRenderKey({ ...pending }));
+  // Fields that do not affect the card's rendered state do not churn the key.
+  assert.equal(
+    interactionCardRenderKey(pending),
+    interactionCardRenderKey({ ...pending, receivedAt: 999999, order: 42 }),
+  );
+});
+
+test('interactionCardRenderKey includes clientId, acknowledged, retryable and errorCode', () => {
+  const waterfall = parsedWaterfall(approvalWaterfall());
+  const pending = upsertInteraction([], waterfall, 'client-1', 100, 1)[0];
+  const sending = markInteractionSending([pending], 'evt-approval-1', 'client-1')[0];
+  const submitted = markInteractionSubmitted([sending], 'evt-approval-1', 'client-1')[0];
+  const failed = markInteractionError([sending], 'evt-approval-1', 'client-1', 'failed', 'code-a', true)[0];
+
+  const otherClient = upsertInteraction([pending], waterfall, 'client-2', 200, 1)[0];
+  assert.notEqual(interactionCardRenderKey(otherClient), interactionCardRenderKey(pending));
+  assert.ok(interactionCardRenderKey(pending).includes('"client-1"'));
+  assert.ok(interactionCardRenderKey(otherClient).includes('"client-2"'));
+
+  assert.notEqual(
+    interactionCardRenderKey({ ...submitted, acknowledged: false }),
+    interactionCardRenderKey(submitted),
+  );
+  assert.notEqual(
+    interactionCardRenderKey({ ...failed, retryable: false }),
+    interactionCardRenderKey(failed),
+  );
+  assert.notEqual(
+    interactionCardRenderKey({ ...failed, errorCode: 'code-b' }),
+    interactionCardRenderKey(failed),
+  );
+  assert.ok(interactionCardRenderKey(failed).includes('"code-a"'));
+  assert.notEqual(
+    interactionCardRenderKey({ ...failed, errorText: 'other text' }),
+    interactionCardRenderKey(failed),
+  );
+  // kind is part of the key too
+  assert.notEqual(
+    interactionCardRenderKey({ ...pending, kind: 'questions' }),
+    interactionCardRenderKey(pending),
+  );
+});
+
+test('interactionCardTargetRenderKey refreshes approval cards when the correlated tool/call loads', () => {
+  const pending = upsertInteraction([], parsedWaterfall(approvalWaterfall()), 'client-1', 100, 1)[0];
+  const withoutHistory = interactionCardTargetRenderKey(pending, []);
+  assert.equal(withoutHistory, 'no-target');
+  const records = [toolCallRecord(1, 'call_1', 'pwsh', '{"command":"echo hello"}')];
+  const withHistory = interactionCardTargetRenderKey(pending, records);
+  assert.equal(withHistory, 'target:pwsh:echo hello');
+  assert.notEqual(withHistory, withoutHistory);
+  // Same records -> same signature; a different command -> different signature.
+  assert.equal(interactionCardTargetRenderKey(pending, records), withHistory);
+  const changed = [toolCallRecord(1, 'call_1', 'pwsh', '{"command":"echo changed"}')];
+  assert.notEqual(interactionCardTargetRenderKey(pending, changed), withHistory);
+  // A matching record with no extractable command is still a distinct key
+  // (the warning copy changes) and is never a usable target.
+  const noCommand = [toolCallRecord(1, 'call_1', 'pwsh', '{oops')];
+  assert.equal(interactionCardTargetRenderKey(pending, noCommand), 'no-command:pwsh');
+  assert.equal(isApprovalTargetConfirmed(approvalTargetFromRecords(noCommand, 'call_1'), pending.approval!), false);
+  // Question cards do not depend on history.
+  const questionEntry = upsertInteraction([], parsedWaterfall(questionsWaterfall([questionItem()])), 'client-1', 100, 1)[0];
+  assert.equal(interactionCardTargetRenderKey(questionEntry, records), '');
+  // Combined key (what the component's cardKey() returns) changes after history loads.
+  assert.notEqual(
+    interactionCardRenderKey(pending) + '|target|' + withoutHistory,
+    interactionCardRenderKey(pending) + '|target|' + withHistory,
+  );
+});
+
 test('multi-session bookkeeping: current-session filter and other-session count only', () => {
   const a = parsedWaterfall(approvalWaterfall({ eventId: 'evt-a', agentId: 'session-a' }));
   const b1 = parsedWaterfall(approvalWaterfall({ eventId: 'evt-b1', agentId: 'session-b' }));
@@ -1139,6 +1242,40 @@ test('component wiring: explicit buttons/ids, disabled states, no auto submit, c
   assert.equal(VIEW.includes("kind: 'next'"), false);
   // other sessions' content is never rendered inside the outer ForEach: cards() is session-filtered
   assert.ok(VIEW.includes('ForEach(this.cards()'));
+});
+
+test('render-key wiring: ForEach key includes phase/ack/error + target; disabled and phaseNote states are wired', () => {
+  // The actual ForEach key must be the versioned helper, not the bare eventId
+  // (ArkUI reuses same-key children and does not refresh their @Prop entry).
+  assert.ok(VIEW.includes('interactionCardRenderKey(entry)'));
+  assert.ok(VIEW.includes('interactionCardTargetRenderKey(entry, this.records)'));
+  assert.ok(VIEW.includes('private cardKey(entry: RemoteInteractionEntry): string {'));
+  assert.ok(VIEW.includes('}, (entry: RemoteInteractionEntry) => this.cardKey(entry))'));
+  assert.equal(VIEW.includes('(entry: RemoteInteractionEntry) => entry.eventId)'), false);
+  // one key rule for every card type (approval/questions/unsupported share it)
+  assert.equal(VIEW.split('=> this.cardKey(entry)').length - 1, 1);
+
+  // disabled states for the explicit actions
+  assert.ok(VIEW.includes('.enabled(this.canAct())'));
+  assert.ok(VIEW.includes('.enabled(this.canAllow())'));
+  assert.ok(VIEW.includes('.enabled(this.canSubmit())'));
+  assert.ok(VIEW.split('.enabled(this.canAct())').length - 1 >= 3);
+  assert.equal(VIEW.split('.enabled(this.canAllow())').length - 1, 1);
+  assert.equal(VIEW.split('.enabled(this.canSubmit())').length - 1, 1);
+
+  // phaseNote renders submitted / cancelled / sending / error copy for both
+  // approval and question cards.
+  assert.equal(
+    VIEW.split("return '已提交，等待 Host 确认。是否生效以 Host 取消帧或会话记录为准。';").length - 1, 2);
+  assert.equal(VIEW.split('return INTERACTION_CANCELLED_TEXT;').length - 1, 2);
+  assert.equal(VIEW.includes("if (this.entry.phase === 'sending') {"), true);
+  assert.equal(VIEW.split('Text(this.phaseNote())').length - 1, 2);
+
+  // question drafts survive the phase-driven card rebuild via the parent mirror
+  assert.ok(VIEW.includes('initialDrafts: this.cachedDrafts(entry.eventId)'));
+  assert.ok(VIEW.includes('onDraftChanged: (draft: QuestionDraftState) => {'));
+  assert.ok(VIEW.includes('private rememberDraft(eventId: string, draft: QuestionDraftState): void'));
+  assert.ok(VIEW.includes('aboutToAppear(): void {'));
 });
 
 test('layout smoke: component uses only theme color tokens and keeps explicit 44/48vp controls', () => {

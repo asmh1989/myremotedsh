@@ -18,6 +18,8 @@ import {
   approvalTitle,
   canSubmitInteraction,
   encodeQuestionAnswer,
+  interactionCardRenderKey,
+  interactionCardTargetRenderKey,
   interactionsForSession,
   isApprovalIntentQuestion,
   isApprovalTargetConfirmed,
@@ -36,6 +38,14 @@ import {
 } from '../core/design/theme';
 
 interface QuestionDraftState {
+  questionId: string;
+  selected: string[];
+  custom: string;
+  skipped: boolean;
+}
+
+interface CachedQuestionDraft {
+  eventId: string;
   questionId: string;
   selected: string[];
   custom: string;
@@ -70,9 +80,54 @@ export struct InteractionPromptView {
     (eventId: string, answer: RemoteQuestionAnswerValue) => {};
   onSwitchToWeb: () => void = () => {};
   onReconnect: () => void = () => {};
+  // Child cards hold their live drafts in @State. The ForEach key below
+  // changes on every phase/ack/error transition (rebuilding the card so its
+  // @Prop refreshes); this mirror in the still-mounted parent restores the
+  // user's question drafts on the rebuilt card.
+  private draftCache: CachedQuestionDraft[] = [];
 
   private cards(): RemoteInteractionEntry[] {
     return interactionsForSession(this.interactions, this.sessionId);
+  }
+
+  private cardKey(entry: RemoteInteractionEntry): string {
+    return interactionCardRenderKey(entry) + '|target|'
+      + interactionCardTargetRenderKey(entry, this.records);
+  }
+
+  private cachedDrafts(eventId: string): QuestionDraftState[] {
+    const out: QuestionDraftState[] = [];
+    for (let index = 0; index < this.draftCache.length; index++) {
+      const cached: CachedQuestionDraft = this.draftCache[index];
+      if (cached.eventId !== eventId) {
+        continue;
+      }
+      out.push({
+        questionId: cached.questionId,
+        selected: cached.selected.slice(),
+        custom: cached.custom,
+        skipped: cached.skipped,
+      });
+    }
+    return out;
+  }
+
+  private rememberDraft(eventId: string, draft: QuestionDraftState): void {
+    const stored: CachedQuestionDraft = {
+      eventId: eventId,
+      questionId: draft.questionId,
+      selected: draft.selected.slice(),
+      custom: draft.custom,
+      skipped: draft.skipped,
+    };
+    for (let index = 0; index < this.draftCache.length; index++) {
+      if (this.draftCache[index].eventId === eventId
+        && this.draftCache[index].questionId === draft.questionId) {
+        this.draftCache[index] = stored;
+        return;
+      }
+    }
+    this.draftCache.push(stored);
   }
 
   private channelBroken(): boolean {
@@ -158,6 +213,10 @@ export struct InteractionPromptView {
         } else if (entry.kind === 'questions') {
           QuestionPromptCard({
             entry: entry,
+            initialDrafts: this.cachedDrafts(entry.eventId),
+            onDraftChanged: (draft: QuestionDraftState) => {
+              this.rememberDraft(entry.eventId, draft);
+            },
             onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => {
               this.onAnswer(eventId, answer);
             },
@@ -173,7 +232,7 @@ export struct InteractionPromptView {
             },
           })
         }
-      }, (entry: RemoteInteractionEntry) => entry.eventId)
+      }, (entry: RemoteInteractionEntry) => this.cardKey(entry))
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
@@ -584,10 +643,26 @@ struct ApprovalPromptCard {
 @Component
 struct QuestionPromptCard {
   @Prop entry: RemoteInteractionEntry = EMPTY_INTERACTION;
+  @Prop initialDrafts: QuestionDraftState[] = [];
   @State drafts: QuestionDraftState[] = [];
+  onDraftChanged: (draft: QuestionDraftState) => void = (draft: QuestionDraftState) => {};
   onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => void =
     (eventId: string, answer: RemoteQuestionAnswerValue) => {};
   onSwitchToWeb: () => void = () => {};
+
+  aboutToAppear(): void {
+    const restored: QuestionDraftState[] = [];
+    for (let index = 0; index < this.initialDrafts.length; index++) {
+      const source: QuestionDraftState = this.initialDrafts[index];
+      restored.push({
+        questionId: source.questionId,
+        selected: source.selected.slice(),
+        custom: source.custom,
+        skipped: source.skipped,
+      });
+    }
+    this.drafts = restored;
+  }
 
   private request(): RemoteQuestionRequest | null {
     return this.entry.questions;
@@ -632,6 +707,12 @@ struct QuestionPromptCard {
       copy.push(next);
     }
     this.drafts = copy;
+    this.onDraftChanged({
+      questionId: next.questionId,
+      selected: next.selected.slice(),
+      custom: next.custom,
+      skipped: next.skipped,
+    });
   }
 
   private answerDraftOf(questionId: string): QuestionAnswerDraft {

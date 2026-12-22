@@ -6,7 +6,9 @@ import {
   ConversationModel,
   ConversationToolGroup,
   buildConversation,
+  foldConversationProcesses,
   groupConversationItems,
+  isProcessRowGroup,
   toolStateLabel,
   toolResultPreview,
 } from '../core/protocol/conversation';
@@ -87,7 +89,7 @@ export struct ConversationView {
   @Prop @Watch('onHistoryReload') historyReloadVersion: number = 0;
   // P1-05: the page owns the per-session anchor store and passes the saved
   // anchor in for this mount; the view reports every changed anchor back.
-  @Prop sessionId: string = '';
+  @Prop @Watch('onSessionChanged') sessionId: string = '';
   @Prop initialAnchorKey: string = '';
   @Prop initialAnchorOffset: number = 0;
   @Prop initialAnchorIndex: number = -1;
@@ -101,6 +103,8 @@ export struct ConversationView {
 
   @State autoFollow: boolean = true;
   @State hasNew: boolean = false;
+  /** Process-fold expansion is lifted here so streaming re-renders never lose it. */
+  @State expandedProcessKeys: string[] = [];
   private scroller: ListScroller = new ListScroller();
   private lastFirstSeq: number = -1;
   private lastLastSeq: number = -1;
@@ -174,7 +178,7 @@ export struct ConversationView {
     if (this.olderError.length > 0) {
       keys.push(ROW_KEY_OLDER_ERROR);
     }
-    const rows: ConversationToolGroup[] = this.groups();
+    const rows: ConversationToolGroup[] = this.rows();
     for (let i = 0; i < rows.length; i++) {
       keys.push(rows[i].key);
     }
@@ -413,7 +417,7 @@ export struct ConversationView {
   }
 
   private anchorGroupFor(key: string): ConversationToolGroup | null {
-    const groups: ConversationToolGroup[] = this.groups();
+    const groups: ConversationToolGroup[] = this.rows();
     for (let i = 0; i < groups.length; i++) {
       if (groups[i].key === key) {
         return groups[i];
@@ -605,6 +609,12 @@ export struct ConversationView {
     this.reapplyReadingPosition();
   }
 
+  private onSessionChanged(propName: string): void {
+    if (this.expandedProcessKeys.length > 0) {
+      this.expandedProcessKeys = [];
+    }
+  }
+
   private model(): ConversationModel {
     return buildConversation(this.entries, {
       streamingText: this.streamingText,
@@ -614,8 +624,35 @@ export struct ConversationView {
     });
   }
 
-  private groups(): ConversationToolGroup[] {
-    return groupConversationItems(this.model().items);
+  /** Top-level rows: one collapsed turn-process fold per reasoning/tool run. */
+  private rows(): ConversationToolGroup[] {
+    return foldConversationProcesses(this.model().items);
+  }
+
+  private processExpanded(key: string): boolean {
+    return this.expandedProcessKeys.includes(key);
+  }
+
+  private toggleProcessExpanded(key: string): void {
+    const at: number = this.expandedProcessKeys.indexOf(key);
+    if (at >= 0) {
+      this.expandedProcessKeys = this.expandedProcessKeys.filter((item: string) => item !== key);
+    } else {
+      this.expandedProcessKeys = this.expandedProcessKeys.concat([key]);
+    }
+  }
+
+  private rowRenderKey(group: ConversationToolGroup): string {
+    if (!isProcessRowGroup(group)) {
+      return group.key;
+    }
+    let key: string = group.key + '|' + String(group.count);
+    for (let index = 0; index < group.items.length; index++) {
+      const item: ConversationItem = group.items[index];
+      const state: string = item.tool === null ? '' : item.tool.state;
+      key += '|' + item.kind + ':' + state + ':' + String(item.streaming) + ':' + String(item.text.length);
+    }
+    return key;
   }
 
   private onTick(propName: string): void {
@@ -869,16 +906,24 @@ export struct ConversationView {
             .width('100%')
           }
 
-          ForEach(this.groups(), (group: ConversationToolGroup) => {
+          ForEach(this.rows(), (group: ConversationToolGroup) => {
             ListItem() {
-              if (group.count > 1) {
+              if (isProcessRowGroup(group)) {
+                ProcessFoldRow({
+                  group: group,
+                  expanded: this.processExpanded(group.key),
+                  onToggle: (key: string) => {
+                    this.toggleProcessExpanded(key);
+                  },
+                })
+              } else if (group.count > 1) {
                 ToolGroupRow({ group: group })
               } else {
                 ConversationRow({ item: group.items[0] })
               }
             }
             .width('100%')
-          }, (group: ConversationToolGroup) => group.key)
+          }, (group: ConversationToolGroup) => this.rowRenderKey(group))
 
           if (this.streaming && this.streamingText.trim().length === 0) {
             ListItem() {
@@ -1312,6 +1357,132 @@ struct ConversationRow {
       .borderRadius(10)
       .alignItems(HorizontalAlign.Start)
     }
+  }
+}
+
+/**
+ * DSH Web-style turn process fold. One header hides every consecutive
+ * reasoning/tool step of a turn (default collapsed); expanding reveals the
+ * existing per-tool-group / per-row cards in their original order.
+ */
+@Component
+struct ProcessFoldRow {
+  @Prop group: ConversationToolGroup = EMPTY_GROUP;
+  @Prop expanded: boolean = false;
+  onToggle: (key: string) => void = (key: string) => {};
+
+  private generating(): boolean {
+    for (let index = 0; index < this.group.items.length; index++) {
+      if (this.group.items[index].streaming) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private runningCount(): number {
+    let count: number = 0;
+    for (let index = 0; index < this.group.items.length; index++) {
+      const tool = this.group.items[index].tool;
+      if (tool !== null && tool.state === 'running') {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  private failureCount(): number {
+    let count: number = 0;
+    for (let index = 0; index < this.group.items.length; index++) {
+      const tool = this.group.items[index].tool;
+      if (tool !== null && tool.state === 'error') {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  private headerLabel(): string {
+    return this.generating() ? '正在处理' : '处理过程';
+  }
+
+  private innerGroups(): ConversationToolGroup[] {
+    return groupConversationItems(this.group.items);
+  }
+
+  private accessibilityLabel(): string {
+    return '处理过程，' + String(this.group.count) + ' 步，'
+      + (this.expanded ? '已展开，点按收起' : '已折叠，点按展开查看思考与工具');
+  }
+
+  build() {
+    Column() {
+      Row({ space: 6 }) {
+        Text(this.expanded ? '▾' : '▸')
+          .fontSize(12)
+          .fontColor($r('app.color.text_tertiary'))
+        Text(this.headerLabel())
+          .fontSize(12)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(this.generating() ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
+        Text('· ' + String(this.group.count) + ' 步')
+          .fontSize(11)
+          .fontColor($r('app.color.text_tertiary'))
+        if (this.generating()) {
+          Text('生成中')
+            .fontSize(10)
+            .fontColor($r('app.color.brand_text'))
+            .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(8)
+        } else if (this.runningCount() > 0) {
+          Text('运行中 ' + String(this.runningCount()))
+            .fontSize(10)
+            .fontColor($r('app.color.warning'))
+            .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+            .backgroundColor($r('app.color.warning_bg'))
+            .borderRadius(8)
+        } else if (this.failureCount() > 0) {
+          Text('失败 ' + String(this.failureCount()))
+            .fontSize(10)
+            .fontColor($r('app.color.error'))
+            .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+            .backgroundColor($r('app.color.error_bg'))
+            .borderRadius(8)
+        }
+        Blank()
+        Text(this.expanded ? '收起' : '展开')
+          .fontSize(11)
+          .fontColor($r('app.color.brand_text'))
+      }
+      .id('process-fold-toggle-' + this.group.key)
+      .width('100%')
+      .padding({ left: 10, right: 10, top: 10, bottom: 10 })
+      .alignItems(VerticalAlign.Center)
+      .accessibilityText(this.accessibilityLabel())
+      .onClick(() => {
+        this.onToggle(this.group.key);
+      })
+
+      if (this.expanded) {
+        Column({ space: 8 }) {
+          ForEach(this.innerGroups(), (sub: ConversationToolGroup) => {
+            if (sub.count > 1) {
+              ToolGroupRow({ group: sub })
+            } else {
+              ConversationRow({ item: sub.items[0] })
+            }
+          }, (sub: ConversationToolGroup) => sub.key)
+        }
+        .width('100%')
+        .padding({ left: 8, right: 8, top: 2, bottom: 10 })
+        .alignItems(HorizontalAlign.Start)
+      }
+    }
+    .width('100%')
+    .backgroundColor($r('app.color.input_bg'))
+    .borderRadius(10)
+    .alignItems(HorizontalAlign.Start)
   }
 }
 

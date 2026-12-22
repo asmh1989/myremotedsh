@@ -529,6 +529,109 @@ export function groupConversationItems(items: ConversationItem[]): ConversationT
   return groups;
 }
 
+/**
+ * Turn-level process fold: every consecutive reasoning/tool run becomes one
+ * "处理过程" row, even when tool names differ or the run holds a single
+ * reasoning step. All non-process rows (user, assistant, notices, errors) stay
+ * as single-item rows and break a run. The key is derived from the first item
+ * only so appending more steps to the live run keeps the same reading row.
+ */
+export function foldConversationProcesses(items: ConversationItem[]): ConversationToolGroup[] {
+  const rows: ConversationToolGroup[] = [];
+  let index: number = 0;
+  while (index < items.length) {
+    const first: ConversationItem = items[index];
+    if (first.kind === 'reasoning' || first.kind === 'tool') {
+      let end: number = index + 1;
+      while (end < items.length) {
+        const candidate: ConversationItem = items[end];
+        if (candidate.kind !== 'reasoning' && candidate.kind !== 'tool') {
+          break;
+        }
+        end += 1;
+      }
+      const run: ConversationItem[] = items.slice(index, end);
+      let reasoningCount: number = 0;
+      let toolCount: number = 0;
+      let runningCount: number = 0;
+      let errorCount: number = 0;
+      let canceledCount: number = 0;
+      let unknownCount: number = 0;
+      let successCount: number = 0;
+      for (let i = 0; i < run.length; i++) {
+        if (run[i].kind === 'reasoning') {
+          reasoningCount += 1;
+        } else {
+          toolCount += 1;
+        }
+        const tool: ConversationTool | null = run[i].tool;
+        if (tool === null) {
+          continue;
+        }
+        if (tool.state === 'running') {
+          runningCount += 1;
+        } else if (tool.state === 'error') {
+          errorCount += 1;
+        } else if (tool.state === 'canceled') {
+          canceledCount += 1;
+        } else if (tool.state === 'unknown') {
+          unknownCount += 1;
+        } else {
+          successCount += 1;
+        }
+      }
+      const parts: string[] = [];
+      if (runningCount > 0) {
+        parts.push('运行中 ' + runningCount);
+      }
+      if (errorCount > 0) {
+        parts.push('失败 ' + errorCount);
+      }
+      if (canceledCount > 0) {
+        parts.push('已取消 ' + canceledCount);
+      }
+      if (unknownCount > 0) {
+        parts.push('未知 ' + unknownCount);
+      }
+      if (successCount > 0) {
+        parts.push('完成 ' + successCount);
+      }
+      if (parts.length === 0) {
+        if (reasoningCount > 0 && toolCount > 0) {
+          parts.push('思考 ' + reasoningCount + ' · 工具 ' + toolCount);
+        } else if (reasoningCount > 0) {
+          parts.push('思考 ' + reasoningCount);
+        } else if (toolCount > 0) {
+          parts.push('工具 ' + toolCount);
+        }
+      }
+      rows.push({
+        key: 'process:' + first.key,
+        name: '处理过程',
+        count: run.length,
+        summary: parts.join(' · '),
+        items: run,
+      });
+      index = end;
+      continue;
+    }
+    rows.push({
+      key: first.key,
+      name: first.tool === null ? '' : first.tool.name,
+      count: 1,
+      summary: '',
+      items: [first],
+    });
+    index += 1;
+  }
+  return rows;
+}
+
+/** Whether a row from foldConversationProcesses() is a folded process row. */
+export function isProcessRowGroup(group: ConversationToolGroup): boolean {
+  return group.key.startsWith('process:');
+}
+
 /** Plain-text export used by copy-all / accessibility summaries. */
 export function conversationPlainText(model: ConversationModel): string {
   const out: string[] = [];

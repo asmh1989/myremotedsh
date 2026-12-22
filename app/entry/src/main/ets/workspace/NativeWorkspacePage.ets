@@ -21,6 +21,24 @@ import {
 import { NativeHttpCancelToken } from '../services/NativeHttp';
 import { SessionSummary, parseSessionListValue } from '../core/protocol/session';
 import {
+  ScheduleCatalogArgs,
+  ScheduleTaskView,
+  parseScheduleCatalog,
+  taskTouchesSession,
+} from '../core/protocol/schedule';
+import {
+  WorkspaceFileEntry,
+  WorkspaceFileList,
+  WorkspaceFilesListArgs,
+  WorkspaceFilesReadArgs,
+  WorkspaceFileText,
+  parseWorkspaceFileList,
+  parseWorkspaceFileText,
+  workspaceChildPath,
+  workspaceFileSizeLabel,
+  workspaceParentPath,
+} from '../core/protocol/workspace-files';
+import {
   HistoryEntry,
   HistoryView,
   OlderPageRequest,
@@ -580,7 +598,47 @@ export struct NativeWorkspacePage {
   @State collapsedProjects: string[] = [];
   @State pinnedProjects: string[] = [];
   @State sessionViewMode: string = 'tree'; // tree | recent (local preference)
+  /** DSH Web 侧栏同款视图选项：分组方式 / 排序方式 / 归档筛选。 */
+  @State sessionGroupBy: string = 'workspace'; // workspace | workspace-tree | flat
+  @State sessionOrderBy: string = 'updated'; // manual | updated
+  @State archiveFilter: string = 'hide'; // hide | show | only
+  @State viewMenuOpen: boolean = false;
+  @State sidebarSearchOpen: boolean = false;
   @State recentVisibleLimit: number = RECENT_PAGE_SIZE;
+  // 自动化任务（Host schedule/catalog 只读视图）
+  @State tasks: ScheduleTaskView[] = [];
+  @State tasksLoading: boolean = false;
+  @State tasksLoaded: boolean = false;
+  @State tasksError: string = '';
+  @State tasksFetchedAt: number = 0;
+  @State tasksFilter: string = 'all'; // all | active | paused | ended
+  @State taskDetailId: string = '';
+  private tasksToken: number = 0;
+  // 会话内右侧栏：只读文件浏览 + 任务（对应 DSH Web 的右侧栏）
+  @State rightPaneOpen: boolean = false;
+  @State rightPaneTab: string = 'files'; // files | tasks
+  @State rightTaskScope: string = 'all'; // all | session
+  @State rightTaskExpandedId: string = '';
+  @State rightFiles: WorkspaceFileEntry[] = [];
+  @State rightFilesPath: string = '';
+  @State rightFilesLoading: boolean = false;
+  @State rightFilesLoaded: boolean = false;
+  @State rightFilesError: string = '';
+  @State rightFilesTruncated: boolean = false;
+  @State rightFilesSession: string = '';
+  @State rightFilePreviewOpen: boolean = false;
+  @State rightFilePreviewPath: string = '';
+  @State rightFilePreviewText: string = '';
+  @State rightFilePreviewLines: number = 0;
+  @State rightFilePreviewEof: boolean = true;
+  @State rightFilePreviewBytes: number = 0;
+  @State rightFilePreviewAbs: string = '';
+  @State rightFilePreviewLoading: boolean = false;
+  @State rightFilePreviewMoreLoading: boolean = false;
+  @State rightFilePreviewError: string = '';
+  @State rightFileNextOffset: number = 1;
+  private rightFilesToken: number = 0;
+  private rightFilePreviewToken: number = 0;
   // P1-03b/04b: create a real session in a cwd project and verify its readback.
   @State createPhase: string = 'idle'; // idle | creating | success | error | uncertain
   @State createBusy: boolean = false;
@@ -626,6 +684,8 @@ export struct NativeWorkspacePage {
   // rows; the archived view is a local view over the same session/list snapshot.
   @State archivedIds: string[] = [];
   @State showArchived: boolean = false;
+  /** archiveFilter === 'show'：已归档与普通会话一起展示。 */
+  @State showArchivedMixed: boolean = false;
   @State wsFollowState: string = 'off'; // off | connecting | ready | error
   @State wsItems: WorkspaceProjectSummary[] = [];
   @State wsPinnedIds: string[] = [];
@@ -1505,6 +1565,15 @@ export struct NativeWorkspacePage {
   private refreshCurrent(): void {
     if (this.screen === 'history') {
       this.loadHistory();
+      if (this.rightPaneOpen) {
+        if (this.rightPaneTab === 'tasks') {
+          this.loadTasks();
+        } else if (!this.rightFilePreviewOpen) {
+          this.loadRightFiles(this.rightFilesPath);
+        }
+      }
+    } else if (this.screen === 'tasks') {
+      this.loadTasks();
     } else if (this.screen === 'list') {
       this.loadSessions();
       if (!this.archiveBusy) {
@@ -1665,7 +1734,10 @@ export struct NativeWorkspacePage {
 
   private isNavActive(key: string): boolean {
     if (key === 'sessions') {
-      return this.screen !== 'check';
+      return this.screen === 'list' || this.screen === 'history';
+    }
+    if (key === 'tasks') {
+      return this.screen === 'tasks';
     }
     if (key === 'check') {
       return this.screen === 'check';
@@ -1677,6 +1749,9 @@ export struct NativeWorkspacePage {
     if (this.screen === 'history') {
       return this.historyTitle.length > 0 ? this.historyTitle : '会话';
     }
+    if (this.screen === 'tasks') {
+      return '自动化任务';
+    }
     if (this.screen === 'list') {
       return '会话';
     }
@@ -1687,10 +1762,16 @@ export struct NativeWorkspacePage {
     if (this.screen === 'history') {
       return this.displayCwd(this.historyCwd);
     }
+    if (this.screen === 'tasks') {
+      return 'Host 计划任务 · 只读';
+    }
     return this.authority;
   }
 
   private toggleDrawer(): void {
+    if (this.rightPaneOpen) {
+      this.closeRightPane();
+    }
     if (this.shellFixed()) {
       this.drawerOpen = false;
       return;
@@ -1717,8 +1798,17 @@ export struct NativeWorkspacePage {
     });
   }
 
+  private showTasks(): void {
+    this.showScreen('tasks');
+    this.loadTasks();
+  }
+
   private showScreen(next: string): void {
     this.closeDrawer();
+    if (next !== 'history') {
+      this.rightPaneOpen = false;
+      this.rightTaskExpandedId = '';
+    }
     if (next !== 'history') {
       this.stopConversationFollow();
     }
@@ -1750,6 +1840,22 @@ export struct NativeWorkspacePage {
       this.showStream = false;
       return true;
     }
+    if (this.viewMenuOpen) {
+      this.closeViewMenu();
+      return true;
+    }
+    if (this.rightPaneOpen) {
+      if (this.rightPaneTab === 'files' && this.rightFilePreviewOpen) {
+        this.resetRightFilePreview();
+        return true;
+      }
+      if (this.rightPaneTab === 'files' && this.rightFilesPath.length > 0) {
+        this.rightFilesGoUp();
+        return true;
+      }
+      this.closeRightPane();
+      return true;
+    }
     if (this.presetPickerOpen) {
       this.closePresetPicker();
       return true;
@@ -1763,6 +1869,15 @@ export struct NativeWorkspacePage {
       return true;
     }
     if (this.screen === 'history') {
+      this.backToList();
+      return true;
+    }
+    if (this.screen === 'tasks') {
+      if (this.taskDetailId.length > 0) {
+        this.taskDetailId = '';
+        return true;
+      }
+      this.taskDetailId = '';
       this.backToList();
       return true;
     }
@@ -1855,6 +1970,7 @@ export struct NativeWorkspacePage {
       this.listLoading = false;
       this.historyLoading = false;
       this.historyOlderLoading = false;
+      this.tasksLoading = false;
       if (outcome.phase === 'unauthorized') {
         this.scheduleAutoPair();
       }
@@ -1993,10 +2109,409 @@ export struct NativeWorkspacePage {
   // P1-03a/04a/05a: local session-list workbench (cwd grouping fallback)
   // -------------------------------------------------------------------------
 
+  // -------------------------------------------------------------------------
+  // 自动化任务：Host schedule/catalog 只读视图
+  // -------------------------------------------------------------------------
+
+  private loadTasks(): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed) {
+      return;
+    }
+    this.tasksToken += 1;
+    const token: number = this.tasksToken;
+    this.tasksLoading = true;
+    this.tasksError = '';
+    const args: ScheduleCatalogArgs = {};
+    sdk.call('schedule/catalog', args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.tasksToken) {
+        return;
+      }
+      this.tasksLoading = false;
+      if (!outcome.ok) {
+        this.tasksError = outcome.message;
+        this.handleAuthOutcome(outcome);
+        return;
+      }
+      const parsed: ScheduleTaskView[] | null = parseScheduleCatalog(outcome.value, this.historySessionId);
+      if (parsed === null) {
+        this.tasksError = '任务列表返回了不符合协议的数据。';
+        return;
+      }
+      this.tasks = parsed;
+      this.tasksLoaded = true;
+      this.tasksFetchedAt = Date.now();
+      if (this.taskDetailId.length > 0) {
+        let found: boolean = false;
+        for (let index = 0; index < parsed.length; index++) {
+          if (parsed[index].id === this.taskDetailId) {
+            found = true;
+            break;
+          }
+        }
+        if (!found) {
+          this.taskDetailId = '';
+        }
+      }
+    }).catch(() => {
+      if (this.disposed || token !== this.tasksToken) {
+        return;
+      }
+      this.tasksLoading = false;
+      this.tasksError = '加载任务时出现未预期的异常，已停止。';
+    });
+  }
+
+  private taskCountFor(status: string): number {
+    if (status === 'all') {
+      return this.tasks.length;
+    }
+    let count: number = 0;
+    for (let index = 0; index < this.tasks.length; index++) {
+      if (this.tasks[index].status === status) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  private taskFiltered(): ScheduleTaskView[] {
+    if (this.tasksFilter === 'all') {
+      return this.tasks;
+    }
+    const out: ScheduleTaskView[] = [];
+    for (let index = 0; index < this.tasks.length; index++) {
+      if (this.tasks[index].status === this.tasksFilter) {
+        out.push(this.tasks[index]);
+      }
+    }
+    return out;
+  }
+
+  private taskById(id: string): ScheduleTaskView | null {
+    for (let index = 0; index < this.tasks.length; index++) {
+      if (this.tasks[index].id === id) {
+        return this.tasks[index];
+      }
+    }
+    return null;
+  }
+
+  private taskDetailForRender(): ScheduleTaskView {
+    const found: ScheduleTaskView | null = this.taskById(this.taskDetailId);
+    if (found !== null) {
+      return found;
+    }
+    return {
+      id: '',
+      title: '',
+      prompt: '',
+      kind: '',
+      status: '',
+      statusLabel: '',
+      timingLabel: '',
+      nextAtLabel: '',
+      targetLabel: '',
+      targetSessionId: '',
+      involvedSessionIds: [],
+      createdAtLabel: '',
+      lastDeliveryLabel: '',
+      executionActive: false,
+    };
+  }
+
+  private taskSessionsForCurrent(task: ScheduleTaskView): boolean {
+    return taskTouchesSession(task, this.historySessionId);
+  }
+
+  private taskStatusColor(status: string): ResourceColor {
+    if (status === 'active') {
+      return $r('app.color.brand_text');
+    }
+    if (status === 'paused') {
+      return $r('app.color.warning');
+    }
+    return $r('app.color.text_secondary');
+  }
+
+  private taskStatusBackground(status: string): ResourceColor {
+    if (status === 'active') {
+      return $r('app.color.brand_tint');
+    }
+    if (status === 'paused') {
+      return $r('app.color.warning_bg');
+    }
+    return $r('app.color.input_bg');
+  }
+
+  // -------------------------------------------------------------------------
+  // 会话内右侧栏：只读文件浏览 + 任务（DSH Web right sidebar 的移动端版本）
+  // -------------------------------------------------------------------------
+
+  private openRightPane(tab: string): void {
+    if (this.screen !== 'history' || this.historySessionId.length === 0) {
+      return;
+    }
+    if (this.drawerOpen) {
+      this.closeDrawer();
+    }
+    this.rightPaneOpen = true;
+    this.rightPaneTab = tab === 'tasks' ? 'tasks' : 'files';
+    this.rightTaskExpandedId = '';
+    if (this.rightPaneTab === 'tasks') {
+      this.loadTasks();
+    } else {
+      this.openRightFilesFresh();
+    }
+  }
+
+  private toggleRightPane(): void {
+    if (this.rightPaneOpen) {
+      this.closeRightPane();
+    } else {
+      this.openRightPane('files');
+    }
+  }
+
+  private closeRightPane(): void {
+    this.rightPaneOpen = false;
+  }
+
+  private switchRightPaneTab(tab: string): void {
+    const next: string = tab === 'tasks' ? 'tasks' : 'files';
+    if (this.rightPaneTab === next) {
+      return;
+    }
+    this.rightPaneTab = next;
+    this.rightTaskExpandedId = '';
+    if (next === 'tasks') {
+      this.loadTasks();
+    } else if (!this.rightFilesLoaded || this.rightFilesSession !== this.historySessionId) {
+      this.openRightFilesFresh();
+    }
+  }
+
+  private resetRightFilePreview(): void {
+    this.rightFilePreviewToken += 1;
+    this.rightFilePreviewOpen = false;
+    this.rightFilePreviewPath = '';
+    this.rightFilePreviewText = '';
+    this.rightFilePreviewLines = 0;
+    this.rightFilePreviewEof = true;
+    this.rightFilePreviewBytes = 0;
+    this.rightFilePreviewAbs = '';
+    this.rightFilePreviewLoading = false;
+    this.rightFilePreviewMoreLoading = false;
+    this.rightFilePreviewError = '';
+    this.rightFileNextOffset = 1;
+  }
+
+  private openRightFilesFresh(): void {
+    this.rightFiles = [];
+    this.rightFilesPath = '';
+    this.rightFilesLoaded = false;
+    this.rightFilesError = '';
+    this.rightFilesTruncated = false;
+    this.rightFilesSession = '';
+    this.resetRightFilePreview();
+    this.loadRightFiles('');
+  }
+
+  private loadRightFiles(path: string): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    const sessionId: string = this.historySessionId;
+    if (sdk === null || this.disposed || sessionId.length === 0) {
+      return;
+    }
+    this.rightFilesToken += 1;
+    const token: number = this.rightFilesToken;
+    this.rightFilesLoading = true;
+    this.rightFilesError = '';
+    this.rightFiles = [];
+    this.rightFilesLoaded = false;
+    this.resetRightFilePreview();
+    const args: WorkspaceFilesListArgs = {
+      workspaceFileScopeId: sessionId,
+      path: path.length === 0 ? '.' : path,
+    };
+    sdk.call('workspaceFiles/list', args, 12000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.rightFilesToken) {
+        return;
+      }
+      if (this.historySessionId !== sessionId) {
+        return;
+      }
+      this.rightFilesLoading = false;
+      if (!outcome.ok) {
+        this.rightFilesError = outcome.message;
+        this.rightFilesLoaded = false;
+        this.handleAuthOutcome(outcome);
+        return;
+      }
+      const parsed: WorkspaceFileList | null = parseWorkspaceFileList(outcome.value);
+      if (parsed === null) {
+        this.rightFilesError = '文件列表返回了不符合协议的数据。';
+        return;
+      }
+      this.rightFiles = parsed.entries;
+      this.rightFilesPath = parsed.path;
+      this.rightFilesTruncated = parsed.truncated;
+      this.rightFilesLoaded = true;
+      this.rightFilesSession = sessionId;
+    }).catch(() => {
+      if (this.disposed || token !== this.rightFilesToken) {
+        return;
+      }
+      this.rightFilesLoading = false;
+      this.rightFilesError = '加载文件列表时出现未预期的异常，已停止。';
+    });
+  }
+
+  private rightFilesGoUp(): void {
+    if (this.rightFilesPath.length === 0) {
+      return;
+    }
+    this.loadRightFiles(workspaceParentPath(this.rightFilesPath));
+  }
+
+  private openRightFile(entry: WorkspaceFileEntry): void {
+    const path: string = workspaceChildPath(this.rightFilesPath, entry.name);
+    if (entry.type === 'directory') {
+      this.loadRightFiles(path);
+      return;
+    }
+    this.resetRightFilePreview();
+    this.rightFilePreviewOpen = true;
+    this.rightFilePreviewPath = path;
+    if (entry.type !== 'file') {
+      this.rightFilePreviewError = '这个条目不是普通文件，暂不支持预览。';
+      return;
+    }
+    this.rightFilePreviewLoading = true;
+    this.loadRightFilePage(path, 1, false);
+  }
+
+  private loadRightFilePage(path: string, offset: number, append: boolean): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    const sessionId: string = this.historySessionId;
+    if (sdk === null || this.disposed || sessionId.length === 0) {
+      return;
+    }
+    this.rightFilePreviewToken += 1;
+    const token: number = this.rightFilePreviewToken;
+    if (append) {
+      this.rightFilePreviewMoreLoading = true;
+      this.rightFilePreviewError = '';
+    } else {
+      this.rightFilePreviewLoading = true;
+      this.rightFilePreviewMoreLoading = false;
+      this.rightFilePreviewError = '';
+      this.rightFilePreviewText = '';
+      this.rightFilePreviewLines = 0;
+      this.rightFilePreviewEof = true;
+      this.rightFilePreviewBytes = 0;
+      this.rightFilePreviewAbs = '';
+      this.rightFileNextOffset = 1;
+    }
+    const args: WorkspaceFilesReadArgs = {
+      workspaceFileScopeId: sessionId,
+      path: path,
+      range: { offset: offset, limit: 200 },
+    };
+    sdk.call('workspaceFiles/read', args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.rightFilePreviewToken) {
+        return;
+      }
+      if (this.historySessionId !== sessionId) {
+        return;
+      }
+      this.rightFilePreviewLoading = false;
+      this.rightFilePreviewMoreLoading = false;
+      if (!outcome.ok) {
+        this.rightFilePreviewError = outcome.message;
+        this.handleAuthOutcome(outcome);
+        return;
+      }
+      const parsed: WorkspaceFileText | null = parseWorkspaceFileText(outcome.value);
+      if (parsed === null) {
+        this.rightFilePreviewError = '文件内容返回了不符合协议的数据。';
+        return;
+      }
+      if (append) {
+        this.rightFilePreviewText = this.rightFilePreviewText.length > 0
+          ? this.rightFilePreviewText + '\n' + parsed.text : parsed.text;
+        this.rightFilePreviewLines += parsed.lines;
+      } else {
+        this.rightFilePreviewText = parsed.text;
+        this.rightFilePreviewLines = parsed.lines;
+        this.rightFilePreviewBytes = parsed.bytes;
+        this.rightFilePreviewAbs = parsed.absolutePath;
+      }
+      this.rightFilePreviewEof = parsed.eof || parsed.lines === 0;
+      this.rightFileNextOffset = parsed.offset + parsed.lines;
+    }).catch(() => {
+      if (this.disposed || token !== this.rightFilePreviewToken) {
+        return;
+      }
+      this.rightFilePreviewLoading = false;
+      this.rightFilePreviewMoreLoading = false;
+      this.rightFilePreviewError = '读取文件时出现未预期的异常，已停止。';
+    });
+  }
+
+  private rightFileLoadMore(): void {
+    if (this.rightFilePreviewLoading || this.rightFilePreviewMoreLoading || this.rightFilePreviewEof) {
+      return;
+    }
+    this.loadRightFilePage(this.rightFilePreviewPath, this.rightFileNextOffset, true);
+  }
+
+  private rightPaneTasks(): ScheduleTaskView[] {
+    if (this.rightTaskScope !== 'session') {
+      return this.tasks;
+    }
+    const out: ScheduleTaskView[] = [];
+    for (let index = 0; index < this.tasks.length; index++) {
+      if (taskTouchesSession(this.tasks[index], this.historySessionId)) {
+        out.push(this.tasks[index]);
+      }
+    }
+    return out;
+  }
+
+  private rightTaskCountForScope(scope: string): number {
+    if (scope !== 'session') {
+      return this.tasks.length;
+    }
+    let count: number = 0;
+    for (let index = 0; index < this.tasks.length; index++) {
+      if (taskTouchesSession(this.tasks[index], this.historySessionId)) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  private toggleRightTask(id: string): void {
+    this.rightTaskExpandedId = this.rightTaskExpandedId === id ? '' : id;
+  }
+
+  private openTaskManagerFromRightPane(): void {
+    this.closeRightPane();
+    this.rightTaskExpandedId = '';
+    this.showTasks();
+  }
+
   /** Current active/archived pool before any origin or search/filter rule. */
   private rawSessionPool(): SessionSummary[] {
     const partition: ArchivedPartition = partitionSessionsByArchived(this.sessions, this.archivedIds);
-    return this.showArchived ? partition.archived : partition.active;
+    if (this.showArchived) {
+      return partition.archived;
+    }
+    if (this.showArchivedMixed) {
+      return this.sessions.slice();
+    }
+    return partition.active;
   }
 
   /**
@@ -2048,29 +2563,256 @@ export struct NativeWorkspacePage {
     );
   }
 
-  /**
-   * Summary/empty-state view consumed by SessionsScreen. Tree mode returns the
-   * tree derivation unchanged. Recent mode keeps the tree groups for row
-   * context (owner project/name) while totals/no-match follow the recent view.
-   */
-  private sessionBrowser(): SessionBrowserView {
-    const tree: SessionBrowserView = this.treeBrowser();
-    if (!this.recentViewActive()) {
-      return tree;
+  /** Pinned rows lead in Host pin order, the rest keeps the caller order. */
+  private pinnedSessionRowsFirst(rows: SessionSummary[]): SessionSummary[] {
+    if (this.wsPinnedIds.length === 0) {
+      return rows;
     }
-    const recent: RecentBrowserView = this.recentBrowser();
+    const byId: Map<string, SessionSummary> = new Map();
+    for (let index = 0; index < rows.length; index++) {
+      byId.set(rows[index].sessionId, rows[index]);
+    }
+    const included: Set<string> = new Set();
+    const ordered: SessionSummary[] = [];
+    for (let index = 0; index < this.wsPinnedIds.length; index++) {
+      const row: SessionSummary | undefined = byId.get(this.wsPinnedIds[index]);
+      if (row !== undefined && !included.has(row.sessionId)) {
+        included.add(row.sessionId);
+        ordered.push(row);
+      }
+    }
+    for (let index = 0; index < rows.length; index++) {
+      if (!included.has(rows[index].sessionId)) {
+        ordered.push(rows[index]);
+      }
+    }
+    return ordered;
+  }
+
+  /** DSH "最近更新": pinned rows first, then updatedAt descending. */
+  private recencyFirst(rows: SessionSummary[]): SessionSummary[] {
+    const sorted: SessionSummary[] = rows.slice();
+    sorted.sort((left: SessionSummary, right: SessionSummary) => {
+      if (right.updatedAt !== left.updatedAt) {
+        return right.updatedAt - left.updatedAt;
+      }
+      return left.sessionId < right.sessionId ? -1 : left.sessionId > right.sessionId ? 1 : 0;
+    });
+    return this.pinnedSessionRowsFirst(sorted);
+  }
+
+  private recencyOrderedGroups(groups: SessionBrowserGroup[]): SessionBrowserGroup[] {
+    const out: SessionBrowserGroup[] = [];
+    for (let index = 0; index < groups.length; index++) {
+      const group: SessionBrowserGroup = groups[index];
+      const sessions: SessionSummary[] = this.recencyFirst(group.sessions);
+      out.push({
+        key: group.key,
+        name: group.name,
+        cwd: group.cwd,
+        workspaceId: group.workspaceId,
+        displayPath: group.displayPath,
+        duplicateName: group.duplicateName,
+        isNoProject: group.isNoProject,
+        sessions: sessions,
+        matchedCount: group.matchedCount,
+        runningCount: group.runningCount,
+        blankCount: group.blankCount,
+        updatedAt: group.updatedAt,
+        collapsed: group.collapsed,
+        pinned: group.pinned,
+      });
+    }
+    return out;
+  }
+
+  private normalizedProjectPath(path: string): string {
+    let value: string = path.split('\\').join('/').toLowerCase();
+    while (value.length > 1 && value.endsWith('/')) {
+      value = value.substring(0, value.length - 1);
+    }
+    return value;
+  }
+
+  private isProjectAncestorPath(parentPath: string, childPath: string): boolean {
+    const parent: string = this.normalizedProjectPath(parentPath);
+    const child: string = this.normalizedProjectPath(childPath);
+    return parent.length > 0 && child.length > parent.length && child.startsWith(parent + '/');
+  }
+
+  /** "按工作区树": order groups so a nested Workspace follows its nearest ancestor. */
+  private workspaceTreeOrder(groups: SessionBrowserGroup[]): SessionBrowserGroup[] {
+    if (groups.length <= 1) {
+      return groups;
+    }
+    const parents: number[] = [];
+    const children: number[][] = [];
+    for (let index = 0; index < groups.length; index++) {
+      parents.push(-1);
+      children.push([]);
+    }
+    for (let child = 0; child < groups.length; child++) {
+      let parent: number = -1;
+      let parentLength: number = -1;
+      for (let candidate = 0; candidate < groups.length; candidate++) {
+        if (candidate === child || groups[candidate].isNoProject || groups[child].isNoProject) {
+          continue;
+        }
+        if (this.isProjectAncestorPath(groups[candidate].cwd, groups[child].cwd)) {
+          const length: number = this.normalizedProjectPath(groups[candidate].cwd).length;
+          if (length > parentLength) {
+            parentLength = length;
+            parent = candidate;
+          }
+        }
+      }
+      parents[child] = parent;
+      if (parent >= 0) {
+        children[parent].push(child);
+      }
+    }
+    const roots: number[] = [];
+    for (let index = 0; index < groups.length; index++) {
+      if (parents[index] < 0) {
+        roots.push(index);
+      }
+    }
+    const out: SessionBrowserGroup[] = [];
+    const stack: number[] = roots.slice().reverse();
+    while (stack.length > 0) {
+      const index: number = stack.pop() as number;
+      out.push(groups[index]);
+      for (let child = children[index].length - 1; child >= 0; child--) {
+        stack.push(children[index][child]);
+      }
+    }
+    return out.length === groups.length ? out : groups;
+  }
+
+  private workspaceGroupDepth(group: SessionBrowserGroup): number {
+    if (this.sessionGroupBy !== 'workspace-tree' || group.isNoProject || group.cwd.length === 0) {
+      return 0;
+    }
+    let depth: number = 0;
+    let currentPath: string = group.cwd;
+    for (let step = 0; step < 8; step++) {
+      let bestLength: number = -1;
+      let nextPath: string = '';
+      for (let index = 0; index < this.wsItems.length; index++) {
+        const candidate: string = this.wsItems[index].path;
+        if (this.isProjectAncestorPath(candidate, currentPath)) {
+          const length: number = this.normalizedProjectPath(candidate).length;
+          if (length > bestLength) {
+            bestLength = length;
+            nextPath = candidate;
+          }
+        }
+      }
+      if (bestLength < 0) {
+        break;
+      }
+      depth += 1;
+      currentPath = nextPath;
+    }
+    return Math.min(depth, 4);
+  }
+
+  private flatSessionBrowser(tree: SessionBrowserView): SessionBrowserView {
+    const rows: SessionSummary[] = [];
+    for (let g = 0; g < tree.groups.length; g++) {
+      for (let s = 0; s < tree.groups[g].sessions.length; s++) {
+        rows.push(tree.groups[g].sessions[s]);
+      }
+    }
+    const ordered: SessionSummary[] = this.sessionOrderBy === 'updated'
+      ? this.recencyFirst(rows)
+      : this.pinnedSessionRowsFirst(rows);
+    const groups: SessionBrowserGroup[] = [];
+    if (ordered.length > 0) {
+      let latest: number = 0;
+      for (let index = 0; index < ordered.length; index++) {
+        if (ordered[index].updatedAt > latest) {
+          latest = ordered[index].updatedAt;
+        }
+      }
+      groups.push({
+        key: '__flat__',
+        name: '全部会话',
+        cwd: '',
+        workspaceId: '',
+        displayPath: '',
+        duplicateName: false,
+        isNoProject: true,
+        sessions: ordered,
+        matchedCount: ordered.length,
+        runningCount: tree.running,
+        blankCount: tree.blank,
+        updatedAt: latest,
+        collapsed: false,
+        pinned: false,
+      });
+    }
     return {
       query: tree.query,
       filter: tree.filter,
-      total: recent.total,
-      matched: recent.matched,
-      running: recent.running,
-      blank: recent.blank,
-      groupCount: recent.matched > 0 ? 1 : 0,
-      groups: tree.groups,
-      hasSearchOrFilter: recent.hasSearchOrFilter,
-      hasNoMatch: recent.hasNoMatch || (recent.emptyAll && this.sessions.length > 0),
-      emptyAll: recent.emptyAll,
+      total: tree.total,
+      matched: tree.matched,
+      running: tree.running,
+      blank: tree.blank,
+      groupCount: groups.length,
+      groups: groups,
+      hasSearchOrFilter: tree.hasSearchOrFilter,
+      hasNoMatch: tree.hasNoMatch,
+      emptyAll: tree.emptyAll,
+    };
+  }
+
+  /**
+   * Summary/empty-state view consumed by SessionsScreen and the sidebar.
+   * Tree mode returns the tree derivation with the selected sort; flat mode
+   * collapses the matched rows into one section. Recent mode keeps its local
+   * paged view for compatibility (no longer reachable from the view menu).
+   */
+  private sessionBrowser(): SessionBrowserView {
+    const tree: SessionBrowserView = this.treeBrowser();
+    if (this.recentViewActive()) {
+      const recent: RecentBrowserView = this.recentBrowser();
+      return {
+        query: tree.query,
+        filter: tree.filter,
+        total: recent.total,
+        matched: recent.matched,
+        running: recent.running,
+        blank: recent.blank,
+        groupCount: recent.matched > 0 ? 1 : 0,
+        groups: tree.groups,
+        hasSearchOrFilter: recent.hasSearchOrFilter,
+        hasNoMatch: recent.hasNoMatch || (recent.emptyAll && this.sessions.length > 0),
+        emptyAll: recent.emptyAll,
+      };
+    }
+    if (this.sessionGroupBy === 'flat') {
+      return this.flatSessionBrowser(tree);
+    }
+    let groups: SessionBrowserGroup[] = tree.groups;
+    if (this.sessionOrderBy === 'updated') {
+      groups = this.recencyOrderedGroups(groups);
+    }
+    if (this.sessionGroupBy === 'workspace-tree') {
+      groups = this.workspaceTreeOrder(groups);
+    }
+    return {
+      query: tree.query,
+      filter: tree.filter,
+      total: tree.total,
+      matched: tree.matched,
+      running: tree.running,
+      blank: tree.blank,
+      groupCount: groups.length,
+      groups: groups,
+      hasSearchOrFilter: tree.hasSearchOrFilter,
+      hasNoMatch: tree.hasNoMatch,
+      emptyAll: tree.emptyAll,
     };
   }
 
@@ -2200,6 +2942,30 @@ export struct NativeWorkspacePage {
     this.resetRecentPaging();
   }
 
+  private setSessionGroupBy(mode: string): void {
+    this.sessionGroupBy = mode === 'workspace-tree' ? 'workspace-tree' : (mode === 'flat' ? 'flat' : 'workspace');
+  }
+
+  private setSessionOrderBy(mode: string): void {
+    this.sessionOrderBy = mode === 'manual' ? 'manual' : 'updated';
+  }
+
+  private setArchiveFilter(mode: string): void {
+    const next: string = mode === 'only' ? 'only' : (mode === 'show' ? 'show' : 'hide');
+    this.archiveFilter = next;
+    this.showArchived = next === 'only';
+    this.showArchivedMixed = next === 'show';
+    this.resetRecentPaging();
+  }
+
+  private openViewMenu(): void {
+    this.viewMenuOpen = true;
+  }
+
+  private closeViewMenu(): void {
+    this.viewMenuOpen = false;
+  }
+
   private loadMoreRecent(): void {
     const recent: RecentBrowserView = this.recentBrowser();
     if (!recent.hasMore) {
@@ -2220,14 +2986,13 @@ export struct NativeWorkspacePage {
   }
 
   private toggleArchivedView(): void {
-    this.showArchived = !this.showArchived;
-    this.resetRecentPaging();
+    this.setArchiveFilter(this.archiveFilter === 'only' ? 'hide' : 'only');
   }
 
   private clearSessionFilters(): void {
     this.sessionQuery = '';
     this.sessionFilter = 'all';
-    this.showArchived = false;
+    this.setArchiveFilter('hide');
     this.resetRecentPaging();
   }
 
@@ -2368,6 +3133,7 @@ export struct NativeWorkspacePage {
   private projectRenderKey(group: SessionBrowserGroup): string {
     const browser: SessionBrowserView = this.sessionBrowser();
     return `${this.listVersion}|${browser.query}|${this.sessionFilter}|${this.showArchived ? 'v' : 'a'}|${this.archivedIds.join(',')}|${group.key}|`
+      + `${this.archiveFilter}|${this.sessionGroupBy}|${this.sessionOrderBy}|`
       + `${this.wsTreeRev}|${this.wsPinnedIds.join(',')}|${this.wsItems.length}|`
       + `${group.collapsed ? 'c' : 'e'}|${group.pinned ? 'p' : 'n'}|${group.matchedCount}|${group.sessions.length}|`
       + `${this.createBusy ? 'b' : 'i'}|${this.createTargetKey}|${this.createPhase}|`
@@ -2784,10 +3550,10 @@ export struct NativeWorkspacePage {
       this.archiveNoticeSessionId = sid;
       this.archiveNoticeArchived = desired;
       this.archiveNoticeCount = result.archivedCount;
-      if (!desired && this.showArchived && this.wsFollow.archivedSessionIds.length === 0) {
+      if (!desired && this.archiveFilter === 'only' && this.wsFollow.archivedSessionIds.length === 0) {
         // Restoring the last archived row leaves no archived content; return to
         // the default list so the success notice and the restored row are visible.
-        this.showArchived = false;
+        this.setArchiveFilter('hide');
       }
       this.archiveNoticeMessage = `${desired ? '已归档' : '已恢复'}并回读：${title.length > 0 ? title : shortSessionId(sid)}（archived ${result.archivedCount} 项 · ${elapsed} ms）`;
       hilog.info(DOMAIN, TAG, 'native archive verified: desired=%{public}s archivedCount=%{public}d', String(desired), result.archivedCount);
@@ -2838,7 +3604,7 @@ export struct NativeWorkspacePage {
   private openArchiveNoticeView(): void {
     const archivedView: boolean = this.archiveNoticeArchived;
     this.dismissArchiveNotice();
-    this.showArchived = archivedView;
+    this.setArchiveFilter(archivedView ? 'only' : 'hide');
     this.sessionFilter = 'all';
   }
 
@@ -5867,6 +6633,13 @@ export struct NativeWorkspacePage {
   }
 
   private openHistory(item: SessionSummary): void {
+    this.rightPaneOpen = false;
+    this.rightTaskExpandedId = '';
+    this.rightFilesLoaded = false;
+    this.rightFiles = [];
+    this.rightFilesPath = '';
+    this.rightFilesSession = '';
+    this.resetRightFilePreview();
     // Drafts are per session. P2-04b: the map is updated on every edit and
     // saved to app-local preferences (login-scoped, bounded); opening another
     // session never clears or crosses drafts within or across app restarts.
@@ -5962,11 +6735,21 @@ export struct NativeWorkspacePage {
     this.attachmentNotice = '';
     this.historyLoading = false;
     this.historyOlderLoading = false;
+    this.rightPaneOpen = false;
+    this.rightTaskExpandedId = '';
     this.screen = 'list';
     this.loadSessions();
     if (!this.archiveBusy) {
       this.startWorkspaceFollow();
     }
+  }
+
+  private topbarBack(): void {
+    if (this.screen === 'tasks' && this.taskDetailId.length > 0) {
+      this.taskDetailId = '';
+      return;
+    }
+    this.backToList();
   }
 
   private resetHistoryCounts(): void {
@@ -8299,7 +9082,7 @@ export struct NativeWorkspacePage {
   SessionsScreen() {
     Column({ space: 10 }) {
       Row({ space: 8 }) {
-        TextInput({ text: this.sessionQuery, placeholder: '搜索会话' })
+        TextInput({ text: this.sessionQuery, placeholder: '搜索会话名称' })
           .id('session-search')
           .fontSize(14)
           .fontColor($r('app.color.text_primary'))
@@ -8312,7 +9095,7 @@ export struct NativeWorkspacePage {
           .onChange((value: string) => {
             this.onSessionQueryChange(value);
           })
-        if (this.sessionQuery.length > 0 || this.sessionFilter !== 'all' || this.showArchived) {
+        if (this.sessionQuery.length > 0 || this.archiveFilter !== 'hide') {
           Text('清除')
             .id('session-clear')
             .fontSize(13)
@@ -8329,6 +9112,21 @@ export struct NativeWorkspacePage {
               this.clearSessionFilters();
             })
         }
+        Text('视图')
+          .id('session-view-options')
+          .fontSize(13)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(this.viewMenuOpen ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
+          .height(48)
+          .padding({ left: 11, right: 11 })
+          .textAlign(TextAlign.Center)
+          .backgroundColor($r('app.color.input_bg'))
+          .borderRadius(12)
+          .border({ width: 1, color: $r('app.color.border') })
+          .accessibilityText('视图选项：分组、排序与归档筛选')
+          .onClick(() => {
+            this.openViewMenu();
+          })
         Text('新项目')
           .id('project-create-open')
           .fontSize(13)
@@ -8344,29 +9142,6 @@ export struct NativeWorkspacePage {
           .accessibilityText('新建项目')
           .onClick(() => {
             this.openProjectCreateDialog();
-          })
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-
-      Row({ space: 8 }) {
-        this.SessionFilterChip('all', '全部')
-        this.SessionFilterChip('running', '运行中')
-        this.SessionFilterChip('blank', '空对话')
-        Text(`已归档 ${this.archivedIds.length}`)
-          .id('session-filter-archived')
-          .fontSize(12)
-          .fontWeight(this.showArchived ? FontWeight.Medium : FontWeight.Regular)
-          .fontColor(this.showArchived ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
-          .height(44)
-          .padding({ left: 14, right: 14 })
-          .textAlign(TextAlign.Center)
-          .backgroundColor(this.showArchived ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
-          .borderRadius(22)
-          .border({ width: 1, color: this.showArchived ? $r('app.color.brand_border') : $r('app.color.border') })
-          .accessibilityText(`查看已归档会话，${this.archivedIds.length} 个${this.showArchived ? '，已选中' : ''}`)
-          .onClick(() => {
-            this.toggleArchivedView();
           })
       }
       .width('100%')
@@ -8444,6 +9219,39 @@ export struct NativeWorkspacePage {
           this.SecondaryButton('清除搜索与筛选', () => {
             this.clearSessionFilters();
           })
+        }
+        .width('100%')
+        .padding(16)
+        .backgroundColor($r('app.color.card'))
+        .borderRadius(16)
+        .border({ width: 1, color: $r('app.color.border') })
+        .alignItems(HorizontalAlign.Start)
+      } else if (this.listLoaded && this.sessionBrowser().groups.length === 0) {
+        Column({ space: 8 }) {
+          Text(this.archiveFilter === 'only' ? '没有已归档会话'
+            : (this.archivedIds.length > 0 ? '没有活跃会话' : '暂无会话'))
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+          Text(this.archiveFilter === 'only'
+            ? '当前筛选只显示已归档会话；归档后的会话会出现在这里。'
+            : (this.archivedIds.length > 0
+              ? '已归档的会话仍然保留，可以切换到“全部对话（显示已归档）”查看。'
+              : '电脑端这个账号下还没有会话。'))
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(20)
+            .width('100%')
+          if (this.archiveFilter === 'only') {
+            this.SecondaryButton('隐藏已归档', () => {
+              this.setArchiveFilter('hide');
+            })
+          } else if (this.archivedIds.length > 0) {
+            this.SecondaryButton('查看全部对话', () => {
+              this.setArchiveFilter('show');
+            })
+          }
         }
         .width('100%')
         .padding(16)
@@ -9089,6 +9897,331 @@ export struct NativeWorkspacePage {
     .onClick(action)
   }
 
+  private sidebarActive(item: SessionSummary): boolean {
+    return this.screen === 'history' && this.historySessionId === item.sessionId;
+  }
+
+  private sidebarRelativeTime(ms: number): string {
+    if (ms <= 0) {
+      return '';
+    }
+    const diff: number = Date.now() - ms;
+    if (diff < 60000) {
+      return '刚刚';
+    }
+    if (diff < 3600000) {
+      return Math.floor(diff / 60000) + '分钟';
+    }
+    if (diff < 86400000) {
+      return Math.floor(diff / 3600000) + '小时';
+    }
+    if (diff < 7 * 86400000) {
+      return Math.floor(diff / 86400000) + '天';
+    }
+    return this.formatClock(ms);
+  }
+
+  private openSidebarSession(item: SessionSummary, group: SessionBrowserGroup): void {
+    if (this.sessionMenuOpen || this.renameOpen || this.archiveOpen || this.archiveBusy
+      || this.projectMenuOpen || this.projectAdminBusy || this.projectAdminOpen) {
+      return;
+    }
+    this.closeDrawer();
+    this.openHistory(item);
+  }
+
+  private openSidebarSessionMenu(item: SessionSummary, group: SessionBrowserGroup): void {
+    if (this.renameOpen || this.archiveOpen || this.archiveBusy || this.projectAdminBusy || this.projectAdminOpen) {
+      return;
+    }
+    this.closeDrawer();
+    this.openSessionMenu(item, group);
+  }
+
+  private newSessionFromSidebar(group: SessionBrowserGroup): void {
+    this.closeDrawer();
+    if (this.screen !== 'list') {
+      this.showScreen('list');
+    }
+    this.newSessionInGroup(group);
+  }
+
+  private clearSidebarSearch(): void {
+    this.sessionQuery = '';
+    this.sidebarSearchOpen = false;
+    this.resetRecentPaging();
+  }
+
+  @Builder
+  SidebarSessionRow(item: SessionSummary, group: SessionBrowserGroup) {
+    Row({ space: 6 }) {
+      if (item.running) {
+        Circle()
+          .width(6)
+          .height(6)
+          .fill($r('app.color.warning'))
+      }
+      Text(sessionTitleOf(item))
+        .fontSize(13)
+        .fontWeight(this.sidebarActive(item) ? FontWeight.Medium : FontWeight.Regular)
+        .fontColor(this.sidebarActive(item) ? $r('app.color.on_brand_tint') : $r('app.color.text_primary'))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .layoutWeight(1)
+      Text(this.sidebarRelativeTime(item.updatedAt))
+        .fontSize(10)
+        .fontColor($r('app.color.text_tertiary'))
+        .maxLines(1)
+    }
+    .id('sidebar-session-' + item.sessionId)
+    .width('100%')
+    .height(40)
+    .padding({
+      left: 26 + this.workspaceGroupDepth(group) * 12,
+      right: 10,
+    })
+    .backgroundColor(this.sidebarActive(item) ? $r('app.color.brand_tint') : Color.Transparent)
+    .borderRadius(10)
+    .alignItems(VerticalAlign.Center)
+    .opacity(this.archivedIds.includes(item.sessionId) && this.archiveFilter !== 'only' ? 0.58 : 1)
+    .accessibilityText(`会话 ${sessionTitleOf(item)}，项目 ${group.name}，${this.archivedIds.includes(item.sessionId) ? '已归档，' : ''}点按打开，长按打开会话操作`)
+    .onClick(() => {
+      this.openSidebarSession(item, group);
+    })
+    .gesture(
+      LongPressGesture({ repeat: false, duration: 500 })
+        .onAction(() => {
+          this.openSidebarSessionMenu(item, group);
+        })
+    )
+  }
+
+  @Builder
+  SidebarGroupHeader(group: SessionBrowserGroup) {
+    Row({ space: 2 }) {
+      Row({ space: 5 }) {
+        Text(group.collapsed ? '▸' : '▾')
+          .fontSize(12)
+          .fontColor($r('app.color.text_tertiary'))
+        Text(group.name)
+          .fontSize(13)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_secondary'))
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .layoutWeight(1)
+        if (group.matchedCount > 0) {
+          Text(String(group.matchedCount))
+            .fontSize(10)
+            .fontColor($r('app.color.text_tertiary'))
+        }
+      }
+      .layoutWeight(1)
+      .height(40)
+      .alignItems(VerticalAlign.Center)
+      .accessibilityText(`${group.name}，${group.matchedCount} 个会话，点按${group.collapsed ? '展开' : '收起'}`)
+      .onClick(() => {
+        this.toggleProjectCollapsed(group.key);
+      })
+      if (!group.isNoProject) {
+        Text('＋')
+          .id('sidebar-new-session-' + group.key)
+          .fontSize(17)
+          .fontColor(this.isCreateBlocked() ? $r('app.color.text_disabled') : $r('app.color.brand_text'))
+          .width(38)
+          .height(40)
+          .textAlign(TextAlign.Center)
+          .accessibilityText(`在 ${group.name} 新建会话`)
+          .enabled(!this.isCreateBlocked())
+          .onClick(() => {
+            this.newSessionFromSidebar(group);
+          })
+        if (isHostProjectGroupKey(group.key)) {
+          Text('⋯')
+            .id('sidebar-project-menu-' + group.workspaceId)
+            .fontSize(18)
+            .fontColor($r('app.color.text_secondary'))
+            .width(36)
+            .height(40)
+            .textAlign(TextAlign.Center)
+            .accessibilityText(`项目 ${group.name} 的操作`)
+            .onClick(() => {
+              this.openProjectMenu(group);
+            })
+        }
+      }
+    }
+    .width('100%')
+    .padding({ left: 4 + this.workspaceGroupDepth(group) * 12, right: 2 })
+    .alignItems(VerticalAlign.Center)
+  }
+
+  @Builder
+  SidebarWorkspaceBrowser() {
+    Column() {
+      Row({ space: 2 }) {
+        Text('工作区')
+          .fontSize(TYPE_CAPTION_SM.size)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_tertiary'))
+          .layoutWeight(1)
+        Text('搜索')
+          .id('sidebar-search-toggle')
+          .fontSize(11)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(this.sidebarSearchOpen || this.sessionQuery.length > 0
+            ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
+          .height(40)
+          .padding({ left: 8, right: 8 })
+          .textAlign(TextAlign.Center)
+          .backgroundColor(this.sidebarSearchOpen || this.sessionQuery.length > 0
+            ? $r('app.color.brand_tint') : Color.Transparent)
+          .borderRadius(10)
+          .accessibilityText('搜索会话名称')
+          .onClick(() => {
+            this.sidebarSearchOpen = !this.sidebarSearchOpen;
+          })
+        Text('视图')
+          .id('sidebar-view-options')
+          .fontSize(11)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_secondary'))
+          .height(40)
+          .padding({ left: 8, right: 8 })
+          .textAlign(TextAlign.Center)
+          .backgroundColor(Color.Transparent)
+          .borderRadius(10)
+          .accessibilityText('视图选项：分组、排序与归档筛选')
+          .onClick(() => {
+            this.openViewMenu();
+          })
+        Text('＋')
+          .id('sidebar-add-workspace')
+          .fontSize(17)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(this.canOpenProjectCreate() ? $r('app.color.brand_text') : $r('app.color.text_disabled'))
+          .width(36)
+          .height(40)
+          .textAlign(TextAlign.Center)
+          .accessibilityText('添加工作区')
+          .enabled(this.canOpenProjectCreate())
+          .onClick(() => {
+            this.openProjectCreateDialog();
+          })
+      }
+      .width('100%')
+      .padding({ left: 16, right: 6, top: 2 })
+      .alignItems(VerticalAlign.Center)
+
+      if (this.sidebarSearchOpen || this.sessionQuery.length > 0) {
+        Row({ space: 6 }) {
+          TextInput({ text: this.sessionQuery, placeholder: '搜索会话名称' })
+            .id('sidebar-session-search')
+            .fontSize(13)
+            .fontColor($r('app.color.text_primary'))
+            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor($r('app.color.input_bg'))
+            .borderRadius(10)
+            .border({ width: 1, color: $r('app.color.border') })
+            .height(40)
+            .layoutWeight(1)
+            .onChange((value: string) => {
+              this.onSessionQueryChange(value);
+            })
+          if (this.sessionQuery.length > 0) {
+            Text('清除')
+              .id('sidebar-session-search-clear')
+              .fontSize(11)
+              .fontColor($r('app.color.brand_text'))
+              .height(40)
+              .padding({ left: 8, right: 8 })
+              .textAlign(TextAlign.Center)
+              .onClick(() => {
+                this.clearSidebarSearch();
+              })
+          }
+        }
+        .width('100%')
+        .padding({ left: 12, right: 8, top: 4, bottom: 2 })
+        .alignItems(VerticalAlign.Center)
+      }
+
+      Scroll() {
+        Column({ space: 1 }) {
+          if (this.listLoading && !this.listLoaded) {
+            Text('正在加载会话…')
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .padding({ left: 12, top: 14, bottom: 14 })
+              .width('100%')
+          } else if (this.listError.length > 0 && !this.listLoaded) {
+            Column({ space: 8 }) {
+              Text('会话列表加载失败')
+                .fontSize(13)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.error'))
+                .width('100%')
+              Text('点按重试')
+                .fontSize(12)
+                .fontColor($r('app.color.brand_text'))
+                .height(40)
+                .onClick(() => {
+                  this.loadSessions();
+                })
+            }
+            .padding({ left: 12, right: 12, top: 10, bottom: 10 })
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+          } else if (this.sessionBrowser().groups.length === 0) {
+            Text(this.sessionQuery.length > 0 ? '无匹配会话'
+              : (this.archiveFilter === 'only' ? '没有已归档会话'
+                : (this.archivedIds.length > 0 && this.archiveFilter === 'hide' ? '没有活跃会话' : '暂无会话')))
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .padding({ left: 12, top: 14, bottom: 14 })
+              .width('100%')
+          } else {
+            ForEach(this.sessionBrowser().groups, (group: SessionBrowserGroup) => {
+              Column({ space: 1 }) {
+                if (this.sessionGroupBy !== 'flat') {
+                  this.SidebarGroupHeader(group)
+                }
+                if (!group.collapsed) {
+                  if (group.sessions.length === 0) {
+                    if (!group.isNoProject) {
+                      Text('暂无会话')
+                        .fontSize(11)
+                        .fontColor($r('app.color.text_tertiary'))
+                        .padding({ left: 26 + this.workspaceGroupDepth(group) * 12, top: 4, bottom: 8 })
+                        .width('100%')
+                    }
+                  } else {
+                    ForEach(group.sessions, (item: SessionSummary) => {
+                      this.SidebarSessionRow(item, group)
+                    }, (item: SessionSummary) => this.projectRenderKey(group) + ':' + item.sessionId)
+                  }
+                }
+              }
+              .width('100%')
+              .alignItems(HorizontalAlign.Start)
+            }, (group: SessionBrowserGroup) => this.projectRenderKey(group) + ':' + this.sessionGroupBy + ':' + this.sessionOrderBy + ':' + this.archiveFilter)
+          }
+        }
+        .width('100%')
+        .padding({ left: 6, right: 6, top: 4, bottom: 12 })
+        .alignItems(HorizontalAlign.Start)
+      }
+      .width('100%')
+      .layoutWeight(1)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
+      .align(Alignment.TopStart)
+    }
+    .width('100%')
+    .layoutWeight(1)
+    .alignItems(HorizontalAlign.Start)
+  }
+
   @Builder
   ShellSidebar() {
     Column() {
@@ -9097,11 +10230,11 @@ export struct NativeWorkspacePage {
           .width(28)
           .height(28)
         Column({ space: 1 }) {
-          Text('DSH Remote')
+          Text('DeepSeek Harness')
             .fontSize(TYPE_BRAND.size)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('app.color.text_primary'))
-          Text('DeepSeek Harness')
+          Text('DSH Remote')
             .fontSize(TYPE_MICRO.size)
             .fontColor($r('app.color.text_tertiary'))
         }
@@ -9122,29 +10255,27 @@ export struct NativeWorkspacePage {
         .color($r('app.color.divider'))
         .strokeWidth(1)
 
-      Scroll() {
-        Column({ space: 4 }) {
-          this.NavRow('sessions', '会话', $r('app.media.ic_desktop'), '会话列表', () => {
-            this.showScreen('list');
-          })
-          this.NavRow('settings', '设置与关于', $r('app.media.ic_settings'), '设置与关于', () => {
-            this.closeDrawer();
-            this.onOpenSettings();
-          })
-          this.NavRow('leave', '离开工作台', $r('app.media.ic_logout'), '离开工作台', () => {
-            this.closeDrawer();
-            this.onBack();
-          })
-        }
-        .width('100%')
-        .padding({ left: 12, right: 12, top: 12, bottom: 12 })
-        .alignItems(HorizontalAlign.Start)
+      this.SidebarWorkspaceBrowser()
+
+      Divider()
+        .color($r('app.color.divider'))
+        .strokeWidth(1)
+      Column({ space: 2 }) {
+        this.NavRow('tasks', '自动化任务', $r('app.media.ic_clock'), '自动化任务', () => {
+          this.showTasks();
+        })
+        this.NavRow('settings', '设置与关于', $r('app.media.ic_settings'), '设置与关于', () => {
+          this.closeDrawer();
+          this.onOpenSettings();
+        })
+        this.NavRow('leave', '离开工作台', $r('app.media.ic_logout'), '离开工作台', () => {
+          this.closeDrawer();
+          this.onBack();
+        })
       }
       .width('100%')
-      .layoutWeight(1)
-      .scrollBar(BarState.Off)
-      .edgeEffect(EdgeEffect.Spring)
-      .align(Alignment.TopStart)
+      .padding({ left: 8, right: 8, top: 6, bottom: 2 })
+      .alignItems(HorizontalAlign.Start)
 
       Divider()
         .color($r('app.color.divider'))
@@ -9160,7 +10291,7 @@ export struct NativeWorkspacePage {
           .layoutWeight(1)
       }
       .width('100%')
-      .padding({ left: 20, right: 20, top: 12, bottom: 2 })
+      .padding({ left: 20, right: 20, top: 10, bottom: 2 })
       .alignItems(VerticalAlign.Center)
       Text(this.authority)
         .fontSize(TYPE_MICRO.size)
@@ -9168,7 +10299,7 @@ export struct NativeWorkspacePage {
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
         .width('100%')
-        .padding({ left: 20, right: 20, top: 2, bottom: 14 })
+        .padding({ left: 20, right: 20, top: 2, bottom: 10 })
     }
     .width(this.shellLayout().sidebarWidth)
     .height('100%')
@@ -9176,13 +10307,982 @@ export struct NativeWorkspacePage {
     .alignItems(HorizontalAlign.Start)
   }
 
+﻿  @Builder
+  TaskFilterChip(value: string, label: string) {
+    Text(label + ' ' + String(this.taskCountFor(value)))
+      .id('task-filter-' + value)
+      .fontSize(12)
+      .fontWeight(this.tasksFilter === value ? FontWeight.Medium : FontWeight.Regular)
+      .fontColor(this.tasksFilter === value ? $r('app.color.on_brand_tint') : $r('app.color.text_secondary'))
+      .height(40)
+      .padding({ left: 14, right: 14 })
+      .textAlign(TextAlign.Center)
+      .backgroundColor(this.tasksFilter === value ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
+      .borderRadius(20)
+      .border({ width: 1, color: this.tasksFilter === value ? $r('app.color.brand_border') : $r('app.color.border') })
+      .accessibilityText('筛选任务：' + label + '，' + String(this.taskCountFor(value)) + ' 个'
+        + (this.tasksFilter === value ? '，已选中' : ''))
+      .onClick(() => {
+        this.tasksFilter = value;
+      })
+  }
+
+  @Builder
+  TaskStatusBadge(task: ScheduleTaskView) {
+    Text(task.executionActive ? '运行中' : task.statusLabel)
+      .fontSize(10)
+      .fontWeight(FontWeight.Medium)
+      .fontColor(task.executionActive ? $r('app.color.warning') : this.taskStatusColor(task.status))
+      .padding({ left: 7, right: 7, top: 3, bottom: 3 })
+      .backgroundColor(task.executionActive ? $r('app.color.warning_bg') : this.taskStatusBackground(task.status))
+      .borderRadius(7)
+  }
+
+  @Builder
+  TaskCard(task: ScheduleTaskView) {
+    Column({ space: 8 }) {
+      Row({ space: 8 }) {
+        Text(task.title)
+          .fontSize(15)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_primary'))
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .layoutWeight(1)
+        this.TaskStatusBadge(task)
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Top)
+
+      Row({ space: 8 }) {
+        Text(task.timingLabel)
+          .fontSize(12)
+          .fontColor($r('app.color.text_secondary'))
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        if (task.status === 'active' && task.nextAtLabel.length > 0) {
+          Text('下次 ' + task.nextAtLabel)
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+        }
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      Row({ space: 8 }) {
+        Text(task.targetLabel)
+          .fontSize(11)
+          .fontColor($r('app.color.text_tertiary'))
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .layoutWeight(1)
+        Text('查看 ›')
+          .fontSize(11)
+          .fontColor($r('app.color.brand_text'))
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+    }
+    .id('task-card-' + task.id)
+    .width('100%')
+    .padding(14)
+    .backgroundColor($r('app.color.card'))
+    .borderRadius(SHELL.cardRadius)
+    .border({ width: 1, color: $r('app.color.border') })
+    .alignItems(HorizontalAlign.Start)
+    .onClick(() => {
+      this.taskDetailId = task.id;
+    })
+  }
+
+  @Builder
+  TaskMetaRow(label: string, value: string) {
+    Row({ space: 10 }) {
+      Text(label)
+        .fontSize(12)
+        .fontColor($r('app.color.text_tertiary'))
+        .width(68)
+      Text(value)
+        .fontSize(13)
+        .fontColor($r('app.color.text_primary'))
+        .lineHeight(19)
+        .layoutWeight(1)
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Top)
+  }
+
+  @Builder
+  TaskDetailContent(task: ScheduleTaskView) {
+    Column({ space: 12 }) {
+      Row({ space: 8 }) {
+        Text('‹ 返回任务列表')
+          .id('task-detail-back')
+          .fontSize(13)
+          .fontColor($r('app.color.brand_text'))
+          .height(40)
+          .padding({ left: 4, right: 10 })
+          .textAlign(TextAlign.Center)
+          .onClick(() => {
+            this.taskDetailId = '';
+          })
+        Blank()
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      Row({ space: 8 }) {
+        Text(task.title)
+          .fontSize(19)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.text_primary'))
+          .lineHeight(26)
+          .layoutWeight(1)
+        this.TaskStatusBadge(task)
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Top)
+
+      Column({ space: 8 }) {
+        Text('投递内容')
+          .fontSize(TYPE_CAPTION_SM.size)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+        Text(task.prompt.length > 0 ? task.prompt : '（空）')
+          .fontSize(14)
+          .fontColor($r('app.color.text_primary'))
+          .lineHeight(22)
+          .width('100%')
+          .copyOption(CopyOptions.LocalDevice)
+      }
+      .width('100%')
+      .padding(14)
+      .backgroundColor($r('app.color.card'))
+      .borderRadius(SHELL.cardRadius)
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(HorizontalAlign.Start)
+
+      Column({ space: 10 }) {
+        Text('计划')
+          .fontSize(TYPE_CAPTION_SM.size)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+        this.TaskMetaRow('规则', task.timingLabel)
+        if (task.status === 'active' && task.nextAtLabel.length > 0) {
+          this.TaskMetaRow('下次执行', task.nextAtLabel)
+        }
+        if (task.createdAtLabel.length > 0) {
+          this.TaskMetaRow('创建时间', task.createdAtLabel)
+        }
+        if (task.lastDeliveryLabel.length > 0) {
+          this.TaskMetaRow('最近投递', task.lastDeliveryLabel)
+        }
+        this.TaskMetaRow('任务 ID', task.id)
+      }
+      .width('100%')
+      .padding(14)
+      .backgroundColor($r('app.color.card'))
+      .borderRadius(SHELL.cardRadius)
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(HorizontalAlign.Start)
+
+      Column({ space: 10 }) {
+        Text('投递目标')
+          .fontSize(TYPE_CAPTION_SM.size)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+        this.TaskMetaRow('方式', task.targetLabel)
+        if (task.targetSessionId.length > 0) {
+          this.TaskMetaRow('会话', task.targetSessionId)
+        }
+      }
+      .width('100%')
+      .padding(14)
+      .backgroundColor($r('app.color.card'))
+      .borderRadius(SHELL.cardRadius)
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(HorizontalAlign.Start)
+
+      Text('当前为只读任务视图；创建、暂停、编辑或删除任务请在 DSH Web 的“自动化任务”中操作。')
+        .fontSize(11)
+        .fontColor($r('app.color.text_tertiary'))
+        .lineHeight(17)
+        .width('100%')
+        .padding({ left: 4, right: 4 })
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  TasksScreen() {
+    Column({ space: 12 }) {
+      if (this.taskDetailId.length > 0 && this.taskById(this.taskDetailId) !== null) {
+        this.TaskDetailContent(this.taskDetailForRender())
+      } else if (this.tasksLoading || (!this.tasksLoaded && this.tasksError.length === 0)) {
+        Column({ space: 10 }) {
+          LoadingProgress()
+            .width(26)
+            .height(26)
+            .color($r('app.color.brand'))
+          Text('正在读取任务…')
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+        }
+        .width('100%')
+        .padding(28)
+        .alignItems(HorizontalAlign.Center)
+      } else if (this.tasksError.length > 0 && !this.tasksLoaded) {
+        Column({ space: 10 }) {
+          Text('任务列表加载失败')
+            .fontSize(15)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.error'))
+            .width('100%')
+          Text(this.tasksError)
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(20)
+            .width('100%')
+          this.SecondaryButton('重试', () => {
+            this.loadTasks();
+          })
+        }
+        .width('100%')
+        .padding(16)
+        .backgroundColor($r('app.color.error_bg'))
+        .borderRadius(16)
+        .border({ width: 1, color: $r('app.color.error_border') })
+        .alignItems(HorizontalAlign.Start)
+      } else {
+        Row({ space: 8 }) {
+          Text('Host 计划任务')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_secondary'))
+            .layoutWeight(1)
+          if (this.tasksFetchedAt > 0) {
+            Text('读取于 ' + this.formatClock(this.tasksFetchedAt))
+              .fontSize(10)
+              .fontColor($r('app.color.text_tertiary'))
+          }
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Scroll() {
+          Row({ space: 8 }) {
+            this.TaskFilterChip('all', '全部')
+            this.TaskFilterChip('active', '已开启')
+            this.TaskFilterChip('paused', '已暂停')
+            this.TaskFilterChip('ended', '已结束')
+          }
+          .padding({ left: 0, right: 8 })
+          .alignItems(VerticalAlign.Center)
+        }
+        .width('100%')
+        .scrollable(ScrollDirection.Horizontal)
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
+        .align(Alignment.Start)
+
+        if (this.tasksError.length > 0) {
+          Text(this.tasksError)
+            .fontSize(12)
+            .fontColor($r('app.color.error'))
+            .width('100%')
+          this.SecondaryButton('重试', () => {
+            this.loadTasks();
+          })
+        }
+
+        if (this.tasks.length === 0) {
+          Column({ space: 8 }) {
+            Text('还没有自动化任务')
+              .fontSize(16)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+              .width('100%')
+            Text('在电脑端 DSH 的“自动化任务”中创建任务后，这里会显示计划、下次运行与投递内容。')
+              .fontSize(13)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(20)
+              .width('100%')
+            this.SecondaryButton('刷新任务', () => {
+              this.loadTasks();
+            })
+          }
+          .width('100%')
+          .padding(18)
+          .backgroundColor($r('app.color.card'))
+          .borderRadius(16)
+          .border({ width: 1, color: $r('app.color.border') })
+          .alignItems(HorizontalAlign.Start)
+        } else if (this.taskFiltered().length === 0) {
+          Text('这个筛选下没有任务')
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+            .width('100%')
+            .padding({ top: 12, bottom: 12 })
+        } else {
+          ForEach(this.taskFiltered(), (task: ScheduleTaskView) => {
+            this.TaskCard(task)
+          }, (task: ScheduleTaskView) => task.id + ':' + task.status + ':' + task.title + ':' + task.nextAtLabel + ':' + String(task.executionActive))
+        }
+      }
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
+
+  private rightSidebarWidth(): number {
+    const available: number = this.shellWidth - 56;
+    return Math.max(280, Math.min(360, available));
+  }
+
+  private rightFilesDisplayPath(): string {
+    if (this.rightFilesPath.length === 0) {
+      return '工作区根目录';
+    }
+    return '/ ' + this.rightFilesPath.split('/').join(' / ');
+  }
+
+  @Builder
+  RightSidebarTab(key: string, label: string) {
+    Text(label + (key === 'tasks' && this.tasks.length > 0 ? ' ' + String(this.tasks.length) : ''))
+      .id('right-tab-' + key)
+      .fontSize(13)
+      .fontWeight(this.rightPaneTab === key ? FontWeight.Medium : FontWeight.Regular)
+      .fontColor(this.rightPaneTab === key ? $r('app.color.on_brand_tint') : $r('app.color.text_secondary'))
+      .height(40)
+      .padding({ left: 16, right: 16 })
+      .textAlign(TextAlign.Center)
+      .backgroundColor(this.rightPaneTab === key ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
+      .borderRadius(20)
+      .border({ width: 1, color: this.rightPaneTab === key ? $r('app.color.brand_border') : $r('app.color.border') })
+      .accessibilityText((this.rightPaneTab === key ? '当前标签：' : '切换到') + label)
+      .onClick(() => {
+        this.switchRightPaneTab(key);
+      })
+  }
+
+  @Builder
+  RightFileRow(entry: WorkspaceFileEntry) {
+    Row({ space: 8 }) {
+      Text(entry.type === 'directory' ? '▸' : (entry.type === 'file' ? '·' : '?'))
+        .fontSize(entry.type === 'directory' ? 12 : 16)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(entry.type === 'directory' ? $r('app.color.text_secondary') : $r('app.color.text_tertiary'))
+        .width(16)
+        .textAlign(TextAlign.Center)
+      Text(entry.name)
+        .fontSize(13)
+        .fontColor(entry.type === 'directory' ? $r('app.color.text_primary') : $r('app.color.text_secondary'))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .layoutWeight(1)
+      if (entry.type === 'directory') {
+        Text('›')
+          .fontSize(17)
+          .fontColor($r('app.color.text_tertiary'))
+      } else if (entry.type === 'file' && entry.size > 0) {
+        Text(workspaceFileSizeLabel(entry.size))
+          .fontSize(10)
+          .fontColor($r('app.color.text_tertiary'))
+      } else if (entry.type === 'other') {
+        Text('非普通文件')
+          .fontSize(10)
+          .fontColor($r('app.color.text_tertiary'))
+      }
+    }
+    .id('right-file-' + entry.name)
+    .width('100%')
+    .height(44)
+    .padding({ left: 8, right: 8 })
+    .borderRadius(10)
+    .alignItems(VerticalAlign.Center)
+    .accessibilityText((entry.type === 'directory' ? '目录 ' : '文件 ') + entry.name
+      + (entry.type === 'directory' ? '，点按进入' : '，点按预览'))
+    .onClick(() => {
+      this.openRightFile(entry);
+    })
+  }
+
+  @Builder
+  RightFilesPanel() {
+    if (this.rightFilePreviewOpen) {
+      Column({ space: 10 }) {
+        Row({ space: 8 }) {
+          Text('‹ 文件列表')
+            .id('right-file-back')
+            .fontSize(12)
+            .fontColor($r('app.color.brand_text'))
+            .height(40)
+            .padding({ left: 4, right: 10 })
+            .textAlign(TextAlign.Center)
+            .onClick(() => {
+              this.resetRightFilePreview();
+            })
+          Blank()
+          Text('刷新')
+            .id('right-file-preview-refresh')
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .height(40)
+            .padding({ left: 10, right: 4 })
+            .onClick(() => {
+              if (!this.rightFilePreviewLoading) {
+                this.loadRightFilePage(this.rightFilePreviewPath, 1, false);
+              }
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Text(this.rightFilePreviewPath)
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_primary'))
+          .width('100%')
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+        if (this.rightFilePreviewLoading) {
+          Column({ space: 8 }) {
+            LoadingProgress()
+              .width(24)
+              .height(24)
+              .color($r('app.color.brand'))
+            Text('正在读取文件…')
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+          }
+          .width('100%')
+          .padding({ top: 24, bottom: 24 })
+          .alignItems(HorizontalAlign.Center)
+        } else {
+          if (this.rightFilePreviewError.length > 0) {
+            Column({ space: 6 }) {
+              Text(this.rightFilePreviewError)
+                .fontSize(12)
+                .fontColor($r('app.color.error'))
+                .lineHeight(18)
+                .width('100%')
+              Text('重试')
+                .fontSize(12)
+                .fontColor($r('app.color.brand_text'))
+                .height(40)
+                .onClick(() => {
+                  this.loadRightFilePage(this.rightFilePreviewPath, 1, false);
+                })
+            }
+            .width('100%')
+            .padding(10)
+            .backgroundColor($r('app.color.error_bg'))
+            .borderRadius(10)
+            .border({ width: 1, color: $r('app.color.error_border') })
+            .alignItems(HorizontalAlign.Start)
+          }
+
+          if (this.rightFilePreviewText.length > 0) {
+            Row({ space: 8 }) {
+              Text('共 ' + String(this.rightFilePreviewLines) + ' 行'
+                + (this.rightFilePreviewBytes > 0 ? ' · ' + workspaceFileSizeLabel(this.rightFilePreviewBytes) : ''))
+                .fontSize(10)
+                .fontColor($r('app.color.text_tertiary'))
+                .layoutWeight(1)
+              Text(this.rightFilePreviewEof ? '已到末尾' : '还有更多')
+                .fontSize(10)
+                .fontColor($r('app.color.text_tertiary'))
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
+
+            Text(this.rightFilePreviewText)
+              .fontSize(11.5)
+              .lineHeight(18)
+              .fontFamily('monospace')
+              .fontColor($r('app.color.text_primary'))
+              .width('100%')
+              .copyOption(CopyOptions.LocalDevice)
+          } else if (this.rightFilePreviewError.length === 0) {
+            Text('（空文件）')
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .width('100%')
+          }
+
+          if (!this.rightFilePreviewEof && this.rightFilePreviewText.length > 0) {
+            Text(this.rightFilePreviewMoreLoading ? '正在加载更多…' : '加载更多')
+              .id('right-file-load-more')
+              .fontSize(12)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.brand_text'))
+              .height(40)
+              .padding({ left: 12, right: 12 })
+              .textAlign(TextAlign.Center)
+              .backgroundColor($r('app.color.brand_tint'))
+              .borderRadius(12)
+              .enabled(!this.rightFilePreviewMoreLoading)
+              .onClick(() => {
+                this.rightFileLoadMore();
+              })
+          }
+
+          if (this.rightFilePreviewAbs.length > 0) {
+            Text(this.rightFilePreviewAbs)
+              .fontSize(9.5)
+              .fontColor($r('app.color.text_tertiary'))
+              .lineHeight(15)
+              .width('100%')
+              .maxLines(3)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
+        }
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+    } else {
+      Column({ space: 10 }) {
+        Row({ space: 6 }) {
+          Text(this.rightFilesDisplayPath())
+            .id('right-files-path')
+            .fontSize(11)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(17)
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+          Text('上级')
+            .id('right-files-up')
+            .fontSize(12)
+            .fontColor(this.rightFilesPath.length > 0 ? $r('app.color.brand_text') : $r('app.color.text_disabled'))
+            .height(40)
+            .padding({ left: 8, right: 8 })
+            .textAlign(TextAlign.Center)
+            .enabled(this.rightFilesPath.length > 0 && !this.rightFilesLoading)
+            .onClick(() => {
+              this.rightFilesGoUp();
+            })
+          Text('刷新')
+            .id('right-files-refresh')
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .height(40)
+            .padding({ left: 8, right: 4 })
+            .textAlign(TextAlign.Center)
+            .onClick(() => {
+              if (!this.rightFilesLoading) {
+                this.loadRightFiles(this.rightFilesPath);
+              }
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        if (this.rightFilesLoading) {
+          Column({ space: 8 }) {
+            LoadingProgress()
+              .width(24)
+              .height(24)
+              .color($r('app.color.brand'))
+            Text('正在读取文件…')
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+          }
+          .width('100%')
+          .padding({ top: 24, bottom: 24 })
+          .alignItems(HorizontalAlign.Center)
+        } else if (this.rightFilesError.length > 0) {
+          Column({ space: 8 }) {
+            Text('文件列表加载失败')
+              .fontSize(13)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.error'))
+              .width('100%')
+            Text(this.rightFilesError)
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(18)
+              .width('100%')
+            Text('重试')
+              .fontSize(12)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.brand_text'))
+              .height(40)
+              .padding({ left: 12, right: 12 })
+              .textAlign(TextAlign.Center)
+              .backgroundColor($r('app.color.brand_tint'))
+              .borderRadius(12)
+              .onClick(() => {
+                this.loadRightFiles(this.rightFilesPath);
+              })
+          }
+          .width('100%')
+          .padding(12)
+          .backgroundColor($r('app.color.error_bg'))
+          .borderRadius(12)
+          .border({ width: 1, color: $r('app.color.error_border') })
+          .alignItems(HorizontalAlign.Start)
+        } else if (this.rightFilesLoaded) {
+          if (this.rightFiles.length === 0) {
+            Text('这个目录是空的')
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .width('100%')
+              .padding({ top: 12, bottom: 12 })
+          } else {
+            ForEach(this.rightFiles, (entry: WorkspaceFileEntry) => {
+              this.RightFileRow(entry)
+            }, (entry: WorkspaceFileEntry) => entry.name + ':' + entry.type + ':' + String(entry.size))
+          }
+          if (this.rightFilesTruncated) {
+            Text('目录内容较多，Host 只返回了前一部分。')
+              .fontSize(10)
+              .fontColor($r('app.color.text_tertiary'))
+              .lineHeight(16)
+              .width('100%')
+          }
+          Text('只读浏览 · 文件来自当前会话的工作区目录')
+            .fontSize(10)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+            .padding({ top: 6, bottom: 4 })
+        }
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+    }
+  }
+
+  @Builder
+  RightTaskScopeChip(scope: string, label: string) {
+    Text(label + ' ' + String(this.rightTaskCountForScope(scope)))
+      .id('right-task-scope-' + scope)
+      .fontSize(11)
+      .fontWeight(this.rightTaskScope === scope ? FontWeight.Medium : FontWeight.Regular)
+      .fontColor(this.rightTaskScope === scope ? $r('app.color.on_brand_tint') : $r('app.color.text_secondary'))
+      .height(36)
+      .padding({ left: 12, right: 12 })
+      .textAlign(TextAlign.Center)
+      .backgroundColor(this.rightTaskScope === scope ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
+      .borderRadius(18)
+      .border({ width: 1, color: this.rightTaskScope === scope ? $r('app.color.brand_border') : $r('app.color.border') })
+      .onClick(() => {
+        this.rightTaskScope = scope;
+      })
+  }
+
+  @Builder
+  RightTaskRow(task: ScheduleTaskView) {
+    Column({ space: 6 }) {
+      Column({ space: 6 }) {
+        Row({ space: 8 }) {
+          Text(task.title)
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+          this.TaskStatusBadge(task)
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Top)
+
+        Row({ space: 8 }) {
+          Text(task.timingLabel)
+            .fontSize(11)
+            .fontColor($r('app.color.text_secondary'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+          if (task.status === 'active' && task.nextAtLabel.length > 0) {
+            Text('下次 ' + task.nextAtLabel)
+              .fontSize(11)
+              .fontColor($r('app.color.text_secondary'))
+          }
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Row({ space: 8 }) {
+          Text(task.targetLabel)
+            .fontSize(10)
+            .fontColor($r('app.color.text_tertiary'))
+            .layoutWeight(1)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text(this.rightTaskExpandedId === task.id ? '收起' : '详情')
+            .fontSize(11)
+            .fontColor($r('app.color.brand_text'))
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+      .onClick(() => {
+        this.toggleRightTask(task.id);
+      })
+
+      if (this.rightTaskExpandedId === task.id) {
+        Divider()
+          .color($r('app.color.divider'))
+          .strokeWidth(1)
+        Text('投递内容')
+          .fontSize(10)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+        Text(task.prompt.length > 0 ? task.prompt : '（空）')
+          .fontSize(12)
+          .fontColor($r('app.color.text_primary'))
+          .lineHeight(19)
+          .width('100%')
+          .copyOption(CopyOptions.LocalDevice)
+        this.TaskMetaRow('规则', task.timingLabel)
+        if (task.status === 'active' && task.nextAtLabel.length > 0) {
+          this.TaskMetaRow('下次执行', task.nextAtLabel)
+        }
+        this.TaskMetaRow('目标', task.targetLabel)
+        if (task.createdAtLabel.length > 0) {
+          this.TaskMetaRow('创建时间', task.createdAtLabel)
+        }
+        if (task.lastDeliveryLabel.length > 0) {
+          this.TaskMetaRow('最近投递', task.lastDeliveryLabel)
+        }
+        this.TaskMetaRow('任务 ID', task.id)
+      }
+    }
+    .id('right-task-' + task.id)
+    .width('100%')
+    .padding(12)
+    .backgroundColor($r('app.color.input_bg'))
+    .borderRadius(12)
+    .border({ width: 1, color: $r('app.color.border') })
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  RightTasksPanel() {
+    Column({ space: 10 }) {
+      Row({ space: 6 }) {
+        Text('范围')
+          .fontSize(11)
+          .fontColor($r('app.color.text_tertiary'))
+          .width(34)
+        this.RightTaskScopeChip('all', '全部')
+        this.RightTaskScopeChip('session', '本会话')
+        Blank()
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      Row({ space: 8 }) {
+        Text('Host 计划任务')
+          .fontSize(11)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_secondary'))
+          .layoutWeight(1)
+        Text('打开任务管理 ›')
+          .id('right-open-task-manager')
+          .fontSize(11)
+          .fontColor($r('app.color.brand_text'))
+          .height(36)
+          .padding({ left: 8, right: 4 })
+          .textAlign(TextAlign.Center)
+          .onClick(() => {
+            this.openTaskManagerFromRightPane();
+          })
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      if (this.tasksLoading && !this.tasksLoaded) {
+        Column({ space: 8 }) {
+          LoadingProgress()
+            .width(24)
+            .height(24)
+            .color($r('app.color.brand'))
+          Text('正在读取任务…')
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+        }
+        .width('100%')
+        .padding({ top: 24, bottom: 24 })
+        .alignItems(HorizontalAlign.Center)
+      } else if (this.tasksError.length > 0 && !this.tasksLoaded) {
+        Column({ space: 8 }) {
+          Text('任务列表加载失败')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.error'))
+            .width('100%')
+          Text(this.tasksError)
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(18)
+            .width('100%')
+          Text('重试')
+            .fontSize(12)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .height(40)
+            .padding({ left: 12, right: 12 })
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(12)
+            .onClick(() => {
+              this.loadTasks();
+            })
+        }
+        .width('100%')
+        .padding(12)
+        .backgroundColor($r('app.color.error_bg'))
+        .borderRadius(12)
+        .border({ width: 1, color: $r('app.color.error_border') })
+        .alignItems(HorizontalAlign.Start)
+      } else {
+        if (this.tasksError.length > 0) {
+          Text(this.tasksError)
+            .fontSize(11)
+            .fontColor($r('app.color.error'))
+            .width('100%')
+        }
+        if (this.rightPaneTasks().length === 0) {
+          Column({ space: 6 }) {
+            Text(this.rightTaskScope === 'session' ? '当前会话没有关联任务' : '还没有自动化任务')
+              .fontSize(13)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+              .width('100%')
+            Text(this.rightTaskScope === 'session'
+              ? '可以切换到“全部”，或在任务管理中查看 Host 的全部计划任务。'
+              : '在电脑端 DSH 的“自动化任务”中创建后，这里会显示计划与投递内容。')
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(18)
+              .width('100%')
+            Text('刷新')
+              .fontSize(12)
+              .fontColor($r('app.color.brand_text'))
+              .height(40)
+              .padding({ left: 8, right: 8 })
+              .onClick(() => {
+                this.loadTasks();
+              })
+          }
+          .width('100%')
+          .padding(12)
+          .backgroundColor($r('app.color.input_bg'))
+          .borderRadius(12)
+          .alignItems(HorizontalAlign.Start)
+        } else {
+          ForEach(this.rightPaneTasks(), (task: ScheduleTaskView) => {
+            this.RightTaskRow(task)
+          }, (task: ScheduleTaskView) => task.id + ':' + task.status + ':' + task.title + ':' + String(task.executionActive)
+            + ':' + task.nextAtLabel + ':' + String(this.rightTaskExpandedId === task.id))
+        }
+        Text('只读查看 · 创建、暂停、编辑或删除请在 DSH Web 的“自动化任务”中操作')
+          .fontSize(10)
+          .fontColor($r('app.color.text_tertiary'))
+          .lineHeight(16)
+          .width('100%')
+          .padding({ top: 4, bottom: 8 })
+      }
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  RightSidebarOverlay() {
+    Stack({ alignContent: Alignment.TopEnd }) {
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor($r('app.color.scrim'))
+        .accessibilityText('关闭会话侧栏')
+        .onClick(() => {
+          this.closeRightPane();
+        })
+
+      Column() {
+        Row({ space: 8 }) {
+          Column({ space: 2 }) {
+            Text('会话侧栏')
+              .fontSize(16)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('app.color.text_primary'))
+            Text('只读 · 当前会话的文件与任务')
+              .fontSize(10)
+              .fontColor($r('app.color.text_tertiary'))
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+
+          this.ShellIconButton($r('app.media.ic_close'), '关闭会话侧栏', () => {
+            this.closeRightPane();
+          })
+        }
+        .width('100%')
+        .padding({ left: 16, right: 4, top: 6, bottom: 2 })
+        .alignItems(VerticalAlign.Center)
+
+        Row({ space: 8 }) {
+          this.RightSidebarTab('files', '文件')
+          this.RightSidebarTab('tasks', '任务')
+          Blank()
+        }
+        .width('100%')
+        .padding({ left: 14, right: 14, top: 4, bottom: 8 })
+        .alignItems(VerticalAlign.Center)
+
+        Divider()
+          .color($r('app.color.divider'))
+          .strokeWidth(1)
+
+        Scroll() {
+          Column() {
+            if (this.rightPaneTab === 'files') {
+              this.RightFilesPanel()
+            } else {
+              this.RightTasksPanel()
+            }
+          }
+          .width('100%')
+          .padding({ left: 14, right: 14, top: 10, bottom: 24 })
+          .alignItems(HorizontalAlign.Start)
+        }
+        .width('100%')
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
+        .align(Alignment.TopStart)
+      }
+      .width(this.rightSidebarWidth())
+      .height('100%')
+      .backgroundColor($r('app.color.card'))
+      .borderRadius({ topLeft: 20, bottomLeft: 20 })
+      .clip(true)
+      .id('right-sidebar')
+    }
+    .width('100%')
+    .height('100%')
+    .id('right-sidebar-overlay')
+  }
+
   @Builder
   ShellTopBar() {
     Column() {
       Row() {
-        if (this.screen === 'history') {
-          this.ShellIconButton($r('app.media.ic_back'), '返回会话列表', () => {
-            this.backToList();
+        if (this.screen === 'history' || this.screen === 'tasks') {
+          this.ShellIconButton($r('app.media.ic_back'), '返回', () => {
+            this.topbarBack();
           })
         } else if (this.shellFixed()) {
           Image($r('app.media.brand_mark'))
@@ -9212,6 +11312,11 @@ export struct NativeWorkspacePage {
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
         .padding({ left: 4, right: 4 })
+        if (this.screen === 'history') {
+          this.ShellIconButton($r('app.media.ic_panel'), '会话侧栏：文件与任务', () => {
+            this.toggleRightPane();
+          })
+        }
         this.ShellIconButton($r('app.media.ic_refresh'), '刷新', () => {
           this.refreshCurrent();
         })
@@ -9719,6 +11824,141 @@ export struct NativeWorkspacePage {
     .padding({ left: 16, right: 16, top: 16, bottom: 16 })
     .backgroundColor($r('app.color.card'))
     .alignItems(HorizontalAlign.Start)
+  }
+
+  private viewOptionSelected(group: string, value: string): boolean {
+    if (group === 'group') {
+      return this.sessionGroupBy === value;
+    }
+    if (group === 'order') {
+      return this.sessionOrderBy === value;
+    }
+    return this.archiveFilter === value;
+  }
+
+  private pickViewOption(group: string, value: string): void {
+    if (group === 'group') {
+      this.setSessionGroupBy(value);
+    } else if (group === 'order') {
+      this.setSessionOrderBy(value);
+    } else {
+      this.setArchiveFilter(value);
+    }
+  }
+
+  @Builder
+  ViewOptionRow(group: string, value: string, label: string) {
+    Row({ space: 10 }) {
+      if (this.viewOptionSelected(group, value)) {
+        Image($r('app.media.ic_check_brand'))
+          .width(18)
+          .height(18)
+      } else {
+        Row()
+          .width(18)
+          .height(18)
+      }
+      Text(label)
+        .fontSize(15)
+        .fontWeight(this.viewOptionSelected(group, value) ? FontWeight.Medium : FontWeight.Regular)
+        .fontColor(this.viewOptionSelected(group, value)
+          ? $r('app.color.on_brand_tint') : $r('app.color.text_primary'))
+        .layoutWeight(1)
+      if (this.viewOptionSelected(group, value)) {
+        Text('已选')
+          .fontSize(11)
+          .fontColor($r('app.color.brand_text'))
+      }
+    }
+    .id('view-option-' + group + '-' + value)
+    .width('100%')
+    .height(48)
+    .padding({ left: 10, right: 10 })
+    .backgroundColor(this.viewOptionSelected(group, value) ? $r('app.color.brand_tint') : Color.Transparent)
+    .borderRadius(12)
+    .alignItems(VerticalAlign.Center)
+    .accessibilityText(label + (this.viewOptionSelected(group, value) ? '，已选中' : ''))
+    .onClick(() => {
+      this.pickViewOption(group, value);
+    })
+  }
+
+  @Builder
+  ViewOptionsOverlay() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor($r('app.color.scrim'))
+        .accessibilityText('关闭视图选项')
+        .onClick(() => {
+          this.closeViewMenu();
+        })
+
+      Column({ space: 8 }) {
+        Row() {
+          Text('视图选项')
+            .fontSize(TYPE_TITLE.size)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+            .layoutWeight(1)
+          Text('完成')
+            .id('view-options-done')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .height(44)
+            .padding({ left: 12, right: 12 })
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(22)
+            .onClick(() => {
+              this.closeViewMenu();
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Text('分组方式')
+          .fontSize(TYPE_CAPTION_SM.size)
+          .fontColor($r('app.color.text_tertiary'))
+          .padding({ left: 10, top: 4 })
+          .width('100%')
+        this.ViewOptionRow('group', 'workspace', '按工作区')
+        this.ViewOptionRow('group', 'workspace-tree', '按工作区树')
+        this.ViewOptionRow('group', 'flat', '单列表')
+
+        Divider().color($r('app.color.divider')).strokeWidth(1)
+
+        Text('排序方式')
+          .fontSize(TYPE_CAPTION_SM.size)
+          .fontColor($r('app.color.text_tertiary'))
+          .padding({ left: 10, top: 4 })
+          .width('100%')
+        this.ViewOptionRow('order', 'manual', '手动排序')
+        this.ViewOptionRow('order', 'updated', '最近更新')
+
+        Divider().color($r('app.color.divider')).strokeWidth(1)
+
+        Text('筛选会话')
+          .fontSize(TYPE_CAPTION_SM.size)
+          .fontColor($r('app.color.text_tertiary'))
+          .padding({ left: 10, top: 4 })
+          .width('100%')
+        this.ViewOptionRow('archive', 'hide', '隐藏已归档')
+        this.ViewOptionRow('archive', 'show', '全部对话（显示已归档）')
+        this.ViewOptionRow('archive', 'only', '仅显示已归档')
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 14, bottom: 24 })
+      .backgroundColor($r('app.color.card'))
+      .borderRadius({ topLeft: 22, topRight: 22 })
+      .border({ width: 1, color: $r('app.color.border') })
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .height('100%')
+    .id('view-options-overlay')
   }
 
   @Builder
@@ -10859,6 +13099,20 @@ export struct NativeWorkspacePage {
         .width('100%')
         .alignItems(HorizontalAlign.Start)
         this.ComposerBar()
+      } else if (this.screen === 'tasks') {
+        Scroll() {
+          Column() {
+            this.TasksScreen()
+            Row().height(24)
+          }
+          .width('100%')
+          .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 12 })
+        }
+        .width('100%')
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
+        .align(Alignment.TopStart)
       } else if (this.screen === 'list') {
         Scroll() {
           Column() {
@@ -11527,10 +13781,13 @@ export struct NativeWorkspacePage {
               }
               .width('100%')
               .height('100%')
-              .enabled(!this.drawerOpen)
+              .enabled(!this.drawerOpen && !this.rightPaneOpen)
             }
             if (this.drawerOpen && !this.shellFixed()) {
               this.DrawerOverlay()
+            }
+            if (this.rightPaneOpen && this.screen === 'history') {
+              this.RightSidebarOverlay()
             }
           }
           .width('100%')
@@ -11545,6 +13802,9 @@ export struct NativeWorkspacePage {
         .height('100%')
         .padding({ top: this.safeTop })
         .backgroundColor(Color.Transparent)
+      }
+      if (this.viewMenuOpen) {
+        this.ViewOptionsOverlay()
       }
       if (this.sessionMenuOpen) {
         this.SessionActionOverlay()

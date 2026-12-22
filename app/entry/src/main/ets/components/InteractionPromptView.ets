@@ -90,7 +90,6 @@ export struct InteractionPromptView {
   onContinuedAnswer: (callId: string, answer: RemoteQuestionAnswerValue) => void =
     (callId: string, answer: RemoteQuestionAnswerValue) => {};
   onHoldTimeout: (eventId: string) => void = (eventId: string) => {};
-  onSwitchToWeb: () => void = () => {};
   onReconnect: () => void = () => {};
   // Child cards hold their live drafts in @State. The ForEach key below
   // changes on every phase/ack/error transition (rebuilding the card so its
@@ -291,9 +290,6 @@ export struct InteractionPromptView {
             onReject: (eventId: string) => {
               this.onReject(eventId);
             },
-            onSwitchToWeb: () => {
-              this.onSwitchToWeb();
-            },
           })
         } else if (entry.kind === 'questions') {
           QuestionPromptCard({
@@ -312,16 +308,10 @@ export struct InteractionPromptView {
             onHoldTimeout: (eventId: string) => {
               this.onHoldTimeout(eventId);
             },
-            onSwitchToWeb: () => {
-              this.onSwitchToWeb();
-            },
           })
         } else {
           UnsupportedPromptCard({
             entry: entry,
-            onSwitchToWeb: () => {
-              this.onSwitchToWeb();
-            },
           })
         }
       }, (entry: RemoteInteractionEntry) => this.cardKey(entry))
@@ -337,7 +327,6 @@ struct ApprovalPromptCard {
   @Prop records: SessionEventRecord[] = [];
   onApprove: (eventId: string) => void = (eventId: string) => {};
   onReject: (eventId: string) => void = (eventId: string) => {};
-  onSwitchToWeb: () => void = () => {};
 
   private request(): RemoteApprovalRequest | null {
     return this.entry.approval;
@@ -704,23 +693,6 @@ struct ApprovalPromptCard {
       }
       .width('100%')
       .alignItems(VerticalAlign.Center)
-
-      Button({ type: ButtonType.Capsule, stateEffect: true }) {
-        Text('去电脑端处理（不会自动同意或拒绝）')
-          .fontSize(TYPE_SUBTITLE.size)
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.brand_text'))
-      }
-      .id('interaction-switch-web-' + this.entry.eventId)
-      .width('100%')
-      .height(TOUCH.min)
-      .padding(0)
-      .backgroundColor($r('app.color.card'))
-      .border({ width: 1, color: $r('app.color.border') })
-      .accessibilityText('去电脑端处理；手机不会发送任何结果，Host 待处理项保留')
-      .onClick(() => {
-        this.onSwitchToWeb();
-      })
     }
     .id('interaction-approval-' + this.entry.eventId)
     .width('100%')
@@ -746,7 +718,6 @@ struct QuestionPromptCard {
   onContinuedAnswer: (callId: string, answer: RemoteQuestionAnswerValue) => void =
     (callId: string, answer: RemoteQuestionAnswerValue) => {};
   onHoldTimeout: (eventId: string) => void = (eventId: string) => {};
-  onSwitchToWeb: () => void = () => {};
 
   aboutToAppear(): void {
     const restored: QuestionDraftState[] = [];
@@ -1416,23 +1387,6 @@ struct QuestionPromptCard {
       .onClick(() => {
         this.submit();
       })
-
-      Button({ type: ButtonType.Capsule, stateEffect: true }) {
-        Text('去电脑端处理（不会自动作答）')
-          .fontSize(TYPE_SUBTITLE.size)
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.brand_text'))
-      }
-      .id('interaction-switch-web-' + this.entry.eventId)
-      .width('100%')
-      .height(TOUCH.min)
-      .padding(0)
-      .backgroundColor($r('app.color.card'))
-      .border({ width: 1, color: $r('app.color.border') })
-      .accessibilityText('去电脑端处理；手机不会发送任何结果，Host 待处理项保留')
-      .onClick(() => {
-        this.onSwitchToWeb();
-      })
     }
     .id('interaction-questions-' + this.entry.eventId)
     .width('100%')
@@ -1447,7 +1401,6 @@ struct QuestionPromptCard {
 @Component
 struct UnsupportedPromptCard {
   @Prop entry: RemoteInteractionEntry = EMPTY_INTERACTION;
-  onSwitchToWeb: () => void = () => {};
 
   private titleText(): string {
     if (this.entry.phase === 'cancelled') {
@@ -1483,28 +1436,12 @@ struct UnsupportedPromptCard {
           .lineHeight(20)
           .width('100%')
       } else {
-        Text('手机端不会发送 next、拒绝或任何答案；该请求仍在 Host 待处理，请到电脑端处理。')
+        Text('这个交互暂不支持在手机端处理，请到电脑端查看。')
           .fontSize(TYPE_CAPTION_SM.size)
           .fontColor($r('app.color.text_tertiary'))
           .lineHeight(18)
           .width('100%')
-      }
-      Button({ type: ButtonType.Capsule, stateEffect: true }) {
-        Text('去电脑端处理')
-          .fontSize(TYPE_SUBTITLE.size)
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.brand_text'))
-      }
-      .id('interaction-switch-web-' + this.entry.eventId)
-      .width('100%')
-      .height(TOUCH.min)
-      .padding(0)
-      .backgroundColor($r('app.color.card'))
-      .border({ width: 1, color: $r('app.color.border') })
-      .onClick(() => {
-        this.onSwitchToWeb();
-      })
-    }
+      }    }
     .id('interaction-unsupported-' + this.entry.eventId)
     .width('100%')
     .padding(14)

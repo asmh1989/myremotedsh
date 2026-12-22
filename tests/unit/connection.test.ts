@@ -18,13 +18,13 @@ import {
   isRemoteCookieValue,
 } from '../../app/entry/src/main/ets/core/connection/credential.ts';
 
-test('workspace mode defaults to web and recognizes only the native opt-in', () => {
-  assert.equal(parseWorkspaceMode(undefined), WORKSPACE_MODE_WEB);
-  assert.equal(parseWorkspaceMode(''), WORKSPACE_MODE_WEB);
+test('native is the default; legacy web value is tolerated for migration only', () => {
+  assert.equal(parseWorkspaceMode(undefined), WORKSPACE_MODE_NATIVE);
+  assert.equal(parseWorkspaceMode(''), WORKSPACE_MODE_NATIVE);
   assert.equal(parseWorkspaceMode('web'), WORKSPACE_MODE_WEB);
   assert.equal(parseWorkspaceMode('native'), WORKSPACE_MODE_NATIVE);
-  assert.equal(parseWorkspaceMode('NATIVE'), WORKSPACE_MODE_WEB);
-  assert.equal(parseWorkspaceMode('anything-else'), WORKSPACE_MODE_WEB);
+  assert.equal(parseWorkspaceMode('NATIVE'), WORKSPACE_MODE_NATIVE);
+  assert.equal(parseWorkspaceMode('anything-else'), WORKSPACE_MODE_NATIVE);
 });
 
 test('ConnectionEpoch only accepts the latest non-zero generation', () => {
@@ -56,7 +56,7 @@ test('connection phase copy distinguishes 401 re-pair from 403 no-loop', () => {
   assert.match(describeConnectionPhase('unauthorized'), /重新配对/);
   assert.match(describeConnectionPhase('forbidden'), /信任/);
   assert.equal(describeConnectionPhase('forbidden').includes('重新配对'), false);
-  assert.match(describeConnectionPhase('protocol-error'), /切回官方 Web/);
+  assert.equal(describeConnectionPhase('protocol-error').includes('Web'), false);
 });
 
 test('only transient read phases are retryable', () => {

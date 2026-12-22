@@ -539,7 +539,6 @@ export struct NativeWorkspacePage {
   onBack: () => void = () => {};
   onOpenSettings: () => void = () => {};
   onNeedPair: () => void = () => {};
-  onSwitchToWeb: () => void = () => {};
   onSetDraftsSaveLocal: (value: boolean) => void = (value: boolean) => {};
 
   @State phase: string = 'idle';
@@ -1381,10 +1380,10 @@ export struct NativeWorkspacePage {
 
   private phaseLabel(): string {
     if (this.phase === 'ready') {
-      return '原生链路已连通';
+      return '已连接';
     }
     if (this.phase === 'probing') {
-      return '正在自检…';
+      return '正在连接…';
     }
     if (this.phase === 'unauthorized') {
       return '需要重新配对';
@@ -1681,7 +1680,7 @@ export struct NativeWorkspacePage {
     if (this.screen === 'list') {
       return '会话';
     }
-    return '链路自检';
+    return 'DSH Remote';
   }
 
   private shellSubtitle(): string {
@@ -8281,124 +8280,6 @@ export struct NativeWorkspacePage {
   }
 
   @Builder
-  PhaseBadge() {
-    Row({ space: 6 }) {
-      Circle()
-        .width(7)
-        .height(7)
-        .fill(this.phaseColor())
-      Text(this.phaseLabel())
-        .fontSize(12)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(this.phaseColor())
-    }
-    .padding({ left: 12, right: 12, top: 7, bottom: 7 })
-    .backgroundColor(this.phaseTint())
-    .borderRadius(999)
-    .alignItems(VerticalAlign.Center)
-  }
-
-  @Builder
-  StepRow(step: number, title: string) {
-    Row({ space: 12 }) {
-      Stack() {
-        Circle()
-          .width(28)
-          .height(28)
-          .fill(this.stepDone(step) ? $r('app.color.brand') : $r('app.color.input_bg'))
-        if (this.stepDone(step)) {
-          Image($r('app.media.ic_check_on_brand'))
-            .width(16)
-            .height(16)
-        } else {
-          Text(`${step}`)
-            .fontSize(13)
-            .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_tertiary'))
-        }
-      }
-      .width(28)
-      .height(28)
-
-      Column({ space: 2 }) {
-        Text(title)
-          .fontSize(14)
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.text_primary'))
-        Text(this.stepValue(step))
-          .fontSize(12)
-          .fontColor($r('app.color.text_tertiary'))
-          .lineHeight(18)
-      }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
-    }
-    .width('100%')
-    .padding({ top: 10, bottom: 10 })
-    .alignItems(VerticalAlign.Center)
-  }
-
-  @Builder
-  CheckCard() {
-    Column() {
-      Row() {
-        Text('原生数据链路自检')
-          .fontSize(18)
-          .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
-        Blank()
-        this.PhaseBadge()
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-
-      Text(this.message)
-        .fontSize(13)
-        .fontColor($r('app.color.text_secondary'))
-        .lineHeight(21)
-        .width('100%')
-        .margin({ top: 10 })
-
-      Column() {
-        this.StepRow(1, '受保护凭据')
-        Divider().color($r('app.color.divider')).strokeWidth(1)
-        this.StepRow(2, 'HEAD / 鉴权校验')
-        Divider().color($r('app.color.divider')).strokeWidth(1)
-        this.StepRow(3, 'session/list 只读 RPC')
-      }
-      .width('100%')
-      .margin({ top: 8 })
-
-      if (this.sessionIds.length > 0) {
-        Text(`前 ${this.sessionIds.length} 个会话 ID：${this.sessionIds.join('、')}`)
-          .fontSize(11)
-          .fontColor($r('app.color.text_tertiary'))
-          .lineHeight(17)
-          .width('100%')
-          .margin({ top: 4 })
-      }
-
-      Row({ space: 8 }) {
-        Text(`origin ${this.origin}`)
-          .fontSize(11)
-          .fontColor($r('app.color.text_tertiary'))
-          .layoutWeight(1)
-        Text(`${this.elapsedMs} ms`)
-          .fontSize(11)
-          .fontColor($r('app.color.text_tertiary'))
-      }
-      .width('100%')
-      .margin({ top: 12 })
-      .alignItems(VerticalAlign.Center)
-    }
-    .width('100%')
-    .padding(18)
-    .backgroundColor($r('app.color.card'))
-    .borderRadius(20)
-    .border({ width: 1, color: $r('app.color.border') })
-  }
-
-  @Builder
   SecondaryButton(label: string, action: () => void) {
     Button({ type: ButtonType.Capsule, stateEffect: true }) {
       Text(label)
@@ -8415,268 +8296,10 @@ export struct NativeWorkspacePage {
   }
 
   @Builder
-  ActionsCard() {
-    Column({ space: 10 }) {
-      if (this.phase === 'unauthorized') {
-        Button({ type: ButtonType.Capsule, stateEffect: true }) {
-          Text('重新配对')
-            .fontSize(16)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.on_brand'))
-        }
-        .width('100%')
-        .height(50)
-        .padding(0)
-        .backgroundColor($r('app.color.brand'))
-        .onClick(() => {
-          this.onNeedPair();
-        })
-      } else if (this.phase === 'protocol-error') {
-        Button({ type: ButtonType.Capsule, stateEffect: true }) {
-          Text('切回官方 Web 工作台')
-            .fontSize(16)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.on_brand'))
-        }
-        .width('100%')
-        .height(50)
-        .padding(0)
-        .backgroundColor($r('app.color.brand'))
-        .onClick(() => {
-          this.onSwitchToWeb();
-        })
-      } else {
-        Button({ type: ButtonType.Capsule, stateEffect: true }) {
-          Text(this.probing ? '正在校验…' : '重新校验（只读）')
-            .fontSize(16)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.on_brand'))
-        }
-        .width('100%')
-        .height(50)
-        .padding(0)
-        .backgroundColor($r('app.color.brand'))
-        .onClick(() => {
-          if (!this.probing) {
-            this.retry();
-          }
-        })
-      }
-
-      if (this.phase === 'forbidden') {
-        this.SecondaryButton('切回官方 Web 工作台', () => {
-          this.onSwitchToWeb();
-        })
-        Text('403 表示 DSH 的信任/来源校验未通过。应用不会自动循环配对，也不会清除凭据；请核对地址与电脑端设置后重试。')
-          .fontSize(12)
-          .fontColor($r('app.color.text_tertiary'))
-          .lineHeight(19)
-          .width('100%')
-      } else if (this.phase !== 'unauthorized' && this.phase !== 'protocol-error') {
-        this.SecondaryButton('切回官方 Web 工作台', () => {
-          this.onSwitchToWeb();
-        })
-      }
-
-      if (this.phase === 'ready') {
-        this.SecondaryButton('查看会话列表', () => {
-          this.screen = 'list';
-          this.loadSessions();
-        })
-        this.SecondaryButton('实时流自检（P0-05）', () => {
-          this.openStreamProbe();
-        })
-        this.SecondaryButton('原生最小会话自检（P0-06）', () => {
-          this.openSessionRun();
-        })
-        this.SecondaryButton('恢复与故障注入自检（P0-07）', () => {
-          this.openRecoveryProbe();
-        })
-      }
-
-      if (this.phase === 'protocol-error') {
-        this.SecondaryButton('重新校验（只读）', () => {
-          if (!this.probing) {
-            this.retry();
-          }
-        })
-      }
-    }
-    .width('100%')
-    .margin({ top: 14 })
-  }
-
-  @Builder
-  ContextCard() {
-    Column({ space: 6 }) {
-      Row() {
-        Text('连接身份（不含凭据）')
-          .fontSize(12)
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.text_tertiary'))
-        Blank()
-        Text(this.probing ? '校验中' : (canRetryPhase(this.phase as ConnectionPhase) ? '可重试' : '已停止自动重试'))
-          .fontSize(11)
-          .fontColor($r('app.color.text_tertiary'))
-      }
-      .width('100%')
-      Text(`authority：${this.authority}`)
-        .fontSize(12)
-        .fontColor($r('app.color.text_secondary'))
-        .width('100%')
-      Text(`登录隔离标识：${this.loginTag.length > 0 ? this.loginTag : '（本次未生成）'} · 代次 ${this.generation}`)
-        .fontSize(12)
-        .fontColor($r('app.color.text_secondary'))
-        .width('100%')
-      Text('Cookie 只在凭据提供器与传输层之间使用，不进入页面状态、URL 或日志。')
-        .fontSize(11)
-        .fontColor($r('app.color.text_tertiary'))
-        .lineHeight(17)
-        .width('100%')
-        .margin({ top: 2 })
-    }
-    .width('100%')
-    .padding(16)
-    .margin({ top: 14 })
-    .backgroundColor($r('app.color.card'))
-    .borderRadius(16)
-    .border({ width: 1, color: $r('app.color.border') })
-    .alignItems(HorizontalAlign.Start)
-  }
-
-  @Builder
-  DevToolsCard() {
-    Column({ space: 8 }) {
-      Row() {
-        Text('开发者自检')
-          .fontSize(12)
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.text_tertiary'))
-        Blank()
-        Text(this.showDevTools ? '收起' : '展开')
-          .fontSize(12)
-          .fontColor($r('app.color.brand_text'))
-      }
-      .width('100%')
-      .onClick(() => {
-        this.showDevTools = !this.showDevTools;
-      })
-
-      if (this.showDevTools) {
-        Text('故障注入只发起一次不带凭据的跨站来源 HEAD 请求，用于验证 DSH 的 403 处理：不清凭据、不循环配对、不自动重发写操作。')
-          .fontSize(11)
-          .fontColor($r('app.color.text_tertiary'))
-          .lineHeight(17)
-          .width('100%')
-        Row({ space: 8 }) {
-          Button('注入错误来源（预期 403）')
-            .fontSize(12)
-            .height(38)
-            .backgroundColor($r('app.color.input_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .layoutWeight(1)
-            .enabled(!this.probing && this.faultMode === 'none')
-            .onClick(() => {
-              this.runProbe('cross-site');
-            })
-          Button('恢复正常校验')
-            .fontSize(12)
-            .height(38)
-            .backgroundColor($r('app.color.input_bg'))
-            .fontColor($r('app.color.text_primary'))
-            .layoutWeight(1)
-            .enabled(!this.probing && this.faultMode !== 'none')
-            .onClick(() => {
-              this.runProbe('none');
-            })
-        }
-        .width('100%')
-        if (this.faultMode === 'cross-site' && !this.probing) {
-          Text(`注入结果：HTTP ${this.headStatus} → phase ${this.phase}${this.phase === 'forbidden' ? '（符合预期）' : '（与预期不符）'}`)
-            .fontSize(11)
-            .fontColor($r('app.color.text_secondary'))
-            .width('100%')
-        }
-      }
-    }
-    .width('100%')
-    .padding(16)
-    .margin({ top: 14 })
-    .backgroundColor($r('app.color.card'))
-    .borderRadius(16)
-    .border({ width: 1, color: $r('app.color.border') })
-    .alignItems(HorizontalAlign.Start)
-  }
-
-  @Builder
   SessionsScreen() {
     Column({ space: 10 }) {
-      Row() {
-        Column({ space: 4 }) {
-          Row({ space: 8 }) {
-            Text('会话')
-              .fontSize(TYPE_H2.size)
-              .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.text_primary'))
-            Text('原生')
-              .fontSize(TYPE_MICRO.size)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.on_brand_tint'))
-              .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-              .backgroundColor($r('app.color.brand_tint'))
-              .borderRadius(999)
-            Text('本机列表')
-              .fontSize(TYPE_MICRO.size)
-              .fontColor($r('app.color.text_tertiary'))
-              .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-              .backgroundColor($r('app.color.input_bg'))
-              .borderRadius(999)
-            Blank()
-            Text('新项目')
-              .id('project-create-open')
-              .fontSize(12)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.brand_text'))
-              .height(40)
-              .padding({ left: 12, right: 12 })
-              .textAlign(TextAlign.Center)
-              .backgroundColor($r('app.color.brand_tint'))
-              .borderRadius(999)
-              .border({ width: 1, color: $r('app.color.brand_border') })
-              .opacity(this.canOpenProjectCreate() ? 1 : 0.45)
-              .enabled(this.canOpenProjectCreate())
-              .accessibilityText('新建 Host 项目（输入 Host 目录绝对路径，注册已有目录，不调用手机文件选择器）')
-              .onClick(() => {
-                this.openProjectCreateDialog();
-              })
-          }
-          .width('100%')
-          .alignItems(VerticalAlign.Center)
-          Text(`${this.groupingModeLabel()} · 搜索/筛选仅作用于当前已加载列表`)
-            .id('group-mode-label')
-            .fontSize(TYPE_CAPTION.size)
-            .fontColor($r('app.color.text_tertiary'))
-            .lineHeight(TYPE_CAPTION.lineHeight)
-        }
-        .alignItems(HorizontalAlign.Start)
-        .layoutWeight(1)
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Top)
-
       Row({ space: 8 }) {
-        this.SessionViewChip('tree', '项目树')
-        this.SessionViewChip('recent', '最近')
-        Blank()
-        Text('本机视图偏好')
-          .fontSize(TYPE_MICRO.size)
-          .fontColor($r('app.color.text_tertiary'))
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-
-      Row({ space: 8 }) {
-        TextInput({ text: this.sessionQuery, placeholder: '搜索标题 / 目录 / 会话 ID' })
+        TextInput({ text: this.sessionQuery, placeholder: '搜索会话' })
           .id('session-search')
           .fontSize(14)
           .fontColor($r('app.color.text_primary'))
@@ -8706,6 +8329,22 @@ export struct NativeWorkspacePage {
               this.clearSessionFilters();
             })
         }
+        Text('新项目')
+          .id('project-create-open')
+          .fontSize(13)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.brand_text'))
+          .height(48)
+          .padding({ left: 12, right: 12 })
+          .textAlign(TextAlign.Center)
+          .backgroundColor($r('app.color.brand_tint'))
+          .borderRadius(12)
+          .opacity(this.canOpenProjectCreate() ? 1 : 0.45)
+          .enabled(this.canOpenProjectCreate())
+          .accessibilityText('新建项目')
+          .onClick(() => {
+            this.openProjectCreateDialog();
+          })
       }
       .width('100%')
       .alignItems(VerticalAlign.Center)
@@ -8733,22 +8372,9 @@ export struct NativeWorkspacePage {
       .width('100%')
       .alignItems(VerticalAlign.Center)
 
-      Text('搜索范围：标题 / 目录 / 会话 ID，仅本机当前已加载列表；不调用 session/search、不搜索消息正文。')
-        .fontSize(TYPE_MICRO.size)
-        .fontColor($r('app.color.text_tertiary'))
-        .lineHeight(16)
-        .width('100%')
-
-      Text(`归档状态：${this.archiveStatusLabel()}；归档/恢复只改 workspace 归档集合，不删除会话或消息；默认列表隐藏已归档行，「已归档」视图可查看并恢复。`)
-        .id('archive-status')
-        .fontSize(TYPE_MICRO.size)
-        .fontColor($r('app.color.text_tertiary'))
-        .lineHeight(16)
-        .width('100%')
-
       if (this.listLoading) {
         Column() {
-          Text('正在读取会话列表…')
+          Text('正在加载会话…')
             .fontSize(13)
             .fontColor($r('app.color.text_secondary'))
         }
@@ -8768,7 +8394,7 @@ export struct NativeWorkspacePage {
             .fontColor($r('app.color.text_secondary'))
             .lineHeight(20)
             .width('100%')
-          this.SecondaryButton('重试（重新读取 session/list）', () => {
+          this.SecondaryButton('重试', () => {
             this.loadSessions();
           })
         }
@@ -8784,7 +8410,7 @@ export struct NativeWorkspacePage {
             .fontSize(16)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
-          Text('电脑端这个账号下还没有可见的会话。可以在电脑端新建会话后点右上角刷新，或点下面的按钮重试。')
+          Text('电脑端这个账号下还没有会话。')
             .fontSize(13)
             .fontColor($r('app.color.text_secondary'))
             .lineHeight(20)
@@ -8810,7 +8436,7 @@ export struct NativeWorkspacePage {
             .fontColor($r('app.color.text_secondary'))
             .lineHeight(20)
             .width('100%')
-          Text('不会请求远端搜索，也不会搜索消息正文；清空后返回当前完整列表。')
+          Text('换个关键词试试。')
             .fontSize(TYPE_MICRO.size)
             .fontColor($r('app.color.text_tertiary'))
             .lineHeight(16)
@@ -8826,30 +8452,17 @@ export struct NativeWorkspacePage {
         .border({ width: 1, color: $r('app.color.border') })
         .alignItems(HorizontalAlign.Start)
       } else if (this.listLoaded) {
-        Row() {
-          Text(this.listSummaryText())
-            .fontSize(TYPE_CAPTION.size)
-            .fontColor($r('app.color.text_secondary'))
-            .layoutWeight(1)
-          Text(`刷新于 ${this.formatClock(this.listFetchedAt)} · ${this.formatDuration(this.listElapsedMs)}`)
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.text_tertiary'))
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Center)
-
-        if (this.sessionBrowser().hasSearchOrFilter || this.showArchived) {
-          Text(this.filterDetailText())
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.text_tertiary'))
-            .lineHeight(16)
-            .width('100%')
-        }
+        Text(this.sessionBrowser().hasSearchOrFilter
+          ? `找到 ${this.sessionBrowser().matched} 个会话`
+          : `共 ${this.sessionBrowser().total} 个会话`)
+          .fontSize(TYPE_CAPTION.size)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
 
         if (this.projectNoticeMessage.length > 0) {
           Row({ space: 8 }) {
             Column({ space: 2 }) {
-              Text('Host 项目已更新')
+              Text('项目已更新')
                 .fontSize(13)
                 .fontWeight(FontWeight.Medium)
                 .fontColor($r('app.color.brand_text'))
@@ -9093,37 +8706,18 @@ export struct NativeWorkspacePage {
                       .backgroundColor($r('app.color.warning_bg'))
                       .borderRadius(6)
                   }
-                  if (isHostProjectGroupKey(group.key)) {
-                    Text('Host 项目')
-                      .fontSize(9)
-                      .fontColor($r('app.color.on_brand_tint'))
-                      .padding({ left: 5, right: 5, top: 2, bottom: 2 })
-                      .backgroundColor($r('app.color.brand_tint'))
-                      .borderRadius(6)
-                  }
-                  if (group.isNoProject) {
-                    Text('未分组')
-                      .fontSize(9)
-                      .fontColor($r('app.color.text_tertiary'))
-                      .padding({ left: 5, right: 5, top: 2, bottom: 2 })
-                      .backgroundColor($r('app.color.input_bg'))
-                      .borderRadius(6)
-                  }
                 }
                 .width('100%')
                 .alignItems(VerticalAlign.Center)
-                Text(group.displayPath)
-                  .fontSize(11)
-                  .fontColor($r('app.color.text_secondary'))
-                  .lineHeight(16)
-                  .width('100%')
-                  .maxLines(2)
-                  .textOverflow({ overflow: TextOverflow.Ellipsis })
-                Text(`${this.sessionBrowser().hasSearchOrFilter ? '匹配' : '共'} ${group.matchedCount} 个会话${group.runningCount > 0 ? ' · 运行中 ' + group.runningCount : ''}${group.blankCount > 0 ? ' · 空对话 ' + group.blankCount : ''}${group.pinned ? ' · 已置顶' : ''}`)
-                  .fontSize(TYPE_MICRO.size)
-                  .fontColor($r('app.color.text_tertiary'))
-                  .lineHeight(16)
-                  .width('100%')
+                if (!group.isNoProject) {
+                  Text(group.displayPath)
+                    .fontSize(11)
+                    .fontColor($r('app.color.text_secondary'))
+                    .lineHeight(16)
+                    .width('100%')
+                    .maxLines(2)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                }
               }
               .layoutWeight(1)
               .alignItems(HorizontalAlign.Start)
@@ -9157,42 +8751,13 @@ export struct NativeWorkspacePage {
                   })
               }
 
-              Text(group.pinned ? '已置顶' : '置顶')
-                .fontSize(11)
-                .fontWeight(FontWeight.Medium)
-                .fontColor(group.pinned ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
-                .height(44)
-                .width(54)
-                .textAlign(TextAlign.Center)
-                .backgroundColor(group.pinned ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
-                .borderRadius(12)
-                .border({ width: 1, color: group.pinned ? $r('app.color.brand_border') : $r('app.color.border') })
-                .accessibilityText(`${group.pinned ? '取消置顶' : '本机置顶'}项目 ${group.name}`)
-                .onClick(() => {
-                  this.toggleProjectPinned(group.key);
-                })
-
-              Text(group.collapsed ? '展开' : '收起')
-                .fontSize(11)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.text_secondary'))
-                .height(44)
-                .width(54)
-                .textAlign(TextAlign.Center)
-                .backgroundColor($r('app.color.input_bg'))
-                .borderRadius(12)
-                .border({ width: 1, color: $r('app.color.border') })
-                .accessibilityText(`${group.collapsed ? '展开' : '收起'}项目 ${group.name}`)
-                .onClick(() => {
-                  this.toggleProjectCollapsed(group.key);
-                })
             }
             .width('100%')
             .alignItems(VerticalAlign.Center)
 
             if (!group.collapsed) {
               if (group.sessions.length === 0) {
-                Text('该项目暂无会话；点「新建」可按此 Host 项目 workspaceId 创建会话。')
+                Text('暂无会话')
                   .fontSize(11)
                   .fontColor($r('app.color.text_tertiary'))
                   .lineHeight(16)
@@ -9222,36 +8787,14 @@ export struct NativeWorkspacePage {
                           .backgroundColor($r('app.color.warning_bg'))
                           .borderRadius(6)
                       }
-                      if (item.blank) {
-                        Text('空对话')
-                          .fontSize(10)
-                          .fontColor($r('app.color.brand_text'))
-                          .padding({ left: 6, right: 6, top: 3, bottom: 3 })
-                          .backgroundColor($r('app.color.brand_tint'))
-                          .borderRadius(6)
-                      }
-                      if (!item.agentAvailable) {
-                        Text('冷会话')
-                          .fontSize(10)
-                          .fontColor($r('app.color.text_tertiary'))
-                          .padding({ left: 6, right: 6, top: 3, bottom: 3 })
-                          .backgroundColor($r('app.color.input_bg'))
-                          .borderRadius(6)
-                      }
                     }
                     .width('100%')
                     .alignItems(VerticalAlign.Center)
 
                     Row() {
-                      Text(`更新 ${this.formatClock(item.updatedAt)}`)
+                      Text(this.formatClock(item.updatedAt))
                         .fontSize(11)
                         .fontColor($r('app.color.text_tertiary'))
-                      Text(` · ${item.sessionId}`)
-                        .fontSize(11)
-                        .fontColor($r('app.color.text_tertiary'))
-                        .maxLines(1)
-                        .textOverflow({ overflow: TextOverflow.Ellipsis })
-                        .layoutWeight(1)
                     }
                     .width('100%')
                     .alignItems(VerticalAlign.Center)
@@ -9294,11 +8837,6 @@ export struct NativeWorkspacePage {
           .alignItems(HorizontalAlign.Start)
         }, (group: SessionBrowserGroup) => this.projectRenderKey(group))
 
-        Text('展开/收起与置顶为本机偏好（仅本次运行，不写远端）。项目树来自 workspace/follow 的 items/title/path/sessionIds；默认未筛选视图也显示空的 Host 项目组（对齐 Web 默认树；搜索/状态筛选/已归档视图仍隐藏零匹配组）。项目树与最近视图均按 Web 侧栏规则排除 origin=subagent/side。点 Host 项目标题/路径可管理项目：新建项目（输入 Host 上已存在目录的绝对路径，不调用手机文件选择器）、重命名、上移/下移、删除注册；每个动作只发一次对应 workspace RPC，并用 workspace/follow 新基线回读项目状态/顺序，不自动重试；删除只删注册，不删目录/会话/消息。点「新建」仍按该 workspaceId 调一次 session/create；长按会话行可重命名或归档/恢复。最近视图见上方「最近」切换（本机 updatedAt 排序 + origin 过滤 + 每页 10 条分页）。仍未实现：远端项目置顶、会话手动排序（workspace/insertSessionBefore）、待处理/未读、删除确认（rc.3 无 session/delete）、服务端分页/搜索。')
-          .fontSize(11)
-          .fontColor($r('app.color.text_tertiary'))
-          .lineHeight(16)
-          .width('100%')
         }
       }
     }
@@ -9563,7 +9101,7 @@ export struct NativeWorkspacePage {
             .fontSize(TYPE_BRAND.size)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('app.color.text_primary'))
-          Text('原生工作台 · 预览')
+          Text('DeepSeek Harness')
             .fontSize(TYPE_MICRO.size)
             .fontColor($r('app.color.text_tertiary'))
         }
@@ -9585,100 +9123,10 @@ export struct NativeWorkspacePage {
         .strokeWidth(1)
 
       Scroll() {
-        Column({ space: 6 }) {
-          Column({ space: 8 }) {
-            Row({ space: 8 }) {
-              Circle()
-                .width(8)
-                .height(8)
-                .fill(this.phaseColor())
-              Text(this.phaseLabel())
-                .fontSize(TYPE_SUBTITLE.size)
-                .fontWeight(FontWeight.Medium)
-                .fontColor(this.phaseColor())
-              Blank()
-              Text('原生')
-                .fontSize(TYPE_MICRO.size)
-                .fontColor($r('app.color.text_tertiary'))
-            }
-            .width('100%')
-            .alignItems(VerticalAlign.Center)
-
-            Text(this.authority)
-              .fontSize(TYPE_MICRO.size)
-              .fontColor($r('app.color.text_tertiary'))
-              .maxLines(1)
-              .textOverflow({ overflow: TextOverflow.Ellipsis })
-              .width('100%')
-            Row({ space: 8 }) {
-              Text('连接详情')
-                .id('connection-detail-open')
-                .fontSize(TYPE_MICRO.size)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.brand_text'))
-                .height(48)
-                .padding({ left: 12, right: 12 })
-                .textAlign(TextAlign.Center)
-                .backgroundColor($r('app.color.brand_tint'))
-                .borderRadius(999)
-                .border({ width: 1, color: $r('app.color.brand_border') })
-                .accessibilityText('打开连接详情（只读，展示当前连接与最近刷新信息）')
-                .onClick(() => {
-                  this.openConnectionDetail();
-                })
-              Text('状态、刷新与项目基线')
-                .fontSize(TYPE_MICRO.size)
-                .fontColor($r('app.color.text_tertiary'))
-                .layoutWeight(1)
-                .maxLines(1)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-            }
-            .width('100%')
-            .alignItems(VerticalAlign.Center)
-          }
-          .width('100%')
-          .padding(12)
-          .backgroundColor($r('app.color.input_bg'))
-          .borderRadius(12)
-          .alignItems(HorizontalAlign.Start)
-
-          Text('工作台')
-            .fontSize(TYPE_CAPTION.size)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.text_tertiary'))
-            .width('100%')
-            .padding({ left: 8, top: 10, bottom: 2 })
-
-        this.NavRow('sessions', '会话', $r('app.media.ic_desktop'), '会话列表（查看、发送与停止）', () => {
+        Column({ space: 4 }) {
+          this.NavRow('sessions', '会话', $r('app.media.ic_desktop'), '会话列表', () => {
             this.showScreen('list');
           })
-          this.NavRow('check', '链路自检', $r('app.media.ic_shield'), '原生数据链路自检', () => {
-            this.showScreen('check');
-          })
-
-          Text('P0 自检入口')
-            .fontSize(TYPE_CAPTION.size)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.text_tertiary'))
-            .width('100%')
-            .padding({ left: 8, top: 12, bottom: 2 })
-
-          this.NavRow('stream', '实时流自检', $r('app.media.ic_radar'), '实时流自检（P0-05）', () => {
-            this.closeDrawer();
-            this.openStreamProbe();
-          })
-          this.NavRow('run', '会话运行自检', $r('app.media.ic_link'), '原生最小会话自检（P0-06）', () => {
-            this.closeDrawer();
-            this.openSessionRun();
-          })
-          this.NavRow('recovery', '恢复与注入自检', $r('app.media.ic_clock'), '恢复与故障注入自检（P0-07）', () => {
-            this.closeDrawer();
-            this.openRecoveryProbe();
-          })
-          Divider()
-            .color($r('app.color.divider'))
-            .strokeWidth(1)
-            .margin({ top: 4 })
           this.NavRow('settings', '设置与关于', $r('app.media.ic_settings'), '设置与关于', () => {
             this.closeDrawer();
             this.onOpenSettings();
@@ -9687,11 +9135,6 @@ export struct NativeWorkspacePage {
             this.closeDrawer();
             this.onBack();
           })
-      Text('原生预览 · 文本发送/停止、运行中排队、模型与推理等级、Agent Preset、图片与文件附件已接入；远程引用待后续')
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.text_tertiary'))
-            .width('100%')
-            .padding({ left: 12, top: 6, bottom: 8 })
         }
         .width('100%')
         .padding({ left: 12, right: 12, top: 12, bottom: 12 })
@@ -9702,6 +9145,30 @@ export struct NativeWorkspacePage {
       .scrollBar(BarState.Off)
       .edgeEffect(EdgeEffect.Spring)
       .align(Alignment.TopStart)
+
+      Divider()
+        .color($r('app.color.divider'))
+        .strokeWidth(1)
+      Row({ space: 6 }) {
+        Circle()
+          .width(7)
+          .height(7)
+          .fill(this.phaseColor())
+        Text(this.phaseLabel())
+          .fontSize(TYPE_CAPTION_SM.size)
+          .fontColor(this.phaseColor())
+          .layoutWeight(1)
+      }
+      .width('100%')
+      .padding({ left: 20, right: 20, top: 12, bottom: 2 })
+      .alignItems(VerticalAlign.Center)
+      Text(this.authority)
+        .fontSize(TYPE_MICRO.size)
+        .fontColor($r('app.color.text_tertiary'))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .width('100%')
+        .padding({ left: 20, right: 20, top: 2, bottom: 14 })
     }
     .width(this.shellLayout().sidebarWidth)
     .height('100%')
@@ -9713,7 +9180,11 @@ export struct NativeWorkspacePage {
   ShellTopBar() {
     Column() {
       Row() {
-        if (this.shellFixed()) {
+        if (this.screen === 'history') {
+          this.ShellIconButton($r('app.media.ic_back'), '返回会话列表', () => {
+            this.backToList();
+          })
+        } else if (this.shellFixed()) {
           Image($r('app.media.brand_mark'))
             .width(28)
             .height(28)
@@ -9730,14 +9201,16 @@ export struct NativeWorkspacePage {
             .fontColor($r('app.color.text_primary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text(this.shellSubtitle())
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.text_tertiary'))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          if (this.shellSubtitle().length > 0) {
+            Text(this.shellSubtitle())
+              .fontSize(TYPE_MICRO.size)
+              .fontColor($r('app.color.text_tertiary'))
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
         }
         .layoutWeight(1)
-        .alignItems(HorizontalAlign.Center)
+        .alignItems(HorizontalAlign.Start)
         .padding({ left: 4, right: 4 })
         this.ShellIconButton($r('app.media.ic_refresh'), '刷新', () => {
           this.refreshCurrent();
@@ -9825,90 +9298,6 @@ export struct NativeWorkspacePage {
         .backgroundColor($r('app.color.input_bg'))
         .border({ width: 1, color: $r('app.color.border') })
       }, (draft: AttachmentDraft) => attachmentDraftRenderKey(draft))
-      Row({ space: 6 }) {
-        Text(this.attachmentPicking ? '正在选择图片…' : '添加图片')
-          .id('composer-add-image')
-          .fontSize(TYPE_MICRO.size)
-          .fontWeight(FontWeight.Medium)
-          .fontColor(this.attachmentPicking ? $r('app.color.text_tertiary') : $r('app.color.brand_text'))
-          .padding({ left: 10, right: 10, top: 8, bottom: 8 })
-          .borderRadius(8)
-          .backgroundColor($r('app.color.input_bg'))
-          .border({ width: 1, color: $r('app.color.border') })
-          .accessibilityText('添加图片（图片遵守 Host 图片限额）')
-          .onClick(() => {
-            this.pickImages();
-          })
-        Text('普通文件请用“添加文件”；图片遵守 Host 限额')
-          .fontSize(TYPE_MICRO.size)
-          .fontColor($r('app.color.text_tertiary'))
-          .maxLines(2)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .layoutWeight(1)
-          .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-      Row({ space: 6 }) {
-        Text(this.attachmentFilePicking ? '正在选择文件…' : '添加文件')
-          .id('composer-add-file')
-          .fontSize(TYPE_MICRO.size)
-          .fontWeight(FontWeight.Medium)
-          .fontColor(this.attachmentFilePicking ? $r('app.color.text_tertiary') : $r('app.color.brand_text'))
-          .padding({ left: 10, right: 10, top: 8, bottom: 8 })
-          .borderRadius(8)
-          .backgroundColor($r('app.color.input_bg'))
-          .border({ width: 1, color: $r('app.color.border') })
-          .accessibilityText('添加文件（普通文件原样上传，不占用图片限额；'
-            + this.attachmentFileLimitsText() + '）')
-          .onClick(() => {
-            this.pickFiles();
-          })
-        Text('普通文件原样上传，不占用图片限额')
-          .fontSize(TYPE_MICRO.size)
-          .fontColor($r('app.color.text_tertiary'))
-          .maxLines(2)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .layoutWeight(1)
-          .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-      Text(this.attachmentFileLimitsText())
-        .id('composer-attachment-file-limits')
-        .fontSize(TYPE_MICRO.size)
-        .fontColor($r('app.color.text_tertiary'))
-        .lineHeight(17)
-        .width('100%')
-        .maxLines(3)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
-        .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
-      Text(this.attachmentLimitsText())
-        .id('composer-attachment-limits')
-        .fontSize(TYPE_MICRO.size)
-        .fontColor($r('app.color.text_tertiary'))
-        .lineHeight(17)
-        .width('100%')
-        .maxLines(3)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
-        .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
-      if (this.attachmentLimitsNow().limits === null) {
-        Text('重试读取图片限额')
-          .id('composer-attachment-limits-retry')
-          .fontSize(TYPE_MICRO.size)
-          .fontColor($r('app.color.brand_text'))
-          .padding({ left: 8, right: 8, top: 6, bottom: 6 })
-          .accessibilityText('重新读取当前会话的 Host 图片限额')
-          .onClick(() => {
-            this.retryAttachmentLimits();
-          })
-      }
-      if (this.visibleAttachmentDrafts().length > 0) {
-        Text('附件仅本次运行，不会随文字草稿保存。')
-          .fontSize(TYPE_MICRO.size)
-          .fontColor($r('app.color.text_tertiary'))
-          .width('100%')
-      }
       if (this.attachmentNotice.length > 0) {
         Text(this.attachmentNotice)
           .id('composer-attachment-notice')
@@ -9952,107 +9341,6 @@ export struct NativeWorkspacePage {
         .width('100%')
         .padding({ left: 8, right: 8 })
         .alignItems(VerticalAlign.Top)
-      }
-      if (this.screen === 'history' && this.historySessionId.length > 0
-        && !this.compactLargeFontLandscape()) {
-        Row({ space: 6 }) {
-          Text('Preset')
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.text_tertiary'))
-          Text(this.presetChipText())
-            .id('composer-preset-chip')
-            .fontSize(TYPE_MICRO.size)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.brand_text'))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .layoutWeight(1)
-          Text('更改')
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.brand_text'))
-        }
-        .id('composer-preset-row')
-        .width('100%')
-        .constraintSize({ minHeight: 32 })
-        .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-        .alignItems(VerticalAlign.Center)
-        .accessibilityText('选择 Agent Preset：' + this.presetChipText())
-        .onClick(() => {
-          this.openPresetPicker();
-        })
-        if (this.presetNote.length > 0) {
-          Text(this.presetNote)
-            .id('composer-preset-note')
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.brand_text'))
-            .maxLines(2)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .width('100%')
-            .padding({ left: 8, right: 8 })
-        }
-        Row({ space: 6 }) {
-          Text('模型')
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.text_tertiary'))
-          Text(this.modelChipText())
-            .id('composer-model-chip')
-            .fontSize(TYPE_MICRO.size)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.brand_text'))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .layoutWeight(1)
-          Text('更改')
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.brand_text'))
-        }
-        .width('100%')
-        .constraintSize({ minHeight: 32 })
-        .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-        .alignItems(VerticalAlign.Center)
-        .accessibilityText('选择模型与推理等级：' + this.modelChipText())
-        .onClick(() => {
-          this.openModelPicker();
-        })
-        if (this.modelNote.length > 0) {
-          Text(this.modelNote)
-            .id('composer-model-note')
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.brand_text'))
-            .maxLines(2)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .width('100%')
-            .padding({ left: 8, right: 8 })
-        }
-      }
-      if (this.screen === 'history' && this.historySessionId.length > 0
-        && this.compactLargeFontLandscape()) {
-        Row({ space: 14 }) {
-          Text('Preset ' + this.presetChipText())
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.brand_text'))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .layoutWeight(1)
-            .accessibilityText('选择 Agent Preset：' + this.presetChipText())
-            .onClick(() => {
-              this.openPresetPicker();
-            })
-          Text('模型 ' + this.modelChipText())
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.brand_text'))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .layoutWeight(1)
-            .accessibilityText('选择模型与推理等级：' + this.modelChipText())
-            .onClick(() => {
-              this.openModelPicker();
-            })
-        }
-        .id('composer-compact-options')
-        .width('100%')
-        .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-        .alignItems(VerticalAlign.Center)
       }
       if (this.composerQueueItems.length > 0 || this.composerQueueError.length > 0) {
         Column({ space: 4 }) {
@@ -10232,44 +9520,66 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .alignItems(VerticalAlign.Bottom)
-      if (this.composerDraft.length > 0 || this.visibleAttachmentDrafts().length > 0
-        || this.composerTurnRunning || this.draftSaveState.enabled
-        || this.draftSaveState.clearPhase !== 'idle') {
-        Row({ space: 6 }) {
-          Text(this.draftFooterText())
+      if (this.screen === 'history' && this.historySessionId.length > 0) {
+        Row({ space: 4 }) {
+          Text(this.attachmentPicking ? '正在选择图片…' : '添加图片')
+            .id('composer-add-image')
             .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.text_tertiary'))
-            .layoutWeight(1)
-            .maxLines(2)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.attachmentPicking ? $r('app.color.text_tertiary') : $r('app.color.text_secondary'))
+            .padding({ left: 10, right: 10, top: 8, bottom: 8 })
+            .borderRadius(16)
+            .backgroundColor($r('app.color.input_bg'))
+            .accessibilityText('添加图片')
+            .onClick(() => {
+              this.pickImages();
+            })
+          Text(this.attachmentFilePicking ? '正在选择文件…' : '添加文件')
+            .id('composer-add-file')
+            .fontSize(TYPE_MICRO.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.attachmentFilePicking ? $r('app.color.text_tertiary') : $r('app.color.text_secondary'))
+            .padding({ left: 10, right: 10, top: 8, bottom: 8 })
+            .borderRadius(16)
+            .backgroundColor($r('app.color.input_bg'))
+            .accessibilityText('添加文件')
+            .onClick(() => {
+              this.pickFiles();
+            })
+          Blank()
+          Text(this.presetChipText())
+            .id('composer-preset-chip')
+            .fontSize(TYPE_MICRO.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          if (this.draftSaveState.enabled) {
-            Text('清除')
-              .fontSize(TYPE_MICRO.size)
-              .fontColor($r('app.color.brand_text'))
-              .padding({ left: 8, right: 8, top: 6, bottom: 6 })
-              .accessibilityText('清除本机保存的草稿')
-              .onClick(() => {
-                this.clearSavedDrafts();
-              })
-          }
-          Row({ space: 2 }) {
-            Text('本机保存')
-              .fontSize(TYPE_MICRO.size)
-              .fontColor($r('app.color.text_tertiary'))
-            Toggle({ type: ToggleType.Switch, isOn: this.draftSaveState.enabled })
-              .selectedColor($r('app.color.brand'))
-              .width(40)
-              .height(24)
-              .accessibilityText('本机保存草稿（加密，可清除）')
-              .onChange((isOn: boolean) => {
-                this.onToggleDraftSave(isOn);
-              })
-          }
-          .alignItems(VerticalAlign.Center)
+            .constraintSize({ maxWidth: 110 })
+            .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
+            .padding({ left: 8, right: 8, top: 8, bottom: 8 })
+            .borderRadius(16)
+            .accessibilityText('选择 Agent Preset：' + this.presetChipText())
+            .onClick(() => {
+              this.openPresetPicker();
+            })
+          Text(this.modelChipText())
+            .id('composer-model-chip')
+            .fontSize(TYPE_MICRO.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .constraintSize({ maxWidth: 150 })
+            .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
+            .padding({ left: 8, right: 8, top: 8, bottom: 8 })
+            .borderRadius(16)
+            .accessibilityText('选择模型与推理等级：' + this.modelChipText())
+            .onClick(() => {
+              this.openModelPicker();
+            })
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)
-        .padding({ left: 8, right: 8 })
       }
     }
     .width('100%')
@@ -11357,9 +10667,6 @@ export struct NativeWorkspacePage {
       onHoldTimeout: (eventId: string) => {
         this.onInteractionHoldTimeout(eventId);
       },
-      onSwitchToWeb: () => {
-        this.onSwitchToWeb();
-      },
       onReconnect: () => {
         this.startRemoteEvents();
       },
@@ -11384,9 +10691,6 @@ export struct NativeWorkspacePage {
       },
       onAnswer: (eventId: string, answer: RemoteQuestionAnswerValue) => {
         this.onInteractionAnswer(eventId, answer);
-      },
-      onSwitchToWeb: () => {
-        this.onSwitchToWeb();
       },
       onReconnect: () => {
         this.startRemoteEvents();
@@ -11445,6 +10749,86 @@ export struct NativeWorkspacePage {
   }
 
   @Builder
+  ConnectionStatusScreen() {
+    Column({ space: 14 }) {
+      Blank()
+      Image($r('app.media.brand_mark'))
+        .width(48)
+        .height(48)
+        .opacity(0.85)
+      if (this.probing) {
+        LoadingProgress()
+          .width(26)
+          .height(26)
+          .color($r('app.color.brand'))
+        Text('正在连接 DSH…')
+          .fontSize(20)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_primary'))
+      } else {
+        Text(this.phaseLabel())
+          .fontSize(22)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.text_primary'))
+      }
+      if (this.message.length > 0) {
+        Text(this.message)
+          .fontSize(14)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(22)
+          .textAlign(TextAlign.Center)
+          .width('100%')
+      }
+      if (!this.probing) {
+        if (this.phase === 'unauthorized') {
+          Button({ type: ButtonType.Capsule, stateEffect: true }) {
+            Text('重新配对')
+              .fontSize(16)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.on_brand'))
+          }
+          .width(220)
+          .height(48)
+          .padding(0)
+          .backgroundColor($r('app.color.brand'))
+          .onClick(() => {
+            this.onNeedPair();
+          })
+          Text('重试')
+            .fontSize(14)
+            .fontColor($r('app.color.brand_text'))
+            .padding({ left: 16, right: 16, top: 10, bottom: 10 })
+            .onClick(() => {
+              this.retry();
+            })
+        } else {
+          Button({ type: ButtonType.Capsule, stateEffect: true }) {
+            Text('重试')
+              .fontSize(16)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.on_brand'))
+          }
+          .width(220)
+          .height(48)
+          .padding(0)
+          .backgroundColor($r('app.color.brand'))
+          .onClick(() => {
+            this.retry();
+          })
+        }
+      }
+      Text(this.authority)
+        .fontSize(12)
+        .fontColor($r('app.color.text_tertiary'))
+      Blank()
+    }
+    .width('100%')
+    .layoutWeight(1)
+    .padding({ left: 24, right: 24, top: 24, bottom: 24 })
+    .alignItems(HorizontalAlign.Center)
+  }
+
+  @Builder
   ShellMain() {
     Column() {
       if (this.screen === 'history') {
@@ -11491,22 +10875,7 @@ export struct NativeWorkspacePage {
         .edgeEffect(EdgeEffect.Spring)
         .align(Alignment.TopStart)
       } else {
-        Scroll() {
-          Column() {
-            this.CheckCard()
-            this.ActionsCard()
-            this.ContextCard()
-            this.DevToolsCard()
-            Row().height(24)
-          }
-          .width('100%')
-          .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 12 })
-        }
-        .width('100%')
-        .layoutWeight(1)
-        .scrollBar(BarState.Off)
-        .edgeEffect(EdgeEffect.Spring)
-        .align(Alignment.TopStart)
+        this.ConnectionStatusScreen()
       }
     }
     .width('100%')
@@ -11515,37 +10884,23 @@ export struct NativeWorkspacePage {
 
   @Builder
   HistoryScreen() {
-    Column({ space: 12 }) {
-      Row() {
-        Text('‹ 返回会话列表')
-          .fontSize(13)
-          .fontColor($r('app.color.brand_text'))
-          .padding({ top: 4, bottom: 4, right: 8 })
-          .onClick(() => {
-            this.backToList();
-          })
-        Blank()
-        Text('实时流 · 可发送')
-          .fontSize(11)
-          .fontColor($r('app.color.text_tertiary'))
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-
+    Column({ space: 10 }) {
       if (this.historyLoading) {
-        Column() {
-          Text('正在读取会话历史…')
+        Column({ space: 10 }) {
+          LoadingProgress()
+            .width(26)
+            .height(26)
+            .color($r('app.color.brand'))
+          Text('正在加载对话…')
             .fontSize(13)
             .fontColor($r('app.color.text_secondary'))
         }
         .width('100%')
-        .padding(18)
-        .backgroundColor($r('app.color.card'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.border') })
+        .padding(24)
+        .alignItems(HorizontalAlign.Center)
       } else if (this.historyError.length > 0) {
         Column({ space: 10 }) {
-          Text(this.historyErrorKind === 'not-found' ? '会话不存在' : '会话历史读取失败')
+          Text(this.historyErrorKind === 'not-found' ? '会话不存在' : '对话加载失败')
             .fontSize(15)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.error'))
@@ -11555,17 +10910,17 @@ export struct NativeWorkspacePage {
             .lineHeight(20)
             .width('100%')
           if (this.historyErrorKind === 'not-found') {
-            Text('电脑端已删除该会话，或它已不在当前账号的可见范围内。返回列表并刷新即可看到最新结果。')
+            Text('这个会话可能已在电脑端删除。')
               .fontSize(12)
               .fontColor($r('app.color.text_tertiary'))
               .lineHeight(19)
               .width('100%')
           }
-          this.SecondaryButton('返回会话列表并刷新', () => {
+          this.SecondaryButton('返回会话列表', () => {
             this.backToList();
           })
           if (this.historyErrorKind !== 'not-found') {
-            this.SecondaryButton('重试（只读）', () => {
+            this.SecondaryButton('重试', () => {
               this.loadHistory();
             })
           }
@@ -11577,31 +10932,13 @@ export struct NativeWorkspacePage {
         .border({ width: 1, color: $r('app.color.error_border') })
         .alignItems(HorizontalAlign.Start)
       } else if (this.historyLoaded) {
-        Row() {
-          Text(`事件 ${this.historyEventCount} · 用户 ${this.historyUserCount} · 助手 ${this.historyAssistantCount} · 工具 ${this.historyToolCount} · 隐藏 ${this.historyHiddenCount}`)
-            .fontSize(11)
-            .fontColor($r('app.color.text_secondary'))
-            .layoutWeight(1)
-          Text(`第 ${this.historyPages} 页 · ${this.formatDuration(this.historyElapsedMs)}`)
-            .fontSize(11)
-            .fontColor($r('app.color.text_tertiary'))
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Center)
-        Text('Session ID：' + this.historySessionId)
-          .fontSize(10)
-          .fontColor($r('app.color.text_tertiary'))
-          .width('100%')
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-
         if (this.historyEntries.length === 0) {
           Column({ space: 8 }) {
-            Text('此会话还没有消息')
-              .fontSize(15)
+            Text('还没有消息')
+              .fontSize(16)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_primary'))
-            Text(`只包含会话初始化与标题等元事件（${this.historyEventCount} 条），没有可显示的对话内容。`)
+            Text('在下方输入消息，开始和 DSH 对话。')
               .fontSize(13)
               .fontColor($r('app.color.text_secondary'))
               .lineHeight(20)
@@ -11609,9 +10946,6 @@ export struct NativeWorkspacePage {
           }
           .width('100%')
           .padding(18)
-          .backgroundColor($r('app.color.card'))
-          .borderRadius(16)
-          .border({ width: 1, color: $r('app.color.border') })
           .alignItems(HorizontalAlign.Start)
         } else {
           ConversationView({
@@ -11630,9 +10964,7 @@ export struct NativeWorkspacePage {
             hasMore: this.historyHasMore,
             olderLoading: this.historyOlderLoading,
             olderError: this.historyOlderError,
-            footerText: this.historyHasMore
-              ? `还有更早的消息未加载（已加载 ${this.historyEventCount} 条事件；第 ${this.historyPages} 页）。`
-              : `已到最早：共 ${this.historyPages} 页、${this.historyEventCount} 条事件（隐藏 ${this.historyHiddenCount} 条控制/上下文事件）。`,
+            footerText: '',
             updateTick: this.convTick,
             historyReloadVersion: this.historyReloadVersion,
             onAnchorChange: (sessionId: string, anchor: ReadingAnchor | null) => {
@@ -12183,14 +11515,6 @@ export struct NativeWorkspacePage {
                 }
                 .layoutWeight(1)
                 .height('100%')
-                if (this.shellLayout().showRightRail) {
-                  Divider()
-                    .vertical(true)
-                    .height('100%')
-                    .color($r('app.color.divider'))
-                    .strokeWidth(1)
-                  this.ShellRightRail()
-                }
               }
               .width('100%')
               .height('100%')

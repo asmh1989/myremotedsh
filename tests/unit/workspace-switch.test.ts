@@ -54,21 +54,21 @@ function sliceBetween(source: string, start: string, end: string): string {
 // T9: default mode, manual switch policy, confirmation copy, stale callbacks
 // ---------------------------------------------------------------------------
 
-test('P2-06 T9: default workspace mode remains official Web', () => {
-  assert.equal(DEFAULT_WORKSPACE_MODE, WORKSPACE_MODE_WEB);
-  assert.equal(DEFAULT_WORKSPACE_MODE, 'web');
-  assert.equal(DEFAULT_WORKSPACE_MODE === WORKSPACE_MODE_NATIVE, false);
-  assert.equal(parseWorkspaceMode(undefined), 'web');
-  assert.equal(parseWorkspaceMode(''), 'web');
-  assert.equal(parseWorkspaceMode('bogus'), 'web');
+test('P2-06 T9: native is the default workspace and the Web option is gone from the app', () => {
+  assert.equal(DEFAULT_WORKSPACE_MODE, WORKSPACE_MODE_NATIVE);
+  assert.equal(parseWorkspaceMode(undefined), 'native');
+  assert.equal(parseWorkspaceMode(''), 'native');
+  assert.equal(parseWorkspaceMode('bogus'), 'native');
   assert.equal(parseWorkspaceMode('native'), 'native');
 
   const index = readEts('pages/Index.ets');
-  assert.match(index, /@State workspaceMode: WorkspaceMode = WORKSPACE_MODE_WEB;/);
+  assert.equal(index.includes('WorkspaceView'), false);
+  assert.equal(index.includes('workspaceMode'), false);
   const prefs = readEts('services/AppPreferences.ets');
-  assert.match(prefs, /workspaceMode: 'web'/);
+  assert.equal(prefs.includes('workspaceMode'), false);
   const settings = readEts('views/SettingsSheet.ets');
-  assert.match(settings, /官方 DSH Web 工作台（默认）/);
+  assert.equal(settings.includes('onChangeWorkspaceMode'), false);
+  assert.equal(settings.includes('WorkspaceModeTrailing'), false);
 });
 
 test('P2-06 T9: manual Web<->native switches are confirmed; duplicates are blocked', () => {
@@ -78,11 +78,11 @@ test('P2-06 T9: manual Web<->native switches are confirmed; duplicates are block
     { kind: 'confirm', target: 'web' });
   assert.equal(decideWorkspaceSwitch('web', 'web', false, false).kind, 'noop');
   assert.equal(decideWorkspaceSwitch('native', 'native', false, false).kind, 'noop');
-  // Unknown values fail safe to Web, never to native.
+  // Unknown values now fall back to the Native workspace.
   assert.deepEqual(decideWorkspaceSwitch('native', 'bogus', false, false),
-    { kind: 'confirm', target: 'web' });
+    { kind: 'noop', target: 'native' });
   assert.deepEqual(decideWorkspaceSwitch('web', 'bogus', false, false),
-    { kind: 'noop', target: 'web' });
+    { kind: 'confirm', target: 'native' });
   // While switching/logging out every further request is blocked.
   assert.equal(decideWorkspaceSwitch('web', 'native', true, false).kind, 'blocked');
   assert.equal(decideWorkspaceSwitch('native', 'web', true, false).kind, 'blocked');
@@ -300,25 +300,15 @@ test('P2-06 T10: Index wires the full logout cleanup, cookie clear on 401, and g
   const needPair = sliceBetween(index, 'private handleWebNeedPair(): void {', 'private onRecentTap(');
   assert.match(needPair, /this\.clearStaleWebCookies\(\)/);
   assert.match(needPair, /credentialStore\.clear\(origin\)/);
-  assert.match(needPair, /this\.cancelPendingWorkspaceSwitch\(\)/);
+  assert.equal(needPair.includes('cancelPendingWorkspaceSwitch'), false);
   assert.match(needPair, /this\.logoutDraftStore\.clearForLogout\(loginTag\)/);
   assert.ok(needPair.indexOf('clearForLogout(loginTag)') < needPair.indexOf("this.loginTag = ''"));
   assert.match(index, /private clearStaleWebCookies\(\): void \{[\s\S]*?clearAllCookiesSync\(false\)[\s\S]*?saveCookieSync\(\)/);
 
-  // Switching: both settings and the native page-internal fallback confirm; stale tickets rejected.
-  assert.match(index, /this\.onChangeWorkspaceMode\(WORKSPACE_MODE_WEB\)/);
-  assert.equal(index.includes('this.applyWorkspaceMode(WORKSPACE_MODE_WEB)'), false);
-  const modeChange = sliceBetween(index, 'private onChangeWorkspaceMode(value: string): void {', 'private applyWorkspaceMode(next: WorkspaceMode): void {');
-  assert.match(modeChange, /decideWorkspaceSwitch\(/);
-  assert.match(modeChange, /workspaceSwitchPrompt\(/);
-  assert.match(modeChange, /this\.switchConfirmPending/);
-  const apply = sliceBetween(index, 'private applyWorkspaceMode(next: WorkspaceMode): void {', 'build() {');
-  assert.match(apply, /workspaceSwitchStillValid\(ticket, this\.switchEpoch, this\.stage, this\.workspaceMode\)/);
-  assert.match(apply, /this\.switchEpoch \+= 1/);
-  assert.match(apply, /this\.connectionGeneration = this\.epoch\.next\(\)/);
-  assert.match(apply, /WORKSPACE_SWITCH_DELAY_MS/);
-  // A pending switch timer is invalidated by logout/leave/unmount.
-  assert.match(index, /private cancelPendingWorkspaceSwitch\(\): void \{[\s\S]*?this\.switchEpoch \+= 1/);
+  // The Web-mode switching UI and its timer guard have been removed.
+  assert.equal(index.includes('onChangeWorkspaceMode'), false);
+  assert.equal(index.includes('applyWorkspaceMode'), false);
+  assert.equal(index.includes('WorkspaceView'), false);
 });
 
 test('P2-06 T10: WorkspaceView decides from the stored credential on first load and reload', () => {

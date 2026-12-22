@@ -1,7 +1,6 @@
 import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { parseWorkspaceMode } from '../core/connection/session-context';
 import { ThemeMode, parseThemeMode } from '../core/design/theme';
 
 const DOMAIN: number = 0xD5A0;
@@ -21,8 +20,6 @@ export interface StoredState {
   readonly lastOrigin: string;
   readonly lastAuthority: string;
   readonly autoReconnect: boolean;
-  /** Workspace implementation: official Web (default) or native preview. */
-  readonly workspaceMode: string;
   /** Local, non-secret login isolation id, regenerated on each pairing. */
   readonly loginTag: string;
   /** P1-01 appearance: system (default), light or dark. */
@@ -36,7 +33,7 @@ export interface StoredState {
 export function emptyStoredState(): StoredState {
   return {
     recent: [], lastOrigin: '', lastAuthority: '', autoReconnect: true,
-    workspaceMode: 'web', loginTag: '', themeMode: 'system', reduceMotion: false, saveDraftsLocal: false,
+    loginTag: '', themeMode: 'system', reduceMotion: false, saveDraftsLocal: false,
   };
 }
 
@@ -104,8 +101,6 @@ export class AppPreferences {
       lastOrigin: lastOrigin,
       lastAuthority: lastAuthority,
       autoReconnect: typeof parsed.autoReconnect === 'boolean' ? parsed.autoReconnect : true,
-      workspaceMode: parseWorkspaceMode(
-        typeof parsed.workspaceMode === 'string' ? parsed.workspaceMode : undefined),
       loginTag: typeof parsed.loginTag === 'string' && parsed.loginTag.length <= 64 ? parsed.loginTag : '',
       themeMode: themeMode,
       reduceMotion: typeof parsed.reduceMotion === 'boolean' ? parsed.reduceMotion : false,

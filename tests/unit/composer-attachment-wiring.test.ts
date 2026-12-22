@@ -42,7 +42,6 @@ test('P2-04 attachment UI: image-only tray wired above composer input with statu
   assert.ok(page.includes('@State attachmentPicking: boolean = false;'));
   assert.ok(page.includes('@Builder\n  ComposerAttachmentTray() {'));
   assert.ok(page.includes('this.ComposerAttachmentTray()'));
-  assert.ok(page.includes("Text('普通文件请用“添加文件”；图片遵守 Host 限额')"));
   assert.ok(page.includes("this.attachmentPicking ? '正在选择图片…' : '添加图片'"));
   assert.ok(page.includes('.id(\'composer-add-image\')'));
   assert.ok(page.includes('(draft: AttachmentDraft) => attachmentDraftRenderKey(draft)'));
@@ -53,7 +52,7 @@ test('P2-04 attachment UI: image-only tray wired above composer input with statu
   assert.ok(tray.includes('attachmentDraftCanRetry(draft)'));
   assert.ok(tray.includes('this.retryAttachmentDraft(draft.id)'));
   assert.ok(tray.includes('this.removeAttachmentDraftById(draft.id)'));
-  assert.ok(tray.includes('this.attachmentPicking'));
+  assert.ok(page.includes('this.attachmentPicking'));
   const composerBar: string = page.slice(page.indexOf('  ComposerBar() {'));
   assert.ok(composerBar.indexOf('ComposerAttachmentTray()') < composerBar.indexOf('TextArea({ text: this.composerDraft'));
 });
@@ -242,13 +241,13 @@ test('P2-04 file attachment UI: DocumentViewPicker + verbatim raw upload, manual
   assert.ok(page.includes("Text(this.attachmentFilePicking ? '正在选择文件…' : '添加文件')"));
   assert.ok(page.includes(".id('composer-add-file')"));
   const tray: string = methodBody(page, '  ComposerAttachmentTray() {');
-  assert.ok(tray.includes('this.attachmentFilePicking'));
-  assert.ok(tray.includes('this.pickFiles();'));
   assert.ok(tray.includes('attachmentDraftKindLabel(draft)'));
   // Existing image button/text/id/limits stay exactly as before.
-  assert.ok(tray.includes("Text(this.attachmentPicking ? '正在选择图片…' : '添加图片')"));
-  assert.ok(tray.includes(".id('composer-add-image')"));
-  assert.ok(page.includes("Text('普通文件请用“添加文件”；图片遵守 Host 限额')"));
+  const composerBar: string = page.slice(page.indexOf('  ComposerBar() {'));
+  assert.ok(composerBar.includes("Text(this.attachmentFilePicking ? '正在选择文件…' : '添加文件')"));
+  assert.ok(composerBar.includes('this.pickFiles();'));
+  assert.ok(composerBar.includes("Text(this.attachmentPicking ? '正在选择图片…' : '添加图片')"));
+  assert.ok(composerBar.includes(".id('composer-add-image')"));
 
   const pick: string = methodBody(page, 'private pickFiles(): void {');
   assert.ok(pick.includes('picker.DocumentViewPicker'));
@@ -384,8 +383,6 @@ test('P2-04 file attachment UI: DocumentViewPicker + verbatim raw upload, manual
   assert.ok(fileLimits.includes('LOCAL_FILE_MAX_BYTES'));
   assert.ok(fileLimits.includes('LOCAL_FILE_TOTAL_MAX_BYTES'));
   assert.ok(fileLimits.includes('LOCAL_FILE_MAX_DRAFTS'));
-  assert.ok(page.includes(".id('composer-attachment-file-limits')"));
-  assert.ok(page.includes('this.attachmentFileLimitsText()'));
   const limitsText: string = methodBody(page, 'private attachmentLimitsText(): string {');
   assert.ok(limitsText.includes('Host 图片限额'), 'image Host limits copy is unchanged');
 

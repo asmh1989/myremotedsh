@@ -3,7 +3,7 @@
  * logout cleanup. No platform APIs, timers, UI state or credentials live here
  * so tests can pin down the safety rules independently of ArkUI.
  *
- * Default stays official Web until the release gate is met. Switching is an
+ * Native is the default workspace. Switching is a legacy, explicit
  * explicit, confirmed action. It only tears down this device's page: it never
  * cancels or rolls back remote operations that are already in flight or have
  * already happened on the Host.
@@ -12,8 +12,8 @@
 import { WORKSPACE_MODE_NATIVE, WORKSPACE_MODE_WEB, parseWorkspaceMode } from './session-context.ts';
 import type { WorkspaceMode } from './session-context.ts';
 
-/** New installs and corrupted/unknown persisted values stay on official Web. */
-export const DEFAULT_WORKSPACE_MODE: WorkspaceMode = WORKSPACE_MODE_WEB;
+/** The native workspace is the default. */
+export const DEFAULT_WORKSPACE_MODE: WorkspaceMode = WORKSPACE_MODE_NATIVE;
 
 /** Delay between unmounting the current workspace and mounting the target. */
 export const WORKSPACE_SWITCH_DELAY_MS: number = 80;

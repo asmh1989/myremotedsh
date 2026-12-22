@@ -13,9 +13,10 @@ export type WorkspaceMode = 'web' | 'native';
 export const WORKSPACE_MODE_WEB: WorkspaceMode = 'web';
 export const WORKSPACE_MODE_NATIVE: WorkspaceMode = 'native';
 
-/** Parse a persisted mode; unknown values fall back to the safe Web default. */
+/** Native is the only supported workspace; legacy "web" values are tolerated for migration. */
 export function parseWorkspaceMode(value: string | undefined): WorkspaceMode {
-  return value === WORKSPACE_MODE_NATIVE ? WORKSPACE_MODE_NATIVE : WORKSPACE_MODE_WEB;
+  if (value === WORKSPACE_MODE_WEB) return WORKSPACE_MODE_WEB;
+  return WORKSPACE_MODE_NATIVE;
 }
 
 /** Connection-level lifecycle phase exposed to views (never includes secrets). */
@@ -75,7 +76,7 @@ export function makeSessionIdentity(
 /** Human message for a non-ready connection phase (403 never loops to pair). */
 export function describeConnectionPhase(phase: ConnectionPhase): string {
   if (phase === 'probing') {
-    return '正在校验与 DSH 的连接…';
+    return '正在连接 DSH…';
   }
   if (phase === 'ready') {
     return '已连接到 DSH';
@@ -84,7 +85,7 @@ export function describeConnectionPhase(phase: ConnectionPhase): string {
     return '登录状态已失效，请重新配对。';
   }
   if (phase === 'forbidden') {
-    return 'DSH 拒绝了这次访问。请核对地址与电脑端信任设置；可切回官方 Web 工作台。';
+    return 'DSH 拒绝了这次访问，请核对地址与电脑端信任设置。';
   }
   if (phase === 'not-found') {
     return '这个地址没有提供该接口，请核对 DSH 版本与端口。';
@@ -102,7 +103,7 @@ export function describeConnectionPhase(phase: ConnectionPhase): string {
     return '无法连接到 DSH，请检查网络与电脑端状态。';
   }
   if (phase === 'protocol-error') {
-    return '收到的数据不符合协议约定，已停止。可显式切回官方 Web 工作台。';
+    return '收到的数据不符合协议约定，已停止。';
   }
   return '';
 }

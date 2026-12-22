@@ -828,7 +828,7 @@ export struct ConversationView {
 
   build() {
     Column() {
-      if (this.liveState !== 'off') {
+      if (this.liveState !== 'off' && this.liveState !== 'live') {
         this.LiveBar()
       }
       Stack({ alignContent: Alignment.BottomEnd }) {
@@ -1092,7 +1092,7 @@ struct ConversationRow {
 
         if (!this.item.streaming) {
           Row({ space: 8 }) {
-            this.CopyAction('复制 Markdown', this.item.text)
+        this.CopyAction('复制', this.item.text)
           }
           .width('100%')
         }

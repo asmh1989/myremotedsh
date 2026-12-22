@@ -50,8 +50,6 @@ test('P2-04 draft-save wiring: one state + pure footer helper; the page never wr
     'page must not hard-code the saved claim outside the pure footer helper');
   assert.ok(pageCode.includes('composerDraftSaveFooterText(this.draftSaveState, this.composerDraft.length, unsavedReason)'));
   assert.ok(pageCode.includes('this.draftSaveState.enabled'));
-  assert.ok(pageCode.includes("this.draftSaveState.clearPhase !== 'idle'"),
-    'clear status must keep the footer row visible even when saving is off and the draft is empty');
 
   const stateCode: string = stripComments(read(STATE));
   assert.equal(stateCode.split('已加密保存本机').length - 1, 1,

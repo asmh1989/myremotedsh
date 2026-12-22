@@ -6,7 +6,6 @@ import { util } from '@kit.ArkTS';
 import { AmbientBackground } from '../components/AmbientBackground';
 import { ConnectView } from '../views/ConnectView';
 import { PairingView } from '../views/PairingView';
-import { WorkspaceView } from '../views/WorkspaceView';
 import { NativeWorkspacePage } from '../workspace/NativeWorkspacePage';
 import { NativeBackController } from '../workspace/NativeBackController';
 import { SettingsSheet } from '../views/SettingsSheet';
@@ -25,27 +24,10 @@ import {
 } from '../services/PairingCoordinator';
 import { EndpointParseFailure, NormalizedEndpoint, normalizeEndpoint } from '../core/endpoint';
 import { RemoteCookie, formatPairingCode } from '../core/pairing';
-import {
-  ConnectionEpoch,
-  WORKSPACE_MODE_NATIVE,
-  WORKSPACE_MODE_WEB,
-  WorkspaceMode,
-  parseWorkspaceMode,
-} from '../core/connection/session-context';
+import { ConnectionEpoch } from '../core/connection/session-context';
 import { credentialStore } from '../services/CredentialStore';
 import { ComposerDraftStore } from '../services/ComposerDraftStore';
-import {
-  LogoutCleanupStep,
-  LogoutCleanupTask,
-  WORKSPACE_SWITCH_DELAY_MS,
-  WorkspaceSwitchDecision,
-  WorkspaceSwitchPrompt,
-  WorkspaceSwitchTicket,
-  decideWorkspaceSwitch,
-  runLogoutCleanup,
-  workspaceSwitchPrompt,
-  workspaceSwitchStillValid,
-} from '../core/connection/workspace-switch';
+import { LogoutCleanupStep, LogoutCleanupTask, runLogoutCleanup } from '../core/connection/workspace-switch';
 import {
   ThemeMode,
   THEME_MODE_DARK,
@@ -81,7 +63,6 @@ struct Index {
   @State pairingSnapshot: PairingSnapshot = initialPairingSnapshot();
   @State workspaceAuthority: string = '';
   @State workspaceOrigin: string = '';
-  @State workspaceMode: WorkspaceMode = WORKSPACE_MODE_WEB;
   @State loginTag: string = '';
   @State connectionGeneration: number = 0;
   @State recentServers: RecentConnection[] = [];
@@ -99,10 +80,6 @@ struct Index {
   private pairing: PairingCoordinator | null = null;
   private activeEndpoint: NormalizedEndpoint | null = null;
   private approvalTimer: number = -1;
-  private switchTimer: number = -1;
-  /** P2-06 T9: invalidates delayed switch mount callbacks after cancel/logout. */
-  private switchEpoch: number = 0;
-  private switchConfirmPending: boolean = false;
   private logoutInFlight: boolean = false;
   private logoutDraftStore: ComposerDraftStore = new ComposerDraftStore();
   private epoch: ConnectionEpoch = new ConnectionEpoch();
@@ -124,7 +101,6 @@ struct Index {
     this.lastSessionAuthority = state.lastAuthority;
     this.lastSessionOrigin = state.lastOrigin;
     this.autoReconnect = state.autoReconnect;
-    this.workspaceMode = parseWorkspaceMode(state.workspaceMode);
     this.loginTag = state.loginTag;
     this.themeMode = parseThemeMode(state.themeMode);
     this.reduceMotion = state.reduceMotion;
@@ -151,7 +127,6 @@ struct Index {
       clearTimeout(this.approvalTimer);
       this.approvalTimer = -1;
     }
-    this.cancelPendingWorkspaceSwitch();
     this.pairing?.dispose();
   }
 
@@ -175,7 +150,7 @@ struct Index {
       return true;
     }
     if (this.stage === 'workspace') {
-      if (this.workspaceMode === WORKSPACE_MODE_NATIVE && this.nativeBack.handleBack()) {
+      if (this.nativeBack.handleBack()) {
         return true;
       }
       this.handleWorkspaceBack();
@@ -190,7 +165,6 @@ struct Index {
       lastOrigin: this.lastSessionOrigin,
       lastAuthority: this.lastSessionAuthority,
       autoReconnect: this.autoReconnect,
-      workspaceMode: this.workspaceMode,
       loginTag: this.loginTag,
       themeMode: this.themeMode,
       reduceMotion: this.reduceMotion,
@@ -450,8 +424,6 @@ struct Index {
   }
 
   private openWorkspace(origin: string, authority: string): void {
-    // Any mount supersedes a pending manual switch or its stale timer.
-    this.cancelPendingWorkspaceSwitch();
     this.workspaceOrigin = origin;
     this.workspaceAuthority = authority;
     this.currentOrigin = origin;
@@ -485,7 +457,6 @@ struct Index {
     const endpoint: NormalizedEndpoint | null = this.activeEndpoint;
     // Leaving keeps the credential, but invalidates every in-flight callback
     // of the page being unmounted by advancing the connection generation.
-    this.cancelPendingWorkspaceSwitch();
     this.connectionGeneration = this.epoch.next();
     this.stage = 'connect';
     this.connectBusy = false;
@@ -502,7 +473,6 @@ struct Index {
     const authority: string = this.workspaceAuthority.length > 0 ? this.workspaceAuthority : this.currentAuthority;
     const origin: string = this.workspaceOrigin.length > 0 ? this.workspaceOrigin : this.currentOrigin;
     const loginTag: string = this.loginTag;
-    this.cancelPendingWorkspaceSwitch();
     this.lastSessionOrigin = '';
     this.lastSessionAuthority = '';
     this.persist();
@@ -622,7 +592,6 @@ struct Index {
     const origin: string = this.currentOrigin.length > 0 ? this.currentOrigin : this.workspaceOrigin;
     const authority: string = this.currentAuthority.length > 0 ? this.currentAuthority : this.workspaceAuthority;
     const loginTag: string = this.loginTag;
-    this.cancelPendingWorkspaceSwitch();
     // Invalidate every in-flight page callback before the workspace unmounts.
     this.connectionGeneration = this.epoch.next();
     this.showSettings = false;
@@ -720,100 +689,6 @@ struct Index {
     webview.WebviewController.removeAllCache(true);
   }
 
-  private cancelPendingWorkspaceSwitch(): void {
-    if (this.switchTimer !== -1) {
-      clearTimeout(this.switchTimer);
-      this.switchTimer = -1;
-    }
-    this.switchEpoch += 1;
-    this.switchConfirmPending = false;
-  }
-
-  /**
-   * Manual workspace mode switch from Settings or the native "切回官方 Web"
-   * button. Both directions stay behind a confirmation dialog that states the
-   * cost: unmounting does not cancel remote work that is in flight/already done.
-   * Duplicate requests while a switch/logout is running are ignored.
-   */
-  private onChangeWorkspaceMode(value: string): void {
-    const decision: WorkspaceSwitchDecision =
-      decideWorkspaceSwitch(this.workspaceMode, value, this.stage === 'switching', this.logoutInFlight);
-    if (decision.kind === 'noop') {
-      return;
-    }
-    if (decision.kind === 'blocked') {
-      this.showToast('工作台正在切换或正在退出，请稍候');
-      return;
-    }
-    if (this.switchConfirmPending) {
-      return;
-    }
-    const next: WorkspaceMode = decision.target;
-    const inWorkspace: boolean = this.stage === 'workspace';
-    const prompt: WorkspaceSwitchPrompt = workspaceSwitchPrompt(next, inWorkspace);
-    this.switchConfirmPending = true;
-    this.showDialog(
-      prompt.title, prompt.message, prompt.confirmLabel, '取消',
-      () => {
-        this.switchConfirmPending = false;
-        if (this.stage === 'workspace') {
-          this.applyWorkspaceMode(next);
-          return;
-        }
-        if (this.logoutInFlight || this.stage === 'switching') {
-          return;
-        }
-        this.workspaceMode = next;
-        this.persist();
-        this.showToast(next === WORKSPACE_MODE_NATIVE
-          ? '已选择原生工作台（下次进入工作台生效）'
-          : '已选择官方 Web 工作台（下次进入工作台生效）');
-      },
-      false,
-      () => {
-        this.switchConfirmPending = false;
-      },
-    );
-  }
-
-  /**
-   * Tear the current page down, advance the connection generation and mount
-   * the target for the same origin after a short beat. The delayed callback is
-   * bound to `switchEpoch` + target and is dropped if cancel/logout/another
-   * switch superseded it (old openWorkspace callback protection).
-   */
-  private applyWorkspaceMode(next: WorkspaceMode): void {
-    this.switchConfirmPending = false;
-    if (this.logoutInFlight || this.stage === 'switching') {
-      return;
-    }
-    const origin: string = this.workspaceOrigin;
-    const authority: string = this.workspaceAuthority;
-    this.showSettings = false;
-    this.showHelp = false;
-    this.connectionGeneration = this.epoch.next();
-    this.stage = 'switching';
-    this.workspaceMode = next;
-    this.persist();
-    if (this.switchTimer !== -1) {
-      clearTimeout(this.switchTimer);
-      this.switchTimer = -1;
-    }
-    this.switchEpoch += 1;
-    const ticket: WorkspaceSwitchTicket = { token: this.switchEpoch, target: next };
-    this.switchTimer = setTimeout(() => {
-      this.switchTimer = -1;
-      if (!workspaceSwitchStillValid(ticket, this.switchEpoch, this.stage, this.workspaceMode)) {
-        return;
-      }
-      if (origin.length === 0) {
-        this.stage = 'connect';
-        return;
-      }
-      this.openWorkspace(origin, authority);
-    }, WORKSPACE_SWITCH_DELAY_MS);
-  }
-
   build() {
     Stack() {
       if (this.stage === 'connect') {
@@ -876,7 +751,6 @@ struct Index {
           },
         })
       } else if (this.stage === 'workspace') {
-        if (this.workspaceMode === WORKSPACE_MODE_NATIVE) {
         NativeWorkspacePage({
           authority: this.workspaceAuthority,
           origin: this.workspaceOrigin,
@@ -889,42 +763,19 @@ struct Index {
           generation: this.connectionGeneration,
           reduceMotion: this.reduceMotion,
           safeTop: this.safeTop,
-            safeBottom: this.safeBottom,
-            onBack: () => {
-              this.handleWorkspaceBack();
-            },
-            onOpenSettings: () => {
-              this.showHelp = false;
-              this.showSettings = true;
-            },
-            onNeedPair: () => {
-              this.handleWebNeedPair();
-            },
-            onSwitchToWeb: () => {
-              // Page-internal fallback goes through the same confirmation as
-              // the Settings toggle; never unmount a native page without it.
-              this.onChangeWorkspaceMode(WORKSPACE_MODE_WEB);
-            },
-            backController: this.nativeBack,
-          })
-        } else {
-          WorkspaceView({
-            authority: this.workspaceAuthority,
-            origin: this.workspaceOrigin,
-            safeTop: this.safeTop,
-            safeBottom: this.safeBottom,
-            onBack: () => {
-              this.handleWorkspaceBack();
-            },
-            onOpenSettings: () => {
-              this.showHelp = false;
-              this.showSettings = true;
-            },
-            onNeedPair: () => {
-              this.handleWebNeedPair();
-            },
-          })
-        }
+          safeBottom: this.safeBottom,
+          onBack: () => {
+            this.handleWorkspaceBack();
+          },
+          onOpenSettings: () => {
+            this.showHelp = false;
+            this.showSettings = true;
+          },
+          onNeedPair: () => {
+            this.handleWebNeedPair();
+          },
+          backController: this.nativeBack,
+        })
       } else {
         Stack() {
           AmbientBackground()
@@ -939,7 +790,6 @@ struct Index {
           currentAuthority: this.stage === 'workspace' ? this.workspaceAuthority : this.currentAuthority,
           autoReconnect: this.autoReconnect,
           recentCount: this.recentServers.length,
-          workspaceMode: this.workspaceMode,
           themeMode: this.themeMode,
           reduceMotion: this.reduceMotion,
           safeBottom: this.safeBottom,
@@ -954,9 +804,6 @@ struct Index {
           },
           onLogout: () => {
             this.onLogoutRequest();
-          },
-          onChangeWorkspaceMode: (mode: string) => {
-            this.onChangeWorkspaceMode(mode);
           },
           onChangeThemeMode: (mode: string) => {
             this.onChangeThemeMode(mode);

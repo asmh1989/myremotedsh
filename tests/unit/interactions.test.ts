@@ -1686,8 +1686,8 @@ test('page wiring: page-level $events open with empty args, single result call, 
   assert.ok(PAGE.includes('buildApprovalOutcome(APPROVAL_REJECTED)'));
   assert.ok(PAGE.includes('isApprovalTargetConfirmed(target, entry.approval)'));
   assert.ok(PAGE.includes('isQuestionAnswerValid(entry.questions.questions, answer)'));
-  // there is no automatic result submission on switch-to-web: callback only
-  assert.ok(PAGE.includes('onSwitchToWeb: () => {\n        this.onSwitchToWeb();\n      },'));
+  // the Web fallback has been removed from the native-only UI
+  assert.equal(PAGE.includes('onSwitchToWeb'), false);
   // the prompt is mounted before the composer in the history branch
   const shell = PAGE.slice(PAGE.indexOf('ShellMain() {'));
   const promptIndex = shell.indexOf('this.InteractionPromptPanel()');
@@ -1719,7 +1719,7 @@ test('component wiring: explicit buttons/ids, disabled states, no auto submit, c
   assert.ok(VIEW.includes('INTERACTION_UNSUPPORTED_TEXT'));
   assert.ok(VIEW.includes('等待 Host 确认'));
   assert.ok(VIEW.includes('INTERACTION_CANCELLED_TEXT'));
-  assert.ok(VIEW.includes('去电脑端处理'));
+  assert.equal(VIEW.includes('去电脑端处理'), false);
   assert.ok(VIEW.includes('手动重连交互通道'));
   // no automatic submission hooks: the submit path is only the explicit button onClick
   assert.equal(VIEW.split('this.submit();').length - 1, 1);

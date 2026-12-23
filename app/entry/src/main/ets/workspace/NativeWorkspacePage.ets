@@ -21,6 +21,28 @@ import {
 import { NativeHttpCancelToken } from '../services/NativeHttp';
 import { SessionSummary, parseSessionListValue } from '../core/protocol/session';
 import {
+  TimelineMeasure,
+  TimelineProjectionRead,
+  TimelineReport,
+  TimelineTask,
+  TimelineTree,
+  TimelineView,
+  readTimelineProjection,
+  timelineBulletText,
+  timelineElapsedMs,
+  timelineEstimateRemainingMs,
+  timelineFormatEstimate,
+  timelineFormatMinutes,
+  timelineLeafTasks,
+  timelineMeasure,
+  timelineProgressPercent,
+  timelineReportCount,
+  timelineReportLevelLabel,
+  timelineReportRangeLabel,
+  timelineStatusLabel,
+  timelineVisibleReports,
+} from '../core/protocol/timeline';
+import {
   ScheduleCatalogArgs,
   ScheduleTaskView,
   parseScheduleCatalog,
@@ -617,11 +639,9 @@ export struct NativeWorkspacePage {
   @State tasksFilter: string = 'all'; // all | active | paused | ended
   @State taskDetailId: string = '';
   private tasksToken: number = 0;
-  // 会话内右侧栏：只读文件浏览 + 任务（对应 DSH Web 的右侧栏）
+  // 会话内右侧栏：只读文件浏览 + 当前会话的任务时间线（session 投影 timeline）
   @State rightPaneOpen: boolean = false;
   @State rightPaneTab: string = 'files'; // files | tasks
-  @State rightTaskScope: string = 'all'; // all | session
-  @State rightTaskExpandedId: string = '';
   @State rightFiles: WorkspaceFileEntry[] = [];
   @State rightFilesPath: string = '';
   @State rightFilesLoading: boolean = false;
@@ -642,6 +662,27 @@ export struct NativeWorkspacePage {
   @State rightFileNextOffset: number = 1;
   private rightFilesToken: number = 0;
   private rightFilePreviewToken: number = 0;
+  // 当前会话任务时间线（只读，来自 session/projections 的 timeline 投影）。
+  @State timelineTrees: TimelineTree[] = [];
+  @State timelineActiveTreeId: string = '';
+  @State timelineReports: TimelineReport[] = [];
+  @State timelineAnnotationCount: number = 0;
+  @State timelineProjectionError: string = '';
+  @State timelineLoading: boolean = false;
+  @State timelineLoaded: boolean = false;
+  @State timelineError: string = '';
+  @State timelineFetchedAt: number = 0;
+  @State timelineNowMs: number = Date.now();
+  @State timelineTab: string = 'tasks'; // tasks | reports
+  @State timelineFilter: string = 'all'; // all | active
+  @State timelineExpandedTaskId: string = '';
+  @State timelineExpandedReportId: string = '';
+  @State timelineReportsCap: number = 20;
+  @State timelineEtaHintOpen: boolean = false;
+  private timelineToken: number = 0;
+  private timelineSessionId: string = '';
+  private timelineClockTimer: number = -1;
+  private timelineRefreshTimer: number = -1;
   // 启动/抽屉加速：复用 probe 的 session/list；侧栏默认只展开当前会话所在分组。
   private probeSessionCache: SessionSummary[] | null = null;
   private autoOpenOnLoad: boolean = false;
@@ -1433,6 +1474,9 @@ export struct NativeWorkspacePage {
     this.stopConversationFollow();
     this.stopWorkspaceFollow();
     this.clearContinuedQuestionsState();
+    this.clearTimelineRefreshTimer();
+    this.stopTimelineClock();
+    this.timelineToken += 1;
     this.stopRemoteEvents();
     this.disposed = true;
     this.attempt += 1;
@@ -1583,7 +1627,7 @@ export struct NativeWorkspacePage {
       this.loadHistory();
       if (this.rightPaneOpen) {
         if (this.rightPaneTab === 'tasks') {
-          this.loadTasks();
+          this.loadTimeline();
         } else if (!this.rightFilePreviewOpen) {
           this.loadRightFiles(this.rightFilesPath);
         }
@@ -1851,7 +1895,7 @@ export struct NativeWorkspacePage {
     this.closeDrawer();
     if (next !== 'history') {
       this.rightPaneOpen = false;
-      this.rightTaskExpandedId = '';
+      this.resetTimelineState();
     }
     if (next !== 'history') {
       this.stopConversationFollow();
@@ -2368,8 +2412,181 @@ export struct NativeWorkspacePage {
   }
 
   // -------------------------------------------------------------------------
-  // 会话内右侧栏：只读文件浏览 + 任务（DSH Web right sidebar 的移动端版本）
+  // 会话内右侧栏：只读文件浏览 + 当前会话的任务时间线
+  // （DSH Web 右侧栏 timeline 投影的移动端只读版本；不是“自动化任务”）
   // -------------------------------------------------------------------------
+
+  private loadTimeline(): void {
+    const sessionId: string = this.historySessionId;
+    if (this.disposed || sessionId.length === 0 || this.screen !== 'history') {
+      return;
+    }
+    if (this.timelineSessionId !== sessionId) {
+      this.clearTimelineRefreshTimer();
+      this.timelineToken += 1;
+      this.timelineSessionId = sessionId;
+      this.timelineTrees = [];
+      this.timelineActiveTreeId = '';
+      this.timelineReports = [];
+      this.timelineAnnotationCount = 0;
+      this.timelineProjectionError = '';
+      this.timelineLoaded = false;
+      this.timelineError = '';
+      this.timelineFetchedAt = 0;
+      this.timelineTab = 'tasks';
+      this.timelineFilter = 'all';
+      this.timelineExpandedTaskId = '';
+      this.timelineExpandedReportId = '';
+      this.timelineReportsCap = 20;
+      this.timelineEtaHintOpen = false;
+    }
+    this.timelineToken += 1;
+    const token: number = this.timelineToken;
+    const hadData: boolean = this.timelineLoaded;
+    this.timelineLoading = true;
+    this.timelineError = '';
+    this.timelineNowMs = Date.now();
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null) {
+      this.timelineLoading = false;
+      this.timelineError = '尚未连接 Host，无法读取任务时间线。';
+      this.timelineLoaded = false;
+      return;
+    }
+    const startedAt: number = Date.now();
+    const args: SessionProjectionsArgs = { request: { sessionId: sessionId } };
+    sdk.call(SESSION_PROJECTIONS_ENDPOINT, args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.timelineToken || this.historySessionId !== sessionId) {
+        return;
+      }
+      this.timelineLoading = false;
+      if (!outcome.ok) {
+        this.timelineError = outcome.message;
+        if (!hadData) {
+          this.timelineLoaded = false;
+        }
+        hilog.info(DOMAIN, TAG, 'native timeline load failed: %{public}s', outcome.message);
+        return;
+      }
+      const read: TimelineProjectionRead = readTimelineProjection(outcome.value);
+      if (read.kind === 'invalid') {
+        this.timelineError = '任务时间线返回了不符合协议的数据。';
+        if (!hadData) {
+          this.timelineLoaded = false;
+        }
+        hilog.warn(DOMAIN, TAG, 'native timeline projection invalid');
+        return;
+      }
+      const view: TimelineView | null = read.view;
+      this.timelineTrees = view === null ? [] : view.trees;
+      this.timelineActiveTreeId = view === null ? '' : view.activeTreeId;
+      this.timelineReports = view === null ? [] : view.reports;
+      this.timelineAnnotationCount = view === null ? 0 : view.annotationCount;
+      this.timelineProjectionError = view === null ? '' : view.error;
+      this.timelineLoaded = true;
+      this.timelineFetchedAt = Date.now();
+      this.timelineNowMs = Date.now();
+      if (this.timelineExpandedTaskId.length > 0 && !this.timelineTaskExists(this.timelineExpandedTaskId)) {
+        this.timelineExpandedTaskId = '';
+      }
+      if (this.timelineExpandedReportId.length > 0 && !this.timelineReportExists(this.timelineExpandedReportId)) {
+        this.timelineExpandedReportId = '';
+      }
+      let taskCount: number = 0;
+      let leafCount: number = 0;
+      let historyCount: number = 0;
+      for (let t = 0; t < this.timelineTrees.length; t++) {
+        const tasks: TimelineTask[] = this.timelineTrees[t].tasks;
+        taskCount += tasks.length;
+        leafCount += timelineLeafTasks(tasks).length;
+        for (let k = 0; k < tasks.length; k++) {
+          historyCount += tasks[k].history.length;
+        }
+      }
+      hilog.info(DOMAIN, TAG,
+        'native timeline loaded: kind=%{public}s trees=%{public}d active=%{public}s tasks=%{public}d leaves=%{public}d reports=%{public}d activeReports=%{public}d annotations=%{public}d history=%{public}d elapsedMs=%{public}d',
+        read.kind, this.timelineTrees.length, this.timelineActiveTreeId, taskCount, leafCount,
+        this.timelineReports.length, timelineReportCount(this.timelineReports),
+        this.timelineAnnotationCount, historyCount, Date.now() - startedAt);
+    }).catch((error: Object) => {
+      if (this.disposed || token !== this.timelineToken || this.historySessionId !== sessionId) {
+        return;
+      }
+      this.timelineLoading = false;
+      this.timelineError = '任务时间线读取异常，请稍后重试。';
+      if (!hadData) {
+        this.timelineLoaded = false;
+      }
+    });
+  }
+
+  private clearTimelineRefreshTimer(): void {
+    if (this.timelineRefreshTimer !== -1) {
+      clearTimeout(this.timelineRefreshTimer);
+      this.timelineRefreshTimer = -1;
+    }
+  }
+
+  /** Debounced re-read after live events; only while the timeline panel is visible. */
+  private scheduleTimelineRefresh(): void {
+    if (this.disposed || this.screen !== 'history' || !this.rightPaneOpen || this.rightPaneTab !== 'tasks'
+      || this.timelineSessionId !== this.historySessionId) {
+      return;
+    }
+    this.clearTimelineRefreshTimer();
+    this.timelineRefreshTimer = setTimeout(() => {
+      this.timelineRefreshTimer = -1;
+      if (!this.disposed && this.screen === 'history' && this.rightPaneOpen && this.rightPaneTab === 'tasks') {
+        this.loadTimeline();
+      }
+    }, 800);
+  }
+
+  private startTimelineClock(): void {
+    if (this.disposed) {
+      return;
+    }
+    this.timelineNowMs = Date.now();
+    if (this.timelineClockTimer !== -1) {
+      return;
+    }
+    this.timelineClockTimer = setInterval(() => {
+      if (this.disposed || this.screen !== 'history' || !this.rightPaneOpen || this.rightPaneTab !== 'tasks') {
+        this.stopTimelineClock();
+        return;
+      }
+      this.timelineNowMs = Date.now();
+    }, 15000);
+  }
+
+  private stopTimelineClock(): void {
+    if (this.timelineClockTimer !== -1) {
+      clearInterval(this.timelineClockTimer);
+      this.timelineClockTimer = -1;
+    }
+  }
+
+  private resetTimelineState(): void {
+    this.stopTimelineClock();
+    this.clearTimelineRefreshTimer();
+    this.timelineToken += 1;
+    this.timelineSessionId = '';
+    this.timelineTrees = [];
+    this.timelineActiveTreeId = '';
+    this.timelineReports = [];
+    this.timelineAnnotationCount = 0;
+    this.timelineProjectionError = '';
+    this.timelineLoading = false;
+    this.timelineLoaded = false;
+    this.timelineError = '';
+    this.timelineFetchedAt = 0;
+    this.timelineTab = 'tasks';
+    this.timelineFilter = 'all';
+    this.timelineExpandedTaskId = '';
+    this.timelineExpandedReportId = '';
+    this.timelineReportsCap = 20;
+    this.timelineEtaHintOpen = false;
+  }
 
   private openRightPane(tab: string): void {
     if (this.screen !== 'history' || this.historySessionId.length === 0) {
@@ -2380,10 +2597,11 @@ export struct NativeWorkspacePage {
     }
     this.rightPaneOpen = true;
     this.rightPaneTab = tab === 'tasks' ? 'tasks' : 'files';
-    this.rightTaskExpandedId = '';
     if (this.rightPaneTab === 'tasks') {
-      this.loadTasks();
+      this.startTimelineClock();
+      this.loadTimeline();
     } else {
+      this.stopTimelineClock();
       this.openRightFilesFresh();
     }
   }
@@ -2398,6 +2616,7 @@ export struct NativeWorkspacePage {
 
   private closeRightPane(): void {
     this.rightPaneOpen = false;
+    this.stopTimelineClock();
   }
 
   private switchRightPaneTab(tab: string): void {
@@ -2406,11 +2625,14 @@ export struct NativeWorkspacePage {
       return;
     }
     this.rightPaneTab = next;
-    this.rightTaskExpandedId = '';
     if (next === 'tasks') {
-      this.loadTasks();
-    } else if (!this.rightFilesLoaded || this.rightFilesSession !== this.historySessionId) {
-      this.openRightFilesFresh();
+      this.startTimelineClock();
+      this.loadTimeline();
+    } else {
+      this.stopTimelineClock();
+      if (!this.rightFilesLoaded || this.rightFilesSession !== this.historySessionId) {
+        this.openRightFilesFresh();
+      }
     }
   }
 
@@ -2589,40 +2811,237 @@ export struct NativeWorkspacePage {
     this.loadRightFilePage(this.rightFilePreviewPath, this.rightFileNextOffset, true);
   }
 
-  private rightPaneTasks(): ScheduleTaskView[] {
-    if (this.rightTaskScope !== 'session') {
-      return this.tasks;
-    }
-    const out: ScheduleTaskView[] = [];
-    for (let index = 0; index < this.tasks.length; index++) {
-      if (taskTouchesSession(this.tasks[index], this.historySessionId)) {
-        out.push(this.tasks[index]);
+  private timelineTaskExists(id: string): boolean {
+    for (let t = 0; t < this.timelineTrees.length; t++) {
+      const tasks: TimelineTask[] = this.timelineTrees[t].tasks;
+      for (let k = 0; k < tasks.length; k++) {
+        if (tasks[k].id === id) {
+          return true;
+        }
       }
     }
-    return out;
+    return false;
   }
 
-  private rightTaskCountForScope(scope: string): number {
-    if (scope !== 'session') {
-      return this.tasks.length;
+  private timelineReportExists(id: string): boolean {
+    for (let index = 0; index < this.timelineReports.length; index++) {
+      if (this.timelineReports[index].id === id) {
+        return true;
+      }
     }
+    return false;
+  }
+
+  private timelineCurrentTree(): TimelineTree | null {
+    if (this.timelineTrees.length === 0) {
+      return null;
+    }
+    for (let index = 0; index < this.timelineTrees.length; index++) {
+      if (this.timelineTrees[index].id === this.timelineActiveTreeId) {
+        return this.timelineTrees[index];
+      }
+    }
+    return this.timelineTrees[this.timelineTrees.length - 1];
+  }
+
+  private timelineCurrentTreeTitle(): string {
+    const tree: TimelineTree | null = this.timelineCurrentTree();
+    return tree === null ? '' : tree.title;
+  }
+
+  private timelineCurrentTasks(): TimelineTask[] {
+    const tree: TimelineTree | null = this.timelineCurrentTree();
+    return tree === null ? [] : tree.tasks;
+  }
+
+  private timelineCurrentLeaves(): TimelineTask[] {
+    return timelineLeafTasks(this.timelineCurrentTasks());
+  }
+
+  private timelineCurrentMeasure(): TimelineMeasure {
+    return timelineMeasure(this.timelineCurrentTasks());
+  }
+
+  private timelineFilteredLeaves(): TimelineTask[] {
+    const leaves: TimelineTask[] = this.timelineCurrentLeaves();
+    if (this.timelineFilter !== 'active') {
+      return leaves;
+    }
+    const active: TimelineTask[] = [];
+    for (let index = 0; index < leaves.length; index++) {
+      if (leaves[index].status === 'active') {
+        active.push(leaves[index]);
+      }
+    }
+    return active;
+  }
+
+  private timelineActiveLeafCount(): number {
+    const leaves: TimelineTask[] = this.timelineCurrentLeaves();
     let count: number = 0;
-    for (let index = 0; index < this.tasks.length; index++) {
-      if (taskTouchesSession(this.tasks[index], this.historySessionId)) {
+    for (let index = 0; index < leaves.length; index++) {
+      if (leaves[index].status === 'active') {
         count += 1;
       }
     }
     return count;
   }
 
-  private toggleRightTask(id: string): void {
-    this.rightTaskExpandedId = this.rightTaskExpandedId === id ? '' : id;
+  private timelineLeavesCountLabel(): string {
+    const leaves: TimelineTask[] = this.timelineCurrentLeaves();
+    let done: number = 0;
+    for (let index = 0; index < leaves.length; index++) {
+      if (leaves[index].status === 'done') {
+        done += 1;
+      }
+    }
+    return String(done) + '/' + String(leaves.length) + ' 项子任务';
   }
 
-  private openTaskManagerFromRightPane(): void {
-    this.closeRightPane();
-    this.rightTaskExpandedId = '';
-    this.showTasks();
+  private timelineWorking(): boolean {
+    return this.timelineCurrentMeasure().status === 'active' && this.composerTurnRunning;
+  }
+
+  private timelineElapsedLabel(): string {
+    const tree: TimelineTree | null = this.timelineCurrentTree();
+    if (tree === null) {
+      return '<1m';
+    }
+    const ms: number = timelineElapsedMs(tree, tree.tasks, this.timelineNowMs, this.timelineWorking());
+    return timelineFormatMinutes(ms);
+  }
+
+  private timelineRemainingLabel(): string {
+    const measure: TimelineMeasure = this.timelineCurrentMeasure();
+    if (measure.progress <= 0) {
+      return '未知';
+    }
+    const tree: TimelineTree | null = this.timelineCurrentTree();
+    if (tree === null) {
+      return '未知';
+    }
+    const elapsed: number = timelineElapsedMs(tree, tree.tasks, this.timelineNowMs, true);
+    const estimate: number | null = timelineEstimateRemainingMs(elapsed, measure.progress);
+    return estimate === null ? '未知' : '约 ' + timelineFormatEstimate(estimate);
+  }
+
+  private timelineStatsLine(): string {
+    if (this.timelineWorking()) {
+      return '已用：' + this.timelineElapsedLabel() + ' · 预计剩余：' + this.timelineRemainingLabel();
+    }
+    return '已用：' + this.timelineElapsedLabel();
+  }
+
+  private timelineProgressValue(): number {
+    return this.timelineCurrentMeasure().progress;
+  }
+
+  private timelineProgressWidth(): string {
+    return timelineProgressPercent(this.timelineProgressValue()) + '%';
+  }
+
+  private timelineOverallStatus(): string {
+    return this.timelineCurrentMeasure().status;
+  }
+
+  private timelineOverallStatusLabel(): string {
+    return timelineStatusLabel(this.timelineOverallStatus());
+  }
+
+  private timelineOverallStatusColor(): ResourceColor {
+    return this.timelineStatusColor(this.timelineOverallStatus());
+  }
+
+  private timelineOverallStatusBackground(): ResourceColor {
+    return this.timelineStatusBackground(this.timelineOverallStatus());
+  }
+
+  private timelineStatusColor(status: string): ResourceColor {
+    if (status === 'active' || status === 'done') {
+      return $r('app.color.brand_text');
+    }
+    if (status === 'blocked') {
+      return $r('app.color.error');
+    }
+    if (status === 'paused') {
+      return $r('app.color.warning');
+    }
+    return $r('app.color.text_secondary');
+  }
+
+  private timelineStatusBackground(status: string): ResourceColor {
+    if (status === 'active' || status === 'done') {
+      return $r('app.color.brand_tint');
+    }
+    if (status === 'blocked') {
+      return $r('app.color.error_bg');
+    }
+    if (status === 'paused') {
+      return $r('app.color.warning_bg');
+    }
+    return $r('app.color.input_bg');
+  }
+
+  private timelineTaskProgressLabel(task: TimelineTask): string {
+    if (task.status === 'done') {
+      return '完成';
+    }
+    if (task.doneDone > 0 && task.doneTotal > 1) {
+      return String(task.doneDone) + '/' + String(task.doneTotal);
+    }
+    return '';
+  }
+
+  private timelineTaskWeightLabel(task: TimelineTask): string {
+    const rounded: number = Math.round(task.timeShare * 100) / 100;
+    return String(rounded);
+  }
+
+  private timelineTaskUpdatedLabel(task: TimelineTask): string {
+    return task.updatedAt > 0 ? this.formatClock(task.updatedAt) : '';
+  }
+
+  private timelineVisibleReportCount(): number {
+    return timelineReportCount(this.timelineReports);
+  }
+
+  private timelineReportsForRender(): TimelineReport[] {
+    return timelineVisibleReports(this.timelineReports, this.timelineReportsCap);
+  }
+
+  private timelineMoreReportsCount(): number {
+    return Math.max(0, this.timelineVisibleReportCount() - this.timelineReportsCap);
+  }
+
+  private switchTimelineTab(tab: string): void {
+    const next: string = tab === 'reports' ? 'reports' : 'tasks';
+    if (this.timelineTab === next) {
+      return;
+    }
+    this.timelineTab = next;
+    this.timelineExpandedTaskId = '';
+    this.timelineExpandedReportId = '';
+    this.timelineEtaHintOpen = false;
+  }
+
+  private setTimelineFilter(scope: string): void {
+    this.timelineFilter = scope === 'active' ? 'active' : 'all';
+  }
+
+  private toggleTimelineTask(id: string): void {
+    this.timelineExpandedTaskId = this.timelineExpandedTaskId === id ? '' : id;
+  }
+
+  private toggleTimelineReport(id: string): void {
+    this.timelineExpandedReportId = this.timelineExpandedReportId === id ? '' : id;
+  }
+
+  private showMoreTimelineReports(): void {
+    this.timelineReportsCap += 20;
+  }
+
+  private toggleTimelineEtaHint(): void {
+    this.timelineEtaHintOpen = !this.timelineEtaHintOpen;
   }
 
   /** Current active/archived pool before any origin or search/filter rule. */
@@ -3107,6 +3526,34 @@ export struct NativeWorkspacePage {
     this.sessionQuery = value;
     this.resetRecentPaging();
     this.resetSidebarPaging();
+    this.expandSidebarSearchResults();
+  }
+
+  /**
+   * While a search query is active every workspace that actually contains a
+   * match is expanded, so results are never hidden under a collapsed header
+   * left over from the default current-workspace focus.
+   */
+  private expandSidebarSearchResults(): void {
+    if (this.sessionGroupBy === 'flat') {
+      return;
+    }
+    if (this.sessionQuery.trim().length === 0) {
+      this.ensureSidebarDefaults(true);
+      return;
+    }
+    const groups: SessionBrowserGroup[] = this.sessionBrowser().groups;
+    if (groups.length === 0) {
+      return;
+    }
+    const collapsed: string[] = [];
+    for (let index = 0; index < groups.length; index++) {
+      if (groups[index].matchedCount === 0) {
+        collapsed.push(groups[index].key);
+      }
+    }
+    this.collapsedProjects = collapsed;
+    this.sidebarDefaultsSignature = '';
   }
 
   private setSessionFilter(next: string): void {
@@ -5259,6 +5706,7 @@ export struct NativeWorkspacePage {
         this.refreshComposerQueue(sessionId);
         this.scheduleUserQuestionsProjectionRefresh();
         this.refreshAttachmentLimits(sessionId);
+        this.scheduleTimelineRefresh();
       }
     }
   }
@@ -6388,6 +6836,9 @@ export struct NativeWorkspacePage {
       return;
     }
     this.convFollow = applied.state;
+    if (applied.state.lastValueKind === 'snapshot' || applied.state.lastValueKind === 'event') {
+      this.scheduleTimelineRefresh();
+    }
     if (applied.state.lastValueKind === 'snapshot') {
       this.convLiveState = 'live';
       this.convStreamingPlain = false;
@@ -6900,7 +7351,7 @@ export struct NativeWorkspacePage {
 
   private openHistory(item: SessionSummary): void {
     this.rightPaneOpen = false;
-    this.rightTaskExpandedId = '';
+    this.resetTimelineState();
     this.rightFilesLoaded = false;
     this.rightFiles = [];
     this.rightFilesPath = '';
@@ -7003,7 +7454,7 @@ export struct NativeWorkspacePage {
     this.historyLoading = false;
     this.historyOlderLoading = false;
     this.rightPaneOpen = false;
-    this.rightTaskExpandedId = '';
+    this.resetTimelineState();
     this.screen = 'list';
     this.loadSessions();
     if (!this.archiveBusy) {
@@ -9135,6 +9586,7 @@ export struct NativeWorkspacePage {
       // P2: start the read-only live follow only after the first page loaded.
       this.startConversationFollow(sessionId);
       this.scheduleUserQuestionsProjectionRefresh();
+      this.scheduleTimelineRefresh();
     }).catch(() => {
       if (this.disposed || token !== this.historyToken) {
         return;
@@ -9463,6 +9915,16 @@ export struct NativeWorkspacePage {
     this.sessionQuery = '';
     this.sidebarSearchOpen = false;
     this.resetRecentPaging();
+    this.ensureSidebarDefaults(true);
+  }
+
+  private toggleSidebarSearch(): void {
+    this.sidebarSearchOpen = !this.sidebarSearchOpen;
+    if (this.sidebarSearchOpen && this.sessionQuery.trim().length > 0) {
+      // The query is intentionally kept between openings; re-expand its
+      // matched groups so results do not reappear under a collapsed header.
+      this.expandSidebarSearchResults();
+    }
   }
 
   @Builder
@@ -9592,7 +10054,7 @@ export struct NativeWorkspacePage {
           .borderRadius(10)
           .accessibilityText('搜索会话名称')
           .onClick(() => {
-            this.sidebarSearchOpen = !this.sidebarSearchOpen;
+            this.toggleSidebarSearch();
           })
         Text('视图')
           .id('sidebar-view-options')
@@ -10180,7 +10642,7 @@ export struct NativeWorkspacePage {
 
   @Builder
   RightSidebarTab(key: string, label: string) {
-    Text(label + (key === 'tasks' && this.tasks.length > 0 ? ' ' + String(this.tasks.length) : ''))
+    Text(label)
       .id('right-tab-' + key)
       .fontSize(13)
       .fontWeight(this.rightPaneTab === key ? FontWeight.Medium : FontWeight.Regular)
@@ -10487,174 +10949,507 @@ export struct NativeWorkspacePage {
   }
 
   @Builder
-  RightTaskScopeChip(scope: string, label: string) {
-    Text(label + ' ' + String(this.rightTaskCountForScope(scope)))
-      .id('right-task-scope-' + scope)
+  TimelineInnerTab(tab: string) {
+    Column({ space: 5 }) {
+      // Read the dynamic count inside the builder: @Builder primitive
+      // parameters are passed by value and would stay stale after a reload.
+      Text(tab === 'reports' ? '时间脉络 ' + String(this.timelineVisibleReportCount()) : '任务')
+        .fontSize(14)
+        .fontWeight(this.timelineTab === tab ? FontWeight.Bold : FontWeight.Medium)
+        .fontColor(this.timelineTab === tab ? $r('app.color.text_primary') : $r('app.color.text_secondary'))
+      Row()
+        .width(20)
+        .height(2)
+        .borderRadius(1)
+        .backgroundColor(this.timelineTab === tab ? $r('app.color.brand') : Color.Transparent)
+    }
+    .id('timeline-tab-' + tab)
+    .padding({ top: 8, bottom: 2 })
+    .alignItems(HorizontalAlign.Center)
+    .accessibilityText((this.timelineTab === tab ? '当前：' : '切换到')
+      + (tab === 'reports' ? '时间脉络 ' + String(this.timelineVisibleReportCount()) : '任务'))
+    .onClick(() => {
+      this.switchTimelineTab(tab);
+    })
+  }
+
+  @Builder
+  TimelineFilterChip(scope: string) {
+    Text(scope === 'all'
+      ? '全部 ' + String(this.timelineCurrentLeaves().length)
+      : '进行中 ' + String(this.timelineActiveLeafCount()))
+      .id('timeline-filter-' + scope)
       .fontSize(11)
-      .fontWeight(this.rightTaskScope === scope ? FontWeight.Medium : FontWeight.Regular)
-      .fontColor(this.rightTaskScope === scope ? $r('app.color.on_brand_tint') : $r('app.color.text_secondary'))
+      .fontWeight(this.timelineFilter === scope ? FontWeight.Medium : FontWeight.Regular)
+      .fontColor(this.timelineFilter === scope ? $r('app.color.on_brand_tint') : $r('app.color.text_secondary'))
       .height(36)
       .padding({ left: 12, right: 12 })
       .textAlign(TextAlign.Center)
-      .backgroundColor(this.rightTaskScope === scope ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
+      .backgroundColor(this.timelineFilter === scope ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
       .borderRadius(18)
-      .border({ width: 1, color: this.rightTaskScope === scope ? $r('app.color.brand_border') : $r('app.color.border') })
+      .border({
+        width: 1,
+        color: this.timelineFilter === scope ? $r('app.color.brand_border') : $r('app.color.border'),
+      })
       .onClick(() => {
-        this.rightTaskScope = scope;
+        this.setTimelineFilter(scope);
       })
   }
 
   @Builder
-  RightTaskRow(task: ScheduleTaskView) {
-    Column({ space: 6 }) {
-      Column({ space: 6 }) {
-        Row({ space: 8 }) {
-          Text(task.title)
-            .fontSize(13)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.text_primary'))
-            .maxLines(2)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .layoutWeight(1)
-          this.TaskStatusBadge(task)
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Top)
+  TimelineTaskIcon(task: TimelineTask) {
+    Row() {
+      if (task.status === 'done') {
+        Text('✓')
+          .fontSize(13)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.brand_text'))
+      } else if (task.status === 'active') {
+        Row()
+          .width(13)
+          .height(13)
+          .borderRadius(3)
+          .border({ width: 1.5, color: $r('app.color.brand') })
+      } else if (task.status === 'blocked') {
+        Text('!')
+          .fontSize(13)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.error'))
+      } else if (task.status === 'paused') {
+        Text('Ⅱ')
+          .fontSize(11)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.warning'))
+      } else {
+        Circle()
+          .width(6)
+          .height(6)
+          .fill($r('app.color.text_tertiary'))
+      }
+    }
+    .width(20)
+    .height(20)
+    .justifyContent(FlexAlign.Center)
+    .alignItems(VerticalAlign.Center)
+  }
 
-        Row({ space: 8 }) {
-          Text(task.timingLabel)
+  @Builder
+  TimelineTaskRow(task: TimelineTask) {
+    Column() {
+      Row({ space: 8 }) {
+        this.TimelineTaskIcon(task)
+        Text(task.title)
+          .fontSize(13)
+          .fontWeight(task.status === 'active' ? FontWeight.Medium : FontWeight.Regular)
+          .fontColor(task.status === 'done' || task.status === 'retired'
+            ? $r('app.color.text_secondary') : $r('app.color.text_primary'))
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .layoutWeight(1)
+        if (this.timelineTaskProgressLabel(task).length > 0) {
+          Text(this.timelineTaskProgressLabel(task))
+            .fontSize(10)
+            .fontColor($r('app.color.text_tertiary'))
+        }
+      }
+      .id('timeline-task-' + task.id)
+      .width('100%')
+      .constraintSize({ minHeight: 48 })
+      .padding({ top: 8, bottom: 8 })
+      .alignItems(VerticalAlign.Center)
+      .accessibilityText('子任务：' + task.title + '，' + timelineStatusLabel(task.status))
+      .onClick(() => {
+        this.toggleTimelineTask(task.id);
+      })
+
+      if (this.timelineExpandedTaskId === task.id) {
+        Column({ space: 5 }) {
+          if (task.description.length > 0) {
+            Text(task.description)
+              .fontSize(12)
+              .fontColor($r('app.color.text_primary'))
+              .lineHeight(18)
+              .width('100%')
+          }
+          if (task.note.length > 0) {
+            Text('进展：' + task.note)
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(18)
+              .width('100%')
+          }
+          Text('状态：' + timelineStatusLabel(task.status)
+            + ' · 进度 ' + String(task.doneDone) + '/' + String(task.doneTotal)
+            + ' · 权重 ' + this.timelineTaskWeightLabel(task))
             .fontSize(11)
             .fontColor($r('app.color.text_secondary'))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .layoutWeight(1)
-          if (task.status === 'active' && task.nextAtLabel.length > 0) {
-            Text('下次 ' + task.nextAtLabel)
+            .width('100%')
+          if (task.updatedAt > 0) {
+            Text('更新于 ' + this.timelineTaskUpdatedLabel(task))
+              .fontSize(10)
+              .fontColor($r('app.color.text_tertiary'))
+              .width('100%')
+          }
+          if (task.details.length > 0) {
+            Text(task.details)
               .fontSize(11)
               .fontColor($r('app.color.text_secondary'))
+              .lineHeight(17)
+              .width('100%')
           }
         }
         .width('100%')
-        .alignItems(VerticalAlign.Center)
+        .padding({ left: 28, right: 4, bottom: 10 })
+        .alignItems(HorizontalAlign.Start)
+      }
 
-        Row({ space: 8 }) {
-          Text(task.targetLabel)
-            .fontSize(10)
-            .fontColor($r('app.color.text_tertiary'))
-            .layoutWeight(1)
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text(this.rightTaskExpandedId === task.id ? '收起' : '详情')
-            .fontSize(11)
-            .fontColor($r('app.color.brand_text'))
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Center)
+      Divider()
+        .color($r('app.color.divider'))
+        .strokeWidth(1)
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  TimelineReportCard(report: TimelineReport) {
+    Column({ space: 6 }) {
+      Row({ space: 8 }) {
+        Text(timelineReportRangeLabel(report.start, report.end))
+          .fontSize(12)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_primary'))
+          .layoutWeight(1)
+        Text(timelineReportLevelLabel(report.level))
+          .fontSize(10)
+          .fontColor($r('app.color.text_secondary'))
+          .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+          .backgroundColor($r('app.color.input_bg'))
+          .borderRadius(8)
+        Text(this.timelineExpandedReportId === report.id ? '收起' : '展开')
+          .fontSize(10)
+          .fontColor($r('app.color.brand_text'))
       }
       .width('100%')
-      .alignItems(HorizontalAlign.Start)
-      .onClick(() => {
-        this.toggleRightTask(task.id);
-      })
+      .alignItems(VerticalAlign.Center)
 
-      if (this.rightTaskExpandedId === task.id) {
-        Divider()
-          .color($r('app.color.divider'))
-          .strokeWidth(1)
-        Text('投递内容')
-          .fontSize(10)
-          .fontColor($r('app.color.text_tertiary'))
-          .width('100%')
-        Text(task.prompt.length > 0 ? task.prompt : '（空）')
+      if (report.progress.length > 0) {
+        Text(timelineBulletText(report.progress))
           .fontSize(12)
           .fontColor($r('app.color.text_primary'))
           .lineHeight(19)
           .width('100%')
-          .copyOption(CopyOptions.LocalDevice)
-        this.TaskMetaRow('规则', task.timingLabel)
-        if (task.status === 'active' && task.nextAtLabel.length > 0) {
-          this.TaskMetaRow('下次执行', task.nextAtLabel)
+          .maxLines(this.timelineExpandedReportId === report.id ? 30 : 4)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      } else {
+        Text('（这份报告没有进展摘要）')
+          .fontSize(12)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+      }
+
+      if (this.timelineExpandedReportId === report.id) {
+        if (report.uncertainties.length > 0) {
+          Text('待定事项')
+            .fontSize(10)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+          Text(timelineBulletText(report.uncertainties))
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(19)
+            .width('100%')
         }
-        this.TaskMetaRow('目标', task.targetLabel)
-        if (task.createdAtLabel.length > 0) {
-          this.TaskMetaRow('创建时间', task.createdAtLabel)
+        if (report.userActions.length > 0) {
+          Text('你可以做的事')
+            .fontSize(10)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+          Text(timelineBulletText(report.userActions))
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(19)
+            .width('100%')
         }
-        if (task.lastDeliveryLabel.length > 0) {
-          this.TaskMetaRow('最近投递', task.lastDeliveryLabel)
-        }
-        this.TaskMetaRow('任务 ID', task.id)
       }
     }
-    .id('right-task-' + task.id)
+    .id('timeline-report-' + report.id)
     .width('100%')
     .padding(12)
     .backgroundColor($r('app.color.input_bg'))
     .borderRadius(12)
     .border({ width: 1, color: $r('app.color.border') })
     .alignItems(HorizontalAlign.Start)
+    .onClick(() => {
+      this.toggleTimelineReport(report.id);
+    })
   }
 
   @Builder
-  RightTasksPanel() {
-    Column({ space: 10 }) {
-      Row({ space: 6 }) {
-        Text('范围')
-          .fontSize(11)
-          .fontColor($r('app.color.text_tertiary'))
-          .width(34)
-        this.RightTaskScopeChip('all', '全部')
-        this.RightTaskScopeChip('session', '本会话')
-        Blank()
+  RightTimelineTasks() {
+    if (this.timelineTrees.length === 0) {
+      Column({ space: 6 }) {
+        Text('这个会话还没有任务时间线')
+          .id('timeline-empty')
+          .fontSize(13)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_primary'))
+          .width('100%')
+        Text('多步骤任务进行时，DSH 会把任务与进展记录在这里；简单对话不会生成任务树。')
+          .fontSize(12)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(18)
+          .width('100%')
+        Row({ space: 8 }) {
+          Text('刷新')
+            .id('timeline-empty-refresh')
+            .fontSize(12)
+            .fontColor($r('app.color.brand_text'))
+            .height(40)
+            .padding({ left: 10, right: 10 })
+            .textAlign(TextAlign.Center)
+            .onClick(() => {
+              this.loadTimeline();
+            })
+        }
+        .width('100%')
       }
       .width('100%')
-      .alignItems(VerticalAlign.Center)
+      .padding(12)
+      .backgroundColor($r('app.color.input_bg'))
+      .borderRadius(12)
+      .alignItems(HorizontalAlign.Start)
+    } else {
+      Column({ space: 10 }) {
+        Row({ space: 8 }) {
+          Text(this.timelineCurrentTreeTitle())
+            .id('timeline-tree-title')
+            .fontSize(15)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+          Text(this.timelineOverallStatusLabel())
+            .id('timeline-overall-status')
+            .fontSize(11)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.timelineOverallStatusColor())
+            .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+            .backgroundColor(this.timelineOverallStatusBackground())
+            .borderRadius(10)
+          Text(timelineProgressPercent(this.timelineProgressValue()) + '%')
+            .id('timeline-overall-percent')
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Top)
 
-      Row({ space: 8 }) {
-        Text('Host 计划任务')
-          .fontSize(11)
+        Row() {
+          Row()
+            .width(this.timelineProgressWidth())
+            .height(6)
+            .borderRadius(3)
+            .backgroundColor($r('app.color.brand'))
+        }
+        .id('timeline-progress-track')
+        .width('100%')
+        .height(6)
+        .borderRadius(3)
+        .backgroundColor($r('app.color.input_bg'))
+        .clip(true)
+
+        Row({ space: 6 }) {
+          Text(this.timelineLeavesCountLabel())
+            .id('timeline-leaf-count')
+            .fontSize(11)
+            .fontColor($r('app.color.text_secondary'))
+          Blank()
+          Text(this.timelineStatsLine())
+            .id('timeline-elapsed-line')
+            .fontSize(11)
+            .fontColor($r('app.color.text_secondary'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text('?')
+            .id('timeline-eta-help')
+            .fontSize(11)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_secondary'))
+            .width(20)
+            .height(20)
+            .textAlign(TextAlign.Center)
+            .borderRadius(10)
+            .border({ width: 1, color: $r('app.color.border') })
+            .onClick(() => {
+              this.toggleTimelineEtaHint();
+            })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        if (this.timelineEtaHintOpen) {
+          Text('按当前速度粗略估算：已用时间 ×（1 − 进度）÷ 进度；只在任务进行中显示，仅供参考。')
+            .id('timeline-eta-hint')
+            .fontSize(10)
+            .fontColor($r('app.color.text_tertiary'))
+            .lineHeight(16)
+            .width('100%')
+        }
+
+        Row({ space: 8 }) {
+          this.TimelineFilterChip('all')
+          this.TimelineFilterChip('active')
+          Blank()
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        if (this.timelineFilteredLeaves().length === 0) {
+          Text(this.timelineFilter === 'active' ? '当前没有进行中的子任务' : '这棵任务树还没有子任务')
+            .fontSize(12)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+            .padding({ top: 12, bottom: 12 })
+        } else {
+          Column() {
+            ForEach(this.timelineFilteredLeaves(), (task: TimelineTask) => {
+              this.TimelineTaskRow(task)
+            }, (task: TimelineTask) => task.id + ':' + task.status + ':' + String(task.doneDone) + '/'
+              + String(task.doneTotal) + ':' + String(task.timeShare) + ':' + task.title + ':'
+              + String(task.updatedAt) + ':' + String(task.description.length) + ':' + String(task.note.length) + ':'
+              + String(task.details.length) + ':' + String(this.timelineExpandedTaskId === task.id))
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+        }
+
+        if (this.timelineTrees.length > 1) {
+          Text('本会话共有 ' + String(this.timelineTrees.length) + ' 棵任务树，当前显示最近激活的一棵。')
+            .fontSize(10)
+            .fontColor($r('app.color.text_tertiary'))
+            .lineHeight(16)
+            .width('100%')
+        }
+        Text('只读 · 来自当前会话的任务时间线，随对话进展更新')
+          .fontSize(10)
+          .fontColor($r('app.color.text_tertiary'))
+          .lineHeight(16)
+          .width('100%')
+          .padding({ top: 2, bottom: 6 })
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+    }
+  }
+
+  @Builder
+  RightTimelineReports() {
+    if (this.timelineVisibleReportCount() === 0) {
+      Column({ space: 6 }) {
+        Text('还没有进展报告')
+          .id('timeline-reports-empty')
+          .fontSize(13)
           .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_primary'))
+          .width('100%')
+        Text('任务进行中时，DSH 会按阶段记录进展；已生成的报告会出现在这里。')
+          .fontSize(12)
           .fontColor($r('app.color.text_secondary'))
-          .layoutWeight(1)
-        Text('打开任务管理 ›')
-          .id('right-open-task-manager')
-          .fontSize(11)
+          .lineHeight(18)
+          .width('100%')
+        Text('刷新')
+          .id('timeline-reports-refresh')
+          .fontSize(12)
           .fontColor($r('app.color.brand_text'))
-          .height(36)
-          .padding({ left: 8, right: 4 })
+          .height(40)
+          .padding({ left: 10, right: 10 })
           .textAlign(TextAlign.Center)
           .onClick(() => {
-            this.openTaskManagerFromRightPane();
+            this.loadTimeline();
           })
       }
       .width('100%')
-      .alignItems(VerticalAlign.Center)
+      .padding(12)
+      .backgroundColor($r('app.color.input_bg'))
+      .borderRadius(12)
+      .alignItems(HorizontalAlign.Start)
+    } else {
+      Column({ space: 8 }) {
+        ForEach(this.timelineReportsForRender(), (report: TimelineReport) => {
+          this.TimelineReportCard(report)
+        }, (report: TimelineReport) => report.id + ':' + String(report.end) + ':' + String(report.progress.length)
+          + ':' + String(report.start) + ':' + String(report.uncertainties.length) + ':'
+          + String(report.userActions.length) + ':' + String(this.timelineExpandedReportId === report.id))
+        if (this.timelineMoreReportsCount() > 0) {
+          Text('再显示 20 条 · 还有 ' + String(this.timelineMoreReportsCount()) + ' 条')
+            .id('timeline-more-reports')
+            .fontSize(12)
+            .fontColor($r('app.color.brand_text'))
+            .height(40)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+            .onClick(() => {
+              this.showMoreTimelineReports();
+            })
+        }
+        Text('只读 · 按时间从新到旧 · 展开可看待定事项与建议动作')
+          .fontSize(10)
+          .fontColor($r('app.color.text_tertiary'))
+          .lineHeight(16)
+          .width('100%')
+          .padding({ top: 2, bottom: 6 })
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+    }
+  }
 
-      if (this.tasksLoading && !this.tasksLoaded) {
+  @Builder
+  RightTimelinePanel() {
+    Column({ space: 8 }) {
+      Row({ space: 16 }) {
+        this.TimelineInnerTab('tasks')
+        this.TimelineInnerTab('reports')
+        Blank()
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Bottom)
+
+      Divider()
+        .color($r('app.color.divider'))
+        .strokeWidth(1)
+
+      if (this.timelineLoading && !this.timelineLoaded) {
         Column({ space: 8 }) {
           LoadingProgress()
             .width(24)
             .height(24)
             .color($r('app.color.brand'))
-          Text('正在读取任务…')
+          Text('正在读取任务时间线…')
             .fontSize(12)
             .fontColor($r('app.color.text_secondary'))
         }
         .width('100%')
-        .padding({ top: 24, bottom: 24 })
+        .padding({ top: 28, bottom: 28 })
         .alignItems(HorizontalAlign.Center)
-      } else if (this.tasksError.length > 0 && !this.tasksLoaded) {
+      } else if (this.timelineError.length > 0 && !this.timelineLoaded) {
         Column({ space: 8 }) {
-          Text('任务列表加载失败')
+          Text('任务时间线加载失败')
             .fontSize(13)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.error'))
             .width('100%')
-          Text(this.tasksError)
+          Text(this.timelineError)
             .fontSize(12)
             .fontColor($r('app.color.text_secondary'))
             .lineHeight(18)
             .width('100%')
           Text('重试')
+            .id('timeline-error-retry')
             .fontSize(12)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.brand_text'))
@@ -10664,7 +11459,7 @@ export struct NativeWorkspacePage {
             .backgroundColor($r('app.color.brand_tint'))
             .borderRadius(12)
             .onClick(() => {
-              this.loadTasks();
+              this.loadTimeline();
             })
         }
         .width('100%')
@@ -10673,53 +11468,39 @@ export struct NativeWorkspacePage {
         .borderRadius(12)
         .border({ width: 1, color: $r('app.color.error_border') })
         .alignItems(HorizontalAlign.Start)
-      } else {
-        if (this.tasksError.length > 0) {
-          Text(this.tasksError)
+      } else if (this.timelineLoaded) {
+        if (this.timelineError.length > 0) {
+          Text('刷新失败，显示上次读取结果：' + this.timelineError)
             .fontSize(11)
             .fontColor($r('app.color.error'))
+            .lineHeight(17)
             .width('100%')
         }
-        if (this.rightPaneTasks().length === 0) {
-          Column({ space: 6 }) {
-            Text(this.rightTaskScope === 'session' ? '当前会话没有关联任务' : '还没有自动化任务')
-              .fontSize(13)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.text_primary'))
-              .width('100%')
-            Text(this.rightTaskScope === 'session'
-              ? '可以切换到“全部”，或在任务管理中查看 Host 的全部计划任务。'
-              : '在电脑端 DSH 的“自动化任务”中创建后，这里会显示计划与投递内容。')
-              .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
-              .lineHeight(18)
-              .width('100%')
-            Text('刷新')
-              .fontSize(12)
-              .fontColor($r('app.color.brand_text'))
-              .height(40)
-              .padding({ left: 8, right: 8 })
-              .onClick(() => {
-                this.loadTasks();
-              })
-          }
-          .width('100%')
-          .padding(12)
-          .backgroundColor($r('app.color.input_bg'))
-          .borderRadius(12)
-          .alignItems(HorizontalAlign.Start)
-        } else {
-          ForEach(this.rightPaneTasks(), (task: ScheduleTaskView) => {
-            this.RightTaskRow(task)
-          }, (task: ScheduleTaskView) => task.id + ':' + task.status + ':' + task.title + ':' + String(task.executionActive)
-            + ':' + task.nextAtLabel + ':' + String(this.rightTaskExpandedId === task.id))
+        if (this.timelineProjectionError.length > 0) {
+          Text('时间线报告：' + this.timelineProjectionError)
+            .fontSize(11)
+            .fontColor($r('app.color.warning'))
+            .lineHeight(17)
+            .width('100%')
         }
-        Text('只读查看 · 创建、暂停、编辑或删除请在 DSH Web 的“自动化任务”中操作')
-          .fontSize(10)
-          .fontColor($r('app.color.text_tertiary'))
-          .lineHeight(16)
-          .width('100%')
-          .padding({ top: 4, bottom: 8 })
+        if (this.timelineTab === 'reports') {
+          this.RightTimelineReports()
+        } else {
+          this.RightTimelineTasks()
+        }
+      } else {
+        Column({ space: 8 }) {
+          LoadingProgress()
+            .width(24)
+            .height(24)
+            .color($r('app.color.brand'))
+          Text('正在读取任务时间线…')
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+        }
+        .width('100%')
+        .padding({ top: 28, bottom: 28 })
+        .alignItems(HorizontalAlign.Center)
       }
     }
     .width('100%')
@@ -10745,7 +11526,7 @@ export struct NativeWorkspacePage {
               .fontSize(16)
               .fontWeight(FontWeight.Bold)
               .fontColor($r('app.color.text_primary'))
-            Text('只读 · 当前会话的文件与任务')
+            Text('只读 · 会话文件与任务时间线')
               .fontSize(10)
               .fontColor($r('app.color.text_tertiary'))
           }
@@ -10778,7 +11559,7 @@ export struct NativeWorkspacePage {
             if (this.rightPaneTab === 'files') {
               this.RightFilesPanel()
             } else {
-              this.RightTasksPanel()
+              this.RightTimelinePanel()
             }
           }
           .width('100%')

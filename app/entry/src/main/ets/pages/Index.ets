@@ -25,7 +25,7 @@ import {
 import { EndpointParseFailure, NormalizedEndpoint, normalizeEndpoint } from '../core/endpoint';
 import { RemoteCookie, formatPairingCode } from '../core/pairing';
 import { ConnectionEpoch } from '../core/connection/session-context';
-import { credentialStore } from '../services/CredentialStore';
+import { credentialStore, StoredCredential } from '../services/CredentialStore';
 import { ComposerDraftStore } from '../services/ComposerDraftStore';
 import { LogoutCleanupStep, LogoutCleanupTask, runLogoutCleanup } from '../core/connection/workspace-switch';
 import {
@@ -81,6 +81,7 @@ struct Index {
   private activeEndpoint: NormalizedEndpoint | null = null;
   private approvalTimer: number = -1;
   private logoutInFlight: boolean = false;
+  private recentRestoreToken: number = 0;
   private logoutDraftStore: ComposerDraftStore = new ComposerDraftStore();
   private epoch: ConnectionEpoch = new ConnectionEpoch();
   private booted: boolean = false;
@@ -243,6 +244,9 @@ struct Index {
     if (value === this.serverInput) {
       return;
     }
+    // Editing cancels an in-flight recent-connection restore so its late
+    // credential lookup cannot replace what the user is now typing.
+    this.recentRestoreToken += 1;
     this.serverInput = value;
     if (this.connectError.length > 0) {
       this.connectError = '';
@@ -253,6 +257,9 @@ struct Index {
     if (this.stage === 'pairing') {
       return;
     }
+    // The user explicitly asked to pair this address; supersede any pending
+    // recent-connection restore for it.
+    this.recentRestoreToken += 1;
     const result = normalizeEndpoint(this.serverInput);
     if (!result.ok) {
       const failure: EndpointParseFailure = result as EndpointParseFailure;
@@ -424,6 +431,7 @@ struct Index {
   }
 
   private openWorkspace(origin: string, authority: string): void {
+    this.recentRestoreToken += 1;
     this.workspaceOrigin = origin;
     this.workspaceAuthority = authority;
     this.currentOrigin = origin;
@@ -517,6 +525,41 @@ struct Index {
   private onRecentTap(item: RecentConnection): void {
     this.serverInput = item.authority;
     this.connectError = '';
+    this.recentRestoreToken += 1;
+    const token: number = this.recentRestoreToken;
+    // Recent rows keep the address even after logout or a 401 credential
+    // cleanup. Reuse the protected login for this exact origin when it is
+    // still present; only a missing credential needs a fresh pairing.
+    credentialStore.load(item.origin).then((stored: StoredCredential | null) => {
+      if (token !== this.recentRestoreToken || this.stage !== 'connect'
+        || this.serverInput !== item.authority) {
+        return;
+      }
+      hilog.info(DOMAIN, TAG, 'recent connection restore: credentialFound=%{public}s',
+        String(stored !== null));
+      if (stored === null) {
+        this.connectError = '此地址在本机没有可用的登录凭据，请点击「申请配对」重新连接。';
+        return;
+      }
+      this.openRecentWorkspace(item);
+    }).catch((error: Object) => {
+      hilog.warn(DOMAIN, TAG, 'recent credential lookup failed: code=%{public}d', errorCodeOf(error));
+      if (token !== this.recentRestoreToken || this.stage !== 'connect'
+        || this.serverInput !== item.authority) {
+        return;
+      }
+      this.connectError = '读取本机登录状态失败，请重新申请配对。';
+    });
+  }
+
+  private openRecentWorkspace(item: RecentConnection): void {
+    this.lastSessionOrigin = item.origin;
+    this.lastSessionAuthority = item.authority;
+    this.recentServers = addRecentConnection(
+      this.recentServers, item.authority, item.origin, Date.now(),
+    );
+    this.persist();
+    this.openWorkspace(item.origin, item.authority);
   }
 
   private onClearRecent(): void {

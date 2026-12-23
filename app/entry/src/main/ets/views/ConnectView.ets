@@ -188,7 +188,7 @@ export struct ConnectView {
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.text_primary'))
           .lineHeight(38)
-        Text('在同一 Wi-Fi 下，输入电脑上的局域网地址，通过官方远程配对进入你的工作台。')
+        Text('在同一 Wi-Fi 下，输入电脑上的局域网地址；首次连接通过官方远程配对，已保存登录的设备可直接重连。')
           .fontSize(14)
           .fontColor($r('app.color.text_secondary'))
           .lineHeight(22)
@@ -430,7 +430,7 @@ export struct ConnectView {
   @Builder
   RecentCard() {
     Column() {
-      this.SectionLabel('最近连接', '轻触填入地址')
+      this.SectionLabel('最近连接', '轻触连接')
       Column() {
         ForEach(this.recent.slice(0, 3), (item: RecentConnection, index: number) => {
           this.RecentRow(item, index < Math.min(this.recent.length, 3) - 1)
@@ -438,6 +438,12 @@ export struct ConnectView {
       }
       .width('100%')
       .margin({ top: 4 })
+      Text('本机已保存登录的设备轻触直接进入工作台；登录失效时会提示重新配对。')
+        .fontSize(11)
+        .fontColor($r('app.color.text_tertiary'))
+        .lineHeight(16)
+        .width('100%')
+        .margin({ top: 4 })
     }
     .width('100%')
     .padding({ left: 16, right: 12, top: 14, bottom: 10 })

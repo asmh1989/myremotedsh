@@ -70,6 +70,8 @@ export interface NativeProbeReport {
   rpcOk: boolean;
   sessionCount: number;
   sessionIds: string[];
+  /** Parsed rows from the probe's own session/list call; reused by the first page load. */
+  sessionItems: SessionSummary[];
   errorCode: string;
   elapsedMs: number;
   faultMode: string;
@@ -404,6 +406,7 @@ export class NativeSessionSdk {
       rpcOk: false,
       sessionCount: 0,
       sessionIds: [] as string[],
+      sessionItems: [] as SessionSummary[],
       errorCode: '',
       faultMode: fault,
       elapsedMs: 0,
@@ -466,6 +469,7 @@ export class NativeSessionSdk {
     report.rpcOk = true;
     report.sessionCount = sessions.items.length;
     report.sessionIds = ids;
+    report.sessionItems = sessions.items;
     report.elapsedMs = Date.now() - startedAt;
     return report;
   }

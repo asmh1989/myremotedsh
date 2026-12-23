@@ -437,6 +437,8 @@ import {
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteNative';
 const AUTO_REPAIR_DELAY_MS: number = 1400;
+/** Render a bounded slice of each expanded sidebar group; "load more" grows it lazily. */
+const SIDEBAR_PAGE_SIZE: number = 30;
 /**
  * Native history page size in appended user/assistant messages (contract
  * maxMessages). The old 6-message page made a 1000-message conversation need
@@ -604,6 +606,7 @@ export struct NativeWorkspacePage {
   @State archiveFilter: string = 'hide'; // hide | show | only
   @State viewMenuOpen: boolean = false;
   @State sidebarSearchOpen: boolean = false;
+  @State sidebarVisibleCap: number = SIDEBAR_PAGE_SIZE;
   @State recentVisibleLimit: number = RECENT_PAGE_SIZE;
   // 自动化任务（Host schedule/catalog 只读视图）
   @State tasks: ScheduleTaskView[] = [];
@@ -639,6 +642,13 @@ export struct NativeWorkspacePage {
   @State rightFileNextOffset: number = 1;
   private rightFilesToken: number = 0;
   private rightFilePreviewToken: number = 0;
+  // 启动/抽屉加速：复用 probe 的 session/list；侧栏默认只展开当前会话所在分组。
+  private probeSessionCache: SessionSummary[] | null = null;
+  private autoOpenOnLoad: boolean = false;
+  private sidebarDefaultsSignature: string = '';
+  private tasksReturnScreen: string = 'list';
+  private tasksReturnSessionId: string = '';
+  private sidebarScroller: Scroller = new Scroller();
   // P1-03b/04b: create a real session in a cwd project and verify its readback.
   @State createPhase: string = 'idle'; // idle | creating | success | error | uncertain
   @State createBusy: boolean = false;
@@ -1527,6 +1537,12 @@ export struct NativeWorkspacePage {
     if (report.phase === 'ready' && report.faultMode === 'none') {
       this.releaseAllInteractionAuxAndTimers(true);
       this.clearContinuedQuestionsState();
+      // Reuse the probe's own session/list result as the first snapshot. This
+      // removes a duplicate ~1s list RPC from cold start; a normal refresh
+      // still calls session/list again.
+      this.probeSessionCache = report.sessionItems;
+      this.autoOpenOnLoad = true;
+      this.listElapsedMs = report.elapsedMs;
       this.screen = 'list';
       // A fresh initial channel start: backoff state starts at zero and no
       // "reconnecting" banner is shown for this first connection.
@@ -1783,10 +1799,18 @@ export struct NativeWorkspacePage {
     if (!canOpenDrawer(this.shellLayout())) {
       return;
     }
+    // Re-focus the current conversation's workspace on every drawer open:
+    // everything else is just a compact header row until the user taps it.
+    this.ensureSidebarDefaults(true);
     // P1-01 reduced motion: zero duration means the drawer appears instantly.
     animateTo({ duration: motionMs(MOTION.fastMs, this.reduceMotion), curve: Curve.FastOutSlowIn }, () => {
       this.drawerOpen = true;
     });
+    setTimeout(() => {
+      if (!this.disposed && this.drawerOpen) {
+        this.scrollSidebarToCurrent();
+      }
+    }, motionMs(MOTION.fastMs, this.reduceMotion) + 60);
   }
 
   private closeDrawer(): void {
@@ -1799,8 +1823,28 @@ export struct NativeWorkspacePage {
   }
 
   private showTasks(): void {
+    if (this.screen !== 'tasks') {
+      this.tasksReturnScreen = this.screen;
+      this.tasksReturnSessionId = this.screen === 'history' ? this.historySessionId : '';
+    }
     this.showScreen('tasks');
     this.loadTasks();
+  }
+
+  private leaveTasks(): void {
+    const returnScreen: string = this.tasksReturnScreen;
+    const returnSessionId: string = this.tasksReturnSessionId;
+    this.tasksReturnScreen = 'list';
+    this.tasksReturnSessionId = '';
+    this.taskDetailId = '';
+    if (returnScreen === 'history' && returnSessionId.length > 0) {
+      const item: SessionSummary | null = findSessionById(this.sessions, returnSessionId);
+      if (item !== null) {
+        this.openHistory(item);
+        return;
+      }
+    }
+    this.showScreen('list');
   }
 
   private showScreen(next: string): void {
@@ -1869,21 +1913,30 @@ export struct NativeWorkspacePage {
       return true;
     }
     if (this.screen === 'history') {
-      this.backToList();
-      return true;
+      if (!this.shellFixed()) {
+        // DSH Web-style: back opens the workspace/session sidebar first.
+        this.toggleDrawer();
+        return true;
+      }
+      return false;
     }
     if (this.screen === 'tasks') {
       if (this.taskDetailId.length > 0) {
         this.taskDetailId = '';
         return true;
       }
-      this.taskDetailId = '';
-      this.backToList();
+      this.leaveTasks();
       return true;
     }
+    if (this.screen === 'list') {
+      if (!this.shellFixed()) {
+        this.toggleDrawer();
+        return true;
+      }
+      return false;
+    }
     if (this.screen === 'check') {
-      this.showScreen('list');
-      return true;
+      return false;
     }
     return false;
   }
@@ -2013,6 +2066,18 @@ export struct NativeWorkspacePage {
     return ms < 1000 ? String(ms) + ' ms' : (ms / 1000).toFixed(1) + ' s';
   }
 
+  /** Short confirmation for writes whose success notice used to sit on the removed list page. */
+  private showActionToast(message: string): void {
+    if (message.length === 0) {
+      return;
+    }
+    try {
+      this.getUIContext().getPromptAction().showToast({ message: message, duration: 2200 });
+    } catch (error) {
+      hilog.warn(DOMAIN, TAG, 'toast failed');
+    }
+  }
+
   private toneBackground(tone: string): ResourceColor {
     if (tone === 'user') {
       return $r('app.color.brand_tint');
@@ -2054,6 +2119,17 @@ export struct NativeWorkspacePage {
     if (sdk === null || this.disposed) {
       return;
     }
+    // Cold start: probe() already parsed session/list; consume it once instead
+    // of issuing the same ~1s RPC a second time.
+    const cached: SessionSummary[] | null = this.probeSessionCache;
+    if (cached !== null) {
+      this.probeSessionCache = null;
+      this.listToken += 1;
+      this.listLoading = false;
+      this.listError = '';
+      this.applySessionsSnapshot(cached);
+      return;
+    }
     this.listToken += 1;
     const token: number = this.listToken;
     this.listLoading = true;
@@ -2084,14 +2160,7 @@ export struct NativeWorkspacePage {
         hilog.warn(DOMAIN, TAG, 'native list invalid response shape');
         return;
       }
-      this.sessions = parsed.items;
-      this.listLoaded = true;
-      this.listFetchedAt = Date.now();
-      this.listVersion += 1;
-      this.finishCreateReadback(parsed.items);
-      this.finishRenameReadback(parsed.items);
-      hilog.info(DOMAIN, TAG, 'native list loaded: count=%{public}d elapsedMs=%{public}d',
-        parsed.items.length, this.listElapsedMs);
+      this.applySessionsSnapshot(parsed.items);
     }).catch(() => {
       if (this.disposed || token !== this.listToken) {
         return;
@@ -2103,6 +2172,60 @@ export struct NativeWorkspacePage {
       this.failRenameReadback('会话列表读取异常。');
       hilog.warn(DOMAIN, TAG, 'native list rejected');
     });
+  }
+
+  /**
+   * Apply one complete session/list snapshot (from probe cache or a fresh RPC)
+   * and advance the one-time navigation side effects.
+   */
+  private applySessionsSnapshot(items: SessionSummary[]): void {
+    this.sessions = items;
+    this.listLoaded = true;
+    this.listFetchedAt = Date.now();
+    this.listVersion += 1;
+    this.finishCreateReadback(items);
+    this.finishRenameReadback(items);
+    hilog.info(DOMAIN, TAG, 'native list loaded: count=%{public}d elapsedMs=%{public}d',
+      items.length, this.listElapsedMs);
+    if (this.createPhase === 'success' && this.createdSessionId.length > 0 && this.screen === 'list') {
+      const created: SessionSummary | null = findSessionById(items, this.createdSessionId);
+      if (created !== null) {
+        this.dismissCreateNotice();
+        this.openHistory(created);
+      }
+    } else {
+      this.maybeAutoOpenLatest();
+    }
+    this.ensureSidebarDefaults();
+  }
+
+  /**
+   * First ready snapshot opens the most recent visible conversation directly
+   * (DSH Web-style: the sidebar is the browser, not a separate list page).
+   * Returning to the home shell later never re-triggers this.
+   */
+  private maybeAutoOpenLatest(): void {
+    if (!this.autoOpenOnLoad) {
+      return;
+    }
+    this.autoOpenOnLoad = false;
+    if (this.screen !== 'list') {
+      return;
+    }
+    const pool: SessionSummary[] = filterSidebarSessions(this.sessions);
+    let target: SessionSummary | null = null;
+    for (let index = 0; index < pool.length; index++) {
+      if (!this.archivedIds.includes(pool[index].sessionId)) {
+        target = pool[index];
+        break;
+      }
+    }
+    if (target === null && pool.length > 0) {
+      target = pool[0];
+    }
+    if (target !== null) {
+      this.openHistory(target);
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -2768,7 +2891,7 @@ export struct NativeWorkspacePage {
   }
 
   /**
-   * Summary/empty-state view consumed by SessionsScreen and the sidebar.
+   * Summary/empty-state view consumed by the workspace sidebar.
    * Tree mode returns the tree derivation with the selected sort; flat mode
    * collapses the matched rows into one section. Recent mode keeps its local
    * paged view for compatibility (no longer reachable from the view menu).
@@ -2944,10 +3067,14 @@ export struct NativeWorkspacePage {
 
   private setSessionGroupBy(mode: string): void {
     this.sessionGroupBy = mode === 'workspace-tree' ? 'workspace-tree' : (mode === 'flat' ? 'flat' : 'workspace');
+    this.resetSidebarPaging();
+    this.ensureSidebarDefaults();
   }
 
   private setSessionOrderBy(mode: string): void {
     this.sessionOrderBy = mode === 'manual' ? 'manual' : 'updated';
+    this.resetSidebarPaging();
+    this.ensureSidebarDefaults();
   }
 
   private setArchiveFilter(mode: string): void {
@@ -2956,6 +3083,8 @@ export struct NativeWorkspacePage {
     this.showArchived = next === 'only';
     this.showArchivedMixed = next === 'show';
     this.resetRecentPaging();
+    this.resetSidebarPaging();
+    this.ensureSidebarDefaults();
   }
 
   private openViewMenu(): void {
@@ -2977,6 +3106,7 @@ export struct NativeWorkspacePage {
   private onSessionQueryChange(value: string): void {
     this.sessionQuery = value;
     this.resetRecentPaging();
+    this.resetSidebarPaging();
   }
 
   private setSessionFilter(next: string): void {
@@ -2994,10 +3124,134 @@ export struct NativeWorkspacePage {
     this.sessionFilter = 'all';
     this.setArchiveFilter('hide');
     this.resetRecentPaging();
+    this.resetSidebarPaging();
   }
 
   private toggleProjectCollapsed(key: string): void {
     this.collapsedProjects = toggleKey(this.collapsedProjects, key);
+  }
+
+  private resetSidebarPaging(): void {
+    this.sidebarVisibleCap = SIDEBAR_PAGE_SIZE;
+  }
+
+  /**
+   * Bound the number of rows built for one expanded group. Large hosts have
+   * hundreds of ungrouped sessions; rendering them all in a Scroll blocks the
+   * UI for seconds. The user can grow the window in SIDEBAR_PAGE_SIZE steps.
+   */
+  private sidebarSessionsFor(group: SessionBrowserGroup): SessionSummary[] {
+    if (group.sessions.length <= this.sidebarVisibleCap) {
+      return group.sessions;
+    }
+    return group.sessions.slice(0, this.sidebarVisibleCap);
+  }
+
+  private sidebarRemainingCount(group: SessionBrowserGroup): number {
+    const remaining: number = group.sessions.length - this.sidebarVisibleCap;
+    return remaining > 0 ? remaining : 0;
+  }
+
+  private showMoreSidebarSessions(): void {
+    this.sidebarVisibleCap += SIDEBAR_PAGE_SIZE;
+  }
+
+  private sidebarTargetGroupKey(groups: SessionBrowserGroup[]): string {
+    if (this.historySessionId.length > 0) {
+      for (let g = 0; g < groups.length; g++) {
+        for (let s = 0; s < groups[g].sessions.length; s++) {
+          if (groups[g].sessions[s].sessionId === this.historySessionId) {
+            return groups[g].key;
+          }
+        }
+      }
+    }
+    for (let g = 0; g < groups.length; g++) {
+      if (groups[g].sessions.length > 0) {
+        return groups[g].key;
+      }
+    }
+    return '';
+  }
+
+  /**
+   * DSH Web-like initial expansion: only the current conversation's workspace
+   * is open; every other workspace is a header until tapped. Recomputed when
+   * the group layout changes (first load, workspace baseline, view option),
+   * but left alone while the user toggles groups.
+   */
+  private ensureSidebarDefaults(force: boolean = false): void {
+    const groups: SessionBrowserGroup[] = this.sessionBrowser().groups;
+    if (groups.length === 0) {
+      return;
+    }
+    let signature: string = this.sessionGroupBy + '|' + this.sessionOrderBy;
+    for (let g = 0; g < groups.length; g++) {
+      signature += '|' + groups[g].key;
+    }
+    if (!force && signature === this.sidebarDefaultsSignature) {
+      return;
+    }
+    this.sidebarDefaultsSignature = signature;
+    const targetKey: string = this.sidebarTargetGroupKey(groups);
+    const collapsed: string[] = [];
+    for (let g = 0; g < groups.length; g++) {
+      if (groups[g].key !== targetKey) {
+        collapsed.push(groups[g].key);
+      }
+    }
+    this.collapsedProjects = collapsed;
+  }
+
+  private revealSidebarGroupForSession(sessionId: string): void {
+    if (sessionId.length === 0) {
+      return;
+    }
+    const groups: SessionBrowserGroup[] = this.sessionBrowser().groups;
+    for (let g = 0; g < groups.length; g++) {
+      for (let s = 0; s < groups[g].sessions.length; s++) {
+        if (groups[g].sessions[s].sessionId === sessionId) {
+          if (this.collapsedProjects.includes(groups[g].key)) {
+            this.collapsedProjects = this.collapsedProjects.filter((key: string) => key !== groups[g].key);
+          }
+          return;
+        }
+      }
+    }
+  }
+
+  /**
+   * Bring the current workspace's header to the top of the drawer list.
+   * With ensureSidebarDefaults(true) every other group is collapsed, so each
+   * preceding header is a fixed 40vp row + 1vp column spacing.
+   */
+  private scrollSidebarToCurrent(): void {
+    if (this.sessionGroupBy === 'flat') {
+      try {
+        this.sidebarScroller.scrollTo({ xOffset: 0, yOffset: 0 });
+      } catch (error) {
+        // The list may not be mounted in this frame; a later open retries.
+      }
+      return;
+    }
+    const groups: SessionBrowserGroup[] = this.sessionBrowser().groups;
+    if (groups.length === 0) {
+      return;
+    }
+    const targetKey: string = this.sidebarTargetGroupKey(groups);
+    let targetIndex: number = 0;
+    for (let g = 0; g < groups.length; g++) {
+      if (groups[g].key === targetKey) {
+        targetIndex = g;
+        break;
+      }
+    }
+    const offset: number = targetIndex <= 0 ? 0 : 4 + targetIndex * 41;
+    try {
+      this.sidebarScroller.scrollTo({ xOffset: 0, yOffset: offset });
+    } catch (error) {
+      // Best-effort only: the current group stays expanded regardless.
+    }
   }
 
   private toggleProjectPinned(key: string): void {
@@ -3131,8 +3385,10 @@ export struct NativeWorkspacePage {
    * change; session rows inside it still use their stable sessionId as key.
    */
   private projectRenderKey(group: SessionBrowserGroup): string {
-    const browser: SessionBrowserView = this.sessionBrowser();
-    return `${this.listVersion}|${browser.query}|${this.sessionFilter}|${this.showArchived ? 'v' : 'a'}|${this.archivedIds.join(',')}|${group.key}|`
+    // Called once per sidebar row by ForEach key evaluation. Keep this O(1):
+    // rebuilding sessionBrowser() here turned a 500-row render into hundreds of
+    // full 1000-session tree builds (and seconds of frozen UI).
+    return `${this.listVersion}|${this.sessionQuery}|${this.sessionFilter}|${this.showArchived ? 'v' : 'a'}|${this.archivedIds.join(',')}|${group.key}|`
       + `${this.archiveFilter}|${this.sessionGroupBy}|${this.sessionOrderBy}|`
       + `${this.wsTreeRev}|${this.wsPinnedIds.join(',')}|${this.wsItems.length}|`
       + `${group.collapsed ? 'c' : 'e'}|${group.pinned ? 'p' : 'n'}|${group.matchedCount}|${group.sessions.length}|`
@@ -3271,6 +3527,7 @@ export struct NativeWorkspacePage {
           }
         }
         this.createMessage = `已新建并回读：${this.createdTitle} · 项目 ${name} · cwd ${sessionDisplayPath(result.item.cwd)}${membershipSuffix}（${Date.now() - this.createStartedAt} ms）`;
+        this.showActionToast('已新建会话：' + this.createdTitle);
         hilog.info(DOMAIN, TAG, 'native create verified: cwd matched; list count=%{public}d', items.length);
         return;
       }
@@ -3556,6 +3813,7 @@ export struct NativeWorkspacePage {
         this.setArchiveFilter('hide');
       }
       this.archiveNoticeMessage = `${desired ? '已归档' : '已恢复'}并回读：${title.length > 0 ? title : shortSessionId(sid)}（archived ${result.archivedCount} 项 · ${elapsed} ms）`;
+      this.showActionToast(this.archiveNoticeArchived ? '会话已归档' : '会话已恢复');
       hilog.info(DOMAIN, TAG, 'native archive verified: desired=%{public}s archivedCount=%{public}d', String(desired), result.archivedCount);
       return;
     }
@@ -4219,6 +4477,7 @@ export struct NativeWorkspacePage {
       this.clearProjectAdminDialog();
       this.projectAdminOp = 'create';
       this.projectNoticeMessage = notice;
+      this.showActionToast('项目已更新');
       hilog.info(DOMAIN, TAG, 'native project admin verified: op=%{public}s count=%{public}d index=%{public}d', op, result.workspaceCount, result.workspaceIndex);
       return;
     }
@@ -4416,6 +4675,10 @@ export struct NativeWorkspacePage {
       this.renameNoticeSessionId = sid;
       const elapsed: number = Math.max(0, Date.now() - this.renameStartedAt);
       this.renameNoticeMessage = `已重命名并回读：${sessionTitleOf(result.item)}（seq ${seq} · ${elapsed} ms）`;
+      if (this.screen === 'history' && this.historySessionId === sid) {
+        this.historyTitle = sessionTitleOf(result.item);
+      }
+      this.showActionToast('已重命名：' + sessionTitleOf(result.item));
       hilog.info(DOMAIN, TAG, 'native rename verified: title matched; list count=%{public}d', items.length);
       return;
     }
@@ -4522,6 +4785,9 @@ export struct NativeWorkspacePage {
     this.wsFollowState = 'ready';
     if (applied.kind === 'baseline' || applied.kind === 'replace') {
       hilog.info(DOMAIN, TAG, 'native workspace follow ready: items=%{public}d archived=%{public}d', applied.state.items.length, applied.state.archivedSessionIds.length);
+      if (!this.drawerOpen || this.shellFixed()) {
+        this.ensureSidebarDefaults();
+      }
     }
     if ((applied.kind === 'baseline' || applied.kind === 'replace') && this.archiveBusy && this.archivePhase === 'readback') {
       this.finishArchiveReadback();
@@ -6696,6 +6962,7 @@ export struct NativeWorkspacePage {
     this.historySessionId = item.sessionId;
     this.historyTitle = this.displayTitle(item);
     this.historyCwd = item.cwd;
+    this.revealSidebarGroupForSession(item.sessionId);
     this.screen = 'history';
     this.loadHistory();
     this.refreshComposerQueue(item.sessionId);
@@ -6745,11 +7012,17 @@ export struct NativeWorkspacePage {
   }
 
   private topbarBack(): void {
-    if (this.screen === 'tasks' && this.taskDetailId.length > 0) {
-      this.taskDetailId = '';
+    if (this.screen === 'tasks') {
+      if (this.taskDetailId.length > 0) {
+        this.taskDetailId = '';
+        return;
+      }
+      this.leaveTasks();
       return;
     }
-    this.backToList();
+    if (!this.shellFixed()) {
+      this.toggleDrawer();
+    }
   }
 
   private resetHistoryCounts(): void {
@@ -9078,766 +9351,6 @@ export struct NativeWorkspacePage {
     .onClick(action)
   }
 
-  @Builder
-  SessionsScreen() {
-    Column({ space: 10 }) {
-      Row({ space: 8 }) {
-        TextInput({ text: this.sessionQuery, placeholder: '搜索会话名称' })
-          .id('session-search')
-          .fontSize(14)
-          .fontColor($r('app.color.text_primary'))
-          .placeholderColor($r('app.color.text_tertiary'))
-          .backgroundColor($r('app.color.input_bg'))
-          .borderRadius(12)
-          .border({ width: 1, color: $r('app.color.border') })
-          .height(48)
-          .layoutWeight(1)
-          .onChange((value: string) => {
-            this.onSessionQueryChange(value);
-          })
-        if (this.sessionQuery.length > 0 || this.archiveFilter !== 'hide') {
-          Text('清除')
-            .id('session-clear')
-            .fontSize(13)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.brand_text'))
-            .height(48)
-            .width(56)
-            .textAlign(TextAlign.Center)
-            .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.brand_border') })
-            .accessibilityText('清除会话搜索与筛选')
-            .onClick(() => {
-              this.clearSessionFilters();
-            })
-        }
-        Text('视图')
-          .id('session-view-options')
-          .fontSize(13)
-          .fontWeight(FontWeight.Medium)
-          .fontColor(this.viewMenuOpen ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
-          .height(48)
-          .padding({ left: 11, right: 11 })
-          .textAlign(TextAlign.Center)
-          .backgroundColor($r('app.color.input_bg'))
-          .borderRadius(12)
-          .border({ width: 1, color: $r('app.color.border') })
-          .accessibilityText('视图选项：分组、排序与归档筛选')
-          .onClick(() => {
-            this.openViewMenu();
-          })
-        Text('新项目')
-          .id('project-create-open')
-          .fontSize(13)
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.brand_text'))
-          .height(48)
-          .padding({ left: 12, right: 12 })
-          .textAlign(TextAlign.Center)
-          .backgroundColor($r('app.color.brand_tint'))
-          .borderRadius(12)
-          .opacity(this.canOpenProjectCreate() ? 1 : 0.45)
-          .enabled(this.canOpenProjectCreate())
-          .accessibilityText('新建项目')
-          .onClick(() => {
-            this.openProjectCreateDialog();
-          })
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-
-      if (this.listLoading) {
-        Column() {
-          Text('正在加载会话…')
-            .fontSize(13)
-            .fontColor($r('app.color.text_secondary'))
-        }
-        .width('100%')
-        .padding(18)
-        .backgroundColor($r('app.color.card'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.border') })
-      } else if (this.listError.length > 0) {
-        Column({ space: 10 }) {
-          Text('会话列表加载失败')
-            .fontSize(15)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.error'))
-          Text(this.listError)
-            .fontSize(13)
-            .fontColor($r('app.color.text_secondary'))
-            .lineHeight(20)
-            .width('100%')
-          this.SecondaryButton('重试', () => {
-            this.loadSessions();
-          })
-        }
-        .width('100%')
-        .padding(16)
-        .backgroundColor($r('app.color.error_bg'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.error_border') })
-        .alignItems(HorizontalAlign.Start)
-      } else if (this.listLoaded && this.sessions.length === 0) {
-        Column({ space: 8 }) {
-          Text('暂无会话')
-            .fontSize(16)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.text_primary'))
-          Text('电脑端这个账号下还没有会话。')
-            .fontSize(13)
-            .fontColor($r('app.color.text_secondary'))
-            .lineHeight(20)
-            .width('100%')
-          this.SecondaryButton('刷新会话列表', () => {
-            this.loadSessions();
-          })
-        }
-        .width('100%')
-        .padding(18)
-        .backgroundColor($r('app.color.card'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.border') })
-        .alignItems(HorizontalAlign.Start)
-      } else if (this.listLoaded && this.sessionBrowser().hasNoMatch) {
-        Column({ space: 8 }) {
-          Text('没有匹配的会话')
-            .fontSize(16)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.text_primary'))
-          Text(this.noMatchMessage())
-            .fontSize(13)
-            .fontColor($r('app.color.text_secondary'))
-            .lineHeight(20)
-            .width('100%')
-          Text('换个关键词试试。')
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.text_tertiary'))
-            .lineHeight(16)
-            .width('100%')
-          this.SecondaryButton('清除搜索与筛选', () => {
-            this.clearSessionFilters();
-          })
-        }
-        .width('100%')
-        .padding(16)
-        .backgroundColor($r('app.color.card'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.border') })
-        .alignItems(HorizontalAlign.Start)
-      } else if (this.listLoaded && this.sessionBrowser().groups.length === 0) {
-        Column({ space: 8 }) {
-          Text(this.archiveFilter === 'only' ? '没有已归档会话'
-            : (this.archivedIds.length > 0 ? '没有活跃会话' : '暂无会话'))
-            .fontSize(16)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.text_primary'))
-            .width('100%')
-          Text(this.archiveFilter === 'only'
-            ? '当前筛选只显示已归档会话；归档后的会话会出现在这里。'
-            : (this.archivedIds.length > 0
-              ? '已归档的会话仍然保留，可以切换到“全部对话（显示已归档）”查看。'
-              : '电脑端这个账号下还没有会话。'))
-            .fontSize(13)
-            .fontColor($r('app.color.text_secondary'))
-            .lineHeight(20)
-            .width('100%')
-          if (this.archiveFilter === 'only') {
-            this.SecondaryButton('隐藏已归档', () => {
-              this.setArchiveFilter('hide');
-            })
-          } else if (this.archivedIds.length > 0) {
-            this.SecondaryButton('查看全部对话', () => {
-              this.setArchiveFilter('show');
-            })
-          }
-        }
-        .width('100%')
-        .padding(16)
-        .backgroundColor($r('app.color.card'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.border') })
-        .alignItems(HorizontalAlign.Start)
-      } else if (this.listLoaded) {
-        Text(this.sessionBrowser().hasSearchOrFilter
-          ? `找到 ${this.sessionBrowser().matched} 个会话`
-          : `共 ${this.sessionBrowser().total} 个会话`)
-          .fontSize(TYPE_CAPTION.size)
-          .fontColor($r('app.color.text_tertiary'))
-          .width('100%')
-
-        if (this.projectNoticeMessage.length > 0) {
-          Row({ space: 8 }) {
-            Column({ space: 2 }) {
-              Text('项目已更新')
-                .fontSize(13)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.brand_text'))
-                .width('100%')
-              Text(this.projectNoticeMessage)
-                .fontSize(12)
-                .fontColor($r('app.color.text_secondary'))
-                .lineHeight(18)
-                .width('100%')
-            }
-            .layoutWeight(1)
-            .alignItems(HorizontalAlign.Start)
-            Text('知道了')
-              .id('project-notice-dismiss')
-              .fontSize(12)
-              .fontColor($r('app.color.brand_text'))
-              .height(44)
-              .padding({ left: 10, right: 10 })
-              .textAlign(TextAlign.Center)
-              .accessibilityText('关闭 Host 项目更新提示')
-              .onClick(() => {
-                this.dismissProjectNotice();
-              })
-          }
-          .width('100%')
-          .padding(12)
-          .backgroundColor($r('app.color.brand_tint'))
-          .borderRadius(14)
-          .border({ width: 1, color: $r('app.color.brand_border') })
-          .alignItems(VerticalAlign.Center)
-          .id('project-notice')
-        }
-
-        if (this.createPhase !== 'idle') {
-          Column({ space: 6 }) {
-            Text(this.createPhase === 'success' ? '会话已新建'
-              : this.createPhase === 'creating' ? '正在新建会话'
-                : this.createPhase === 'uncertain' ? '新建回执待确认' : '新建未完成')
-              .fontSize(14)
-              .fontWeight(FontWeight.Medium)
-              .fontColor(this.createPhase === 'success' ? $r('app.color.brand_text')
-                : this.createPhase === 'error' ? $r('app.color.error') : $r('app.color.warning'))
-              .width('100%')
-            Text(this.createMessage)
-              .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
-              .lineHeight(18)
-              .width('100%')
-            if (this.createPhase === 'success' && this.createdSessionId.length > 0) {
-              Row({ space: 8 }) {
-                Text('打开新会话')
-                  .id('create-open-session')
-                  .fontSize(12)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.brand_text'))
-                  .height(44)
-                  .padding({ left: 14, right: 14 })
-                  .textAlign(TextAlign.Center)
-                  .backgroundColor($r('app.color.card'))
-                  .borderRadius(12)
-                  .border({ width: 1, color: $r('app.color.brand_border') })
-                  .accessibilityText('打开刚新建的会话')
-                  .onClick(() => {
-                    this.openCreatedSession();
-                  })
-                Text('关闭')
-                  .id('create-dismiss-notice')
-                  .fontSize(12)
-                  .fontColor($r('app.color.text_secondary'))
-                  .height(44)
-                  .padding({ left: 14, right: 14 })
-                  .textAlign(TextAlign.Center)
-                  .backgroundColor($r('app.color.card'))
-                  .borderRadius(12)
-                  .border({ width: 1, color: $r('app.color.border') })
-                  .accessibilityText('关闭新建成功提示')
-                  .onClick(() => {
-                    this.dismissCreateNotice();
-                  })
-              }
-              .width('100%')
-              .alignItems(VerticalAlign.Center)
-            } else if (this.createPhase === 'error' || this.createPhase === 'uncertain') {
-              Text('回读会话列表')
-                .id('create-reload-list')
-                .fontSize(12)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.text_primary'))
-                .height(44)
-                .padding({ left: 14, right: 14 })
-                .textAlign(TextAlign.Center)
-                .backgroundColor($r('app.color.card'))
-                .borderRadius(12)
-                .border({ width: 1, color: $r('app.color.border') })
-                .accessibilityText('回读会话列表确认新建结果，不自动重试新建')
-                .onClick(() => {
-                  this.retryCreateReadback();
-                })
-            }
-          }
-          .width('100%')
-          .padding(12)
-          .backgroundColor(this.createPhase === 'success' ? $r('app.color.brand_tint')
-            : this.createPhase === 'error' ? $r('app.color.error_bg') : $r('app.color.warning_bg'))
-          .borderRadius(14)
-          .border({
-            width: 1,
-            color: this.createPhase === 'success' ? $r('app.color.brand_border')
-              : this.createPhase === 'error' ? $r('app.color.error_border') : $r('app.color.warning_border'),
-          })
-          .alignItems(HorizontalAlign.Start)
-        }
-
-        if (this.renamePhase === 'success') {
-          Column({ space: 6 }) {
-            Text('会话已重命名')
-              .fontSize(14)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.brand_text'))
-              .width('100%')
-            Text(this.renameNoticeMessage)
-              .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
-              .lineHeight(18)
-              .width('100%')
-            Row({ space: 8 }) {
-              Text('打开会话')
-                .id('rename-open-session')
-                .fontSize(12)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.brand_text'))
-                .height(44)
-                .padding({ left: 14, right: 14 })
-                .textAlign(TextAlign.Center)
-                .backgroundColor($r('app.color.card'))
-                .borderRadius(12)
-                .border({ width: 1, color: $r('app.color.brand_border') })
-                .accessibilityText('打开刚重命名的会话')
-                .onClick(() => {
-                  this.openRenamedSession();
-                })
-              Text('关闭')
-                .id('rename-dismiss-notice')
-                .fontSize(12)
-                .fontColor($r('app.color.text_secondary'))
-                .height(44)
-                .padding({ left: 14, right: 14 })
-                .textAlign(TextAlign.Center)
-                .backgroundColor($r('app.color.card'))
-                .borderRadius(12)
-                .border({ width: 1, color: $r('app.color.border') })
-                .accessibilityText('关闭重命名成功提示')
-                .onClick(() => {
-                  this.dismissRenameNotice();
-                })
-            }
-            .width('100%')
-            .alignItems(VerticalAlign.Center)
-          }
-          .width('100%')
-          .padding(12)
-          .backgroundColor($r('app.color.brand_tint'))
-          .borderRadius(14)
-          .border({ width: 1, color: $r('app.color.brand_border') })
-          .alignItems(HorizontalAlign.Start)
-        }
-
-        if (this.archivePhase === 'success') {
-          Column({ space: 6 }) {
-            Text(this.archiveNoticeArchived ? '会话已归档' : '会话已恢复')
-              .fontSize(14)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.brand_text'))
-              .width('100%')
-            Text(this.archiveNoticeMessage)
-              .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
-              .lineHeight(18)
-              .width('100%')
-            Row({ space: 8 }) {
-              Text(this.archiveNoticeArchived ? '查看已归档' : '查看全部会话')
-                .id('archive-open-view')
-                .fontSize(12)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.brand_text'))
-                .height(44)
-                .padding({ left: 14, right: 14 })
-                .textAlign(TextAlign.Center)
-                .backgroundColor($r('app.color.card'))
-                .borderRadius(12)
-                .border({ width: 1, color: $r('app.color.brand_border') })
-                .accessibilityText(this.archiveNoticeArchived ? '查看已归档会话列表' : '返回全部会话列表')
-                .onClick(() => {
-                  this.openArchiveNoticeView();
-                })
-              Text('关闭')
-                .id('archive-dismiss-notice')
-                .fontSize(12)
-                .fontColor($r('app.color.text_secondary'))
-                .height(44)
-                .padding({ left: 14, right: 14 })
-                .textAlign(TextAlign.Center)
-                .backgroundColor($r('app.color.card'))
-                .borderRadius(12)
-                .border({ width: 1, color: $r('app.color.border') })
-                .accessibilityText('关闭归档状态提示')
-                .onClick(() => {
-                  this.dismissArchiveNotice();
-                })
-            }
-            .width('100%')
-            .alignItems(VerticalAlign.Center)
-          }
-          .width('100%')
-          .padding(12)
-          .backgroundColor($r('app.color.brand_tint'))
-          .borderRadius(14)
-          .border({ width: 1, color: $r('app.color.brand_border') })
-          .alignItems(HorizontalAlign.Start)
-        }
-
-        if (this.recentViewActive()) {
-          this.RecentSessionList()
-        } else {
-        ForEach(this.sessionBrowser().groups, (group: SessionBrowserGroup) => {
-          Column({ space: 8 }) {
-            Row({ space: 8 }) {
-              Column({ space: 3 }) {
-                Row({ space: 6 }) {
-                  Text(group.name)
-                    .fontSize(15)
-                    .fontWeight(FontWeight.Bold)
-                    .fontColor($r('app.color.text_primary'))
-                    .maxLines(1)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                  if (group.duplicateName) {
-                    Text('同名 · 按路径区分')
-                      .fontSize(9)
-                      .fontColor($r('app.color.warning'))
-                      .padding({ left: 5, right: 5, top: 2, bottom: 2 })
-                      .backgroundColor($r('app.color.warning_bg'))
-                      .borderRadius(6)
-                  }
-                }
-                .width('100%')
-                .alignItems(VerticalAlign.Center)
-                if (!group.isNoProject) {
-                  Text(group.displayPath)
-                    .fontSize(11)
-                    .fontColor($r('app.color.text_secondary'))
-                    .lineHeight(16)
-                    .width('100%')
-                    .maxLines(2)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                }
-              }
-              .layoutWeight(1)
-              .alignItems(HorizontalAlign.Start)
-              .accessibilityText(isHostProjectGroupKey(group.key)
-                ? `Host 项目 ${group.name}，${group.matchedCount} 个会话，点按打开项目管理（重命名、上移、下移、删除注册）`
-                : (group.isNoProject ? `未分组会话，${group.matchedCount} 个会话` : `项目 ${group.name}，${group.matchedCount} 个会话`))
-              .onClick(() => {
-                if (isHostProjectGroupKey(group.key)) {
-                  this.openProjectMenu(group);
-                }
-              })
-
-              if (!group.isNoProject) {
-                Text(this.createBusy && this.createTargetKey === group.key ? '新建中' : '新建')
-                  .fontSize(11)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.brand_text'))
-                  .height(44)
-                  .width(54)
-                  .textAlign(TextAlign.Center)
-                  .backgroundColor($r('app.color.brand_tint'))
-                  .borderRadius(12)
-                  .border({ width: 1, color: $r('app.color.brand_border') })
-                  .opacity(this.isCreateBlocked() ? 0.45 : 1)
-                  .enabled(!this.isCreateBlocked())
-                  .accessibilityText(group.workspaceId.length > 0
-                    ? `在 Host 项目 ${group.name} 新建会话（workspaceId 归属，回读 cwd，不自动重试）`
-                    : `在项目 ${group.name} 新建会话（cwd ${group.displayPath}，不自动重试）`)
-                  .onClick(() => {
-                    this.newSessionInGroup(group);
-                  })
-              }
-
-            }
-            .width('100%')
-            .alignItems(VerticalAlign.Center)
-
-            if (!group.collapsed) {
-              if (group.sessions.length === 0) {
-                Text('暂无会话')
-                  .fontSize(11)
-                  .fontColor($r('app.color.text_tertiary'))
-                  .lineHeight(16)
-                  .width('100%')
-                  .padding({ left: 12, right: 12, top: 10, bottom: 10 })
-                  .backgroundColor($r('app.color.bg_base'))
-                  .borderRadius(12)
-                  .border({ width: 1, color: $r('app.color.border') })
-                  .id('empty-project-hint-' + group.workspaceId)
-              } else {
-                ForEach(group.sessions, (item: SessionSummary) => {
-                Row({ space: 6 }) {
-                  Column({ space: 5 }) {
-                    Row({ space: 6 }) {
-                      Text(sessionTitleOf(item))
-                        .fontSize(14)
-                        .fontWeight(FontWeight.Medium)
-                        .fontColor($r('app.color.text_primary'))
-                        .maxLines(1)
-                        .textOverflow({ overflow: TextOverflow.Ellipsis })
-                        .layoutWeight(1)
-                      if (item.running) {
-                        Text('运行中')
-                          .fontSize(10)
-                          .fontColor($r('app.color.warning'))
-                          .padding({ left: 6, right: 6, top: 3, bottom: 3 })
-                          .backgroundColor($r('app.color.warning_bg'))
-                          .borderRadius(6)
-                      }
-                    }
-                    .width('100%')
-                    .alignItems(VerticalAlign.Center)
-
-                    Row() {
-                      Text(this.formatClock(item.updatedAt))
-                        .fontSize(11)
-                        .fontColor($r('app.color.text_tertiary'))
-                    }
-                    .width('100%')
-                    .alignItems(VerticalAlign.Center)
-                  }
-                  .layoutWeight(1)
-                  .alignItems(HorizontalAlign.Start)
-
-                  Text('›')
-                    .fontSize(18)
-                    .fontColor($r('app.color.text_tertiary'))
-                }
-                .width('100%')
-                .padding({ left: 12, right: 10, top: 10, bottom: 10 })
-                .backgroundColor($r('app.color.bg_base'))
-                .borderRadius(12)
-                .border({ width: 1, color: $r('app.color.border') })
-                .onClick(() => {
-                  if (this.sessionMenuOpen || this.renameOpen || this.archiveOpen || this.archiveBusy
-                    || this.projectMenuOpen || this.projectAdminBusy || this.projectAdminOpen) {
-                    return;
-                  }
-                  this.openHistory(item);
-                })
-                .gesture(
-                  LongPressGesture({ repeat: false, duration: 500 })
-                    .onAction(() => {
-                      this.openSessionMenu(item, group);
-                    })
-                )
-                .accessibilityText(`会话 ${sessionTitleOf(item)}，${this.archivedIds.includes(item.sessionId) ? '已归档' : (item.running ? '运行中' : (item.blank ? '空对话' : (item.agentAvailable ? '可继续' : '冷会话')))}，项目 ${group.name}，点按查看对话并发送文本，长按打开${this.archivedIds.includes(item.sessionId) ? '恢复' : '重命名/归档'}等会话操作`)
-                }, (item: SessionSummary) => item.sessionId)
-              }
-            }
-          }
-          .width('100%')
-          .padding(12)
-          .backgroundColor($r('app.color.card'))
-          .borderRadius(SHELL.cardRadius)
-          .border({ width: 1, color: $r('app.color.border') })
-          .alignItems(HorizontalAlign.Start)
-        }, (group: SessionBrowserGroup) => this.projectRenderKey(group))
-
-        }
-      }
-    }
-    .width('100%')
-    .alignItems(HorizontalAlign.Start)
-  }
-
-  @Builder
-  SessionFilterChip(value: string, label: string) {
-    Text(label)
-      .id('session-filter-' + value)
-      .fontSize(12)
-      .fontWeight(!this.showArchived && this.sessionFilter === value ? FontWeight.Medium : FontWeight.Regular)
-      .fontColor(!this.showArchived && this.sessionFilter === value ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
-      .height(44)
-      .padding({ left: 14, right: 14 })
-      .textAlign(TextAlign.Center)
-      .backgroundColor(!this.showArchived && this.sessionFilter === value ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
-      .borderRadius(22)
-      .border({ width: 1, color: !this.showArchived && this.sessionFilter === value ? $r('app.color.brand_border') : $r('app.color.border') })
-      .accessibilityText(`筛选 ${label}${!this.showArchived && this.sessionFilter === value ? '，已选中' : ''}`)
-      .onClick(() => {
-        this.setSessionFilter(value);
-      })
-  }
-
-  @Builder
-  SessionViewChip(mode: string, label: string) {
-    Text(label)
-      .id('session-view-' + mode)
-      .fontSize(12)
-      .fontWeight(this.sessionViewMode === mode ? FontWeight.Medium : FontWeight.Regular)
-      .fontColor(this.sessionViewMode === mode ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
-      .height(44)
-      .padding({ left: 14, right: 14 })
-      .textAlign(TextAlign.Center)
-      .backgroundColor(this.sessionViewMode === mode ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
-      .borderRadius(22)
-      .border({ width: 1, color: this.sessionViewMode === mode ? $r('app.color.brand_border') : $r('app.color.border') })
-      .accessibilityText(mode === 'recent'
-        ? `切换到最近视图（本机最近更新排序、origin 过滤、每页 10 条分页）${this.sessionViewMode === mode ? '，已选中' : ''}`
-        : `切换到项目树视图${this.sessionViewMode === mode ? '，已选中' : ''}`)
-      .onClick(() => {
-        this.setSessionViewMode(mode);
-      })
-  }
-
-  /**
-   * P1-03e/04e: flat "最近" list. Rows keep the same open/long-press actions as
-   * the project tree; paging is a local slice over the loaded snapshot (stable
-   * sessionId keys), never a Host query or write.
-   */
-  @Builder
-  RecentSessionList() {
-    Column({ space: 8 }) {
-      Row({ space: 6 }) {
-        Text('最近会话')
-          .fontSize(15)
-          .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
-        Text('最近更新')
-          .fontSize(9)
-          .fontColor($r('app.color.on_brand_tint'))
-          .padding({ left: 5, right: 5, top: 2, bottom: 2 })
-          .backgroundColor($r('app.color.brand_tint'))
-          .borderRadius(6)
-        Text('本机排序')
-          .fontSize(9)
-          .fontColor($r('app.color.text_tertiary'))
-          .padding({ left: 5, right: 5, top: 2, bottom: 2 })
-          .backgroundColor($r('app.color.input_bg'))
-          .borderRadius(6)
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-      Text(`最近更新倒序（同一时间按 sessionId）· 置顶优先（Host pinnedSessionIds ${this.wsPinnedIds.length} 个）· 排除 subagent/side ${this.recentBrowser().excludedOriginCount} 个 · 每页 ${RECENT_PAGE_SIZE} 条 · 本机分页`)
-        .fontSize(TYPE_MICRO.size)
-        .fontColor($r('app.color.text_tertiary'))
-        .lineHeight(16)
-        .width('100%')
-      ForEach(this.recentBrowser().visibleRows, (item: SessionSummary) => {
-        Row({ space: 6 }) {
-          Column({ space: 5 }) {
-            Row({ space: 6 }) {
-              Text(sessionTitleOf(item))
-                .fontSize(14)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.text_primary'))
-                .maxLines(1)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .layoutWeight(1)
-              if (item.running) {
-                Text('运行中')
-                  .fontSize(10)
-                  .fontColor($r('app.color.warning'))
-                  .padding({ left: 6, right: 6, top: 3, bottom: 3 })
-                  .backgroundColor($r('app.color.warning_bg'))
-                  .borderRadius(6)
-              }
-              if (item.blank) {
-                Text('空对话')
-                  .fontSize(10)
-                  .fontColor($r('app.color.brand_text'))
-                  .padding({ left: 6, right: 6, top: 3, bottom: 3 })
-                  .backgroundColor($r('app.color.brand_tint'))
-                  .borderRadius(6)
-              }
-              if (!item.agentAvailable) {
-                Text('冷会话')
-                  .fontSize(10)
-                  .fontColor($r('app.color.text_tertiary'))
-                  .padding({ left: 6, right: 6, top: 3, bottom: 3 })
-                  .backgroundColor($r('app.color.input_bg'))
-                  .borderRadius(6)
-              }
-            }
-            .width('100%')
-            .alignItems(VerticalAlign.Center)
-            Text(`更新 ${this.formatClock(item.updatedAt)} · ${this.recentOwnerGroup(item).name} · ${shortSessionId(item.sessionId)}`)
-              .fontSize(11)
-              .fontColor($r('app.color.text_tertiary'))
-              .width('100%')
-              .maxLines(1)
-              .textOverflow({ overflow: TextOverflow.Ellipsis })
-          }
-          .layoutWeight(1)
-          .alignItems(HorizontalAlign.Start)
-          Text('›')
-            .fontSize(18)
-            .fontColor($r('app.color.text_tertiary'))
-        }
-        .width('100%')
-        .padding({ left: 12, right: 10, top: 10, bottom: 10 })
-        .backgroundColor($r('app.color.bg_base'))
-        .borderRadius(12)
-        .border({ width: 1, color: $r('app.color.border') })
-        .id('recent-row-' + item.sessionId)
-        .onClick(() => {
-          if (this.sessionMenuOpen || this.renameOpen || this.archiveOpen || this.archiveBusy
-            || this.projectMenuOpen || this.projectAdminBusy || this.projectAdminOpen) {
-            return;
-          }
-          this.openHistory(item);
-        })
-        .gesture(
-          LongPressGesture({ repeat: false, duration: 500 })
-            .onAction(() => {
-              this.openSessionMenu(item, this.recentOwnerGroup(item));
-            })
-        )
-        .accessibilityText(`最近会话 ${sessionTitleOf(item)}，${this.archivedIds.includes(item.sessionId) ? '已归档' : (item.running ? '运行中' : (item.blank ? '空对话' : (item.agentAvailable ? '可继续' : '冷会话')))}，项目 ${this.recentOwnerGroup(item).name}，会话 ${item.sessionId}，更新 ${this.formatClock(item.updatedAt)}；点按查看对话并发送文本，长按打开${this.archivedIds.includes(item.sessionId) ? '恢复' : '重命名/归档'}等会话操作`)
-      }, (item: SessionSummary) => this.recentRowKey(item))
-      Row({ space: 8 }) {
-        Text(this.recentPagingText())
-          .id('recent-paging')
-          .fontSize(TYPE_MICRO.size)
-          .fontColor($r('app.color.text_secondary'))
-          .lineHeight(16)
-          .layoutWeight(1)
-        if (this.recentBrowser().hasMore) {
-          Text(this.recentLoadMoreLabel())
-            .id('recent-load-more')
-            .fontSize(12)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.brand_text'))
-            .height(44)
-            .padding({ left: 14, right: 14 })
-            .textAlign(TextAlign.Center)
-            .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.brand_border') })
-            .accessibilityText(`加载更多最近会话，已显示 ${this.recentBrowser().visibleRows.length} 条，剩余 ${this.recentBrowser().remaining} 条`)
-            .onClick(() => {
-              this.loadMoreRecent();
-            })
-        }
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-      Text('最近视图为本机偏好（不写 Host）：按 session/list 的 updatedAt 降序（同一时间按 sessionId），置顶会话按 Host pinnedSessionIds 优先；排除 origin=subagent/side（对齐 Web 侧栏）；空对话仍显示（沿用现有列表行为）；搜索/筛选/分页均只作用于已加载列表，不调用 session/search、不做服务端分页。')
-        .fontSize(11)
-        .fontColor($r('app.color.text_tertiary'))
-        .lineHeight(16)
-        .width('100%')
-    }
-    .width('100%')
-    .padding(12)
-    .backgroundColor($r('app.color.card'))
-    .borderRadius(SHELL.cardRadius)
-    .border({ width: 1, color: $r('app.color.border') })
-    .alignItems(HorizontalAlign.Start)
-  }
-
   // ---------------------------------------------------------------------------
   // P1-02 adaptive shell components
   // ---------------------------------------------------------------------------
@@ -10146,7 +9659,7 @@ export struct NativeWorkspacePage {
         .alignItems(VerticalAlign.Center)
       }
 
-      Scroll() {
+      Scroll(this.sidebarScroller) {
         Column({ space: 1 }) {
           if (this.listLoading && !this.listLoaded) {
             Text('正在加载会话…')
@@ -10196,9 +9709,23 @@ export struct NativeWorkspacePage {
                         .width('100%')
                     }
                   } else {
-                    ForEach(group.sessions, (item: SessionSummary) => {
+                    ForEach(this.sidebarSessionsFor(group), (item: SessionSummary) => {
                       this.SidebarSessionRow(item, group)
                     }, (item: SessionSummary) => this.projectRenderKey(group) + ':' + item.sessionId)
+                    if (this.sidebarRemainingCount(group) > 0) {
+                      Text('再显示 ' + String(Math.min(SIDEBAR_PAGE_SIZE, this.sidebarRemainingCount(group)))
+                        + ' 个 · 还有 ' + String(this.sidebarRemainingCount(group)) + ' 个会话')
+                        .id('sidebar-more-' + group.key)
+                        .fontSize(11)
+                        .fontColor($r('app.color.brand_text'))
+                        .height(40)
+                        .width('100%')
+                        .textAlign(TextAlign.Center)
+                        .accessibilityText('再显示更多会话')
+                        .onClick(() => {
+                          this.showMoreSidebarSessions();
+                        })
+                    }
                   }
                 }
               }
@@ -11280,7 +10807,7 @@ export struct NativeWorkspacePage {
   ShellTopBar() {
     Column() {
       Row() {
-        if (this.screen === 'history' || this.screen === 'tasks') {
+        if (this.screen === 'tasks') {
           this.ShellIconButton($r('app.media.ic_back'), '返回', () => {
             this.topbarBack();
           })
@@ -11290,7 +10817,7 @@ export struct NativeWorkspacePage {
             .height(28)
             .margin({ left: 16, right: 8 })
         } else {
-          this.ShellIconButton($r('app.media.ic_menu'), '打开或关闭导航', () => {
+          this.ShellIconButton($r('app.media.ic_menu'), '工作区与会话', () => {
             this.toggleDrawer();
           })
         }
@@ -13069,6 +12596,235 @@ export struct NativeWorkspacePage {
   }
 
   @Builder
+  HomeScreen() {
+    Column({ space: 10 }) {
+      if (this.listLoading || (!this.listLoaded && this.listError.length === 0)) {
+        Column({ space: 10 }) {
+          LoadingProgress()
+            .width(26)
+            .height(26)
+            .color($r('app.color.brand'))
+          Text('正在打开最近会话…')
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+        }
+        .width('100%')
+        .padding({ top: 48, bottom: 48 })
+        .alignItems(HorizontalAlign.Center)
+      } else if (this.listError.length > 0) {
+        Column({ space: 8 }) {
+          Text('会话列表加载失败')
+            .fontSize(15)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.error'))
+            .width('100%')
+          Text(this.listError)
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(20)
+            .width('100%')
+          this.SecondaryButton('重试', () => {
+            this.loadSessions();
+          })
+        }
+        .width('100%')
+        .padding(16)
+        .backgroundColor($r('app.color.error_bg'))
+        .borderRadius(16)
+        .border({ width: 1, color: $r('app.color.error_border') })
+        .alignItems(HorizontalAlign.Start)
+      } else if (this.sessions.length === 0) {
+        Column({ space: 8 }) {
+          Text('还没有会话')
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+          Text('打开左侧工作区，在项目右侧点 ＋ 即可新建并进入会话。')
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(20)
+            .width('100%')
+          if (!this.shellFixed()) {
+            this.SecondaryButton('打开工作区', () => {
+              this.toggleDrawer();
+            })
+          }
+        }
+        .width('100%')
+        .padding(18)
+        .backgroundColor($r('app.color.card'))
+        .borderRadius(16)
+        .border({ width: 1, color: $r('app.color.border') })
+        .alignItems(HorizontalAlign.Start)
+      } else if (filterSidebarSessions(this.sessions).length === 0) {
+        Column({ space: 8 }) {
+          Text('没有可显示的会话')
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+          Text('当前筛选下没有活跃会话；打开左侧工作区，可在“视图”里切换归档筛选。')
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(20)
+            .width('100%')
+          if (!this.shellFixed()) {
+            this.SecondaryButton('打开工作区', () => {
+              this.toggleDrawer();
+            })
+          }
+        }
+        .width('100%')
+        .padding(18)
+        .backgroundColor($r('app.color.card'))
+        .borderRadius(16)
+        .border({ width: 1, color: $r('app.color.border') })
+        .alignItems(HorizontalAlign.Start)
+      } else {
+        Column({ space: 8 }) {
+          Text('选择一个会话')
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+          Text('项目和会话都在左侧“工作区”侧栏里；选一个即可继续对话。')
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(20)
+            .width('100%')
+          if (!this.shellFixed()) {
+            this.SecondaryButton('打开工作区', () => {
+              this.toggleDrawer();
+            })
+          }
+        }
+        .width('100%')
+        .padding(18)
+        .backgroundColor($r('app.color.card'))
+        .borderRadius(16)
+        .border({ width: 1, color: $r('app.color.border') })
+        .alignItems(HorizontalAlign.Start)
+      }
+
+      if (this.createPhase !== 'idle') {
+        Column({ space: 6 }) {
+          Text(this.createPhase === 'success' ? '会话已新建'
+            : this.createPhase === 'creating' ? '正在新建会话'
+              : this.createPhase === 'uncertain' ? '新建回执待确认' : '新建未完成')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.createPhase === 'success' ? $r('app.color.brand_text')
+              : this.createPhase === 'error' ? $r('app.color.error') : $r('app.color.warning'))
+            .width('100%')
+          Text(this.createMessage)
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(18)
+            .width('100%')
+          if (this.createPhase === 'success' && this.createdSessionId.length > 0) {
+            Row({ space: 8 }) {
+              Text('打开新会话')
+                .id('home-create-open-session')
+                .fontSize(12)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.brand_text'))
+                .height(44)
+                .padding({ left: 14, right: 14 })
+                .textAlign(TextAlign.Center)
+                .backgroundColor($r('app.color.card'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.brand_border') })
+                .onClick(() => {
+                  this.openCreatedSession();
+                })
+              Text('关闭')
+                .id('home-create-dismiss-notice')
+                .fontSize(12)
+                .fontColor($r('app.color.text_secondary'))
+                .height(44)
+                .padding({ left: 14, right: 14 })
+                .textAlign(TextAlign.Center)
+                .backgroundColor($r('app.color.card'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.border') })
+                .onClick(() => {
+                  this.dismissCreateNotice();
+                })
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
+          } else if (this.createPhase === 'error' || this.createPhase === 'uncertain') {
+            Text('回读会话列表')
+              .id('home-create-reload-list')
+              .fontSize(12)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+              .height(44)
+              .padding({ left: 14, right: 14 })
+              .textAlign(TextAlign.Center)
+              .backgroundColor($r('app.color.card'))
+              .borderRadius(12)
+              .border({ width: 1, color: $r('app.color.border') })
+              .onClick(() => {
+                this.retryCreateReadback();
+              })
+          }
+        }
+        .width('100%')
+        .padding(12)
+        .backgroundColor(this.createPhase === 'success' ? $r('app.color.brand_tint')
+          : this.createPhase === 'error' ? $r('app.color.error_bg') : $r('app.color.warning_bg'))
+        .borderRadius(14)
+        .border({
+          width: 1,
+          color: this.createPhase === 'success' ? $r('app.color.brand_border')
+            : this.createPhase === 'error' ? $r('app.color.error_border') : $r('app.color.warning_border'),
+        })
+        .alignItems(HorizontalAlign.Start)
+      }
+
+      if (this.projectNoticeMessage.length > 0) {
+        Row({ space: 8 }) {
+          Column({ space: 2 }) {
+            Text('项目已更新')
+              .fontSize(13)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.brand_text'))
+              .width('100%')
+            Text(this.projectNoticeMessage)
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(18)
+              .width('100%')
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+          Text('知道了')
+            .fontSize(12)
+            .fontColor($r('app.color.brand_text'))
+            .height(44)
+            .padding({ left: 10, right: 10 })
+            .textAlign(TextAlign.Center)
+            .onClick(() => {
+              this.dismissProjectNotice();
+            })
+        }
+        .width('100%')
+        .padding(12)
+        .backgroundColor($r('app.color.brand_tint'))
+        .borderRadius(14)
+        .border({ width: 1, color: $r('app.color.brand_border') })
+        .alignItems(VerticalAlign.Center)
+      }
+
+      Row().height(16)
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
   ShellMain() {
     Column() {
       if (this.screen === 'history') {
@@ -13117,7 +12873,7 @@ export struct NativeWorkspacePage {
         Scroll() {
           Column() {
             this.InteractionListHint()
-            this.SessionsScreen()
+            this.HomeScreen()
             Row().height(24)
           }
           .width('100%')
@@ -13170,8 +12926,12 @@ export struct NativeWorkspacePage {
               .lineHeight(19)
               .width('100%')
           }
-          this.SecondaryButton('返回会话列表', () => {
-            this.backToList();
+          this.SecondaryButton('打开会话列表', () => {
+            if (!this.shellFixed()) {
+              this.toggleDrawer();
+            } else {
+              this.backToList();
+            }
           })
           if (this.historyErrorKind !== 'not-found') {
             this.SecondaryButton('重试', () => {

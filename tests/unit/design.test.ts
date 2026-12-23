@@ -52,9 +52,9 @@ test('P1 design tokens match the documented layout scale', () => {
   assert.equal(SPACE.x5, 20);
   assert.equal(SPACE.x6, 24);
   assert.equal(SPACE.x8, 48);
-  assert.equal(RADIUS.m, 16);
+  assert.equal(RADIUS.m, 14);
   assert.equal(RADIUS.l, 20);
-  assert.equal(RADIUS.xl, 32);
+  assert.equal(RADIUS.xl, 28);
   assert.equal(TOUCH.min, 44);
   assert.ok(TOUCH.primary >= 48);
   assert.ok(TOUCH.buttonPrimary >= 48);
@@ -66,9 +66,9 @@ test('P1 design tokens match the documented layout scale', () => {
   assert.equal(SHELL.sidebarWidth, 280);
   assert.equal(SHELL.rightRailWidth, 340);
   assert.equal(SHELL.minContentWidth, 360);
-  assert.equal(SHELL.composerRadius, 24);
-  assert.equal(SHELL.panelRadius, 20);
-  assert.equal(SHELL.cardRadius, 16);
+  assert.equal(SHELL.composerRadius, 28);
+  assert.equal(SHELL.panelRadius, 28);
+  assert.equal(SHELL.cardRadius, 20);
   // Body copy stays at 16–17fp; code stays inside 13–15fp.
   assert.ok(TYPE_BODY.size >= 16 && TYPE_BODY.size <= 17);
   assert.ok(TYPE_BODY.lineHeight >= 22);
@@ -194,7 +194,7 @@ test('adaptive shell breakpoints: <600 single/drawer, 600–839 overlay, 840–1
   assert.equal(atWide.contentWidth, 580);
   assert.ok(atWide.contentWidth >= SHELL.minContentWidth);
   assert.ok(atWide.composerRadius >= 24);
-  assert.equal(atWide.panelRadius, 20);
+  assert.equal(atWide.panelRadius, 28);
 
   const wide1280 = resolveShellLayout(1280);
   assert.equal(wide1280.mode, 'three-pane');

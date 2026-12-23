@@ -76,11 +76,25 @@ export const SPACE = {
   x8: 48,
 };
 
+/**
+ * Radius hierarchy (HarmonyOS 7 Liquid Glass pass).
+ *
+ * Radius expresses containment, not decoration:
+ *   xs/s  small inline status + keycaps (no standalone outline)
+ *   m     list rows and compact fields
+ *   l     inner cards and grouped sections
+ *   xl    sheets, drawers and the workspace sidebar
+ *   full  only for capsules: primary CTA, switches, active-tab pill
+ *
+ * Do not wrap every text action in a rounded outline. Text actions sit on
+ * the glass surface directly; selected rows use a single tinted shape.
+ */
 export const RADIUS = {
-  s: 8,
-  m: 16,
+  xs: 6,
+  s: 10,
+  m: 14,
   l: 20,
-  xl: 32,
+  xl: 28,
   full: 999,
 };
 
@@ -92,9 +106,23 @@ export const SHELL = {
   sidebarWidth: 280,
   rightRailWidth: 340,
   minContentWidth: 360,
-  composerRadius: 24,
-  panelRadius: 20,
-  cardRadius: 16,
+  composerRadius: 28,
+  panelRadius: 28,
+  cardRadius: 20,
+};
+
+/**
+ * Backdrop sampling used by the frosted chrome. systemMaterial is scoped to
+ * Navigation title bars, bottom TabBars and dialogs on API 26, so ordinary
+ * surfaces use one backgroundEffect pass (never blur + backdropBlur + blurStyle
+ * together). Colors come from the theme's glass_* resources.
+ */
+export const GLASS = {
+  radiusSoft: 16,
+  radius: 24,
+  radiusStrong: 30,
+  saturation: 1.16,
+  brightness: 1.04,
 };
 
 export const MOTION = {
@@ -163,7 +191,7 @@ export interface SemanticPalette {
 }
 
 export const LIGHT_PALETTE: SemanticPalette = {
-  bg: '#F2F4F7',
+  bg: '#EDF3F8',
   card: '#FFFFFF',
   inputBg: '#F5F7FA',
   textPrimary: '#16212C',
@@ -179,7 +207,7 @@ export const LIGHT_PALETTE: SemanticPalette = {
 };
 
 export const DARK_PALETTE: SemanticPalette = {
-  bg: '#080C11',
+  bg: '#070C12',
   card: '#131A22',
   inputBg: '#1B242E',
   textPrimary: '#F2F5F8',

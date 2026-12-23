@@ -46,12 +46,12 @@ export default class EntryAbility extends UIAbility {
       hilog.info(DOMAIN, TAG, 'loadContent succeeded');
       this.refreshSafeAreas();
       try {
-        // P1-05: in the 440vp-high landscape viewport RESIZE leaves only about
-        // 218vp after the keyboard opens, pushing the whole composer out of the
-        // tree. OFFSET keeps the page full height and pans the focused TextArea
-        // above the keyboard in both orientations.
-        windowStage.getMainWindowSync().getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
-        hilog.info(DOMAIN, TAG, 'keyboard avoid mode set to OFFSET');
+        // 2026-12-23: OFFSET pans the whole root upward, so the topbar and
+        // scrolled text ended up underneath the status-bar glyphs while the
+        // composer had focus. RESIZE keeps the topbar inside the safe area and
+        // now fits the slimmer composer above the keyboard.
+        windowStage.getMainWindowSync().getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
+        hilog.info(DOMAIN, TAG, 'keyboard avoid mode set to RESIZE');
       } catch (error) {
         hilog.warn(DOMAIN, TAG, 'keyboard avoid mode setup skipped: %{public}s', JSON.stringify(error));
       }
@@ -69,7 +69,13 @@ export default class EntryAbility extends UIAbility {
     // ratio so the page can recompute the vp height of the fixed-height-free
     // composer and the reader can re-anchor after metric changes.
     this.publishFontScale(newConfig.fontSizeScale);
-    this.applySystemBars();
+    // `this.context.config` can still carry the previously forced theme when
+    // the app is switched back to「跟随系统」; the callback argument has the
+    // effective color mode. Use it so the transparent status-bar glyphs do
+    // not stay white on the now-light background.
+    hilog.info(DOMAIN, TAG, 'configuration update colorMode=%{public}d contextColorMode=%{public}d',
+      newConfig.colorMode ?? -99, this.context.config.colorMode);
+    this.applySystemBars(newConfig.colorMode);
   }
 
   private publishFontScale(scale: number | undefined): void {
@@ -80,16 +86,22 @@ export default class EntryAbility extends UIAbility {
     AppStorage.setOrCreate('fontSizeScale', value);
   }
 
-  private isDarkMode(): boolean {
+  private isDarkMode(colorMode?: ConfigurationConstant.ColorMode): boolean {
+    if (colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK) {
+      return true;
+    }
+    if (colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT) {
+      return false;
+    }
     return this.context.config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
   }
 
-  private applySystemBars(): void {
+  private applySystemBars(colorMode?: ConfigurationConstant.ColorMode): void {
     const mainWindow: window.Window | null = this.mainWindow;
     if (mainWindow === null) {
       return;
     }
-    const contentColor: string = this.isDarkMode() ? '#FFF2F5F8' : '#FF16212C';
+    const contentColor: string = this.isDarkMode(colorMode) ? '#FFF2F5F8' : '#FF16212C';
     try {
       mainWindow.setWindowSystemBarProperties({
         statusBarColor: '#00000000',

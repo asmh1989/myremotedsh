@@ -1,7 +1,7 @@
 {
   "color": [
-    { "name": "start_window_background", "value": "#080C11" },
-    { "name": "bg_base", "value": "#080C11" },
+    { "name": "start_window_background", "value": "#070C12" },
+    { "name": "bg_base", "value": "#070C12" },
     { "name": "card", "value": "#131A22" },
     { "name": "input_bg", "value": "#1B242E" },
     { "name": "border", "value": "#28323D" },
@@ -33,11 +33,21 @@
     { "name": "code_pill_bg", "value": "#1FFFC46B" },
     { "name": "code_track", "value": "#33FFFFFF" },
     { "name": "code_card_border", "value": "#1FFFFFFF" },
-    { "name": "scrim", "value": "#B3000000" },
+    { "name": "scrim", "value": "#99000000" },
     { "name": "shadow", "value": "#59000000" },
-    { "name": "ambient_teal", "value": "#381BD4BE" },
-    { "name": "ambient_blue", "value": "#29355DFF" },
-    { "name": "ambient_warm", "value": "#0FFFB35C" },
+    { "name": "ambient_teal", "value": "#4523D4BE" },
+    { "name": "ambient_blue", "value": "#40356BFF" },
+    { "name": "ambient_warm", "value": "#1FFFB35C" },
+    { "name": "ambient_iris", "value": "#268B72FF" },
+    { "name": "glass_fill", "value": "#99141E29" },
+    { "name": "glass_fill_strong", "value": "#DB141E29" },
+    { "name": "glass_fill_soft", "value": "#59141E29" },
+    { "name": "glass_stroke", "value": "#33FFFFFF" },
+    { "name": "glass_hairline", "value": "#24FFFFFF" },
+    { "name": "glass_shadow", "value": "#80000000" },
+    { "name": "glass_input", "value": "#8C1C2835" },
+    { "name": "glass_well", "value": "#4DFFFFFF" },
+    { "name": "glass_sheen", "value": "#26FFFFFF" },
     { "name": "ambient_transparent", "value": "#00000000" }
   ]
 }

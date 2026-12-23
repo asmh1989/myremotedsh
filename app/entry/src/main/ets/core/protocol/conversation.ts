@@ -389,6 +389,24 @@ export function buildConversation(
   };
 }
 
+/**
+ * One-line hint for a folded process step (reasoning or tool args). All
+ * whitespace is flattened so a multi-line thought still yields a readable
+ * preview; the body is capped with an ellipsis and an empty string stays
+ * empty (callers then render no preview rather than a bare dot).
+ */
+export function processTextPreview(text: string, maxChars: number = 160): string {
+  const flat: string = text.replace(/\s+/g, ' ').trim();
+  if (flat.length === 0) {
+    return '';
+  }
+  const limit: number = maxChars > 0 ? maxChars : 160;
+  if (flat.length <= limit) {
+    return flat;
+  }
+  return flat.substring(0, limit).trim() + '…';
+}
+
 /** P2-05a: display label for a tool card's explicit state. */
 export function toolStateLabel(state: string): string {
   if (state === 'success') {

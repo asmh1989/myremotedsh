@@ -1,3 +1,5 @@
+import { GLASS, RADIUS } from '../core/design/theme';
+
 @Component
 export struct HelpSheet {
   @Prop safeBottom: number = 0;
@@ -100,10 +102,7 @@ export struct HelpSheet {
               this.Step('5', '自动进入工作台', '手机获批准后会自动进入 DSH。若提示已失效，请回到连接页重新申请。')
             }
             .width('100%')
-            .padding({ left: 16, right: 16, top: 18, bottom: 18 })
-            .backgroundColor($r('app.color.card'))
-            .borderRadius(16)
-            .border({ width: 1, color: $r('app.color.border') })
+            .padding({ left: 4, right: 4, top: 6, bottom: 6 })
             .margin({ top: 18 })
 
             Column({ space: 8 }) {
@@ -134,7 +133,7 @@ export struct HelpSheet {
             .width('100%')
             .padding(16)
             .backgroundColor($r('app.color.warning_bg'))
-            .borderRadius(16)
+            .borderRadius(20)
             .border({ width: 1, color: $r('app.color.warning_border') })
             .margin({ top: 14 })
             .alignItems(HorizontalAlign.Start)
@@ -167,8 +166,21 @@ export struct HelpSheet {
       .width('100%')
       .height('84%')
       .padding({ left: 20, right: 20, bottom: this.safeBottom + 12 })
-      .backgroundColor($r('app.color.bg_base'))
-      .borderRadius({ topLeft: 32, topRight: 32 })
+      .backgroundEffect({
+        radius: GLASS.radiusStrong,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill_strong'),
+      })
+      .borderRadius({ topLeft: RADIUS.xl, topRight: RADIUS.xl })
+      .borderWidth({ top: 1, left: 1, right: 1 })
+      .borderColor($r('app.color.glass_stroke'))
+      .shadow({
+        radius: 30,
+        color: $r('app.color.glass_shadow'),
+        offsetX: 0,
+        offsetY: -6,
+      })
       .clip(true)
     }
     .width('100%')

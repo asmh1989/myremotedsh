@@ -1381,7 +1381,7 @@ export struct RecoveryProbeView {
             .width('100%')
             .padding(16)
             .backgroundColor($r('app.color.card'))
-            .borderRadius(16)
+            .borderRadius(20)
             .border({ width: 1, color: $r('app.color.border') })
             .alignItems(HorizontalAlign.Start)
 
@@ -1440,7 +1440,7 @@ export struct RecoveryProbeView {
             .width('100%')
             .padding(16)
             .backgroundColor($r('app.color.card'))
-            .borderRadius(16)
+            .borderRadius(20)
             .border({ width: 1, color: $r('app.color.border') })
             .alignItems(HorizontalAlign.Start)
 
@@ -1544,7 +1544,7 @@ export struct RecoveryProbeView {
             .width('100%')
             .padding(16)
             .backgroundColor($r('app.color.card'))
-            .borderRadius(16)
+            .borderRadius(20)
             .border({ width: 1, color: $r('app.color.border') })
             .alignItems(HorizontalAlign.Start)
 
@@ -1570,7 +1570,7 @@ export struct RecoveryProbeView {
             .width('100%')
             .padding(16)
             .backgroundColor($r('app.color.card'))
-            .borderRadius(16)
+            .borderRadius(20)
             .border({ width: 1, color: $r('app.color.border') })
             .alignItems(HorizontalAlign.Start)
 
@@ -1622,7 +1622,7 @@ export struct RecoveryProbeView {
             .width('100%')
             .padding(16)
             .backgroundColor($r('app.color.card'))
-            .borderRadius(16)
+            .borderRadius(20)
             .border({ width: 1, color: $r('app.color.border') })
             .alignItems(HorizontalAlign.Start)
 
@@ -1653,7 +1653,7 @@ export struct RecoveryProbeView {
             .width('100%')
             .padding(16)
             .backgroundColor($r('app.color.card'))
-            .borderRadius(16)
+            .borderRadius(20)
             .border({ width: 1, color: $r('app.color.border') })
             .alignItems(HorizontalAlign.Start)
 
@@ -1670,7 +1670,7 @@ export struct RecoveryProbeView {
             .width('100%')
             .padding(16)
             .backgroundColor($r('app.color.card'))
-            .borderRadius(16)
+            .borderRadius(20)
             .border({ width: 1, color: $r('app.color.border') })
             .alignItems(HorizontalAlign.Start)
 

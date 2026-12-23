@@ -203,7 +203,9 @@ import {
   markFollowSocketLost,
 } from '../core/protocol/stream';
 import {
+  GLASS,
   MOTION,
+  RADIUS,
   SHELL,
   TOUCH,
   TYPE_BRAND,
@@ -1994,6 +1996,9 @@ export struct NativeWorkspacePage {
     if (!this.drawerOpen) {
       return;
     }
+    if (this.viewMenuOpen) {
+      this.closeViewMenu();
+    }
     animateTo({ duration: motionMs(MOTION.fastMs, this.reduceMotion), curve: Curve.FastOutSlowIn }, () => {
       this.drawerOpen = false;
     });
@@ -2151,6 +2156,9 @@ export struct NativeWorkspacePage {
       }
     }
     if (this.drawerOpen && hasFixedSidebar(resolveShellLayout(width))) {
+      if (this.viewMenuOpen) {
+        this.closeViewMenu();
+      }
       this.drawerOpen = false;
     }
   }
@@ -2288,7 +2296,7 @@ export struct NativeWorkspacePage {
       return $r('app.color.error_bg');
     }
     if (tone === 'assistant') {
-      return $r('app.color.card');
+      return $r('app.color.glass_fill');
     }
     return $r('app.color.input_bg');
   }
@@ -3625,11 +3633,14 @@ export struct NativeWorkspacePage {
    * keeps its header, the screen shrinks to the remaining rows, and the input
    * stays visible. Restore the app-wide OFFSET mode on blur / leave.
    */
-  private setTerminalKeyboardResize(active: boolean): void {
+  private setTerminalKeyboardResize(_active: boolean): void {
     try {
-      this.getUIContext().setKeyboardAvoidMode(active ? KeyboardAvoidMode.RESIZE : KeyboardAvoidMode.OFFSET);
+      // App-wide RESIZE keeps the topbar inside the safe area. Re-apply it on
+      // focus/blur so leaving the terminal cannot go back to OFFSET (which
+      // panned the whole page under the status bar when the keyboard opened).
+      this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
     } catch (error) {
-      hilog.warn(DOMAIN, TAG, 'terminal keyboard avoid mode switch skipped');
+      hilog.warn(DOMAIN, TAG, 'terminal keyboard avoid reapply skipped');
     }
   }
 
@@ -10537,10 +10548,8 @@ export struct NativeWorkspacePage {
     if (draftRecord !== null && draftRecord.legacy) {
       return '旧版本机草稿没有发送标记，无法证明尚未发送；请先在 Host 会话核对，再决定是否发送。';
     }
-    if (this.composerTurnRunning) {
-      return 'DSH 正在回复 · 可停止'
-        + (this.composerQueueItems.length > 0 ? ' · 已排队 ' + this.composerQueueItems.length + ' 条' : '');
-    }
+    // A running turn is expressed by the spinner in the stop button and the
+    // in-thread loader; no extra composer line steals conversation height.
     return '';
   }
 
@@ -11601,7 +11610,7 @@ export struct NativeWorkspacePage {
       .constraintSize({ minHeight: 56 })
       .padding({ left: 4, right: 4, top: 4, bottom: 4 })
       .alignItems(VerticalAlign.Center)
-      .backgroundColor($r('app.color.card'))
+      .backgroundColor($r('app.color.glass_fill'))
 
       Divider()
         .color($r('app.color.divider'))
@@ -11621,8 +11630,8 @@ export struct NativeWorkspacePage {
     .width('100%')
     .height(48)
     .padding(0)
-    .backgroundColor($r('app.color.card'))
-    .border({ width: 1, color: $r('app.color.border') })
+    .backgroundColor($r('app.color.glass_fill'))
+    .border({ width: 1, color: $r('app.color.glass_hairline') })
     .onClick(action)
   }
 
@@ -11680,7 +11689,7 @@ export struct NativeWorkspacePage {
     .height(TOUCH.primary)
     .padding(0)
     .backgroundColor(this.isNavActive(key) ? $r('app.color.brand_tint') : Color.Transparent)
-    .borderRadius(12)
+    .borderRadius(14)
     .accessibilityText(a11y)
     .onClick(action)
   }
@@ -11945,7 +11954,28 @@ export struct NativeWorkspacePage {
           .borderRadius(10)
           .accessibilityText('视图选项：分组、排序与归档筛选')
           .onClick(() => {
-            this.openViewMenu();
+            if (this.viewMenuOpen) {
+              this.closeViewMenu();
+            } else {
+              this.openViewMenu();
+            }
+          })
+          .bindPopup(this.viewMenuOpen, {
+            builder: this.ViewOptionsPopup,
+            placement: Placement.Bottom,
+            width: 312,
+            targetSpace: 6,
+            enableArrow: false,
+            mask: true,
+            popupColor: Color.Transparent,
+            backgroundBlurStyle: BlurStyle.NONE,
+            radius: 20,
+            autoCancel: true,
+            onStateChange: (event: PopupStateChangeParam) => {
+              if (!event.isVisible) {
+                this.closeViewMenu();
+              }
+            },
           })
         Text('＋')
           .id('sidebar-add-workspace')
@@ -11985,7 +12015,7 @@ export struct NativeWorkspacePage {
             .placeholderColor($r('app.color.text_tertiary'))
             .backgroundColor($r('app.color.input_bg'))
             .borderRadius(10)
-            .border({ width: 1, color: $r('app.color.border') })
+            .border({ width: 1, color: $r('app.color.glass_hairline') })
             .height(40)
             .layoutWeight(1)
             .onChange((value: string) => {
@@ -12110,21 +12140,15 @@ export struct NativeWorkspacePage {
   @Builder
   ShellSidebar() {
     Column() {
-      Row({ space: 10 }) {
+      Row({ space: 8 }) {
         Image($r('app.media.brand_mark'))
-          .width(28)
-          .height(28)
-        Column({ space: 1 }) {
-          Text('DeepSeek Harness')
-            .fontSize(TYPE_BRAND.size)
-            .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_primary'))
-          Text('DSH Remote')
-            .fontSize(TYPE_MICRO.size)
-            .fontColor($r('app.color.text_tertiary'))
-        }
-        .alignItems(HorizontalAlign.Start)
-        .layoutWeight(1)
+          .width(24)
+          .height(24)
+        Text('DSH Remote')
+          .fontSize(TYPE_BRAND.size)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.text_primary'))
+          .layoutWeight(1)
         if (!this.shellFixed()) {
           this.ShellIconButton($r('app.media.ic_close'), '关闭导航', () => {
             this.closeDrawer();
@@ -12136,22 +12160,11 @@ export struct NativeWorkspacePage {
       .padding({ left: 16, right: 8, top: 4, bottom: 4 })
       .alignItems(VerticalAlign.Center)
 
-      Divider()
-        .color($r('app.color.divider'))
-        .strokeWidth(1)
-
       this.SidebarWorkspaceBrowser()
 
-      Divider()
-        .color($r('app.color.divider'))
-        .strokeWidth(1)
       Column({ space: 2 }) {
         this.NavRow('tasks', '自动化任务', $r('app.media.ic_clock'), '自动化任务', () => {
           this.showTasks();
-        })
-        this.NavRow('settings', '设置与关于', $r('app.media.ic_settings'), '设置与关于', () => {
-          this.closeDrawer();
-          this.onOpenSettings();
         })
         this.NavRow('leave', '离开工作台', $r('app.media.ic_logout'), '离开工作台', () => {
           this.closeDrawer();
@@ -12163,8 +12176,9 @@ export struct NativeWorkspacePage {
       .alignItems(HorizontalAlign.Start)
 
       Divider()
-        .color($r('app.color.divider'))
+        .color($r('app.color.glass_hairline'))
         .strokeWidth(1)
+        .margin({ left: 16, right: 16 })
       Row({ space: 6 }) {
         Circle()
           .width(7)
@@ -12173,22 +12187,34 @@ export struct NativeWorkspacePage {
         Text(this.phaseLabel())
           .fontSize(TYPE_CAPTION_SM.size)
           .fontColor(this.phaseColor())
+        Text(this.authority)
+          .fontSize(TYPE_MICRO.size)
+          .fontColor($r('app.color.text_tertiary'))
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
           .layoutWeight(1)
       }
       .width('100%')
-      .padding({ left: 20, right: 20, top: 10, bottom: 2 })
+      .padding({ left: 20, right: 20, top: 10, bottom: 10 })
       .alignItems(VerticalAlign.Center)
-      Text(this.authority)
-        .fontSize(TYPE_MICRO.size)
-        .fontColor($r('app.color.text_tertiary'))
-        .maxLines(1)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
-        .width('100%')
-        .padding({ left: 20, right: 20, top: 2, bottom: 10 })
     }
     .width(this.shellLayout().sidebarWidth)
     .height('100%')
-    .backgroundColor($r('app.color.card'))
+    .backgroundEffect({
+      radius: GLASS.radius,
+      saturation: GLASS.saturation,
+      brightness: GLASS.brightness,
+      color: $r('app.color.glass_fill_soft'),
+    })
+    .linearGradient({
+      angle: 148,
+      colors: [
+        [$r('app.color.ambient_teal'), 0.0],
+        [$r('app.color.ambient_transparent'), 0.38],
+        [$r('app.color.ambient_transparent'), 0.66],
+        [$r('app.color.ambient_iris'), 1.0],
+      ],
+    })
     .alignItems(HorizontalAlign.Start)
   }
 
@@ -12220,7 +12246,7 @@ export struct NativeWorkspacePage {
       .fontColor(task.executionActive ? $r('app.color.warning') : this.taskStatusColor(task.status))
       .padding({ left: 7, right: 7, top: 3, bottom: 3 })
       .backgroundColor(task.executionActive ? $r('app.color.warning_bg') : this.taskStatusBackground(task.status))
-      .borderRadius(7)
+      .borderRadius(6)
   }
 
   @Builder
@@ -12271,9 +12297,9 @@ export struct NativeWorkspacePage {
     .id('task-card-' + task.id)
     .width('100%')
     .padding(14)
-    .backgroundColor($r('app.color.card'))
+    .backgroundColor($r('app.color.glass_fill'))
     .borderRadius(SHELL.cardRadius)
-    .border({ width: 1, color: $r('app.color.border') })
+    .border({ width: 1, color: $r('app.color.glass_stroke') })
     .alignItems(HorizontalAlign.Start)
     .onClick(() => {
       this.taskDetailId = task.id;
@@ -12343,9 +12369,9 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .padding(14)
-      .backgroundColor($r('app.color.card'))
+      .backgroundColor($r('app.color.glass_fill'))
       .borderRadius(SHELL.cardRadius)
-      .border({ width: 1, color: $r('app.color.border') })
+      .border({ width: 1, color: $r('app.color.glass_stroke') })
       .alignItems(HorizontalAlign.Start)
 
       Column({ space: 10 }) {
@@ -12368,9 +12394,9 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .padding(14)
-      .backgroundColor($r('app.color.card'))
+      .backgroundColor($r('app.color.glass_fill'))
       .borderRadius(SHELL.cardRadius)
-      .border({ width: 1, color: $r('app.color.border') })
+      .border({ width: 1, color: $r('app.color.glass_stroke') })
       .alignItems(HorizontalAlign.Start)
 
       Column({ space: 10 }) {
@@ -12386,9 +12412,9 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .padding(14)
-      .backgroundColor($r('app.color.card'))
+      .backgroundColor($r('app.color.glass_fill'))
       .borderRadius(SHELL.cardRadius)
-      .border({ width: 1, color: $r('app.color.border') })
+      .border({ width: 1, color: $r('app.color.glass_stroke') })
       .alignItems(HorizontalAlign.Start)
 
       Text('当前为只读任务视图；创建、暂停、编辑或删除任务请在 DSH Web 的“自动化任务”中操作。')
@@ -12439,7 +12465,7 @@ export struct NativeWorkspacePage {
         .width('100%')
         .padding(16)
         .backgroundColor($r('app.color.error_bg'))
-        .borderRadius(16)
+        .borderRadius(20)
         .border({ width: 1, color: $r('app.color.error_border') })
         .alignItems(HorizontalAlign.Start)
       } else {
@@ -12502,9 +12528,9 @@ export struct NativeWorkspacePage {
           }
           .width('100%')
           .padding(18)
-          .backgroundColor($r('app.color.card'))
-          .borderRadius(16)
-          .border({ width: 1, color: $r('app.color.border') })
+          .backgroundColor($r('app.color.glass_fill'))
+          .borderRadius(20)
+          .border({ width: 1, color: $r('app.color.glass_stroke') })
           .alignItems(HorizontalAlign.Start)
         } else if (this.taskFiltered().length === 0) {
           Text('这个筛选下没有任务')
@@ -12542,13 +12568,12 @@ export struct NativeWorkspacePage {
       .id('right-tab-' + key)
       .fontSize(12.5)
       .fontWeight(this.rightPaneTab === key ? FontWeight.Medium : FontWeight.Regular)
-      .fontColor(this.rightPaneTab === key ? $r('app.color.on_brand_tint') : $r('app.color.text_secondary'))
-      .height(36)
-      .padding({ left: 10, right: 10 })
+      .fontColor(this.rightPaneTab === key ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
+      .height(34)
+      .padding({ left: 11, right: 11 })
       .textAlign(TextAlign.Center)
-      .backgroundColor(this.rightPaneTab === key ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
-      .borderRadius(18)
-      .border({ width: 1, color: this.rightPaneTab === key ? $r('app.color.brand_border') : $r('app.color.border') })
+      .backgroundColor(this.rightPaneTab === key ? $r('app.color.glass_fill_strong') : Color.Transparent)
+      .borderRadius(RADIUS.full)
       .accessibilityText((this.rightPaneTab === key ? '当前标签：' : '切换到') + label)
       .onClick(() => {
         this.switchRightPaneTab(key);
@@ -12724,7 +12749,7 @@ export struct NativeWorkspacePage {
               .padding({ left: 12, right: 12 })
               .textAlign(TextAlign.Center)
               .backgroundColor($r('app.color.brand_tint'))
-              .borderRadius(12)
+              .borderRadius(14)
               .enabled(!this.rightFilePreviewMoreLoading)
               .onClick(() => {
                 this.rightFileLoadMore();
@@ -12815,7 +12840,7 @@ export struct NativeWorkspacePage {
               .padding({ left: 12, right: 12 })
               .textAlign(TextAlign.Center)
               .backgroundColor($r('app.color.brand_tint'))
-              .borderRadius(12)
+              .borderRadius(14)
               .onClick(() => {
                 this.loadRightFiles(this.rightFilesPath);
               })
@@ -12823,7 +12848,7 @@ export struct NativeWorkspacePage {
           .width('100%')
           .padding(12)
           .backgroundColor($r('app.color.error_bg'))
-          .borderRadius(12)
+          .borderRadius(14)
           .border({ width: 1, color: $r('app.color.error_border') })
           .alignItems(HorizontalAlign.Start)
         } else if (this.rightFilesLoaded) {
@@ -12937,8 +12962,8 @@ export struct NativeWorkspacePage {
     .width('100%')
     .padding(10)
     .backgroundColor($r('app.color.input_bg'))
-    .borderRadius(12)
-    .border({ width: 1, color: $r('app.color.border') })
+    .borderRadius(14)
+    .border({ width: 1, color: $r('app.color.glass_stroke') })
     .alignItems(HorizontalAlign.Start)
     .onClick(() => {
       if (card.status === 'ready' && card.summary !== undefined && card.summary.files.length > 0) {
@@ -12963,7 +12988,7 @@ export struct NativeWorkspacePage {
           .width('100%')
           .padding(12)
           .backgroundColor($r('app.color.input_bg'))
-          .borderRadius(12)
+          .borderRadius(14)
       } else {
         ForEach(this.rightChangeCardsForList(), (card: WorkspaceChangeCard) => {
           this.RightChangeOverviewRow(card)
@@ -13007,7 +13032,7 @@ export struct NativeWorkspacePage {
     .padding({ left: 10, right: 10 })
     .backgroundColor(this.rightChangeFileIndex === index
       ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
-    .borderRadius(18)
+    .borderRadius(20)
     .border({
       width: 1,
       color: this.rightChangeFileIndex === index ? $r('app.color.brand_border') : $r('app.color.border'),
@@ -13054,8 +13079,8 @@ export struct NativeWorkspacePage {
     }
     .width('100%')
     .backgroundColor($r('app.color.input_bg'))
-    .borderRadius(8)
-    .border({ width: 1, color: $r('app.color.border') })
+    .borderRadius(10)
+    .border({ width: 1, color: $r('app.color.glass_hairline') })
     .alignItems(HorizontalAlign.Start)
   }
 
@@ -13093,7 +13118,7 @@ export struct NativeWorkspacePage {
             .width('100%')
             .padding(8)
             .backgroundColor($r('app.color.warning_bg'))
-            .borderRadius(8)
+            .borderRadius(10)
         }
         if (this.rightChangeDiffKind() === 'binary') {
           Text('二进制文件不提供行级对比；可在文件列表里尝试其他文本文件。')
@@ -13342,7 +13367,7 @@ export struct NativeWorkspacePage {
       .padding({ left: 12, right: 12 })
       .textAlign(TextAlign.Center)
       .backgroundColor(this.timelineFilter === scope ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
-      .borderRadius(18)
+      .borderRadius(20)
       .border({
         width: 1,
         color: this.timelineFilter === scope ? $r('app.color.brand_border') : $r('app.color.border'),
@@ -13481,7 +13506,7 @@ export struct NativeWorkspacePage {
           .fontColor($r('app.color.text_secondary'))
           .padding({ left: 6, right: 6, top: 2, bottom: 2 })
           .backgroundColor($r('app.color.input_bg'))
-          .borderRadius(8)
+          .borderRadius(10)
         Text(this.timelineExpandedReportId === report.id ? '收起' : '展开')
           .fontSize(10)
           .fontColor($r('app.color.brand_text'))
@@ -13535,8 +13560,8 @@ export struct NativeWorkspacePage {
     .width('100%')
     .padding(12)
     .backgroundColor($r('app.color.input_bg'))
-    .borderRadius(12)
-    .border({ width: 1, color: $r('app.color.border') })
+    .borderRadius(14)
+    .border({ width: 1, color: $r('app.color.glass_stroke') })
     .alignItems(HorizontalAlign.Start)
     .onClick(() => {
       this.toggleTimelineReport(report.id);
@@ -13575,7 +13600,7 @@ export struct NativeWorkspacePage {
       .width('100%')
       .padding(12)
       .backgroundColor($r('app.color.input_bg'))
-      .borderRadius(12)
+      .borderRadius(14)
       .alignItems(HorizontalAlign.Start)
     } else {
       Column({ space: 10 }) {
@@ -13639,7 +13664,7 @@ export struct NativeWorkspacePage {
             .height(20)
             .textAlign(TextAlign.Center)
             .borderRadius(10)
-            .border({ width: 1, color: $r('app.color.border') })
+            .border({ width: 1, color: $r('app.color.glass_hairline') })
             .onClick(() => {
               this.toggleTimelineEtaHint();
             })
@@ -13731,7 +13756,7 @@ export struct NativeWorkspacePage {
       .width('100%')
       .padding(12)
       .backgroundColor($r('app.color.input_bg'))
-      .borderRadius(12)
+      .borderRadius(14)
       .alignItems(HorizontalAlign.Start)
     } else {
       Column({ space: 8 }) {
@@ -13813,7 +13838,7 @@ export struct NativeWorkspacePage {
             .padding({ left: 12, right: 12 })
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(12)
+            .borderRadius(14)
             .onClick(() => {
               this.loadTimeline();
             })
@@ -13821,7 +13846,7 @@ export struct NativeWorkspacePage {
         .width('100%')
         .padding(12)
         .backgroundColor($r('app.color.error_bg'))
-        .borderRadius(12)
+        .borderRadius(14)
         .border({ width: 1, color: $r('app.color.error_border') })
         .alignItems(HorizontalAlign.Start)
       } else if (this.timelineLoaded) {
@@ -13875,8 +13900,8 @@ export struct NativeWorkspacePage {
       .padding({ left: 10, right: 10 })
       .textAlign(TextAlign.Center)
       .backgroundColor($r('app.color.input_bg'))
-      .borderRadius(9)
-      .border({ width: 1, color: $r('app.color.border') })
+      .borderRadius(10)
+      .border({ width: 1, color: $r('app.color.glass_hairline') })
       .enabled(this.termWritable && this.termState === 'ready')
       .accessibilityText('发送终端按键 ' + label)
       .onClick(() => {
@@ -13922,11 +13947,9 @@ export struct NativeWorkspacePage {
           .fontSize(11)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.brand_text'))
-          .height(36)
+          .height(44)
           .padding({ left: 8, right: 8 })
           .textAlign(TextAlign.Center)
-          .backgroundColor($r('app.color.brand_tint'))
-          .borderRadius(9)
           .accessibilityText('新建终端（关闭当前终端）')
           .onClick(() => {
             this.newTerminal();
@@ -13935,12 +13958,9 @@ export struct NativeWorkspacePage {
           .id('terminal-close')
           .fontSize(11)
           .fontColor($r('app.color.text_secondary'))
-          .height(36)
+          .height(44)
           .padding({ left: 8, right: 8 })
           .textAlign(TextAlign.Center)
-          .backgroundColor($r('app.color.input_bg'))
-          .borderRadius(9)
-          .border({ width: 1, color: $r('app.color.border') })
           .accessibilityText('关闭 Host 终端')
           .onClick(() => {
             this.closeTerminal();
@@ -13967,7 +13987,7 @@ export struct NativeWorkspacePage {
               .padding({ left: 8, right: 8 })
               .textAlign(TextAlign.Center)
               .backgroundColor($r('app.color.brand_tint'))
-              .borderRadius(8)
+              .borderRadius(10)
               .onClick(() => {
                 this.newTerminal();
               })
@@ -14073,9 +14093,9 @@ export struct NativeWorkspacePage {
           .fontSize(13)
           .fontColor($r('app.color.text_primary'))
           .placeholderColor($r('app.color.text_tertiary'))
-          .backgroundColor($r('app.color.input_bg'))
+          .backgroundColor($r('app.color.glass_input'))
           .borderRadius(10)
-          .border({ width: 1, color: $r('app.color.border') })
+          .border({ width: 1, color: $r('app.color.glass_hairline') })
           .height(42)
           .layoutWeight(1)
           .enabled(this.termWritable && this.termState === 'ready')
@@ -14104,7 +14124,6 @@ export struct NativeWorkspacePage {
           .backgroundColor(this.termWritable && this.termState === 'ready'
             ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
           .borderRadius(10)
-          .border({ width: 1, color: $r('app.color.brand_border') })
           .enabled(this.termWritable && this.termState === 'ready')
           .onClick(() => {
             this.submitTerminalInput();
@@ -14134,31 +14153,36 @@ export struct NativeWorkspacePage {
           }
         })
 
-      Column() {
-        Row({ space: 8 }) {
-          Column({ space: 2 }) {
-            Text('会话侧栏')
-              .fontSize(16)
-              .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.text_primary'))
-            Text('文件 · 改动 · 任务 · 终端')
-              .fontSize(10)
-              .fontColor($r('app.color.text_tertiary'))
+      Stack({ alignContent: Alignment.TopEnd }) {
+        Column() {
+          // The tab labels are the sidebar's title. A separate「会话侧栏」heading
+          // and a "文件 · 改动 · 任务 · 终端" subtitle repeated the same four words
+          // twice; the glass tab rail is now the single source of navigation.
+          Row({ space: 4 }) {
+          Row() {
+            this.RightSidebarTab('files', '文件')
+            this.RightSidebarTab('changes', '改动')
+            this.RightSidebarTab('tasks', '任务')
+            this.RightSidebarTab('terminal', '终端')
           }
-          .layoutWeight(1)
-          .alignItems(HorizontalAlign.Start)
+          .padding(3)
+          .backgroundColor($r('app.color.glass_well'))
+          .borderRadius(RADIUS.full)
+          .border({ width: 1, color: $r('app.color.glass_stroke') })
+          .alignItems(VerticalAlign.Center)
 
-          Text(this.rightPaneFullscreen ? '退出全屏' : '全屏')
+          Blank()
+
+          Button({ type: ButtonType.Circle, stateEffect: true }) {
+            Image(this.rightPaneFullscreen ? $r('app.media.ic_collapse') : $r('app.media.ic_expand'))
+              .width(20)
+              .height(20)
+          }
             .id('right-sidebar-fullscreen-toggle')
-            .fontSize(11)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.text_secondary'))
-            .height(34)
-            .padding({ left: 9, right: 9 })
-            .textAlign(TextAlign.Center)
-            .backgroundColor($r('app.color.input_bg'))
-            .borderRadius(9)
-            .border({ width: 1, color: $r('app.color.border') })
+            .width(TOUCH.iconButton)
+            .height(TOUCH.iconButton)
+            .padding(0)
+            .backgroundColor(Color.Transparent)
             .accessibilityText(this.rightPaneFullscreen ? '退出侧栏全屏，恢复侧边显示' : '侧栏全屏浏览')
             .onClick(() => {
               this.toggleRightPaneFullscreen();
@@ -14167,25 +14191,10 @@ export struct NativeWorkspacePage {
           this.ShellIconButton($r('app.media.ic_close'), '关闭会话侧栏', () => {
             this.closeRightPane();
           })
-        }
-        .width('100%')
-        .padding({ left: 16, right: 4, top: 6, bottom: 2 })
-        .alignItems(VerticalAlign.Center)
-
-        Row({ space: 6 }) {
-          this.RightSidebarTab('files', '文件')
-          this.RightSidebarTab('changes', '改动')
-          this.RightSidebarTab('tasks', '任务')
-          this.RightSidebarTab('terminal', '终端')
-          Blank()
-        }
-        .width('100%')
-        .padding({ left: 14, right: 14, top: 4, bottom: 8 })
-        .alignItems(VerticalAlign.Center)
-
-        Divider()
-          .color($r('app.color.divider'))
-          .strokeWidth(1)
+          }
+          .width('100%')
+          .padding({ left: 12, right: 4, top: 8, bottom: 4 })
+          .alignItems(VerticalAlign.Center)
 
         if (this.rightPaneTab === 'terminal') {
           this.RightTerminalPanel()
@@ -14201,7 +14210,7 @@ export struct NativeWorkspacePage {
               }
             }
             .width('100%')
-            .padding({ left: 14, right: 14, top: 10, bottom: 24 })
+            .padding({ left: 16, right: 16, top: 8, bottom: 24 })
             .alignItems(HorizontalAlign.Start)
           }
           .width('100%')
@@ -14210,21 +14219,37 @@ export struct NativeWorkspacePage {
           .edgeEffect(EdgeEffect.Spring)
           .align(Alignment.TopStart)
         }
+        }
+        .width(this.rightPaneFullscreen ? '100%' : this.rightSidebarWidth())
+        .height('100%')
+        .padding({
+          top: this.rightPaneFullscreen ? this.safeTop : 0,
+          bottom: this.rightPaneFullscreen ? this.safeBottom : 0,
+        })
+        .backgroundEffect({
+          radius: GLASS.radius,
+          saturation: GLASS.saturation,
+          brightness: GLASS.brightness,
+          color: $r('app.color.glass_fill_strong'),
+        })
+        .linearGradient({
+          angle: 148,
+          colors: [
+            [$r('app.color.ambient_teal'), 0.0],
+            [$r('app.color.ambient_transparent'), 0.35],
+            [$r('app.color.ambient_transparent'), 0.68],
+            [$r('app.color.ambient_iris'), 1.0],
+          ],
+        })
+        .borderWidth({ left: 1 })
+        .borderColor($r('app.color.glass_hairline'))
+        .id('right-sidebar')
       }
-      .width(this.rightPaneFullscreen ? '100%' : this.rightSidebarWidth())
+      .width('100%')
       .height('100%')
-      .backgroundColor($r('app.color.card'))
-      .borderRadius({ topLeft: this.rightPaneFullscreen ? 0 : 20, bottomLeft: this.rightPaneFullscreen ? 0 : 20 })
-      .clip(true)
-      .id('right-sidebar')
     }
     .width('100%')
     .height('100%')
-    .padding({
-      top: this.rightPaneFullscreen ? this.safeTop : 0,
-      bottom: this.rightPaneFullscreen ? this.safeBottom : 0,
-    })
-    .backgroundColor(this.rightPaneFullscreen ? $r('app.color.card') : Color.Transparent)
     .id('right-sidebar-overlay')
   }
 
@@ -14269,9 +14294,11 @@ export struct NativeWorkspacePage {
             this.toggleRightPane();
           })
         }
-        this.ShellIconButton($r('app.media.ic_refresh'), '刷新', () => {
-          this.refreshCurrent();
-        })
+        if (this.screen !== 'history') {
+          this.ShellIconButton($r('app.media.ic_refresh'), '刷新', () => {
+            this.refreshCurrent();
+          })
+        }
         this.ShellIconButton($r('app.media.ic_settings'), '设置与关于', () => {
           this.onOpenSettings();
         })
@@ -14280,11 +14307,22 @@ export struct NativeWorkspacePage {
       .constraintSize({ minHeight: TOUCH.topBar })
       .padding({ left: 4, right: 4, top: 4, bottom: 4 })
       .alignItems(VerticalAlign.Center)
-      .backgroundColor($r('app.color.card'))
-
-      Divider()
-        .color($r('app.color.divider'))
-        .strokeWidth(1)
+      .backgroundEffect({
+        radius: GLASS.radiusSoft,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill'),
+      })
+      .linearGradient({
+        angle: 148,
+        colors: [
+          [$r('app.color.ambient_teal'), 0.0],
+          [$r('app.color.ambient_transparent'), 0.42],
+          [$r('app.color.ambient_iris'), 1.0],
+        ],
+      })
+      .borderWidth({ bottom: 1 })
+      .borderColor($r('app.color.glass_hairline'))
     }
     .width('100%')
   }
@@ -14351,9 +14389,9 @@ export struct NativeWorkspacePage {
         .id('composer-attachment-row-' + draft.id)
         .width('100%')
         .padding({ left: 8, right: 4, top: 6, bottom: 6 })
-        .borderRadius(8)
+        .borderRadius(10)
         .backgroundColor($r('app.color.input_bg'))
-        .border({ width: 1, color: $r('app.color.border') })
+        .border({ width: 1, color: $r('app.color.glass_hairline') })
       }, (draft: AttachmentDraft) => attachmentDraftRenderKey(draft))
       if (this.attachmentNotice.length > 0) {
         Text(this.attachmentNotice)
@@ -14384,7 +14422,7 @@ export struct NativeWorkspacePage {
 
   @Builder
   ComposerBar() {
-    Column({ space: 6 }) {
+    Column({ space: 4 }) {
       if (this.composerStatusText().length > 0) {
         Row() {
           Text(this.composerStatusText())
@@ -14445,9 +14483,9 @@ export struct NativeWorkspacePage {
             .width('100%')
             .alignItems(VerticalAlign.Center)
             .padding({ left: 8, right: 4, top: 2, bottom: 2 })
-            .borderRadius(8)
+            .borderRadius(10)
             .backgroundColor($r('app.color.input_bg'))
-            .border({ width: 1, color: $r('app.color.border') })
+            .border({ width: 1, color: $r('app.color.glass_hairline') })
           }, (item: ComposerQueueItem) => item.id + ':' + item.placement + ':' + item.rpcId + ':' + item.text)
           if (this.composerQueueError.length > 0) {
             Text(this.composerQueueError)
@@ -14466,12 +14504,74 @@ export struct NativeWorkspacePage {
       if (this.screen === 'history' && this.historySessionId.length > 0) {
         this.ComposerAttachmentTray()
       }
+      if (this.screen === 'history' && this.historySessionId.length > 0) {
+        Row({ space: 4 }) {
+          Text(this.attachmentPicking ? '正在选择图片…' : '添加图片')
+            .id('composer-add-image')
+            .fontSize(TYPE_MICRO.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.attachmentPicking ? $r('app.color.text_tertiary') : $r('app.color.text_secondary'))
+            .height(44)
+            .padding({ left: 8, right: 8 })
+            .textAlign(TextAlign.Center)
+            .accessibilityText('添加图片')
+            .onClick(() => {
+              this.pickImages();
+            })
+          Text(this.attachmentFilePicking ? '正在选择文件…' : '添加文件')
+            .id('composer-add-file')
+            .fontSize(TYPE_MICRO.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.attachmentFilePicking ? $r('app.color.text_tertiary') : $r('app.color.text_secondary'))
+            .height(44)
+            .padding({ left: 8, right: 8 })
+            .textAlign(TextAlign.Center)
+            .accessibilityText('添加文件')
+            .onClick(() => {
+              this.pickFiles();
+            })
+          Blank()
+          Text(this.presetChipText())
+            .id('composer-preset-chip')
+            .fontSize(TYPE_MICRO.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .constraintSize({ maxWidth: 110 })
+            .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
+            .height(44)
+            .padding({ left: 8, right: 8 })
+            .accessibilityText('选择 Agent Preset：' + this.presetChipText())
+            .onClick(() => {
+              this.openPresetPicker();
+            })
+          Text(this.modelChipText())
+            .id('composer-model-chip')
+            .fontSize(TYPE_MICRO.size)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_text'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .constraintSize({ maxWidth: 150 })
+            .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
+            .height(44)
+            .padding({ left: 8, right: 8 })
+            .accessibilityText('选择模型与推理等级：' + this.modelChipText())
+            .onClick(() => {
+              this.openModelPicker();
+            })
+        }
+        .id('composer-tools')
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+      }
       Row({ space: 8 }) {
         TextArea({ text: this.composerDraft, placeholder: '发送消息给 DSH…' })
           .fontSize(15)
           .fontColor($r('app.color.text_primary'))
           .placeholderColor($r('app.color.text_tertiary'))
-          .backgroundColor($r('app.color.input_bg'))
+          .backgroundColor($r('app.color.glass_input'))
           .padding({ left: 14, right: 14, top: 11, bottom: 11 })
           .layoutWeight(1)
           .height(this.composerInputHeight())
@@ -14481,7 +14581,7 @@ export struct NativeWorkspacePage {
           })
           .enabled(this.composerPhaseNow() !== 'posting')
           .borderRadius(SHELL.composerRadius)
-          .border({ width: 1, color: $r('app.color.border') })
+          .border({ width: 1, color: $r('app.color.glass_stroke') })
           .enablePreviewText(true)
           .onChange((value: string, previewText?: PreviewText) => {
             this.composerImePreviewActive = previewText !== undefined && previewText.value.length > 0;
@@ -14507,16 +14607,23 @@ export struct NativeWorkspacePage {
           })
         if (this.composerTurnRunning) {
           Button({ type: ButtonType.Capsule, stateEffect: true }) {
-            Text(this.composerStoppingNow() ? '停止中…' : '停止')
-              .fontSize(15)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.error'))
-              .maxLines(1)
+            Row({ space: 6 }) {
+              LoadingProgress()
+                .width(16)
+                .height(16)
+                .color($r('app.color.error'))
+              Text(this.composerStoppingNow() ? '停止中…' : '停止')
+                .fontSize(15)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.error'))
+                .maxLines(1)
+            }
+            .alignItems(VerticalAlign.Center)
           }
+          .id('composer-stop')
           .constraintSize({ minHeight: TOUCH.primary })
           .padding({ left: 14, right: 14, top: 8, bottom: 8 })
           .backgroundColor($r('app.color.error_bg'))
-          .border({ width: 1, color: $r('app.color.error_border') })
           .enabled(this.composerCanStopNow())
           .accessibilityText(this.composerStoppingNow() ? '正在停止本轮' : '停止本轮')
           .onClick(() => {
@@ -14537,12 +14644,7 @@ export struct NativeWorkspacePage {
             .padding({ left: 12, right: 12, top: 8, bottom: 8 })
             .backgroundColor(this.canSendComposer() && !this.composerQueuePostingNow()
               ? $r('app.color.brand') : $r('app.color.input_bg'))
-            .border({
-              width: 1,
-              color: this.canSendComposer() && !this.composerQueuePostingNow()
-                ? $r('app.color.brand') : $r('app.color.border'),
-            })
-              .enabled(this.canSendComposer() && !this.composerQueuePostingNow())
+            .enabled(this.canSendComposer() && !this.composerQueuePostingNow())
             .accessibilityText(this.composerPhaseNow() === 'unconfirmed'
               ? '发送结果待确认，未确认前不能重发'
               : (this.composerQueuePostingNow() ? '正在加入排队' : '排队发送（当前轮结束后发送）'))
@@ -14562,10 +14664,6 @@ export struct NativeWorkspacePage {
           .constraintSize({ minHeight: TOUCH.primary })
           .padding({ left: 14, right: 14, top: 8, bottom: 8 })
           .backgroundColor(this.canSendComposer() ? $r('app.color.brand') : $r('app.color.input_bg'))
-          .border({
-            width: 1,
-            color: this.canSendComposer() ? $r('app.color.brand') : $r('app.color.border'),
-          })
           .enabled(this.canSendComposer())
           .accessibilityText(this.composerPhaseNow() === 'posting'
             ? '正在发送消息'
@@ -14577,71 +14675,17 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .alignItems(VerticalAlign.Bottom)
-      if (this.screen === 'history' && this.historySessionId.length > 0) {
-        Row({ space: 4 }) {
-          Text(this.attachmentPicking ? '正在选择图片…' : '添加图片')
-            .id('composer-add-image')
-            .fontSize(TYPE_MICRO.size)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(this.attachmentPicking ? $r('app.color.text_tertiary') : $r('app.color.text_secondary'))
-            .padding({ left: 10, right: 10, top: 8, bottom: 8 })
-            .borderRadius(16)
-            .backgroundColor($r('app.color.input_bg'))
-            .accessibilityText('添加图片')
-            .onClick(() => {
-              this.pickImages();
-            })
-          Text(this.attachmentFilePicking ? '正在选择文件…' : '添加文件')
-            .id('composer-add-file')
-            .fontSize(TYPE_MICRO.size)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(this.attachmentFilePicking ? $r('app.color.text_tertiary') : $r('app.color.text_secondary'))
-            .padding({ left: 10, right: 10, top: 8, bottom: 8 })
-            .borderRadius(16)
-            .backgroundColor($r('app.color.input_bg'))
-            .accessibilityText('添加文件')
-            .onClick(() => {
-              this.pickFiles();
-            })
-          Blank()
-          Text(this.presetChipText())
-            .id('composer-preset-chip')
-            .fontSize(TYPE_MICRO.size)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.brand_text'))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .constraintSize({ maxWidth: 110 })
-            .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
-            .padding({ left: 8, right: 8, top: 8, bottom: 8 })
-            .borderRadius(16)
-            .accessibilityText('选择 Agent Preset：' + this.presetChipText())
-            .onClick(() => {
-              this.openPresetPicker();
-            })
-          Text(this.modelChipText())
-            .id('composer-model-chip')
-            .fontSize(TYPE_MICRO.size)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.brand_text'))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .constraintSize({ maxWidth: 150 })
-            .visibility(this.compactLargeFontLandscape() ? Visibility.None : Visibility.Visible)
-            .padding({ left: 8, right: 8, top: 8, bottom: 8 })
-            .borderRadius(16)
-            .accessibilityText('选择模型与推理等级：' + this.modelChipText())
-            .onClick(() => {
-              this.openModelPicker();
-            })
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Center)
-      }
     }
     .width('100%')
-    .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 8, bottom: 8 })
-    .backgroundColor($r('app.color.bg_base'))
+    .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 4, bottom: 4 })
+    .backgroundEffect({
+      radius: GLASS.radiusSoft,
+      saturation: GLASS.saturation,
+      brightness: GLASS.brightness,
+      color: $r('app.color.glass_fill'),
+    })
+    .borderWidth({ top: 1 })
+    .borderColor($r('app.color.glass_hairline'))
   }
 
   @Builder
@@ -14754,8 +14798,8 @@ export struct NativeWorkspacePage {
         .padding({ left: 12, right: 12 })
         .textAlign(TextAlign.Center)
         .backgroundColor($r('app.color.brand_tint'))
-        .borderRadius(12)
-        .border({ width: 1, color: $r('app.color.brand_border') })
+        .borderRadius(14)
+        .border({ width: 1, color: $r('app.color.glass_stroke') })
         .accessibilityText('打开连接详情（只读）')
         .onClick(() => {
           this.openConnectionDetail();
@@ -14774,7 +14818,7 @@ export struct NativeWorkspacePage {
     .width(SHELL.rightRailWidth)
     .height('100%')
     .padding({ left: 16, right: 16, top: 16, bottom: 16 })
-    .backgroundColor($r('app.color.card'))
+    .backgroundColor($r('app.color.glass_fill'))
     .alignItems(HorizontalAlign.Start)
   }
 
@@ -14800,34 +14844,25 @@ export struct NativeWorkspacePage {
 
   @Builder
   ViewOptionRow(group: string, value: string, label: string) {
-    Row({ space: 10 }) {
-      if (this.viewOptionSelected(group, value)) {
-        Image($r('app.media.ic_check_brand'))
-          .width(18)
-          .height(18)
-      } else {
-        Row()
-          .width(18)
-          .height(18)
-      }
+    Row() {
       Text(label)
-        .fontSize(15)
+        .fontSize(12)
         .fontWeight(this.viewOptionSelected(group, value) ? FontWeight.Medium : FontWeight.Regular)
         .fontColor(this.viewOptionSelected(group, value)
-          ? $r('app.color.on_brand_tint') : $r('app.color.text_primary'))
-        .layoutWeight(1)
-      if (this.viewOptionSelected(group, value)) {
-        Text('已选')
-          .fontSize(11)
-          .fontColor($r('app.color.brand_text'))
-      }
+          ? $r('app.color.on_brand_tint') : $r('app.color.text_secondary'))
+        .lineHeight(16)
+        .textAlign(TextAlign.Center)
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .padding({ left: 4, right: 4 })
     }
     .id('view-option-' + group + '-' + value)
     .width('100%')
-    .height(48)
-    .padding({ left: 10, right: 10 })
+    .height(36)
+    .layoutWeight(1)
     .backgroundColor(this.viewOptionSelected(group, value) ? $r('app.color.brand_tint') : Color.Transparent)
-    .borderRadius(12)
+    .borderRadius(10)
+    .justifyContent(FlexAlign.Center)
     .alignItems(VerticalAlign.Center)
     .accessibilityText(label + (this.viewOptionSelected(group, value) ? '，已选中' : ''))
     .onClick(() => {
@@ -14836,80 +14871,91 @@ export struct NativeWorkspacePage {
   }
 
   @Builder
-  ViewOptionsOverlay() {
-    Stack({ alignContent: Alignment.Bottom }) {
-      Column()
-        .width('100%')
-        .height('100%')
-        .backgroundColor($r('app.color.scrim'))
-        .accessibilityText('关闭视图选项')
-        .onClick(() => {
-          this.closeViewMenu();
-        })
+  ViewOptionsPopup() {
+    Column({ space: 8 }) {
+      Row() {
+        Text('视图选项')
+          .fontSize(15)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.text_primary'))
+          .layoutWeight(1)
+        Text('完成')
+          .id('view-options-done')
+          .fontSize(12)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.brand_text'))
+          .height(34)
+          .padding({ left: 12, right: 12 })
+          .textAlign(TextAlign.Center)
+          .backgroundColor($r('app.color.brand_tint'))
+          .borderRadius(17)
+          .onClick(() => {
+            this.closeViewMenu();
+          })
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
 
-      Column({ space: 8 }) {
-        Row() {
-          Text('视图选项')
-            .fontSize(TYPE_TITLE.size)
-            .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_primary'))
-            .layoutWeight(1)
-          Text('完成')
-            .id('view-options-done')
-            .fontSize(13)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.brand_text'))
-            .height(44)
-            .padding({ left: 12, right: 12 })
-            .textAlign(TextAlign.Center)
-            .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(22)
-            .onClick(() => {
-              this.closeViewMenu();
-            })
-        }
+      Text('分组方式')
+        .fontSize(TYPE_CAPTION_SM.size)
+        .fontColor($r('app.color.text_tertiary'))
         .width('100%')
-        .alignItems(VerticalAlign.Center)
-
-        Text('分组方式')
-          .fontSize(TYPE_CAPTION_SM.size)
-          .fontColor($r('app.color.text_tertiary'))
-          .padding({ left: 10, top: 4 })
-          .width('100%')
+      Row({ space: 2 }) {
         this.ViewOptionRow('group', 'workspace', '按工作区')
         this.ViewOptionRow('group', 'workspace-tree', '按工作区树')
         this.ViewOptionRow('group', 'flat', '单列表')
-
-        Divider().color($r('app.color.divider')).strokeWidth(1)
-
-        Text('排序方式')
-          .fontSize(TYPE_CAPTION_SM.size)
-          .fontColor($r('app.color.text_tertiary'))
-          .padding({ left: 10, top: 4 })
-          .width('100%')
-        this.ViewOptionRow('order', 'manual', '手动排序')
-        this.ViewOptionRow('order', 'updated', '最近更新')
-
-        Divider().color($r('app.color.divider')).strokeWidth(1)
-
-        Text('筛选会话')
-          .fontSize(TYPE_CAPTION_SM.size)
-          .fontColor($r('app.color.text_tertiary'))
-          .padding({ left: 10, top: 4 })
-          .width('100%')
-        this.ViewOptionRow('archive', 'hide', '隐藏已归档')
-        this.ViewOptionRow('archive', 'show', '全部对话（显示已归档）')
-        this.ViewOptionRow('archive', 'only', '仅显示已归档')
       }
       .width('100%')
-      .padding({ left: 16, right: 16, top: 14, bottom: 24 })
-      .backgroundColor($r('app.color.card'))
-      .borderRadius({ topLeft: 22, topRight: 22 })
-      .border({ width: 1, color: $r('app.color.border') })
-      .alignItems(HorizontalAlign.Start)
+      .padding(3)
+      .backgroundColor($r('app.color.glass_well'))
+      .borderRadius(12)
+      .border({ width: 1, color: $r('app.color.glass_hairline') })
+      .alignItems(VerticalAlign.Center)
+
+      Text('排序方式')
+        .fontSize(TYPE_CAPTION_SM.size)
+        .fontColor($r('app.color.text_tertiary'))
+        .width('100%')
+      Row({ space: 2 }) {
+        this.ViewOptionRow('order', 'manual', '手动排序')
+        this.ViewOptionRow('order', 'updated', '最近更新')
+      }
+      .width('100%')
+      .padding(3)
+      .backgroundColor($r('app.color.glass_well'))
+      .borderRadius(12)
+      .border({ width: 1, color: $r('app.color.glass_hairline') })
+      .alignItems(VerticalAlign.Center)
+
+      Text('筛选会话')
+        .fontSize(TYPE_CAPTION_SM.size)
+        .fontColor($r('app.color.text_tertiary'))
+        .width('100%')
+      Row({ space: 2 }) {
+        this.ViewOptionRow('archive', 'hide', '隐藏已归档')
+        this.ViewOptionRow('archive', 'show', '全部对话')
+        this.ViewOptionRow('archive', 'only', '仅已归档')
+      }
+      .width('100%')
+      .padding(3)
+      .backgroundColor($r('app.color.glass_well'))
+      .borderRadius(12)
+      .border({ width: 1, color: $r('app.color.glass_hairline') })
+      .alignItems(VerticalAlign.Center)
     }
     .width('100%')
-    .height('100%')
+    .padding({ left: 12, right: 12, top: 12, bottom: 12 })
+    .backgroundEffect({
+      radius: GLASS.radius,
+      saturation: GLASS.saturation,
+      brightness: GLASS.brightness,
+      color: $r('app.color.glass_fill_strong'),
+    })
+    .borderRadius(20)
+    .borderWidth(1)
+    .borderColor($r('app.color.glass_stroke'))
+    .shadow({ radius: 24, color: $r('app.color.glass_shadow'), offsetX: 0, offsetY: 6 })
+    .alignItems(HorizontalAlign.Start)
     .id('view-options-overlay')
   }
 
@@ -14921,7 +14967,9 @@ export struct NativeWorkspacePage {
       }
       .width(this.shellLayout().sidebarWidth)
       .height('100%')
-      .shadow({ radius: 24, color: $r('app.color.shadow'), offsetX: 4, offsetY: 0 })
+      .borderWidth({ right: 1 })
+      .borderColor($r('app.color.glass_hairline'))
+      .transition(TransitionEffect.OPACITY.combine(TransitionEffect.translate({ x: -24 })))
 
       Column()
         .layoutWeight(1)
@@ -15003,8 +15051,8 @@ export struct NativeWorkspacePage {
             .height(48)
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.brand_border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .accessibilityText(`重命名会话 ${this.sessionMenuTitle}`)
             .onClick(() => {
               this.beginRenameFromMenu();
@@ -15019,7 +15067,7 @@ export struct NativeWorkspacePage {
           .height(48)
           .textAlign(TextAlign.Center)
           .backgroundColor(this.sessionMenuArchived ? $r('app.color.brand_tint') : $r('app.color.warning_bg'))
-          .borderRadius(12)
+          .borderRadius(14)
           .border({ width: 1, color: this.sessionMenuArchived ? $r('app.color.brand_border') : $r('app.color.warning_border') })
           .accessibilityText(`${this.sessionMenuArchived ? '恢复' : '归档'}会话 ${this.sessionMenuTitle}`)
           .onClick(() => {
@@ -15033,8 +15081,8 @@ export struct NativeWorkspacePage {
           .height(44)
           .textAlign(TextAlign.Center)
           .backgroundColor($r('app.color.input_bg'))
-          .borderRadius(12)
-          .border({ width: 1, color: $r('app.color.border') })
+          .borderRadius(14)
+          .border({ width: 1, color: $r('app.color.glass_stroke') })
           .accessibilityText('取消会话操作')
           .onClick(() => {
             this.closeSessionMenu();
@@ -15049,9 +15097,15 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 16, bottom: 20 + this.safeBottom })
-      .backgroundColor($r('app.color.card'))
-      .borderRadius({ topLeft: 20, topRight: 20 })
-      .border({ width: 1, color: $r('app.color.border') })
+      .backgroundEffect({
+        radius: GLASS.radius,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill_strong'),
+      })
+      .borderRadius({ topLeft: RADIUS.xl, topRight: RADIUS.xl })
+      .borderWidth({ top: 1, left: 1, right: 1 })
+      .borderColor($r('app.color.glass_stroke'))
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
@@ -15116,8 +15170,8 @@ export struct NativeWorkspacePage {
         .width('100%')
         .padding(12)
         .backgroundColor($r('app.color.bg_base'))
-        .borderRadius(12)
-        .border({ width: 1, color: $r('app.color.border') })
+        .borderRadius(14)
+        .border({ width: 1, color: $r('app.color.glass_stroke') })
         .alignItems(HorizontalAlign.Start)
 
         Text('重命名项目')
@@ -15129,8 +15183,8 @@ export struct NativeWorkspacePage {
           .width('100%')
           .textAlign(TextAlign.Center)
           .backgroundColor($r('app.color.brand_tint'))
-          .borderRadius(12)
-          .border({ width: 1, color: $r('app.color.brand_border') })
+          .borderRadius(14)
+          .border({ width: 1, color: $r('app.color.glass_stroke') })
           .accessibilityText('重命名 Host 项目')
           .onClick(() => {
             this.beginProjectRename();
@@ -15146,8 +15200,8 @@ export struct NativeWorkspacePage {
             .layoutWeight(1)
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.input_bg'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .opacity(this.projectMenuCanMove('up') ? 1 : 0.4)
             .enabled(this.projectMenuCanMove('up'))
             .accessibilityText('上移 Host 项目一位')
@@ -15163,8 +15217,8 @@ export struct NativeWorkspacePage {
             .layoutWeight(1)
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.input_bg'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .opacity(this.projectMenuCanMove('down') ? 1 : 0.4)
             .enabled(this.projectMenuCanMove('down'))
             .accessibilityText('下移 Host 项目一位')
@@ -15184,7 +15238,7 @@ export struct NativeWorkspacePage {
           .width('100%')
           .textAlign(TextAlign.Center)
           .backgroundColor($r('app.color.error_bg'))
-          .borderRadius(12)
+          .borderRadius(14)
           .border({ width: 1, color: $r('app.color.error_border') })
           .accessibilityText('删除 Host 项目注册（不删除目录/会话/消息）')
           .onClick(() => {
@@ -15199,9 +15253,15 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 16, bottom: 20 + this.safeBottom })
-      .backgroundColor($r('app.color.card'))
-      .borderRadius({ topLeft: 20, topRight: 20 })
-      .border({ width: 1, color: $r('app.color.border') })
+      .backgroundEffect({
+        radius: GLASS.radius,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill_strong'),
+      })
+      .borderRadius({ topLeft: RADIUS.xl, topRight: RADIUS.xl })
+      .borderWidth({ top: 1, left: 1, right: 1 })
+      .borderColor($r('app.color.glass_stroke'))
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
@@ -15239,8 +15299,8 @@ export struct NativeWorkspacePage {
             .fontColor($r('app.color.text_primary'))
             .placeholderColor($r('app.color.text_tertiary'))
             .backgroundColor($r('app.color.input_bg'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .height(48)
             .width('100%')
             .enabled(!this.projectAdminBusy)
@@ -15267,8 +15327,8 @@ export struct NativeWorkspacePage {
             .fontColor($r('app.color.text_primary'))
             .placeholderColor($r('app.color.text_tertiary'))
             .backgroundColor($r('app.color.input_bg'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .height(48)
             .width('100%')
             .enabled(!this.projectAdminBusy)
@@ -15343,8 +15403,8 @@ export struct NativeWorkspacePage {
             .layoutWeight(1)
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.brand_border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .opacity(this.projectAdminPrimaryEnabled() ? 1 : 0.45)
             .enabled(this.projectAdminPrimaryEnabled())
             .accessibilityText(this.projectAdminPrimaryLabel())
@@ -15359,8 +15419,8 @@ export struct NativeWorkspacePage {
             .width(88)
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.input_bg'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .opacity(this.projectAdminBusy ? 0.45 : 1)
             .enabled(!this.projectAdminBusy)
             .accessibilityText('取消 Host 项目操作')
@@ -15380,9 +15440,15 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 16, bottom: 20 + this.safeBottom })
-      .backgroundColor($r('app.color.card'))
-      .borderRadius({ topLeft: 20, topRight: 20 })
-      .border({ width: 1, color: $r('app.color.border') })
+      .backgroundEffect({
+        radius: GLASS.radius,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill_strong'),
+      })
+      .borderRadius({ topLeft: RADIUS.xl, topRight: RADIUS.xl })
+      .borderWidth({ top: 1, left: 1, right: 1 })
+      .borderColor($r('app.color.glass_stroke'))
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
@@ -15420,8 +15486,8 @@ export struct NativeWorkspacePage {
           .fontColor($r('app.color.text_primary'))
           .placeholderColor($r('app.color.text_tertiary'))
           .backgroundColor($r('app.color.input_bg'))
-          .borderRadius(12)
-          .border({ width: 1, color: $r('app.color.border') })
+          .borderRadius(14)
+          .border({ width: 1, color: $r('app.color.glass_stroke') })
           .height(48)
           .width('100%')
           .enabled(!this.renameBusy)
@@ -15473,8 +15539,8 @@ export struct NativeWorkspacePage {
             .layoutWeight(1)
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.brand_border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .opacity(this.renamePrimaryEnabled() ? 1 : 0.45)
             .enabled(this.renamePrimaryEnabled())
             .accessibilityText(this.renamePrimaryLabel())
@@ -15493,8 +15559,8 @@ export struct NativeWorkspacePage {
             .width(88)
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.input_bg'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .opacity(this.renameBusy ? 0.45 : 1)
             .enabled(!this.renameBusy)
             .accessibilityText('取消重命名')
@@ -15514,9 +15580,15 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 16, bottom: 20 + this.safeBottom })
-      .backgroundColor($r('app.color.card'))
-      .borderRadius({ topLeft: 20, topRight: 20 })
-      .border({ width: 1, color: $r('app.color.border') })
+      .backgroundEffect({
+        radius: GLASS.radius,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill_strong'),
+      })
+      .borderRadius({ topLeft: RADIUS.xl, topRight: RADIUS.xl })
+      .borderWidth({ top: 1, left: 1, right: 1 })
+      .borderColor($r('app.color.glass_stroke'))
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
@@ -15576,8 +15648,8 @@ export struct NativeWorkspacePage {
             .padding({ left: 12, right: 12 })
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.brand_border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .accessibilityText('关闭连接详情')
             .onClick(() => {
               this.closeConnectionDetail();
@@ -15600,7 +15672,7 @@ export struct NativeWorkspacePage {
         .width('100%')
         .padding(12)
         .backgroundColor($r('app.color.input_bg'))
-        .borderRadius(12)
+        .borderRadius(14)
         .alignItems(HorizontalAlign.Start)
 
         Column({ space: 4 }) {
@@ -15628,7 +15700,7 @@ export struct NativeWorkspacePage {
         .width('100%')
         .padding(12)
         .backgroundColor($r('app.color.input_bg'))
-        .borderRadius(12)
+        .borderRadius(14)
         .alignItems(HorizontalAlign.Start)
 
         Column({ space: 4 }) {
@@ -15656,7 +15728,7 @@ export struct NativeWorkspacePage {
         .width('100%')
         .padding(12)
         .backgroundColor($r('app.color.input_bg'))
-        .borderRadius(12)
+        .borderRadius(14)
         .alignItems(HorizontalAlign.Start)
 
         Text(this.connectionDetail().footNote)
@@ -15676,8 +15748,8 @@ export struct NativeWorkspacePage {
             .layoutWeight(1)
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.brand_border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .opacity(this.connectionDetail().canRefresh ? 1 : 0.45)
             .enabled(this.connectionDetail().canRefresh)
             .accessibilityText(this.connectionDetail().refreshLabel)
@@ -15693,8 +15765,8 @@ export struct NativeWorkspacePage {
             .width(112)
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.input_bg'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .accessibilityText('打开设置与关于')
             .onClick(() => {
               this.openSettingsFromConnectionDetail();
@@ -15705,9 +15777,15 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .padding({ left: 16, right: 16, top: 14, bottom: 20 + this.safeBottom })
-      .backgroundColor($r('app.color.card'))
-      .borderRadius({ topLeft: 20, topRight: 20 })
-      .border({ width: 1, color: $r('app.color.border') })
+      .backgroundEffect({
+        radius: GLASS.radius,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill_strong'),
+      })
+      .borderRadius({ topLeft: RADIUS.xl, topRight: RADIUS.xl })
+      .borderWidth({ top: 1, left: 1, right: 1 })
+      .borderColor($r('app.color.glass_stroke'))
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
@@ -15780,8 +15858,8 @@ export struct NativeWorkspacePage {
             .layoutWeight(1)
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.brand_border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .opacity(this.archivePrimaryEnabled() ? 1 : 0.45)
             .enabled(this.archivePrimaryEnabled())
             .accessibilityText(this.archivePrimaryLabel())
@@ -15800,8 +15878,8 @@ export struct NativeWorkspacePage {
             .width(88)
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.input_bg'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .opacity(this.archiveBusy ? 0.45 : 1)
             .enabled(!this.archiveBusy)
             .accessibilityText('取消归档操作')
@@ -15821,9 +15899,15 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .padding({ left: this.shellLayout().gutter, right: this.shellLayout().gutter, top: 16, bottom: 20 + this.safeBottom })
-      .backgroundColor($r('app.color.card'))
-      .borderRadius({ topLeft: 20, topRight: 20 })
-      .border({ width: 1, color: $r('app.color.border') })
+      .backgroundEffect({
+        radius: GLASS.radius,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill_strong'),
+      })
+      .borderRadius({ topLeft: RADIUS.xl, topRight: RADIUS.xl })
+      .borderWidth({ top: 1, left: 1, right: 1 })
+      .borderColor($r('app.color.glass_stroke'))
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
@@ -16055,7 +16139,7 @@ export struct NativeWorkspacePage {
         .width('100%')
         .padding(16)
         .backgroundColor($r('app.color.error_bg'))
-        .borderRadius(16)
+        .borderRadius(20)
         .border({ width: 1, color: $r('app.color.error_border') })
         .alignItems(HorizontalAlign.Start)
       } else if (this.sessions.length === 0) {
@@ -16078,9 +16162,9 @@ export struct NativeWorkspacePage {
         }
         .width('100%')
         .padding(18)
-        .backgroundColor($r('app.color.card'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.border') })
+        .backgroundColor($r('app.color.glass_fill'))
+        .borderRadius(20)
+        .border({ width: 1, color: $r('app.color.glass_stroke') })
         .alignItems(HorizontalAlign.Start)
       } else if (filterSidebarSessions(this.sessions).length === 0) {
         Column({ space: 8 }) {
@@ -16102,9 +16186,9 @@ export struct NativeWorkspacePage {
         }
         .width('100%')
         .padding(18)
-        .backgroundColor($r('app.color.card'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.border') })
+        .backgroundColor($r('app.color.glass_fill'))
+        .borderRadius(20)
+        .border({ width: 1, color: $r('app.color.glass_stroke') })
         .alignItems(HorizontalAlign.Start)
       } else {
         Column({ space: 8 }) {
@@ -16126,9 +16210,9 @@ export struct NativeWorkspacePage {
         }
         .width('100%')
         .padding(18)
-        .backgroundColor($r('app.color.card'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.border') })
+        .backgroundColor($r('app.color.glass_fill'))
+        .borderRadius(20)
+        .border({ width: 1, color: $r('app.color.glass_stroke') })
         .alignItems(HorizontalAlign.Start)
       }
 
@@ -16157,9 +16241,9 @@ export struct NativeWorkspacePage {
                 .height(44)
                 .padding({ left: 14, right: 14 })
                 .textAlign(TextAlign.Center)
-                .backgroundColor($r('app.color.card'))
-                .borderRadius(12)
-                .border({ width: 1, color: $r('app.color.brand_border') })
+                .backgroundColor($r('app.color.glass_fill'))
+                .borderRadius(14)
+                .border({ width: 1, color: $r('app.color.glass_stroke') })
                 .onClick(() => {
                   this.openCreatedSession();
                 })
@@ -16170,9 +16254,9 @@ export struct NativeWorkspacePage {
                 .height(44)
                 .padding({ left: 14, right: 14 })
                 .textAlign(TextAlign.Center)
-                .backgroundColor($r('app.color.card'))
-                .borderRadius(12)
-                .border({ width: 1, color: $r('app.color.border') })
+                .backgroundColor($r('app.color.glass_fill'))
+                .borderRadius(14)
+                .border({ width: 1, color: $r('app.color.glass_stroke') })
                 .onClick(() => {
                   this.dismissCreateNotice();
                 })
@@ -16188,9 +16272,9 @@ export struct NativeWorkspacePage {
               .height(44)
               .padding({ left: 14, right: 14 })
               .textAlign(TextAlign.Center)
-              .backgroundColor($r('app.color.card'))
-              .borderRadius(12)
-              .border({ width: 1, color: $r('app.color.border') })
+              .backgroundColor($r('app.color.glass_fill'))
+              .borderRadius(14)
+              .border({ width: 1, color: $r('app.color.glass_stroke') })
               .onClick(() => {
                 this.retryCreateReadback();
               })
@@ -16239,7 +16323,7 @@ export struct NativeWorkspacePage {
         .padding(12)
         .backgroundColor($r('app.color.brand_tint'))
         .borderRadius(14)
-        .border({ width: 1, color: $r('app.color.brand_border') })
+        .border({ width: 1, color: $r('app.color.glass_stroke') })
         .alignItems(VerticalAlign.Center)
       }
 
@@ -16367,7 +16451,7 @@ export struct NativeWorkspacePage {
         .width('100%')
         .padding(16)
         .backgroundColor($r('app.color.error_bg'))
-        .borderRadius(16)
+        .borderRadius(20)
         .border({ width: 1, color: $r('app.color.error_border') })
         .alignItems(HorizontalAlign.Start)
       } else if (this.historyLoaded) {
@@ -16517,8 +16601,8 @@ export struct NativeWorkspacePage {
             .padding({ left: 12, right: 12 })
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.brand_border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .accessibilityText('关闭模型选择')
             .onClick(() => {
               this.closeModelPicker();
@@ -16646,7 +16730,7 @@ export struct NativeWorkspacePage {
                   .width('100%')
                   .padding({ left: 12, right: 12, top: 10, bottom: 10 })
                   .backgroundColor($r('app.color.input_bg'))
-                  .borderRadius(12)
+                  .borderRadius(14)
                   .border({
                     width: 1,
                     color: this.modelReadState === 'ok' && this.modelActiveKey === option.key
@@ -16684,9 +16768,15 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .padding({ left: 16, right: 16, top: 16, bottom: 16 })
-      .backgroundColor($r('app.color.card'))
-      .borderRadius(20)
-      .border({ width: 1, color: $r('app.color.border') })
+      .backgroundEffect({
+        radius: GLASS.radius,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill_strong'),
+      })
+      .borderRadius({ topLeft: RADIUS.xl, topRight: RADIUS.xl })
+      .borderWidth({ top: 1, left: 1, right: 1 })
+      .borderColor($r('app.color.glass_stroke'))
       .alignItems(HorizontalAlign.Start)
       .accessibilityGroup(true)
     }
@@ -16736,8 +16826,8 @@ export struct NativeWorkspacePage {
             .padding({ left: 12, right: 12 })
             .textAlign(TextAlign.Center)
             .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(12)
-            .border({ width: 1, color: $r('app.color.brand_border') })
+            .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.glass_stroke') })
             .accessibilityText('关闭 Preset 选择')
             .onClick(() => {
               this.closePresetPicker();
@@ -16855,7 +16945,7 @@ export struct NativeWorkspacePage {
                   .width('100%')
                   .padding({ left: 12, right: 12, top: 10, bottom: 10 })
                   .backgroundColor($r('app.color.input_bg'))
-                  .borderRadius(12)
+                  .borderRadius(14)
                   .border({
                     width: 1,
                     color: option.isCurrent ? $r('app.color.brand_border') : $r('app.color.border'),
@@ -16895,9 +16985,15 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .padding({ left: 16, right: 16, top: 16, bottom: 16 })
-      .backgroundColor($r('app.color.card'))
-      .borderRadius(20)
-      .border({ width: 1, color: $r('app.color.border') })
+      .backgroundEffect({
+        radius: GLASS.radius,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill_strong'),
+      })
+      .borderRadius({ topLeft: RADIUS.xl, topRight: RADIUS.xl })
+      .borderWidth({ top: 1, left: 1, right: 1 })
+      .borderColor($r('app.color.glass_stroke'))
       .alignItems(HorizontalAlign.Start)
       .accessibilityGroup(true)
     }
@@ -16951,11 +17047,6 @@ export struct NativeWorkspacePage {
             if (this.shellFixed()) {
               Row() {
                 this.ShellSidebar()
-                Divider()
-                  .vertical(true)
-                  .height('100%')
-                  .color($r('app.color.divider'))
-                  .strokeWidth(1)
                 Column() {
                   this.ShellMain()
                 }
@@ -16988,15 +17079,12 @@ export struct NativeWorkspacePage {
           Column()
             .width('100%')
             .height(this.safeBottom)
-            .backgroundColor($r('app.color.bg_base'))
+            .backgroundColor(Color.Transparent)
         }
         .width('100%')
         .height('100%')
         .padding({ top: this.safeTop })
         .backgroundColor(Color.Transparent)
-      }
-      if (this.viewMenuOpen) {
-        this.ViewOptionsOverlay()
       }
       if (this.sessionMenuOpen) {
         this.SessionActionOverlay()

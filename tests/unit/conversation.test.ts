@@ -6,6 +6,7 @@ import {
   conversationPlainText,
   groupConversationItems,
   mergeConversationRecords,
+  processTextPreview,
   toolResultPreview,
   toolStateLabel,
 } from '../../app/entry/src/main/ets/core/protocol/conversation.ts';
@@ -561,11 +562,21 @@ test('P2-05c: toolResultPreview flattens/caps completed results, labels errors, 
     e({ seq: 120, kind: 'tool-call', speaker: '工具调用 · pwsh', text: 'a', detail: 'r1', tone: 'tool' }),
   ]).items[0].tool!;
   assert.equal(toolResultPreview(pendingTool), '');
-  // Static wiring: collapsed preview row and expanded copy actions are in the view.
+  // Compact process rows: the collapsed row itself carries a one-line hint
+  // (result first, args fallback); details + copy actions live in expanded mode.
+  assert.equal(processTextPreview('first line\n  second\tline  '), 'first line second line');
+  assert.equal(processTextPreview('ABCDEFGH', 4), 'ABCD…');
+  assert.equal(processTextPreview('   '), '');
   const view = readFileSync(new URL('../../app/entry/src/main/ets/components/ConversationView.ets', import.meta.url), 'utf8');
-  assert.match(view, /toolResultPreview\(this\.item\.tool\)\.length > 0/);
-  assert.match(view, /Text\('复制结果'\)/);
+  assert.match(view, /private toolPreview\(\): string/);
+  assert.match(view, /const resultPreview: string = toolResultPreview\(tool, 72\);/);
+  assert.match(view, /processTextPreview\(tool\.args, 72\)/);
+  assert.match(view, /if \(this\.toolPreview\(\)\.length > 0\)/);
+  assert.match(view, /if \(this\.reasoningPreview\(\)\.length > 0\)/);
+  assert.match(view, /constraintSize\(\{ maxWidth: '45%' \}\)/);
+  assert.match(view, /this\.toolPreview\(\)/);
+  assert.match(view, /this\.reasoningPreview\(\)/);
   assert.match(view, /this\.CopyAction\('复制参数', this\.item\.tool\.args\)/);
   assert.match(view, /this\.CopyAction\('复制结果', this\.item\.tool\.result\)/);
-  assert.match(view, /this\.copyText\(this\.item\.tool\.result, '已复制结果'\)/);
+  assert.doesNotMatch(view, /toolResultPreview\(this\.item\.tool\)\.length > 0/);
 });

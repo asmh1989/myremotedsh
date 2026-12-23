@@ -247,6 +247,7 @@ node tools/e2e/owner-rpc.mjs deny  --code "ABCD1234"
 - [官方配对协议研究](docs/protocol.md) — 0.3.0-rc.3 源码结论 + 24/24 协议探针 + 真实浏览器 UI 冒烟
 - [HarmonyOS 7 构建与模拟器环境](docs/environment.md) — CLT/API 26/模拟器/构建/安装/签名/FAQ
 - [设计规范](docs/design.md) — 「同频 / In Tune」、设计 token、逐屏规格、微文案、无障碍与验收清单
+- [全盘 UI 复查 · Liquid Glass](docs/ui-liquid-glass-review.md) — 2026-12-23 视觉复查：去重复侧栏标题、圆角层级、背景光场与玻璃材质 token
 - [传输架构与路线](docs/transport-plan.md) — 官方传输现状、瓶颈假设、路线图与 SLO 建议
 - [协议探针说明](tools/probe/README.md) · [E2E 辅助脚本说明](tools/e2e/README.md)
 - [设计素材说明](design/assets/README.md) · [设计工具说明](design/assets/tools/README.md)

@@ -609,7 +609,7 @@ struct ApprovalPromptCard {
         .width('100%')
         .padding(10)
         .backgroundColor($r('app.color.error_bg'))
-        .borderRadius(12)
+        .borderRadius(14)
         .border({ width: 1, color: $r('app.color.error_border') })
         .alignItems(HorizontalAlign.Start)
       }
@@ -644,7 +644,7 @@ struct ApprovalPromptCard {
           .width('100%')
           .padding(8)
           .backgroundColor(this.phaseBg())
-          .borderRadius(8)
+          .borderRadius(10)
       }
 
       Row({ space: 8 }) {
@@ -698,7 +698,7 @@ struct ApprovalPromptCard {
     .width('100%')
     .padding(14)
     .backgroundColor($r('app.color.card'))
-    .borderRadius(16)
+    .borderRadius(20)
     .border({ width: 1, color: $r('app.color.warning_border') })
     .alignItems(HorizontalAlign.Start)
   }
@@ -1187,7 +1187,7 @@ struct QuestionPromptCard {
           .width('100%')
           .padding(8)
           .backgroundColor($r('app.color.warning_bg'))
-          .borderRadius(8)
+          .borderRadius(10)
       }
 
       if (this.canHold()) {
@@ -1277,7 +1277,7 @@ struct QuestionPromptCard {
               .padding({ left: 10, right: 10, top: 8, bottom: 8 })
               .backgroundColor(this.isSelected(question.id, option.label)
                 ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
-              .borderRadius(12)
+              .borderRadius(14)
               .border({
                 width: 1,
                 color: this.isSelected(question.id, option.label)
@@ -1300,7 +1300,7 @@ struct QuestionPromptCard {
               .fontColor($r('app.color.text_primary'))
               .placeholderColor($r('app.color.text_tertiary'))
               .backgroundColor($r('app.color.input_bg'))
-              .borderRadius(12)
+              .borderRadius(14)
               .border({ width: 1, color: $r('app.color.border') })
               .height(TOUCH.min)
               .width('100%')
@@ -1320,7 +1320,7 @@ struct QuestionPromptCard {
                 .textAlign(TextAlign.Center)
                 .backgroundColor(this.isSkipped(question.id)
                   ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
-                .borderRadius(12)
+                .borderRadius(14)
                 .border({
                   width: 1,
                   color: this.isSkipped(question.id)
@@ -1346,7 +1346,7 @@ struct QuestionPromptCard {
         .width('100%')
         .padding(10)
         .backgroundColor($r('app.color.card'))
-        .borderRadius(12)
+        .borderRadius(14)
         .border({ width: 1, color: $r('app.color.border') })
         .alignItems(HorizontalAlign.Start)
       }, (question: RemoteQuestionItem) => question.id)
@@ -1367,7 +1367,7 @@ struct QuestionPromptCard {
           .width('100%')
           .padding(8)
           .backgroundColor(this.phaseBg())
-          .borderRadius(8)
+          .borderRadius(10)
       }
 
       Button({ type: ButtonType.Capsule, stateEffect: true }) {
@@ -1392,7 +1392,7 @@ struct QuestionPromptCard {
     .width('100%')
     .padding(14)
     .backgroundColor($r('app.color.card'))
-    .borderRadius(16)
+    .borderRadius(20)
     .border({ width: 1, color: $r('app.color.warning_border') })
     .alignItems(HorizontalAlign.Start)
   }
@@ -1446,7 +1446,7 @@ struct UnsupportedPromptCard {
     .width('100%')
     .padding(14)
     .backgroundColor($r('app.color.warning_bg'))
-    .borderRadius(16)
+    .borderRadius(20)
     .border({ width: 1, color: $r('app.color.warning_border') })
     .alignItems(HorizontalAlign.Start)
   }

@@ -31,6 +31,7 @@ import {
   workspaceChangeSingleFile,
   workspaceChangeTitle,
 } from '../core/protocol/workspace-changes';
+import { GLASS, RADIUS } from '../core/design/theme';
 
 const EMPTY_CHANGE_CARD: WorkspaceChangeCard = {
   sessionId: '', seq: 0, turn: 0, status: 'missing',
@@ -204,14 +205,14 @@ export struct ConversationChangesCard {
                 .fontColor($r('app.color.text_secondary'))
                 .padding({ left: 6, right: 6, top: 2, bottom: 2 })
                 .backgroundColor($r('app.color.input_bg'))
-                .borderRadius(8)
+                .borderRadius(10)
             } else if (this.singleOversized()) {
               Text('过大')
                 .fontSize(10)
                 .fontColor($r('app.color.text_secondary'))
                 .padding({ left: 6, right: 6, top: 2, bottom: 2 })
                 .backgroundColor($r('app.color.input_bg'))
-                .borderRadius(8)
+                .borderRadius(10)
             } else {
               Row({ space: 6 }) {
                 Text(addedCountLabel(this.totalAdded()))
@@ -249,14 +250,14 @@ export struct ConversationChangesCard {
                     .fontColor($r('app.color.text_secondary'))
                     .padding({ left: 6, right: 6, top: 2, bottom: 2 })
                     .backgroundColor($r('app.color.input_bg'))
-                    .borderRadius(8)
+                    .borderRadius(10)
                 } else if (file.oversized === true) {
                   Text('过大')
                     .fontSize(10)
                     .fontColor($r('app.color.text_secondary'))
                     .padding({ left: 6, right: 6, top: 2, bottom: 2 })
                     .backgroundColor($r('app.color.input_bg'))
-                    .borderRadius(8)
+                    .borderRadius(10)
                 } else {
                   Row({ space: 6 }) {
                     Text(addedCountLabel(file.added))
@@ -301,9 +302,15 @@ export struct ConversationChangesCard {
       }
       .id('conversation-changes-' + String(this.card.seq))
       .width('100%')
-      .backgroundColor($r('app.color.card'))
-      .borderRadius(12)
-      .border({ width: 1, color: $r('app.color.border') })
+      .backgroundEffect({
+        radius: GLASS.radiusSoft,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill'),
+      })
+      .borderRadius(RADIUS.l)
+      .borderWidth(1)
+      .borderColor($r('app.color.glass_stroke'))
       .alignItems(HorizontalAlign.Start)
     }
   }

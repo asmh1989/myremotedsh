@@ -1,4 +1,4 @@
-import { nextThemeMode, themeModeLabel } from '../core/design/theme';
+import { GLASS, RADIUS, nextThemeMode, themeModeLabel } from '../core/design/theme';
 
 @Component
 export struct SettingsSheet {
@@ -182,10 +182,7 @@ export struct SettingsSheet {
         .alignItems(VerticalAlign.Top)
       }
       .width('100%')
-      .padding(16)
-      .backgroundColor($r('app.color.card'))
-      .borderRadius(16)
-      .border({ width: 1, color: $r('app.color.border') })
+      .padding({ left: 8, right: 8, top: 2 })
     }
     .width('100%')
     .margin({ top: 18 })
@@ -254,10 +251,7 @@ export struct SettingsSheet {
         .alignItems(VerticalAlign.Center)
       }
       .width('100%')
-      .padding(16)
-      .backgroundColor($r('app.color.card'))
-      .borderRadius(16)
-      .border({ width: 1, color: $r('app.color.border') })
+      .padding({ left: 8, right: 8, top: 2 })
     }
     .width('100%')
     .margin({ top: 18 })
@@ -343,10 +337,7 @@ export struct SettingsSheet {
               })
             }
             .width('100%')
-            .padding({ left: 16, right: 12, top: 4, bottom: 4 })
-            .backgroundColor($r('app.color.card'))
-            .borderRadius(16)
-            .border({ width: 1, color: $r('app.color.border') })
+            .padding({ left: 8, right: 8, top: 4, bottom: 4 })
 
             this.SecurityCard()
             this.AboutCard()
@@ -381,10 +372,7 @@ export struct SettingsSheet {
                   this.ChevronTrailing()
                 }
                 .width('100%')
-                .padding(16)
-                .backgroundColor($r('app.color.card'))
-                .borderRadius(16)
-                .border({ width: 1, color: $r('app.color.border') })
+                .padding({ left: 8, right: 8, top: 4, bottom: 4 })
                 .alignItems(VerticalAlign.Center)
                 .onClick(() => {
                   this.onLogout();
@@ -406,8 +394,21 @@ export struct SettingsSheet {
       .width('100%')
       .height('86%')
       .padding({ left: 20, right: 20, bottom: this.safeBottom + 12 })
-      .backgroundColor($r('app.color.bg_base'))
-      .borderRadius({ topLeft: 32, topRight: 32 })
+      .backgroundEffect({
+        radius: GLASS.radiusStrong,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill_strong'),
+      })
+      .borderRadius({ topLeft: RADIUS.xl, topRight: RADIUS.xl })
+      .borderWidth({ top: 1, left: 1, right: 1 })
+      .borderColor($r('app.color.glass_stroke'))
+      .shadow({
+        radius: 30,
+        color: $r('app.color.glass_shadow'),
+        offsetX: 0,
+        offsetY: -6,
+      })
       .clip(true)
     }
     .width('100%')

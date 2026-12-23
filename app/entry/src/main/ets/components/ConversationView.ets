@@ -4,11 +4,13 @@ import { HistoryEntry } from '../core/protocol/history';
 import {
   ConversationItem,
   ConversationModel,
+  ConversationTool,
   ConversationToolGroup,
   buildConversation,
   foldConversationProcesses,
   groupConversationItems,
   isProcessRowGroup,
+  processTextPreview,
   toolStateLabel,
   toolResultPreview,
 } from '../core/protocol/conversation';
@@ -973,18 +975,16 @@ export struct ConversationView {
 
           if (this.streaming && this.streamingText.trim().length === 0) {
             ListItem() {
-              Row({ space: 8 }) {
+              Row() {
                 LoadingProgress()
                   .width(16)
                   .height(16)
                   .color($r('app.color.brand'))
-                Text('DSH 正在生成…')
-                  .fontSize(13)
-                  .fontColor($r('app.color.text_secondary'))
               }
               .width('100%')
               .padding({ left: 4, top: 4, bottom: 4 })
               .alignItems(VerticalAlign.Center)
+              .accessibilityText('DSH 正在生成')
             }
             .width('100%')
           }
@@ -1132,6 +1132,23 @@ struct ConversationRow {
       })
   }
 
+  private reasoningPreview(): string {
+    return processTextPreview(this.item.text, 180);
+  }
+
+  private toolPreview(): string {
+    const tool: ConversationTool | null = this.item.tool;
+    if (tool === null) {
+      return '';
+    }
+    const resultPreview: string = toolResultPreview(tool, 72);
+    if (resultPreview.length > 0) {
+      return resultPreview;
+    }
+    const argsPreview: string = processTextPreview(tool.args, 72);
+    return argsPreview.length > 0 ? '参数：' + argsPreview : '';
+  }
+
   build() {
     if (this.item.kind === 'user') {
       Column({ space: 2 }) {
@@ -1144,7 +1161,7 @@ struct ConversationRow {
             .constraintSize({ maxWidth: '86%' })
             .padding({ left: 14, right: 14, top: 10, bottom: 10 })
             .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(18)
+            .borderRadius(20)
         }
         .width('100%')
         .justifyContent(FlexAlign.End)
@@ -1169,7 +1186,7 @@ struct ConversationRow {
               .fontColor($r('app.color.brand_text'))
               .padding({ left: 6, right: 6, top: 2, bottom: 2 })
               .backgroundColor($r('app.color.brand_tint'))
-              .borderRadius(8)
+              .borderRadius(10)
           }
         }
         .width('100%')
@@ -1192,53 +1209,66 @@ struct ConversationRow {
       .alignItems(HorizontalAlign.Start)
     } else if (this.item.kind === 'reasoning') {
       Column() {
-        Row({ space: 6 }) {
+        Row({ space: 4 }) {
           Text(this.expanded ? '▾' : '▸')
             .fontSize(12)
             .fontColor($r('app.color.text_tertiary'))
-          Text('思考过程')
+          Text('思考')
             .fontSize(12)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.item.streaming ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
-            .layoutWeight(1)
+          if (this.reasoningPreview().length > 0) {
+            Text('·')
+              .fontSize(12)
+              .fontColor($r('app.color.text_tertiary'))
+            Text(this.reasoningPreview())
+              .fontSize(12)
+              .lineHeight(18)
+              .fontColor($r('app.color.text_secondary'))
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .layoutWeight(1)
+          } else {
+            Blank()
+          }
           if (this.item.streaming) {
             Text('生成中')
               .fontSize(10)
               .fontColor($r('app.color.brand_text'))
-              .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+              .padding({ left: 5, right: 5, top: 1, bottom: 1 })
               .backgroundColor($r('app.color.brand_tint'))
-              .borderRadius(8)
+              .borderRadius(10)
+          } else {
+            Text(String(this.item.text.length) + ' 字')
+              .fontSize(10)
+              .fontColor($r('app.color.text_tertiary'))
           }
-          Text('· ' + this.item.text.length + ' 字')
-            .fontSize(11)
-            .fontColor($r('app.color.text_tertiary'))
-          Text(this.expanded ? '收起' : '展开')
-            .fontSize(11)
-            .fontColor($r('app.color.brand_text'))
         }
         .width('100%')
-        .padding({ top: 8, bottom: 8 })
+        .padding({ left: 8, right: 8, top: 6, bottom: 6 })
         .alignItems(VerticalAlign.Center)
         .onClick(() => {
           this.expanded = !this.expanded;
         })
+        .accessibilityText('思考，' + (this.item.streaming ? '正在生成' : String(this.item.text.length) + ' 字')
+          + '，' + (this.expanded ? '已展开，点按收起' : '已折叠，点按展开')
+          + (this.reasoningPreview().length > 0 ? '，' + this.reasoningPreview() : ''))
         if (this.expanded) {
           Text(clipForDisplay(this.item.text, 12000))
             .fontSize(13)
             .lineHeight(21)
             .fontColor($r('app.color.text_secondary'))
             .width('100%')
-            .padding({ left: 2, right: 2, bottom: 8 })
+            .padding({ left: 24, right: 8, bottom: 8 })
         }
       }
       .width('100%')
-      .padding({ left: 10, right: 10 })
-      .backgroundColor($r('app.color.input_bg'))
-      .borderRadius(10)
+      .borderWidth({ bottom: 1 })
+      .borderColor($r('app.color.glass_hairline'))
       .alignItems(HorizontalAlign.Start)
     } else if (this.item.kind === 'tool') {
       Column() {
-        Row({ space: 6 }) {
+        Row({ space: 4 }) {
           Text(this.expanded ? '▾' : '▸')
             .fontSize(12)
             .fontColor($r('app.color.text_tertiary'))
@@ -1248,52 +1278,41 @@ struct ConversationRow {
             .fontColor($r('app.color.text_primary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .layoutWeight(1)
+            .constraintSize({ maxWidth: '45%' })
+          if (this.toolPreview().length > 0) {
+            Text(this.toolPreview())
+              .fontSize(11)
+              .fontColor(this.item.tool !== null && this.item.tool.resultIsError
+                ? $r('app.color.error') : $r('app.color.text_tertiary'))
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .layoutWeight(1)
+          } else {
+            Blank()
+          }
           if (this.item.tool !== null) {
             Text(toolStateLabel(this.item.tool.state))
               .fontSize(10)
               .fontColor(this.item.tool.state === 'error'
                 ? $r('app.color.error')
                 : this.item.tool.state === 'success' ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
-              .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+              .padding({ left: 4, right: 4, top: 1, bottom: 1 })
               .backgroundColor(this.item.tool.state === 'error'
                 ? $r('app.color.error_bg')
                 : this.item.tool.state === 'success' ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
-              .borderRadius(8)
+              .borderRadius(10)
           }
-          Text(this.expanded ? '收起' : '展开')
-            .fontSize(11)
-            .fontColor($r('app.color.brand_text'))
         }
         .width('100%')
-        .padding({ top: 8, bottom: 8 })
+        .padding({ left: 8, right: 8, top: 6, bottom: 6 })
         .alignItems(VerticalAlign.Center)
         .onClick(() => {
           this.expanded = !this.expanded;
         })
-        if (!this.expanded && this.item.tool !== null && toolResultPreview(this.item.tool).length > 0) {
-          Row({ space: 6 }) {
-            Text(toolResultPreview(this.item.tool))
-              .fontSize(11)
-              .lineHeight(17)
-              .fontColor(this.item.tool.resultIsError ? $r('app.color.error') : $r('app.color.text_tertiary'))
-              .maxLines(1)
-              .textOverflow({ overflow: TextOverflow.Ellipsis })
-              .layoutWeight(1)
-            Text('复制结果')
-              .fontSize(11)
-              .fontColor($r('app.color.brand_text'))
-              .padding({ left: 4, right: 4, top: 4, bottom: 4 })
-              .onClick(() => {
-                if (this.item.tool !== null) {
-                  this.copyText(this.item.tool.result, '已复制结果');
-                }
-              })
-          }
-          .width('100%')
-          .padding({ left: 22, right: 8, bottom: 8 })
-          .alignItems(VerticalAlign.Center)
-        }
+        .accessibilityText('工具，' + this.item.title
+          + (this.item.tool !== null ? '，' + toolStateLabel(this.item.tool.state) : '')
+          + '，' + (this.expanded ? '已展开，点按收起' : '已折叠，点按展开')
+          + (this.toolPreview().length > 0 ? '，' + this.toolPreview() : ''))
         if (this.expanded) {
           Column({ space: 6 }) {
             if (this.item.tool !== null && this.item.tool.callId.length > 0) {
@@ -1342,14 +1361,13 @@ struct ConversationRow {
             }
           }
           .width('100%')
-          .padding({ left: 2, right: 2, bottom: 8 })
+          .padding({ left: 24, right: 8, bottom: 8 })
           .alignItems(HorizontalAlign.Start)
         }
       }
       .width('100%')
-      .padding({ left: 10, right: 10 })
-      .backgroundColor($r('app.color.input_bg'))
-      .borderRadius(10)
+      .borderWidth({ bottom: 1 })
+      .borderColor($r('app.color.glass_hairline'))
       .alignItems(HorizontalAlign.Start)
     } else if (this.item.kind === 'error') {
       Column({ space: 4 }) {
@@ -1382,7 +1400,7 @@ struct ConversationRow {
       .width('100%')
       .padding(12)
       .backgroundColor($r('app.color.error_bg'))
-      .borderRadius(12)
+      .borderRadius(14)
       .border({ width: 1, color: $r('app.color.error_border') })
       .alignItems(HorizontalAlign.Start)
     } else {
@@ -1480,21 +1498,21 @@ struct ProcessFoldRow {
             .fontColor($r('app.color.brand_text'))
             .padding({ left: 6, right: 6, top: 2, bottom: 2 })
             .backgroundColor($r('app.color.brand_tint'))
-            .borderRadius(8)
+            .borderRadius(10)
         } else if (this.runningCount() > 0) {
           Text('运行中 ' + String(this.runningCount()))
             .fontSize(10)
             .fontColor($r('app.color.warning'))
             .padding({ left: 6, right: 6, top: 2, bottom: 2 })
             .backgroundColor($r('app.color.warning_bg'))
-            .borderRadius(8)
+            .borderRadius(10)
         } else if (this.failureCount() > 0) {
           Text('失败 ' + String(this.failureCount()))
             .fontSize(10)
             .fontColor($r('app.color.error'))
             .padding({ left: 6, right: 6, top: 2, bottom: 2 })
             .backgroundColor($r('app.color.error_bg'))
-            .borderRadius(8)
+            .borderRadius(10)
         }
         Blank()
         Text(this.expanded ? '收起' : '展开')
@@ -1503,7 +1521,7 @@ struct ProcessFoldRow {
       }
       .id('process-fold-toggle-' + this.group.key)
       .width('100%')
-      .padding({ left: 10, right: 10, top: 10, bottom: 10 })
+      .padding({ left: 10, right: 10, top: 8, bottom: 8 })
       .alignItems(VerticalAlign.Center)
       .accessibilityText(this.accessibilityLabel())
       .onClick(() => {
@@ -1511,7 +1529,7 @@ struct ProcessFoldRow {
       })
 
       if (this.expanded) {
-        Column({ space: 8 }) {
+        Column({ space: 0 }) {
           ForEach(this.innerGroups(), (sub: ConversationToolGroup) => {
             if (sub.count > 1) {
               ToolGroupRow({ group: sub })
@@ -1521,7 +1539,7 @@ struct ProcessFoldRow {
           }, (sub: ConversationToolGroup) => sub.key)
         }
         .width('100%')
-        .padding({ left: 8, right: 8, top: 2, bottom: 10 })
+        .padding({ left: 8, right: 8, top: 0, bottom: 4 })
         .alignItems(HorizontalAlign.Start)
       }
     }
@@ -1543,8 +1561,8 @@ struct ToolGroupRow {
   @State expanded: boolean = false;
 
   build() {
-    Column({ space: 8 }) {
-      Row({ space: 6 }) {
+    Column({ space: 0 }) {
+      Row({ space: 4 }) {
         Text(this.expanded ? '▾' : '▸')
           .fontSize(12)
           .fontColor($r('app.color.text_tertiary'))
@@ -1558,29 +1576,26 @@ struct ToolGroupRow {
         Text(this.group.summary)
           .fontSize(10)
           .fontColor($r('app.color.text_secondary'))
-          .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+          .padding({ left: 5, right: 5, top: 1, bottom: 1 })
           .backgroundColor($r('app.color.brand_tint'))
-          .borderRadius(8)
-        Text(this.expanded ? '收起' : '展开')
-          .fontSize(11)
-          .fontColor($r('app.color.brand_text'))
+          .borderRadius(10)
       }
       .width('100%')
-      .padding({ left: 10, right: 10, top: 10, bottom: 10 })
-      .backgroundColor($r('app.color.input_bg'))
-      .borderRadius(10)
+      .padding({ left: 8, right: 8, top: 6, bottom: 6 })
       .alignItems(VerticalAlign.Center)
+      .accessibilityText('工具 ' + this.group.name + ' ×' + String(this.group.count) + '，'
+        + this.group.summary + (this.expanded ? '，已展开，点按收起' : '，已折叠，点按展开'))
       .onClick(() => {
         this.expanded = !this.expanded;
       })
       if (this.expanded) {
-        Column({ space: 8 }) {
+        Column({ space: 0 }) {
           ForEach(this.group.items, (item: ConversationItem) => {
             ConversationRow({ item: item })
           }, (item: ConversationItem) => item.key)
         }
         .width('100%')
-        .padding({ left: 8, right: 8 })
+        .padding({ left: 0, right: 0 })
         .alignItems(HorizontalAlign.Start)
       }
     }

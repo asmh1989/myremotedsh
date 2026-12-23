@@ -1,5 +1,6 @@
 import { AmbientBackground } from '../components/AmbientBackground';
 import { formatCountdown, formatPairingCode } from '../core/pairing';
+import { GLASS, RADIUS } from '../core/design/theme';
 import { PairingPhase, PairingSnapshot, initialPairingSnapshot } from '../services/PairingCoordinator';
 
 @Component
@@ -322,7 +323,7 @@ export struct PairingView {
     }
     .width('100%')
     .height(214)
-    .borderRadius(32)
+    .borderRadius(RADIUS.xl)
     .clip(true)
     .border({ width: 1, color: $r('app.color.code_card_border') })
     .shadow({ radius: 28, color: $r('app.color.shadow'), offsetX: 0, offsetY: 14 })
@@ -473,7 +474,7 @@ export struct PairingView {
     .padding(16)
     .margin({ top: 16 })
     .backgroundColor($r('app.color.warning_bg'))
-    .borderRadius(16)
+    .borderRadius(20)
     .border({ width: 1, color: $r('app.color.warning_border') })
     .alignItems(HorizontalAlign.Start)
   }
@@ -517,8 +518,8 @@ export struct PairingView {
     .width('100%')
     .height(48)
     .padding(0)
-    .backgroundColor($r('app.color.card'))
-    .border({ width: 1, color: $r('app.color.border') })
+    .backgroundColor($r('app.color.glass_fill'))
+    .border({ width: 1, color: $r('app.color.glass_stroke') })
     .onClick(action)
   }
 
@@ -672,9 +673,9 @@ export struct PairingView {
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
       .padding({ left: 14, right: 14, top: 8, bottom: 8 })
-      .backgroundColor($r('app.color.card'))
+      .backgroundColor($r('app.color.glass_fill'))
       .borderRadius(999)
-      .border({ width: 1, color: $r('app.color.border') })
+      .border({ width: 1, color: $r('app.color.glass_stroke') })
       .alignItems(VerticalAlign.Center)
       .margin({ top: 22 })
 
@@ -744,10 +745,16 @@ export struct PairingView {
       }
       .width('100%')
       .padding({ left: 22, right: 22, top: 26, bottom: 24 })
-      .backgroundColor($r('app.color.card'))
-      .borderRadius(20)
-      .border({ width: 1, color: $r('app.color.border') })
-      .shadow({ radius: 24, color: $r('app.color.shadow'), offsetX: 0, offsetY: 10 })
+      .backgroundEffect({
+        radius: GLASS.radius,
+        saturation: GLASS.saturation,
+        brightness: GLASS.brightness,
+        color: $r('app.color.glass_fill'),
+      })
+      .borderRadius(RADIUS.xl)
+      .borderWidth(1)
+      .borderColor($r('app.color.glass_stroke'))
+      .shadow({ radius: 30, color: $r('app.color.glass_shadow'), offsetX: 0, offsetY: 10 })
       .alignItems(HorizontalAlign.Center)
       .margin({ top: 28 })
 

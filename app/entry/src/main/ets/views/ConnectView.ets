@@ -1,6 +1,7 @@
 import { RecentConnection } from '../services/AppPreferences';
 import { AmbientBackground } from '../components/AmbientBackground';
 import { relativeTimeLabel } from '../core/format';
+import { GLASS, RADIUS } from '../core/design/theme';
 
 @Component
 export struct ConnectView {
@@ -43,8 +44,8 @@ export struct ConnectView {
     .width(44)
     .height(44)
     .padding(0)
-    .backgroundColor($r('app.color.card'))
-    .border({ width: 1, color: $r('app.color.border') })
+    .backgroundColor($r('app.color.glass_fill'))
+    .border({ width: 1, color: $r('app.color.glass_stroke') })
     .accessibilityText(label)
     .onClick(action)
   }
@@ -298,11 +299,11 @@ export struct ConnectView {
       .height(56)
       .padding({ left: 14, right: 10 })
       .alignItems(VerticalAlign.Center)
-      .backgroundColor($r('app.color.input_bg'))
-      .borderRadius(16)
+      .backgroundColor($r('app.color.glass_input'))
+      .borderRadius(RADIUS.l)
       .borderWidth(this.errorMessage.length > 0 ? 1.5 : (this.focused ? 1.5 : 1))
       .borderColor(this.errorMessage.length > 0 ? $r('app.color.error')
-        : (this.focused ? $r('app.color.brand') : $r('app.color.border')))
+        : (this.focused ? $r('app.color.brand') : $r('app.color.glass_hairline')))
       .margin({ top: 4 })
 
       if (this.errorMessage.length > 0) {
@@ -384,10 +385,16 @@ export struct ConnectView {
     .width('100%')
     .padding(20)
     .margin({ top: 24 })
-    .backgroundColor($r('app.color.card'))
-    .borderRadius(16)
-    .border({ width: 1, color: $r('app.color.border') })
-    .shadow({ radius: 24, color: $r('app.color.shadow'), offsetX: 0, offsetY: 10 })
+    .backgroundEffect({
+      radius: GLASS.radius,
+      saturation: GLASS.saturation,
+      brightness: GLASS.brightness,
+      color: $r('app.color.glass_fill'),
+    })
+    .borderRadius(RADIUS.xl)
+    .borderWidth(1)
+    .borderColor($r('app.color.glass_stroke'))
+    .shadow({ radius: 30, color: $r('app.color.glass_shadow'), offsetX: 0, offsetY: 10 })
   }
 
   @Builder
@@ -420,8 +427,8 @@ export struct ConnectView {
     .height(48)
     .padding(0)
     .margin({ top: 12 })
-    .backgroundColor($r('app.color.card'))
-    .border({ width: 1, color: $r('app.color.border') })
+    .backgroundColor($r('app.color.glass_fill'))
+    .border({ width: 1, color: $r('app.color.glass_stroke') })
     .onClick(() => {
       this.onContinue();
     })
@@ -448,9 +455,15 @@ export struct ConnectView {
     .width('100%')
     .padding({ left: 16, right: 12, top: 14, bottom: 10 })
     .margin({ top: 14 })
-    .backgroundColor($r('app.color.card'))
-    .borderRadius(16)
-    .border({ width: 1, color: $r('app.color.border') })
+    .backgroundEffect({
+      radius: GLASS.radius,
+      saturation: GLASS.saturation,
+      brightness: GLASS.brightness,
+      color: $r('app.color.glass_fill'),
+    })
+    .borderRadius(RADIUS.l)
+    .borderWidth(1)
+    .borderColor($r('app.color.glass_stroke'))
   }
 
   @Builder
@@ -464,9 +477,15 @@ export struct ConnectView {
     .width('100%')
     .padding({ left: 20, right: 20, top: 16, bottom: 18 })
     .margin({ top: 14 })
-    .backgroundColor($r('app.color.card'))
-    .borderRadius(16)
-    .border({ width: 1, color: $r('app.color.border') })
+    .backgroundEffect({
+      radius: GLASS.radius,
+      saturation: GLASS.saturation,
+      brightness: GLASS.brightness,
+      color: $r('app.color.glass_fill'),
+    })
+    .borderRadius(RADIUS.l)
+    .borderWidth(1)
+    .borderColor($r('app.color.glass_stroke'))
   }
 
   @Builder

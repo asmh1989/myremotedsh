@@ -288,7 +288,7 @@ struct MarkdownBlockView {
     }
     .width('100%')
     .backgroundColor($r('app.color.input_bg'))
-    .borderRadius(12)
+    .borderRadius(14)
     .border({ width: 1, color: $r('app.color.border') })
     .alignItems(HorizontalAlign.Start)
   }
@@ -302,7 +302,7 @@ struct MarkdownBlockView {
     .padding({ left: 12, right: 10, top: 8, bottom: 8 })
     .backgroundColor($r('app.color.input_bg'))
     .border({ width: { left: 3 }, color: $r('app.color.brand') })
-    .borderRadius(8)
+    .borderRadius(10)
     .alignItems(HorizontalAlign.Start)
   }
 

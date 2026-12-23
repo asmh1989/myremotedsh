@@ -25,6 +25,11 @@ import {
 } from '../core/protocol/reading-anchor';
 import { MdBlock, parseMarkdown } from '../core/markdown/markdown';
 import { MarkdownView, markdownBlockElementId } from './MarkdownView';
+import {
+  WorkspaceChangeCard,
+  mergeChangeCardsIntoItems,
+} from '../core/protocol/workspace-changes';
+import { ConversationChangesCard } from './ConversationChangesCard';
 
 const EMPTY_ITEM: ConversationItem = {
   key: '', kind: 'notice', seq: 0, endSeq: 0, title: '', text: '', detail: '', tone: 'muted',
@@ -81,6 +86,9 @@ export struct ConversationView {
   @Prop olderLoading: boolean = false;
   @Prop olderError: string = '';
   @Prop footerText: string = '';
+  // rc4 turn-tail "已编辑 N 个文件" cards, keyed by their announcing
+  // workspace/changes event seq. The page owns summary loading/retry.
+  @Prop @Watch('onChangeCardsChanged') changeCards: WorkspaceChangeCard[] = [];
   @Prop @Watch('onTick') updateTick: number = 0;
   // P1-05 foreground resync: loadHistory() replaces the whole history window.
   // The page bumps this after every completed history reload so a view that
@@ -100,6 +108,9 @@ export struct ConversationView {
   onReconnect: () => void = () => {};
   onAnchorChange: (sessionId: string, anchor: ReadingAnchor | null) => void =
     (sessionId: string, anchor: ReadingAnchor | null) => {};
+  onOpenChangeFile: (seq: number, fileIndex: number) => void =
+    (seq: number, fileIndex: number) => {};
+  onRetryChange: (seq: number) => void = (seq: number) => {};
 
   @State autoFollow: boolean = true;
   @State hasNew: boolean = false;
@@ -615,6 +626,23 @@ export struct ConversationView {
     }
   }
 
+  /**
+   * A change card loading→ready (or error→loading/ready) can change the list
+   * height without changing entries/streaming state. Keep the reader nailed
+   * to the bottom when auto-following; otherwise surface the existing
+   * "有新内容" pill so the new card is discoverable.
+   */
+  private onChangeCardsChanged(propName: string): void {
+    if (!this.alive) {
+      return;
+    }
+    if (this.autoFollow) {
+      this.scheduleBottom(40);
+    } else {
+      this.hasNew = true;
+    }
+  }
+
   private model(): ConversationModel {
     return buildConversation(this.entries, {
       streamingText: this.streamingText,
@@ -626,7 +654,15 @@ export struct ConversationView {
 
   /** Top-level rows: one collapsed turn-process fold per reasoning/tool run. */
   private rows(): ConversationToolGroup[] {
-    return foldConversationProcesses(this.model().items);
+    return foldConversationProcesses(mergeChangeCardsIntoItems(this.model().items, this.changeCards));
+  }
+
+  private changesCardOf(group: ConversationToolGroup): WorkspaceChangeCard | null {
+    if (group.items.length !== 1 || group.items[0].kind !== 'changes') {
+      return null;
+    }
+    const card: WorkspaceChangeCard | null | undefined = group.items[0].changes;
+    return card === undefined || card === null ? null : card;
   }
 
   private processExpanded(key: string): boolean {
@@ -918,6 +954,16 @@ export struct ConversationView {
                 })
               } else if (group.count > 1) {
                 ToolGroupRow({ group: group })
+              } else if (this.changesCardOf(group) !== null) {
+                ConversationChangesCard({
+                  card: this.changesCardOf(group) as WorkspaceChangeCard,
+                  onOpenFile: (seq: number, fileIndex: number) => {
+                    this.onOpenChangeFile(seq, fileIndex);
+                  },
+                  onRetry: (seq: number) => {
+                    this.onRetryChange(seq);
+                  },
+                })
               } else {
                 ConversationRow({ item: group.items[0] })
               }

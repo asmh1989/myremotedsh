@@ -137,6 +137,17 @@ export function workspaceFileSizeLabel(bytes: number): string {
   return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
 }
 
+/**
+ * Whether the right-pane preview can use the native Markdown reader for this
+ * workspace path. Only the extension matters; callers still require the
+ * complete file to have loaded before rendering Markdown.
+ */
+export function isMarkdownPreviewPath(path: string): boolean {
+  const lower: string = path.toLowerCase();
+  return lower.endsWith('.md') || lower.endsWith('.markdown') || lower.endsWith('.mdown')
+    || lower.endsWith('.mkd');
+}
+
 export function workspaceParentPath(path: string): string {
   if (path.length === 0) {
     return '';

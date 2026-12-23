@@ -207,6 +207,29 @@ export class NativeSessionSdk {
   }
 
   /**
+   * GET a paired-origin Host read route (for example `/api/changes.summary`).
+   * The caller supplies a path built only by the pure protocol helpers; this
+   * method rejects anything outside `/api/` and never follows redirects.
+   * Credentials come only from the origin-bound store.
+   */
+  async getAuthenticated(path: string, timeoutMs: number = NATIVE_RPC_TIMEOUT_MS): Promise<NativeHttpResult> {
+    if (!path.startsWith('/api/') || path.includes('\r') || path.includes('\n')) {
+      return {
+        ok: false, status: 0, body: '', contentType: '', failureKind: 'other',
+        errorMessage: 'invalid authenticated GET path',
+      };
+    }
+    const credential: StoredCredential | null = await this.ensureCredential();
+    if (credential === null) {
+      return {
+        ok: false, status: 0, body: '', contentType: '', failureKind: 'other',
+        errorMessage: 'missing credential',
+      };
+    }
+    return NativeHttp.getAuthenticated(this.origin, path, credential.cookie.pair, timeoutMs);
+  }
+
+  /**
    * One unary RPC through POST /api/<method>. Correlation is verified; HTTP
    * 200 is only a transport success and the envelope's result.ok decides.
    */

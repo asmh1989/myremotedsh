@@ -1,16 +1,20 @@
 /**
  * P1-03d: pure helpers for Host project administration.
  *
- * Covers the four workspace registry mutations exposed by rc.3:
+ * Covers the workspace registry mutations exposed by rc.3:
  * `workspace/create` (register an existing directory), `workspace/rename`,
  * `workspace/delete` (registration only) and `workspace/insertBefore`
- * (durable project order). Each explicit action sends exactly one write RPC;
- * success is verified only by a fresh `workspace/follow` baseline. No
- * optimistic mutation and no automatic retry on rejection/uncertainty.
+ * (durable project order). `insertBefore` backs both the single-step
+ * up/down moves and the drag-reorder planner (`workspace-reorder.ts`); the
+ * `'reorder'` op reads back exactly like `move-up`/`move-down`: the complete
+ * fresh project id order must equal `expectedOrder`. Each explicit action
+ * sends exactly one write RPC; success is verified only by a fresh
+ * `workspace/follow` baseline. No optimistic mutation and no automatic retry
+ * on rejection/uncertainty.
  */
 import type { WorkspaceProjectSummary } from '../sessions/session-archive';
 
-export type WorkspaceAdminOp = 'create' | 'rename' | 'move-up' | 'move-down' | 'delete';
+export type WorkspaceAdminOp = 'create' | 'rename' | 'move-up' | 'move-down' | 'reorder' | 'delete';
 
 /**
  * P1-03h: the official Host project tree is authoritative as soon as the
@@ -408,7 +412,7 @@ export function classifyWorkspaceReadback(
     }
     return { kind: 'verified', workspaceIndex: index, workspaceCount: count, detail: '' };
   }
-  if (target.op === 'move-up' || target.op === 'move-down') {
+  if (target.op === 'move-up' || target.op === 'move-down' || target.op === 'reorder') {
     if (target.expectedOrder.length !== count) {
       return { kind: 'mismatch', workspaceIndex: index, workspaceCount: count, detail: 'order' };
     }
@@ -432,6 +436,8 @@ function adminActionLabel(op: WorkspaceAdminOp): string {
   if (op === 'delete') {
     return '删除项目注册';
   }
+  // 'move-up' | 'move-down' | 'reorder' all use one durable
+  // workspace/insertBefore write and share the same operator-facing label.
   return '调整项目顺序';
 }
 

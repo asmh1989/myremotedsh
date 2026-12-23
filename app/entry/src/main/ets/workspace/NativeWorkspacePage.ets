@@ -1,6 +1,7 @@
 import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { KeyCode } from '@kit.InputKit';
+import { KeyboardAvoidMode } from '@kit.ArkUI';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { AmbientBackground } from '../components/AmbientBackground';
@@ -9,6 +10,8 @@ import { SessionRunView } from '../views/SessionRunView';
 import { RecoveryProbeView } from '../views/RecoveryProbeView';
 import { ConversationView } from '../components/ConversationView';
 import { InteractionPromptView } from '../components/InteractionPromptView';
+import { MarkdownView } from '../components/MarkdownView';
+import { parseMarkdown } from '../core/markdown/markdown';
 import { NativeBackController } from './NativeBackController';
 import { ConnectionPhase, canRetryPhase, describeConnectionPhase } from '../core/connection/session-context';
 import {
@@ -18,7 +21,7 @@ import {
   ProbeFaultMode,
   RpcCallOutcome,
 } from '../services/NativeSessionSdk';
-import { NativeHttpCancelToken } from '../services/NativeHttp';
+import { NativeHttpCancelToken, NativeHttpResult } from '../services/NativeHttp';
 import { SessionSummary, parseSessionListValue } from '../core/protocol/session';
 import {
   TimelineMeasure,
@@ -58,6 +61,7 @@ import {
   parseWorkspaceFileText,
   workspaceChildPath,
   workspaceFileSizeLabel,
+  isMarkdownPreviewPath,
   workspaceParentPath,
 } from '../core/protocol/workspace-files';
 import {
@@ -73,6 +77,27 @@ import {
   planOlderPage,
 } from '../core/protocol/history';
 import { mergeConversationRecords } from '../core/protocol/conversation';
+import {
+  WorkspaceChangeCard,
+  WorkspaceChangedFile,
+  WorkspaceChangesSummary,
+  WorkspaceDiffHunk,
+  WorkspaceFileDiff,
+  addedCountLabel,
+  deletedCountLabel,
+  diffCoarseNote,
+  diffHunkHeader,
+  diffLineText,
+  diffLineTone,
+  diffNote,
+  diffTitle,
+  extractWorkspaceChangeEvents,
+  parseWorkspaceChangesSummary,
+  parseWorkspaceFileDiff,
+  workspaceChangedFileCount,
+  workspaceChangesDiffPath,
+  workspaceChangesSummaryPath,
+} from '../core/protocol/workspace-changes';
 import {
   ReadingAnchor,
   ReadingAnchorStoreEntry,
@@ -99,7 +124,29 @@ import {
   MuxConnectOptions,
   NativeMuxClient,
 } from '../services/NativeMuxClient';
-import { MuxServerFrame, buildMuxCancel, buildMuxOpen, parseMuxServerFrame } from '../core/protocol/mux';
+import { MuxServerFrame, buildMuxCancel, buildMuxItem, buildMuxOpen, parseMuxServerFrame } from '../core/protocol/mux';
+import {
+  TerminalScreen,
+  TerminalStyleLine,
+  TERMINAL_DEFAULT_BACKGROUND,
+  TERMINAL_DEFAULT_FOREGROUND,
+  createTerminalScreen,
+  terminalResolvedColors,
+} from '../core/terminal/terminal-screen';
+import {
+  TerminalFrame,
+  TerminalInfo,
+  buildTerminalAttachArgs,
+  buildTerminalCloseArgs,
+  buildTerminalCreateArgs,
+  buildTerminalInputResize,
+  buildTerminalInputWrite,
+  buildTerminalListArgs,
+  parseTerminalFrame,
+  parseTerminalInfo,
+  parseTerminalList,
+  terminalInfoWritable,
+} from '../core/terminal/terminal-protocol';
 import {
   APPROVAL_ALLOWED_ONCE,
   APPROVAL_REJECTED,
@@ -442,6 +489,7 @@ import {
   WorkspaceRenameCheck,
   buildWorkspaceCreateArgs,
   buildWorkspaceDeleteArgs,
+  buildWorkspaceInsertBeforeArgs,
   buildWorkspaceRenameArgs,
   canOpenWorkspaceCreate,
   classifyWorkspaceReadback,
@@ -455,6 +503,12 @@ import {
   workspaceRenameInputCheck,
   workspaceTreeIsOfficial,
 } from '../core/workspaces/workspace-admin';
+import {
+  WorkspaceReorderPlan,
+  WorkspaceReorderSlot,
+  planWorkspaceReorder,
+  workspaceReorderTargetIndex,
+} from '../core/workspaces/workspace-reorder';
 
 const DOMAIN: number = 0xD5A0;
 const TAG: string = 'DshRemoteNative';
@@ -493,6 +547,13 @@ interface ConvFollowFrameShape {
 interface ConvFollowValueShape {
   readonly type?: string;
   readonly frame?: ConvFollowFrameShape;
+}
+
+/** Screen band of one Host project group while a sidebar drag is in flight. */
+interface SidebarProjectArea {
+  readonly workspaceId: string;
+  readonly top: number;
+  readonly bottom: number;
 }
 
 /** One in-flight raw image upload, owned by a draft id and origin session. */
@@ -546,6 +607,23 @@ interface UserQuestionsAnswerArgs {
 interface ComposerUnconfirmedCheck {
   readonly sessionId: string;
   readonly at: number;
+}
+
+/** One resolved, ready-to-paint run of terminal text (same SGR style). */
+interface TerminalPaintSpan {
+  readonly text: string;
+  readonly fg: string;
+  readonly bg: string;
+  readonly bold: boolean;
+  readonly italic: boolean;
+  readonly underline: boolean;
+  readonly strikethrough: boolean;
+}
+
+/** One terminal row as plain text plus resolved paint spans. */
+interface TerminalPaintLine {
+  readonly text: string;
+  readonly spans: TerminalPaintSpan[];
 }
 
 const USER_QUESTIONS_PROJECTION_DELAY_MS: number = 300;
@@ -639,9 +717,10 @@ export struct NativeWorkspacePage {
   @State tasksFilter: string = 'all'; // all | active | paused | ended
   @State taskDetailId: string = '';
   private tasksToken: number = 0;
-  // 会话内右侧栏：只读文件浏览 + 当前会话的任务时间线（session 投影 timeline）
+  // 会话内右侧栏：文件浏览、本轮改动、任务时间线与终端
   @State rightPaneOpen: boolean = false;
-  @State rightPaneTab: string = 'files'; // files | tasks
+  @State rightPaneTab: string = 'files'; // files | changes | tasks | terminal
+  @State rightPaneFullscreen: boolean = false;
   @State rightFiles: WorkspaceFileEntry[] = [];
   @State rightFilesPath: string = '';
   @State rightFilesLoading: boolean = false;
@@ -659,9 +738,42 @@ export struct NativeWorkspacePage {
   @State rightFilePreviewLoading: boolean = false;
   @State rightFilePreviewMoreLoading: boolean = false;
   @State rightFilePreviewError: string = '';
+  @State rightFilePreviewReturn: string = 'files'; // files | changes
   @State rightFileNextOffset: number = 1;
   private rightFilesToken: number = 0;
   private rightFilePreviewToken: number = 0;
+  // 对话内「已编辑 N 个文件」与右侧栏改动详情（workspace/changes + HTTP 只读路由）
+  @State changeCards: WorkspaceChangeCard[] = [];
+  private changeCardToken: number = 0;
+  private changeCardRequests: string[] = [];
+  @State rightChangeSeq: number = -1;
+  @State rightChangeFileIndex: number = 0;
+  @State rightChangeDiff: WorkspaceFileDiff | null = null;
+  @State rightChangeDiffLoading: boolean = false;
+  @State rightChangeDiffError: string = '';
+  @State rightChangeDiffMissing: boolean = false;
+  private rightChangeDiffToken: number = 0;
+  // 终端：terminal/* unary RPC + terminal/attach mux stream + 本地 ANSI 屏幕
+  @State termState: string = 'off'; // off | connecting | ready | exited | error
+  @State termId: string = '';
+  @State termTitle: string = '';
+  @State termWritable: boolean = false;
+  @State termLineViews: TerminalPaintLine[] = [];
+  @State termError: string = '';
+  @State termInput: string = '';
+  @State termBusy: boolean = false;
+  @State termMeta: string = '';
+  private termMux: NativeMuxClient | null = null;
+  private termStreamId: string = '';
+  private termSessionId: string = '';
+  private termReplacingId: string = '';
+  private termToken: number = 0;
+  private termSeq: number = 0;
+  private termCols: number = 48;
+  private termRows: number = 24;
+  private termScreen: TerminalScreen | null = null;
+  private termFlushTimer: number = -1;
+  private termScroller: Scroller = new Scroller();
   // 当前会话任务时间线（只读，来自 session/projections 的 timeline 投影）。
   @State timelineTrees: TimelineTree[] = [];
   @State timelineActiveTreeId: string = '';
@@ -789,6 +901,15 @@ export struct NativeWorkspacePage {
   private projectAdminPendingCreated: boolean = false;
   private projectAdminPendingExpectedOrder: string[] = [];
   private projectAdminPendingDelete: boolean = false;
+  // Long-press drag reorder in the Host project tree (pure plan in
+  // workspace-reorder.ts; one workspace/insertBefore write + follow readback).
+  @State projectDragActive: boolean = false;
+  @State projectDragId: string = '';
+  @State projectDragTargetId: string = '';
+  @State projectDragOffsetY: number = 0;
+  private projectDragStartY: number = 0;
+  private projectPanActive: boolean = false;
+  private projectGroupAreas: SidebarProjectArea[] = [];
 
   // P0-04 read-only history (session/events)
   @State historySessionId: string = '';
@@ -1477,6 +1598,10 @@ export struct NativeWorkspacePage {
     this.clearTimelineRefreshTimer();
     this.stopTimelineClock();
     this.timelineToken += 1;
+    this.detachTerminalStream();
+    this.setTerminalKeyboardResize(false);
+    this.changeCardToken += 1;
+    this.rightChangeDiffToken += 1;
     this.stopRemoteEvents();
     this.disposed = true;
     this.attempt += 1;
@@ -1628,6 +1753,14 @@ export struct NativeWorkspacePage {
       if (this.rightPaneOpen) {
         if (this.rightPaneTab === 'tasks') {
           this.loadTimeline();
+        } else if (this.rightPaneTab === 'terminal') {
+          if (this.termState === 'off') {
+            this.openTerminalTab(false);
+          }
+        } else if (this.rightPaneTab === 'changes') {
+          if (this.rightChangeSeq >= 0) {
+            this.retryRightChangeDiff();
+          }
         } else if (!this.rightFilePreviewOpen) {
           this.loadRightFiles(this.rightFilesPath);
         }
@@ -1895,7 +2028,11 @@ export struct NativeWorkspacePage {
     this.closeDrawer();
     if (next !== 'history') {
       this.rightPaneOpen = false;
+      this.rightPaneFullscreen = false;
       this.resetTimelineState();
+      this.resetTerminalSession();
+      this.setTerminalKeyboardResize(false);
+      this.resetChangeCardsForHistoryLoad();
     }
     if (next !== 'history') {
       this.stopConversationFollow();
@@ -1933,8 +2070,24 @@ export struct NativeWorkspacePage {
       return true;
     }
     if (this.rightPaneOpen) {
+      // Back first leaves the expanded ("fullscreen") sidebar view, keeping
+      // the current tab/detail; the next Back then follows the normal
+      // preview -> diff -> sidebar close chain below.
+      if (this.rightPaneFullscreen) {
+        this.exitRightPaneFullscreen();
+        return true;
+      }
       if (this.rightPaneTab === 'files' && this.rightFilePreviewOpen) {
         this.resetRightFilePreview();
+        return true;
+      }
+      if (this.rightPaneTab === 'changes' && this.rightFilePreviewOpen
+        && this.rightFilePreviewReturn === 'changes') {
+        this.resetRightFilePreview();
+        return true;
+      }
+      if (this.rightPaneTab === 'changes' && this.rightChangeSeq >= 0) {
+        this.rightChangeBackToOverview();
         return true;
       }
       if (this.rightPaneTab === 'files' && this.rightFilesPath.length > 0) {
@@ -1991,6 +2144,11 @@ export struct NativeWorkspacePage {
     }
     if (Math.abs(width - this.shellWidth) > 0.5) {
       this.shellWidth = width;
+      if (this.rightPaneOpen && this.rightPaneFullscreen && this.rightPaneTab === 'terminal') {
+        // Keep a fullscreen terminal using the new window width after a
+        // rotation or foldable resize.
+        this.syncTerminalSizeForPane();
+      }
     }
     if (this.drawerOpen && hasFixedSidebar(resolveShellLayout(width))) {
       this.drawerOpen = false;
@@ -2596,12 +2754,26 @@ export struct NativeWorkspacePage {
       this.closeDrawer();
     }
     this.rightPaneOpen = true;
-    this.rightPaneTab = tab === 'tasks' ? 'tasks' : 'files';
+    this.rightPaneFullscreen = false;
+    this.rightPaneTab = tab === 'tasks' || tab === 'changes' || tab === 'terminal' ? tab : 'files';
     if (this.rightPaneTab === 'tasks') {
+      this.detachTerminalStream();
       this.startTimelineClock();
       this.loadTimeline();
-    } else {
+    } else if (this.rightPaneTab === 'changes') {
+      this.detachTerminalStream();
       this.stopTimelineClock();
+      this.ensureRightChangeSelection();
+    } else if (this.rightPaneTab === 'terminal') {
+      this.stopTimelineClock();
+      this.openTerminalTab(false);
+    } else {
+      this.detachTerminalStream();
+      this.stopTimelineClock();
+      if (this.rightFilePreviewOpen && this.rightFilePreviewReturn === 'changes') {
+        this.resetRightFilePreview();
+        this.rightFilePreviewReturn = 'files';
+      }
       this.openRightFilesFresh();
     }
   }
@@ -2616,18 +2788,102 @@ export struct NativeWorkspacePage {
 
   private closeRightPane(): void {
     this.rightPaneOpen = false;
+    this.rightPaneFullscreen = false;
     this.stopTimelineClock();
+    this.detachTerminalStream();
+    this.setTerminalKeyboardResize(false);
+  }
+
+  /** Expand the right sidebar over the whole window, or return it to the side. */
+  private toggleRightPaneFullscreen(): void {
+    if (!this.rightPaneOpen) {
+      return;
+    }
+    this.rightPaneFullscreen = !this.rightPaneFullscreen;
+    this.syncTerminalSizeForPane();
+  }
+
+  /** Leave fullscreen without closing the sidebar; used by both toggle and Back. */
+  private exitRightPaneFullscreen(): void {
+    if (!this.rightPaneFullscreen) {
+      return;
+    }
+    this.rightPaneFullscreen = false;
+    this.syncTerminalSizeForPane();
+  }
+
+  /**
+   * Keep an attached terminal in step with the pane width. Fullscreen exposes
+   * roughly the whole window, while the docked sidebar is only 280-360vp;
+   * the Host PTY is resized so full-width apps and long lines can use it.
+   */
+  private syncTerminalSizeForPane(): void {
+    if (!this.rightPaneOpen || this.rightPaneTab !== 'terminal') {
+      return;
+    }
+    if (this.termState !== 'ready' || this.termMux === null || this.termStreamId.length === 0) {
+      return;
+    }
+    const nextCols: number = this.terminalPreferredCols();
+    if (nextCols === this.termCols || this.termScreen === null) {
+      return;
+    }
+    this.resizeTerminalScreen(nextCols, this.termRows);
+  }
+
+  /** Resize both the local emulator grid and the Host PTY (one input command). */
+  private resizeTerminalScreen(cols: number, rows: number): void {
+    const mux: NativeMuxClient | null = this.termMux;
+    const screen: TerminalScreen | null = this.termScreen;
+    if (mux === null || screen === null || this.termStreamId.length === 0) {
+      return;
+    }
+    const nextCols: number = cols < 2 ? 2 : cols;
+    const nextRows: number = rows < 1 ? 1 : rows;
+    if (nextCols === this.termCols && nextRows === this.termRows) {
+      return;
+    }
+    this.termSeq += 1;
+    const sequence: number = this.termSeq;
+    screen.resize(nextCols, nextRows);
+    this.termCols = nextCols;
+    this.termRows = nextRows;
+    this.flushTerminalNow();
+    mux.send(buildMuxItem(this.termStreamId, buildTerminalInputResize(sequence, nextCols, nextRows)))
+      .then((ok: boolean) => {
+        if (!ok && !this.disposed) {
+          this.showActionToast('终端尺寸调整发送失败；重新打开终端可恢复。');
+        }
+      }).catch(() => {
+        if (!this.disposed) {
+          this.showActionToast('终端尺寸调整发送异常；重新打开终端可恢复。');
+        }
+      });
   }
 
   private switchRightPaneTab(tab: string): void {
-    const next: string = tab === 'tasks' ? 'tasks' : 'files';
+    const next: string = tab === 'tasks' || tab === 'changes' || tab === 'terminal' ? tab : 'files';
     if (this.rightPaneTab === next) {
       return;
+    }
+    if (this.rightPaneTab === 'terminal' && next !== 'terminal') {
+      this.detachTerminalStream();
+      this.setTerminalKeyboardResize(false);
+    }
+    if (next !== 'changes' && this.rightFilePreviewOpen && this.rightFilePreviewReturn === 'changes') {
+      this.resetRightFilePreview();
+      this.rightFilePreviewReturn = 'files';
     }
     this.rightPaneTab = next;
     if (next === 'tasks') {
       this.startTimelineClock();
       this.loadTimeline();
+    } else if (next === 'changes') {
+      this.stopTimelineClock();
+      this.ensureRightChangeSelection();
+    } else if (next === 'terminal') {
+      this.stopTimelineClock();
+      this.openTerminalTab(false);
     } else {
       this.stopTimelineClock();
       if (!this.rightFilesLoaded || this.rightFilesSession !== this.historySessionId) {
@@ -2726,6 +2982,7 @@ export struct NativeWorkspacePage {
       return;
     }
     this.resetRightFilePreview();
+    this.rightFilePreviewReturn = 'files';
     this.rightFilePreviewOpen = true;
     this.rightFilePreviewPath = path;
     if (entry.type !== 'file') {
@@ -2809,6 +3066,1219 @@ export struct NativeWorkspacePage {
       return;
     }
     this.loadRightFilePage(this.rightFilePreviewPath, this.rightFileNextOffset, true);
+  }
+
+  // -------------------------------------------------------------------------
+  // Conversation "已编辑 N 个文件" cards + right-pane change review.
+  // Announcements are `workspace/changes` events in the loaded history window.
+  // Summary/diff are authenticated GET reads from the paired Host; both are
+  // served only while the Host session lives (404 hides the card / marks the
+  // comparison unavailable). No write ever happens here.
+  // -------------------------------------------------------------------------
+
+  private changeCardIndex(seq: number): number {
+    for (let index = 0; index < this.changeCards.length; index++) {
+      if (this.changeCards[index].seq === seq) {
+        return index;
+      }
+    }
+    return -1;
+  }
+
+  private changeCardFor(seq: number): WorkspaceChangeCard | null {
+    const index: number = this.changeCardIndex(seq);
+    return index < 0 ? null : this.changeCards[index];
+  }
+
+  private replaceChangeCard(nextCard: WorkspaceChangeCard): void {
+    const next: WorkspaceChangeCard[] = [];
+    let found: boolean = false;
+    for (let index = 0; index < this.changeCards.length; index++) {
+      if (this.changeCards[index].seq === nextCard.seq) {
+        next.push(nextCard);
+        found = true;
+      } else {
+        next.push(this.changeCards[index]);
+      }
+    }
+    if (found) {
+      this.changeCards = next;
+    }
+  }
+
+  private clearChangeRequest(seq: number): void {
+    const key: string = String(seq);
+    const next: string[] = [];
+    for (let index = 0; index < this.changeCardRequests.length; index++) {
+      if (this.changeCardRequests[index] !== key) {
+        next.push(this.changeCardRequests[index]);
+      }
+    }
+    this.changeCardRequests = next;
+  }
+
+  private resetRightChangeReview(): void {
+    this.rightChangeDiffToken += 1;
+    this.rightChangeSeq = -1;
+    this.rightChangeFileIndex = 0;
+    this.rightChangeDiff = null;
+    this.rightChangeDiffLoading = false;
+    this.rightChangeDiffError = '';
+    this.rightChangeDiffMissing = false;
+  }
+
+  private resetChangeCardsForHistoryLoad(): void {
+    this.changeCardToken += 1;
+    this.changeCards = [];
+    this.changeCardRequests = [];
+    this.resetRightChangeReview();
+    if (this.rightFilePreviewReturn === 'changes' && this.rightFilePreviewOpen) {
+      this.resetRightFilePreview();
+      this.rightFilePreviewReturn = 'files';
+    }
+  }
+
+  /** Merge `workspace/changes` announcements from historyRecords into cards. */
+  private syncChangeCards(): void {
+    const sessionId: string = this.historySessionId;
+    if (this.disposed || this.screen !== 'history' || sessionId.length === 0) {
+      return;
+    }
+    const token: number = this.changeCardToken;
+    const events = extractWorkspaceChangeEvents(this.historyRecords);
+    const next: WorkspaceChangeCard[] = [];
+    let changed: boolean = false;
+    for (let index = 0; index < events.length; index++) {
+      const eventSeq: number = events[index].seq;
+      const eventTurn: number = events[index].turn;
+      let existing: WorkspaceChangeCard | null = null;
+      for (let cardIndex = 0; cardIndex < this.changeCards.length; cardIndex++) {
+        if (this.changeCards[cardIndex].seq === eventSeq) {
+          existing = this.changeCards[cardIndex];
+          break;
+        }
+      }
+      if (existing !== null && existing.sessionId === sessionId) {
+        next.push(existing);
+      } else {
+        next.push({ sessionId: sessionId, seq: eventSeq, turn: eventTurn, status: 'loading' });
+        changed = true;
+      }
+    }
+    let sameOrder: boolean = next.length === this.changeCards.length;
+    if (sameOrder) {
+      for (let index = 0; index < next.length; index++) {
+        if (next[index].seq !== this.changeCards[index].seq) {
+          sameOrder = false;
+          break;
+        }
+      }
+    }
+    if (changed || !sameOrder) {
+      this.changeCards = next;
+    }
+    // One summary read per announcing event. Retry removes the seq from
+    // changeCardRequests and syncs again. A 404 remains `missing` so a later
+    // follow tick cannot re-request it in a loop.
+    for (let index = 0; index < this.changeCards.length; index++) {
+      const card: WorkspaceChangeCard = this.changeCards[index];
+      if (card.status !== 'loading') {
+        continue;
+      }
+      const key: string = String(card.seq);
+      if (this.changeCardRequests.includes(key)) {
+        continue;
+      }
+      this.changeCardRequests.push(key);
+      this.requestChangeSummary(token, sessionId, card.seq);
+    }
+  }
+
+  private describeAuthenticatedReadFailure(result: NativeHttpResult): string {
+    if (!result.ok) {
+      return result.status > 0
+        ? `读取改动失败（HTTP ${result.status}），请稍后重试。`
+        : '无法连接 Host，读取改动失败；请确认电脑端仍在运行。';
+    }
+    if (result.status === 401 || result.status === 403) {
+      return '配对凭据可能已失效；请重新配对后再试。';
+    }
+    if (result.status === 404) {
+      return 'Host 已不再提供这份改动记录（会话可能已结束或记录已过期）。';
+    }
+    if (result.status >= 300 && result.status < 400) {
+      return 'Host 返回了重定向；为保护凭据，客户端不跟随重定向。';
+    }
+    if (result.status !== 200) {
+      return `读取改动失败（HTTP ${result.status}）。`;
+    }
+    return '';
+  }
+
+  private requestChangeSummary(token: number, sessionId: string, seq: number): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    const path: string = workspaceChangesSummaryPath(sessionId, seq);
+    if (sdk === null || path.length === 0) {
+      this.clearChangeRequest(seq);
+      const current: WorkspaceChangeCard | null = this.changeCardFor(seq);
+      if (current !== null) {
+        this.replaceChangeCard({
+          sessionId: current.sessionId, seq: current.seq, turn: current.turn,
+          status: 'error', error: '尚未连接 Host 或改动坐标无效。',
+        });
+      }
+      return;
+    }
+    sdk.getAuthenticated(path, 12000).then((result: NativeHttpResult) => {
+      if (this.disposed || token !== this.changeCardToken || this.historySessionId !== sessionId) {
+        return;
+      }
+      this.clearChangeRequest(seq);
+      const current: WorkspaceChangeCard | null = this.changeCardFor(seq);
+      if (current === null) {
+        return;
+      }
+      if (result.status === 404) {
+        this.replaceChangeCard({
+          sessionId: current.sessionId, seq: current.seq, turn: current.turn, status: 'missing',
+        });
+        if (this.rightChangeSeq === seq) {
+          this.resetRightChangeReview();
+        }
+        return;
+      }
+      if (!result.ok || result.status !== 200) {
+        const message: string = this.describeAuthenticatedReadFailure(result);
+        this.replaceChangeCard({
+          sessionId: current.sessionId, seq: current.seq, turn: current.turn,
+          status: 'error', error: message.length > 0 ? message : '读取改动摘要失败。',
+        });
+        hilog.info(DOMAIN, TAG, 'native changes summary failed: seq=%{public}d status=%{public}d ok=%{public}s',
+          seq, result.status, result.ok ? 'true' : 'false');
+        return;
+      }
+      let raw: Object | null = null;
+      try {
+        raw = JSON.parse(result.body) as Object;
+      } catch (error) {
+        raw = null;
+      }
+      const summary: WorkspaceChangesSummary | null = parseWorkspaceChangesSummary(raw);
+      if (summary === null) {
+        this.replaceChangeCard({
+          sessionId: current.sessionId, seq: current.seq, turn: current.turn,
+          status: 'error', error: '改动摘要返回了不符合协议的数据，请稍后重试。',
+        });
+        return;
+      }
+      this.replaceChangeCard({
+        sessionId: current.sessionId, seq: current.seq, turn: current.turn,
+        status: 'ready', summary: summary,
+      });
+      hilog.info(DOMAIN, TAG, 'native changes summary ready: seq=%{public}d files=%{public}d',
+        seq, summary.files.length);
+    }).catch(() => {
+      if (this.disposed || token !== this.changeCardToken || this.historySessionId !== sessionId) {
+        return;
+      }
+      this.clearChangeRequest(seq);
+      const current: WorkspaceChangeCard | null = this.changeCardFor(seq);
+      if (current !== null) {
+        this.replaceChangeCard({
+          sessionId: current.sessionId, seq: current.seq, turn: current.turn,
+          status: 'error', error: '读取改动摘要时出现未预期的异常，已停止。',
+        });
+      }
+    });
+  }
+
+  private retryChangeCard(seq: number): void {
+    const current: WorkspaceChangeCard | null = this.changeCardFor(seq);
+    if (current === null || current.status === 'loading') {
+      return;
+    }
+    this.clearChangeRequest(seq);
+    this.replaceChangeCard({
+      sessionId: current.sessionId, seq: current.seq, turn: current.turn, status: 'loading',
+    });
+    this.syncChangeCards();
+  }
+
+  private rightChangeCard(): WorkspaceChangeCard | null {
+    return this.rightChangeSeq < 0 ? null : this.changeCardFor(this.rightChangeSeq);
+  }
+
+  private ensureRightChangeSelection(): void {
+    const card: WorkspaceChangeCard | null = this.rightChangeCard();
+    if (card !== null && card.status === 'ready' && card.summary !== undefined
+      && this.rightChangeFileIndex >= 0 && this.rightChangeFileIndex < card.summary.files.length) {
+      if (this.rightChangeDiff === null && !this.rightChangeDiffLoading && !this.rightChangeDiffMissing
+        && this.rightChangeDiffError.length === 0) {
+        this.loadChangeDiff(card.seq, this.rightChangeFileIndex);
+      }
+      return;
+    }
+    this.resetRightChangeReview();
+    if (this.rightFilePreviewOpen && this.rightFilePreviewReturn === 'changes') {
+      this.resetRightFilePreview();
+    }
+  }
+
+  private openChangeReview(seq: number, fileIndex: number): void {
+    if (this.screen !== 'history' || this.historySessionId.length === 0) {
+      return;
+    }
+    const card: WorkspaceChangeCard | null = this.changeCardFor(seq);
+    if (card === null || card.status !== 'ready' || card.summary === undefined) {
+      return;
+    }
+    const files: WorkspaceChangedFile[] = card.summary.files;
+    if (files.length === 0) {
+      return;
+    }
+    const safeIndex: number = fileIndex >= 0 && fileIndex < files.length ? fileIndex : 0;
+    this.rightPaneOpen = true;
+    this.detachTerminalStream();
+    this.stopTimelineClock();
+    this.rightPaneTab = 'changes';
+    if (this.rightFilePreviewOpen) {
+      this.resetRightFilePreview();
+      this.rightFilePreviewReturn = 'files';
+    }
+    this.rightChangeSeq = seq;
+    this.loadChangeDiff(seq, safeIndex);
+  }
+
+  private loadChangeDiff(seq: number, fileIndex: number): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    const sessionId: string = this.historySessionId;
+    const card: WorkspaceChangeCard | null = this.changeCardFor(seq);
+    this.rightChangeDiffToken += 1;
+    const token: number = this.rightChangeDiffToken;
+    this.rightChangeSeq = seq;
+    this.rightChangeFileIndex = fileIndex;
+    this.rightChangeDiff = null;
+    this.rightChangeDiffError = '';
+    this.rightChangeDiffMissing = false;
+    if (sdk === null || this.disposed || sessionId.length === 0 || card === null
+      || card.status !== 'ready' || card.summary === undefined
+      || fileIndex < 0 || fileIndex >= card.summary.files.length) {
+      this.rightChangeDiffLoading = false;
+      this.rightChangeDiffMissing = true;
+      this.rightChangeDiffError = '这份改动记录已不可用（会话可能已结束或记录已过期）。';
+      return;
+    }
+    const path: string = workspaceChangesDiffPath(sessionId, seq, fileIndex);
+    if (path.length === 0) {
+      this.rightChangeDiffLoading = false;
+      this.rightChangeDiffMissing = true;
+      this.rightChangeDiffError = '改动坐标无效。';
+      return;
+    }
+    this.rightChangeDiffLoading = true;
+    sdk.getAuthenticated(path, 15000).then((result: NativeHttpResult) => {
+      if (this.disposed || token !== this.rightChangeDiffToken || this.historySessionId !== sessionId) {
+        return;
+      }
+      this.rightChangeDiffLoading = false;
+      if (result.status === 404) {
+        this.rightChangeDiffMissing = true;
+        this.rightChangeDiffError = '这份文件改动已不可用（会话可能已结束或记录已过期）。';
+        return;
+      }
+      if (!result.ok || result.status !== 200) {
+        const message: string = this.describeAuthenticatedReadFailure(result);
+        this.rightChangeDiffError = message.length > 0 ? message : '读取改动详情失败。';
+        return;
+      }
+      let raw: Object | null = null;
+      try {
+        raw = JSON.parse(result.body) as Object;
+      } catch (error) {
+        raw = null;
+      }
+      const diff: WorkspaceFileDiff | null = parseWorkspaceFileDiff(raw);
+      if (diff === null) {
+        this.rightChangeDiffError = '改动详情返回了不符合协议的数据，请重试。';
+        return;
+      }
+      this.rightChangeDiff = diff;
+    }).catch(() => {
+      if (this.disposed || token !== this.rightChangeDiffToken || this.historySessionId !== sessionId) {
+        return;
+      }
+      this.rightChangeDiffLoading = false;
+      this.rightChangeDiffError = '读取改动详情时出现未预期的异常，已停止。';
+    });
+  }
+
+  private retryRightChangeDiff(): void {
+    if (this.rightChangeSeq < 0 || this.rightChangeDiffLoading) {
+      return;
+    }
+    this.loadChangeDiff(this.rightChangeSeq, this.rightChangeFileIndex);
+  }
+
+  private rightChangeBackToOverview(): void {
+    this.rightChangeDiffToken += 1;
+    this.rightChangeSeq = -1;
+    this.rightChangeFileIndex = 0;
+    this.rightChangeDiff = null;
+    this.rightChangeDiffLoading = false;
+    this.rightChangeDiffError = '';
+    this.rightChangeDiffMissing = false;
+    if (this.rightFilePreviewOpen && this.rightFilePreviewReturn === 'changes') {
+      this.resetRightFilePreview();
+      this.rightFilePreviewReturn = 'files';
+    }
+  }
+
+  private rightChangeSelectFile(fileIndex: number): void {
+    if (this.rightChangeSeq < 0) {
+      return;
+    }
+    const card: WorkspaceChangeCard | null = this.rightChangeCard();
+    if (card === null || card.summary === undefined || fileIndex < 0 || fileIndex >= card.summary.files.length) {
+      return;
+    }
+    if (this.rightFilePreviewOpen && this.rightFilePreviewReturn === 'changes') {
+      this.resetRightFilePreview();
+    }
+    this.loadChangeDiff(card.seq, fileIndex);
+  }
+
+  private canPreviewDiffFile(): boolean {
+    const diff: WorkspaceFileDiff | null = this.rightChangeDiff;
+    return diff !== null && diff.kind === 'text' && diff.after !== false;
+  }
+
+  private openRightChangePreview(): void {
+    const diff: WorkspaceFileDiff | null = this.rightChangeDiff;
+    if (diff === null || diff.kind !== 'text' || diff.after === false) {
+      return;
+    }
+    this.resetRightFilePreview();
+    this.rightFilePreviewReturn = 'changes';
+    this.rightFilePreviewOpen = true;
+    this.rightFilePreviewPath = diff.path;
+    this.rightFilePreviewLoading = true;
+    this.loadRightFilePage(diff.path, 1, false);
+  }
+
+  private rightChangeCardsForList(): WorkspaceChangeCard[] {
+    const out: WorkspaceChangeCard[] = [];
+    for (let index = 0; index < this.changeCards.length; index++) {
+      const card: WorkspaceChangeCard = this.changeCards[index];
+      if (card.status === 'missing') {
+        continue;
+      }
+      if (card.status === 'ready' && (card.summary === undefined || card.summary.files.length === 0)) {
+        continue;
+      }
+      out.push(card);
+    }
+    return out;
+  }
+
+  private rightChangeOverviewKey(card: WorkspaceChangeCard): string {
+    const summary: WorkspaceChangesSummary | undefined = card.summary;
+    const fingerprint: string = summary === undefined
+      ? ''
+      : String(summary.files.length) + ':' + String(summary.total) + ':' + String(summary.added) + ':' + String(summary.deleted);
+    return String(card.seq) + ':' + card.status + ':' + String(card.turn) + ':' + fingerprint + ':'
+      + (card.error === undefined ? '' : card.error);
+  }
+
+  private rightChangeCurrentFileLabel(): string {
+    const card: WorkspaceChangeCard | null = this.rightChangeCard();
+    if (card === null || card.summary === undefined) {
+      return '';
+    }
+    const files: WorkspaceChangedFile[] = card.summary.files;
+    if (this.rightChangeFileIndex < 0 || this.rightChangeFileIndex >= files.length) {
+      return '';
+    }
+    return files[this.rightChangeFileIndex].display;
+  }
+
+  private rightChangeOverviewDetail(card: WorkspaceChangeCard): string {
+    if (card.status !== 'ready' || card.summary === undefined) {
+      return '';
+    }
+    const files: WorkspaceChangedFile[] = card.summary.files;
+    if (files.length === 0) {
+      return '';
+    }
+    if (files.length === 1) {
+      return files[0].display;
+    }
+    return files[0].display + ' 等 ' + String(files.length) + ' 个文件';
+  }
+
+  private rightChangeFileCountText(card: WorkspaceChangeCard): string {
+    if (card.status !== 'ready' || card.summary === undefined) {
+      return '';
+    }
+    const summary: WorkspaceChangesSummary = card.summary;
+    const listed: number = summary.files.length;
+    return '已编辑 ' + String(workspaceChangedFileCount(summary)) + ' 个文件'
+      + (listed < summary.total ? '（列出 ' + String(listed) + ' 个）' : '');
+  }
+
+  private rightChangeCardFiles(card: WorkspaceChangeCard): WorkspaceChangedFile[] {
+    if (card.status !== 'ready' || card.summary === undefined) {
+      return [];
+    }
+    return card.summary.files;
+  }
+
+  private rightChangeShortName(file: WorkspaceChangedFile): string {
+    const path: string = file.display.length > 0 ? file.display : file.path;
+    const slash: number = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+    return slash >= 0 && slash + 1 < path.length ? path.substring(slash + 1) : path;
+  }
+
+  private rightChangeSummary(): WorkspaceChangesSummary | null {
+    const card: WorkspaceChangeCard | null = this.rightChangeCard();
+    if (card === null || card.status !== 'ready' || card.summary === undefined) {
+      return null;
+    }
+    return card.summary;
+  }
+
+  private rightChangeFiles(): WorkspaceChangedFile[] {
+    const summary: WorkspaceChangesSummary | null = this.rightChangeSummary();
+    return summary === null ? [] : summary.files;
+  }
+
+  private rightChangeDetailTitle(): string {
+    const summary: WorkspaceChangesSummary | null = this.rightChangeSummary();
+    if (summary === null) {
+      return '';
+    }
+    return '第 ' + String(summary.turn) + ' 轮改动 · 已编辑 ' + String(summary.total) + ' 个文件';
+  }
+
+  private rightChangeDiffKind(): string {
+    return this.rightChangeDiff === null ? '' : this.rightChangeDiff.kind;
+  }
+
+  private rightChangeDiffTitle(): string {
+    return this.rightChangeDiff === null ? '' : diffTitle(this.rightChangeDiff);
+  }
+
+  private rightChangeDiffNote(): string {
+    return this.rightChangeDiff === null ? '' : diffNote(this.rightChangeDiff);
+  }
+
+  private rightChangeDiffCoarseNote(): string {
+    return this.rightChangeDiff === null ? '' : diffCoarseNote(this.rightChangeDiff);
+  }
+
+  private rightChangeDiffHunks(): WorkspaceDiffHunk[] {
+    if (this.rightChangeDiff === null || this.rightChangeDiff.hunks === undefined) {
+      return [];
+    }
+    return this.rightChangeDiff.hunks;
+  }
+
+  private rightChangeDiffFile(): WorkspaceChangedFile | null {
+    const files: WorkspaceChangedFile[] = this.rightChangeFiles();
+    if (this.rightChangeFileIndex < 0 || this.rightChangeFileIndex >= files.length) {
+      return null;
+    }
+    return files[this.rightChangeFileIndex];
+  }
+
+  private rightChangeDiffIsText(): boolean {
+    return this.rightChangeDiff !== null && this.rightChangeDiff.kind === 'text';
+  }
+
+  private rightChangeDiffFileDeleted(): boolean {
+    return this.rightChangeDiff !== null && this.rightChangeDiff.after === false;
+  }
+
+  private rightChangeDiffAddedText(): string {
+    const file: WorkspaceChangedFile | null = this.rightChangeDiffFile();
+    return file === null ? '' : addedCountLabel(file.added);
+  }
+
+  private rightChangeDiffDeletedText(): string {
+    const file: WorkspaceChangedFile | null = this.rightChangeDiffFile();
+    return file === null ? '' : deletedCountLabel(file.deleted);
+  }
+
+  // -------------------------------------------------------------------------
+  // Right-pane terminal: terminal/* unary RPC + one terminal/attach mux stream.
+  // The Host PTY is driven through a local ANSI screen model (no WebView).
+  // Leaving the terminal tab / closing the pane only detaches the mux stream;
+  // the Host terminal keeps running and is reattached from termId on reopen.
+  // "新建" closes the current terminal then creates a fresh one; "关闭" closes
+  // the Host terminal explicitly.
+  // -------------------------------------------------------------------------
+
+  /**
+   * The app defaults to KeyboardAvoidMode.OFFSET so the conversation composer
+   * keeps its place above the keyboard. OFFSET pans the whole window, which
+   * hides the sidebar header and the top terminal rows while the terminal
+   * input is focused. RESIZE is the right model for this panel: the overlay
+   * keeps its header, the screen shrinks to the remaining rows, and the input
+   * stays visible. Restore the app-wide OFFSET mode on blur / leave.
+   */
+  private setTerminalKeyboardResize(active: boolean): void {
+    try {
+      this.getUIContext().setKeyboardAvoidMode(active ? KeyboardAvoidMode.RESIZE : KeyboardAvoidMode.OFFSET);
+    } catch (error) {
+      hilog.warn(DOMAIN, TAG, 'terminal keyboard avoid mode switch skipped');
+    }
+  }
+
+  private terminalPreferredCols(): number {
+    // The docked sidebar is narrow; fullscreen uses the whole window width.
+    const paneWidth: number = this.rightPaneFullscreen ? this.shellWidth : this.rightSidebarWidth();
+    const usable: number = Math.max(160, paneWidth - 44);
+    const cols: number = Math.floor(usable / 6.2);
+    const maxCols: number = this.rightPaneFullscreen ? 120 : 58;
+    return cols < 32 ? 32 : (cols > maxCols ? maxCols : cols);
+  }
+
+  private terminalStatusText(): string {
+    if (this.termState === 'connecting') {
+      return '正在连接…';
+    }
+    if (this.termState === 'ready') {
+      return this.termWritable ? '可输入' : '只读';
+    }
+    if (this.termState === 'exited') {
+      return '已结束';
+    }
+    if (this.termState === 'error') {
+      return '连接失败';
+    }
+    return '未连接';
+  }
+
+  private terminalHintText(): string {
+    if (this.termState === 'connecting') {
+      return '正在打开当前会话的 Host Shell…';
+    }
+    if (this.termState === 'exited') {
+      return '终端进程已结束。可点「新建」重新打开；已结束的终端只保留最后一次画面。';
+    }
+    if (this.termState === 'error') {
+      return this.termError.length > 0 ? this.termError : '终端暂时不可用。';
+    }
+    if (this.termState === 'ready' && !this.termWritable) {
+      return '这个终端当前只读（可能由 Agent 控制或正在等待输入）；可点「新建」开启自己的终端。';
+    }
+    return '';
+  }
+
+  private applyTerminalInfo(info: TerminalInfo, writable: boolean): void {
+    this.termId = info.id;
+    this.termTitle = info.title.length > 0 ? info.title
+      : (info.shell.name.length > 0 ? info.shell.name : '终端');
+    this.termCols = info.cols;
+    this.termRows = info.rows;
+    const stateLabel: string = info.state === 'running' ? '运行中'
+      : (info.state === 'exited' ? '已结束' : '失败');
+    let meta: string = (info.shell.name.length > 0 ? info.shell.name : 'shell') + ' · '
+      + String(info.cols) + '×' + String(info.rows) + ' · ' + stateLabel;
+    if (info.exitCode !== null) {
+      meta += ' · exit ' + String(info.exitCode);
+    }
+    if (info.cwd.length > 0) {
+      meta += ' · ' + info.cwd;
+    }
+    this.termMeta = meta;
+    this.termWritable = terminalInfoWritable(info, writable);
+  }
+
+  private clearTerminalFlush(): void {
+    if (this.termFlushTimer !== -1) {
+      clearTimeout(this.termFlushTimer);
+      this.termFlushTimer = -1;
+    }
+  }
+
+  /** Resolve one emulated screen row into ArkUI-ready coloured spans. */
+  private paintTerminalLine(line: TerminalStyleLine): TerminalPaintLine {
+    const spans: TerminalPaintSpan[] = [];
+    for (let index = 0; index < line.spans.length; index++) {
+      const span = line.spans[index];
+      const colors = terminalResolvedColors(span.style);
+      spans.push({
+        text: span.text,
+        fg: colors.fg,
+        bg: colors.bg,
+        bold: span.style.bold,
+        italic: span.style.italic,
+        underline: span.style.underline,
+        strikethrough: span.style.strikethrough,
+      });
+    }
+    return { text: line.text, spans: spans };
+  }
+
+  /** A plain (unstyled) terminal message, e.g. the "already exited" hint. */
+  private plainTerminalLine(text: string): TerminalPaintLine {
+    if (text.length === 0) {
+      return { text: '', spans: [] };
+    }
+    return {
+      text: text,
+      spans: [{
+        text: text,
+        fg: TERMINAL_DEFAULT_FOREGROUND,
+        bg: TERMINAL_DEFAULT_BACKGROUND,
+        bold: false,
+        italic: false,
+        underline: false,
+        strikethrough: false,
+      }],
+    };
+  }
+
+  /**
+   * ForEach identity for a painted terminal row. It includes every span's
+   * resolved colours and attributes so a same-text repaint (for example a
+   * prompt switching colour) is not skipped as an unchanged item.
+   */
+  private terminalPaintLineKey(line: TerminalPaintLine, index: number): string {
+    let key: string = String(index) + ':' + line.text + ':' + String(line.spans.length);
+    for (let spanIndex = 0; spanIndex < line.spans.length; spanIndex++) {
+      const span: TerminalPaintSpan = line.spans[spanIndex];
+      key += ':' + span.fg + span.bg + (span.bold ? 'b' : '') + (span.italic ? 'i' : '')
+        + (span.underline ? 'u' : '') + (span.strikethrough ? 's' : '');
+    }
+    return key;
+  }
+
+  private flushTerminalNow(): void {
+    const screen: TerminalScreen | null = this.termScreen;
+    if (screen === null) {
+      return;
+    }
+    const all: TerminalStyleLine[] = screen.allStyledLines();
+    // The emulated screen always has `rows` visible lines; most of them are
+    // trailing blanks. When the keyboard is open the Scroll viewport is only
+    // a few rows tall, so scrolling to the very bottom of all rows would show
+    // blank padding instead of the prompt/cursor line. Render only up to the
+    // last used row (or the cursor row when it sits on a fresh line).
+    let usedEnd: number = all.length;
+    while (usedEnd > 1 && all[usedEnd - 1].text.length === 0) {
+      usedEnd -= 1;
+    }
+    const cursorIndex: number = screen.scrollbackCount() + screen.cursor.row;
+    if (cursorIndex + 1 > usedEnd) {
+      usedEnd = Math.min(all.length, cursorIndex + 1);
+    }
+    const maxLines: number = 400;
+    const start: number = usedEnd > maxLines ? usedEnd - maxLines : 0;
+    const painted: TerminalPaintLine[] = [];
+    for (let index = start; index < usedEnd; index++) {
+      painted.push(this.paintTerminalLine(all[index]));
+    }
+    this.termLineViews = painted;
+    if (this.rightPaneOpen && this.rightPaneTab === 'terminal') {
+      setTimeout(() => {
+        if (!this.disposed && this.rightPaneOpen && this.rightPaneTab === 'terminal') {
+          try {
+            this.termScroller.scrollEdge(Edge.Bottom);
+          } catch (error) {
+            // The Scroll may not be bound yet (first render); safe to ignore.
+          }
+        }
+      }, 0);
+    }
+  }
+
+  private scheduleTerminalFlush(): void {
+    if (this.termFlushTimer !== -1) {
+      return;
+    }
+    this.termFlushTimer = setTimeout(() => {
+      this.termFlushTimer = -1;
+      if (!this.disposed) {
+        this.flushTerminalNow();
+      }
+    }, 45);
+  }
+
+  /**
+   * The keyboard resize animation changes the terminal viewport; scrolling
+   * once it settles keeps the prompt/cursor row visible even when no new
+   * output arrives (for example right after focusing a freshly opened tab).
+   */
+  private scrollTerminalToBottomSoon(): void {
+    setTimeout(() => {
+      if (!this.disposed && this.rightPaneOpen && this.rightPaneTab === 'terminal') {
+        try {
+          this.termScroller.scrollEdge(Edge.Bottom);
+        } catch (error) {
+          // The Scroll may not be bound yet; safe to ignore.
+        }
+      }
+    }, 350);
+  }
+
+  private failTerminal(message: string): void {
+    this.clearTerminalFlush();
+    this.termState = 'error';
+    this.termBusy = false;
+    this.termWritable = false;
+    this.termError = message;
+    this.termMeta = '终端不可用';
+  }
+
+  private disposeTerminalMux(): void {
+    const mux: NativeMuxClient | null = this.termMux;
+    this.termMux = null;
+    this.termStreamId = '';
+    if (mux !== null) {
+      mux.dispose('native-terminal-detach').catch(() => {});
+    }
+  }
+
+  /** Stop the attach stream without closing the Host terminal process. */
+  private detachTerminalStream(): void {
+    this.termToken += 1;
+    this.disposeTerminalMux();
+    this.clearTerminalFlush();
+    this.termBusy = false;
+    this.termWritable = false;
+    if (this.termState === 'ready' || this.termState === 'connecting') {
+      this.termState = 'off';
+    }
+  }
+
+  private resetTerminalSession(): void {
+    this.detachTerminalStream();
+    this.termSessionId = '';
+    this.termReplacingId = '';
+    this.termId = '';
+    this.termTitle = '';
+    this.termWritable = false;
+    this.termLineViews = [];
+    this.termError = '';
+    this.termInput = '';
+    this.termBusy = false;
+    this.termMeta = '';
+    this.termSeq = 0;
+    this.termScreen = null;
+    this.termState = 'off';
+  }
+
+  private openTerminalTab(reset: boolean): void {
+    if (this.screen !== 'history' || this.historySessionId.length === 0) {
+      return;
+    }
+    if (this.termSessionId !== this.historySessionId) {
+      this.resetTerminalSession();
+    }
+    if (this.termSessionId.length === 0) {
+      this.termSessionId = this.historySessionId;
+    }
+    if (reset) {
+      this.newTerminal();
+      return;
+    }
+    if (this.termState === 'connecting' || this.termState === 'ready'
+      || this.termState === 'exited' || this.termState === 'error') {
+      return;
+    }
+    if (this.termId.length > 0) {
+      this.attachTerminal();
+      return;
+    }
+    this.startNewTerminal();
+  }
+
+  private startNewTerminal(): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    const sessionId: string = this.historySessionId;
+    this.termToken += 1;
+    const token: number = this.termToken;
+    this.disposeTerminalMux();
+    this.clearTerminalFlush();
+    this.termState = 'connecting';
+    this.termError = '';
+    this.termWritable = false;
+    this.termBusy = true;
+    this.termId = '';
+    this.termTitle = '';
+    this.termLineViews = [];
+    this.termInput = '';
+    this.termSeq = 0;
+    this.termScreen = null;
+    this.termMeta = '正在准备终端…';
+    if (sdk === null || this.disposed || sessionId.length === 0) {
+      this.failTerminal('尚未连接 Host，无法打开终端。');
+      return;
+    }
+    this.termSessionId = sessionId;
+    this.termCols = this.terminalPreferredCols();
+    this.termRows = 24;
+    // Reuse a running user terminal of this session when one exists (for
+    // example after the page/process was reopened); otherwise create one.
+    sdk.call('terminal/list', buildTerminalListArgs(sessionId), 12000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.termToken || this.termSessionId !== sessionId) {
+        return;
+      }
+      if (outcome.ok) {
+        const list: TerminalInfo[] | null = parseTerminalList(outcome.value);
+        if (list !== null) {
+          let reuse: TerminalInfo | null = null;
+          for (let index = 0; index < list.length; index++) {
+            if (list[index].state === 'running' && list[index].origin === 'user'
+              && list[index].id !== this.termReplacingId) {
+              reuse = list[index];
+              break;
+            }
+          }
+          if (reuse !== null) {
+            this.applyTerminalInfo(reuse, true);
+            this.attachTerminal();
+            return;
+          }
+        }
+      }
+      this.createTerminalForTab(token, sessionId);
+    }).catch(() => {
+      if (this.disposed || token !== this.termToken || this.termSessionId !== sessionId) {
+        return;
+      }
+      this.createTerminalForTab(token, sessionId);
+    });
+  }
+
+  private createTerminalForTab(token: number, sessionId: string): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    if (sdk === null || this.disposed || token !== this.termToken || sessionId !== this.termSessionId) {
+      return;
+    }
+    this.termMeta = '正在创建终端…';
+    const id: string = 'native-' + util.generateRandomUUID(false);
+    const args = buildTerminalCreateArgs(sessionId, id, this.termCols, this.termRows);
+    sdk.call('terminal/create', args, 15000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.termToken || sessionId !== this.termSessionId) {
+        return;
+      }
+      if (!outcome.ok) {
+        this.failTerminal('创建终端失败：' + outcome.message);
+        return;
+      }
+      const info: TerminalInfo | null = parseTerminalInfo(outcome.value);
+      if (info === null) {
+        this.failTerminal('终端创建返回了不符合协议的数据。');
+        return;
+      }
+      this.applyTerminalInfo(info, false);
+      if (info.state === 'running') {
+        this.attachTerminal();
+        return;
+      }
+      this.termState = info.state === 'exited' ? 'exited' : 'error';
+      this.termBusy = false;
+      this.termWritable = false;
+      this.termError = info.error.length > 0 ? info.error : '';
+      this.termLineViews = [this.plainTerminalLine('（终端已结束，没有可显示的初始画面）')];
+    }).catch(() => {
+      if (this.disposed || token !== this.termToken || sessionId !== this.termSessionId) {
+        return;
+      }
+      this.failTerminal('创建终端时出现未预期的异常，请重试。');
+    });
+  }
+
+  private attachTerminal(): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    const sessionId: string = this.termSessionId;
+    const id: string = this.termId;
+    this.termToken += 1;
+    const token: number = this.termToken;
+    this.disposeTerminalMux();
+    this.clearTerminalFlush();
+    if (sdk === null || this.disposed || sessionId.length === 0 || id.length === 0) {
+      this.failTerminal('尚未连接 Host 或终端 ID 缺失。');
+      return;
+    }
+    this.termState = 'connecting';
+    this.termError = '';
+    this.termWritable = false;
+    this.termBusy = true;
+    this.termSeq = 0;
+    this.termInput = '';
+    this.termMeta = '正在连接终端…';
+    if (this.termCols < 2) {
+      this.termCols = this.terminalPreferredCols();
+    }
+    if (this.termRows < 1) {
+      this.termRows = 24;
+    }
+    this.termScreen = createTerminalScreen(this.termCols, this.termRows, { scrollback: 1000 });
+    this.termLineViews = [];
+    const mux: NativeMuxClient = new NativeMuxClient(this.origin);
+    this.termMux = mux;
+    const streamId: string = 'term-' + token.toString(36) + '-' + Date.now().toString(36);
+    this.termStreamId = streamId;
+    const callbacks: MuxCallbacks = {
+      onOpen: () => {
+        if (this.disposed || token !== this.termToken || this.termMux !== mux) {
+          return;
+        }
+        const text: string = buildMuxOpen(streamId, 'terminal/attach', buildTerminalAttachArgs(sessionId, id));
+        mux.send(text).then((ok: boolean) => {
+          if (this.disposed || token !== this.termToken || this.termMux !== mux) {
+            return;
+          }
+          if (!ok) {
+            this.failTerminal('terminal/attach 打开失败。');
+          }
+        }).catch(() => {
+          if (this.disposed || token !== this.termToken || this.termMux !== mux) {
+            return;
+          }
+          this.failTerminal('terminal/attach 打开异常。');
+        });
+      },
+      onHeaders: () => {
+        // WebSocket response headers are transport details only.
+      },
+      onText: (text: string) => {
+        this.handleTerminalMuxText(text, token, streamId, mux);
+      },
+      onBinary: () => {
+        // terminal/attach values are text JSON frames.
+      },
+      onClosed: (code: number, reason: string) => {
+        if (this.disposed || token !== this.termToken || this.termMux !== mux) {
+          return;
+        }
+        this.termMux = null;
+        this.termStreamId = '';
+        this.termBusy = false;
+        this.termWritable = false;
+        this.flushTerminalNow();
+        if (this.termState === 'connecting') {
+          this.failTerminal('终端通道已关闭（' + String(code) + '）。');
+        } else if (this.termState === 'ready') {
+          this.termState = 'exited';
+        }
+      },
+      onError: (code: number, data: string, message: string) => {
+        if (this.disposed || token !== this.termToken || this.termMux !== mux) {
+          return;
+        }
+        this.failTerminal('终端通道错误：' + (message.length > 0 ? message : '连接失败'));
+      },
+      onTimeout: (phase: string) => {
+        if (this.disposed || token !== this.termToken || this.termMux !== mux) {
+          return;
+        }
+        this.failTerminal('终端连接超时（' + phase + '）。');
+      },
+    };
+    mux.connect(callbacks, { cookie: true, originPort: true }).then((accepted: boolean) => {
+      if (!accepted && !this.disposed && token === this.termToken && this.termMux === mux) {
+        this.failTerminal('无法连接终端通道。');
+      }
+    }).catch(() => {
+      if (!this.disposed && token === this.termToken && this.termMux === mux) {
+        this.failTerminal('终端通道连接异常。');
+      }
+    });
+  }
+
+  private handleTerminalMuxText(text: string, token: number, streamId: string, mux: NativeMuxClient): void {
+    if (this.disposed || token !== this.termToken || this.termMux !== mux || this.termStreamId !== streamId) {
+      return;
+    }
+    const parsed = parseMuxServerFrame(text);
+    if (!parsed.ok || parsed.frame === null) {
+      return;
+    }
+    const frame: MuxServerFrame = parsed.frame;
+    if (frame.streamId !== streamId) {
+      return;
+    }
+    if (frame.type === 'error') {
+      const code: string = frame.error === null ? 'error' : frame.error.code;
+      this.failTerminal('终端连接错误：' + code);
+      return;
+    }
+    if (frame.type === 'end') {
+      this.flushTerminalNow();
+      this.termBusy = false;
+      this.termWritable = false;
+      if (this.termState === 'connecting') {
+        this.failTerminal('终端连接在打开时结束。');
+      } else if (this.termState === 'ready') {
+        this.termState = 'exited';
+      }
+      return;
+    }
+    if (frame.type !== 'item' || frame.value === null) {
+      return;
+    }
+    const termFrame: TerminalFrame | null = parseTerminalFrame(frame.value);
+    if (termFrame === null) {
+      return;
+    }
+    if (termFrame.type === 'snapshot') {
+      this.termCols = termFrame.info.cols;
+      this.termRows = termFrame.info.rows;
+      this.applyTerminalInfo(termFrame.info, termFrame.writable);
+      this.termScreen = createTerminalScreen(termFrame.info.cols, termFrame.info.rows, { scrollback: 1000 });
+      this.termSeq = 0;
+      this.termScreen.feed(termFrame.screen);
+      this.termState = termFrame.info.state === 'running' ? 'ready' : 'exited';
+      this.termBusy = false;
+      this.termWritable = terminalInfoWritable(termFrame.info, termFrame.writable);
+      this.flushTerminalNow();
+      // Fit the PTY to whichever pane width is current when the attach
+      // completes. This covers a reused terminal created in the other mode,
+      // and toggling fullscreen while the attach was still opening.
+      this.syncTerminalSizeForPane();
+    } else if (termFrame.type === 'output') {
+      if (this.termScreen === null) {
+        this.termScreen = createTerminalScreen(this.termCols, this.termRows, { scrollback: 1000 });
+      }
+      this.termScreen.feed(termFrame.data);
+      this.scheduleTerminalFlush();
+    } else if (termFrame.type === 'state') {
+      this.applyTerminalInfo(termFrame.info, termFrame.writable);
+      if (termFrame.info.state !== 'running') {
+        this.termState = 'exited';
+        this.termWritable = false;
+        this.termBusy = false;
+        this.flushTerminalNow();
+      } else if (this.termState === 'connecting' || this.termState === 'exited') {
+        this.termState = 'ready';
+      }
+    } else if (termFrame.type === 'ack') {
+      if (termFrame.refusal !== null) {
+        this.termWritable = false;
+        this.showActionToast(termFrame.refusal === 'read-only'
+          ? '终端当前只读，输入被拒绝。' : '终端已结束，输入被拒绝。');
+      }
+    }
+  }
+
+  private sendTerminalInput(data: string): void {
+    if (data.length === 0 || !this.termWritable || this.termState !== 'ready'
+      || this.termMux === null || this.termStreamId.length === 0) {
+      return;
+    }
+    this.termSeq += 1;
+    const mux: NativeMuxClient = this.termMux;
+    mux.send(buildMuxItem(this.termStreamId, buildTerminalInputWrite(this.termSeq, data))).then((ok: boolean) => {
+      if (!ok && !this.disposed) {
+        this.showActionToast('终端输入发送失败，请重试连接。');
+      }
+    }).catch(() => {
+      if (!this.disposed) {
+        this.showActionToast('终端输入发送异常，请重试连接。');
+      }
+    });
+  }
+
+  private onTerminalInputChange(value: string): void {
+    const previous: string = this.termInput;
+    this.termInput = value;
+    if (!this.termWritable || this.termState !== 'ready') {
+      return;
+    }
+    let common: number = 0;
+    const shorter: number = previous.length < value.length ? previous.length : value.length;
+    while (common < shorter && previous.charAt(common) === value.charAt(common)) {
+      common += 1;
+    }
+    let payload: string = '';
+    for (let index = common; index < previous.length; index++) {
+      payload += '\u007f';
+    }
+    if (common < value.length) {
+      payload += value.substring(common);
+    }
+    if (payload.length > 0) {
+      this.sendTerminalInput(payload);
+    }
+  }
+
+  private submitTerminalInput(): void {
+    if (!this.termWritable || this.termState !== 'ready') {
+      return;
+    }
+    if (this.termInput.length > 0) {
+      // onChange already forwarded the visible characters; clear the draft
+      // before Enter so the controlled TextInput resets immediately.
+      this.termInput = '';
+    }
+    this.sendTerminalInput('\r');
+  }
+
+  private sendTerminalKey(data: string): void {
+    if (!this.termWritable || this.termState !== 'ready') {
+      return;
+    }
+    this.sendTerminalInput(data);
+  }
+
+  private newTerminal(): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    const oldSession: string = this.termSessionId;
+    const oldId: string = this.termId;
+    this.detachTerminalStream();
+    this.termReplacingId = oldId;
+    if (sdk !== null && oldId.length > 0 && oldSession.length > 0 && !this.disposed) {
+      sdk.call('terminal/close', buildTerminalCloseArgs(oldSession, oldId), 10000).then(() => {}).catch(() => {});
+    }
+    if (this.screen !== 'history' || this.historySessionId.length === 0) {
+      return;
+    }
+    this.termSessionId = this.historySessionId;
+    this.startNewTerminal();
+  }
+
+  private closeTerminal(): void {
+    const sdk: NativeSessionSdk | null = this.sdk;
+    const sessionId: string = this.termSessionId;
+    const id: string = this.termId;
+    if (sdk === null || id.length === 0 || sessionId.length === 0) {
+      this.resetTerminalSession();
+      if (this.screen === 'history' && this.historySessionId.length > 0) {
+        this.termSessionId = this.historySessionId;
+      }
+      return;
+    }
+    this.detachTerminalStream();
+    this.termToken += 1;
+    const token: number = this.termToken;
+    this.termState = 'connecting';
+    this.termBusy = true;
+    this.termMeta = '正在关闭终端…';
+    sdk.call('terminal/close', buildTerminalCloseArgs(sessionId, id), 10000).then((outcome: RpcCallOutcome) => {
+      if (this.disposed || token !== this.termToken) {
+        return;
+      }
+      this.resetTerminalSession();
+      if (this.screen === 'history' && this.historySessionId.length > 0) {
+        this.termSessionId = this.historySessionId;
+      }
+      if (!outcome.ok) {
+        this.showActionToast('关闭终端失败：' + outcome.message);
+      }
+    }).catch(() => {
+      if (this.disposed || token !== this.termToken) {
+        return;
+      }
+      this.resetTerminalSession();
+      if (this.screen === 'history' && this.historySessionId.length > 0) {
+        this.termSessionId = this.historySessionId;
+      }
+      this.showActionToast('关闭终端请求异常。');
+    });
   }
 
   private timelineTaskExists(id: string): boolean {
@@ -4334,6 +5804,9 @@ export struct NativeWorkspacePage {
   }
 
   private projectAdminTargetOp(): WorkspaceAdminOp {
+    if (this.projectAdminOp === 'reorder') {
+      return 'reorder';
+    }
     if (this.projectAdminOp === 'rename') {
       return 'rename';
     }
@@ -4353,7 +5826,8 @@ export struct NativeWorkspacePage {
     if (this.projectAdminOp === 'rename') {
       return '重命名项目';
     }
-    if (this.projectAdminOp === 'move-up' || this.projectAdminOp === 'move-down') {
+    if (this.projectAdminOp === 'move-up' || this.projectAdminOp === 'move-down'
+      || this.projectAdminOp === 'reorder') {
       return '调整项目顺序';
     }
     if (this.projectAdminOp === 'delete') {
@@ -4363,6 +5837,9 @@ export struct NativeWorkspacePage {
   }
 
   private projectAdminTitle(): string {
+    if (this.projectAdminOp === 'reorder') {
+      return '拖动调整 Host 项目顺序';
+    }
     if (this.projectAdminOp === 'rename') {
       return '重命名 Host 项目';
     }
@@ -4399,6 +5876,9 @@ export struct NativeWorkspacePage {
     }
     if (this.projectAdminOp === 'move-down') {
       return '确认下移';
+    }
+    if (this.projectAdminOp === 'reorder') {
+      return '确认调整';
     }
     if (this.projectAdminOp === 'delete') {
       return '确认删除注册';
@@ -4440,7 +5920,8 @@ export struct NativeWorkspacePage {
       const check: WorkspaceRenameCheck = this.projectAdminRenameCheck();
       return check.error.length === 0 && !check.unchanged;
     }
-    if (this.projectAdminOp === 'move-up' || this.projectAdminOp === 'move-down') {
+    if (this.projectAdminOp === 'move-up' || this.projectAdminOp === 'move-down'
+      || this.projectAdminOp === 'reorder') {
       return this.projectAdminExpectedOrder.length > 0 && this.projectAdminWorkspaceId.length > 0;
     }
     if (this.projectAdminOp === 'delete') {
@@ -4486,7 +5967,8 @@ export struct NativeWorkspacePage {
       }
       return '只发一次 workspace/rename {request:{workspaceId,title}}（title 去除首尾空白）；成功后重新打开 workspace/follow 新基线核对 title/path。项目名按 Host 精确匹配（区分大小写），与其他 Host 项目相同会被拒绝 workspace/name-conflict；不自动重试。';
     }
-    if (this.projectAdminOp === 'move-up' || this.projectAdminOp === 'move-down') {
+    if (this.projectAdminOp === 'move-up' || this.projectAdminOp === 'move-down'
+      || this.projectAdminOp === 'reorder') {
       return `只发一次 workspace/insertBefore：${this.projectAdminMoveAnchorText()}；当前顺序：${this.projectAdminCurrentOrderNames()}；调整后预期：${this.projectAdminExpectedNames()}。成功后新基线完整顺序必须与预期一致（回执 workspaceIds 仅作参考）；不自动重试。`;
     }
     if (this.projectAdminOp === 'delete') {
@@ -4694,6 +6176,279 @@ export struct NativeWorkspacePage {
     this.projectAdminOpen = true;
   }
 
+  // -------------------------------------------------------------------------
+  // Long-press drag reorder of Host projects in the sidebar project tree.
+  // The displayed project order equals Host wsItems order only in the
+  // "按工作区" tree (no search/filter/archive-only, no local pin). The drag
+  // never mutates optimistically: on release it builds one pure
+  // WorkspaceReorderPlan and writes exactly one workspace/insertBefore RPC,
+  // then verifies the fresh workspace/follow baseline (op 'reorder').
+  // -------------------------------------------------------------------------
+
+  private projectDragBlockedReason(): string {
+    if (this.wsItems.length < 2) {
+      return '至少需要两个 Host 项目才能拖动排序。';
+    }
+    if (!workspaceTreeIsOfficial(this.wsFollowState)) {
+      return 'Host 项目顺序尚未就绪，暂时不能拖动排序。';
+    }
+    if (this.sessionQuery.trim().length > 0 || normalizeStatusFilter(this.sessionFilter) !== 'all'
+      || this.archiveFilter !== 'hide') {
+      return '请先清除搜索或筛选（并选择「隐藏已归档」）后再拖动排序。';
+    }
+    if (this.pinnedProjects.length > 0) {
+      return '有置顶项目时不能拖动排序；请先取消置顶。';
+    }
+    if (this.recentViewActive() || this.sessionGroupBy !== 'workspace') {
+      return '请先在 视图 → 分组方式 选择「按工作区」后再拖动排序。';
+    }
+    if (this.projectAdminBusy || this.archiveBusy || this.createBusy || this.renameBusy) {
+      return '有项目操作正在进行，请稍后再拖动。';
+    }
+    if (this.readLinkWriteFrozen()) {
+      return '实时通道正在重连，暂时不能调整项目顺序。';
+    }
+    return '';
+  }
+
+  private projectDragHintVisible(): boolean {
+    return this.wsItems.length > 1 && workspaceTreeIsOfficial(this.wsFollowState)
+      && !this.recentViewActive() && this.sessionGroupBy === 'workspace'
+      && this.projectDragBlockedReason().length === 0;
+  }
+
+  private projectDragHintText(): string {
+    if (this.projectDragActive) {
+      const targetId: string = this.projectDragTargetId.length > 0
+        ? this.projectDragTargetId : this.projectDragId;
+      if (targetId.length > 0 && targetId !== this.projectDragId) {
+        return `拖动「${this.projectNameById(this.projectDragId)}」到「${this.projectNameById(targetId)}」的位置 · 松手保存`;
+      }
+      return `已按住「${this.projectNameById(this.projectDragId)}」· 上下拖动后松手保存`;
+    }
+    return this.projectDragHintVisible() ? '长按项目名称可上下拖动排序' : '';
+  }
+
+  private projectAreaFor(workspaceId: string): SidebarProjectArea | null {
+    for (let index = 0; index < this.projectGroupAreas.length; index++) {
+      if (this.projectGroupAreas[index].workspaceId === workspaceId) {
+        return this.projectGroupAreas[index];
+      }
+    }
+    return null;
+  }
+
+  private recordProjectGroupArea(workspaceId: string, area: Area): void {
+    if (workspaceId.length === 0) {
+      return;
+    }
+    const top: number = Number(area.globalPosition.y);
+    const height: number = Number(area.height);
+    if (!Number.isFinite(top) || !Number.isFinite(height) || height <= 0) {
+      return;
+    }
+    const next: SidebarProjectArea[] = [];
+    for (let index = 0; index < this.projectGroupAreas.length; index++) {
+      if (this.projectGroupAreas[index].workspaceId !== workspaceId) {
+        next.push(this.projectGroupAreas[index]);
+      }
+    }
+    next.push({
+      workspaceId: workspaceId,
+      top: top,
+      bottom: top + height,
+    });
+    this.projectGroupAreas = next;
+  }
+
+  private projectDragPointerY(event: GestureEvent): number {
+    for (let index = 0; index < event.fingerList.length; index++) {
+      const y: number = event.fingerList[index].globalY;
+      if (Number.isFinite(y)) {
+        return y;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * Re-measure project bands in window-vp right before a drag. Cached
+   * onAreaChange positions can be stale after the sidebar scrolled (Scroll
+   * scrolling is not a layout change), and are cleared after a committed
+   * write. ComponentUtils returns px, while GestureEvent.fingerList globalY
+   * is window vp, so both top and height go through px2vp.
+   */
+  private refreshProjectGroupAreas(): void {
+    const utils = this.getUIContext().getComponentUtils();
+    const next: SidebarProjectArea[] = [];
+    for (let index = 0; index < this.wsItems.length; index++) {
+      const id: string = this.wsItems[index].workspaceId;
+      try {
+        const info = utils.getRectangleById('sidebar-project-group-' + id);
+        const top: number = this.getUIContext().px2vp(info.windowOffset.y);
+        const height: number = this.getUIContext().px2vp(info.size.height);
+        if (Number.isFinite(top) && Number.isFinite(height) && height > 0) {
+          next.push({ workspaceId: id, top: top, bottom: top + height });
+        }
+      } catch (error) {
+        const cached: SidebarProjectArea | null = this.projectAreaFor(id);
+        if (cached !== null) {
+          next.push(cached);
+        }
+      }
+    }
+    if (next.length > 0) {
+      this.projectGroupAreas = next;
+    }
+  }
+
+  private beginProjectDrag(group: SessionBrowserGroup): void {
+    if (this.disposed || !isHostProjectGroupKey(group.key) || group.workspaceId.length === 0) {
+      return;
+    }
+    const reason: string = this.projectDragBlockedReason();
+    if (reason.length > 0) {
+      this.showActionToast(reason);
+      return;
+    }
+    let sourcePresent: boolean = false;
+    for (let index = 0; index < this.wsItems.length; index++) {
+      if (this.wsItems[index].workspaceId === group.workspaceId) {
+        sourcePresent = true;
+        break;
+      }
+    }
+    if (!sourcePresent) {
+      return;
+    }
+    this.projectPanActive = false;
+    this.projectDragId = group.workspaceId;
+    this.projectDragTargetId = group.workspaceId;
+    this.projectDragStartY = 0;
+    this.projectDragOffsetY = 0;
+    this.projectDragActive = true;
+  }
+
+  private startProjectDragPan(event: GestureEvent): void {
+    if (!this.projectDragActive) {
+      return;
+    }
+    this.projectPanActive = true;
+    this.refreshProjectGroupAreas();
+    const y: number = this.projectDragPointerY(event);
+    if (y >= 0) {
+      this.projectDragStartY = y;
+      this.projectDragOffsetY = 0;
+    }
+    this.updateProjectDrag(event);
+  }
+
+  private updateProjectDrag(event: GestureEvent): void {
+    if (!this.projectDragActive || !this.projectPanActive) {
+      return;
+    }
+    const y: number = this.projectDragPointerY(event);
+    if (y < 0) {
+      return;
+    }
+    this.projectDragOffsetY = y - this.projectDragStartY;
+    // Build slots in Host wsItems order so a hit index corresponds to the
+    // project the user sees at that band (display order === wsItems order).
+    const slots: WorkspaceReorderSlot[] = [];
+    for (let index = 0; index < this.wsItems.length; index++) {
+      const id: string = this.wsItems[index].workspaceId;
+      const area: SidebarProjectArea | null = this.projectAreaFor(id);
+      if (area !== null && area.bottom > area.top) {
+        slots.push({ workspaceId: id, top: area.top, height: area.bottom - area.top });
+      }
+    }
+    if (slots.length < 2) {
+      return;
+    }
+    const hit: number = workspaceReorderTargetIndex(slots, y);
+    if (hit < 0 || hit >= slots.length) {
+      return;
+    }
+    const targetId: string = slots[hit].workspaceId;
+    if (targetId !== this.projectDragTargetId) {
+      this.projectDragTargetId = targetId;
+    }
+  }
+
+  private finishProjectDrag(): void {
+    if (!this.projectDragActive) {
+      return;
+    }
+    const fromId: string = this.projectDragId;
+    const targetId: string = this.projectDragTargetId;
+    this.projectDragActive = false;
+    this.projectPanActive = false;
+    this.projectDragId = '';
+    this.projectDragTargetId = '';
+    this.projectDragStartY = 0;
+    this.projectDragOffsetY = 0;
+    if (fromId.length === 0 || targetId.length === 0 || fromId === targetId) {
+      return;
+    }
+    const plan: WorkspaceReorderPlan | null = planWorkspaceReorder(this.wsItems, fromId, targetId);
+    if (plan === null) {
+      return;
+    }
+    this.commitProjectReorder(plan);
+  }
+
+  private cancelProjectDrag(): void {
+    if (!this.projectDragActive && !this.projectPanActive) {
+      return;
+    }
+    this.projectDragActive = false;
+    this.projectPanActive = false;
+    this.projectDragId = '';
+    this.projectDragTargetId = '';
+    this.projectDragStartY = 0;
+    this.projectDragOffsetY = 0;
+  }
+
+  private commitProjectReorder(plan: WorkspaceReorderPlan): void {
+    if (this.projectAdminBusy || this.disposed) {
+      return;
+    }
+    if (this.readLinkWriteFrozen()) {
+      this.showActionToast('实时通道正在重连，暂时不能调整项目顺序。');
+      return;
+    }
+    const movedId: string = plan.args.request.workspaceId;
+    let item: WorkspaceProjectSummary | null = null;
+    for (let index = 0; index < this.wsItems.length; index++) {
+      if (this.wsItems[index].workspaceId === movedId) {
+        item = this.wsItems[index];
+        break;
+      }
+    }
+    if (item === null) {
+      return;
+    }
+    this.projectMenuOpen = false;
+    this.projectMenuWorkspaceId = '';
+    this.projectNoticeMessage = '';
+    this.clearProjectAdminDialog();
+    this.projectAdminOp = 'reorder';
+    this.projectAdminWorkspaceId = item.workspaceId;
+    this.projectAdminName = item.title;
+    this.projectAdminPath = item.path;
+    this.projectAdminMemberCount = item.sessionIds.length;
+    this.projectAdminExpectedOrder = plan.expectedOrder.slice();
+    this.projectAdminBeforeId = plan.beforeWorkspaceId;
+    this.projectAdminPhase = 'idle';
+    // No modal during the normal drag flow; failures open the existing
+    // project-admin retry sheet so the error and readback action stay visible.
+    this.projectAdminOpen = false;
+    this.submitProjectAdmin();
+    if (this.projectAdminError.length > 0 && this.projectAdminOp === 'reorder') {
+      this.projectAdminOpen = true;
+    }
+  }
+
   private closeProjectAdminDialog(): void {
     if (this.projectAdminBusy) {
       return;
@@ -4765,6 +6520,39 @@ export struct NativeWorkspacePage {
       args = plan.args;
       pendingBefore = plan.beforeWorkspaceId;
       pendingOrder = plan.expectedOrder.slice();
+    } else if (op === 'reorder') {
+      // Drag reorder: the pure planner already produced the complete expected
+      // order and anchor. Re-validate against the current Host snapshot before
+      // sending the one insertBefore write.
+      if (this.projectAdminWorkspaceId.length === 0 || this.projectAdminExpectedOrder.length !== this.wsItems.length) {
+        this.projectAdminError = '项目顺序在拖动期间发生了变化；未发送写入。请重新拖动排序。';
+        if (this.projectAdminOp === 'reorder') {
+          this.projectAdminOpen = true;
+        }
+        return;
+      }
+      for (let index = 0; index < this.projectAdminExpectedOrder.length; index++) {
+        const id: string = this.projectAdminExpectedOrder[index];
+        let present: boolean = false;
+        for (let itemIndex = 0; itemIndex < this.wsItems.length; itemIndex++) {
+          if (this.wsItems[itemIndex].workspaceId === id) {
+            present = true;
+            break;
+          }
+        }
+        if (!present) {
+          this.projectAdminError = '项目顺序在拖动期间发生了变化；未发送写入。请重新拖动排序。';
+          if (this.projectAdminOp === 'reorder') {
+            this.projectAdminOpen = true;
+          }
+          return;
+        }
+      }
+      endpoint = 'workspace/insertBefore';
+      args = buildWorkspaceInsertBeforeArgs(this.projectAdminWorkspaceId,
+        this.projectAdminBeforeId.length > 0 ? this.projectAdminBeforeId : undefined);
+      pendingBefore = this.projectAdminBeforeId;
+      pendingOrder = this.projectAdminExpectedOrder.slice();
     } else if (op === 'delete') {
       if (this.projectAdminWorkspaceId.length === 0) {
         return;
@@ -4802,6 +6590,9 @@ export struct NativeWorkspacePage {
           this.projectAdminError = `${this.projectAdminOpLabel()}回执不确定（${outcome.message}）；未自动重试。请点「重新读取项目状态」核对 workspace/follow 基线。`;
         }
         hilog.warn(DOMAIN, TAG, 'native project admin write failed: op=%{public}s phase=%{public}s status=%{public}d', op, outcome.phase, outcome.status);
+        if (op === 'reorder') {
+          this.projectAdminOpen = true;
+        }
         return;
       }
       if (op === 'create') {
@@ -4837,7 +6628,7 @@ export struct NativeWorkspacePage {
         this.projectAdminName = parsedItem.title;
         this.projectAdminPath = parsedItem.path;
         this.projectAdminMessage = '服务端已接受重命名；正在用 workspace/follow 新基线回读核对…';
-      } else if (op === 'move-up' || op === 'move-down') {
+      } else if (op === 'move-up' || op === 'move-down' || op === 'reorder') {
         const returnedOrder = parseWorkspaceOrderValue(outcome.value);
         if (returnedOrder === null) {
           this.projectAdminBusy = false;
@@ -4845,6 +6636,9 @@ export struct NativeWorkspacePage {
           this.projectAdminMessage = '';
           this.projectAdminError = 'workspace/insertBefore 响应缺少有效 workspaceIds（协议异常）；未自动重试。请点「重新读取项目状态」核对当前 Host 项目顺序。';
           hilog.warn(DOMAIN, TAG, 'native project admin order invalid response shape');
+          if (op === 'reorder') {
+            this.projectAdminOpen = true;
+          }
           return;
         }
         const returnedNames: string[] = [];
@@ -4877,6 +6671,9 @@ export struct NativeWorkspacePage {
       this.projectAdminMessage = '';
       this.projectAdminError = `${endpoint} 调用异常（未收到有效回执）；未自动重试。请点「重新读取项目状态」核对 workspace/follow 基线。`;
       hilog.warn(DOMAIN, TAG, 'native project admin write rejected');
+      if (op === 'reorder') {
+        this.projectAdminOpen = true;
+      }
     });
   }
 
@@ -4888,6 +6685,9 @@ export struct NativeWorkspacePage {
     this.projectAdminPhase = 'uncertain';
     this.projectAdminMessage = '';
     this.projectAdminError = `已提交${this.projectAdminOpLabel()}请求，但 workspace/follow 回读失败（${reason}）；未自动重试。请点「重新读取项目状态」核对。`;
+    if (this.projectAdminOp === 'reorder') {
+      this.projectAdminOpen = true;
+    }
   }
 
   private finishProjectAdminReadback(): void {
@@ -4918,6 +6718,8 @@ export struct NativeWorkspacePage {
         notice = `已上移 Host 项目并回读：${title} → 第 ${result.workspaceIndex + 1} / ${result.workspaceCount} 位（${elapsed} ms）`;
       } else if (op === 'move-down') {
         notice = `已下移 Host 项目并回读：${title} → 第 ${result.workspaceIndex + 1} / ${result.workspaceCount} 位（${elapsed} ms）`;
+      } else if (op === 'reorder') {
+        notice = `已调整 Host 项目顺序并回读：${title} → 第 ${result.workspaceIndex + 1} / ${result.workspaceCount} 位（${elapsed} ms）`;
       } else {
         notice = `已删除 Host 项目注册并回读：${title}（Host 项目 ${result.workspaceCount} 个 · ${elapsed} ms）`;
       }
@@ -4932,6 +6734,9 @@ export struct NativeWorkspacePage {
     if (result.kind === 'missing') {
       this.projectAdminPhase = 'missing';
       this.projectAdminError = `已提交${this.projectAdminOpLabel()}请求，但 workspace/follow 新基线未找到项目 ${this.shortProjectId(this.projectAdminPendingWorkspaceId)}（当前 ${result.workspaceCount} 个项目）；未自动重试。请点「重新读取项目状态」确认。`;
+      if (this.projectAdminOp === 'reorder') {
+        this.projectAdminOpen = true;
+      }
       return;
     }
     this.projectAdminPhase = 'mismatch';
@@ -4945,6 +6750,9 @@ export struct NativeWorkspacePage {
       this.projectAdminError = `已提交${this.projectAdminOpLabel()}请求，但 workspace/follow 新基线项目顺序与预期不一致；未自动重试。请点「重新读取项目状态」确认。`;
     } else {
       this.projectAdminError = `已提交${this.projectAdminOpLabel()}请求，但 workspace/follow 新基线核对未通过（${result.detail}）；未自动重试。请点「重新读取项目状态」确认。`;
+    }
+    if (this.projectAdminOp === 'reorder') {
+      this.projectAdminOpen = true;
     }
   }
 
@@ -7351,12 +9159,20 @@ export struct NativeWorkspacePage {
 
   private openHistory(item: SessionSummary): void {
     this.rightPaneOpen = false;
+    this.rightPaneFullscreen = false;
     this.resetTimelineState();
+    this.resetTerminalSession();
+    this.setTerminalKeyboardResize(false);
+    this.changeCardToken += 1;
+    this.changeCards = [];
+    this.changeCardRequests = [];
+    this.resetRightChangeReview();
     this.rightFilesLoaded = false;
     this.rightFiles = [];
     this.rightFilesPath = '';
     this.rightFilesSession = '';
     this.resetRightFilePreview();
+    this.rightFilePreviewReturn = 'files';
     // Drafts are per session. P2-04b: the map is updated on every edit and
     // saved to app-local preferences (login-scoped, bounded); opening another
     // session never clears or crosses drafts within or across app restarts.
@@ -7454,7 +9270,12 @@ export struct NativeWorkspacePage {
     this.historyLoading = false;
     this.historyOlderLoading = false;
     this.rightPaneOpen = false;
+    this.rightPaneFullscreen = false;
     this.resetTimelineState();
+    this.detachTerminalStream();
+    this.resetTerminalSession();
+    this.setTerminalKeyboardResize(false);
+    this.resetChangeCardsForHistoryLoad();
     this.screen = 'list';
     this.loadSessions();
     if (!this.archiveBusy) {
@@ -7495,6 +9316,7 @@ export struct NativeWorkspacePage {
     this.historyHiddenCount = view.counts.hiddenEvents;
     this.historyVersion += 1;
     this.refreshComposerAfterRecords();
+    this.syncChangeCards();
   }
 
   private applyHistoryFailure(outcome: RpcCallOutcome): void {
@@ -9543,6 +11365,7 @@ export struct NativeWorkspacePage {
     this.historyPages = 0;
     this.historyEntries = [];
     this.historyRecords = [];
+    this.resetChangeCardsForHistoryLoad();
     this.historyThroughSeq = -1;
     this.historyElapsedMs = 0;
     this.resetHistoryCounts();
@@ -9981,10 +11804,28 @@ export struct NativeWorkspacePage {
         Text(group.name)
           .fontSize(13)
           .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.text_secondary'))
+          .fontColor(this.projectDragActive && isHostProjectGroupKey(group.key)
+            && (this.projectDragId === group.workspaceId || this.projectDragTargetId === group.workspaceId)
+            ? $r('app.color.brand_text') : $r('app.color.text_secondary'))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .layoutWeight(1)
+        if (this.projectDragActive && this.projectDragId === group.workspaceId) {
+          Text('拖动中')
+            .fontSize(9)
+            .fontColor($r('app.color.warning'))
+            .padding({ left: 4, right: 4, top: 1, bottom: 1 })
+            .backgroundColor($r('app.color.warning_bg'))
+            .borderRadius(6)
+        } else if (this.projectDragActive && this.projectDragTargetId === group.workspaceId
+          && isHostProjectGroupKey(group.key)) {
+          Text('放到这里')
+            .fontSize(9)
+            .fontColor($r('app.color.brand_text'))
+            .padding({ left: 4, right: 4, top: 1, bottom: 1 })
+            .backgroundColor($r('app.color.brand_tint'))
+            .borderRadius(6)
+        }
         if (group.matchedCount > 0) {
           Text(String(group.matchedCount))
             .fontSize(10)
@@ -9994,10 +11835,46 @@ export struct NativeWorkspacePage {
       .layoutWeight(1)
       .height(40)
       .alignItems(VerticalAlign.Center)
-      .accessibilityText(`${group.name}，${group.matchedCount} 个会话，点按${group.collapsed ? '展开' : '收起'}`)
+      .backgroundColor(this.projectDragActive && this.projectDragId === group.workspaceId
+        ? $r('app.color.warning_bg')
+        : (this.projectDragActive && this.projectDragTargetId === group.workspaceId
+          ? $r('app.color.brand_tint') : Color.Transparent))
+      .borderRadius(10)
+      .accessibilityText(`${group.name}，${group.matchedCount} 个会话，点按${group.collapsed ? '展开' : '收起'}；长按后上下拖动可调整项目顺序`)
       .onClick(() => {
         this.toggleProjectCollapsed(group.key);
       })
+      .gesture(
+        GestureGroup(GestureMode.Sequence,
+          LongPressGesture({ repeat: false, duration: 450 })
+            .onAction(() => {
+              this.beginProjectDrag(group);
+            })
+            .onActionEnd(() => {
+              if (!this.projectPanActive) {
+                this.cancelProjectDrag();
+              }
+            })
+            .onActionCancel(() => {
+              this.cancelProjectDrag();
+            }),
+          PanGesture({ fingers: 1, direction: PanDirection.Vertical, distance: 1 })
+            .onActionStart((event: GestureEvent) => {
+              this.startProjectDragPan(event);
+            })
+            .onActionUpdate((event: GestureEvent) => {
+              this.updateProjectDrag(event);
+            })
+            .onActionEnd(() => {
+              this.finishProjectDrag();
+            })
+            .onActionCancel(() => {
+              this.cancelProjectDrag();
+            })
+        ).onCancel(() => {
+          this.cancelProjectDrag();
+        })
+      )
       if (!group.isNoProject) {
         Text('＋')
           .id('sidebar-new-session-' + group.key)
@@ -10087,6 +11964,17 @@ export struct NativeWorkspacePage {
       .width('100%')
       .padding({ left: 16, right: 6, top: 2 })
       .alignItems(VerticalAlign.Center)
+
+      if (this.projectDragHintText().length > 0) {
+        Text(this.projectDragHintText())
+          .id('sidebar-project-reorder-hint')
+          .fontSize(10)
+          .fontColor(this.projectDragActive ? $r('app.color.brand_text') : $r('app.color.text_tertiary'))
+          .lineHeight(16)
+          .maxLines(2)
+          .width('100%')
+          .padding({ left: 16, right: 12, top: 1, bottom: 3 })
+      }
 
       if (this.sidebarSearchOpen || this.sessionQuery.length > 0) {
         Row({ space: 6 }) {
@@ -10191,8 +12079,15 @@ export struct NativeWorkspacePage {
                   }
                 }
               }
+              .id(isHostProjectGroupKey(group.key) ? 'sidebar-project-group-' + group.workspaceId
+                : 'sidebar-group-' + group.key)
               .width('100%')
               .alignItems(HorizontalAlign.Start)
+              .onAreaChange((oldValue: Area, newValue: Area) => {
+                if (isHostProjectGroupKey(group.key)) {
+                  this.recordProjectGroupArea(group.workspaceId, newValue);
+                }
+              })
             }, (group: SessionBrowserGroup) => this.projectRenderKey(group) + ':' + this.sessionGroupBy + ':' + this.sessionOrderBy + ':' + this.archiveFilter)
           }
         }
@@ -10205,6 +12100,7 @@ export struct NativeWorkspacePage {
       .scrollBar(BarState.Off)
       .edgeEffect(EdgeEffect.Spring)
       .align(Alignment.TopStart)
+      .enableScrollInteraction(!this.projectDragActive)
     }
     .width('100%')
     .layoutWeight(1)
@@ -10644,14 +12540,14 @@ export struct NativeWorkspacePage {
   RightSidebarTab(key: string, label: string) {
     Text(label)
       .id('right-tab-' + key)
-      .fontSize(13)
+      .fontSize(12.5)
       .fontWeight(this.rightPaneTab === key ? FontWeight.Medium : FontWeight.Regular)
       .fontColor(this.rightPaneTab === key ? $r('app.color.on_brand_tint') : $r('app.color.text_secondary'))
-      .height(40)
-      .padding({ left: 16, right: 16 })
+      .height(36)
+      .padding({ left: 10, right: 10 })
       .textAlign(TextAlign.Center)
       .backgroundColor(this.rightPaneTab === key ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
-      .borderRadius(20)
+      .borderRadius(18)
       .border({ width: 1, color: this.rightPaneTab === key ? $r('app.color.brand_border') : $r('app.color.border') })
       .accessibilityText((this.rightPaneTab === key ? '当前标签：' : '切换到') + label)
       .onClick(() => {
@@ -10706,7 +12602,7 @@ export struct NativeWorkspacePage {
     if (this.rightFilePreviewOpen) {
       Column({ space: 10 }) {
         Row({ space: 8 }) {
-          Text('‹ 文件列表')
+          Text(this.rightFilePreviewReturn === 'changes' ? '‹ 改动详情' : '‹ 文件列表')
             .id('right-file-back')
             .fontSize(12)
             .fontColor($r('app.color.brand_text'))
@@ -10791,13 +12687,26 @@ export struct NativeWorkspacePage {
             .width('100%')
             .alignItems(VerticalAlign.Center)
 
-            Text(this.rightFilePreviewText)
-              .fontSize(11.5)
-              .lineHeight(18)
-              .fontFamily('monospace')
-              .fontColor($r('app.color.text_primary'))
+            if (this.rightFilePreviewEof && isMarkdownPreviewPath(this.rightFilePreviewPath)) {
+              Column() {
+                MarkdownView({
+                  blocks: parseMarkdown(this.rightFilePreviewText, { streaming: false }),
+                  streaming: false,
+                  blockScope: 'right-file-preview',
+                })
+              }
+              .id('right-file-markdown-preview')
               .width('100%')
-              .copyOption(CopyOptions.LocalDevice)
+              .alignItems(HorizontalAlign.Start)
+            } else {
+              Text(this.rightFilePreviewText)
+                .fontSize(11.5)
+                .lineHeight(18)
+                .fontFamily('monospace')
+                .fontColor($r('app.color.text_primary'))
+                .width('100%')
+                .copyOption(CopyOptions.LocalDevice)
+            }
           } else if (this.rightFilePreviewError.length === 0) {
             Text('（空文件）')
               .fontSize(12)
@@ -10945,6 +12854,453 @@ export struct NativeWorkspacePage {
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
+    }
+  }
+
+  @Builder
+  RightChangeOverviewRow(card: WorkspaceChangeCard) {
+    Column({ space: 6 }) {
+      if (card.status === 'loading') {
+        Row({ space: 8 }) {
+          LoadingProgress()
+            .width(16)
+            .height(16)
+            .color($r('app.color.brand'))
+          Text('正在读取第 ' + String(card.turn) + ' 轮改动…')
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+            .layoutWeight(1)
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+      } else if (card.status === 'error') {
+        Text('第 ' + String(card.turn) + ' 轮改动读取失败')
+          .fontSize(13)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.error'))
+          .width('100%')
+        Text(card.error === undefined ? '读取改动摘要失败，请重试。' : card.error)
+          .fontSize(11)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(17)
+          .width('100%')
+        Text('重试')
+          .id('right-change-retry-' + card.seq)
+          .fontSize(12)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.brand_text'))
+          .height(36)
+          .padding({ left: 12, right: 12 })
+          .textAlign(TextAlign.Center)
+          .backgroundColor($r('app.color.brand_tint'))
+          .borderRadius(10)
+          .onClick(() => {
+            this.retryChangeCard(card.seq);
+          })
+      } else if (card.status === 'ready' && card.summary !== undefined) {
+        Row({ space: 8 }) {
+          Column({ space: 2 }) {
+            Text('第 ' + String(card.turn) + ' 轮改动')
+              .fontSize(13)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+              .width('100%')
+            Text(this.rightChangeFileCountText(card))
+              .fontSize(11)
+              .fontColor($r('app.color.text_secondary'))
+              .width('100%')
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+          Text(addedCountLabel(card.summary.added))
+            .fontSize(11)
+            .fontColor($r('app.color.brand_text'))
+          Text(deletedCountLabel(card.summary.deleted))
+            .fontSize(11)
+            .fontColor($r('app.color.error'))
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+        Text(this.rightChangeOverviewDetail(card))
+          .fontSize(11)
+          .fontColor($r('app.color.text_secondary'))
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .width('100%')
+        Text('查看逐文件 diff 与原文件预览 ›')
+          .fontSize(11)
+          .fontColor($r('app.color.brand_text'))
+          .width('100%')
+      }
+    }
+    .id('right-change-card-' + card.seq)
+    .width('100%')
+    .padding(10)
+    .backgroundColor($r('app.color.input_bg'))
+    .borderRadius(12)
+    .border({ width: 1, color: $r('app.color.border') })
+    .alignItems(HorizontalAlign.Start)
+    .onClick(() => {
+      if (card.status === 'ready' && card.summary !== undefined && card.summary.files.length > 0) {
+        this.openChangeReview(card.seq, 0);
+      }
+    })
+  }
+
+  @Builder
+  RightChangeOverview() {
+    Column({ space: 8 }) {
+      Text('按轮次汇总 Host 记录的已编辑文件。点开可查看逐文件 diff 与当前原文件预览；记录仅在 Host 会话存活期间可读。')
+        .fontSize(11)
+        .fontColor($r('app.color.text_tertiary'))
+        .lineHeight(17)
+        .width('100%')
+      if (this.rightChangeCardsForList().length === 0) {
+        Text('本会话还没有已编辑文件记录。完成一轮修改后，Host 会在这里汇总改动。')
+          .fontSize(12)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(19)
+          .width('100%')
+          .padding(12)
+          .backgroundColor($r('app.color.input_bg'))
+          .borderRadius(12)
+      } else {
+        ForEach(this.rightChangeCardsForList(), (card: WorkspaceChangeCard) => {
+          this.RightChangeOverviewRow(card)
+        }, (card: WorkspaceChangeCard) => this.rightChangeOverviewKey(card))
+      }
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  RightChangeFileRow(file: WorkspaceChangedFile, index: number) {
+    Row({ space: 6 }) {
+      Text(this.rightChangeShortName(file))
+        .fontSize(11.5)
+        .fontWeight(this.rightChangeFileIndex === index ? FontWeight.Medium : FontWeight.Regular)
+        .fontColor(this.rightChangeFileIndex === index
+          ? $r('app.color.on_brand_tint') : $r('app.color.text_primary'))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .constraintSize({ maxWidth: 150 })
+      if (file.binary === true) {
+        Text('二进制')
+          .fontSize(9)
+          .fontColor($r('app.color.text_tertiary'))
+      } else if (file.oversized === true) {
+        Text('过大')
+          .fontSize(9)
+          .fontColor($r('app.color.text_tertiary'))
+      } else {
+        Text(addedCountLabel(file.added))
+          .fontSize(10)
+          .fontColor($r('app.color.brand_text'))
+        Text(deletedCountLabel(file.deleted))
+          .fontSize(10)
+          .fontColor($r('app.color.error'))
+      }
+    }
+    .id('right-change-file-' + String(index))
+    .height(36)
+    .padding({ left: 10, right: 10 })
+    .backgroundColor(this.rightChangeFileIndex === index
+      ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
+    .borderRadius(18)
+    .border({
+      width: 1,
+      color: this.rightChangeFileIndex === index ? $r('app.color.brand_border') : $r('app.color.border'),
+    })
+    .alignItems(VerticalAlign.Center)
+    .onClick(() => {
+      this.rightChangeSelectFile(index);
+    })
+  }
+
+  @Builder
+  RightChangeHunk(hunk: WorkspaceDiffHunk, hunkIndex: number) {
+    Column({ space: 0 }) {
+      Text(diffHunkHeader(hunk))
+        .fontSize(10)
+        .fontFamily('monospace')
+        .fontColor($r('app.color.text_tertiary'))
+        .width('100%')
+        .padding({ left: 4, right: 4, top: 4, bottom: 3 })
+      ForEach(hunk.lines, (line: string, lineIndex: number) => {
+        Row({ space: 2 }) {
+          Text(diffLineTone(line) === 'add' ? '+' : (diffLineTone(line) === 'del' ? '-' : ' '))
+            .fontSize(10.5)
+            .lineHeight(17)
+            .fontFamily('monospace')
+            .fontColor(diffLineTone(line) === 'add' ? $r('app.color.brand_text')
+              : (diffLineTone(line) === 'del' ? $r('app.color.error') : $r('app.color.text_tertiary')))
+            .width(10)
+          Text(diffLineText(line).length > 0 ? diffLineText(line) : ' ')
+            .fontSize(10.5)
+            .lineHeight(17)
+            .fontFamily('monospace')
+            .fontColor(diffLineTone(line) === 'add' ? $r('app.color.brand_text')
+              : (diffLineTone(line) === 'del' ? $r('app.color.error') : $r('app.color.text_primary')))
+            .layoutWeight(1)
+            .copyOption(CopyOptions.LocalDevice)
+        }
+        .width('100%')
+        .padding({ left: 4, right: 4 })
+        .backgroundColor(diffLineTone(line) === 'add' ? $r('app.color.brand_tint')
+          : (diffLineTone(line) === 'del' ? $r('app.color.error_bg') : Color.Transparent))
+        .alignItems(VerticalAlign.Top)
+      }, (line: string, lineIndex: number) => String(hunkIndex) + ':' + String(lineIndex) + ':' + line)
+    }
+    .width('100%')
+    .backgroundColor($r('app.color.input_bg'))
+    .borderRadius(8)
+    .border({ width: 1, color: $r('app.color.border') })
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  RightChangeDiffBody() {
+    Column({ space: 8 }) {
+      if (this.rightChangeDiff !== null) {
+        Row({ space: 6 }) {
+          Text(this.rightChangeDiffTitle())
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .layoutWeight(1)
+          Text(this.rightChangeDiffAddedText())
+            .fontSize(11)
+            .fontColor($r('app.color.brand_text'))
+          Text(this.rightChangeDiffDeletedText())
+            .fontSize(11)
+            .fontColor($r('app.color.error'))
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        if (this.rightChangeDiffNote().length > 0 && this.rightChangeDiffIsText()) {
+          Text(this.rightChangeDiffNote())
+            .fontSize(11)
+            .fontColor($r('app.color.text_secondary'))
+            .width('100%')
+        }
+        if (this.rightChangeDiffCoarseNote().length > 0) {
+          Text(this.rightChangeDiffCoarseNote())
+            .fontSize(11)
+            .fontColor($r('app.color.warning'))
+            .lineHeight(17)
+            .width('100%')
+            .padding(8)
+            .backgroundColor($r('app.color.warning_bg'))
+            .borderRadius(8)
+        }
+        if (this.rightChangeDiffKind() === 'binary') {
+          Text('二进制文件不提供行级对比；可在文件列表里尝试其他文本文件。')
+            .fontSize(11)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(17)
+            .width('100%')
+        } else if (this.rightChangeDiffKind() === 'oversized') {
+          Text('文件超过 Host 的改动对比读取上限，仅显示摘要。')
+            .fontSize(11)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(17)
+            .width('100%')
+        } else {
+          if (this.canPreviewDiffFile()) {
+            Text('预览当前原文件 ›')
+              .id('right-change-preview-file')
+              .fontSize(12)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.brand_text'))
+              .height(36)
+              .padding({ left: 12, right: 12 })
+              .textAlign(TextAlign.Center)
+              .backgroundColor($r('app.color.brand_tint'))
+              .borderRadius(10)
+              .border({ width: 1, color: $r('app.color.brand_border') })
+              .onClick(() => {
+                this.openRightChangePreview();
+              })
+          } else if (this.rightChangeDiffFileDeleted()) {
+            Text('该文件在本轮结束时已删除，无法预览当前原文件。')
+              .fontSize(11)
+              .fontColor($r('app.color.text_tertiary'))
+              .width('100%')
+          }
+          if (this.rightChangeDiffHunks().length === 0) {
+            Text('两侧内容相同，没有可显示的行差异。')
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(18)
+              .width('100%')
+              .padding(10)
+              .backgroundColor($r('app.color.input_bg'))
+              .borderRadius(10)
+          } else {
+            ForEach(this.rightChangeDiffHunks(), (hunk: WorkspaceDiffHunk, hunkIndex: number) => {
+              this.RightChangeHunk(hunk, hunkIndex)
+            }, (hunk: WorkspaceDiffHunk, hunkIndex: number) => String(this.rightChangeSeq) + ':'
+              + String(this.rightChangeFileIndex) + ':' + String(hunkIndex) + ':'
+              + String(hunk.oldStart) + ':' + String(hunk.lines.length))
+          }
+        }
+      }
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  RightChangesDetail() {
+    Column({ space: 8 }) {
+      Row({ space: 8 }) {
+        Text('‹ 全部改动')
+          .id('right-change-back')
+          .fontSize(12)
+          .fontColor($r('app.color.brand_text'))
+          .height(40)
+          .padding({ left: 4, right: 10 })
+          .textAlign(TextAlign.Center)
+          .onClick(() => {
+            this.rightChangeBackToOverview();
+          })
+        Blank()
+        Text('刷新')
+          .id('right-change-diff-refresh')
+          .fontSize(12)
+          .fontColor($r('app.color.text_secondary'))
+          .height(40)
+          .padding({ left: 10, right: 4 })
+          .onClick(() => {
+            if (!this.rightChangeDiffLoading) {
+              this.retryRightChangeDiff();
+            }
+          })
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      if (this.rightChangeSummary() !== null) {
+        Text(this.rightChangeDetailTitle())
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_primary'))
+          .width('100%')
+        Text(this.rightChangeCurrentFileLabel())
+          .id('right-change-current-file')
+          .fontSize(11)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(17)
+          .width('100%')
+          .maxLines(3)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+        Text('本轮 ' + String(this.rightChangeFiles().length) + ' 个文件 · 左右滑动切换')
+          .fontSize(10)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+
+        Scroll() {
+          Row({ space: 6 }) {
+          ForEach(this.rightChangeFiles(), (file: WorkspaceChangedFile, index: number) => {
+            this.RightChangeFileRow(file, index)
+          }, (file: WorkspaceChangedFile, index: number) => String(index) + ':' + file.path + ':'
+            + String(file.added) + ':' + String(file.deleted) + ':' + String(this.rightChangeFileIndex))
+          }
+          .alignItems(VerticalAlign.Center)
+        }
+        .id('right-change-file-list')
+        .scrollable(ScrollDirection.Horizontal)
+        .width('100%')
+        .height(40)
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
+
+        Divider()
+          .color($r('app.color.divider'))
+          .strokeWidth(1)
+
+        if (this.rightChangeDiffLoading) {
+          Column({ space: 8 }) {
+            LoadingProgress()
+              .width(24)
+              .height(24)
+              .color($r('app.color.brand'))
+            Text('正在读取这个文件的改动…')
+              .fontSize(12)
+              .fontColor($r('app.color.text_secondary'))
+          }
+          .width('100%')
+          .padding({ top: 20, bottom: 20 })
+          .alignItems(HorizontalAlign.Center)
+        } else if (this.rightChangeDiffError.length > 0) {
+          Column({ space: 6 }) {
+            Text(this.rightChangeDiffError)
+              .fontSize(12)
+              .fontColor($r('app.color.error'))
+              .lineHeight(18)
+              .width('100%')
+            Text(this.rightChangeDiffMissing ? '返回全部改动' : '重试')
+              .fontSize(12)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.brand_text'))
+              .height(36)
+              .padding({ left: 12, right: 12 })
+              .textAlign(TextAlign.Center)
+              .backgroundColor($r('app.color.brand_tint'))
+              .borderRadius(10)
+              .onClick(() => {
+                if (this.rightChangeDiffMissing) {
+                  this.rightChangeBackToOverview();
+                } else {
+                  this.retryRightChangeDiff();
+                }
+              })
+          }
+          .width('100%')
+          .padding(10)
+          .backgroundColor($r('app.color.error_bg'))
+          .borderRadius(10)
+          .border({ width: 1, color: $r('app.color.error_border') })
+          .alignItems(HorizontalAlign.Start)
+        } else if (this.rightChangeDiff !== null) {
+          this.RightChangeDiffBody()
+        }
+      } else {
+        Text('这份改动记录已不可用（Host 会话可能已结束或记录已过期）。')
+          .fontSize(12)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(18)
+          .width('100%')
+        Text('返回全部改动')
+          .fontSize(12)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.brand_text'))
+          .height(36)
+          .padding({ left: 12, right: 12 })
+          .textAlign(TextAlign.Center)
+          .backgroundColor($r('app.color.brand_tint'))
+          .borderRadius(10)
+          .onClick(() => {
+            this.rightChangeBackToOverview();
+          })
+      }
+    }
+    .id('right-changes-detail')
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  RightChangesPanel() {
+    if (this.rightFilePreviewOpen && this.rightFilePreviewReturn === 'changes') {
+      this.RightFilesPanel()
+    } else if (this.rightChangeSeq >= 0) {
+      this.RightChangesDetail()
+    } else {
+      this.RightChangeOverview()
     }
   }
 
@@ -11508,15 +13864,274 @@ export struct NativeWorkspacePage {
   }
 
   @Builder
+  TerminalKeyChip(label: string, data: string) {
+    Text(label)
+      .id('terminal-key-' + label)
+      .fontSize(11)
+      .fontWeight(FontWeight.Medium)
+      .fontColor(this.termWritable && this.termState === 'ready'
+        ? $r('app.color.text_primary') : $r('app.color.text_disabled'))
+      .height(34)
+      .padding({ left: 10, right: 10 })
+      .textAlign(TextAlign.Center)
+      .backgroundColor($r('app.color.input_bg'))
+      .borderRadius(9)
+      .border({ width: 1, color: $r('app.color.border') })
+      .enabled(this.termWritable && this.termState === 'ready')
+      .accessibilityText('发送终端按键 ' + label)
+      .onClick(() => {
+        this.sendTerminalKey(data);
+      })
+  }
+
+  @Builder
+  RightTerminalPanel() {
+    Column({ space: 6 }) {
+      Row({ space: 6 }) {
+        Column({ space: 1 }) {
+          Row({ space: 5 }) {
+            Text(this.termTitle.length > 0 ? this.termTitle : '终端')
+              .fontSize(13)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .constraintSize({ maxWidth: '70%' })
+            Text(this.terminalStatusText())
+              .fontSize(9)
+              .fontColor(this.termState === 'ready' && this.termWritable
+                ? $r('app.color.brand_text') : $r('app.color.text_tertiary'))
+              .padding({ left: 5, right: 5, top: 1, bottom: 1 })
+              .backgroundColor(this.termState === 'ready' && this.termWritable
+                ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
+              .borderRadius(6)
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+          Text(this.termMeta.length > 0 ? this.termMeta : '当前会话的 Host Shell')
+            .fontSize(9.5)
+            .fontColor($r('app.color.text_tertiary'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .width('100%')
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Start)
+        Text('新建')
+          .id('terminal-new')
+          .fontSize(11)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.brand_text'))
+          .height(36)
+          .padding({ left: 8, right: 8 })
+          .textAlign(TextAlign.Center)
+          .backgroundColor($r('app.color.brand_tint'))
+          .borderRadius(9)
+          .accessibilityText('新建终端（关闭当前终端）')
+          .onClick(() => {
+            this.newTerminal();
+          })
+        Text('关闭')
+          .id('terminal-close')
+          .fontSize(11)
+          .fontColor($r('app.color.text_secondary'))
+          .height(36)
+          .padding({ left: 8, right: 8 })
+          .textAlign(TextAlign.Center)
+          .backgroundColor($r('app.color.input_bg'))
+          .borderRadius(9)
+          .border({ width: 1, color: $r('app.color.border') })
+          .accessibilityText('关闭 Host 终端')
+          .onClick(() => {
+            this.closeTerminal();
+          })
+      }
+      .width('100%')
+      .padding({ left: 14, right: 8, top: 8, bottom: 2 })
+      .alignItems(VerticalAlign.Center)
+
+      if (this.terminalHintText().length > 0) {
+        Row({ space: 6 }) {
+          Text(this.terminalHintText())
+            .fontSize(10.5)
+            .fontColor(this.termState === 'error' ? $r('app.color.error') : $r('app.color.text_secondary'))
+            .lineHeight(16)
+            .layoutWeight(1)
+          if (this.termState === 'error') {
+            Text('重试')
+              .id('terminal-retry')
+              .fontSize(11)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.brand_text'))
+              .height(32)
+              .padding({ left: 8, right: 8 })
+              .textAlign(TextAlign.Center)
+              .backgroundColor($r('app.color.brand_tint'))
+              .borderRadius(8)
+              .onClick(() => {
+                this.newTerminal();
+              })
+          }
+        }
+        .width('100%')
+        .padding({ left: 14, right: 10 })
+        .alignItems(VerticalAlign.Center)
+      }
+
+      if (this.termState === 'connecting' && this.termLineViews.length === 0) {
+        Column({ space: 8 }) {
+          LoadingProgress()
+            .width(24)
+            .height(24)
+            .color($r('app.color.brand'))
+          Text('正在连接终端…')
+            .fontSize(12)
+            .fontColor($r('app.color.text_secondary'))
+        }
+        .width('100%')
+        .layoutWeight(1)
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+      } else {
+        Scroll(this.termScroller) {
+          Column({ space: 0 }) {
+            ForEach(this.termLineViews, (line: TerminalPaintLine, index: number) => {
+              if (line.spans.length === 0) {
+                Text(' ')
+                  .fontSize(10.5)
+                  .lineHeight(16)
+                  .fontFamily('monospace')
+                  .fontColor(TERMINAL_DEFAULT_FOREGROUND)
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Clip })
+                  .width('100%')
+                  .copyOption(CopyOptions.LocalDevice)
+              } else {
+                Text() {
+                  ForEach(line.spans, (span: TerminalPaintSpan, spanIndex: number) => {
+                    Span(span.text)
+                      .fontColor(span.fg)
+                      .textBackgroundStyle({ color: span.bg })
+                      .fontWeight(span.bold ? FontWeight.Bold : FontWeight.Normal)
+                      .fontStyle(span.italic ? FontStyle.Italic : FontStyle.Normal)
+                      .decoration({
+                        type: span.underline && span.strikethrough
+                          ? (TextDecorationType.Underline | TextDecorationType.LineThrough)
+                          : (span.underline ? TextDecorationType.Underline
+                            : (span.strikethrough ? TextDecorationType.LineThrough : TextDecorationType.None)),
+                        color: span.fg,
+                        style: TextDecorationStyle.SOLID,
+                      })
+                  }, (span: TerminalPaintSpan, spanIndex: number) => String(spanIndex) + ':' + span.text + ':'
+                    + span.fg + ':' + span.bg + ':' + (span.bold ? 'b' : '') + (span.italic ? 'i' : '')
+                    + (span.underline ? 'u' : '') + (span.strikethrough ? 's' : ''))
+                }
+                .fontSize(10.5)
+                .lineHeight(16)
+                .fontFamily('monospace')
+                .fontColor(TERMINAL_DEFAULT_FOREGROUND)
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Clip })
+                .width('100%')
+                .copyOption(CopyOptions.LocalDevice)
+              }
+            }, (line: TerminalPaintLine, index: number) => this.terminalPaintLineKey(line, index))
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+        }
+        .id('terminal-screen')
+        .width('100%')
+        .layoutWeight(1)
+        .padding({ left: 10, right: 6, top: 6, bottom: 6 })
+        .backgroundColor(TERMINAL_DEFAULT_BACKGROUND)
+        .borderRadius(10)
+        .border({ width: 1, color: '#30363D' })
+        .scrollBar(BarState.Auto)
+        .edgeEffect(EdgeEffect.None)
+        .align(Alignment.TopStart)
+      }
+
+      Row({ space: 6 }) {
+        this.TerminalKeyChip('Esc', '\u001b')
+        this.TerminalKeyChip('Tab', '\t')
+        this.TerminalKeyChip('Ctrl+C', '\u0003')
+        this.TerminalKeyChip('↑', '\u001b[A')
+        this.TerminalKeyChip('↓', '\u001b[B')
+        Blank()
+      }
+      .width('100%')
+      .padding({ left: 10, right: 10, top: 2 })
+      .alignItems(VerticalAlign.Center)
+
+      Row({ space: 6 }) {
+        TextInput({
+          text: this.termInput,
+          placeholder: this.termState === 'ready' ? '输入命令，回车发送' : '终端不可输入',
+        })
+          .id('terminal-input')
+          .fontSize(13)
+          .fontColor($r('app.color.text_primary'))
+          .placeholderColor($r('app.color.text_tertiary'))
+          .backgroundColor($r('app.color.input_bg'))
+          .borderRadius(10)
+          .border({ width: 1, color: $r('app.color.border') })
+          .height(42)
+          .layoutWeight(1)
+          .enabled(this.termWritable && this.termState === 'ready')
+          .onChange((value: string) => {
+            this.onTerminalInputChange(value);
+          })
+          .onFocus(() => {
+            this.setTerminalKeyboardResize(true);
+            this.scrollTerminalToBottomSoon();
+          })
+          .onBlur(() => {
+            this.setTerminalKeyboardResize(false);
+          })
+          .onSubmit(() => {
+            this.submitTerminalInput();
+          })
+        Text('发送')
+          .id('terminal-send')
+          .fontSize(12)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(this.termWritable && this.termState === 'ready'
+            ? $r('app.color.brand_text') : $r('app.color.text_disabled'))
+          .height(42)
+          .padding({ left: 10, right: 10 })
+          .textAlign(TextAlign.Center)
+          .backgroundColor(this.termWritable && this.termState === 'ready'
+            ? $r('app.color.brand_tint') : $r('app.color.input_bg'))
+          .borderRadius(10)
+          .border({ width: 1, color: $r('app.color.brand_border') })
+          .enabled(this.termWritable && this.termState === 'ready')
+          .onClick(() => {
+            this.submitTerminalInput();
+          })
+      }
+      .width('100%')
+      .padding({ left: 10, right: 10, bottom: 10, top: 4 })
+      .alignItems(VerticalAlign.Center)
+    }
+    .id('right-terminal-panel')
+    .width('100%')
+    .layoutWeight(1)
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
   RightSidebarOverlay() {
     Stack({ alignContent: Alignment.TopEnd }) {
       Column()
         .width('100%')
         .height('100%')
-        .backgroundColor($r('app.color.scrim'))
-        .accessibilityText('关闭会话侧栏')
+        .backgroundColor(this.rightPaneFullscreen ? Color.Transparent : $r('app.color.scrim'))
+        .accessibilityText(this.rightPaneFullscreen ? '全屏会话侧栏' : '关闭会话侧栏')
         .onClick(() => {
-          this.closeRightPane();
+          if (!this.rightPaneFullscreen) {
+            this.closeRightPane();
+          }
         })
 
       Column() {
@@ -11526,12 +14141,28 @@ export struct NativeWorkspacePage {
               .fontSize(16)
               .fontWeight(FontWeight.Bold)
               .fontColor($r('app.color.text_primary'))
-            Text('只读 · 会话文件与任务时间线')
+            Text('文件 · 改动 · 任务 · 终端')
               .fontSize(10)
               .fontColor($r('app.color.text_tertiary'))
           }
           .layoutWeight(1)
           .alignItems(HorizontalAlign.Start)
+
+          Text(this.rightPaneFullscreen ? '退出全屏' : '全屏')
+            .id('right-sidebar-fullscreen-toggle')
+            .fontSize(11)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_secondary'))
+            .height(34)
+            .padding({ left: 9, right: 9 })
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.input_bg'))
+            .borderRadius(9)
+            .border({ width: 1, color: $r('app.color.border') })
+            .accessibilityText(this.rightPaneFullscreen ? '退出侧栏全屏，恢复侧边显示' : '侧栏全屏浏览')
+            .onClick(() => {
+              this.toggleRightPaneFullscreen();
+            })
 
           this.ShellIconButton($r('app.media.ic_close'), '关闭会话侧栏', () => {
             this.closeRightPane();
@@ -11541,9 +14172,11 @@ export struct NativeWorkspacePage {
         .padding({ left: 16, right: 4, top: 6, bottom: 2 })
         .alignItems(VerticalAlign.Center)
 
-        Row({ space: 8 }) {
+        Row({ space: 6 }) {
           this.RightSidebarTab('files', '文件')
+          this.RightSidebarTab('changes', '改动')
           this.RightSidebarTab('tasks', '任务')
+          this.RightSidebarTab('terminal', '终端')
           Blank()
         }
         .width('100%')
@@ -11554,33 +14187,44 @@ export struct NativeWorkspacePage {
           .color($r('app.color.divider'))
           .strokeWidth(1)
 
-        Scroll() {
-          Column() {
-            if (this.rightPaneTab === 'files') {
-              this.RightFilesPanel()
-            } else {
-              this.RightTimelinePanel()
+        if (this.rightPaneTab === 'terminal') {
+          this.RightTerminalPanel()
+        } else {
+          Scroll() {
+            Column() {
+              if (this.rightPaneTab === 'files') {
+                this.RightFilesPanel()
+              } else if (this.rightPaneTab === 'changes') {
+                this.RightChangesPanel()
+              } else {
+                this.RightTimelinePanel()
+              }
             }
+            .width('100%')
+            .padding({ left: 14, right: 14, top: 10, bottom: 24 })
+            .alignItems(HorizontalAlign.Start)
           }
           .width('100%')
-          .padding({ left: 14, right: 14, top: 10, bottom: 24 })
-          .alignItems(HorizontalAlign.Start)
+          .layoutWeight(1)
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.Spring)
+          .align(Alignment.TopStart)
         }
-        .width('100%')
-        .layoutWeight(1)
-        .scrollBar(BarState.Off)
-        .edgeEffect(EdgeEffect.Spring)
-        .align(Alignment.TopStart)
       }
-      .width(this.rightSidebarWidth())
+      .width(this.rightPaneFullscreen ? '100%' : this.rightSidebarWidth())
       .height('100%')
       .backgroundColor($r('app.color.card'))
-      .borderRadius({ topLeft: 20, bottomLeft: 20 })
+      .borderRadius({ topLeft: this.rightPaneFullscreen ? 0 : 20, bottomLeft: this.rightPaneFullscreen ? 0 : 20 })
       .clip(true)
       .id('right-sidebar')
     }
     .width('100%')
     .height('100%')
+    .padding({
+      top: this.rightPaneFullscreen ? this.safeTop : 0,
+      bottom: this.rightPaneFullscreen ? this.safeBottom : 0,
+    })
+    .backgroundColor(this.rightPaneFullscreen ? $r('app.color.card') : Color.Transparent)
     .id('right-sidebar-overlay')
   }
 
@@ -13751,6 +16395,7 @@ export struct NativeWorkspacePage {
             initialAnchorBlockIndex: this.readingAnchorBlockIndexFor(this.historySessionId),
             initialAnchorBlockFraction: this.readingAnchorBlockFractionFor(this.historySessionId),
             entries: this.historyEntries,
+            changeCards: this.changeCards,
             streamingText: this.convStreamingText,
             streamingReasoning: this.convStreamingReasoning,
             streaming: this.convStreaming,
@@ -13771,6 +16416,12 @@ export struct NativeWorkspacePage {
             onReconnect: () => {
               this.startConversationFollow(this.historySessionId);
               this.startRemoteEvents();
+            },
+            onOpenChangeFile: (seq: number, fileIndex: number) => {
+              this.openChangeReview(seq, fileIndex);
+            },
+            onRetryChange: (seq: number) => {
+              this.retryChangeCard(seq);
             },
           })
         }
@@ -14327,7 +16978,7 @@ export struct NativeWorkspacePage {
             if (this.drawerOpen && !this.shellFixed()) {
               this.DrawerOverlay()
             }
-            if (this.rightPaneOpen && this.screen === 'history') {
+            if (this.rightPaneOpen && this.screen === 'history' && !this.rightPaneFullscreen) {
               this.RightSidebarOverlay()
             }
           }
@@ -14370,6 +17021,13 @@ export struct NativeWorkspacePage {
       }
       if (this.presetPickerOpen) {
         this.PresetPickerOverlay()
+      }
+      // Fullscreen sidebar is hosted at the root so it really covers the
+      // whole window (including the app top bar), with safe-area padding
+      // applied inside RightSidebarOverlay. The docked sidebar stays inside
+      // the content stack above, below the top bar.
+      if (this.rightPaneOpen && this.screen === 'history' && this.rightPaneFullscreen) {
+        this.RightSidebarOverlay()
       }
     }
     .width('100%')

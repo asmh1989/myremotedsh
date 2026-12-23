@@ -235,6 +235,20 @@ export class NativeHttp {
   }
 
   /**
+   * GET one authenticated Host route. Only the SDK's fixed `/api/` read paths
+   * reach this method; the cookie stays scoped to the paired origin and
+   * redirects are never followed.
+   */
+  static async getAuthenticated(
+    origin: string,
+    path: string,
+    cookiePair: string,
+    timeoutMs: number = NATIVE_RPC_TIMEOUT_MS,
+  ): Promise<NativeHttpResult> {
+    return NativeHttp.send(origin, path, http.RequestMethod.GET, cookiePair, '', false, timeoutMs);
+  }
+
+  /**
    * POST raw image bytes to `/api/session/uploadFileBinary` with the exact
    * application/octet-stream content type the RC3 Host requires. The response
    * is still a JSON envelope; callers parse it with parseBinaryUploadResponse.

@@ -8,8 +8,10 @@
  * explicit. Keys are stable for ForEach/anchor reuse.
  */
 import type { HistoryEntry, SessionEventRecord } from './history';
+import type { WorkspaceChangeCard } from './workspace-changes';
 
-export type ConversationKind = 'user' | 'assistant' | 'reasoning' | 'tool' | 'notice' | 'error' | 'unknown';
+export type ConversationKind =
+  'user' | 'assistant' | 'reasoning' | 'tool' | 'notice' | 'error' | 'unknown' | 'changes';
 export type ConversationToolState = 'success' | 'error' | 'running' | 'canceled' | 'unknown';
 
 export interface ConversationTool {
@@ -34,6 +36,13 @@ export interface ConversationItem {
   readonly tone: string;
   readonly streaming: boolean;
   readonly tool: ConversationTool | null;
+  /**
+   * rc4 "edited N files" row (kind 'changes'): the turn's change card. It is
+   * attached by mergeChangeCardsIntoItems() (workspace-changes.ts), never by
+   * buildConversation(); absent on every other row and null is accepted for
+   * compatibility with callers that spell out every field.
+   */
+  readonly changes?: WorkspaceChangeCard | null;
 }
 
 export interface ConversationBuildOptions {
@@ -474,8 +483,9 @@ function toolGroupSummary(items: ConversationItem[]): string {
 /**
  * P2-05b: merge a run of tool cards with the same tool name into one
  * expandable summary. A run may contain intermediate reasoning rows (folded
- * with the group and shown again in order when expanded); any other row or a
- * different tool name breaks the run, and trailing reasoning is not swallowed.
+ * with the group and shown again in order when expanded); any other row
+ * (including a 'changes' card) or a different tool name breaks the run, and
+ * trailing reasoning is not swallowed.
  * Every other row is returned as a single-item group whose key is exactly the
  * original item key (so non-tool ForEach behaviour is unchanged). The model
  * itself is not altered; this is a view grouping.
@@ -532,9 +542,10 @@ export function groupConversationItems(items: ConversationItem[]): ConversationT
 /**
  * Turn-level process fold: every consecutive reasoning/tool run becomes one
  * "处理过程" row, even when tool names differ or the run holds a single
- * reasoning step. All non-process rows (user, assistant, notices, errors) stay
- * as single-item rows and break a run. The key is derived from the first item
- * only so appending more steps to the live run keeps the same reading row.
+ * reasoning step. All non-process rows (user, assistant, notices, errors and
+ * 'changes' cards) stay as single-item rows and break a run. The key is
+ * derived from the first item only so appending more steps to the live run
+ * keeps the same reading row.
  */
 export function foldConversationProcesses(items: ConversationItem[]): ConversationToolGroup[] {
   const rows: ConversationToolGroup[] = [];
